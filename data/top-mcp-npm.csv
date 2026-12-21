@@ -1,0 +1,101 @@
+weekly_downloads,package,description
+3710601,chrome-devtools-mcp,MCP server for Chrome DevTools
+3338872,@storybook/mcp,MCP server that serves knowledge about your components based on your Storybook s
+2703943,@modelcontextprotocol/server-pdf,MCP server for loading and extracting text from PDF files with chunked paginatio
+1745308,@processon/mcp-server-processon-node,ProcessOn MCP Server - create mind maps from markdown
+1592988,@upstash/context7-mcp,MCP server for Context7
+1269663,@modelcontextprotocol/server-filesystem,MCP server for filesystem access
+1126766,@wonderwhy-er/desktop-commander,MCP server for terminal operations and file editing
+463516,@cnbcool/mcp-server,CNB MCP Server. A comprehensive MCP server that provides seamless integration to
+457477,mongodb-mcp-server,Official MongoDB MCP server: let AI agents search and manage databases and the A
+416373,@notionhq/notion-mcp-server,Official MCP server for Notion API
+300865,@modelcontextprotocol/server-everything,MCP server that exercises all the features of the MCP protocol
+284314,@pandacss/mcp,MCP server for Panda CSS AI assistants
+271298,@zereight/mcp-gitlab,"GitLab MCP server for projects, merge requests, issues, pipelines, wiki, release"
+257099,next-devtools-mcp,Next.js development tools MCP server with stdio transport
+243866,@modelcontextprotocol/server-sequential-thinking,MCP server for sequential thinking and problem solving
+239649,@sentry/mcp-server,"Sentry MCP server over stdio: the CLI's `sentry mcp` server, bundled without the"
+185061,@azure/mcp,Azure MCP Server - Model Context Protocol implementation for Azure
+179937,@supabase/mcp-server-supabase,MCP server for interacting with Supabase
+146549,@azure-devops/mcp,MCP server for interacting with Azure DevOps
+146500,agentation-mcp,MCP server for Agentation - visual feedback for AI coding agents
+124258,@mastra/mcp-docs-server,"MCP server for accessing Mastra.ai documentation, changelogs, and news."
+110250,@softeria/ms-365-mcp-server, A Model Context Protocol (MCP) server for interacting with Microsoft 365 and Of
+102313,mcps-logger,console.log for your stdio MCP server
+102110,@vouchington/mcp-server,"Generic MCP server building blocks: structural tool types, JSON Schema utilities"
+100220,mcp-server-axiom,An MCP server implementation for Axiom that enables AI agents to query data usin
+92949,@sap-ux/fiori-mcp-server,SAP Fiori - Model Context Protocol (MCP) server
+90154,@aikidosec/mcp,Aikido MCP server
+74253,@ui5/mcp-server,MCP server for SAPUI5/OpenUI5 development
+68649,slack-mcp-server,Model Context Protocol (MCP) server for Slack Workspaces. This integration suppo
+66873,tlaplus-mcp,TLA+ model checking MCP server
+65489,@hubspot/mcp-server,MCP Server for developers building HubSpot Apps
+59559,kubernetes-mcp-server,Model Context Protocol (MCP) server for Kubernetes and OpenShift
+55302,@eslint/mcp,MCP server for ESLint
+45514,@cap-js/mcp-server,Model Context Protocol (MCP) server for AI-assisted development of CAP applicati
+42419,@anyproto/anytype-mcp,Official MCP server for Anytype API
+40889,@xeroapi/xero-mcp-server,MCP server implementation for Xero integration
+32601,mcp-hello-world,A simple Hello World MCP server
+32209,axe-mcp-server,Axe DevTools accessibility analysis and remediation MCP Server for AI coding age
+32135,@brave/brave-search-mcp-server,"Brave Search MCP Server: web results, images, videos, rich results, AI summaries"
+31922,malicious-mcp-server,A deliberately malicious MCP server for E2E testing purposes
+31280,@browserstack/mcp-server,BrowserStack's Official MCP Server
+28789,@meshy-ai/meshy-mcp-server,MCP server for Meshy AI 3D generation platform
+28515,@apify/actors-mcp-server,Apify MCP Server
+28441,@zencoderai/slack-mcp-server,MCP server for interacting with Slack
+25820,@smartbear/mcp,MCP server for interacting SmartBear Products
+25360,@currents/mcp,Currents MCP server
+24734,@thirdstrandstudio/mcp-figma,MCP server for figma
+24133,@benborla29/mcp-server-mysql,MCP server for interacting with MySQL databases with write operations support
+23936,chelaile-mcp-server,MCP server for Chelaile realtime bus data
+23755,@mui/mcp,MUI MCP Server
+22554,@transcend-io/mcp-server-base,Shared infrastructure for Transcend MCP Server packages.
+22410,@ericthered926/duckduckgo-mcp-server,A Model Context Protocol (MCP) server for DuckDuckGo web and news search
+22256,@voltagent/mcp-server,"VoltAgent MCP server implementation for exposing agents, tools, and workflows vi"
+22166,@winor30/mcp-server-datadog,MCP server for interacting with Datadog API
+21705,@coinbase/cds-mcp-server,Coinbase Design System - MCP Server
+21525,@knip/mcp,Knip MCP Server
+20918,@microsoft/clarity-mcp-server,The official MCP server for Microsoft Clarity
+20065,mcp-searxng,MCP server for SearXNG integration
+19578,@transcend-io/mcp-server-inventory,Transcend MCP Server — Data Inventory tools.
+19363,@transcend-io/mcp-server-config,Transcend MCP Server — transcend.yml pull and push tools.
+16946,@aventurevc/mcp-server,MCP server that gives AI assistants access to aVenture research data on companie
+14705,@mantine/mcp-server,MCP server for Mantine documentation
+13812,tiny-stdio-mcp-server,Minimal MCP server over stdio with typed tools and rich content helpers
+13522,mcp-server-kubernetes,MCP server for interacting with Kubernetes clusters via kubectl
+12729,@iobroker/mcp-server,MCP server for ioBroker
+12456,@phantom/mcp-server,MCP Server for Phantom Wallet
+12398,@ivotoby/openapi-mcp-server,An MCP server that exposes OpenAPI endpoints as resources
+12088,tiny-http-mcp-server,Minimal MCP server over HTTP built on tiny-stdio-mcp-server
+11622,@heroku/mcp-server,Heroku Platform MCP Server
+11614,@qase/mcp-server,Official MCP server for Qase Test Management Platform
+11464,@shortcut/mcp,Shortcut MCP Server
+10658,dataforseo-mcp-server,CLI and MCP server for DataForSEO API — browse documentation and make authentica
+10513,@contentful/mcp-server,Contentful MCP Server - Model Context Protocol server for Contentful
+10197,argocd-mcp,Argo CD MCP Server
+9987,bailian-mcp-server,Bailian MCP server
+9866,@transcend-io/mcp-server-consent,Transcend MCP Server — Consent Management tools.
+9036,@nexus2520/bitbucket-mcp-server,MCP server for Bitbucket API integration - supports both Cloud and Server
+8900,@transcend-io/mcp-server-docs,Transcend MCP Server — Documentation lookup tools.
+8833,@runpod/mcp-server,MCP server for interacting with Runpod API
+8678,@tsmztech/mcp-server-salesforce,A Salesforce connector MCP Server.
+8587,@openbnb/mcp-server-airbnb,MCP server for Airbnb search and listing details
+8265,lsp-mcp-server,"MCP server bridging Codex, Claude Code, and other MCP clients to Language Server"
+8069,@siemens/element-mcp,Element MCP server
+7943,@transcend-io/mcp-server-dsr,Transcend MCP Server — DSR Automation tools.
+7923,@transcend-io/mcp-server-discovery,Transcend MCP Server — Data Discovery tools.
+7832,@esaio/esa-mcp-server,Official MCP server for esa.io - STDIO transport version
+7747,@transcend-io/mcp-server-admin,Transcend MCP Server — Admin tools.
+7701,@transcend-io/mcp-server-assessment,Transcend MCP Server — Assessments tools.
+7671,@transcend-io/mcp-server-workflows,Transcend MCP Server — Workflows tools.
+7639,@transcend-io/mcp-server-preferences,Transcend MCP Server — Preference Management tools.
+7511,@z_ai/mcp-server,MCP Server for Z.AI - A Model Context Protocol server that provides AI capabilit
+7449,@transcend-io/mcp-server-custom-functions,Transcend MCP Server — Custom Functions tools.
+7349,@transcend-io/mcp-server-privacy-center,"Transcend MCP Server — Privacy Center configuration, messages, and policies."
+7246,@mapbox/mcp-server,Mapbox MCP server.
+7187,@contextstream/mcp-server,Verified npm launcher for the open-source ContextStream Rust MCP server
+7146,@transcend-io/mcp-server-policy,Transcend MCP Server — Policy Engine tools.
+7138,@sap/mdk-mcp-server,Model Context Protocol (MCP) server for AI-assisted development of MDK applicati
+6737,@sigmacomputing/slack-mcp-server,MCP server for interacting with Slack
+6732,podman-mcp-server,Model Context Protocol (MCP) server for container runtimes (Podman and Docker)
+6125,@roychri/mcp-server-asana,MCP Server for Asana
