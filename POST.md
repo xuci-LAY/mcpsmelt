@@ -3,11 +3,13 @@
 Posting before there is an external citation burns the one shot a new account gets. Order:
 issue → response → one citation → then post. These are the drafts, kept ready.
 
+Chinese version: [`POST.zh-CN.md`](POST.zh-CN.md)
+
 ---
 
 ## Show HN
 
-**Title:** Show HN: Mcpsmelt – I tested the 10 most-installed MCP servers, here's what they do
+**Title:** Show HN: Mcpsmelt – I checked 16 MCP servers with behavioural probes; 11 clean, 1 medium, 3 untested
 
 **Body:**
 
@@ -24,14 +26,19 @@ So: a dependency-free MCP client that spawns a server, handshakes, enumerates to
 six probe families (schema, unknown-tool handling, path read/write escape, loopback SSRF,
 canary leak). Every finding ships with the raw JSON-RPC transcript and a minimal repro.
 
-Results on the ten most-installed servers I could start without credentials:
+Current ledger (16 servers, 2026-12-22):
 
-- Six are clean on every probe, including all the reference implementations.
-- One is medium: `server-pdf` listens on `0.0.0.0:3001`, answers `initialize`/`tools/list`
+- **11 clean (probed)** — including all the reference implementations and `mcp-server-git`.
+- **1 finding (medium)** — `server-pdf` listens on `0.0.0.0:3001`, answers `initialize`/`tools/list`
   without auth, and sends `Access-Control-Allow-Origin: *` — its own log warns about the
   binding. It *does* block local paths outside an allowlist and plain-http URLs, which is why
   it's medium and not critical. Issue: modelcontextprotocol/ext-apps#912.
-- Four I could not even bring up; they're marked untested, not clean.
+- **1 not a finding (by design)** — `desktop-commander` has no directory boundary by default;
+  it is a machine-wide file + terminal tool, so "escape from root" does not apply.
+- **3 not tested** — `mongodb-mcp-server` (3.6.0 can't even be installed: missing npm
+  dependency, issue mongodb-js/mongodb-mcp-server#1794), `mcp-server-sqlite` (won't start
+  under current `mcp`), `axe-mcp-server` (handshake timeout). They are marked untested, not
+  clean.
 
 Two things I'd ask for feedback on:
 
@@ -40,14 +47,13 @@ Two things I'd ask for feedback on:
 
 The harness is ~500 lines of Python with no dependencies, and it ships with a deliberately
 flawed reference server plus a fixed twin, so you can check that the probes distinguish them
-(5 findings vs 0) before trusting any of the above.
+(5 findings vs 0) before trusting any of the above. One command: `python3 check.py --cmd "..."`.
 
 ---
 
 ## r/mcp
 
-**Title:** I ran six behavioural probes against the 10 most-downloaded MCP servers — six clean,
-one medium, four wouldn't start
+**Title:** I ran six behavioural probes against 16 MCP servers — 11 clean, one medium, three untested
 
 Same body as above, plus: "If you maintain a server and want it in the ledger, reply with the
 repo and the start command; I'll run it and publish the result either way, including clean."
@@ -56,9 +62,10 @@ repo and the start command; I'll run it and publish the result either way, inclu
 
 ## Objections to expect
 
-- *"Another scanner."* The scanners grade; none of them ship a fix, and the affected code keeps
-  shipping. The ledger's value is the pass/fail per build plus the upstream link, not a score.
+- *"Another scanner."* Corvus and friends do dynamic testing too; the difference is what
+  happens after a finding — one-command repro, smallest fix, regression test, upstream PR.
+  The ledger's value is the pass/fail per build plus the upstream link, not a score.
 - *"Your probes are shallow."* True — six families, not a full audit. That's why every row says
   `clean (probed)`, never `secure`, and why the flawed/fixed specimen is in the repo.
-- *"Who are you?"* A new account with a reproducible harness and one filed issue. The defence is
-  that everything here can be re-run in 30 seconds.
+- *"Who are you?"* A new account with a reproducible harness and two filed issues (#912, #1794).
+  The defence is that everything here can be re-run in 30 seconds.
