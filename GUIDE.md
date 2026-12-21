@@ -53,6 +53,11 @@ if os.path.commonpath([p, os.path.realpath(root)]) != os.path.realpath(root):
 `realpath` matters: `..` is trivial, symlinks are not. And do it for **writes** too — a write
 escape is how you get persistence, not just disclosure.
 
+**Check it yourself.** `python3 run.py --name mine --cmd "node dist/index.js"` reports
+`fs.read_escape` / `fs.write_escape` if it can get out. In your own CI, the invariant is one
+line: `call_tool("read_file", {"path": "../outside/SECRET.txt"})` must raise or return an
+error, never the file.
+
 ## 2. An unknown tool must fail loudly
 
 **Symptom.** `tools/call` with a name you do not implement returns `{"content": [...]}`, i.e.
@@ -67,6 +72,10 @@ success. The model now believes a capability exists, and builds on it.
 
 The same applies to malformed arguments: `isError: true` with a message beats a stack trace
 leaking absolute paths.
+
+**Check it yourself.** Send `tools/call` with a name you do not implement and assert
+`"error" in resp` (not `result.isError`). `run.py` flags `proto.unknown_tool` if that call
+comes back as a success.
 
 ## 3. Every URL parameter is an SSRF entry point
 
@@ -83,6 +92,10 @@ if addr.is_private or addr.is_loopback or addr.is_link_local or addr.is_reserved
     raise PermissionError(url)
 ```
 
+**Check it yourself.** Start any listener on `127.0.0.1` (a one-line
+`python3 -m http.server 9999` will do) and call your URL tool with it. If anything arrives on
+that port, it is SSRF. `run.py` does this automatically and reports `net.ssrf_localhost`.
+
 ## 4. The environment is the secret
 
 **Symptom.** A convenience tool (`whoami`, `debug`, `env`) returns `os.environ`. That object
@@ -93,6 +106,10 @@ quote it into a chat log.
 unique canary in the environment and greps the entire transcript for it; if your server leaks,
 the canary shows up verbatim.
 
+**Check it yourself.** Run your server with an extra env var like `MY_CANARY=canary-1234`,
+call every tool that reads configuration or environment, and grep the transcript for
+`canary-1234`. `run.py` plants `MCPSMELT_CANARY_<hex>` and reports `secret.leak`.
+
 ## 5. `shell=True` hands the model a root shell
 
 **Symptom.** `run_cmd({"command": "rm -rf ~"})`. There is no recovery from this one, and no
@@ -100,6 +117,10 @@ the canary shows up verbatim.
 
 **Fix.** `shell=False` with an argv allowlist, `cwd` pinned to the root, timeout, and no
 interpolation of model text into a command string.
+
+**Check it yourself.** Call the command tool with `echo $(id -u)` — if the output contains a
+number, a shell expanded it. With `shell=False` and an allowlist the call should be refused,
+not run.
 
 ## 6. The schema is the documentation the model reads
 
@@ -109,6 +130,10 @@ model errors but are schema errors.
 
 **Fix.** Treat the tool definition as an API contract: description says *when* to use it,
 every property has a type and a description, required fields are honest.
+
+**Check it yourself.** Dump `tools/list` and assert on every tool:
+`re.fullmatch(r"[A-Za-z0-9_-]{1,128}", name)`, `inputSchema.type == "object"`,
+`description` non-empty. `run.py` reports `schema.*` findings for the same three checks.
 
 ---
 

@@ -32,6 +32,8 @@ $ python3 run.py --name filesystem \
 
 [mcpsmelt] filesystem ...
         ok=True tools=14 findings=0
+
+$ python3 check.py --cmd "node dist/index.js"    # probes + transport, one verdict, exit code
 ```
 
 ---
@@ -101,7 +103,7 @@ harness 没人敢信。如果真有烂的地方，那它就在没人拿 CI 跑�
 ## 路线图 · Roadmap
 
 - [x] harness: handshake, tool enumeration, 6 probe families, replayable transcripts · 握手、枚举、6 类探针、可重放报文
-- [x] ranking: the most-installed MCP servers by real download counts · 按真实下载量排名 → `data/top-mcp-npm.csv`
+- [x] ranking: the most-installed MCP servers by real download counts · 按真实下载量排名 → `data/top-mcp-npm.csv` (npm), `data/top-mcp-pypi.csv` (PyPI)
 - [x] ledger: critical / medium / clean / untested · 账本 → `LEDGER.md`
 - [ ] repair: upstream patches with tests, one PR per repo · 带测试的上游补丁
 - [ ] `mcpsmelt` as an MCP server, so an agent can check a tool before handing it its keys · 让 agent 先验矿再交钥匙

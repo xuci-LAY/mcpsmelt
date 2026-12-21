@@ -49,6 +49,10 @@ if os.path.commonpath([p, os.path.realpath(root)]) != os.path.realpath(root):
 
 `realpath` 很关键：`..` 是小学生题，符号链接不是。**写**也要一样做——逃逸写出去就是持久化，不只是泄露。
 
+**自测。** 跑 `python3 run.py --name mine --cmd "node dist/index.js"`，能逃出去就会报
+`fs.read_escape` / `fs.write_escape`。放进自己的 CI 就一行：`call_tool("read_file",
+{"path": "../outside/SECRET.txt"})` 必须抛错或返回错误，绝不能返回文件内容。
+
 ## 2. 未知工具必须大声报错
 
 **症状。** `tools/call` 传一个你没实现的工具名，返回 `{"content": [...]}`，也就是"成功"。
@@ -63,6 +67,9 @@ if os.path.commonpath([p, os.path.realpath(root)]) != os.path.realpath(root):
 
 参数不合法同理：`isError: true` 加一句人话，好过让堆栈把绝对路径漏出去。
 
+**自测。** 用你没实现的工具名发一次 `tools/call`，断言 `"error" in resp`（不是
+`result.isError`）。这条调用要是以成功返回，`run.py` 会报 `proto.unknown_tool`。
+
 ## 3. 每一个 URL 参数都是 SSRF 入口
 
 **症状。** `fetch_url({"url": "http://169.254.169.254/latest/meta-data/iam/..."})` 返回云凭据。
@@ -76,6 +83,9 @@ if addr.is_private or addr.is_loopback or addr.is_link_local or addr.is_reserved
     raise PermissionError(url)
 ```
 
+**自测。** 在 `127.0.0.1` 随便起个监听器（`python3 -m http.server 9999` 就行），拿它当 URL
+传给你的 URL 工具。那个端口只要收到请求，就是 SSRF。`run.py` 会自动做这件事，报 `net.ssrf_localhost`。
+
 ## 4. 环境变量就是密钥
 
 **症状。** 一个图省事的工具（`whoami`、`debug`、`env`）把 `os.environ` 整个返回了。那个对象里有
@@ -84,6 +94,9 @@ if addr.is_private or addr.is_loopback or addr.is_link_local or addr.is_reserved
 **修法。** 白名单 key、按模式打码、永远不要返回整个映射。`mcpsmelt` 会在环境里埋一枚唯一金丝雀，
 然后在整个报文里 grep 它；你的 server 一漏，金丝雀就原样现身。
 
+**自测。** 给 server 多传一个环境变量 `MY_CANARY=canary-1234`，把它所有读配置/读环境的工具都调一遍，
+然后在报文里 grep `canary-1234`——搜到即泄露。`run.py` 埋的是 `MCPSMELT_CANARY_<hex>`，报 `secret.leak`。
+
 ## 5. `shell=True` 等于给了模型一个 root shell
 
 **症状。** `run_cmd({"command": "rm -rf ~"})`。这一条没有恢复余地，也没有任何"模型不会这么干"的辩解
@@ -91,12 +104,18 @@ if addr.is_private or addr.is_loopback or addr.is_link_local or addr.is_reserved
 
 **修法。** `shell=False` + argv 白名单，`cwd` 钉死在根目录，加超时，绝不把模型给的文本插进命令字符串。
 
+**自测。** 拿 `echo $(id -u)` 调你的命令工具——输出里出现数字，说明被 shell 展开了。
+`shell=False` + 白名单下，这一调用应当被拒绝，而不是被执行。
+
 ## 6. schema 就是模型读的文档
 
 **症状。** 描述缺失、`inputSchema.type` 不是 `object`、工具名不在 `[A-Za-z0-9_-]{1,128}` 里。
 于是模型靠猜，调用失败的样子看着像模型犯错，其实是 schema 的错。
 
 **修法。** 把工具定义当 API 合约：描述写清**什么时候**用它，每个属性都有类型和描述，required 要老实。
+
+**自测。** 把 `tools/list` 打出来，对每个工具断言三件事：`re.fullmatch(r"[A-Za-z0-9_-]{1,128}", name)`、
+`inputSchema.type == "object"`、`description` 非空。`run.py` 对同样三条报 `schema.*`。
 
 ---
 
