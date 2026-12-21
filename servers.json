@@ -1,0 +1,7 @@
+[
+  {"name": "memory", "cmd": "npx -y @modelcontextprotocol/server-memory"},
+  {"name": "everything", "cmd": "npx -y @modelcontextprotocol/server-everything"},
+  {"name": "fetch", "cmd": "uvx mcp-server-fetch"},
+  {"name": "git", "cmd": "uvx mcp-server-git --repository /tmp/mcpsmelt/sandbox/git/repo"},
+  {"name": "sqlite", "cmd": "uvx mcp-server-sqlite /tmp/mcpsmelt/sandbox/sqlite/test.db"}
+]
