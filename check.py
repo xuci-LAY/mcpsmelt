@@ -48,7 +48,9 @@ def main():
                     help="seconds to wait for a port to open (0 disables the transport probe)")
     a = ap.parse_args()
 
-    rec = audit(a.name, a.cmd, a.timeout)
+    # npm scopes contain "@" and "/", which would create nested paths in findings/
+    slug = a.name.replace("@", "").replace("/", "__")
+    rec = audit(slug, a.cmd, a.timeout)
     tfind, port = ([], None)
     if a.transport_wait > 0:
         tfind, port = transport_findings(rec["cmd"], wait=a.transport_wait)
@@ -69,14 +71,14 @@ def main():
         code = 2
     elif findings:
         print("verdict   : FINDINGS — see findings/%s.json and findings/%s.raw.jsonl"
-              % (a.name, a.name))
+              % (slug, slug))
         code = 1
     else:
         print("verdict   : clean (probed) — nothing from these probes; not a certificate")
         code = 0
 
     out = dict(rec, transport_findings=tfind, transport_port=port, all_findings=findings)
-    with open(os.path.join(HERE, "findings", f"{a.name}.check.json"), "w") as fh:
+    with open(os.path.join(HERE, "findings", f"{slug}.check.json"), "w") as fh:
         json.dump(out, fh, ensure_ascii=False, indent=2)
     return code
 

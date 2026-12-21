@@ -39,6 +39,11 @@ loopback SSRF · canary leak.
 | `mcp-searxng` | 20,065 | 5 | clean (probed) | started without a SearXNG instance |
 | `@ivotoby/openapi-mcp-server` | 12,398 | — | timeout (not tested) | no handshake under bare `npx -y`; expects an OpenAPI spec argument |
 | `tiny-http-mcp-server` | 12,088 | — | won't start (not tested) | **packaging break**: 0.1.138 depends on `npm:@poe-platform/tiny-stdio-mcp-server@0.1.30`; that scope returns 404 on npm (unscoped `tiny-stdio-mcp-server` is 0.1.34) — draft issue in `autopilot/drafts/issue-poe-code.md` |
+| `kubernetes-mcp-server` | 59,559 | — | needs credentials (not tested) | no handshake under bare `npx -y`; exits with `unable to create kubernetes target provider: no current-context is set and no contexts are defined in kubeconfig` — a real test needs a kubeconfig |
+| `podman-mcp-server` | 6,732 | — | timeout (not tested) | no handshake under bare `npx -y` |
+| `@mui/mcp` | 23,755 | 3 | clean (probed) | mid-size sample |
+| `@apify/actors-mcp-server` | 28,515 | — | needs credentials (not tested) | exits with `APIFY_TOKEN is required but not set` before handshake |
+| `@heroku/mcp-server` | 11,622 | 35 | clean (probed) | started without Heroku credentials |
 
 ## What the table says
 

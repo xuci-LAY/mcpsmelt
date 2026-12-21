@@ -37,6 +37,11 @@ English: [`LEDGER.md`](LEDGER.md)
 | `mcp-searxng` | 20,065 | 5 | clean（已探针） | 无 SearXNG 实例也能启动 |
 | `@ivotoby/openapi-mcp-server` | 12,398 | — | timeout（未测） | 裸 `npx -y` 握手超时；需要传 OpenAPI spec 参数 |
 | `tiny-http-mcp-server` | 12,088 | — | won't start（未测） | **打包坏了**：0.1.138 依赖 `npm:@poe-platform/tiny-stdio-mcp-server@0.1.30`，该 scope 在 npm 上 404（无 scope 的 `tiny-stdio-mcp-server` 是 0.1.34）——草稿见 `autopilot/drafts/issue-poe-code.md` |
+| `kubernetes-mcp-server` | 59,559 | — | needs credentials（未测） | 裸 `npx -y` 握手不成功；启动即退出：`unable to create kubernetes target provider: no current-context is set and no contexts are defined in kubeconfig`——真测试需要 kubeconfig |
+| `podman-mcp-server` | 6,732 | — | timeout（未测） | 裸 `npx -y` 握手超时 |
+| `@mui/mcp` | 23,755 | 3 | clean（已探针） | 中小样本 |
+| `@apify/actors-mcp-server` | 28,515 | — | needs credentials（未测） | 握手前即退出：`APIFY_TOKEN is required but not set` |
+| `@heroku/mcp-server` | 11,622 | 35 | clean（已探针） | 无 Heroku 凭据也能启动 |
 
 ## 这张表说明了什么
 
