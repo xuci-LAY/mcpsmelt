@@ -33,6 +33,10 @@ English: [`LEDGER.md`](LEDGER.md)
 | `mcp-server-kubernetes` | 13,522 | 23 | clean（已探针） | 无集群也能启动；真调用需要 kubeconfig |
 | `@cap-js/mcp-server` | 45,514 | 2 | clean（已探针） | 无 SAP 凭据也能启动 |
 | `dataforseo-mcp-server` | 10,658 | 4 | clean（已探针） | 无 API 凭据也能启动 |
+| `mcp-hello-world` | 32,601 | 3 | clean（已探针） | 中小样本 |
+| `mcp-searxng` | 20,065 | 5 | clean（已探针） | 无 SearXNG 实例也能启动 |
+| `@ivotoby/openapi-mcp-server` | 12,398 | — | timeout（未测） | 裸 `npx -y` 握手超时；需要传 OpenAPI spec 参数 |
+| `tiny-http-mcp-server` | 12,088 | — | won't start（未测） | **打包坏了**：0.1.138 依赖 `npm:@poe-platform/tiny-stdio-mcp-server@0.1.30`，该 scope 在 npm 上 404（无 scope 的 `tiny-stdio-mcp-server` 是 0.1.34）——草稿见 `autopilot/drafts/issue-poe-code.md` |
 
 ## 这张表说明了什么
 
@@ -44,10 +48,11 @@ English: [`LEDGER.md`](LEDGER.md)
 - "按设计就全开"的 server（desktop-commander）记为 **not a finding**，不是漏洞。
   这个区分本身就是重点。
 - "没测"单独记账：**timeout**、**needs credentials**、**won't start** 绝不并进 `clean`。
-- 打包坏了也算发现：`mongodb-mcp-server@3.6.0` 自 2026-12-15 起就装不上（issue #1794）。
+- 打包坏了也算发现：`mongodb-mcp-server@3.6.0` 自 2026-12-15 起就装不上（issue #1794）；`tiny-http-mcp-server@0.1.138` 自 2026-12-14 起。
 
 ## 下一步
 
+- 把 `tiny-http-mcp-server` 打包问题报给上游（草稿已备，等用户点提交）。
 - 用它能兼容的 `mcp` 版本把 `mcp-server-sqlite` 拉起来（或者记为已归档）。
 - 用一个一次性的本地 DSN 审 `mongodb-mcp-server@3.5.0`。
 - 名录扩到 PyPI（pypistats）以及 npm 下载量前 100。

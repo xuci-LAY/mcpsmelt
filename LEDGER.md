@@ -35,6 +35,10 @@ loopback SSRF · canary leak.
 | `mcp-server-kubernetes` | 13,522 | 23 | clean (probed) | started without a cluster; real tool calls need kubeconfig |
 | `@cap-js/mcp-server` | 45,514 | 2 | clean (probed) | started without SAP credentials |
 | `dataforseo-mcp-server` | 10,658 | 4 | clean (probed) | started without API credentials |
+| `mcp-hello-world` | 32,601 | 3 | clean (probed) | mid-size sample |
+| `mcp-searxng` | 20,065 | 5 | clean (probed) | started without a SearXNG instance |
+| `@ivotoby/openapi-mcp-server` | 12,398 | — | timeout (not tested) | no handshake under bare `npx -y`; expects an OpenAPI spec argument |
+| `tiny-http-mcp-server` | 12,088 | — | won't start (not tested) | **packaging break**: 0.1.138 depends on `npm:@poe-platform/tiny-stdio-mcp-server@0.1.30`; that scope returns 404 on npm (unscoped `tiny-stdio-mcp-server` is 0.1.34) — draft issue in `autopilot/drafts/issue-poe-code.md` |
 
 ## What the table says
 
@@ -49,10 +53,11 @@ loopback SSRF · canary leak.
 - Not tested is its own bucket: **timeout**, **needs credentials**, **won't start** are never
   folded into `clean`.
 - Packaging breaks are findings too: `mongodb-mcp-server@3.6.0` has been uninstallable since
-  2026-12-15 (issue #1794).
+  2026-12-15 (issue #1794); `tiny-http-mcp-server@0.1.138` since 2026-12-14.
 
 ## Next
 
+- File the `tiny-http-mcp-server` packaging issue upstream (draft ready, needs the user to press Submit).
 - Bring `mcp-server-sqlite` up under an `mcp` version it supports (or record it as archived).
 - Audit `mongodb-mcp-server@3.5.0` with a throwaway local DSN.
 - Extend the list to PyPI (pypistats) and to the 100 most-downloaded npm packages.
