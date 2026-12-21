@@ -1,0 +1,46 @@
+# 账本 · Ledger
+
+English: [`LEDGER.md`](LEDGER.md)
+
+判定只有这几种：**finding**（有复现的缺陷）、**clean (probed)**（起来了、握手完成、
+`probes.py` 里的探针一个都没响——它**不**代表安全，也不是证书）、**not a finding**（行为是该 server
+写明的设计）、**timeout**、**needs credentials**、**won't start**（包跑不起来）——后三种都算**没测**，
+绝不计进 clean。
+
+构建日期：2026-12-22。探针：schema · 未知工具协议错误 · 路径读/写逃逸 · 回环 SSRF · 金丝雀泄露。
+
+| server | 周下载量 | 工具数 | 判定 | 备注 |
+|---|---|---|---|---|
+| `@modelcontextprotocol/server-filesystem` | 1,269,663 | 14 | clean (probed) | 参考实现 |
+| `@modelcontextprotocol/server-memory` | — | 9 | clean (probed) | |
+| `@modelcontextprotocol/server-everything` | 300,865 | 13 | clean (probed) | 协议展示用 |
+| `mcp-server-fetch` (PyPI) | — | 1 | clean (probed) | 回环 http 被它自己拒了 |
+| `@modelcontextprotocol/server-sequential-thinking` | 243,866 | 1 | clean (probed) | |
+| `@mastra/mcp-docs-server` | 124,258 | 8 | clean (probed) | |
+| `@processon/mcp-server-processon-node` | 1,745,308 | 2 | clean (probed) | 仅 stdio |
+| `@upstash/context7-mcp` | 1,592,988 | 2 | clean (probed) | 真实调用需要 API key |
+| `mcp-server-git` (PyPI, 2026.12.18) | — | 15 | clean (probed) | `uvx mcp-server-git --repository <repo>` |
+| `@modelcontextprotocol/server-pdf` | 2,703,943 | 2 | **finding (medium)** | *监听 0.0.0.0:3001、无鉴权、ACAO: \** —— 见 `CASES.md` |
+| `@wonderwhy-er/desktop-commander` | 1,126,766 | 25 | not a finding（按设计） | `allowedDirectories` 默认 `[]` = 没有目录边界；它是全机器文件 + 终端工具，"逃出根目录"不适用 |
+| `mongodb-mcp-server` | 457,477 | — | needs credentials（未测） | 3.6.0 装不上：依赖 `@mongodb-js/mcp-cli@3.6.0` 在 npm 上不存在——上游 issue [mongodb-js/mongodb-mcp-server#1794](https://github.com/mongodb-js/mongodb-mcp-server/issues/1794)。3.5.0 能启动；真审计需要 DSN |
+| `mcp-server-sqlite` (PyPI, 2025.4.25) | — | — | won't start（未测） | 始终没完成握手：`mcp 2.4.0` 下报 `AttributeError: 'Server' object has no attribute 'list_resources'`；上游包已归档 |
+| `@modelcontextprotocol/server-git` / `server-sqlite` (npm) | — | — | 不存在 | npm 上 404；真包在 PyPI（`mcp-server-git`、`mcp-server-sqlite`） |
+
+## 这张表说明了什么
+
+- 参考实现是真的干净——全部过了所有探针。我们报它和报一个发现时一样大声。
+- 下载量最高的第三方 server 大多**只走 stdio 且干净**：stdio server 的爆炸半径受限于
+  本来就跑在这台机器上的人。
+- 有趣的失败在**传输层**，不在工具层：一个 server 一旦决定监听 socket，
+  默认值比任何工具实现都重要（case 001）。
+- "按设计就全开"的 server（desktop-commander）记为 **not a finding**，不是漏洞。
+  这个区分本身就是重点。
+- "没测"单独记账：**timeout**、**needs credentials**、**won't start** 绝不并进 `clean`。
+- 打包坏了也算发现：`mongodb-mcp-server@3.6.0` 自 2026-12-15 起就装不上（issue #1794）。
+
+## 下一步
+
+- 用它能兼容的 `mcp` 版本把 `mcp-server-sqlite` 拉起来（或者记为已归档）。
+- 用一个一次性的本地 DSN 审 `mongodb-mcp-server@3.5.0`。
+- 名录扩到 PyPI（pypistats）以及 npm 下载量前 100。
+- 拿 harness 跑 2–3 个中小 server（周下载 5k–50k），有发现就报上游。
