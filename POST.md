@@ -9,7 +9,7 @@ Chinese version: [`POST.zh-CN.md`](POST.zh-CN.md)
 
 ## Show HN
 
-**Title:** Show HN: Mcpsmelt – I checked 16 MCP servers with behavioural probes; 11 clean, 1 medium, 3 untested
+**Title:** Show HN: Mcpsmelt – I checked 21 MCP servers with behavioural probes; 16 clean, 1 medium, 3 untested
 
 **Body:**
 
@@ -26,9 +26,9 @@ So: a dependency-free MCP client that spawns a server, handshakes, enumerates to
 six probe families (schema, unknown-tool handling, path read/write escape, loopback SSRF,
 canary leak). Every finding ships with the raw JSON-RPC transcript and a minimal repro.
 
-Current ledger (16 servers, 2026-12-22):
+Current ledger (21 servers, 2026-12-22):
 
-- **11 clean (probed)** — including all the reference implementations and `mcp-server-git`.
+- **16 clean (probed)** — including all the reference implementations and `mcp-server-git`.
 - **1 finding (medium)** — `server-pdf` listens on `0.0.0.0:3001`, answers `initialize`/`tools/list`
   without auth, and sends `Access-Control-Allow-Origin: *` — its own log warns about the
   binding. It *does* block local paths outside an allowlist and plain-http URLs, which is why
@@ -53,7 +53,7 @@ flawed reference server plus a fixed twin, so you can check that the probes dist
 
 ## r/mcp
 
-**Title:** I ran six behavioural probes against 16 MCP servers — 11 clean, one medium, three untested
+**Title:** I ran six behavioural probes against 21 MCP servers — 16 clean, one medium, three untested
 
 Same body as above, plus: "If you maintain a server and want it in the ledger, reply with the
 repo and the start command; I'll run it and publish the result either way, including clean."

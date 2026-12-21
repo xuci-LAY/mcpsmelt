@@ -28,6 +28,11 @@ English: [`LEDGER.md`](LEDGER.md)
 | `mcp-server-sqlite` (PyPI, 2025.4.25) | — | — | won't start（未测） | 始终没完成握手：`mcp 2.4.0` 下报 `AttributeError: 'Server' object has no attribute 'list_resources'`；上游包已归档 |
 | `axe-mcp-server` | 32,209 | — | timeout（未测） | `npx -y axe-mcp-server` 握手超时 |
 | `@modelcontextprotocol/server-git` / `server-sqlite` (npm) | — | — | 不存在 | npm 上 404；真包在 PyPI（`mcp-server-git`、`mcp-server-sqlite`） |
+| `@knip/mcp` | 21,525 | 2 | clean（已探针） | 中小样本 |
+| `@eslint/mcp` | 55,302 | 1 | clean（已探针） | 中小样本 |
+| `mcp-server-kubernetes` | 13,522 | 23 | clean（已探针） | 无集群也能启动；真调用需要 kubeconfig |
+| `@cap-js/mcp-server` | 45,514 | 2 | clean（已探针） | 无 SAP 凭据也能启动 |
+| `dataforseo-mcp-server` | 10,658 | 4 | clean（已探针） | 无 API 凭据也能启动 |
 
 ## 这张表说明了什么
 

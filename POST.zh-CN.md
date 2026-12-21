@@ -7,7 +7,7 @@
 
 ## Show HN
 
-**标题：** Show HN: Mcpsmelt —— 我用行为探针查了 16 个 MCP server：11 个干净、1 个 medium、3 个没测成
+**标题：** Show HN: Mcpsmelt —— 我用行为探针查了 21 个 MCP server：16 个干净、1 个 medium、3 个没测成
 
 **正文：**
 
@@ -20,9 +20,9 @@ MCP server 的安装量已经很吓人了：`chrome-devtools-mcp`（每周 370 �
 所以做了这个：零依赖的 MCP 客户端，拉起 server、握手、枚举工具，跑六类探针（schema 合规、未知工具协议错误、
 路径读/写逃逸、回环 SSRF、金丝雀泄露）。每条发现都带原始 JSON-RPC 报文和最小复现。
 
-当前账本（16 个 server，2026-12-22）：
+当前账本（21 个 server，2026-12-22）：
 
-- **11 个 clean (probed)** —— 包含全部参考实现和 `mcp-server-git`。
+- **16 个 clean (probed)** —— 包含全部参考实现和 `mcp-server-git`。
 - **1 个 finding（medium）** —— `server-pdf` 监听 `0.0.0.0:3001`，`initialize`/`tools/list` 无鉴权即答，
   还带 `Access-Control-Allow-Origin: *`，它自己的日志都在警告这件事。但它确实挡住了白名单外的本地路径和
   明文 http URL，所以是 medium 不是 critical。issue：modelcontextprotocol/ext-apps#912。
@@ -44,7 +44,7 @@ harness 是约 500 行零依赖 Python，自带一个故意写错的参考 serve
 
 ## r/mcp
 
-**标题：** 我用六类行为探针查了 16 个 MCP server —— 11 个干净、1 个 medium、3 个没测成
+**标题：** 我用六类行为探针查了 21 个 MCP server —— 16 个干净、1 个 medium、3 个没测成
 
 正文同上，末尾加一句："如果你维护某个 server 想进账本，回仓库和启动命令；不管结果干不干净我都会跑完公开。"
 
