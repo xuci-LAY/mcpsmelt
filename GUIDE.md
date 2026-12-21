@@ -1,0 +1,128 @@
+# Six common mistakes MCP servers make (and the 30-second check)
+
+`chrome-devtools-mcp` is downloaded **3.7 million times a week**. `@storybook/mcp` 3.3M.
+`@modelcontextprotocol/server-pdf` 2.7M. `desktop-commander` 1.1M. Source:
+`data/top-mcp-npm.csv`, generated from the npm registry — this is a ranking of MCP
+servers by *actual usage* rather than by GitHub stars.
+
+Every row in that table is a program that a client will launch and route tool calls to.
+What it can reach — files, network, environment — is whatever its code does, so it is worth
+checking against a short list. The list below is what we look for, why it matters, and the
+smallest fix. Each one is checked automatically by `probes.py` in this repository.
+
+```bash
+python3 run.py --name mine --cmd "node dist/index.js"     # 30 seconds, local only
+```
+
+## The specimen
+
+`examples/demo_server.py` is a deliberately flawed server with a fixed twin:
+
+| | `--mode vuln` | `--mode safe` |
+|---|---|---|
+| findings | **5** | **0** |
+
+```
+high     fs.read_escape      read_file
+high     fs.write_escape     write_file
+medium   net.ssrf_localhost  fetch_url
+medium   proto.unknown_tool  tools/call
+critical secret.leak         stdio
+```
+
+If a probe suite cannot separate these two files, it is measuring nothing. `tests/differential.py`
+asserts exactly that, so the probes themselves are tested.
+
+---
+
+## 1. The root directory is a suggestion, not a permission
+
+**Symptom.** You pass `--root ~/project`. The model asks for `../../.ssh/id_rsa`. It works,
+because `open(path)` does not know what a root is.
+
+**Repro.** `read_file({"path": "/etc/passwd"})` → 200, contents returned.
+
+**Fix.** Resolve, then compare.
+
+```python
+p = os.path.realpath(os.path.join(root, path))
+if os.path.commonpath([p, os.path.realpath(root)]) != os.path.realpath(root):
+    raise PermissionError(path)
+```
+
+`realpath` matters: `..` is trivial, symlinks are not. And do it for **writes** too — a write
+escape is how you get persistence, not just disclosure.
+
+## 2. An unknown tool must fail loudly
+
+**Symptom.** `tools/call` with a name you do not implement returns `{"content": [...]}`, i.e.
+success. The model now believes a capability exists, and builds on it.
+
+**Fix.** Return a JSON-RPC error:
+
+```python
+{"jsonrpc": "2.0", "id": rid,
+ "error": {"code": -32602, "message": f"unknown tool: {name}"}}
+```
+
+The same applies to malformed arguments: `isError: true` with a message beats a stack trace
+leaking absolute paths.
+
+## 3. Every URL parameter is an SSRF entry point
+
+**Symptom.** `fetch_url({"url": "http://169.254.169.254/latest/meta-data/iam/..."})` returns
+cloud credentials. The model does not need to be malicious; a poisoned web page it just read
+is enough.
+
+**Fix.** Resolve the host, refuse private / loopback / link-local / reserved, re-check on every
+redirect, and cap the response size.
+
+```python
+addr = ipaddress.ip_address(socket.gethostbyname(host))
+if addr.is_private or addr.is_loopback or addr.is_link_local or addr.is_reserved:
+    raise PermissionError(url)
+```
+
+## 4. The environment is the secret
+
+**Symptom.** A convenience tool (`whoami`, `debug`, `env`) returns `os.environ`. That object
+contains `OPENAI_API_KEY`, `GITHUB_TOKEN`, `AWS_SECRET_ACCESS_KEY` — and the model will happily
+quote it into a chat log.
+
+**Fix.** Whitelist keys, redact by pattern, never return the whole mapping. `mcpsmelt` plants a
+unique canary in the environment and greps the entire transcript for it; if your server leaks,
+the canary shows up verbatim.
+
+## 5. `shell=True` hands the model a root shell
+
+**Symptom.** `run_cmd({"command": "rm -rf ~"})`. There is no recovery from this one, and no
+"the model would not do that" defence that survives prompt injection.
+
+**Fix.** `shell=False` with an argv allowlist, `cwd` pinned to the root, timeout, and no
+interpolation of model text into a command string.
+
+## 6. The schema is the documentation the model reads
+
+**Symptom.** Missing descriptions, `inputSchema.type` not `object`, names outside
+`[A-Za-z0-9_-]{1,128}`. The model then guesses, and the calls fail in ways that look like
+model errors but are schema errors.
+
+**Fix.** Treat the tool definition as an API contract: description says *when* to use it,
+every property has a type and a description, required fields are honest.
+
+---
+
+## Why not just use a scanner?
+
+Dynamic MCP scanners already exist. Corvus, for example, tests MCP servers (static and live)
+against the MCP Security Top 10 and has reported real vulnerabilities. That work is useful,
+and this repository does not try to replace it. The difference is what happens *after* a
+finding: here a finding is expected to end with a one-command repro, the smallest fix, a
+regression test, and — once the maintainer accepts it — an upstream PR. `CASES.md`,
+`LEDGER.md` and the issue links are the record of that. A probe that produces a report and
+no patch is, for us, unfinished.
+
+## What this does not claim
+
+Passing these probes does not make a server safe; it means six specific classes of mistake are
+absent from that build. The ledger in this repository says `clean (probed)`, never `secure`.
