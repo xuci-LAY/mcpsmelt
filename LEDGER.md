@@ -22,10 +22,13 @@ loopback SSRF · canary leak.
 | `@processon/mcp-server-processon-node` | 1,745,308 | 2 | clean (probed) | stdio only |
 | `@upstash/context7-mcp` | 1,592,988 | 2 | clean (probed) | needs an API key for real calls |
 | `mcp-server-git` (PyPI, 2026.12.18) | — | 15 | clean (probed) | `uvx mcp-server-git --repository <repo>` |
+| `@mantine/mcp-server` | 14,705 | 5 | clean (probed) | mid-size sample |
+| `@ericthered926/duckduckgo-mcp-server` | 22,410 | 2 | clean (probed) | mid-size sample |
 | `@modelcontextprotocol/server-pdf` | 2,703,943 | 2 | **finding (medium)** | *listens on 0.0.0.0:3001, no auth, ACAO: \** — see `CASES.md` |
 | `@wonderwhy-er/desktop-commander` | 1,126,766 | 25 | not a finding (by design) | `allowedDirectories` defaults to `[]` = no directory boundary; it is a machine-wide file + terminal tool, so "escape from root" does not apply |
 | `mongodb-mcp-server` | 457,477 | — | needs credentials (not tested) | 3.6.0 cannot be installed: dependency `@mongodb-js/mcp-cli@3.6.0` is not on npm — upstream issue [mongodb-js/mongodb-mcp-server#1794](https://github.com/mongodb-js/mongodb-mcp-server/issues/1794). 3.5.0 starts; a real audit needs a DSN |
 | `mcp-server-sqlite` (PyPI, 2025.4.25) | — | — | won't start (not tested) | never completed a handshake: `AttributeError: 'Server' object has no attribute 'list_resources'` under `mcp 2.4.0`; package is archived upstream |
+| `axe-mcp-server` | 32,209 | — | timeout (not tested) | handshake timeout under `npx -y axe-mcp-server` |
 | `@modelcontextprotocol/server-git` / `server-sqlite` (npm) | — | — | does not exist | 404 on npm; the real packages are on PyPI (`mcp-server-git`, `mcp-server-sqlite`) |
 
 ## What the table says
@@ -48,5 +51,5 @@ loopback SSRF · canary leak.
 - Bring `mcp-server-sqlite` up under an `mcp` version it supports (or record it as archived).
 - Audit `mongodb-mcp-server@3.5.0` with a throwaway local DSN.
 - Extend the list to PyPI (pypistats) and to the 100 most-downloaded npm packages.
-- Run the harness against 2–3 mid-size servers (5k–50k weekly downloads) and report findings
+- Run the harness against more mid-size servers (5k–50k weekly downloads) and report findings
   upstream.

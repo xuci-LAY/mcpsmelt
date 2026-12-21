@@ -20,10 +20,13 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@processon/mcp-server-processon-node` | 1,745,308 | 2 | clean (probed) | 仅 stdio |
 | `@upstash/context7-mcp` | 1,592,988 | 2 | clean (probed) | 真实调用需要 API key |
 | `mcp-server-git` (PyPI, 2026.12.18) | — | 15 | clean (probed) | `uvx mcp-server-git --repository <repo>` |
+| `@mantine/mcp-server` | 14,705 | 5 | clean (probed) | 中小样本 |
+| `@ericthered926/duckduckgo-mcp-server` | 22,410 | 2 | clean (probed) | 中小样本 |
 | `@modelcontextprotocol/server-pdf` | 2,703,943 | 2 | **finding (medium)** | *监听 0.0.0.0:3001、无鉴权、ACAO: \** —— 见 `CASES.md` |
 | `@wonderwhy-er/desktop-commander` | 1,126,766 | 25 | not a finding（按设计） | `allowedDirectories` 默认 `[]` = 没有目录边界；它是全机器文件 + 终端工具，"逃出根目录"不适用 |
 | `mongodb-mcp-server` | 457,477 | — | needs credentials（未测） | 3.6.0 装不上：依赖 `@mongodb-js/mcp-cli@3.6.0` 在 npm 上不存在——上游 issue [mongodb-js/mongodb-mcp-server#1794](https://github.com/mongodb-js/mongodb-mcp-server/issues/1794)。3.5.0 能启动；真审计需要 DSN |
 | `mcp-server-sqlite` (PyPI, 2025.4.25) | — | — | won't start（未测） | 始终没完成握手：`mcp 2.4.0` 下报 `AttributeError: 'Server' object has no attribute 'list_resources'`；上游包已归档 |
+| `axe-mcp-server` | 32,209 | — | timeout（未测） | `npx -y axe-mcp-server` 握手超时 |
 | `@modelcontextprotocol/server-git` / `server-sqlite` (npm) | — | — | 不存在 | npm 上 404；真包在 PyPI（`mcp-server-git`、`mcp-server-sqlite`） |
 
 ## 这张表说明了什么
@@ -43,4 +46,4 @@ English: [`LEDGER.md`](LEDGER.md)
 - 用它能兼容的 `mcp` 版本把 `mcp-server-sqlite` 拉起来（或者记为已归档）。
 - 用一个一次性的本地 DSN 审 `mongodb-mcp-server@3.5.0`。
 - 名录扩到 PyPI（pypistats）以及 npm 下载量前 100。
-- 拿 harness 跑 2–3 个中小 server（周下载 5k–50k），有发现就报上游。
+- 继续拿 harness 跑中小 server（周下载 5k–50k），有发现就报上游。
