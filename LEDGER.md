@@ -71,15 +71,23 @@ loopback SSRF · canary leak.
 | `supergateway` (gateway) | 117,236 | 13 (wrapped) | not a finding (by design) | stdio→HTTP/SSE gateway: defaults to every interface (`*:8000`), answers `initialize` without auth; README says `--host 127.0.0.1` or `--apiKey`; measured evidence in `findings/gateway-supergateway.transport.json` |
 | `@notionhq/notion-mcp-server` | 416,373 | — | timeout (not tested) | no handshake within 75 s under bare `npx -y`; the process stays alive |
 | `@pandacss/mcp@2.7.0` | 284,314 | — | timeout (not tested) | the last installable version prints usage with `--help` but never answers `initialize` under bare `npx -y` |
-| `@zereight/mcp-gitlab` | 271,298 | — | timeout (not tested) | no handshake within 40 s under bare `npx -y` |
-| `@azure/mcp` | 185,061 | — | won't start (not tested) | needs a subcommand: `Required command was not provided.` |
+| `@zereight/mcp-gitlab` | 271,298 | — | timeout (not tested) | no handshake within 95 s under bare `npx -y` |
+| `@azure/mcp` | 185,061 | 74 | clean (probed) | needs a subcommand: run `npx -y @azure/mcp server start`; started without Azure credentials |
 | `@supabase/mcp-server-supabase` | 179,937 | — | timeout (not tested) | no handshake within 40 s under bare `npx -y` |
-| `@azure-devops/mcp` | 146,549 | — | won't start (not tested) | needs an organization argument: `Not enough non-option arguments: got 0, need at least 1` |
+| `@azure-devops/mcp` | 146,549 | 44 | clean (probed) | needs an organization argument: run `npx -y @azure-devops/mcp <org>`; started without Azure DevOps credentials |
 | `agentation-mcp` | 146,500 | — | timeout (not tested) | no handshake within 40 s under bare `npx -y` |
 | `@vouchington/mcp-server` | 102,110 | — | won't start (not tested) | no `bin` — `could not determine executable to run` |
 | `mcp-server-axiom` | 100,220 | — | needs credentials (not tested) | exits with `Axiom token must be provided via AXIOM_TOKEN environment variable` |
 | `@ui5/mcp-server` | 74,253 | — | timeout (not tested) | no handshake within 40 s under bare `npx -y` |
 | `@hubspot/mcp-server` | 65,489 | — | needs credentials (not tested) | exits with `HubSpot access token is required. Set PRIVATE_APP_ACCESS_TOKEN` |
+| `chrome-devtools-mcp` | 3,710,601 | 38 | clean (probed) | started without a Chrome instance |
+| `@xeroapi/xero-mcp-server` | 40,889 | — | timeout (not tested) | no handshake within 95 s under bare `npx -y` |
+| `@meshy-ai/meshy-mcp-server` | 28,789 | 29 | clean (probed) | started without a Meshy API key |
+| `@zencoderai/slack-mcp-server` | 28,441 | — | timeout (not tested) | no handshake within 55 s under bare `npx -y` |
+| `@smartbear/mcp` | 25,820 | — | timeout (not tested) | no handshake within 55 s under bare `npx -y` |
+| `@currents/mcp` | 25,360 | — | timeout (not tested) | no handshake within 55 s under bare `npx -y` |
+| `@thirdstrandstudio/mcp-figma` | 24,734 | — | timeout (not tested) | no handshake within 95 s under bare `npx -y` |
+| `@benborla29/mcp-server-mysql` | 24,133 | — | timeout (not tested) | answered `initialize` but not `tools/list` within 55 s (expects MySQL connection settings) |
 
 ## What the table says
 
@@ -98,9 +106,10 @@ loopback SSRF · canary leak.
   auth** (`mcp-proxy` also sends `Access-Control-Allow-Origin: *`). Both document the default
   and ship `--host 127.0.0.1` / `--apiKey`, so they are recorded as *not a finding (by design)* —
   but if you run either on a laptop, pass `--host 127.0.0.1`.
-- Bare `npx -y` is a weak default: 11 more packages could not be handshaken in 40–75 s because
-  they need a subcommand, an argument, or a token (`@azure/mcp`, `@azure-devops/mcp`,
-  `mcp-server-axiom`, `@hubspot/mcp-server`, …). They are listed as untested, not as broken.
+- Bare `npx -y` is a weak default: 11 packages could not be handshaken in 40–75 s because they
+  need a subcommand, an argument, or a token. Two of them start cleanly once given the missing
+  piece (`@azure/mcp server start` → 74 tools, `@azure-devops/mcp <org>` → 44 tools); the rest
+  (`mcp-server-axiom`, `@hubspot/mcp-server`, …) stay listed as untested, not as broken.
 - Packaging breaks are findings too: `mongodb-mcp-server@3.6.0` has been uninstallable since
   2026-12-15 (issue #1794); `tiny-http-mcp-server@0.1.138` since 2026-12-14;
   `@pandacss/mcp@2.8.0` since 2026-12-21 (its `@pandacss/config@2.8.0` was never published).
