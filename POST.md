@@ -9,7 +9,7 @@ Chinese version: [`POST.zh-CN.md`](POST.zh-CN.md)
 
 ## Show HN
 
-**Title:** Show HN: Mcpsmelt – I checked 74 MCP servers with behavioural probes; 37 clean, 1 medium, 33 untested
+**Title:** Show HN: Mcpsmelt – I checked 74 MCP servers with behavioural probes; 43 clean, 1 medium, 27 untested
 
 **Body:**
 
@@ -28,9 +28,12 @@ canary leak). Every finding ships with the raw JSON-RPC transcript and a minimal
 
 Current ledger (74 servers, 2026-12-22):
 
-- **37 clean (probed)** — including all the reference implementations, `mcp-server-git`, and
-  `chrome-devtools-mcp` (3.7M/wk, 38 tools). `@azure/mcp` and `@azure-devops/mcp` are clean too
-  once you give them what they ask for (`server start`, an org argument).
+- **43 clean (probed)** — including all the reference implementations, `mcp-server-git`, and
+  `chrome-devtools-mcp` (3.7M/wk, 38 tools). Eight are clean once you give them what they ask
+  for: `@azure/mcp` and `@azure-devops/mcp` (`server start`, an org argument), and six more that
+  only needed a token or flag — `@notionhq/notion-mcp-server`, `@zereight/mcp-gitlab`,
+  `@supabase/mcp-server-supabase`, `@xeroapi/xero-mcp-server`, `@currents/mcp`,
+  `@thirdstrandstudio/mcp-figma` (a dummy value was enough to reach the handshake).
 - **1 finding (medium)** — `server-pdf` listens on `0.0.0.0:3001`, answers `initialize`/`tools/list`
   without auth, and sends `Access-Control-Allow-Origin: *` — its own log warns about the
   binding. It *does* block local paths outside an allowlist and plain-http URLs, which is why
@@ -40,11 +43,11 @@ Current ledger (74 servers, 2026-12-22):
   are gateways: `mcp-proxy` (877k/wk) and `supergateway` (117k/wk) expose the stdio server they
   wrap on every interface with no inbound auth by default (both document that and ship
   `--host 127.0.0.1` / `--apiKey`).
-- **33 not tested** — `mongodb-mcp-server` (3.6.0 can't even be installed: missing npm
+- **27 not tested** — `mongodb-mcp-server` (3.6.0 can't even be installed: missing npm
   dependency, issue mongodb-js/mongodb-mcp-server#1794), `tiny-http-mcp-server` (0.1.138
   cannot install: dependency alias points at a nonexistent npm scope), `mcp-server-sqlite`
   (won't start under current `mcp`), `axe-mcp-server` and `@ivotoby/openapi-mcp-server`
-  (handshake timeout); `kubernetes-mcp-server` and `@apify/actors-mcp-server` (need a kubeconfig / `APIFY_TOKEN` before they will handshake), `podman-mcp-server` and `@browserstack/mcp-server` (handshake timeout), `@anyproto/anytype-mcp` (needs a running Anytype API), `argocd-mcp` (needs an argocd URL argument), `@brave/brave-search-mcp-server` (needs `BRAVE_API_KEY`), `slack-mcp-server` (needs Slack tokens), `mcps-logger` (stays alive but never answers `initialize`), `@pandacss/mcp` (2.8.0 cannot install: it pins `@pandacss/config@2.8.0`, which was never published; 2.7.0 works), `@sentry/mcp-server` (needs `auth login`), and `@storybook/mcp` / `@voltagent/mcp-server` (no `bin` — library packages, nothing for `npx` to run), plus 15 more that bare `npx -y` could not handshake within 55–95 s: `@notionhq/notion-mcp-server`, `@pandacss/mcp@2.7.0`, `@zereight/mcp-gitlab`, `@supabase/mcp-server-supabase`, `agentation-mcp`, `@vouchington/mcp-server` (no `bin`), `mcp-server-axiom` (needs `AXIOM_TOKEN`), `@ui5/mcp-server`, `@hubspot/mcp-server` (needs `PRIVATE_APP_ACCESS_TOKEN`), `@xeroapi/xero-mcp-server`, `@zencoderai/slack-mcp-server`, `@smartbear/mcp`, `@currents/mcp`, `@thirdstrandstudio/mcp-figma`, `@benborla29/mcp-server-mysql` (answers `initialize`, not `tools/list`). They are marked untested, not clean.
+  (handshake timeout); `kubernetes-mcp-server` and `@apify/actors-mcp-server` (need a kubeconfig / `APIFY_TOKEN` before they will handshake), `podman-mcp-server` and `@browserstack/mcp-server` (handshake timeout), `@anyproto/anytype-mcp` (needs a running Anytype API), `argocd-mcp` (needs an argocd URL argument), `@brave/brave-search-mcp-server` (needs `BRAVE_API_KEY`), `slack-mcp-server` (needs Slack tokens), `mcps-logger` (stays alive but never answers `initialize`), `@pandacss/mcp` (2.8.0 cannot install: it pins `@pandacss/config@2.8.0`, which was never published; 2.7.0 works), `@sentry/mcp-server` (needs `auth login`), and `@storybook/mcp` / `@voltagent/mcp-server` (no `bin` — library packages, nothing for `npx` to run), plus 9 more that still would not handshake within 55–95 s even after a retry with dummy tokens where we could guess them: `@pandacss/mcp@2.7.0`, `agentation-mcp`, `@vouchington/mcp-server` (no `bin`), `mcp-server-axiom` (needs `AXIOM_TOKEN`), `@ui5/mcp-server`, `@hubspot/mcp-server` (needs `PRIVATE_APP_ACCESS_TOKEN`), `@zencoderai/slack-mcp-server`, `@smartbear/mcp`, `@benborla29/mcp-server-mysql` (answers `initialize`, not `tools/list`). They are marked untested, not clean.
 
 Two things I'd ask for feedback on:
 
@@ -59,7 +62,7 @@ flawed reference server plus a fixed twin, so you can check that the probes dist
 
 ## r/mcp
 
-**Title:** I ran six behavioural probes against 74 MCP servers — 37 clean, one medium, thirty-three untested
+**Title:** I ran six behavioural probes against 74 MCP servers — 43 clean, one medium, twenty-seven untested
 
 Same body as above, plus: "If you maintain a server and want it in the ledger, reply with the
 repo and the start command; I'll run it and publish the result either way, including clean."
