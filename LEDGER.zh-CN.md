@@ -101,6 +101,24 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@unthread-io/mcp-server` | 2,274 | — | won't start（未测） | 模块加载即崩（stderr 是 Node loader 堆栈），未握手 |
 | `outline-mcp-server` | 5,033 | — | needs credentials（未测） | 默认就是 HTTP 服务：绑 `127.0.0.1:6060` `/mcp`，无 key 的 POST 回 `API key required: Set OUTLINE_API_KEY environment variable or provide x-outline-api-key header`；stdio 握手不应答；仅回环、无 CORS 头 |
 | `@sap/mdk-mcp-server` | 7,138 | — | timeout（未测） | 裸 `npx -y` 35 秒内未握手 |
+| `@ory/mcp-server` | 15,168 | 54 | clean（已探针） | 仅 stdio |
+| `@jpisnice/shadcn-ui-mcp-server` | 11,033 | 10 | clean（已探针） | 仅 stdio |
+| `@abgov/adsp-sdk-mcp-server` | 4,880 | 15 | clean（已探针） | 仅 stdio |
+| `@knorq/docx-mcp-server` | 3,846 | 27 | clean（已探针） | 仅 stdio |
+| `actual-mcp-server` | 3,599 | 15 | clean（已探针） | 裸 `npx -y` 只打印用法并挂起；要 `--stdio` 加假的 `ACTUAL_SERVER_URL` / `ACTUAL_PASSWORD` / `ACTUAL_BUDGET_SYNC_ID`，超时放到 70 秒才过 |
+| `excalidraw-mcp-server` | 2,448 | 16 | clean（已探针） | 握手慢于 35 秒，70 秒通过 |
+| `@configcat/mcp-server` | 2,313 | 96 | clean（已探针） | 仅 stdio |
+| `infranodus-mcp-server` | 2,291 | 44 | clean（已探针） | 仅 stdio |
+| `@octopusdeploy/mcp-server` | 2,096 | 30 | clean（已探针） | 缺 `OCTOPUS_SERVER_URL` 直接退出；假 `OCTOPUS_SERVER_URL` + `OCTOPUS_API_KEY` → 30 个工具 |
+| `@apex-inc/mcp-server` | 1,892 | 12 | clean（已探针） | 仅 stdio |
+| `mcp-server-scf` | 1,779 | 26 | clean（已探针） | 仅 stdio |
+| `@mindstone/mcp-server-office` | 1,621 | — | timeout（未测） | 裸 `npx -y` 70 秒内没完成握手 |
+| `figma-mcp-server` | 1,456 | 55 | clean（已探针） | 缺 `FIGMA_API_KEY` 直接退出；假 key → 55 个工具（只验了握手与工具面，没调真实 API） |
+| `@llmindset/hf-mcp-server` | 1,251 | 3 | not a finding（按设计） | stdio 模式同时开了 `*:3000`（本地网页 UI），日志却写 `localhost:3000`；但 Host 白名单会拒绝所有非 localhost/127.0.0.1 的请求（403，`Host … is not allowed`），无 ACAO，`POST /mcp` 404 —— 有护栏，与 `agentation-mcp` 同类；证据 `findings/hf-mcp.transport.json` |
+| `accessflow-mcp-server` | 1,243 | 4 | clean（已探针） | 仅 stdio |
+| `@agent-inspect/mcp-server` | 1,242 | 23 | clean（已探针） | 仅 stdio |
+| `@flexprice/mcp-server` | 1,228 | — | timeout（未测） | 裸 `npx -y` 70 秒内没完成握手 |
+| `@remnux/mcp-server` | 1,468 | 19 | clean（已探针） | 仅 stdio |
 
 ## 这张表说明了什么
 
@@ -125,7 +143,7 @@ English: [`LEDGER.md`](LEDGER.md)
   `@ui5/mcp-server` + 多等一会儿 → 10、`@zencoderai/slack-mcp-server` + 假 `SLACK_BOT_TOKEN`/`SLACK_TEAM_ID` → 8）；
   其余（`mcp-server-axiom`、`@hubspot/mcp-server` 等）仍记为未测，不是坏了。
   假 token 就足以完成握手，所以这里的 clean 只覆盖工具面。
-- `agentation-mcp` 展示了 transport 问题的另一面：它绑了 `*:4747`、README 却写仅回环，但它对非回环请求回 403、对外来 `Origin` 也回 403——因此 *not a finding*。它和 case 001 的差别在于有没有护栏，而不在于默认值。
+- `agentation-mcp` 展示了 transport 问题的另一面：它绑了 `*:4747`、README 却写仅回环，但它对非回环请求回 403、对外来 `Origin` 也回 403——因此 *not a finding*。它和 case 001 的差别在于有没有护栏，而不在于默认值。同类第二个样本：`@llmindset/hf-mcp-server` 在 stdio 模式下也开了 `*:3000`，但 Host 白名单把非 localhost/127.0.0.1 的请求一律回 403（`findings/hf-mcp.transport.json`）。
 - 打包坏了也算发现：`mongodb-mcp-server@3.6.0` 自 2026-12-15 起就装不上（issue #1794）；`tiny-http-mcp-server@0.1.138` 自 2026-12-14 起；`@pandacss/mcp@2.8.0` 自 2026-12-21 起（它依赖的 `@pandacss/config@2.8.0` 根本没发）。其中 `tiny-http-mcp-server` **已修好**：0.1.141 可装、仅回环且有 Origin 护栏（#805 已 close）。
 
 ## 下一步
