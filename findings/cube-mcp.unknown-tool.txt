@@ -1,0 +1,12 @@
+### package
+@edgescaleai/cube-mcp 0.4.0 (serverInfo: name cube-agent, version 1.30.0) — 52 tools, 4,764 weekly downloads (npm text-search roster)
+### command
+npx -y @edgescaleai/cube-mcp
+### date
+2026-12-22T22:20Z (UTC)
+### raw exchange (from edgescaleai__cube-mcp.raw.jsonl)
+send: {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "mcpsmelt_tool_that_does_not_exist", "arguments": {}}}
+stderr: WARNING:mcp.server.lowlevel.server:Tool 'mcpsmelt_tool_that_does_not_exist' not listed, no validation will be performed
+recv: {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"Unknown tool: mcpsmelt_tool_that_does_not_exist"}],"isError":false}}
+### verdict
+finding (medium): proto.unknown_tool — tools/call for a tool name that is not in tools/list returned a normal JSON-RPC result with isError:false and the message 'Unknown tool: …' in text, instead of a -32602 protocol error. Same contract break as @roychri/mcp-server-asana#69 and mysql-mcp-server. The npm metadata points at github.com/edgescaleai/cube-mcp, which is 404 (no public tracker to file on).

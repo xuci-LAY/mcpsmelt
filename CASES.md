@@ -81,3 +81,58 @@ for "read my PDFs"), those documents are readable by whoever reaches the port.
 
 Issue opened upstream with this reproduction; PR offered. Nothing was pointed at anyone
 else's infrastructure — every check ran against a local process on this machine.
+
+---
+
+# Case 002 — `@edgescaleai/cube-mcp` (npm, 4,764 downloads/week)
+
+**Verdict: medium.** `tools/call` for a tool that is not in `tools/list` returns a normal
+JSON-RPC `result` with `isError: false` and the error buried in text, instead of a `-32602`
+protocol error. Same contract break as `@roychri/mcp-server-asana` #69 and `mysql-mcp-server`.
+
+**Upstream:** npm metadata points at `github.com/edgescaleai/cube-mcp`, which is 404 — no
+public tracker to file on (recorded here so it can be handed over if a repo appears).
+
+**Build tested:** 0.4.0 package (serverInfo `cube-agent` 1.30.0, 52 tools), `npx -y @edgescaleai/cube-mcp`, Linux.
+
+```bash
+python3 check.py --name @edgescaleai/cube-mcp --cmd "npx -y @edgescaleai/cube-mcp"
+```
+
+Transcript (`findings/cube-mcp.unknown-tool.txt`):
+
+```
+send → {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"mcpsmelt_tool_that_does_not_exist","arguments":{}}}
+recv ← {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"Unknown tool: mcpsmelt_tool_that_does_not_exist"}],"isError":false}}
+```
+
+Fix: raise the SDK's unknown-tool error (JSON-RPC `-32602`) instead of catching it and wrapping
+it in a text result.
+
+---
+
+# Case 003 — `threejs-devtools-mcp` (npm, 9,255 downloads/week)
+
+**Verdict: low.** The stdio binary starts a devtools bridge with a host-less
+`httpServer.listen(port)`, so Node binds all interfaces while the browser only needs localhost.
+No Host/Origin check and no token: from the LAN IP, `/__devtools_status` and `/bridge.js`
+(`Access-Control-Allow-Origin: *`) answer `200`, and an unauthenticated WebSocket upgrade gets
+`101`. Every path is proxied to the auto-detected dev server.
+
+**Upstream:** https://github.com/DmitriyGolub/threejs-devtools-mcp (issue not filed yet).
+
+**Build tested:** 0.5.0, stdio bin (`npx -y threejs-devtools-mcp`), Linux.
+
+```bash
+BRIDGE_PORT=19422 npx -y threejs-devtools-mcp &
+ss -ltn | grep 19422                     # LISTEN *:19422
+curl -s http://<LAN-IP>:19422/__devtools_status
+curl -sI http://<LAN-IP>:19422/bridge.js # Access-Control-Allow-Origin: *
+```
+
+Full transcript: `findings/threejs-devtools-mcp.transport.txt`. Note: the automated check also
+flagged `/mcp` as unauthenticated; that was a sandbox artefact (the bridge proxied `/mcp` to an
+unrelated local Caddy on :8080) and is **not** part of this finding.
+
+Fix: `httpServer.listen(port, '127.0.0.1')` and reject WebSocket upgrades whose Origin/Host is
+not the loopback URL.

@@ -78,3 +78,47 @@ data: {"result":{"tools":[{"name":"list_pdfs",...},{"name":"read_pdf_bytes",
 
 已带这份复现向上游开了 issue，并提出可提 PR。没有对任何不属于我们的基础设施发起请求——
 所有检查都跑在这台机器上的本地进程上。
+
+---
+
+# 案例 002 —— `@edgescaleai/cube-mcp`（npm，4,764 下载/周）
+
+**结论：medium。** 对不在 `tools/list` 里的工具名发 `tools/call`，返回的是普通 JSON-RPC `result`、`isError: false`，错误埋在文本里，而不是 `-32602` 协议错误。与 `@roychri/mcp-server-asana` #69、`mysql-mcp-server` 同一类契约破坏。
+
+**上游：** npm 元数据指向 `github.com/edgescaleai/cube-mcp`，该页 404 —— 没有公开 tracker 可提（先记录在此，日后出现仓库可直接交接）。
+
+**测试版本：** 包 0.4.0（serverInfo `cube-agent` 1.30.0，52 工具），`npx -y @edgescaleai/cube-mcp`，Linux。
+
+```bash
+python3 check.py --name @edgescaleai/cube-mcp --cmd "npx -y @edgescaleai/cube-mcp"
+```
+
+原始记录（`findings/cube-mcp.unknown-tool.txt`）：
+
+```
+send → {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"mcpsmelt_tool_that_does_not_exist","arguments":{}}}
+recv ← {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"Unknown tool: mcpsmelt_tool_that_does_not_exist"}],"isError":false}}
+```
+
+修法：把未知工具抛成 JSON-RPC `-32602`，而不是捕获后包成文本结果。
+
+---
+
+# 案例 003 —— `threejs-devtools-mcp`（npm，9,255 下载/周）
+
+**结论：low。** stdio 二进制用不带 host 的 `httpServer.listen(port)` 启动 devtools 桥，Node 因此绑所有网卡，而浏览器只需要 localhost。无 Host/Origin 校验、无 token：从局域网 IP 访问，`/__devtools_status` 与 `/bridge.js`（带 `Access-Control-Allow-Origin: *`）回 `200`，无凭据 WebSocket 升级回 `101`；所有路径都被代理给它自动探测到的 dev server。
+
+**上游：** https://github.com/DmitriyGolub/threejs-devtools-mcp（issue 尚未提交）。
+
+**测试版本：** 0.5.0，stdio bin（`npx -y threejs-devtools-mcp`），Linux。
+
+```bash
+BRIDGE_PORT=19422 npx -y threejs-devtools-mcp &
+ss -ltn | grep 19422                     # LISTEN *:19422
+curl -s http://<LAN-IP>:19422/__devtools_status
+curl -sI http://<LAN-IP>:19422/bridge.js # Access-Control-Allow-Origin: *
+```
+
+完整记录：`findings/threejs-devtools-mcp.transport.txt`。注意：自动检查里还把 `/mcp` 报成了无鉴权，那是沙箱假象（桥把 `/mcp` 代理到了本机 :8080 上无关的 Caddy），**不**计入本 finding。
+
+修法：`httpServer.listen(port, '127.0.0.1')`，并拒绝 Origin/Host 不是回环 URL 的 WebSocket 升级。

@@ -1,0 +1,45 @@
+### date
+2026-12-22T22:26:13Z
+### package
+threejs-devtools-mcp 0.5.0 (serverInfo: name threejs-devtools) — repo DmitriyGolub/threejs-devtools-mcp, 9,255 weekly downloads (npm text-search roster)
+### command
+BRIDGE_PORT=19422 npx -y threejs-devtools-mcp   (default stdio bin; BRIDGE_PORT only pins the port so it is easy to read)
+### log
+[threejs-devtools] Found running dev server on port 8080
+[threejs-devtools-mcp] Proxy: http://localhost:19422 → http://localhost:8080
+[threejs-devtools] Opened http://localhost:19422 in system browser
+### ss
+LISTEN 0      511                *:19422            *:*    users:(("node",pid=7000,fd=21))        
+### host eth0 ip: 9.136.124.149
+### GET /__devtools_status via eth0 IP (not loopback)
+HTTP/1.1 200 OK
+Content-Type: application/json
+Date: Tue, 22 Dec 2026 22:26:31 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"connected":false,"port":19422,"target":"http://localhost:8080","remote":false}
+### GET /bridge.js headers via eth0 IP
+HTTP/1.1 200 OK
+Content-Type: application/javascript
+Access-Control-Allow-Origin: *
+Cache-Control: no-cache
+Date: Tue, 22 Dec 2026 22:26:31 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+### GET /bridge.js size
+122780
+### websocket upgrade from eth0 IP (no Origin, no token)
+HTTP/1.1 101 Switching Protocols
+Upgrade: websocket
+Connection: Upgrade
+Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=
+
+### correction
+The automated check also printed transport.no_auth on http://127.0.0.1:<port>/mcp. That was a sandbox artefact: in this VM a Caddy on :8080 answers /mcp with an unrelated "Sandbox MCP Tools" server, the bridge auto-detected :8080 as the "dev server" ("Found running dev server on port 8080") and proxied /mcp to it. /mcp is not served by threejs-devtools-mcp itself — remove that flag from the automated result.
+### verdict
+finding (low): the stdio binary starts its devtools bridge with httpServer.listen(this.port) — no host argument, so Node binds all interfaces (*:19422 above, 0.0.0.0/:: equivalent), where the browser it drives only needs http://localhost. There is no Host/Origin check and no token: a request to the machine's LAN IP returns /__devtools_status, serves /bridge.js (122,780 B, Access-Control-Allow-Origin: *), and a WebSocket upgrade from the LAN IP with no Origin header is accepted with 101 Switching Protocols (this is the socket the MCP server treats as its bridge client). Anyone on the LAN, or any page that opens ws://localhost:<port>, can reach the bridge and the proxied dev server (here it proxied all paths to the auto-detected localhost:8080). Default BRIDGE_PORT is 9222 (falls back to an ephemeral port when 9222 is taken, as in this run).
+Suggested fix: httpServer.listen(this.port, '127.0.0.1') (or 'localhost'), and reject WebSocket upgrades whose Origin/Host is not the loopback URL. Reproduced 2026-12-22 against 0.5.0.
