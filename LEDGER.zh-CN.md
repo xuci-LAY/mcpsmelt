@@ -283,6 +283,36 @@ English: [`LEDGER.md`](LEDGER.md)
 | `ha-mcp-dev` (PyPI) | 4,799 | — | won't start（未测） | `uvx` 解析不了它的预发布约束（`ha-mcp-dev>10.0.0.dev4142,<10.0.0.dev4144 … pre-releases weren't enabled`） |
 | `github-mcp-extensions` (PyPI) | 3,559 | — | won't start（未测） | `ModuleNotFoundError: No module named 'mcp.server.fastmcp'`（`mcp` 2.x SDK 已移除） |
 | `ose-knowledge-mcp` (PyPI) | 1,453 | — | timeout（未测） | 首次启动拉 `torch` + 93 个包，50 s 内未完成 `initialize` |
+| `@playwright/mcp` | 13,624,236 | 25 | clean（已探针） | npm 搜索名录；`npx -y @playwright/mcp` stdio → 25 工具（0.0.88）。加 `--port <n>` 后只在 `127.0.0.1` 上开 HTTP/SSE；`Host` 不是 localhost / 127.0.0.1 / [::1] 一律 `403`；无 `Access-Control-Allow-Origin`；外来 Origin 的预检回 `400` —— 护栏样本（`findings/playwright-mcp.transport.txt`） |
+| `@bytebase/dbhub` | 866,784 | 2 | clean（已探针） | `npx -y @bytebase/dbhub --demo` → 2 工具。`--transport http` 是显式选项：绑 `0.0.0.0:8080`、默认无鉴权（启动时都会打印），但有 Host/Origin 白名单（回环 + 本机主机名/IP），外来 Host/Origin 回 `403`，CORS 只允许 `http://localhost`（不是 `*`）；本机用请加 `--host 127.0.0.1 --auth-token`（`findings/bytebase-dbhub.transport.txt`） |
+| `@volcengine/kickart-open-mcp` | 377,961 | 12 | clean（已探针） | npm 搜索名录；仅 stdio |
+| `@hypic/retouchpro-mcp` | 119,387 | 31 | clean（已探针） | npm 搜索名录；仅 stdio |
+| `firecrawl-mcp` | 176,613 | 26 | clean（已探针） | stdio → 26 工具（keyless 模式）；`HTTP_STREAMABLE_SERVER=true` 绑 `127.0.0.1`，没 `FIRECRAWL_API_KEY` / OAuth / `FIRECRAWL_API_URL` 时拒绝以 HTTP 启动；README 写明 Host/Origin 白名单（`FIRECRAWL_MCP_ALLOWED_HOSTS`）（`findings/firecrawl-mcp.transport.txt`） |
+| `@launchdarkly/mcp-server` | 128,874 | 30 | clean（已探针） | `npx -y -p @launchdarkly/mcp-server mcp start` → 30 工具；`--transport sse` 默认 `127.0.0.1:2718`，没有 `--auth-token` 时**拒绝** `--host 0.0.0.0`（`--auth-token is required when the SSE transport listens on a non-loopback host`）（`findings/launchdarkly-mcp.transport.txt`） |
+| `@netlify/mcp` | 133,143 | 12 | clean（已探针） | npm 搜索名录；仅 stdio |
+| `@kubb/mcp` | 107,785 | 8 | clean（已探针） | npm 搜索名录；仅 stdio |
+| `@transcend-io/mcp-server-config` | 60,629 | 5 | clean（已探针） | 假 `TRANSCEND_API_KEY` → 5 工具 |
+| `@transcend-io/mcp-server-admin` | 16,217 | 12 | clean（已探针） | 假 `TRANSCEND_API_KEY` → 12 工具 |
+| `@transcend-io/mcp-server-workflows` | 16,079 | 5 | clean（已探针） | 假 `TRANSCEND_API_KEY` → 5 工具 |
+| `@transcend-io/mcp-server-preferences` | 16,078 | 12 | clean（已探针） | 假 `TRANSCEND_API_KEY` → 12 工具 |
+| `@transcend-io/mcp-server-policy` | 15,360 | 4 | clean（已探针） | 假 `TRANSCEND_API_KEY` → 4 工具 |
+| `@transcend-io/mcp-server-consent` | 13,550 | 21 | clean（已探针） | 假 `TRANSCEND_API_KEY` → 21 工具 |
+| `@transcend-io/mcp-server-discovery` | 11,969 | 6 | clean（已探针） | 假 `TRANSCEND_API_KEY` → 6 工具 |
+| `@transcend-io/mcp-server-assessment` | 11,744 | 16 | clean（已探针） | 假 `TRANSCEND_API_KEY` → 16 工具 |
+| `@transcend-io/mcp-server-custom-functions` | 11,402 | 5 | clean（已探针） | 假 `TRANSCEND_API_KEY` → 5 工具 |
+| `@transcend-io/mcp-server-privacy-center` | 11,265 | 6 | clean（已探针） | 假 `TRANSCEND_API_KEY` → 6 工具 |
+| `@transcend-io/mcp-server-docs` | 10,706 | 3 | clean（已探针） | 假 `TRANSCEND_API_KEY` → 3 工具 |
+| `@transcend-io/mcp-server-inventory` | 116,510 | — | needs credentials（未测） | `Error: No authentication provided. Set TRANSCEND_API_KEY, …` |
+| `@transcend-io/mcp-server-dsr` | 16,320 | — | timeout（未测） | 给了假 `TRANSCEND_API_KEY`，55 s 内仍无 `initialize`；stderr 空 |
+| `expo-mcp` | 285,619 | — | won't start（未测） | `Error: required option '--dev-server-url <devServerUrl>' not specified` |
+| `netsapiens-mcp` | 87,563 | — | needs credentials（未测） | `ConfigError: NETSAPIENS_API_URL is required (your NetSapiens host, …)` |
+| `@imgly/codesign-mcp` | 85,980 | — | needs credentials（未测） | 打印配置/环境变量说明后退出；需要登录（`login` 工具）或 `IMGLY_GATEWAY_API_KEY` |
+| `chatcut-desktop-mcp` | 464,314 | — | won't start（未测） | npm `EBADPLATFORM`：`wanted {"os":"darwin,win32"}` |
+| `@flightradar24/fr24api-mcp` | 103,544 | — | timeout（未测） | 55 s 内静默退出，stderr 空（需要 API key） |
+
+- 第三份名录来自 npm registry 文本搜索（`/-/v1/search?text=mcp` 前 1,000 条）与账本做差：新增 26 行 —— 19 个 clean、7 个未测。它抓到了我们一直漏掉的最大下载量 MCP 包：`@playwright/mcp`（13,624,236/周，25 工具），以及 `@bytebase/dbhub`（866,784/周）、`@volcengine/kickart-open-mcp`（377,961）、`expo-mcp`（285,619）、`firecrawl-mcp`（176,613）、`@netlify/mcp`（133,143）、`@launchdarkly/mcp-server`（128,874）、`@kubb/mcp`（107,785）、`@hypic/retouchpro-mcp`（119,387）、`chatcut-desktop-mcp`（464,314，仅 macOS/Windows）和 15 个 `@transcend-io/*` 子包（11 个给假 `TRANSCEND_API_KEY` 即 clean、1 个要凭据、1 个超时）。此前的 top-100 是关键词/评分排序而非纯下载量——按文本搜索才能找到名字里不带 "mcp server" 的包。
+- 又多了四个 transport 样本，全是护栏而不是漏掉的默认值：`@playwright/mcp --port` 只绑 `127.0.0.1`，外来 `Host` 回 `403`，不给 CORS；`@bytebase/dbhub --transport http` 绑 `0.0.0.0` 且默认无鉴权（启动时都打印），但外来 `Host`/`Origin` 回 `403`，CORS 只给 `http://localhost`；`firecrawl-mcp` 的 `HTTP_STREAMABLE_SERVER` 模式绑 `127.0.0.1` 且无凭据拒绝启动；`@launchdarkly/mcp-server` 的 SSE 默认 `127.0.0.1:2718`，非回环 `--host` 没有 `--auth-token` 拒绝启动。
+- 未测桶多了七个：`expo-mcp`（要 `--dev-server-url`）、`chatcut-desktop-mcp`（npm `EBADPLATFORM`，仅 darwin/win32）、`netsapiens-mcp`（要 `NETSAPIENS_API_URL`）、`@imgly/codesign-mcp`（要登录或 `IMGLY_GATEWAY_API_KEY`）、`@transcend-io/mcp-server-inventory`（要 `TRANSCEND_API_KEY`）、`@transcend-io/mcp-server-dsr` 与 `@flightradar24/fr24api-mcp`（超时）。
 
 ## 这张表说明了什么
 
@@ -329,6 +359,6 @@ English: [`LEDGER.md`](LEDGER.md)
 - 用它能兼容的 `mcp` 版本把 `mcp-server-sqlite` 拉起来（或者记为已归档）。
 - 用一个一次性的本地 DSN 审 `mongodb-mcp-server@3.6.0`（握手干净，27 工具）。
 - 给 `@fanyangmeng/ghost-mcp` 找仓库/tracker（npm 元数据里没有），找得到就报空描述那条 finding。
-- PyPI 名录已落盘（`data/top-mcp-pypi.csv`，83 行）。第二批测完（新增 13 行：7 clean、`mcpo` 按设计 CORS 记录、1 要凭据、3 起不来、1 超时）。CSV 里剩下的是库/框架（`fastmcp-*`、`langchain-mcp-adapters`、`mcp-agent`、`mcp-use`、`mcpadapt` 等）、扫描器或重复项。npm 前 100 只剩 14 个 `@transcend-io/*` 子包未入账。
+- PyPI 名录已落盘（`data/top-mcp-pypi.csv`，83 行）。第二批测完（新增 13 行：7 clean、`mcpo` 按设计 CORS 记录、1 要凭据、3 起不来、1 超时）。CSV 里剩下的是库/框架（`fastmcp-*`、`langchain-mcp-adapters`、`mcp-agent`、`mcp-use`、`mcpadapt` 等）、扫描器或重复项。npm 前 100 已补齐（14 个 `@transcend-io/*` 子包全部入账：11 clean + 1 要凭据 + 1 超时，另有更早的 `@transcend-io/mcp`）；第三份名录来自 npm registry 文本搜索，新增 26 行（19 clean、7 未测）。搜索列表里剩下未测的是 SDK/框架/插件（`fastmcp`、`@ai-sdk/mcp`、`mcp-remote`、`@hono/mcp`、`add-mcp`、`workers-mcp`、`@payloadcms/plugin-mcp` 等）。
 - 待提上游：`mysql-mcp-server`（designcomputer/mysql_mcp_server）与 `nextcloud-mcp-server`（cbcoutinho/nextcloud-mcp-server）。
 - 继续拿 harness 跑中小 server（周下载 5k–50k），有发现就报上游。
