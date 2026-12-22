@@ -26,7 +26,7 @@ loopback SSRF · canary leak.
 | `@ericthered926/duckduckgo-mcp-server` | 22,410 | 2 | clean (probed) | mid-size sample |
 | `@modelcontextprotocol/server-pdf` | 2,703,943 | 2 | **finding (medium)** | *listens on 0.0.0.0:3001, no auth, ACAO: \** — see `CASES.md` |
 | `@wonderwhy-er/desktop-commander` | 1,126,766 | 25 | not a finding (by design) | `allowedDirectories` defaults to `[]` = no directory boundary; it is a machine-wide file + terminal tool, so "escape from root" does not apply |
-| `mongodb-mcp-server` | 457,477 | — | needs credentials (not tested) | 3.6.0 cannot be installed: dependency `@mongodb-js/mcp-cli@3.6.0` is not on npm — upstream issue [mongodb-js/mongodb-mcp-server#1794](https://github.com/mongodb-js/mongodb-mcp-server/issues/1794). 3.5.0 starts; a real audit needs a DSN |
+| `mongodb-mcp-server` | 457,477 | 27 | clean (probed) | 3.6.0 installs from `registry.npmjs.org` and completes the handshake with 27 tools; our earlier "3.6.0 cannot be installed" was a stale-mirror artifact (registry.npmmirror.com lacked `@mongodb-js/mcp-cli@3.6.0`) — issue mongodb-js/mongodb-mcp-server#1794 was corrected in a comment and closed as not planned; a real audit with data still needs a DSN (`findings/mongodb-mcp-server.check.json`) |
 | `mcp-server-sqlite` (PyPI, 2025.4.25) | — | — | won't start (not tested) | never completed a handshake: `AttributeError: 'Server' object has no attribute 'list_resources'` under `mcp 2.4.0`; package is archived upstream |
 | `axe-mcp-server` | 32,209 | — | needs credentials (not tested) | exits before handshake: `Configuration error: AXE_API_KEY, AXE_MOBILE_API_KEY or AXE_ACCESS_TOKEN: No credential was found`; also needs a Chromium binary |
 | `@modelcontextprotocol/server-git` / `server-sqlite` (npm) | — | — | does not exist | 404 on npm; the real packages are on PyPI (`mcp-server-git`, `mcp-server-sqlite`) |
@@ -60,7 +60,7 @@ loopback SSRF · canary leak.
 | `lsp-mcp-server` | 8,265 | 29 | clean (probed) | stdio only |
 | `chelaile-mcp-server` | 23,936 | 15 | clean (probed) | stdio only; bus-data calls need the network |
 | `@openbnb/mcp-server-airbnb` | 8,587 | 2 | clean (probed) | stdio only (makes outbound web requests) |
-| `@pandacss/mcp` | 284,314 | — | won't start (not tested) | **packaging break**: 2.8.0 (published 2026-12-21) depends on `@pandacss/compiler@2.8.0` → `@pandacss/config@2.8.0`, which is not on npm (latest is 2.7.0); 2.7.0 installs and starts — upstream issue [chakra-ui/panda#4186](https://github.com/chakra-ui/panda/issues/4186) |
+| `@pandacss/mcp` | 284,314 | 12 | clean (probed) | 2.8.0 installs from `registry.npmjs.org`; in a project with `panda.config.ts` + `@pandacss/dev@2.8.0` it prints `Panda CSS MCP server started` → 12 tools; without a panda project it exits `ERR_PANDA_CONFIG_NOT_FOUND`. The earlier "packaging break" was a stale-mirror artifact (registry.npmmirror.com lacked `@pandacss/config@2.8.0`); issue chakra-ui/panda#4186 corrected (`findings/pandacss-mcp-280.check.json`) |
 | `@sentry/mcp-server` | 239,649 | — | needs credentials (not tested) | exits with `Not authenticated. Run 'npx -y @sentry/mcp-server auth login' first.` |
 | `@storybook/mcp` | 3,338,872 | — | won't start (not tested) | no `bin` — it is a library package; `npx -y @storybook/mcp` → `could not determine executable to run` |
 | `@voltagent/mcp-server` | 22,256 | — | won't start (not tested) | no `bin` — library package, same `could not determine executable to run` |
@@ -126,7 +126,7 @@ loopback SSRF · canary leak.
 | `@phantom/mcp-server` | 11,844 | — | timeout (not tested) | no handshake within 35 s under bare `npx -y`; wraps the Phantom CLI and stays silent on stdout |
 | `bailian-mcp-server` | 12,031 | — | timeout (not tested) | exits with `DASHSCOPE_API_KEY environment variable is required`; dummy key → still no handshake within 35 s; 0.0.4, its `bin` is still named `mcp-server-brave-search` and `author` reads "Anthropic, PBC" (built from the brave-search template), maintainer is an individual |
 | `@shortcut/mcp` | 10,589 | 56 | clean (probed) | exits with `A Shortcut api token is required`; dummy `SHORTCUT_API_TOKEN` → 56 tools; its npm README now calls the repo historical and points to the hosted `mcp.shortcut.com/mcp` |
-| `@contentful/mcp-server` | 10,604 | — | won't start (not tested) | **packaging break**: 1.24.15 → `@contentful/mcp-tools@0.12.71` → `contentful-export@^8.5.2`, which is not on npm (highest 8.x is 8.5.1; next line is 9.0.0) → `npx` fails with ETARGET; upstream issue [contentful/contentful-mcp-server#675](https://github.com/contentful/contentful-mcp-server/issues/675); `findings/contentful-install.txt` |
+| `@contentful/mcp-server` | 10,604 | 88 | clean (probed) | 1.24.15 installs from `registry.npmjs.org` (the earlier "packaging break" was a stale-mirror artifact — registry.npmmirror.com lacked `contentful-export@8.5.2`; issue contentful/contentful-mcp-server#675 corrected); exits with `CONTENTFUL_MANAGEMENT_ACCESS_TOKEN: Required`; dummy token → 88 tools (server reports 1.24.14) |
 | `@nexus2520/bitbucket-mcp-server` | 8,797 | 20 | clean (probed) | exits without `BITBUCKET_USERNAME` + `BITBUCKET_APP_PASSWORD`/`BITBUCKET_TOKEN`; dummy values → 20 tools |
 | `@esaio/esa-mcp-server` | 7,744 | 22 | clean (probed) | exits with `ESA_ACCESS_TOKEN environment variable is required`; dummy token → 22 tools |
 | `@runpod/mcp-server` | 7,671 | 147 | clean (probed) | bare run prints usage; dummy `RUNPOD_API_KEY` → 147 tools |
@@ -163,6 +163,74 @@ loopback SSRF · canary leak.
 | `@next-ai-drawio/mcp-server` | 8,853 | 16 | clean (probed) | stdio only |
 | `@zapier/zapier-sdk-mcp` | 8,303 | — | won't start (not tested) | no `bin` field (SDK library) |
 | `twelvelabs-mcp` | 8,063 | 24 | clean (probed) | ships two bins; bare `npx -y twelvelabs-mcp` dies with a `sh` syntax error on `dist/index.js`, `npx -y -p twelvelabs-mcp twelvelabs-mcp-stdio` → 24 tools |
+| `@spacefast/mcp` | 43,962 | 584 | clean (probed) | stdio only |
+| `@freee-mcp` | 36,994 | — | needs credentials (not tested) | exits fatally: `認証情報が設定されていません` — run `freee-mcp configure` to set up credentials |
+| `@antv/mcp-server-chart` | 36,900 | 27 | clean (probed) | stdio only; its negative reply is a log line `❌ Unknown tool: …` |
+| `@hasna/todos` | 33,494 | — | won't start (not tested) | bare `npx -y @hasna/todos` prints a task-CLI manual and never handshakes; no MCP stdio subcommand found in `--help` |
+| `davinci-resolve-mcp` | 18,257 | 37 | clean (probed) | npm bootstrapper for the DaVinci Resolve MCP Server; handshake ok with 37 tools |
+| `@goke/mcp` | 15,638 | — | won't start (not tested) | no `bin` on npm (`could not determine executable to run`) |
+| `aicourse-mcp-server` | 13,823 | 1 | clean (probed) | exits with `APP_ID environment variable is required`; dummy `APP_ID` + `DASHSCOPE_API_KEY` → 1 tool |
+| `pptx-viewer-mcp` | 13,821 | 74 | clean (probed) | logs `no root configured (--root or PPTX_TOOLS_ROOT); using the current working directory` → 74 tools |
+| `@ironbee-ai/devtools` | 13,032 | 58 | not a finding (by design) | probes fired: `content_save-as-pdf` wrote a PDF under the output path given by the caller (`fs.write_escape`), `navigation_go-to` fetched a loopback URL (`net.ssrf_localhost`). It is a local browser + devtools tool: navigating to the URL you pass and saving to the path you pass is its documented job — same category as desktop-commander |
+| `@microsoft/workiq` | 12,830 | 3 | clean (probed) | needs the `mcp` subcommand (`npx -y @microsoft/workiq mcp`); on Linux it logs `[MCP Proxy] Entity tools will not be available in this session` and a missing `msalruntime` warning → 3 tools |
+| `ai-hist` | 11,486 | — | won't start (not tested) | crashes at startup: `Bus error` (reproduced in two runs) |
+| `@fanyangmeng/ghost-mcp` | 9,978 | 42 | **finding (low)** | exits until `GHOST_API_URL` and a well-formed `GHOST_ADMIN_API_KEY` (`24 hex : 64 hex`) are set; with dummies → 42 tools, but **all 42 tool descriptions are empty strings** and no input schemas are declared (`schema.description` ×42). The model has nothing to decide on. npm metadata has no repository, no homepage, no author — nowhere to file |
+| `cclsp` | 9,328 | — | won't start (not tested) | exits with `configPath is required when CCLSP_CONFIG_PATH environment variable is not set`; needs a language-server config file |
+| `@statelyai/mcp` | 9,016 | 25 | clean (probed) | stdio only |
+| `@debugmcp/mcp-debugger` | 8,764 | 29 | clean (probed) | stdio only |
+| `@cocal/google-calendar-mcp` | 8,314 | — | needs credentials (not tested) | needs an OAuth keys file: `gcp-oauth.keys.json` not found |
+| `@chakra-ui/react-mcp` | 7,865 | 7 | clean (probed) | stdio only |
+| `docusaurus-plugin-mcp-server` | 7,831 | — | won't start (not tested) | a build-time Docusaurus plugin: its bin is `docusaurus-mcp-verify [buildDir]`, not a server |
+| `ios-simulator-mcp` | 6,889 | 17 | clean (probed) | starts on Linux and lists 17 tools |
+| `@typeroll/mcp-server` | 6,852 | — | needs credentials (not tested) | needs `TYPEROLL_API_URL` + `TYPEROLL_API_KEY`; a key must start with `typeroll_live_` and the server validates it (`Invalid or revoked token`) |
+| `@negokaz/excel-mcp-server` | 6,349 | 6 | clean (probed) | stdio only; server version string `0.12.0-SNAPSHOT-1ff4340` |
+| `@postman/postman-mcp-server` | 6,270 | 42 | clean (probed) | exits with `Invalid environment variables … POSTMAN_API_KEY Required`; dummy key → 42 tools |
+| `@pecot/visual-mcp` | 6,209 | — | won't start (not tested) | refuses to start on Node 22.24.0: `Node.js 22.24.0 does not include fixes for known vulnerabilities; not starting` — demands 24.22.1+ / 26.12.1+ |
+| `@amap/amap-maps-mcp-server` | 5,491 | 12 | clean (probed) | exits with `AMAP_MAPS_API_KEY environment variable is not set`; dummy key → 12 tools |
+| `@laiye-adp/mcp` | 5,373 | 14 | clean (probed) | stdio only |
+| `@battlegrid/mcp-server` | 5,359 | — | needs credentials (not tested) | validates the key client-side: must start with `bg_live_` and be a real key; dummy rejected |
+| `@avallon-labs/mcp` | 5,200 | 255 | clean (probed) | stdio only |
+| `@delorenj/mcp-server-trello` | 5,121 | 57 | clean (probed) | exits with `TRELLO_API_KEY and TRELLO_TOKEN environment variables are required`; dummy values → 57 tools |
+| `@microlink/mcp` | 4,959 | 20 | clean (probed) | 20 tools on Node 22.24.0, but npm prints `EBADENGINE` warnings: some deps declare `node >= 24` |
+| `datadog-mcp-server` | 4,855 | 10 | clean (probed) | exits with `DD_APP_KEY is required`; `--apiKey=fake --appKey=fake` → 10 tools |
+| `@dopplerhq/mcp-server` | 4,765 | — | needs credentials (not tested) | dummy `DOPPLER_TOKEN` rejected: `Cached token appears invalid. Not authenticated` |
+| `@suthio/redash-mcp` | 4,754 | 67 | clean (probed) | exits with `REDASH_URL must be provided in .env file`; dummy `REDASH_URL` + `REDASH_API_KEY` → 67 tools |
+| `excalidraw-mcp` | 4,507 | 11 | clean (probed) | stdio only |
+| `brightspace-mcp-server` | 4,066 | — | timeout (not tested) | no handshake within 50 s, stderr empty (two runs) |
+| `@velaro/mcp-server` | 3,854 | 966 | clean (probed) | exits with `Set VELARO_MCP_KEY=vel_live_... or VELARO_JWT=<token>`; dummy `VELARO_MCP_KEY` → 966 tools |
+| `@mearl/mcp-server` | 3,794 | 20 | not a finding (by design) | probe fired: `browser_send_request` fetched a loopback URL (`net.ssrf_localhost`). A browser-automation/debugging server doing what its name says — by design |
+| `@specprism/mcp-server` | 3,715 | — | won't start (not tested) | no `bin` on npm (`could not determine executable to run`) |
+| `@myspec/mcp-server` | 3,706 | 62 | clean (probed) | starts unauthenticated (`starting unauthenticated. Set MYSPEC_API_TOKEN …`) → 62 tools |
+| `a11y-mcp-server` | 3,598 | 6 | not a finding (by design) | probe fired: `test_accessibility` fetched a loopback URL (`net.ssrf_localhost`). An axe-core accessibility tester whose job is to open the URL you pass — by design |
+| `canvas-mcp-server` | 3,494 | 54 | clean (probed) | needs `CANVAS_API_TOKEN` + `CANVAS_DOMAIN`; dummy values → 54 tools |
+| `loopctl-mcp-server` | 3,476 | 340 | clean (probed) | no API key → logs `degrading to static tools` and still lists 340 tools |
+| `tailwindcss-mcp-server` | 3,168 | 8 | clean (probed) | stdio only |
+| `@tinycloud/mcp` | 3,123 | — | won't start (not tested) | no `bin` on npm (`could not determine executable to run`) |
+| `@snowflake/stellar-mcp` | 2,984 | 10 | clean (probed) | stdio only |
+| `@theia/ai-mcp-server` | 2,978 | — | won't start (not tested) | no `bin` on npm (`could not determine executable to run`) — it is the MCP server module inside the Theia IDE |
+| `mssql-mcp-server` | 2,943 | 33 | clean (probed) | starts and lists 33 tools |
+| `@kintone/mcp-server` | 2,880 | 21 | clean (probed) | needs `KINTONE_BASE_URL` plus `KINTONE_API_TOKEN` (or username/password); dummy values → 21 tools |
+| `@cmssy/mcp-server` | 2,837 | 163 | clean (probed) | needs `CMSSY_API_TOKEN` + `CMSSY_WORKSPACE_ID` (or `--token` / `--workspace-id`); dummy values → 163 tools, defaults API to `https://api.cmssy.io` |
+| `@porkbunllc/mcp-server` | 2,819 | 169 | clean (probed) | stdio only; 169 tools |
+| `@microsoft/dataverse` | 2,773 | — | won't start (not tested) | a CLI, not a stdio server: `dataverse mcp <url>` starts the MCP server for a given environment URL |
+| `converse-mcp-server` | 2,759 | — | timeout (not tested) | no handshake within 50 s, only deprecation warnings on stderr |
+| `@aborruso/ckan-mcp-server` | 2,700 | 20 | clean (probed) | stdio only |
+| `@arabold/docs-mcp-server` | 2,673 | — | timeout (not tested) | no handshake within 50 s in two runs (stderr: one deprecation warning) |
+| `@cloudflare/mcp-server-cloudflare` | 2,600 | — | won't start (not tested) | exits: `No config file found at ~/.config/.wrangler/config/default.toml` (`init` / `run` CLI; needs wrangler config) |
+| `@professional-wiki/mediawiki-mcp-server` | 2,556 | 31 | clean (probed) | 31 tools; logs a `stray_stdout` warning but stays protocol-clean |
+| `@confluentinc/mcp-confluent` | 2,540 | — | timeout (not tested) | no handshake within 50 s (stderr: deprecation warnings only) |
+| `@formio/mcp` | 2,526 | 25 | clean (probed) | stdio only |
+| `puppeteer-mcp-server` | 2,491 | — | timeout (not tested) | no handshake within 50 s; stderr: `puppeteer@23.11.1` deprecation warning |
+| `@sshadows/zendesk-mcp-server` | 2,327 | — | timeout (not tested) | no handshake within 50 s, stderr empty |
+| `mcp-server-diff` | 2,284 | — | won't start (not tested) | exits: `Must provide --config or both --base and --target` — needs diff arguments |
+| `@thesvg/mcp-server` | 2,217 | 5 | clean (probed) | stdio only |
+| `@structured-world/gitlab-mcp` | 2,198 | — | needs credentials (not tested) | handshake ok but `tools/list` is empty without a GitLab instance (README: 67 tools, filtered per GitLab instance; needs Node ≥ 24 + `GITLAB_TOKEN` + `GITLAB_API_URL`; dummy values on Node 22 → 0 tools) |
+| `@0xmonaco/mcp-server` | 2,192 | 29 | clean (probed) | runs in public read-only mode without keys → 29 tools |
+| `@variflight-ai/variflight-mcp` | 2,189 | 9 | clean (probed) | stdio only |
+| `search-mcp-server` | 2,179 | 8 | clean (probed) | stdio only |
+| `figma-mcp` | 2,157 | 5 | clean (probed) | stdio only |
+| `@retell-ai/mcp-server` | 2,119 | 2 | clean (probed) | 2 tools; server reports 5.31.0 (npm package 6.2.31) |
+| `@arizeai/phoenix-mcp` | 2,048 | 27 | clean (probed) | stdio only |
 
 ## What the table says
 
@@ -182,7 +250,7 @@ loopback SSRF · canary leak.
   and ship `--host 127.0.0.1` / `--apiKey`, so they are recorded as *not a finding (by design)* —
   but if you run either on a laptop, pass `--host 127.0.0.1`.
 - Bare `npx -y` is a weak default: most of the untested bucket could not be handshaken in
-  40–95 s because it needs a subcommand, an argument, or a token. Fifteen of them start cleanly
+  40–95 s because it needs a subcommand, an argument, or a token. Twenty-six of them start cleanly
   once given the missing piece (`@azure/mcp server start` → 74 tools, `@azure-devops/mcp <org>`
   → 44, `@notionhq/notion-mcp-server` + `NOTION_API_TOKEN` → 24, `@zereight/mcp-gitlab` +
   `GITLAB_PERSONAL_ACCESS_TOKEN` → 40, `@supabase/mcp-server-supabase --access-token …
@@ -190,7 +258,7 @@ loopback SSRF · canary leak.
   `CURRENTS_API_KEY` → 44, `@thirdstrandstudio/mcp-figma --figma-token …` → 31,
   `@ivotoby/openapi-mcp-server` + `OPENAPI_SPEC_PATH` → 2, `@browserstack/mcp-server` + dummy
   credentials → 51, `@ui5/mcp-server` + a longer wait → 10, `@zencoderai/slack-mcp-server` +
-  dummy `SLACK_BOT_TOKEN`/`SLACK_TEAM_ID` → 8, `qwen-vision-mcp-server` + dummy `DASHSCOPE_API_KEY` → 1, `twelvelabs-mcp` via its `twelvelabs-mcp-stdio` bin → 24, `@shopify/dev-mcp` + a 75 s timeout → 5); the rest (`mcp-server-axiom`,
+  dummy `SLACK_BOT_TOKEN`/`SLACK_TEAM_ID` → 8, `qwen-vision-mcp-server` + dummy `DASHSCOPE_API_KEY` → 1, `twelvelabs-mcp` via its `twelvelabs-mcp-stdio` bin → 24, `@shopify/dev-mcp` + a 75 s timeout → 5; from the next npm batch: `@postman/postman-mcp-server` + dummy `POSTMAN_API_KEY` → 42, `@velaro/mcp-server` + dummy `VELARO_MCP_KEY` → 966, `@cmssy/mcp-server` + dummy token/workspace → 163, `@kintone/mcp-server` + dummy base URL/token → 21, `datadog-mcp-server --apiKey --appKey` → 10, `@amap/amap-maps-mcp-server` + dummy key → 12, `canvas-mcp-server` + dummy token/domain → 54, `@delorenj/mcp-server-trello` + dummy key/token → 57, `@suthio/redash-mcp` + dummy URL/key → 67, `aicourse-mcp-server` + dummy `APP_ID`/`DASHSCOPE_API_KEY` → 1, `@microsoft/workiq mcp` → 3); the rest (`mcp-server-axiom`,
   `@hubspot/mcp-server`, …) stay listed as untested, not as broken. A dummy token is enough
   for the handshake, so "clean" here covers the tool surface only.
 - `agentation-mcp` shows the other side of the transport question: it binds `*:4747` while its
@@ -203,20 +271,36 @@ loopback SSRF · canary leak.
   instead of a `-32602` protocol error — `@roychri/mcp-server-asana` (41 tools, 5,926/wk) and
   `bitrix24-tasks-mcp-server` (49 tools, 1,225/wk). A client that branches on `isError` (the
   documented signal) sees a successful call. Neither is dangerous; both are cheap to fix.
-- Packaging breaks are findings too: `mongodb-mcp-server@3.6.0` has been uninstallable since
-  2026-12-15 (issue #1794); `tiny-http-mcp-server@0.1.138` since 2026-12-14;
-  `@pandacss/mcp@2.8.0` since 2026-12-21 (its `@pandacss/config@2.8.0` was never published).
-  `@contentful/mcp-server@1.24.15` since 2026-12-22 (its `@contentful/mcp-tools@0.12.71` pins
-  `contentful-export@^8.5.2`; the highest 8.x on npm is 8.5.1 — issue contentful/contentful-mcp-server#675).
-  `tiny-http-mcp-server` was one of these and is **fixed**: 0.1.141 installs and serves
-  loopback-only with an Origin guard after issue #805 (closed as completed within 11 minutes of filing).
-- Three more packages ship no `bin` at all (`tiny-stdio-mcp-server`, `@primeuix/mcp`, `@zapier/zapier-sdk-mcp`) — SDK libraries on npm, so `npx -y` answers `could not determine executable to run`; recorded as won't start like `@iobroker/mcp-server`. `@circleci/mcp-server-circleci` (25,788/wk, 13 tools) passes every probe, but its own stderr announces the self-hosted server is deprecated in favour of the hosted MCP server — a maintenance fact, not a finding.
+- Registry hygiene is part of the method now: three "packaging break" reports we filed earlier on
+  2026-12-22 (`mongodb-js/mongodb-mcp-server#1794`, `contentful/contentful-mcp-server#675`,
+  `chakra-ui/panda#4186`) were **our probe machine's stale npm mirror**, not upstream. We had
+  `NPM_CONFIG_REGISTRY=https://registry.npmmirror.com`, and that mirror had not synced
+  `@mongodb-js/mcp-cli@3.6.0` (on npmjs since 2026-12-15), `contentful-export@8.5.2` (npmjs: 2026-12-16)
+  or `@pandacss/config@2.8.0` (npmjs: 2026-12-21). Re-tested against `registry.npmjs.org`:
+  `mongodb-mcp-server@3.6.0` → 27 tools; `@contentful/mcp-server` + dummy token → 88 tools;
+  `@pandacss/mcp@2.8.0` in a project with `panda.config.ts` + `@pandacss/dev@2.8.0` → 12 tools.
+  All three rows are `clean (probed)` now; all three issues were retracted in a comment (the mongodb
+  one was already closed as not planned by its maintainer), and every probe from this batch on ran
+  with `registry.npmjs.org`. The only confirmed packaging break so far remains
+  `tiny-http-mcp-server@0.1.138` → fixed in 0.1.141 after poe-code#805.
+- Three new probe hits are recorded as *not a finding (by design)*, not as vulnerabilities:
+  `@ironbee-ai/devtools` (`content_save-as-pdf` wrote a PDF under the caller-supplied output path →
+  `fs.write_escape`; `navigation_go-to` fetched a loopback URL → `net.ssrf_localhost`),
+  `@mearl/mcp-server` (`browser_send_request`) and `a11y-mcp-server` (`test_accessibility`) — a
+  devtools, a browser-automation and an axe-core accessibility server whose documented job is to
+  open the URL and write the file you hand them. Same line as desktop-commander: the probe fires,
+  but there is no boundary to escape.
+- One new low finding: `@fanyangmeng/ghost-mcp` 0.2.0 (42 tools, 9,978/wk) sends an **empty
+  description for every one of its 42 tools** and no input schemas — an agent has nothing to pick
+  by; recorded as `finding (low)`. Its npm metadata has no repository, so there is nowhere to file it.
+- Seven packages now ship no `bin` at all (`tiny-stdio-mcp-server`, `@primeuix/mcp`, `@zapier/zapier-sdk-mcp`, `@goke/mcp`, `@specprism/mcp-server`, `@tinycloud/mcp`, `@theia/ai-mcp-server`) — SDK libraries or IDE modules on npm, so `npx -y` answers `could not determine executable to run`; recorded as won't start like `@iobroker/mcp-server`. `@circleci/mcp-server-circleci` (25,788/wk, 13 tools) passes every probe, but its own stderr announces the self-hosted server is deprecated in favour of the hosted MCP server — a maintenance fact, not a finding.
 
 ## Next
 
-- (`tiny-http-mcp-server`: poe-platform/poe-code#805 **closed as completed**, re-tested 0.1.141 clean; `@pandacss/mcp@2.8.0`: chakra-ui/panda#4186; pdf-server fix PR: modelcontextprotocol/ext-apps#913; `@contentful/mcp-server@1.24.15`: contentful/contentful-mcp-server#675; `@roychri/mcp-server-asana`: roychri/mcp-server-asana#69.)
+- Open upstream: `modelcontextprotocol/ext-apps#912` (server-pdf) and its fix PR `#913`; `@roychri/mcp-server-asana#69`; `tiny-http-mcp-server` poe-code#805 **closed as completed**, re-tested 0.1.141 clean. Retracted after the mirror check: `mongodb-js/mongodb-mcp-server#1794` (closed not planned), `contentful/contentful-mcp-server#675`, `chakra-ui/panda#4186` (both retracted in a comment and safe to close).
 - Bring `mcp-server-sqlite` up under an `mcp` version it supports (or record it as archived).
-- Audit `mongodb-mcp-server@3.5.0` with a throwaway local DSN.
+- Audit `mongodb-mcp-server@3.6.0` (handshake clean, 27 tools) with a throwaway local DSN.
+- Find a tracker for `@fanyangmeng/ghost-mcp` (npm metadata has no repository) and report the empty-description finding if one exists.
 - Extend the list to PyPI (pypistats) and to the 100 most-downloaded npm packages.
 - Run the harness against more mid-size servers (5k–50k weekly downloads) and report findings
   upstream.
