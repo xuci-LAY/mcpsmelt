@@ -118,7 +118,7 @@ loopback SSRF · canary leak.
 | `figma-mcp-server` | 1,456 | 55 | clean (probed) | exits without `FIGMA_API_KEY`; dummy key → 55 tools (handshake/tool surface only, no real API calls) |
 | `@llmindset/hf-mcp-server` | 1,251 | 3 | not a finding (by design) | stdio mode also opens `*:3000` (local web UI) although it logs `localhost:3000`; a Host allowlist rejects any Host other than localhost/127.0.0.1 with 403 (`Host … is not allowed`), no ACAO, `POST /mcp` 404 — guarded, same class as `agentation-mcp`; `findings/hf-mcp.transport.json` |
 | `accessflow-mcp-server` | 1,243 | 4 | clean (probed) | stdio only |
-| `@agent-inspect/mcp-server` | 1,238 | 23 | clean (probed) | stdio only |
+| `@agent-inspect/mcp-server` | 1,242 | 23 | clean (probed) | stdio only |
 | `@flexprice/mcp-server` | 1,228 | — | timeout (not tested) | no handshake within 70 s under bare `npx -y` |
 | `@remnux/mcp-server` | 1,468 | 19 | clean (probed) | stdio only |
 | `@winor30/mcp-server-datadog` | 22,944 | 21 | clean (probed) | exits with `DATADOG_API_KEY and DATADOG_APP_KEY must be set`; dummy values → 21 tools (handshake/tool surface only) |
