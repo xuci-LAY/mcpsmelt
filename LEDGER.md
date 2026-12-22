@@ -91,6 +91,16 @@ loopback SSRF · canary leak.
 | `@qase/mcp-server` | 11,614 | 59 | clean (probed) | started without Qase credentials |
 | `@tsmztech/mcp-server-salesforce` | 8,678 | 15 | clean (probed) | started without Salesforce credentials |
 | `@aventurevc/mcp-server` | 16,946 | — | needs credentials (not tested) | HTTP server by default: binds `127.0.0.1:3333` `/mcp`, requires `Authorization: Bearer <api key>` (401 otherwise), foreign `Origin` → 403; stdio handshake not answered |
+| `@bitwarden/mcp-server` | 1,526 | 59 | clean (probed) | started without Bitwarden credentials |
+| `touchdesigner-mcp-server` | 3,535 | 14 | clean (probed) | started without TouchDesigner running |
+| `@doitintl/doit-mcp-server` | 3,500 | 311 | clean (probed) | started without DoiT credentials |
+| `@tocharianou/mcp-server-kibana` | 3,369 | 17 | clean (probed) | started without a Kibana instance |
+| `@transloadit/mcp-server` | 4,881 | 10 | clean (probed) | started without Transloadit credentials |
+| `mcp-server-code-runner` | 2,568 | 1 | clean (probed) | started without any config |
+| `@superblocksteam/mcp-server` | 2,165 | — | timeout (not tested) | no handshake within 35 s under bare `npx -y` |
+| `@contextstream/mcp-server` | 7,187 | — | timeout (not tested) | its launcher tries to download the Rust server binary at startup (`could not download https://cs.contextstream.io/mcp/…/version.json`) and never handshakes |
+| `@upstash/mcp-server` | 1,117 | — | needs credentials (not tested) | prints usage before handshake: needs `--email` + `--api-key` (or `UPSTASH_EMAIL` / `UPSTASH_API_KEY`) or `--box-api-key` |
+| `@unthread-io/mcp-server` | 2,274 | — | won't start (not tested) | crashes at module load (Node loader stack on stderr), no handshake |
 
 ## What the table says
 
