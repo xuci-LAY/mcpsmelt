@@ -50,12 +50,12 @@ Current ledger (74 servers, 2026-12-22):
 - **22 not tested** — `mongodb-mcp-server` (3.6.0 can't even be installed: missing npm
   dependency, issue mongodb-js/mongodb-mcp-server#1794), `tiny-http-mcp-server` (0.1.138
   cannot install: dependency alias points at a nonexistent npm scope), `mcp-server-sqlite`
-  (won't start under current `mcp`), `axe-mcp-server` (handshake timeout);
+  (won't start under current `mcp`), `axe-mcp-server` (exits: needs `AXE_API_KEY`);
   `kubernetes-mcp-server` and `@apify/actors-mcp-server` (need a kubeconfig / `APIFY_TOKEN`
-  before they will handshake), `podman-mcp-server` (handshake timeout), `@anyproto/anytype-mcp`
+  before they will handshake), `podman-mcp-server` (timeout; needs a Podman runtime), `@anyproto/anytype-mcp`
   (needs a running Anytype API), `argocd-mcp` (needs an argocd URL argument),
   `@brave/brave-search-mcp-server` (needs `BRAVE_API_KEY`), `slack-mcp-server` (needs Slack
-  tokens), `mcps-logger` (stays alive but never answers `initialize`), `@pandacss/mcp` (2.8.0
+  tokens), `mcps-logger` (not an MCP server — it is a stdio log sink), `@pandacss/mcp` (2.8.0
   cannot install: it pins `@pandacss/config@2.8.0`, which was never published; 2.7.0 installs
   but never handshakes), `@sentry/mcp-server` (needs `auth login`), `@storybook/mcp` /
   `@voltagent/mcp-server` / `@vouchington/mcp-server` (no `bin` — library packages, nothing for
@@ -92,5 +92,6 @@ repo and the start command; I'll run it and publish the result either way, inclu
   The ledger's value is the pass/fail per build plus the upstream link, not a score.
 - *"Your probes are shallow."* True — six families, not a full audit. That's why every row says
   `clean (probed)`, never `secure`, and why the flawed/fixed specimen is in the repo.
-- *"Who are you?"* A new account with a reproducible harness and two filed issues (#912, #1794).
+- *"Who are you?"* A new account with a reproducible harness and five upstream reports (ext-apps#912 and
+  the fix PR ext-apps#913, mongodb-mcp-server#1794, poe-code#805, panda#4186).
   The defence is that everything here can be re-run in 30 seconds.

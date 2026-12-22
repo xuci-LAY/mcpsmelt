@@ -38,7 +38,7 @@ MCP server 的安装量已经很吓人了：`chrome-devtools-mcp`（每周 370 �
   —— 是护栏，不是漏掉的默认值。
 - **22 个没测** —— `mongodb-mcp-server`（3.6.0 根本装不上：npm 依赖缺失，issue
   mongodb-js/mongodb-mcp-server#1794）、`tiny-http-mcp-server`（0.1.138 装不上：依赖别名指向一个不存在的 npm scope）、
-  `mcp-server-sqlite`（在当前 `mcp` 下起不来）、`axe-mcp-server`（握手超时）；`kubernetes-mcp-server` 和 `@apify/actors-mcp-server`（前者要 kubeconfig、后者要 `APIFY_TOKEN` 才肯握手）；`podman-mcp-server`（握手超时）、`@anyproto/anytype-mcp`（需要运行中的 Anytype API）、`argocd-mcp`（要传 argocd 地址参数）、`@brave/brave-search-mcp-server`（要 `BRAVE_API_KEY`）、`slack-mcp-server`（要 Slack token）、`mcps-logger`（进程活着但不回 `initialize`）、`@pandacss/mcp`（2.8.0 装不上：钉死了 `@pandacss/config@2.8.0`，而这个版本根本没发布；2.7.0 装得上但握不上手）、`@sentry/mcp-server`（要 `auth login`）、`@storybook/mcp` / `@voltagent/mcp-server` / `@vouchington/mcp-server`（没有 `bin` —— 库包，`npx` 无可执行文件），以及另外 4 个即使补了能猜到的假 token 重试、55–95 秒内仍握不上手的：`mcp-server-axiom`（要 `AXIOM_TOKEN`）、`@hubspot/mcp-server`（要 `PRIVATE_APP_ACCESS_TOKEN`）、`@smartbear/mcp`、`@benborla29/mcp-server-mysql`（答了 `initialize`，没答 `tools/list`）。
+  `mcp-server-sqlite`（在当前 `mcp` 下起不来）、`axe-mcp-server`（退出：要 `AXE_API_KEY`）；`kubernetes-mcp-server` 和 `@apify/actors-mcp-server`（前者要 kubeconfig、后者要 `APIFY_TOKEN` 才肯握手）；`podman-mcp-server`（超时；要 Podman 运行时）、`@anyproto/anytype-mcp`（需要运行中的 Anytype API）、`argocd-mcp`（要传 argocd 地址参数）、`@brave/brave-search-mcp-server`（要 `BRAVE_API_KEY`）、`slack-mcp-server`（要 Slack token）、`mcps-logger`（不是 MCP server，是 stdio 日志接收器）、`@pandacss/mcp`（2.8.0 装不上：钉死了 `@pandacss/config@2.8.0`，而这个版本根本没发布；2.7.0 装得上但握不上手）、`@sentry/mcp-server`（要 `auth login`）、`@storybook/mcp` / `@voltagent/mcp-server` / `@vouchington/mcp-server`（没有 `bin` —— 库包，`npx` 无可执行文件），以及另外 4 个即使补了能猜到的假 token 重试、55–95 秒内仍握不上手的：`mcp-server-axiom`（要 `AXIOM_TOKEN`）、`@hubspot/mcp-server`（要 `PRIVATE_APP_ACCESS_TOKEN`）、`@smartbear/mcp`、`@benborla29/mcp-server-mysql`（答了 `initialize`，没答 `tools/list`）。
   它们记的是 untested，不是 clean。
 
 想听两句反馈：
@@ -65,5 +65,5 @@ harness 是约 500 行零依赖 Python，自带一个故意写错的参考 serve
   账本的价值是每个构建的通过与不通过 + 上游链接，不是分数。
 - *"探针太浅。"* 对——就六类，不是完整审计。所以每一行写的是 `clean (probed)` 永远不是 `secure`，
   仓库里也摆着好坏对照的标本。
-- *"你谁啊？"* 一个新账号，带着可复现的 harness 和两个已经提交的 issue（#912、#1794）。
+- *"你谁啊？"* 一个新账号，带着可复现的 harness 和五份已提交的上游报告（ext-apps#912 与修复 PR ext-apps#913、mongodb-mcp-server#1794、poe-code#805、panda#4186）。
   全部 30 秒能重跑，这就是回复。
