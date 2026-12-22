@@ -230,6 +230,47 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@retell-ai/mcp-server` | 2,119 | 2 | clean (probed) | 2 工具；server 自报 5.31.0（npm 包 6.2.31） |
 | `@arizeai/phoenix-mcp` | 2,048 | 27 | clean (probed) | 仅 stdio |
 
+| `mcp-server-time` (PyPI) | 128,768 | 3 | clean（已探针） | 官方参考实现；`uvx mcp-server-time` |
+| `duckduckgo-mcp-server` (PyPI) | 22,742 | 3 | clean（已探针） | |
+| `excel-mcp-server` (PyPI) | 41,531 | 46 | clean（已探针） | `uvx excel-mcp-server stdio` |
+| `blender-mcp` (PyPI) | 80,222 | 14 | clean（已探针） | 没开 Blender 也能起 |
+| `arxiv-mcp-server` (PyPI) | 12,801 | 19 | clean（已探针） | |
+| `mcp-grafana` (PyPI) | 190,978 | 88 | clean（已探针） | 没给 Grafana URL 也能起 |
+| `mcp-clickhouse` (PyPI) | 74,870 | 3 | clean（已探针） | 没凭据也能起 |
+| `mcp-server-appwrite` (PyPI) | 49,725 | 9 | clean（已探针） | |
+| `freecad-mcp` (PyPI) | 23,126 | 23 | clean（已探针） | |
+| `lean-lsp-mcp` (PyPI) | 14,125 | 22 | clean（已探针） | 没装 Lean 工具链也能起 |
+| `meilisearch-mcp` (PyPI) | 12,412 | 26 | clean（已探针） | 没连 Meilisearch 也能起 |
+| `langsmith-mcp-server` (PyPI) | 9,070 | 15 | clean（已探针） | |
+| `opensearch-mcp-server-py` (PyPI) | 22,442 | 9 | clean（已探针） | |
+| `workspace-mcp` (PyPI) | 39,115 | 118 | clean（已探针） | 没 Google 凭据也能起 |
+| `unifi-network-mcp` (PyPI) | 20,170 | 1 | clean（已探针） | |
+| `astro-airflow-mcp` (PyPI) | 18,731 | 34 | clean（已探针） | |
+| `dbt-mcp` (PyPI) | 21,215 | 39 | clean（已探针） | 实际调用要 `DBT_HOST`；握手与探针干净 |
+| `awslabs-aws-documentation-mcp-server` (PyPI) | 63,466 | 5 | clean（已探针） | `uvx --from awslabs-aws-documentation-mcp-server awslabs.aws-documentation-mcp-server` |
+| `awslabs-aws-api-mcp-server` (PyPI) | 98,078 | 2 | clean（已探针） | `uvx --from awslabs-aws-api-mcp-server awslabs.aws-api-mcp-server` |
+| `awslabs-cloudwatch-mcp-server` (PyPI) | 45,125 | 19 | clean（已探针） | `uvx --from awslabs-cloudwatch-mcp-server awslabs.cloudwatch-mcp-server` |
+| `awslabs-aws-pricing-mcp-server` (PyPI) | 37,436 | 9 | clean（已探针） | `uvx --from awslabs-aws-pricing-mcp-server awslabs.aws-pricing-mcp-server` |
+| `awslabs-aws-iac-mcp-server` (PyPI) | 29,847 | 9 | clean（已探针） | `uvx --from awslabs-aws-iac-mcp-server awslabs.aws-iac-mcp-server` |
+| `mcpforunityserver` (PyPI) | 64,608 | 48 | clean（已探针） | 真正的 server 可执行文件是 `mcp-for-unity`（`uvx --from mcpforunityserver mcp-for-unity`）；`unity-mcp` 是 CLI 客户端 |
+| `office-word-mcp-server` (PyPI) | 10,584 | 54 | clean（已探针） | `uvx --from office-word-mcp-server word_mcp_server` |
+| `notebooklm-mcp-cli` (PyPI) | 22,932 | 55 | clean（已探针） | `uvx --from notebooklm-mcp-cli notebooklm-mcp` |
+| `mysql-mcp-server` (PyPI) | 36,011 | 3 | **finding (medium)** | *对未知工具名发 `tools/call` 返回普通 result、`isError: false`，而不是 JSON-RPC -32602* —— 见 `findings/mysql-mcp-server.check.json` |
+| `nextcloud-mcp-server` (PyPI) | 14,337 | — (HTTP) | **finding (low)** | *默认 `run` 在 `0.0.0.0:9090` 开 Prometheus metrics server 且无鉴权，而 MCP 应用本身正确绑定 `127.0.0.1:8000`；19 KB 指标含按工具名的调用计数* —— 见 `findings/nextcloud-mcp-server.metrics.txt` |
+| `markitdown-mcp` (PyPI) | 20,732 | 1 | not a finding（按设计） | 探针响了：`convert_to_markdown` 取了回环 URL（`net.ssrf_localhost`）。该工具写明的职责就是把任意 `http:`、`https:`、`file:`、`data:` URI 转成 markdown；README 写明只给本机可信 agent 用。`--http` 模式默认绑 `127.0.0.1:3001`，无通配 CORS |
+| `mcp-proxy` (PyPI, 网关) | 105,278 | 3（包装） | not a finding（按设计） | stdio→HTTP 网关（与 npm 的 `mcp-proxy` 是不同项目）：`--host` 默认 `127.0.0.1`，默认不开 CORS，可选 `--auth-bearer-token`；必须带被包的命令（`uvx mcp-proxy --port 18777 -- uvx mcp-server-time`） |
+| `ha-mcp` (PyPI) | 103,366 | — | needs credentials（未测） | 握手前退出：pydantic 校验要求 `HOMEASSISTANT_TOKEN` |
+| `elevenlabs-mcp` (PyPI) | 35,527 | — | needs credentials（未测） | `ValueError: ELEVENLABS_API_KEY environment variable is required` |
+| `falcon-mcp` (PyPI) | 14,405 | — | needs credentials（未测） | `Configuration error: Falcon API credentials not provided` |
+| `pagerduty-mcp` (PyPI) | 41,816 | — | needs credentials（未测） | `RuntimeError: An API key is required to call the PagerDuty API` |
+| `postgres-mcp` (PyPI) | 166,631 | — | won't start（未测） | uv 解析到的 `mcp` SDK 下报 `AttributeError: 'Server' object has no attribute 'list_resources'` |
+| `serper-mcp-server` (PyPI) | 30,022 | — | won't start（未测） | `AttributeError: 'Server' object has no attribute 'list_tools'`（同一 SDK 不兼容） |
+| `chroma-mcp` (PyPI) | 19,676 | — | won't start（未测） | `ImportError: cannot import name 'eval_type_backport' from 'pydantic._internal._typing_extra'` |
+| `windows-mcp` (PyPI) | 30,128 | — | won't start（未测） | 依赖 `pywin32` 没有 Linux wheel；仅 Windows |
+| `office-powerpoint-mcp-server` (PyPI) | 9,530 | — | won't start（未测） | `ModuleNotFoundError: No module named 'mcp.server.fastmcp'`（`mcp` 2.x SDK 已移除） |
+| `mcp-google-sheets` (PyPI) | 20,720 | — | won't start（未测） | 同样的 `mcp.server.fastmcp` 导入失败 |
+| `arcade-mcp-server` (PyPI) | 16,906 | — | won't start（未测） | 该包不提供任何可执行文件 |
+
 ## 这张表说明了什么
 
 - 参考实现是真的干净——全部过了所有探针。我们报它和报一个发现时一样大声。
@@ -260,11 +301,17 @@ English: [`LEDGER.md`](LEDGER.md)
 - 一个新的 low 发现：`@fanyangmeng/ghost-mcp` 0.2.0（42 工具，9,978/周）**42 个工具的描述全是空字符串**、也没有 inputSchema——agent 无从挑选；记为 `finding (low)`。npm 元数据里没有仓库地址，无处提 issue。
 - 现在有七个包根本没带 `bin`（`tiny-stdio-mcp-server`、`@primeuix/mcp`、`@zapier/zapier-sdk-mcp`、`@goke/mcp`、`@specprism/mcp-server`、`@tinycloud/mcp`、`@theia/ai-mcp-server`）——是 SDK 库或 IDE 内部模块发到了 npm，`npx -y` 只会报 `could not determine executable to run`，和 `@iobroker/mcp-server` 一样记为起不来。`@circleci/mcp-server-circleci`（25,788/周，13 工具）过了所有探针，但它自己的 stderr 声明自托管版已弃用、让改用托管版 MCP server——这是维护状态，不是 finding。
 
+- 第一轮 PyPI：种子是 PyPI 下载量前 15,000 的项目（2026-12-01 快照），按名字含 `mcp` 过滤得 84 个包，周下载量取自 pypistats.org，写入 `data/top-mcp-pypi.csv`。本轮实测 40 个 PyPI 包 → 25 个 clean（含 `mcp-server-time`、`mcp-grafana` 88 工具、`workspace-mcp` 118、`blender-mcp` 14、`excel-mcp-server` 46、`mcpforunityserver` 48、五个 `awslabs-*`），2 个 finding，2 个按设计，11 个未测。
+- 两个新 finding。`mysql-mcp-server` 0.5.0（36,011/周，3 工具）：未知工具名的 `tools/call` 返回普通 result、`isError: false`——与 asana#69 同一类契约破坏。`nextcloud-mcp-server` 0.276.0（14,337/周）：`run` 默认在 `0.0.0.0:9090` 起 Prometheus metrics server 且无鉴权（19 KB 指标，含按工具名的调用计数，非回环网卡也能访问），而 MCP 应用本身正确绑 `127.0.0.1:8000`；该函数自己的 docstring 还说“专用端口是为了防止指标外泄”。
+- PyPI 上也有“默认命令不对”的问题：裸 `uvx <包名>` 对 `awslabs.*`（发行名带连字符、可执行文件带点）、`office-word-mcp-server`、`mcpforunityserver`、`notebooklm-mcp-cli`、`mysql-mcp-server` 会对不上；`uvx --from <包> <可执行文件>` 才起得来。
+- PyPI 的第二类打包失败：按 `mcp` 1.x SDK 写的包，在 `uvx` 解析到 `mcp` 2.x 后起不来——`postgres-mcp`（`'Server' object has no attribute 'list_resources'`）、`serper-mcp-server`（`… 'list_tools'`）、`office-powerpoint-mcp-server` 与 `mcp-google-sheets`（`No module named 'mcp.server.fastmcp'`），加上之前的 `mcp-server-sqlite`；`chroma-mcp` 挂在 pydantic 导入，`windows-mcp` 需要 `pywin32`。
+
 ## 下一步
 
 - 开着上游：`modelcontextprotocol/ext-apps#912`（server-pdf）与修复 PR `#913`；`@roychri/mcp-server-asana#69`；`tiny-http-mcp-server` 的 poe-platform/poe-code#805 已关闭并复测通过。镜像核查后已撤回：`mongodb-js/mongodb-mcp-server#1794`（已以 not planned 关闭）、`contentful/contentful-mcp-server#675`、`chakra-ui/panda#4186`（均已在评论撤回，可直接关闭）。
 - 用它能兼容的 `mcp` 版本把 `mcp-server-sqlite` 拉起来（或者记为已归档）。
 - 用一个一次性的本地 DSN 审 `mongodb-mcp-server@3.6.0`（握手干净，27 工具）。
 - 给 `@fanyangmeng/ghost-mcp` 找仓库/tracker（npm 元数据里没有），找得到就报空描述那条 finding。
-- 名录扩到 PyPI（pypistats）以及 npm 下载量前 100。
+- PyPI 名录已落盘（`data/top-mcp-pypi.csv`，83 行）；继续扩 npm 前 100 与 PyPI 长尾。
+- 待提上游：`mysql-mcp-server`（designcomputer/mysql_mcp_server）与 `nextcloud-mcp-server`（cbcoutinho/nextcloud-mcp-server）。
 - 继续拿 harness 跑中小 server（周下载 5k–50k），有发现就报上游。
