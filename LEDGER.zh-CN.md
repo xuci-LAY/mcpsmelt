@@ -130,7 +130,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@runpod/mcp-server` | 7,671 | 147 | clean（已探针） | 裸跑打印用法；假 `RUNPOD_API_KEY` → 147 工具 |
 | `@z_ai/mcp-server` | 7,315 | 8 | clean（已探针） | 缺 `Z_AI_API_KEY` 退出；假 key → 8 工具 |
 | `@sigmacomputing/slack-mcp-server` | 6,558 | — | timeout（未测） | 裸 `npx -y` 35 秒内未握手（`--help` 打印 stdio/HTTP 用法，`AUTH_TOKEN` 可选） |
-| `@roychri/mcp-server-asana` | 5,926 | 41 | **finding (medium)** | 缺 `ASANA_ACCESS_TOKEN` 退出；假 token → 41 工具；对不在 `tools/list` 里的工具名 `tools/call` 返回的是 JSON-RPC **result**（文本 `{"error":"Unknown tool: …"}`），没有 `isError`，也不是 `-32602` 协议错误——按 `isError` 分支的客户端会当成成功；证据 `findings/asana-mcp.check.json` |
+| `@roychri/mcp-server-asana` | 5,926 | 41 | **finding (medium)** | 缺 `ASANA_ACCESS_TOKEN` 退出；假 token → 41 工具；对不在 `tools/list` 里的工具名 `tools/call` 返回的是 JSON-RPC **result**（文本 `{"error":"Unknown tool: …"}`），没有 `isError`，也不是 `-32602` 协议错误——按 `isError` 分支的客户端会当成成功；上游 issue [roychri/mcp-server-asana#69](https://github.com/roychri/mcp-server-asana/issues/69)；证据 `findings/asana-mcp.check.json` |
 | `@trackunit/serverside-mcp-tools` | 2,555 | — | won't start（未测） | Trackunit Iris App SDK 的库（`defineMcpTools` / `createMcpToolsApp`）；没有 `bin`，`npx` 无从跑起 |
 | `@tankpkg/mcp-server` | 2,478 | 17 | clean（已探针） | 仅 stdio |
 | `@igniteui/mcp-server` | 1,924 | 7 | clean（已探针） | 仅 stdio |
@@ -169,7 +169,7 @@ English: [`LEDGER.md`](LEDGER.md)
 
 ## 下一步
 
-- （已报上游：`tiny-http-mcp-server` 打包问题 poe-platform/poe-code#805 已关闭并复测通过；`@pandacss/mcp@2.8.0` chakra-ui/panda#4186；pdf-server 修复 PR modelcontextprotocol/ext-apps#913；`@contentful/mcp-server@1.24.15` contentful/contentful-mcp-server#675。）
+- （已报上游：`tiny-http-mcp-server` 打包问题 poe-platform/poe-code#805 已关闭并复测通过；`@pandacss/mcp@2.8.0` chakra-ui/panda#4186；pdf-server 修复 PR modelcontextprotocol/ext-apps#913；`@contentful/mcp-server@1.24.15` contentful/contentful-mcp-server#675；`@roychri/mcp-server-asana` roychri/mcp-server-asana#69。）
 - 用它能兼容的 `mcp` 版本把 `mcp-server-sqlite` 拉起来（或者记为已归档）。
 - 用一个一次性的本地 DSN 审 `mongodb-mcp-server@3.5.0`。
 - 名录扩到 PyPI（pypistats）以及 npm 下载量前 100。
