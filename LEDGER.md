@@ -121,6 +121,25 @@ loopback SSRF · canary leak.
 | `@agent-inspect/mcp-server` | 1,242 | 23 | clean (probed) | stdio only |
 | `@flexprice/mcp-server` | 1,228 | — | timeout (not tested) | no handshake within 70 s under bare `npx -y` |
 | `@remnux/mcp-server` | 1,468 | 19 | clean (probed) | stdio only |
+| `@winor30/mcp-server-datadog` | 22,944 | 21 | clean (probed) | exits with `DATADOG_API_KEY and DATADOG_APP_KEY must be set`; dummy values → 21 tools (handshake/tool surface only) |
+| `@iobroker/mcp-server` | 13,808 | — | won't start (not tested) | 1.13.0 ships no `bin`, so `npx -y` answers `could not determine executable to run` |
+| `@phantom/mcp-server` | 11,844 | — | timeout (not tested) | no handshake within 35 s under bare `npx -y`; wraps the Phantom CLI and stays silent on stdout |
+| `bailian-mcp-server` | 12,031 | — | timeout (not tested) | exits with `DASHSCOPE_API_KEY environment variable is required`; dummy key → still no handshake within 35 s; 0.0.4, its `bin` is still named `mcp-server-brave-search` and `author` reads "Anthropic, PBC" (built from the brave-search template), maintainer is an individual |
+| `@shortcut/mcp` | 10,589 | 56 | clean (probed) | exits with `A Shortcut api token is required`; dummy `SHORTCUT_API_TOKEN` → 56 tools; its npm README now calls the repo historical and points to the hosted `mcp.shortcut.com/mcp` |
+| `@contentful/mcp-server` | 10,604 | — | won't start (not tested) | **packaging break**: 1.24.15 → `@contentful/mcp-tools@0.12.71` → `contentful-export@^8.5.2`, which is not on npm (highest 8.x is 8.5.1; next line is 9.0.0) → `npx` fails with ETARGET; upstream issue [contentful/contentful-mcp-server#675](https://github.com/contentful/contentful-mcp-server/issues/675); `findings/contentful-install.txt` |
+| `@nexus2520/bitbucket-mcp-server` | 8,797 | 20 | clean (probed) | exits without `BITBUCKET_USERNAME` + `BITBUCKET_APP_PASSWORD`/`BITBUCKET_TOKEN`; dummy values → 20 tools |
+| `@esaio/esa-mcp-server` | 7,744 | 22 | clean (probed) | exits with `ESA_ACCESS_TOKEN environment variable is required`; dummy token → 22 tools |
+| `@runpod/mcp-server` | 7,671 | 147 | clean (probed) | bare run prints usage; dummy `RUNPOD_API_KEY` → 147 tools |
+| `@z_ai/mcp-server` | 7,315 | 8 | clean (probed) | exits with `Z_AI_API_KEY environment variable is required`; dummy key → 8 tools |
+| `@sigmacomputing/slack-mcp-server` | 6,558 | — | timeout (not tested) | no handshake within 35 s under bare `npx -y` (`--help` prints stdio/HTTP usage; `AUTH_TOKEN` optional) |
+| `@roychri/mcp-server-asana` | 5,926 | 41 | **finding (medium)** | exits with `Please set ASANA_ACCESS_TOKEN environment variable`; dummy token → 41 tools; `tools/call` for a tool that is not in `tools/list` returns a JSON-RPC **result** whose text is `{"error":"Unknown tool: …"}` with no `isError` instead of a `-32602` protocol error — a client that branches on `isError` reads it as success; `findings/asana-mcp.check.json` |
+| `@trackunit/serverside-mcp-tools` | 2,555 | — | won't start (not tested) | library for the Trackunit Iris App SDK (`defineMcpTools` / `createMcpToolsApp`); no `bin`, nothing to run via `npx` |
+| `@tankpkg/mcp-server` | 2,478 | 17 | clean (probed) | stdio only |
+| `@igniteui/mcp-server` | 1,924 | 7 | clean (probed) | stdio only |
+| `@nexus2520/jira-mcp-server` | 1,917 | 6 | clean (probed) | exits without `JIRA_EMAIL` + `JIRA_API_TOKEN`; dummy values → 6 tools |
+| `@memberjunction/ai-mcp-server` | 1,757 | — | timeout (not tested) | no handshake within 35 s under bare `npx -y` or `--list-tools` |
+| `mcp-server-linear` | 1,698 | 24 | clean (probed) | stdio only |
+| `bitrix24-tasks-mcp-server` | 1,225 | 49 | **finding (medium)** | `tools/call` for a tool that is not in `tools/list` returns a JSON-RPC **result** whose text is `{"success": false, "error": "Tool is not exposed by the active profile: …"}` with no `isError` instead of a `-32602` protocol error; npm metadata has no repository or homepage (maintainer `chrome-consulting`), so there is no public tracker to file against; `findings/bitrix24-tasks-mcp.check.json` |
 
 ## What the table says
 
@@ -156,15 +175,22 @@ loopback SSRF · canary leak.
   `Origin` — so it is *not a finding*. The difference from case 001 is the guard, not the default. Second sample of the same
   class: `@llmindset/hf-mcp-server` opens `*:3000` in stdio mode too, but its Host allowlist
   answers any Host other than localhost/127.0.0.1 with 403 (`findings/hf-mcp.transport.json`).
+- Two servers break the same low-level contract: calling a tool name that is not in `tools/list`
+  returns a normal JSON-RPC `result` with the error buried in the text and no `isError: true`,
+  instead of a `-32602` protocol error — `@roychri/mcp-server-asana` (41 tools, 5,926/wk) and
+  `bitrix24-tasks-mcp-server` (49 tools, 1,225/wk). A client that branches on `isError` (the
+  documented signal) sees a successful call. Neither is dangerous; both are cheap to fix.
 - Packaging breaks are findings too: `mongodb-mcp-server@3.6.0` has been uninstallable since
   2026-12-15 (issue #1794); `tiny-http-mcp-server@0.1.138` since 2026-12-14;
   `@pandacss/mcp@2.8.0` since 2026-12-21 (its `@pandacss/config@2.8.0` was never published).
+  `@contentful/mcp-server@1.24.15` since 2026-12-22 (its `@contentful/mcp-tools@0.12.71` pins
+  `contentful-export@^8.5.2`; the highest 8.x on npm is 8.5.1 — issue contentful/contentful-mcp-server#675).
   `tiny-http-mcp-server` was one of these and is **fixed**: 0.1.141 installs and serves
   loopback-only with an Origin guard after issue #805 (closed as completed within 11 minutes of filing).
 
 ## Next
 
-- (`tiny-http-mcp-server`: poe-platform/poe-code#805 **closed as completed**, re-tested 0.1.141 clean; `@pandacss/mcp@2.8.0`: chakra-ui/panda#4186; pdf-server fix PR: modelcontextprotocol/ext-apps#913.)
+- (`tiny-http-mcp-server`: poe-platform/poe-code#805 **closed as completed**, re-tested 0.1.141 clean; `@pandacss/mcp@2.8.0`: chakra-ui/panda#4186; pdf-server fix PR: modelcontextprotocol/ext-apps#913; `@contentful/mcp-server@1.24.15`: contentful/contentful-mcp-server#675.)
 - Bring `mcp-server-sqlite` up under an `mcp` version it supports (or record it as archived).
 - Audit `mongodb-mcp-server@3.5.0` with a throwaway local DSN.
 - Extend the list to PyPI (pypistats) and to the 100 most-downloaded npm packages.
