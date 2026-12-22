@@ -88,6 +88,9 @@ loopback SSRF · canary leak.
 | `@currents/mcp` | 25,360 | 44 | clean (probed) | bare `npx -y` times out; with `CURRENTS_API_KEY` + `CURRENTS_PROJECT_ID` set (dummy values) it handshakes (v2.8.0) |
 | `@thirdstrandstudio/mcp-figma` | 24,734 | 31 | clean (probed) | bare `npx -y` times out; run it with `--figma-token <token>` (a dummy value was enough; v0.7.0) |
 | `@benborla29/mcp-server-mysql` | 24,133 | — | timeout (not tested) | answered `initialize` but not `tools/list` within 55 s, bare or with dummy `MYSQL_*` settings |
+| `@qase/mcp-server` | 11,614 | 59 | clean (probed) | started without Qase credentials |
+| `@tsmztech/mcp-server-salesforce` | 8,678 | 15 | clean (probed) | started without Salesforce credentials |
+| `@aventurevc/mcp-server` | 16,946 | — | needs credentials (not tested) | HTTP server by default: binds `127.0.0.1:3333` `/mcp`, requires `Authorization: Bearer <api key>` (401 otherwise), foreign `Origin` → 403; stdio handshake not answered |
 
 ## What the table says
 
