@@ -9,7 +9,7 @@ Chinese version: [`POST.zh-CN.md`](POST.zh-CN.md)
 
 ## Show HN
 
-**Title:** Show HN: Mcpsmelt – I checked 270 MCP servers with behavioural probes; 170 clean, 4 medium + 2 low, 83 untested
+**Title:** Show HN: Mcpsmelt – I checked 296 MCP servers with behavioural probes; 189 clean, 4 medium + 2 low, 90 untested
 
 **Body:**
 
@@ -26,10 +26,10 @@ So: a dependency-free MCP client that spawns a server, handshakes, enumerates to
 six probe families (schema, unknown-tool handling, path read/write escape, loopback SSRF,
 canary leak). Every finding ships with the raw JSON-RPC transcript and a minimal repro.
 
-Current ledger (270 servers, 2026-12-23):
+Current ledger (296 servers, 2026-12-23):
 
-- **170 clean (probed)** — including all the reference implementations, `mcp-server-git`, `mcp-server-time`, and
-  `chrome-devtools-mcp` (3.7M/wk, 38 tools). Thirty-nine are clean once you give them what they ask
+- **189 clean (probed)** — including all the reference implementations, `mcp-server-git`, `mcp-server-time`, and
+  `chrome-devtools-mcp` (3.7M/wk, 38 tools). The latest batch — a third roster taken from the npm registry text search, 26 servers — found `@playwright/mcp` (13.6M/wk, 25 tools), `@bytebase/dbhub` (866k/wk, 2 tools), `firecrawl-mcp` (177k/wk, 26), `@netlify/mcp` (133k/wk, 12), `@launchdarkly/mcp-server` (133k/wk, 30), `@kubb/mcp` (108k/wk, 8), `@volcengine/kickart-open-mcp` (378k/wk, 12), `@hypic/retouchpro-mcp` (119k/wk, 31) clean, and eleven `@transcend-io/*` sub-packages clean with a dummy `TRANSCEND_API_KEY`. Thirty-nine are clean once you give them what they ask
   for: `@azure/mcp` and `@azure-devops/mcp` (`server start`, an org argument), three that needed
   a file or a longer wait (`@ivotoby/openapi-mcp-server` + an OpenAPI spec, `@ui5/mcp-server`,
   `excalidraw-mcp-server` — clean at 70 s), and twenty that only needed a token or flag — `@notionhq/notion-mcp-server`,
@@ -82,7 +82,7 @@ Current ledger (270 servers, 2026-12-23):
   `content_save-as-pdf` wrote a PDF under the path the caller passed and whose `navigation_go-to`
   fetched a loopback URL), `@mearl/mcp-server` (`browser_send_request`) and `a11y-mcp-server`
   (`test_accessibility`) — browser-automation / accessibility tools that do exactly what they say. Two from PyPI: `markitdown-mcp` (`convert_to_markdown` fetched a loopback URL, but converting whatever URI it is handed is its documented job; `--http` mode binds `127.0.0.1` by default) and the PyPI `mcp-proxy` (a different project from the npm one: binds `127.0.0.1` by default, no CORS by default, optional bearer token). The eleventh is `mcpo` (134k/wk): it binds `127.0.0.1:8000` by default, but its `--cors-allow-origins` default is `*` with `allow_credentials=True`, so any web page's `Origin` is echoed back and a cross-origin `POST` to a tool route answered 200 with no key — its README documents the `*` default and `SECURITY.md` says the API is open to anyone who can reach it when no `--api-key` is set, so it is recorded as by design (advice: pass `--api-key` and a fixed `--cors-allow-origins`).
-- **83 not tested** — 25 need credentials (`axe-mcp-server`, `kubernetes-mcp-server`,
+- **90 not tested** — 28 need credentials (`axe-mcp-server`, `kubernetes-mcp-server`,
   `@apify/actors-mcp-server`, `@anyproto/anytype-mcp`, `@brave/brave-search-mcp-server`,
   `slack-mcp-server`, `@sentry/mcp-server`, `mcp-server-axiom`, `@hubspot/mcp-server`,
   `@aventurevc/mcp-server` — HTTP-only, loopback, 401 without a Bearer key, 403 to a foreign
@@ -91,8 +91,8 @@ Current ledger (270 servers, 2026-12-23):
   `@cocal/google-calendar-mcp` (needs `gcp-oauth.keys.json`), `@dopplerhq/mcp-server`,
   `@battlegrid/mcp-server`, `@typeroll/mcp-server` (each rejects a dummy key client-side), and
   `@structured-world/gitlab-mcp` — handshakes but lists 0 tools without a GitLab instance;
-  `ha-mcp` (needs `HOMEASSISTANT_TOKEN`), `elevenlabs-mcp` (needs `ELEVENLABS_API_KEY`), `falcon-mcp`, `pagerduty-mcp`, `mcp-gee-sweet`);
-  35 won't start (`mcp-server-sqlite`, `argocd-mcp`, `mcps-logger` — not an MCP server, a stdio log
+  `ha-mcp` (needs `HOMEASSISTANT_TOKEN`), `elevenlabs-mcp` (needs `ELEVENLABS_API_KEY`), `falcon-mcp`, `pagerduty-mcp`, `mcp-gee-sweet`, `netsapiens-mcp`, `@imgly/codesign-mcp`, `@transcend-io/mcp-server-inventory`);
+  37 won't start (`mcp-server-sqlite`, `argocd-mcp`, `mcps-logger` — not an MCP server, a stdio log
   sink —, `@storybook/mcp` / `@voltagent/mcp-server` / `@vouchington/mcp-server` — no `bin`,
   libraries —, `@unthread-io/mcp-server`, `@iobroker/mcp-server` — no `bin` —,
   `@trackunit/serverside-mcp-tools` — an Iris App SDK library —, `@google-cloud/gcloud-mcp` — needs
@@ -103,7 +103,7 @@ Current ledger (270 servers, 2026-12-23):
   `docusaurus-plugin-mcp-server` — a build-time plugin —, `@microsoft/dataverse` — a CLI, needs
   `dataverse mcp <url>` —, `mcp-server-diff` — exits without `--config` or `--base`/`--target` —,
   `cclsp` — exits without `CCLSP_CONFIG_PATH` —, `@cloudflare/mcp-server-cloudflare` — exits
-  without a wrangler config —, `postgres-mcp` / `serper-mcp-server` — built against the `mcp` 1.x SDK, `AttributeError` under the 2.x that `uvx` resolves —, `office-powerpoint-mcp-server` / `mcp-google-sheets` — `No module named 'mcp.server.fastmcp'` —, `chroma-mcp` — pydantic `ImportError` —, `windows-mcp` — needs `pywin32` —, `arcade-mcp-server` — no executables —, `github-mcp-extensions` — the sixth `mcp.server.fastmcp` import failure —, `awslabs-mcp-lambda-handler` — its entry point imports a module that does not exist —, `ha-mcp-dev` — a pre-release pin `uvx` cannot resolve); and 23 timed out (`@mindstone/mcp-server-office`,
+  without a wrangler config —, `postgres-mcp` / `serper-mcp-server` — built against the `mcp` 1.x SDK, `AttributeError` under the 2.x that `uvx` resolves —, `office-powerpoint-mcp-server` / `mcp-google-sheets` — `No module named 'mcp.server.fastmcp'` —, `chroma-mcp` — pydantic `ImportError` —, `windows-mcp` — needs `pywin32` —, `arcade-mcp-server` — no executables —, `github-mcp-extensions` — the sixth `mcp.server.fastmcp` import failure —, `awslabs-mcp-lambda-handler` — its entry point imports a module that does not exist —, `ha-mcp-dev` — a pre-release pin `uvx` cannot resolve —, `expo-mcp` — needs `--dev-server-url` —, `chatcut-desktop-mcp` — npm `EBADPLATFORM`, macOS/Windows only); and 25 timed out (`@mindstone/mcp-server-office`,
   `@flexprice/mcp-server`, `podman-mcp-server`, `@smartbear/mcp`, `@benborla29/mcp-server-mysql` —
   answers `initialize`, not `tools/list` —, `@superblocksteam/mcp-server`,
   `@contextstream/mcp-server` — its launcher downloads a binary at startup —, `@sap/mdk-mcp-server`,
@@ -111,7 +111,7 @@ Current ledger (270 servers, 2026-12-23):
   `@sigmacomputing/slack-mcp-server`, `@memberjunction/ai-mcp-server`,
   `@reaatech/media-pipeline-mcp-server` (StreamableHTTP), `@todoist/mcp`, `@auth0/auth0-mcp-server`,
   `puppeteer-mcp-server`, `@sshadows/zendesk-mcp-server`, `@confluentinc/mcp-confluent`,
-  `@arabold/docs-mcp-server`, `converse-mcp-server`, `brightspace-mcp-server`, `ose-knowledge-mcp` — pulls `torch` on first start). They are marked
+  `@arabold/docs-mcp-server`, `converse-mcp-server`, `brightspace-mcp-server`, `ose-knowledge-mcp` — pulls `torch` on first start, `@transcend-io/mcp-server-dsr`, `@flightradar24/fr24api-mcp`). They are marked
   untested, not clean.
 
 A note on our own error: earlier today we filed three "packaging break" issues
@@ -135,7 +135,7 @@ flawed reference server plus a fixed twin, so you can check that the probes dist
 
 ## r/mcp
 
-**Title:** I ran six behavioural probes against 270 MCP servers — 170 clean, four medium and two low, eighty-three untested
+**Title:** I ran six behavioural probes against 296 MCP servers — 189 clean, four medium and two low, ninety untested
 
 Same body as above, plus: "If you maintain a server and want it in the ledger, reply with the
 repo and the start command; I'll run it and publish the result either way, including clean."
