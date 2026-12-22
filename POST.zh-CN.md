@@ -25,7 +25,7 @@ MCP server 的安装量已经很吓人了：`chrome-devtools-mcp`（每周 370 �
 - **49 个 clean (probed)** —— 包含全部参考实现、`mcp-server-git`，以及 `chrome-devtools-mcp`（370 万/周，38 个工具）。
   其中 14 个是补上它们要的东西之后变 clean 的：`@azure/mcp` 和 `@azure-devops/mcp`（`server start`、org 参数），
   两个只差一个文件或多等一会儿（`@ivotoby/openapi-mcp-server` + OpenAPI spec、`@ui5/mcp-server`），
-  另八个只差一个 token 或参数 —— `@notionhq/notion-mcp-server`、`@zereight/mcp-gitlab`、`@supabase/mcp-server-supabase`、
+  另十个只差一个 token 或参数 —— `@notionhq/notion-mcp-server`、`@zereight/mcp-gitlab`、`@supabase/mcp-server-supabase`、
   `@xeroapi/xero-mcp-server`、`@currents/mcp`、`@thirdstrandstudio/mcp-figma`、`@browserstack/mcp-server`、
   `@zencoderai/slack-mcp-server`、`@qase/mcp-server`（59 工具）、`@tsmztech/mcp-server-salesforce`（15 工具）（假值甚至什么都不用就给握手了）。
 - **1 个 finding（medium）** —— `server-pdf` 监听 `0.0.0.0:3001`，`initialize`/`tools/list` 无鉴权即答，

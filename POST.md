@@ -32,7 +32,7 @@ Current ledger (77 servers, 2026-12-22):
   `chrome-devtools-mcp` (3.7M/wk, 38 tools). Fourteen are clean once you give them what they ask
   for: `@azure/mcp` and `@azure-devops/mcp` (`server start`, an org argument), two that needed
   a file or a longer wait (`@ivotoby/openapi-mcp-server` + an OpenAPI spec, `@ui5/mcp-server`),
-  and eight that only needed a token or flag — `@notionhq/notion-mcp-server`,
+  and ten that only needed a token or flag — `@notionhq/notion-mcp-server`,
   `@zereight/mcp-gitlab`, `@supabase/mcp-server-supabase`, `@xeroapi/xero-mcp-server`,
   `@currents/mcp`, `@thirdstrandstudio/mcp-figma`, `@browserstack/mcp-server`,
   `@zencoderai/slack-mcp-server`, `@qase/mcp-server` (59 tools) and
