@@ -1,0 +1,27 @@
+weekly_downloads,package,description,updated
+13624236,@playwright/mcp,Playwright Tools for MCP,2026-12-17
+866784,@bytebase/dbhub,"Token-efficient database MCP server for PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, Cl",2026-12-21
+377961,@volcengine/kickart-open-mcp,KickArt 开放能力，支持公共媒资、爆款裂变和一键成片，支持MCP调用和CLI工具,2026-10-19
+119387,@hypic/retouchpro-mcp,醒图本地 MCP 连接器,2026-11-24
+176613,firecrawl-mcp,"Firecrawl MCP server. Search, scrape and interact with the web, plus Firecrawl Alexandria,",2026-12-22
+128874,@launchdarkly/mcp-server,The local [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for [Lau,2026-10-27
+133143,@netlify/mcp,[Netlify MCP Server](https://docs.netlify.com/welcome/build-with-ai/netlify-mcp-server/) f,2026-12-08
+107785,@kubb/mcp,MCP server for Kubb. Exposes code generation as a tool over the Model Context Protocol so ,2026-12-04
+60629,@transcend-io/mcp-server-config,Transcend MCP Server — transcend.yml pull and push tools.,2026-12-18
+16217,@transcend-io/mcp-server-admin,Transcend MCP Server — Admin tools.,2026-12-16
+16079,@transcend-io/mcp-server-workflows,Transcend MCP Server — Workflows tools.,2026-12-16
+16078,@transcend-io/mcp-server-preferences,Transcend MCP Server — Preference Management tools.,2026-12-16
+15360,@transcend-io/mcp-server-policy,Transcend MCP Server — Policy Engine tools.,2026-12-16
+13550,@transcend-io/mcp-server-consent,Transcend MCP Server — Consent Management tools.,2026-12-17
+11969,@transcend-io/mcp-server-discovery,Transcend MCP Server — Data Discovery tools.,2026-12-16
+11744,@transcend-io/mcp-server-assessment,Transcend MCP Server — Assessments tools.,2026-12-16
+11402,@transcend-io/mcp-server-custom-functions,Transcend MCP Server — Custom Functions tools.,2026-12-16
+11265,@transcend-io/mcp-server-privacy-center,"Transcend MCP Server — Privacy Center configuration, messages, and policies.",2026-12-16
+10706,@transcend-io/mcp-server-docs,Transcend MCP Server — Documentation lookup tools.,2026-12-16
+116510,@transcend-io/mcp-server-inventory,Transcend MCP Server — Data Inventory tools.,2026-12-16
+16320,@transcend-io/mcp-server-dsr,Transcend MCP Server — DSR Automation tools.,2026-12-16
+285619,expo-mcp,Local MCP capabilities provider for Expo,2026-02-12
+87563,netsapiens-mcp,"MCP server for the NetSapiens API: per-user sign-in, role-aware tools, version-aware avail",2026-12-09
+85980,@imgly/codesign-mcp,"A real design engine for your AI agent: generate designs, print-ready PDFs and videos with",2026-11-30
+464314,chatcut-desktop-mcp,Local stdio MCP bridge from desktop AI hosts to ChatCut Desktop,2026-10-08
+103544,@flightradar24/fr24api-mcp,MCP server providing access to the Flightradar24 API for real-time and historical flight d,2026-01-22
