@@ -66,4 +66,5 @@ harness 是约 500 行零依赖 Python，自带一个故意写错的参考 serve
 - *"探针太浅。"* 对——就六类，不是完整审计。所以每一行写的是 `clean (probed)` 永远不是 `secure`，
   仓库里也摆着好坏对照的标本。
 - *"你谁啊？"* 一个新账号，带着可复现的 harness 和五份已提交的上游报告（ext-apps#912 与修复 PR ext-apps#913、mongodb-mcp-server#1794、poe-code#805、panda#4186）。
+  其中一份已经落地：poe-code#805 立案 11 分钟后被关闭为已完成，`tiny-http-mcp-server@0.1.141` 复测通过——账本保留了修复前后的对照。
   全部 30 秒能重跑，这就是回复。
