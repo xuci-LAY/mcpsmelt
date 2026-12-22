@@ -46,6 +46,10 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@browserstack/mcp-server` | 31,280 | — | timeout（未测） | 裸 `npx -y` 握手超时 |
 | `@anyproto/anytype-mcp` | 42,419 | — | needs credentials（未测） | 握手前打印 `Can't connect to API. Please ensure Anytype is running and reachable.` |
 | `argocd-mcp` | 10,197 | — | won't start（未测） | 必须带参数：`Not enough non-option arguments: got 0, need at least 1` |
+| `tlaplus-mcp` | 66,873 | 3 | clean（已探针） | 中小样本 |
+| `@brave/brave-search-mcp-server` | 32,135 | — | needs credentials（未测） | 启动即退出：`A Brave API key is required via --brave-api-key, BRAVE_API_KEY, …` |
+| `slack-mcp-server` | 68,649 | — | needs credentials（未测） | 启动即退出：`Authentication required: Either SLACK_MCP_XOXP_TOKEN, SLACK_MCP_XOXB_TOKEN, or both …` |
+| `mcps-logger` | 102,313 | — | timeout（未测） | 进程活着但裸 `npx -y` 下始终不回 `initialize` |
 
 ## 这张表说明了什么
 

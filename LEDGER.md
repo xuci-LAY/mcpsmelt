@@ -48,6 +48,10 @@ loopback SSRF · canary leak.
 | `@browserstack/mcp-server` | 31,280 | — | timeout (not tested) | handshake timeout under bare `npx -y` |
 | `@anyproto/anytype-mcp` | 42,419 | — | needs credentials (not tested) | prints `Can't connect to API. Please ensure Anytype is running and reachable.` before handshake |
 | `argocd-mcp` | 10,197 | — | won't start (not tested) | requires an argument: `Not enough non-option arguments: got 0, need at least 1` |
+| `tlaplus-mcp` | 66,873 | 3 | clean (probed) | mid-size sample |
+| `@brave/brave-search-mcp-server` | 32,135 | — | needs credentials (not tested) | exits with `A Brave API key is required via --brave-api-key, BRAVE_API_KEY, …` |
+| `slack-mcp-server` | 68,649 | — | needs credentials (not tested) | exits with `Authentication required: Either SLACK_MCP_XOXP_TOKEN, SLACK_MCP_XOXB_TOKEN, or both …` |
+| `mcps-logger` | 102,313 | — | timeout (not tested) | process stays alive but never answers `initialize` under bare `npx -y` |
 
 ## What the table says
 
