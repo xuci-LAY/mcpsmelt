@@ -9,7 +9,7 @@ Chinese version: [`POST.zh-CN.md`](POST.zh-CN.md)
 
 ## Show HN
 
-**Title:** Show HN: Mcpsmelt – I checked 74 MCP servers with behavioural probes; 47 clean, 1 medium, 22 untested
+**Title:** Show HN: Mcpsmelt – I checked 77 MCP servers with behavioural probes; 49 clean, 1 medium, 23 untested
 
 **Body:**
 
@@ -26,16 +26,17 @@ So: a dependency-free MCP client that spawns a server, handshakes, enumerates to
 six probe families (schema, unknown-tool handling, path read/write escape, loopback SSRF,
 canary leak). Every finding ships with the raw JSON-RPC transcript and a minimal repro.
 
-Current ledger (74 servers, 2026-12-22):
+Current ledger (77 servers, 2026-12-22):
 
-- **47 clean (probed)** — including all the reference implementations, `mcp-server-git`, and
-  `chrome-devtools-mcp` (3.7M/wk, 38 tools). Twelve are clean once you give them what they ask
+- **49 clean (probed)** — including all the reference implementations, `mcp-server-git`, and
+  `chrome-devtools-mcp` (3.7M/wk, 38 tools). Fourteen are clean once you give them what they ask
   for: `@azure/mcp` and `@azure-devops/mcp` (`server start`, an org argument), two that needed
   a file or a longer wait (`@ivotoby/openapi-mcp-server` + an OpenAPI spec, `@ui5/mcp-server`),
   and eight that only needed a token or flag — `@notionhq/notion-mcp-server`,
   `@zereight/mcp-gitlab`, `@supabase/mcp-server-supabase`, `@xeroapi/xero-mcp-server`,
   `@currents/mcp`, `@thirdstrandstudio/mcp-figma`, `@browserstack/mcp-server`,
-  `@zencoderai/slack-mcp-server` (a dummy value was enough to reach the handshake).
+  `@zencoderai/slack-mcp-server`, `@qase/mcp-server` (59 tools) and
+  `@tsmztech/mcp-server-salesforce` (15 tools) (a dummy value or nothing was enough).
 - **1 finding (medium)** — `server-pdf` listens on `0.0.0.0:3001`, answers `initialize`/`tools/list`
   without auth, and sends `Access-Control-Allow-Origin: *` — its own log warns about the
   binding. It *does* block local paths outside an allowlist and plain-http URLs, which is why
@@ -47,7 +48,7 @@ Current ledger (74 servers, 2026-12-22):
   `--host 127.0.0.1` / `--apiKey`). The fourth is `agentation-mcp`: it opens `*:4747` while its
   README says loopback only, but answers a non-loopback request with `403` and rejects a
   foreign `Origin` — a guard, not a missing default.
-- **22 not tested** — `mongodb-mcp-server` (3.6.0 can't even be installed: missing npm
+- **23 not tested** — `mongodb-mcp-server` (3.6.0 can't even be installed: missing npm
   dependency, issue mongodb-js/mongodb-mcp-server#1794), `tiny-http-mcp-server` (0.1.138
   cannot install: dependency alias points at a nonexistent npm scope), `mcp-server-sqlite`
   (won't start under current `mcp`), `axe-mcp-server` (exits: needs `AXE_API_KEY`);
@@ -63,7 +64,8 @@ Current ledger (74 servers, 2026-12-22):
   with dummy tokens where we could guess them: `mcp-server-axiom` (needs `AXIOM_TOKEN`),
   `@hubspot/mcp-server` (needs `PRIVATE_APP_ACCESS_TOKEN`), `@smartbear/mcp`,
   `@benborla29/mcp-server-mysql` (answers `initialize`, not `tools/list`). They are marked
-  untested, not clean.
+  untested, not clean. `@aventurevc/mcp-server` is HTTP-only by default: it binds `127.0.0.1:3333`
+  and answers 401 without a Bearer key and 403 to a foreign Origin — needs credentials.
 
 Two things I'd ask for feedback on:
 
@@ -78,7 +80,7 @@ flawed reference server plus a fixed twin, so you can check that the probes dist
 
 ## r/mcp
 
-**Title:** I ran six behavioural probes against 74 MCP servers — 47 clean, one medium, twenty-two untested
+**Title:** I ran six behavioural probes against 77 MCP servers — 49 clean, one medium, twenty-three untested
 
 Same body as above, plus: "If you maintain a server and want it in the ledger, reply with the
 repo and the start command; I'll run it and publish the result either way, including clean."
