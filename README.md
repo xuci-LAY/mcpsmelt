@@ -110,6 +110,19 @@ harness 没人敢信。如果真有烂的地方，那它就在没人拿 CI 跑�
 
 ---
 
+## 桌面版 · Desk app
+
+A single-binary offline desktop check-up bench for the same probes: type a start command, get
+handshake, tool list, schema lint, negative probes and transport evidence in a window — then
+copy a Markdown report or a GitHub issue template. It never calls a real tool.
+→ [`desk/`](desk/) · [English](desk/README.md) · [中文](desk/README.zh-CN.md)
+
+单文件离线桌面体检台：输入启动命令，窗口里拿到握手、工具清单、schema 校验、负向探针和传输层证据，
+一键复制 Markdown 报告或 Issue 模板。全程不调用任何真实 tool。
+→ [`desk/`](desk/)
+
+---
+
 ## 文档 · Docs
 
 - [`GUIDE.md`](GUIDE.md) · [`GUIDE.zh-CN.md`](GUIDE.zh-CN.md) — MCP server 常见的六个坑 / six common mistakes MCP servers make

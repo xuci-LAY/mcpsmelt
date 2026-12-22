@@ -80,6 +80,12 @@ $ python3 check.py --cmd "node dist/index.js"    # 探针 + 传输，一条结�
 发现先给维护者。公开材料只描述缺陷的类别和修法；带利用形态的细节等修复或 90 天，以先到为准。
 我们不测不属于自己的、暴露在公网的 server；这里的一切都在本地沙箱里跑。
 
+## 桌面版 · Desk
+
+单文件离线桌面体检台：输入启动命令，窗口里拿到握手、工具清单、schema 校验、负向探针和传输层证据，
+一键复制 Markdown 报告或 Issue 模板。全程不调用任何真实 tool。
+→ [`desk/`](desk/) · [中文说明](desk/README.zh-CN.md) · [English](desk/README.md)
+
 ## 配套文档
 
 - [`GUIDE.md`](GUIDE.md) · [`GUIDE.zh-CN.md`](GUIDE.zh-CN.md) — MCP server 常见的六个坑（30 秒自查）
