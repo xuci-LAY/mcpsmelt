@@ -285,6 +285,36 @@ loopback SSRF · canary leak.
 | `ha-mcp-dev` (PyPI) | 4,799 | — | won't start (not tested) | `uvx` cannot resolve its pre-release pin (`ha-mcp-dev>10.0.0.dev4142,<10.0.0.dev4144 … pre-releases weren't enabled`) |
 | `github-mcp-extensions` (PyPI) | 3,559 | — | won't start (not tested) | `ModuleNotFoundError: No module named 'mcp.server.fastmcp'` (removed in the `mcp` 2.x SDK) |
 | `ose-knowledge-mcp` (PyPI) | 1,453 | — | timeout (not tested) | first start pulls `torch` + 93 packages; no `initialize` within 50 s |
+| `@playwright/mcp` | 13,624,236 | 25 | clean (probed) | npm search roster; `npx -y @playwright/mcp` stdio → 25 tools (0.0.88). With `--port <n>` it serves HTTP/SSE on `127.0.0.1` only; a `Host` other than localhost / 127.0.0.1 / [::1] → `403`; no `Access-Control-Allow-Origin`; foreign-Origin preflight → `400` — guardrail sample (`findings/playwright-mcp.transport.txt`) |
+| `@bytebase/dbhub` | 866,784 | 2 | clean (probed) | `npx -y @bytebase/dbhub --demo` → 2 tools. `--transport http` is opt-in: binds `0.0.0.0:8080`, auth disabled (both printed at startup), but a Host/Origin allowlist (loopback + own hostname/IP) returns `403` to foreign Host/Origin and CORS is restricted to `http://localhost` (no `*`); for local use pass `--host 127.0.0.1 --auth-token` (`findings/bytebase-dbhub.transport.txt`) |
+| `@volcengine/kickart-open-mcp` | 377,961 | 12 | clean (probed) | npm search roster; only stdio |
+| `@hypic/retouchpro-mcp` | 119,387 | 31 | clean (probed) | npm search roster; only stdio |
+| `firecrawl-mcp` | 176,613 | 26 | clean (probed) | stdio → 26 tools in keyless mode; `HTTP_STREAMABLE_SERVER=true` binds `127.0.0.1` and refuses to serve HTTP without `FIRECRAWL_API_KEY` / OAuth / `FIRECRAWL_API_URL`; README documents the Host/Origin allowlist (`FIRECRAWL_MCP_ALLOWED_HOSTS`) (`findings/firecrawl-mcp.transport.txt`) |
+| `@launchdarkly/mcp-server` | 128,874 | 30 | clean (probed) | `npx -y -p @launchdarkly/mcp-server mcp start` → 30 tools; `--transport sse` defaults to `127.0.0.1:2718` and **refuses** `--host 0.0.0.0` without `--auth-token` (`--auth-token is required when the SSE transport listens on a non-loopback host`) (`findings/launchdarkly-mcp.transport.txt`) |
+| `@netlify/mcp` | 133,143 | 12 | clean (probed) | npm search roster; only stdio |
+| `@kubb/mcp` | 107,785 | 8 | clean (probed) | npm search roster; only stdio |
+| `@transcend-io/mcp-server-config` | 60,629 | 5 | clean (probed) | dummy `TRANSCEND_API_KEY` → 5 tools |
+| `@transcend-io/mcp-server-admin` | 16,217 | 12 | clean (probed) | dummy `TRANSCEND_API_KEY` → 12 tools |
+| `@transcend-io/mcp-server-workflows` | 16,079 | 5 | clean (probed) | dummy `TRANSCEND_API_KEY` → 5 tools |
+| `@transcend-io/mcp-server-preferences` | 16,078 | 12 | clean (probed) | dummy `TRANSCEND_API_KEY` → 12 tools |
+| `@transcend-io/mcp-server-policy` | 15,360 | 4 | clean (probed) | dummy `TRANSCEND_API_KEY` → 4 tools |
+| `@transcend-io/mcp-server-consent` | 13,550 | 21 | clean (probed) | dummy `TRANSCEND_API_KEY` → 21 tools |
+| `@transcend-io/mcp-server-discovery` | 11,969 | 6 | clean (probed) | dummy `TRANSCEND_API_KEY` → 6 tools |
+| `@transcend-io/mcp-server-assessment` | 11,744 | 16 | clean (probed) | dummy `TRANSCEND_API_KEY` → 16 tools |
+| `@transcend-io/mcp-server-custom-functions` | 11,402 | 5 | clean (probed) | dummy `TRANSCEND_API_KEY` → 5 tools |
+| `@transcend-io/mcp-server-privacy-center` | 11,265 | 6 | clean (probed) | dummy `TRANSCEND_API_KEY` → 6 tools |
+| `@transcend-io/mcp-server-docs` | 10,706 | 3 | clean (probed) | dummy `TRANSCEND_API_KEY` → 3 tools |
+| `@transcend-io/mcp-server-inventory` | 116,510 | — | needs credentials (not tested) | `Error: No authentication provided. Set TRANSCEND_API_KEY, …` |
+| `@transcend-io/mcp-server-dsr` | 16,320 | — | timeout (not tested) | even with a dummy `TRANSCEND_API_KEY`, no `initialize` within 55 s; stderr empty |
+| `expo-mcp` | 285,619 | — | won't start (not tested) | `Error: required option '--dev-server-url <devServerUrl>' not specified` |
+| `netsapiens-mcp` | 87,563 | — | needs credentials (not tested) | `ConfigError: NETSAPIENS_API_URL is required (your NetSapiens host, …)` |
+| `@imgly/codesign-mcp` | 85,980 | — | needs credentials (not tested) | prints its config/env reference and exits; needs sign-in (`login` tool) or `IMGLY_GATEWAY_API_KEY` |
+| `chatcut-desktop-mcp` | 464,314 | — | won't start (not tested) | npm `EBADPLATFORM`: `wanted {"os":"darwin,win32"}` |
+| `@flightradar24/fr24api-mcp` | 103,544 | — | timeout (not tested) | process exits silently within 55 s, empty stderr (expects an API key) |
+
+- A third roster came from the npm registry text search (`/-/v1/search?text=mcp`, first 1,000 results) diffed against this ledger: 26 new rows — 19 clean, 7 not tested. It caught the most-downloaded MCP package we had never listed: `@playwright/mcp` (13,624,236/wk, 25 tools), plus `@bytebase/dbhub` (866,784/wk), `@volcengine/kickart-open-mcp` (377,961), `expo-mcp` (285,619), `firecrawl-mcp` (176,613), `@netlify/mcp` (133,143), `@launchdarkly/mcp-server` (128,874), `@kubb/mcp` (107,785), `@hypic/retouchpro-mcp` (119,387), `chatcut-desktop-mcp` (464,314, macOS/Windows only) and 15 `@transcend-io/*` sub-packages (11 clean with a dummy `TRANSCEND_API_KEY`, 1 needs credentials, 1 timed out). The top-100 list had come from a keyword/score ranking, not pure downloads — search-by-text finds the packages whose names do not say "mcp server".
+- Four more transport samples, all guardrails rather than missing defaults: `@playwright/mcp --port` binds `127.0.0.1` only, returns `403` to a foreign `Host`, grants no CORS; `@bytebase/dbhub --transport http` binds `0.0.0.0` with auth disabled (both printed at startup) but answers foreign `Host`/`Origin` with `403` and restricts CORS to `http://localhost`; `firecrawl-mcp` in `HTTP_STREAMABLE_SERVER` mode binds `127.0.0.1` and refuses to serve without a credential; `@launchdarkly/mcp-server` defaults its SSE transport to `127.0.0.1:2718` and refuses a non-loopback `--host` without `--auth-token`.
+- The untested bucket grew by seven: `expo-mcp` (needs `--dev-server-url`), `chatcut-desktop-mcp` (npm `EBADPLATFORM`, darwin/win32 only), `netsapiens-mcp` (`NETSAPIENS_API_URL` required), `@imgly/codesign-mcp` (sign-in or `IMGLY_GATEWAY_API_KEY`), `@transcend-io/mcp-server-inventory` (needs `TRANSCEND_API_KEY`), `@transcend-io/mcp-server-dsr` and `@flightradar24/fr24api-mcp` (timeout).
 
 ## What the table says
 
@@ -364,7 +394,7 @@ loopback SSRF · canary leak.
 - Bring `mcp-server-sqlite` up under an `mcp` version it supports (or record it as archived).
 - Audit `mongodb-mcp-server@3.6.0` (handshake clean, 27 tools) with a throwaway local DSN.
 - Find a tracker for `@fanyangmeng/ghost-mcp` (npm metadata has no repository) and report the empty-description finding if one exists.
-- PyPI list is in (`data/top-mcp-pypi.csv`, 83 rows). Pass 2 done (13 rows: 7 clean, 1 by-design CORS note for `mcpo`, 1 needs credentials, 3 won't start, 1 timeout). What remains in the PyPI CSV are libraries/frameworks (`fastmcp-*`, `langchain-mcp-adapters`, `mcp-agent`, `mcp-use`, `mcpadapt`, …), scanners or duplicates. npm top-100: 14 `@transcend-io/*` sub-packages are the only unlisted rows.
+- PyPI list is in (`data/top-mcp-pypi.csv`, 83 rows). Pass 2 done (13 rows: 7 clean, 1 by-design CORS note for `mcpo`, 1 needs credentials, 3 won't start, 1 timeout). What remains in the PyPI CSV are libraries/frameworks (`fastmcp-*`, `langchain-mcp-adapters`, `mcp-agent`, `mcp-use`, `mcpadapt`, …), scanners or duplicates. npm top-100 is done (all 14 `@transcend-io/*` sub-packages are now in, 11 clean + 1 needs credentials + 1 timeout + `@transcend-io/mcp` from earlier); a third roster from the npm registry text search added 26 rows (19 clean, 7 untested). What remains unprobed in that search list are SDKs/frameworks/plugins (`fastmcp`, `@ai-sdk/mcp`, `mcp-remote`, `@hono/mcp`, `add-mcp`, `workers-mcp`, `@payloadcms/plugin-mcp`, …).
 - Upstream reports to file: `mysql-mcp-server` (designcomputer/mysql_mcp_server) and `nextcloud-mcp-server` (cbcoutinho/nextcloud-mcp-server).
 - Run the harness against more mid-size servers (5k–50k weekly downloads) and report findings
   upstream.
