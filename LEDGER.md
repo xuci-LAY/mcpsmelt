@@ -103,6 +103,24 @@ loopback SSRF · canary leak.
 | `@unthread-io/mcp-server` | 2,274 | — | won't start (not tested) | crashes at module load (Node loader stack on stderr), no handshake |
 | `outline-mcp-server` | 5,033 | — | needs credentials (not tested) | HTTP by default: binds `127.0.0.1:6060` `/mcp`, answers a keyless POST with `API key required: Set OUTLINE_API_KEY environment variable or provide x-outline-api-key header`; stdio handshake not answered; loopback only, no CORS header |
 | `@sap/mdk-mcp-server` | 7,138 | — | timeout (not tested) | no handshake within 35 s under bare `npx -y` |
+| `@ory/mcp-server` | 15,168 | 54 | clean (probed) | stdio only |
+| `@jpisnice/shadcn-ui-mcp-server` | 11,033 | 10 | clean (probed) | stdio only |
+| `@abgov/adsp-sdk-mcp-server` | 4,880 | 15 | clean (probed) | stdio only |
+| `@knorq/docx-mcp-server` | 3,846 | 27 | clean (probed) | stdio only |
+| `actual-mcp-server` | 3,599 | 15 | clean (probed) | bare `npx -y` prints usage and waits; needs `--stdio` plus dummy `ACTUAL_SERVER_URL` / `ACTUAL_PASSWORD` / `ACTUAL_BUDGET_SYNC_ID`; clean with a 70 s timeout |
+| `excalidraw-mcp-server` | 2,448 | 16 | clean (probed) | handshake slower than 35 s; clean at 70 s |
+| `@configcat/mcp-server` | 2,313 | 96 | clean (probed) | stdio only |
+| `infranodus-mcp-server` | 2,291 | 44 | clean (probed) | stdio only |
+| `@octopusdeploy/mcp-server` | 2,096 | 30 | clean (probed) | fails fast without `OCTOPUS_SERVER_URL`; dummy `OCTOPUS_SERVER_URL` + `OCTOPUS_API_KEY` → 30 tools |
+| `@apex-inc/mcp-server` | 1,892 | 12 | clean (probed) | stdio only |
+| `mcp-server-scf` | 1,779 | 26 | clean (probed) | stdio only |
+| `@mindstone/mcp-server-office` | 1,621 | — | timeout (not tested) | no handshake within 70 s under bare `npx -y` |
+| `figma-mcp-server` | 1,456 | 55 | clean (probed) | exits without `FIGMA_API_KEY`; dummy key → 55 tools (handshake/tool surface only, no real API calls) |
+| `@llmindset/hf-mcp-server` | 1,251 | 3 | not a finding (by design) | stdio mode also opens `*:3000` (local web UI) although it logs `localhost:3000`; a Host allowlist rejects any Host other than localhost/127.0.0.1 with 403 (`Host … is not allowed`), no ACAO, `POST /mcp` 404 — guarded, same class as `agentation-mcp`; `findings/hf-mcp.transport.json` |
+| `accessflow-mcp-server` | 1,243 | 4 | clean (probed) | stdio only |
+| `@agent-inspect/mcp-server` | 1,242 | 23 | clean (probed) | stdio only |
+| `@flexprice/mcp-server` | 1,228 | — | timeout (not tested) | no handshake within 70 s under bare `npx -y` |
+| `@remnux/mcp-server` | 1,468 | 19 | clean (probed) | stdio only |
 
 ## What the table says
 
@@ -135,7 +153,9 @@ loopback SSRF · canary leak.
   for the handshake, so "clean" here covers the tool surface only.
 - `agentation-mcp` shows the other side of the transport question: it binds `*:4747` while its
   README claims loopback only, but refuses non-loopback requests with 403 and rejects a foreign
-  `Origin` — so it is *not a finding*. The difference from case 001 is the guard, not the default.
+  `Origin` — so it is *not a finding*. The difference from case 001 is the guard, not the default. Second sample of the same
+  class: `@llmindset/hf-mcp-server` opens `*:3000` in stdio mode too, but its Host allowlist
+  answers any Host other than localhost/127.0.0.1 with 403 (`findings/hf-mcp.transport.json`).
 - Packaging breaks are findings too: `mongodb-mcp-server@3.6.0` has been uninstallable since
   2026-12-15 (issue #1794); `tiny-http-mcp-server@0.1.138` since 2026-12-14;
   `@pandacss/mcp@2.8.0` since 2026-12-21 (its `@pandacss/config@2.8.0` was never published).
