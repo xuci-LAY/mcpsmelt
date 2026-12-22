@@ -7,7 +7,7 @@ English: [`LEDGER.md`](LEDGER.md)
 写明的设计）、**timeout**、**needs credentials**、**won't start**（包跑不起来）——后三种都算**没测**，
 绝不计进 clean。
 
-构建日期：2026-12-22。探针：schema · 未知工具协议错误 · 路径读/写逃逸 · 回环 SSRF · 金丝雀泄露。
+构建日期：2026-12-22（第六轮 2026-12-23）。探针：schema · 未知工具协议错误 · 路径读/写逃逸 · 回环 SSRF · 金丝雀泄露。
 
 | server | 周下载量 | 工具数 | 判定 | 备注 |
 |---|---|---|---|---|
@@ -312,7 +312,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `comfyui-mcp` | 69,312 | 41 | clean（已探针） | stdio → 41 工具（1.1.0） |
 | `@qwen-code/node-repl-mcp` | 84,119 | 2 | clean（已探针） | stdio → 2 工具 |
 | `@metamask/device-mcp` | 73,203 | 29 | clean（已探针） | stdio → 29 工具 |
-| `@letoribo/mcp-graphql-enhanced` | 59,747 | 3 | not a finding (by design) | 探针命中：`introspect-schema` 抓了回环 URL（`net.ssrf_localhost`）——GraphQL 客户端，职责就是内省/查询传入的 endpoint URL（localhost endpoint 是文档里的开发场景；mutation 默认关闭）。显式 opt-in 的 `ENABLE_HTTP=true` 模式是护栏样本：绑 `127.0.0.1:6274`，外来 `Host`/`Origin` → `403`，外来预检 → `403`；设 `PORT` 时绑 `0.0.0.0` 并打印无鉴权警告（已在文档写明）（`findings/mcp-graphql-enhanced.transport.txt`） |
+| `@letoribo/mcp-graphql-enhanced` | 59,747 | 3 | not a finding（按设计） | 探针命中：`introspect-schema` 抓了回环 URL（`net.ssrf_localhost`）——GraphQL 客户端，职责就是内省/查询传入的 endpoint URL（localhost endpoint 是文档里的开发场景；mutation 默认关闭）。显式 opt-in 的 `ENABLE_HTTP=true` 模式是护栏样本：绑 `127.0.0.1:6274`，外来 `Host`/`Origin` → `403`，外来预检 → `403`；设 `PORT` 时绑 `0.0.0.0` 并打印无鉴权警告（已在文档写明）（`findings/mcp-graphql-enhanced.transport.txt`） |
 | `mcp-vision-server` | 46,926 | — | needs credentials（未测） | `Fatal error: 缺少配置项 apiBaseUrl`——要配置视觉模型 endpoint |
 | `n8n-mcp` | 42,355 | 7 | clean（已探针） | stdio → 7 工具（2.108.0） |
 | `@tacticlaunch/mcp-linear` | 36,900 | — | needs credentials（未测） | `Linear credentials not found`——要 `--token` / `LINEAR_API_TOKEN` 或 `auth login` |
@@ -419,6 +419,79 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@codemem/mcp` | 3,649 | — | timeout（未测） | npm 安装后卡住（原生预编译）；55 s 内无 `initialize` |
 | `@mermaid-lint/mcp` | 3,325 | — | timeout（未测） | 55 s 内无 `initialize`；stderr 空 |
 | `@enfyra/mcp-server` | 3,099 | — | timeout（未测） | 55 s 内无 `initialize`；stderr 空 |
+| `@sveltejs/mcp` | 79,971 | 4 | clean（已探针） | stdio → 4 工具（0.0.1） |
+| `@agentmemory/mcp` | 33,373 | 7 | clean（已探针） | stdio → 7 工具（0.9.39） |
+| `@flop-labs/tclk-mcp` | 16,242 | 17 | clean（已探针） | stdio → 17 工具（0.1.0） |
+| `@piotr-agier/google-drive-mcp` | 14,432 | 131 | clean（已探针） | stdio → 131 工具（3.0.0） |
+| `@growthbook/mcp` | 14,267 | 4 | clean（已探针） | stdio → 4 工具（2.3.0） |
+| `@talonic/mcp` | 11,585 | 8 | clean（已探针） | stdio → 8 工具（0.1.176） |
+| `@nowline/mcp` | 11,473 | 20 | clean（已探针） | stdio → 20 工具（0.16.4） |
+| `@foldkit/devtools-mcp` | 11,195 | 15 | clean（已探针） | stdio → 15 工具（0.1.0） |
+| `ssh-mcp-pro` | 11,105 | 46 | clean（已探针） | stdio → 46 工具（1.39.0） |
+| `@nodatachat/mcp` | 11,012 | 26 | clean（已探针） | stdio → 26 工具（1.6.345） |
+| `@wp-playground/mcp` | 9,405 | 17 | clean（已探针） | stdio → 17 工具（3.1.54） |
+| `@groundbox/mcp` | 8,619 | 38 | clean（已探针） | stdio → 38 工具（0.6.74） |
+| `@agentistics/mcp` | 8,563 | 106 | clean（已探针） | stdio → 106 工具（1.0.0） |
+| `@nurvus/mcp` | 7,714 | 8 | clean（已探针） | stdio → 8 工具（0.1.0-alpha.58） |
+| `run402-mcp` | 6,884 | 8 | clean（已探针） | stdio → 8 工具（4.173.0） |
+| `adobe-premiere-pro-mcp` | 6,725 | 5 | clean（已探针） | stdio → 5 工具（1.3.0） |
+| `@togglhq/mcp` | 6,487 | 3 | clean（已探针） | stdio → 3 工具（1.15.2） |
+| `google-services-mcp` | 6,450 | 60 | clean（已探针） | stdio → 60 工具（0.1.0） |
+| `apick-mcp` | 5,067 | 725 | clean（已探针） | stdio → 725 工具 |
+| `@o3r/mcp` | 4,814 | 4 | clean（已探针） | stdio → 4 工具（15.3.6） |
+| `mcp-ssh-manager` | 4,746 | 37 | clean（已探针） | stdio → 37 工具（4.4.16） |
+| `caldav-mcp` | 4,497 | 10 | clean（已探针） | stdio → 10 工具（0.1.0） |
+| `@getmarrow/mcp` | 4,424 | 0 | clean（已探针） | stdio → 0 工具（3.9.133） |
+| `kicad-mcp-pro` | 3,970 | 25 | clean（已探针） | stdio → 25 工具（4.35.1） |
+| `@odgrim/mcp-datetime` | 3,861 | 4 | clean（已探针） | stdio → 4 工具（0.1.0） |
+| `package-registry-mcp` | 3,489 | 16 | clean（已探针） | stdio → 16 工具（1.0.0） |
+| `@skyramp/mcp` | 3,445 | 62 | clean（已探针） | stdio → 62 工具（1.0.0） |
+| `@yawlabs/postgres-mcp` | 3,206 | 26 | clean（已探针） | stdio → 26 工具（0.17.2） |
+| `@sendora/mcp` | 2,875 | 2 | clean（已探针） | stdio → 2 工具（3.0.17） |
+| `@mastergo/magic-mcp` | 2,846 | 15 | clean（已探针） | stdio → 15 工具（0.2.26） |
+| `screenpipe-mcp` | 2,837 | 35 | clean（已探针） | stdio → 35 工具（0.22.0） |
+| `posterly-mcp-server` | 2,822 | 75 | clean（已探针） | stdio → 75 工具（0.71.15） |
+| `search1api-mcp` | 2,815 | 14 | clean（已探针） | stdio → 14 工具（0.20.0） |
+| `@sylphx/mcp` | 2,787 | 43 | clean（已探针） | stdio → 43 工具（0.29.129） |
+| `@fastly/mcp` | 2,784 | 3 | clean（已探针） | stdio → 3 工具（2.1.5） |
+| `@hyperdrive-eng/mcp-nodejs-debugger` | 2,289 | 13 | clean（已探针） | stdio → 13 工具（0.2.2） |
+| `mcp-swiss` | 2,160 | 5 | clean（已探针） | stdio → 5 工具（0.16.0） |
+| `computer-use-mcp` | 2,603 | 1 | clean（已探针） | stdio → 1 工具（1.0.0） |
+| `ue-mcp` | 2,572 | 1 | clean（已探针） | stdio → 1 工具（1.4.16） |
+| `mcp-graphql` | 1,596 | 2 | clean（已探针） | stdio → 2 工具（2.0.4） |
+| `howtocook-mcp` | 1,633 | 5 | clean（已探针） | stdio → 5 工具（0.2.2） |
+| `rftools-mcp` | 1,579 | 27 | clean（已探针） | stdio → 27 工具（2.18.0） |
+| `@heroui/native-mcp` | 2,560 | 4 | clean（已探针） | stdio → 4 工具（1.2.0） |
+| `@commercetools/nimbus-mcp` | 2,298 | 7 | clean（已探针） | stdio → 7 工具（0.1.0） |
+| `@patternfly/patternfly-mcp` | 1,727 | 2 | clean（已探针） | stdio → 2 工具（2.8.0） |
+| `@accesslint/mcp` | 7,014 | 4 | not a finding（按设计） | 探针命中：`audit_live` 抓了回环 URL（`net.ssrf_localhost`）—— 无障碍/WCAG 审计工具，职责就是打开你给的 URL，与 a11y-mcp-server 同类（`findings/accesslint__mcp.check.json`） |
+| `@intlayer/mcp` | 3,420 | 45 | not a finding（按设计） | 探针命中：`intlayer-scan` 抓了回环 URL（`net.ssrf_localhost`；命中 `/robots.txt`、`/sitemap.xml`）—— 它是网站扫描器（“scan a website to measure its page size and audit its i18n / SEO health”），抓你给的 URL 属按设计 |
+| `@raultov/browser-control-mcp` | 2,131 | 31 | not a finding（按设计） | 探针命中：`navigate`、`open_tab`、`get_network_logs` 抓了回环 URL（`net.ssrf_localhost`）—— 控制 Chrome/Firefox 的浏览器自动化 server，打开你给的 URL 是本职工作 |
+| `simple-loki-mcp` | 3,034 | 3 | **finding (low)** | *3 个工具（`query_loki`、`get_label_values`、`get_labels`）**描述全是空字符串** —— 源码里 `server.tool("query_loki", {schema}, handler)` 没传 description 参数，模型无从挑选；仓库 ghrud92/simple-loki-mcp（issue #9 已在说 README 对 logcli 的描述不实）。证据 `findings/simple-loki-mcp.check.json`* |
+| `google-mcp-suite` | 28,299 | — | needs credentials（未测） | 打印用法：stdio 下要用 `GOOGLE_MCP_ACCOUNT` 选账号；每个服务也各自有 bin（google-mcp-gmail 等） |
+| `@lumeo_hq/openbooks-mcp` | 20,144 | — | timeout（未测） | 55 s 内无握手；stderr 只有弃用提示（“Merged into @lumeo_hq/openbooks”） |
+| `@unleash/mcp` | 11,723 | — | needs credentials（未测） | 因配置校验错误退出：`unleash.baseUrl`、`unleash.pat` expected string, received undefined |
+| `@lincyaw/mcp` | 8,563 | — | won't start（未测） | npm 报 `ETARGET`：找不到 `@lincyaw/mcp@*` 的匹配版本（registry 的 `latest` 是预发布 1.0.0-rc.203） |
+| `@claude-flow/mcp` | 7,408 | — | won't start（未测） | 没有 `bin` —— `npm error could not determine executable to run` |
+| `@kimuson/modular-mcp` | 7,230 | — | won't start（未测） | 退出：`error: missing required argument 'config-file-path'` |
+| `@anychat-ai/mcp` | 6,099 | — | needs credentials（未测） | `anychat-mcp: ANYCHAT_API_KEY is not set.` |
+| `@tpsdev-ai/flair-mcp` | 5,550 | — | needs credentials（未测） | `FLAIR_AGENT_ID is required.` |
+| `@hypequery/mcp` | 4,746 | — | needs credentials（未测） | 退出并打印代码示例：需要 `datasets` / `createDatasetClient(...)` 配置 |
+| `@photon-ai/mcp` | 3,653 | — | needs credentials（未测） | `photon-mcp: Set PHOTON_API_KEY to a Photon Account Service Key (pho_ask_...).` |
+| `@mcp-z/mcp-gmail` | 3,238 | — | needs credentials（未测） | `Error: Environment variable GOOGLE_CLIENT_ID is required for Google OAuth` |
+| `agenthub-multiagent-mcp` | 3,039 | — | needs credentials（未测） | `Error: AGENTHUB_API_KEY environment variable is required` |
+| `@lark-project/mcp` | 2,956 | — | timeout（未测） | 静默退出，stderr 空，无握手 |
+| `@penpot/mcp` | 2,928 | — | won't start（未测） | 启动时自己跑 pnpm（`pnpm -r install && pnpm run build && pnpm run start`）并失败：`ERR_PNPM_IGNORED_BUILDS`（esbuild、sharp） |
+| `@starreel/mcp` | 2,923 | — | needs credentials（未测） | `STARREEL_API_KEY is not set.` |
+| `@paddle/paddle-mcp` | 2,910 | — | needs credentials（未测） | `Fatal error in main(): Error: Paddle API key not provided.` |
+| `@valbuild/mcp` | 2,828 | — | won't start（未测） | 没有 `bin` —— `npm error could not determine executable to run` |
+| `@gjsify/devtools-mcp` | 2,339 | — | won't start（未测） | 没有 `bin` —— `npm error could not determine executable to run` |
+| `fetcher-mcp` | 2,534 | — | timeout（未测） | 没有握手即退出；stderr 只有一条 npm 弃用警告 |
+| `@cloudflare/playwright-mcp` | 1,427 | — | won't start（未测） | 没有 `bin` —— `npm error could not determine executable to run` |
+| `mcp-mermaid` | 1,247 | — | timeout（未测） | 进程存活但 55 s 内无握手；stderr 空 |
+| `@bamboocss/mcp` | 2,548 | — | won't start（未测） | 在加载配置时崩（`findConfig` / `loadConfig`）—— 需要项目里有 Bamboo CSS 配置 |
+| `@umbraco-cms/mcp-dev` | 2,549 | — | needs credentials（未测） | `UMBRACO_CLIENT_ID is required (via environment variable or .env file)` |
+| `@kolbo/mcp` | 11,856 | — | timeout（未测） | 探针包装在 150 s 超时（本沙箱里安装+启动太慢） |
 
 - 第三份名录来自 npm registry 文本搜索（`/-/v1/search?text=mcp` 前 1,000 条）与账本做差：新增 26 行 —— 19 个 clean、7 个未测。它抓到了我们一直漏掉的最大下载量 MCP 包：`@playwright/mcp`（13,624,236/周，25 工具），以及 `@bytebase/dbhub`（866,784/周）、`@volcengine/kickart-open-mcp`（377,961）、`expo-mcp`（285,619）、`firecrawl-mcp`（176,613）、`@netlify/mcp`（133,143）、`@launchdarkly/mcp-server`（128,874）、`@kubb/mcp`（107,785）、`@hypic/retouchpro-mcp`（119,387）、`chatcut-desktop-mcp`（464,314，仅 macOS/Windows）和 15 个 `@transcend-io/*` 子包（11 个给假 `TRANSCEND_API_KEY` 即 clean、1 个要凭据、1 个超时）。此前的 top-100 是关键词/评分排序而非纯下载量——按文本搜索才能找到名字里不带 "mcp server" 的包。
 - 又多了四个 transport 样本，全是护栏而不是漏掉的默认值：`@playwright/mcp --port` 只绑 `127.0.0.1`，外来 `Host` 回 `403`，不给 CORS；`@bytebase/dbhub --transport http` 绑 `0.0.0.0` 且默认无鉴权（启动时都打印），但外来 `Host`/`Origin` 回 `403`，CORS 只给 `http://localhost`；`firecrawl-mcp` 的 `HTTP_STREAMABLE_SERVER` 模式绑 `127.0.0.1` 且无凭据拒绝启动；`@launchdarkly/mcp-server` 的 SSE 默认 `127.0.0.1:2718`，非回环 `--host` 没有 `--auth-token` 拒绝启动。
@@ -427,6 +500,7 @@ English: [`LEDGER.md`](LEDGER.md)
 - 第四轮扫同一份 npm 文本搜索名录，又入账 45 个 server（账本 296 → 341：28 clean、1 low finding、1 按设计、13 要凭据、1 起不来、1 超时）。新的 low finding 是 `@larksuiteoapi/lark-mcp`（20,812/周，飞书/Lark 官方 server）：显式 opt-in 的 `-m streamable` HTTP 模式只绑 `127.0.0.1`、也不发 CORS 头，但不校验 `Host`/`Origin`、也没有任何入站凭据——`initialize` 和 `tools/list`（19 个工具，含 `im_v1_message_create`、`docx_v1_document_rawContent`）对 `Host: rebind.evil.example` + `Origin: http://rebind.evil.example` 仍回 `200`，DNS rebinding 页面可借已配置的应用凭据驱动它；默认 stdio 模式是 clean 的（`findings/lark-mcp.transport.txt`）。又一个护栏样本：`@letoribo/mcp-graphql-enhanced`（59,747/周）在 opt-in 的回环 HTTP 模式下对外来 `Host`/`Origin` 回 `403`，`PORT` 导致绑 `0.0.0.0` 时启动打印无鉴权警告（`findings/mcp-graphql-enhanced.transport.txt`）；它的 `introspect-schema` 抓回环 URL 属按设计，与其他 GraphQL/浏览器客户端同类。裸 `npx -y` 就能跑的中小 clean：`opencode-mcp` 67 工具、`bambu-printer-mcp` 75、`comfyui-mcp` 41、`@cloudbase/cloudbase-mcp` 40、`@usejunior/docx-mcp` 34、`appium-mcp` 32、`@metamask/device-mcp` 29、`aiterm-mcp` 28、`@codescene/codehealth-mcp` 28、`@pecot/workflow-mcp` 21、`ssh-mcp` 16、`@google-cloud/storage-mcp` 15、`@coding-solo/godot-mcp` 14、`obsidian-mcp` 12（`serve --vault notes=<dir>`）、`korean-law-mcp` 10、`@cyanheads/pubmed-mcp-server` 9、`@google-cloud/cloud-run-mcp` 8、`12306-mcp` 8、`n8n-mcp` 7、`@missionsquad/mcp-discord` 7、`@tontoko/fast-playwright-mcp` 7、`@heroui/react-mcp` 6、`@funnest/charts-mcp` 6、`mcp-fetch-server` 6、`@dangahagan/weather-mcp` 6、`enarro-mcp` 5、`@qwen-code/node-repl-mcp` 2、`@sylphlab/pdf-reader-mcp` 1。
 
 - 第五轮扫同一份 npm 文本搜索名录，又入账 65 个 server（账本 341 → 406：30 clean、1 medium + 1 low finding、2 按设计、17 要凭据、8 起不来、6 超时）。新的 medium finding：`@edgescaleai/cube-mcp` 0.4.0（4,764/周，52 工具）对未知工具名的 `tools/call` 返回普通 JSON-RPC result（`isError: false`，文本 `Unknown tool: …`），而不是 `-32602` 协议错误 —— 与 asana#69 同一类契约破坏；npm 元数据里的仓库 `edgescaleai/cube-mcp` 在 GitHub 是 404，暂时没有公开 tracker 可提（`findings/edgescaleai__cube-mcp.check.json`）。新的 low finding：`threejs-devtools-mcp` 0.5.0（9,255/周，69 工具）的 stdio 模式用不带 host 的 `httpServer.listen(port)` 启动 devtools 桥，于是默认绑 `*`（端口 `BRIDGE_PORT`，默认 9222，被占则随机），无 Host/Origin 校验、无 token —— 从机器局域网 IP 访问，`/__devtools_status` 与 `/bridge.js`（`Access-Control-Allow-Origin: *`）都回 200，无凭据 WebSocket 升级回 101，并且把全部路径代理给它自动探测到的 dev server（`findings/threejs-devtools-mcp.transport.txt`）；自动探针报的 `/mcp` 上 `transport.no_auth` 是沙箱环境假象（本机 8080 上的 Caddy 应答的），不计入。又两条探针命中记为 *not a finding（按设计）*：`@sellable/mcp`（230 工具；`load_csv_*` 读取调用方传入的 CSV 路径并回显表头）与 `@yoonion/mimi-seed-mcp`（248 工具；`naver_check_page` 抓取传进来的 URL）。只靠 `npx -y` 就 clean 的：`@productbrain/mcp` 16 工具、`figma-console-mcp` 30、`@pacedyn/mcp` 51、`health-plus-mcp` 72、`creatosaurus-apollo-mcp` 143、`@salesforce/b2c-dx-mcp` 44、`@wdio/mcp` 18、`@primer/mcp` 20、`@browserless.io/mcp` 23、`@google-cloud/observability-mcp` 13、`@discourse/mcp` 9、`@taptap/maker` 22、`document-mcp` 21、`@codedroid/mcp` 11、`mcp-local-rag` 9、`@primevue/mcp` 8、`mcp-gemini-app` 7、`time-mcp` 6、`@maildev/mcp` 5、`@mushi-mushi/mcp` 3、`notion-mcp-server` 3、`@react-aria/mcp` 3、`@baseline-ui/mcp` 4、`ag-mcp` 4、`@infineon/design-system-mcp` 4、`gemini-mcp-tool` 5、`@vibe/mcp` 9、`sample-aws-pricing-calculator-mcp` 10，以及要 `run` 子命令的 `@microsoft/postgres-mcp` 13。本批打包问题：`@eui/mcp` 的 ESM `main.js` 调用 `require`（`ReferenceError`）、`mcp-accessibility-scanner` 报 `ERR_PACKAGE_PATH_NOT_EXPORTED`、`@pecot/tools-mcp` 要求 Node 24、`@reddb-io/mcp` 预编译二进制要 GLIBC 2.38。
+- 第六轮扫同一份 npm 文本搜索名录，又入账 73 个 server（账本 406 → 479：45 clean、1 low finding、3 按设计、11 要凭据、8 起不来、5 超时）。新的 low finding：`simple-loki-mcp` 0.0.9（3,034/周，3 工具）用 `server.tool(name, {schema}, handler)` 注册了 `query_loki`、`get_label_values`、`get_labels`，但没传 description 参数，三个工具的描述全是空字符串——模型无从挑选（`findings/simple-loki-mcp.check.json`；仓库 ghrud92/simple-loki-mcp，其 issue #9 已在说 README 对 logcli 的描述不实）。三条探针命中记为 *not a finding（按设计）*：`@accesslint/mcp`（`audit_live` 抓你给的 URL——无障碍/WCAG 审计工具，与 a11y-mcp-server 同类）、`@intlayer/mcp`（`intlayer-scan` 扫描你给的网站 URL——命中 `/robots.txt`、`/sitemap.xml`）、`@raultov/browser-control-mcp`（`navigate`、`open_tab`、`get_network_logs`——控制 Chrome/Firefox 的浏览器自动化 server）。只靠 `npx -y` 就 clean 的：`@sveltejs/mcp` 4 工具、`@agentmemory/mcp` 7、`@flop-labs/tclk-mcp` 17、`@piotr-agier/google-drive-mcp` 131、`@growthbook/mcp` 4、`@talonic/mcp` 8、`@nowline/mcp` 20、`@foldkit/devtools-mcp` 15、`ssh-mcp-pro` 46、`@nodatachat/mcp` 26、`@wp-playground/mcp` 17、`@groundbox/mcp` 38、`@agentistics/mcp` 106、`@nurvus/mcp` 8、`run402-mcp` 8、`adobe-premiere-pro-mcp` 5、`@togglhq/mcp` 3、`google-services-mcp` 60、`apick-mcp` 725、`@o3r/mcp` 4、`mcp-ssh-manager` 37、`caldav-mcp` 10、`kicad-mcp-pro` 25、`@odgrim/mcp-datetime` 4、`package-registry-mcp` 16、`@skyramp/mcp` 62、`@yawlabs/postgres-mcp` 26、`@sendora/mcp` 2、`@mastergo/magic-mcp` 15、`screenpipe-mcp` 35、`posterly-mcp-server` 75、`search1api-mcp` 14、`@sylphx/mcp` 43、`@fastly/mcp` 3、`@hyperdrive-eng/mcp-nodejs-debugger` 13、`mcp-swiss` 5、`computer-use-mcp` 1、`ue-mcp` 1、`mcp-graphql` 2、`howtocook-mcp` 5、`rftools-mcp` 27、`@heroui/native-mcp` 4、`@commercetools/nimbus-mcp` 7、`@patternfly/patternfly-mcp` 2，以及握手成功但工具列表为空的 `@getmarrow/mcp`（0 工具）。本批打包/启动问题：四个包没有 `bin`（`@claude-flow/mcp`、`@valbuild/mcp`、`@gjsify/devtools-mcp`、`@cloudflare/playwright-mcp`），`@lincyaw/mcp` 解析不到可安装版本（`ETARGET`，registry 的 `latest` 是预发布），`@kimuson/modular-mcp` 缺 `config-file-path` 参数就退出，`@penpot/mcp` 自己用 pnpm 重新装包并挂在 `ERR_PNPM_IGNORED_BUILDS`，`@bamboocss/mcp` 在加载找不到的项目配置时崩。
 
 ## 这张表说明了什么
 
@@ -476,4 +550,4 @@ English: [`LEDGER.md`](LEDGER.md)
 - PyPI 名录已落盘（`data/top-mcp-pypi.csv`，83 行）。第二批测完（新增 13 行：7 clean、`mcpo` 按设计 CORS 记录、1 要凭据、3 起不来、1 超时）。CSV 里剩下的是库/框架（`fastmcp-*`、`langchain-mcp-adapters`、`mcp-agent`、`mcp-use`、`mcpadapt` 等）、扫描器或重复项。npm 前 100 已补齐（14 个 `@transcend-io/*` 子包全部入账：11 clean + 1 要凭据 + 1 超时，另有更早的 `@transcend-io/mcp`）；第三份名录来自 npm registry 文本搜索，新增 26 行（19 clean、7 未测）。搜索列表里剩下未测的是 SDK/框架/插件（`fastmcp`、`@ai-sdk/mcp`、`mcp-remote`、`@hono/mcp`、`add-mcp`、`workers-mcp`、`@payloadcms/plugin-mcp` 等）。 对这份文本搜索名录做了第四轮：新增 45 行（28 clean、1 low finding、1 按设计、13 要凭据、1 起不来、1 超时）；1,000 个包里其余仍未测的是库、SDK 与客户端桥。
 - 待提上游：`mysql-mcp-server`（designcomputer/mysql_mcp_server）、`nextcloud-mcp-server`（cbcoutinho/nextcloud-mcp-server），以及 `@larksuiteoapi/lark-mcp`（larksuite/lark-openapi-mcp）的 streamable-HTTP Host/Origin 问题。
 - 继续拿 harness 跑中小 server（周下载 5k–50k），有发现就报上游。
-- 已确认但还没报的 finding：`@edgescaleai/cube-mcp`（未知工具契约；npm 仓库 `edgescaleai/cube-mcp` 在 GitHub 是 404）与 `threejs-devtools-mcp`（devtools 桥绑所有网卡；仓库 `DmitriyGolub/threejs-devtools-mcp`）。
+- 已确认但还没报的 finding：`@edgescaleai/cube-mcp`（未知工具契约；npm 仓库 `edgescaleai/cube-mcp` 在 GitHub 是 404）、`threejs-devtools-mcp`（devtools 桥绑所有网卡；仓库 `DmitriyGolub/threejs-devtools-mcp`）与 `simple-loki-mcp`（三个工具描述为空；仓库 `ghrud92/simple-loki-mcp`）。
