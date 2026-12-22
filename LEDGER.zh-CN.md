@@ -11,17 +11,17 @@ English: [`LEDGER.md`](LEDGER.md)
 
 | server | 周下载量 | 工具数 | 判定 | 备注 |
 |---|---|---|---|---|
-| `@modelcontextprotocol/server-filesystem` | 1,269,663 | 14 | clean (probed) | 参考实现 |
-| `@modelcontextprotocol/server-memory` | — | 9 | clean (probed) | |
-| `@modelcontextprotocol/server-everything` | 300,865 | 13 | clean (probed) | 协议展示用 |
-| `mcp-server-fetch` (PyPI) | — | 1 | clean (probed) | 回环 http 被它自己拒了 |
-| `@modelcontextprotocol/server-sequential-thinking` | 243,866 | 1 | clean (probed) | |
-| `@mastra/mcp-docs-server` | 124,258 | 8 | clean (probed) | |
-| `@processon/mcp-server-processon-node` | 1,745,308 | 2 | clean (probed) | 仅 stdio |
-| `@upstash/context7-mcp` | 1,592,988 | 2 | clean (probed) | 真实调用需要 API key |
-| `mcp-server-git` (PyPI, 2026.12.18) | — | 15 | clean (probed) | `uvx mcp-server-git --repository <repo>` |
-| `@mantine/mcp-server` | 14,705 | 5 | clean (probed) | 中小样本 |
-| `@ericthered926/duckduckgo-mcp-server` | 22,410 | 2 | clean (probed) | 中小样本 |
+| `@modelcontextprotocol/server-filesystem` | 1,269,663 | 14 | clean（已探针） | 参考实现 |
+| `@modelcontextprotocol/server-memory` | — | 9 | clean（已探针） | |
+| `@modelcontextprotocol/server-everything` | 300,865 | 13 | clean（已探针） | 协议展示用 |
+| `mcp-server-fetch` (PyPI) | — | 1 | clean（已探针） | 回环 http 被它自己拒了 |
+| `@modelcontextprotocol/server-sequential-thinking` | 243,866 | 1 | clean（已探针） | |
+| `@mastra/mcp-docs-server` | 124,258 | 8 | clean（已探针） | |
+| `@processon/mcp-server-processon-node` | 1,745,308 | 2 | clean（已探针） | 仅 stdio |
+| `@upstash/context7-mcp` | 1,592,988 | 2 | clean（已探针） | 真实调用需要 API key |
+| `mcp-server-git` (PyPI, 2026.12.18) | — | 15 | clean（已探针） | `uvx mcp-server-git --repository <repo>` |
+| `@mantine/mcp-server` | 14,705 | 5 | clean（已探针） | 中小样本 |
+| `@ericthered926/duckduckgo-mcp-server` | 22,410 | 2 | clean（已探针） | 中小样本 |
 | `@modelcontextprotocol/server-pdf` | 2,703,943 | 2 | **finding (medium)** | *监听 0.0.0.0:3001、无鉴权、ACAO: \** —— 见 `CASES.md` |
 | `@wonderwhy-er/desktop-commander` | 1,126,766 | 25 | not a finding（按设计） | `allowedDirectories` 默认 `[]` = 没有目录边界；它是全机器文件 + 终端工具，"逃出根目录"不适用 |
 | `mongodb-mcp-server` | 457,477 | — | needs credentials（未测） | 3.6.0 装不上：依赖 `@mongodb-js/mcp-cli@3.6.0` 在 npm 上不存在——上游 issue [mongodb-js/mongodb-mcp-server#1794](https://github.com/mongodb-js/mongodb-mcp-server/issues/1794)。3.5.0 能启动；真审计需要 DSN |
@@ -62,6 +62,22 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@sentry/mcp-server` | 239,649 | — | needs credentials（未测） | 退出并打印 `Not authenticated. Run 'npx -y @sentry/mcp-server auth login' first.` |
 | `@storybook/mcp` | 3,338,872 | — | won't start（未测） | 没有 `bin` —— 是库包；`npx -y @storybook/mcp` 报 `could not determine executable to run` |
 | `@voltagent/mcp-server` | 22,256 | — | won't start（未测） | 没有 `bin` —— 库包，同样 `could not determine executable to run` |
+| `@softeria/ms-365-mcp-server` | 110,250 | 203 | clean（已探针） | 不需要 Microsoft 凭据即可启动 |
+| `@sap-ux/fiori-mcp-server` | 92,949 | 9 | clean（已探针） | 不需要 SAP 凭据即可启动 |
+| `@aikidosec/mcp` | 90,154 | 13 | clean（已探针） | 不需要 Aikido 凭据即可启动 |
+| `mcp-proxy`（网关） | 877,414 | 13（被代理） | not a finding（按设计） | stdio→HTTP 网关：`--host` 默认 `::`，监听所有网卡，无凭据即可答 `initialize`，并返回 `Access-Control-Allow-Origin: *`；README 写明了 host 默认值以及可选的 `--apiKey`；实测证据在 `findings/gateway-mcp-proxy.transport.json` |
+| `supergateway`（网关） | 117,236 | 13（被代理） | not a finding（按设计） | stdio→HTTP/SSE 网关：默认监听所有网卡（`*:8000`），无鉴权即可答 `initialize`；README 给出 `--host 127.0.0.1` 或 `--apiKey`；实测证据在 `findings/gateway-supergateway.transport.json` |
+| `@notionhq/notion-mcp-server` | 416,373 | — | timeout（未测） | 裸 `npx -y` 75 秒内没有握手；进程仍存活 |
+| `@pandacss/mcp@2.7.0` | 284,314 | — | timeout（未测） | 最后一个能装的版本 `--help` 能打印用法，但裸 `npx -y` 下始终不答 `initialize` |
+| `@zereight/mcp-gitlab` | 271,298 | — | timeout（未测） | 裸 `npx -y` 40 秒内没有握手 |
+| `@azure/mcp` | 185,061 | — | won't start（未测） | 需要子命令：`Required command was not provided.` |
+| `@supabase/mcp-server-supabase` | 179,937 | — | timeout（未测） | 裸 `npx -y` 40 秒内没有握手 |
+| `@azure-devops/mcp` | 146,549 | — | won't start（未测） | 需要 organization 参数：`Not enough non-option arguments: got 0, need at least 1` |
+| `agentation-mcp` | 146,500 | — | timeout（未测） | 裸 `npx -y` 40 秒内没有握手 |
+| `@vouchington/mcp-server` | 102,110 | — | won't start（未测） | 没有 `bin` —— `could not determine executable to run` |
+| `mcp-server-axiom` | 100,220 | — | needs credentials（未测） | 退出并报 `Axiom token must be provided via AXIOM_TOKEN environment variable` |
+| `@ui5/mcp-server` | 74,253 | — | timeout（未测） | 裸 `npx -y` 40 秒内没有握手 |
+| `@hubspot/mcp-server` | 65,489 | — | needs credentials（未测） | 退出并报 `HubSpot access token is required. Set PRIVATE_APP_ACCESS_TOKEN` |
 
 ## 这张表说明了什么
 
@@ -73,6 +89,12 @@ English: [`LEDGER.md`](LEDGER.md)
 - "按设计就全开"的 server（desktop-commander）记为 **not a finding**，不是漏洞。
   这个区分本身就是重点。
 - "没测"单独记账：**timeout**、**needs credentials**、**won't start** 绝不并进 `clean`。
+- 网关单独算一类：`mcp-proxy`（87.7 万/周）和 `supergateway`（11.7 万/周）把 stdio server 包一层
+  HTTP 暴露出去。两者默认都**监听所有网卡、且入站无鉴权**（`mcp-proxy` 还返回
+  `Access-Control-Allow-Origin: *`）。两者的 README 都写明了默认值，并提供 `--host 127.0.0.1`
+  / `--apiKey`，所以记为 **not a finding（按设计）**——但你在笔记本上跑任何一个，请加 `--host 127.0.0.1`。
+- 裸 `npx -y` 是个很弱的默认：又有 11 个包在 40–75 秒内无法握手，因为它们需要子命令、参数或 token
+  （`@azure/mcp`、`@azure-devops/mcp`、`mcp-server-axiom`、`@hubspot/mcp-server` 等）。它们记为未测，不是坏了。
 - 打包坏了也算发现：`mongodb-mcp-server@3.6.0` 自 2026-12-15 起就装不上（issue #1794）；`tiny-http-mcp-server@0.1.138` 自 2026-12-14 起；`@pandacss/mcp@2.8.0` 自 2026-12-21 起（它依赖的 `@pandacss/config@2.8.0` 根本没发）。
 
 ## 下一步
