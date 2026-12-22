@@ -49,7 +49,7 @@ loopback SSRF · canary leak.
 | `@anyproto/anytype-mcp` | 42,419 | — | needs credentials (not tested) | prints `Can't connect to API. Please ensure Anytype is running and reachable.` before handshake |
 | `argocd-mcp` | 10,197 | — | won't start (not tested) | requires an argument: `Not enough non-option arguments: got 0, need at least 1` |
 | `tlaplus-mcp` | 66,873 | 3 | clean (probed) | mid-size sample |
-| `@brave/brave-search-mcp-server` | 32,135 | — | needs credentials (not tested) | exits with `A Brave API key is required via --brave-api-key, BRAVE_API_KEY, …` |
+| `@brave/brave-search-mcp-server` | 32,135 | — | needs credentials (not tested) | exits with `A brave API key is required via --brave-api-key, BRAVE_API_KEY, …` |
 | `slack-mcp-server` | 68,649 | — | needs credentials (not tested) | exits with `Authentication required: Either SLACK_MCP_XOXP_TOKEN, SLACK_MCP_XOXB_TOKEN, or both …` |
 | `mcps-logger` | 102,313 | — | timeout (not tested) | process stays alive but never answers `initialize` under bare `npx -y` |
 | `next-devtools-mcp` | 257,099 | 4 | clean (probed) | Next.js devtools server; handshake needs no Next app |
@@ -69,11 +69,11 @@ loopback SSRF · canary leak.
 | `@aikidosec/mcp` | 90,154 | 13 | clean (probed) | started without Aikido credentials |
 | `mcp-proxy` (gateway) | 877,414 | 13 (wrapped) | not a finding (by design) | stdio→HTTP gateway: `--host` defaults to `::`, listens on all interfaces, answers `initialize` with no credential and sends `Access-Control-Allow-Origin: *`; README documents the host default and the optional `--apiKey`; measured evidence in `findings/gateway-mcp-proxy.transport.json` |
 | `supergateway` (gateway) | 117,236 | 13 (wrapped) | not a finding (by design) | stdio→HTTP/SSE gateway: defaults to every interface (`*:8000`), answers `initialize` without auth; README says `--host 127.0.0.1` or `--apiKey`; measured evidence in `findings/gateway-supergateway.transport.json` |
-| `@notionhq/notion-mcp-server` | 416,373 | — | timeout (not tested) | no handshake within 75 s under bare `npx -y`; the process stays alive |
+| `@notionhq/notion-mcp-server` | 416,373 | 24 | clean (probed) | bare `npx -y` never handshakes (process stays alive); with `NOTION_API_TOKEN` set (a dummy value was enough) it handshakes |
 | `@pandacss/mcp@2.7.0` | 284,314 | — | timeout (not tested) | the last installable version prints usage with `--help` but never answers `initialize` under bare `npx -y` |
-| `@zereight/mcp-gitlab` | 271,298 | — | timeout (not tested) | no handshake within 95 s under bare `npx -y` |
+| `@zereight/mcp-gitlab` | 271,298 | 40 | clean (probed) | bare `npx -y` times out; with `GITLAB_PERSONAL_ACCESS_TOKEN` + `GITLAB_API_URL` set (dummy values) it handshakes (v3.4.2) |
 | `@azure/mcp` | 185,061 | 74 | clean (probed) | needs a subcommand: run `npx -y @azure/mcp server start`; started without Azure credentials |
-| `@supabase/mcp-server-supabase` | 179,937 | — | timeout (not tested) | no handshake within 40 s under bare `npx -y` |
+| `@supabase/mcp-server-supabase` | 179,937 | 28 | clean (probed) | bare `npx -y` times out; starts with `--access-token <token> --project-ref <ref>` (dummy values were enough; v0.22.0); opens a port on startup, transport probe found nothing |
 | `@azure-devops/mcp` | 146,549 | 44 | clean (probed) | needs an organization argument: run `npx -y @azure-devops/mcp <org>`; started without Azure DevOps credentials |
 | `agentation-mcp` | 146,500 | — | timeout (not tested) | no handshake within 40 s under bare `npx -y` |
 | `@vouchington/mcp-server` | 102,110 | — | won't start (not tested) | no `bin` — `could not determine executable to run` |
@@ -81,13 +81,13 @@ loopback SSRF · canary leak.
 | `@ui5/mcp-server` | 74,253 | — | timeout (not tested) | no handshake within 40 s under bare `npx -y` |
 | `@hubspot/mcp-server` | 65,489 | — | needs credentials (not tested) | exits with `HubSpot access token is required. Set PRIVATE_APP_ACCESS_TOKEN` |
 | `chrome-devtools-mcp` | 3,710,601 | 38 | clean (probed) | started without a Chrome instance |
-| `@xeroapi/xero-mcp-server` | 40,889 | — | timeout (not tested) | no handshake within 95 s under bare `npx -y` |
+| `@xeroapi/xero-mcp-server` | 40,889 | 51 | clean (probed) | bare `npx -y` times out; with `XERO_CLIENT_ID` + `XERO_CLIENT_SECRET` set (dummy values) it handshakes |
 | `@meshy-ai/meshy-mcp-server` | 28,789 | 29 | clean (probed) | started without a Meshy API key |
 | `@zencoderai/slack-mcp-server` | 28,441 | — | timeout (not tested) | no handshake within 55 s under bare `npx -y` |
-| `@smartbear/mcp` | 25,820 | — | timeout (not tested) | no handshake within 55 s under bare `npx -y` |
-| `@currents/mcp` | 25,360 | — | timeout (not tested) | no handshake within 55 s under bare `npx -y` |
-| `@thirdstrandstudio/mcp-figma` | 24,734 | — | timeout (not tested) | no handshake within 95 s under bare `npx -y` |
-| `@benborla29/mcp-server-mysql` | 24,133 | — | timeout (not tested) | answered `initialize` but not `tools/list` within 55 s (expects MySQL connection settings) |
+| `@smartbear/mcp` | 25,820 | — | timeout (not tested) | no handshake within 55 s under bare `npx -y`, and still none within 60 s with dummy values for its product tokens (`BEARQ_API_TOKEN`, `BUGSNAG_AUTH_TOKEN`, …) |
+| `@currents/mcp` | 25,360 | 44 | clean (probed) | bare `npx -y` times out; with `CURRENTS_API_KEY` + `CURRENTS_PROJECT_ID` set (dummy values) it handshakes (v2.8.0) |
+| `@thirdstrandstudio/mcp-figma` | 24,734 | 31 | clean (probed) | bare `npx -y` times out; run it with `--figma-token <token>` (a dummy value was enough; v0.7.0) |
+| `@benborla29/mcp-server-mysql` | 24,133 | — | timeout (not tested) | answered `initialize` but not `tools/list` within 55 s, bare or with dummy `MYSQL_*` settings |
 
 ## What the table says
 
@@ -106,10 +106,15 @@ loopback SSRF · canary leak.
   auth** (`mcp-proxy` also sends `Access-Control-Allow-Origin: *`). Both document the default
   and ship `--host 127.0.0.1` / `--apiKey`, so they are recorded as *not a finding (by design)* —
   but if you run either on a laptop, pass `--host 127.0.0.1`.
-- Bare `npx -y` is a weak default: 11 packages could not be handshaken in 40–75 s because they
-  need a subcommand, an argument, or a token. Two of them start cleanly once given the missing
-  piece (`@azure/mcp server start` → 74 tools, `@azure-devops/mcp <org>` → 44 tools); the rest
+- Bare `npx -y` is a weak default: most of the untested bucket could not be handshaken in
+  40–95 s because it needs a subcommand, an argument, or a token. Eight of them start cleanly
+  once given the missing piece (`@azure/mcp server start` → 74 tools, `@azure-devops/mcp <org>`
+  → 44, `@notionhq/notion-mcp-server` + `NOTION_API_TOKEN` → 24, `@zereight/mcp-gitlab` +
+  `GITLAB_PERSONAL_ACCESS_TOKEN` → 40, `@supabase/mcp-server-supabase --access-token …
+  --project-ref …` → 28, `@xeroapi/xero-mcp-server` + client id/secret → 51, `@currents/mcp` +
+  `CURRENTS_API_KEY` → 44, `@thirdstrandstudio/mcp-figma --figma-token …` → 31); the rest
   (`mcp-server-axiom`, `@hubspot/mcp-server`, …) stay listed as untested, not as broken.
+  A dummy token is enough for the handshake, so "clean" here covers the tool surface only.
 - Packaging breaks are findings too: `mongodb-mcp-server@3.6.0` has been uninstallable since
   2026-12-15 (issue #1794); `tiny-http-mcp-server@0.1.138` since 2026-12-14;
   `@pandacss/mcp@2.8.0` since 2026-12-21 (its `@pandacss/config@2.8.0` was never published).
