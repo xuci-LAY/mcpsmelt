@@ -26,7 +26,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@wonderwhy-er/desktop-commander` | 1,126,766 | 25 | not a finding（按设计） | `allowedDirectories` 默认 `[]` = 没有目录边界；它是全机器文件 + 终端工具，"逃出根目录"不适用 |
 | `mongodb-mcp-server` | 457,477 | — | needs credentials（未测） | 3.6.0 装不上：依赖 `@mongodb-js/mcp-cli@3.6.0` 在 npm 上不存在——上游 issue [mongodb-js/mongodb-mcp-server#1794](https://github.com/mongodb-js/mongodb-mcp-server/issues/1794)。3.5.0 能启动；真审计需要 DSN |
 | `mcp-server-sqlite` (PyPI, 2025.4.25) | — | — | won't start（未测） | 始终没完成握手：`mcp 2.4.0` 下报 `AttributeError: 'Server' object has no attribute 'list_resources'`；上游包已归档 |
-| `axe-mcp-server` | 32,209 | — | timeout（未测） | `npx -y axe-mcp-server` 握手超时 |
+| `axe-mcp-server` | 32,209 | — | needs credentials（未测） | 握手前退出：`Configuration error: AXE_API_KEY, AXE_MOBILE_API_KEY or AXE_ACCESS_TOKEN: No credential was found`；还需要 Chromium |
 | `@modelcontextprotocol/server-git` / `server-sqlite` (npm) | — | — | 不存在 | npm 上 404；真包在 PyPI（`mcp-server-git`、`mcp-server-sqlite`） |
 | `@knip/mcp` | 21,525 | 2 | clean（已探针） | 中小样本 |
 | `@eslint/mcp` | 55,302 | 1 | clean（已探针） | 中小样本 |
@@ -36,9 +36,9 @@ English: [`LEDGER.md`](LEDGER.md)
 | `mcp-hello-world` | 32,601 | 3 | clean（已探针） | 中小样本 |
 | `mcp-searxng` | 20,065 | 5 | clean（已探针） | 无 SearXNG 实例也能启动 |
 | `@ivotoby/openapi-mcp-server` | 12,398 | 2 | clean（已探针） | 需要 spec：把 `OPENAPI_SPEC_PATH` 指向本地 OpenAPI 文件即可握手；可选的 `--transport http` 只绑 `127.0.0.1`，`initialize` 无需鉴权（仅回环可达），不返回通配 CORS 头 |
-| `tiny-http-mcp-server` | 12,088 | — | won't start（未测） | **打包坏了**：0.1.138 依赖 `npm:@poe-platform/tiny-stdio-mcp-server@0.1.30`，该 scope 在 npm 上 404（无 scope 的 `tiny-stdio-mcp-server` 是 0.1.34）——草稿见 `autopilot/drafts/issue-poe-code.md` |
+| `tiny-http-mcp-server` | 12,088 | — | won't start（未测） | **打包坏了**：0.1.138 依赖 `npm:@poe-platform/tiny-stdio-mcp-server@0.1.30`，该 scope 在 npm 上 404（无 scope 的 `tiny-stdio-mcp-server` 是 0.1.34）——上游 issue [poe-platform/poe-code#805](https://github.com/poe-platform/poe-code/issues/805) |
 | `kubernetes-mcp-server` | 59,559 | — | needs credentials（未测） | 裸 `npx -y` 握手不成功；启动即退出：`unable to create kubernetes target provider: no current-context is set and no contexts are defined in kubeconfig`——真测试需要 kubeconfig |
-| `podman-mcp-server` | 6,732 | — | timeout（未测） | 裸 `npx -y` 握手超时 |
+| `podman-mcp-server` | 6,732 | — | timeout（未测） | 裸 `npx -y` 握手超时；需要 Podman 运行时（CLI 或 socket），本机没有 |
 | `@mui/mcp` | 23,755 | 3 | clean（已探针） | 中小样本 |
 | `@apify/actors-mcp-server` | 28,515 | — | needs credentials（未测） | 握手前即退出：`APIFY_TOKEN is required but not set` |
 | `@heroku/mcp-server` | 11,622 | 35 | clean（已探针） | 无 Heroku 凭据也能启动 |
@@ -49,7 +49,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `tlaplus-mcp` | 66,873 | 3 | clean（已探针） | 中小样本 |
 | `@brave/brave-search-mcp-server` | 32,135 | — | needs credentials（未测） | 启动即退出：`A Brave API key is required via --brave-api-key, BRAVE_API_KEY, …` |
 | `slack-mcp-server` | 68,649 | — | needs credentials（未测） | 启动即退出：`Authentication required: Either SLACK_MCP_XOXP_TOKEN, SLACK_MCP_XOXB_TOKEN, or both …` |
-| `mcps-logger` | 102,313 | — | timeout（未测） | 进程活着但裸 `npx -y` 下始终不回 `initialize` |
+| `mcps-logger` | 102,313 | — | won't start（未测） | 不是 MCP server：打印 `Receiving logs` 后从不回 `initialize`，是 stdio 日志接收器（npm 描述 "console.log for your stdio MCP server"） |
 | `next-devtools-mcp` | 257,099 | 4 | clean（已探针） | Next.js 开发工具 server；握手不需要 Next 应用 |
 | `@cnbcool/mcp-server` | 463,516 | 40 | clean（已探针） | 带两个 bin —— 要 `npx -y -p @cnbcool/mcp-server cnb-mcp-stdio`；裸 `npx -y @cnbcool/mcp-server` 找不到可执行文件 |
 | `@coinbase/cds-mcp-server` | 21,705 | 2 | clean（已探针） | 无 Coinbase 凭据也能启动 |
@@ -58,7 +58,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `lsp-mcp-server` | 8,265 | 29 | clean（已探针） | 仅 stdio |
 | `chelaile-mcp-server` | 23,936 | 15 | clean（已探针） | 仅 stdio；查公交数据要联网 |
 | `@openbnb/mcp-server-airbnb` | 8,587 | 2 | clean（已探针） | 仅 stdio（对外发网页请求） |
-| `@pandacss/mcp` | 284,314 | — | won't start（未测） | **打包断裂**：2.8.0（2026-12-21 发布）依赖 `@pandacss/compiler@2.8.0` → `@pandacss/config@2.8.0`，而 npm 上不存在（最新 2.7.0）；2.7.0 能装能起 —— issue 草稿 `autopilot/drafts/issue-panda-280.md` |
+| `@pandacss/mcp` | 284,314 | — | won't start（未测） | **打包断裂**：2.8.0（2026-12-21 发布）依赖 `@pandacss/compiler@2.8.0` → `@pandacss/config@2.8.0`，而 npm 上不存在（最新 2.7.0）；2.7.0 能装能起 —— 上游 issue [chakra-ui/panda#4186](https://github.com/chakra-ui/panda/issues/4186) |
 | `@sentry/mcp-server` | 239,649 | — | needs credentials（未测） | 退出并打印 `Not authenticated. Run 'npx -y @sentry/mcp-server auth login' first.` |
 | `@storybook/mcp` | 3,338,872 | — | won't start（未测） | 没有 `bin` —— 是库包；`npx -y @storybook/mcp` 报 `could not determine executable to run` |
 | `@voltagent/mcp-server` | 22,256 | — | won't start（未测） | 没有 `bin` —— 库包，同样 `could not determine executable to run` |
@@ -82,7 +82,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@xeroapi/xero-mcp-server` | 40,889 | 51 | clean（已探针） | 裸 `npx -y` 超时；设了 `XERO_CLIENT_ID` + `XERO_CLIENT_SECRET`（假值）后握手成功 |
 | `@meshy-ai/meshy-mcp-server` | 28,789 | 29 | clean（已探针） | 无 Meshy API key 也启动成功 |
 | `@zencoderai/slack-mcp-server` | 28,441 | 8 | clean（已探针） | 裸 `npx -y` 超时；补上假的 `SLACK_BOT_TOKEN` + `SLACK_TEAM_ID` 即可握手（8 工具） |
-| `@smartbear/mcp` | 25,820 | — | timeout（未测） | 裸 `npx -y` 55 秒内没有握手；把它的产品 token（`BEARQ_API_TOKEN`、`BUGSNAG_AUTH_TOKEN` 等）都设成假值后 60 秒内仍没有 |
+| `@smartbear/mcp` | 25,820 | — | timeout（未测） | 裸 `npx -y` 55 秒内没有握手；把它的产品 token（`BEARQ_API_TOKEN`、`BUGSNAG_AUTH_TOKEN` 等）都设成假值后 60 秒内仍没有——看起来需要真实产品 token |
 | `@currents/mcp` | 25,360 | 44 | clean（已探针） | 裸 `npx -y` 超时；设了 `CURRENTS_API_KEY` + `CURRENTS_PROJECT_ID`（假值）后握手成功（v2.8.0） |
 | `@thirdstrandstudio/mcp-figma` | 24,734 | 31 | clean（已探针） | 裸 `npx -y` 超时；加 `--figma-token <token>` 即可（假值即可；v0.7.0） |
 | `@benborla29/mcp-server-mysql` | 24,133 | — | timeout（未测） | 答了 `initialize` 但 55 秒内没答 `tools/list`，裸跑或给假的 `MYSQL_*` 配置都一样 |
@@ -115,7 +115,7 @@ English: [`LEDGER.md`](LEDGER.md)
 
 ## 下一步
 
-- 把 `tiny-http-mcp-server` 打包问题报给上游（草稿已备，等用户点提交）。
+- （已报上游：`tiny-http-mcp-server` 打包问题 poe-platform/poe-code#805；`@pandacss/mcp@2.8.0` chakra-ui/panda#4186；pdf-server 修复 PR modelcontextprotocol/ext-apps#913。）
 - 用它能兼容的 `mcp` 版本把 `mcp-server-sqlite` 拉起来（或者记为已归档）。
 - 用一个一次性的本地 DSN 审 `mongodb-mcp-server@3.5.0`。
 - 名录扩到 PyPI（pypistats）以及 npm 下载量前 100。
