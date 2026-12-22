@@ -28,7 +28,7 @@ loopback SSRF · canary leak.
 | `@wonderwhy-er/desktop-commander` | 1,126,766 | 25 | not a finding (by design) | `allowedDirectories` defaults to `[]` = no directory boundary; it is a machine-wide file + terminal tool, so "escape from root" does not apply |
 | `mongodb-mcp-server` | 457,477 | — | needs credentials (not tested) | 3.6.0 cannot be installed: dependency `@mongodb-js/mcp-cli@3.6.0` is not on npm — upstream issue [mongodb-js/mongodb-mcp-server#1794](https://github.com/mongodb-js/mongodb-mcp-server/issues/1794). 3.5.0 starts; a real audit needs a DSN |
 | `mcp-server-sqlite` (PyPI, 2025.4.25) | — | — | won't start (not tested) | never completed a handshake: `AttributeError: 'Server' object has no attribute 'list_resources'` under `mcp 2.4.0`; package is archived upstream |
-| `axe-mcp-server` | 32,209 | — | timeout (not tested) | handshake timeout under `npx -y axe-mcp-server` |
+| `axe-mcp-server` | 32,209 | — | needs credentials (not tested) | exits before handshake: `Configuration error: AXE_API_KEY, AXE_MOBILE_API_KEY or AXE_ACCESS_TOKEN: No credential was found`; also needs a Chromium binary |
 | `@modelcontextprotocol/server-git` / `server-sqlite` (npm) | — | — | does not exist | 404 on npm; the real packages are on PyPI (`mcp-server-git`, `mcp-server-sqlite`) |
 | `@knip/mcp` | 21,525 | 2 | clean (probed) | mid-size sample |
 | `@eslint/mcp` | 55,302 | 1 | clean (probed) | mid-size sample |
@@ -38,9 +38,9 @@ loopback SSRF · canary leak.
 | `mcp-hello-world` | 32,601 | 3 | clean (probed) | mid-size sample |
 | `mcp-searxng` | 20,065 | 5 | clean (probed) | started without a SearXNG instance |
 | `@ivotoby/openapi-mcp-server` | 12,398 | 2 | clean (probed) | needs a spec: with `OPENAPI_SPEC_PATH` pointed at a local OpenAPI file it handshakes; its optional `--transport http` binds `127.0.0.1` only, answers `initialize` without auth (loopback-scoped) and sends no wildcard CORS header |
-| `tiny-http-mcp-server` | 12,088 | — | won't start (not tested) | **packaging break**: 0.1.138 depends on `npm:@poe-platform/tiny-stdio-mcp-server@0.1.30`; that scope returns 404 on npm (unscoped `tiny-stdio-mcp-server` is 0.1.34) — draft issue in `autopilot/drafts/issue-poe-code.md` |
+| `tiny-http-mcp-server` | 12,088 | — | won't start (not tested) | **packaging break**: 0.1.138 depends on `npm:@poe-platform/tiny-stdio-mcp-server@0.1.30`; that scope returns 404 on npm (unscoped `tiny-stdio-mcp-server` is 0.1.34) — upstream issue [poe-platform/poe-code#805](https://github.com/poe-platform/poe-code/issues/805) |
 | `kubernetes-mcp-server` | 59,559 | — | needs credentials (not tested) | no handshake under bare `npx -y`; exits with `unable to create kubernetes target provider: no current-context is set and no contexts are defined in kubeconfig` — a real test needs a kubeconfig |
-| `podman-mcp-server` | 6,732 | — | timeout (not tested) | no handshake under bare `npx -y` |
+| `podman-mcp-server` | 6,732 | — | timeout (not tested) | no handshake under bare `npx -y`; needs a Podman runtime (CLI binary or socket), none installed here |
 | `@mui/mcp` | 23,755 | 3 | clean (probed) | mid-size sample |
 | `@apify/actors-mcp-server` | 28,515 | — | needs credentials (not tested) | exits with `APIFY_TOKEN is required but not set` before handshake |
 | `@heroku/mcp-server` | 11,622 | 35 | clean (probed) | started without Heroku credentials |
@@ -51,7 +51,7 @@ loopback SSRF · canary leak.
 | `tlaplus-mcp` | 66,873 | 3 | clean (probed) | mid-size sample |
 | `@brave/brave-search-mcp-server` | 32,135 | — | needs credentials (not tested) | exits with `A brave API key is required via --brave-api-key, BRAVE_API_KEY, …` |
 | `slack-mcp-server` | 68,649 | — | needs credentials (not tested) | exits with `Authentication required: Either SLACK_MCP_XOXP_TOKEN, SLACK_MCP_XOXB_TOKEN, or both …` |
-| `mcps-logger` | 102,313 | — | timeout (not tested) | process stays alive but never answers `initialize` under bare `npx -y` |
+| `mcps-logger` | 102,313 | — | won't start (not tested) | not an MCP server: prints `Receiving logs` and never answers `initialize` — it is a stdio log sink ("console.log for your stdio MCP server") |
 | `next-devtools-mcp` | 257,099 | 4 | clean (probed) | Next.js devtools server; handshake needs no Next app |
 | `@cnbcool/mcp-server` | 463,516 | 40 | clean (probed) | ships two bins — run it as `npx -y -p @cnbcool/mcp-server cnb-mcp-stdio`; bare `npx -y @cnbcool/mcp-server` finds no executable |
 | `@coinbase/cds-mcp-server` | 21,705 | 2 | clean (probed) | started without Coinbase credentials |
@@ -60,7 +60,7 @@ loopback SSRF · canary leak.
 | `lsp-mcp-server` | 8,265 | 29 | clean (probed) | stdio only |
 | `chelaile-mcp-server` | 23,936 | 15 | clean (probed) | stdio only; bus-data calls need the network |
 | `@openbnb/mcp-server-airbnb` | 8,587 | 2 | clean (probed) | stdio only (makes outbound web requests) |
-| `@pandacss/mcp` | 284,314 | — | won't start (not tested) | **packaging break**: 2.8.0 (published 2026-12-21) depends on `@pandacss/compiler@2.8.0` → `@pandacss/config@2.8.0`, which is not on npm (latest is 2.7.0); 2.7.0 installs and starts — draft issue in `autopilot/drafts/issue-panda-280.md` |
+| `@pandacss/mcp` | 284,314 | — | won't start (not tested) | **packaging break**: 2.8.0 (published 2026-12-21) depends on `@pandacss/compiler@2.8.0` → `@pandacss/config@2.8.0`, which is not on npm (latest is 2.7.0); 2.7.0 installs and starts — upstream issue [chakra-ui/panda#4186](https://github.com/chakra-ui/panda/issues/4186) |
 | `@sentry/mcp-server` | 239,649 | — | needs credentials (not tested) | exits with `Not authenticated. Run 'npx -y @sentry/mcp-server auth login' first.` |
 | `@storybook/mcp` | 3,338,872 | — | won't start (not tested) | no `bin` — it is a library package; `npx -y @storybook/mcp` → `could not determine executable to run` |
 | `@voltagent/mcp-server` | 22,256 | — | won't start (not tested) | no `bin` — library package, same `could not determine executable to run` |
@@ -84,7 +84,7 @@ loopback SSRF · canary leak.
 | `@xeroapi/xero-mcp-server` | 40,889 | 51 | clean (probed) | bare `npx -y` times out; with `XERO_CLIENT_ID` + `XERO_CLIENT_SECRET` set (dummy values) it handshakes |
 | `@meshy-ai/meshy-mcp-server` | 28,789 | 29 | clean (probed) | started without a Meshy API key |
 | `@zencoderai/slack-mcp-server` | 28,441 | 8 | clean (probed) | bare `npx -y` times out; with dummy `SLACK_BOT_TOKEN` + `SLACK_TEAM_ID` it handshakes (8 tools) |
-| `@smartbear/mcp` | 25,820 | — | timeout (not tested) | no handshake within 55 s under bare `npx -y`, and still none within 60 s with dummy values for its product tokens (`BEARQ_API_TOKEN`, `BUGSNAG_AUTH_TOKEN`, …) |
+| `@smartbear/mcp` | 25,820 | — | timeout (not tested) | no handshake within 55 s under bare `npx -y`, and still none within 60 s with dummy values for its product tokens (`BEARQ_API_TOKEN`, `BUGSNAG_AUTH_TOKEN`, …) — appears to need real product tokens |
 | `@currents/mcp` | 25,360 | 44 | clean (probed) | bare `npx -y` times out; with `CURRENTS_API_KEY` + `CURRENTS_PROJECT_ID` set (dummy values) it handshakes (v2.8.0) |
 | `@thirdstrandstudio/mcp-figma` | 24,734 | 31 | clean (probed) | bare `npx -y` times out; run it with `--figma-token <token>` (a dummy value was enough; v0.7.0) |
 | `@benborla29/mcp-server-mysql` | 24,133 | — | timeout (not tested) | answered `initialize` but not `tools/list` within 55 s, bare or with dummy `MYSQL_*` settings |
@@ -127,7 +127,7 @@ loopback SSRF · canary leak.
 
 ## Next
 
-- File the `tiny-http-mcp-server` packaging issue upstream (draft ready, needs the user to press Submit).
+- (`tiny-http-mcp-server` packaging issue filed: poe-platform/poe-code#805; `@pandacss/mcp@2.8.0`: chakra-ui/panda#4186; pdf-server fix PR: modelcontextprotocol/ext-apps#913.)
 - Bring `mcp-server-sqlite` up under an `mcp` version it supports (or record it as archived).
 - Audit `mongodb-mcp-server@3.5.0` with a throwaway local DSN.
 - Extend the list to PyPI (pypistats) and to the 100 most-downloaded npm packages.
