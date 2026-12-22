@@ -9,7 +9,7 @@ Chinese version: [`POST.zh-CN.md`](POST.zh-CN.md)
 
 ## Show HN
 
-**Title:** Show HN: Mcpsmelt – I checked 107 MCP servers with behavioural probes; 71 clean, 1 medium, 30 untested
+**Title:** Show HN: Mcpsmelt – I checked 126 MCP servers with behavioural probes; 81 clean, 3 medium, 37 untested
 
 **Body:**
 
@@ -26,25 +26,36 @@ So: a dependency-free MCP client that spawns a server, handshakes, enumerates to
 six probe families (schema, unknown-tool handling, path read/write escape, loopback SSRF,
 canary leak). Every finding ships with the raw JSON-RPC transcript and a minimal repro.
 
-Current ledger (107 servers, 2026-12-22):
+Current ledger (126 servers, 2026-12-22):
 
-- **71 clean (probed)** — including all the reference implementations, `mcp-server-git`, and
-  `chrome-devtools-mcp` (3.7M/wk, 38 tools). Eighteen are clean once you give them what they ask
+- **81 clean (probed)** — including all the reference implementations, `mcp-server-git`, and
+  `chrome-devtools-mcp` (3.7M/wk, 38 tools). Twenty-five are clean once you give them what they ask
   for: `@azure/mcp` and `@azure-devops/mcp` (`server start`, an org argument), three that needed
   a file or a longer wait (`@ivotoby/openapi-mcp-server` + an OpenAPI spec, `@ui5/mcp-server`,
-  `excalidraw-mcp-server` — clean at 70 s), and thirteen that only needed a token or flag — `@notionhq/notion-mcp-server`,
+  `excalidraw-mcp-server` — clean at 70 s), and twenty that only needed a token or flag — `@notionhq/notion-mcp-server`,
   `@zereight/mcp-gitlab`, `@supabase/mcp-server-supabase`, `@xeroapi/xero-mcp-server`,
   `@currents/mcp`, `@thirdstrandstudio/mcp-figma`, `@browserstack/mcp-server`,
   `@zencoderai/slack-mcp-server`, `@qase/mcp-server` (59 tools),
   `@tsmztech/mcp-server-salesforce` (15 tools), `actual-mcp-server` (`--stdio` + dummy env),
   `@octopusdeploy/mcp-server` (dummy `OCTOPUS_SERVER_URL` + key → 30 tools) and
-  `figma-mcp-server` (dummy `FIGMA_API_KEY` → 55 tools) (a dummy value or nothing was enough). `tiny-http-mcp-server`
+  `figma-mcp-server` (dummy `FIGMA_API_KEY` → 55 tools), `@winor30/mcp-server-datadog` (dummy
+  `DATADOG_API_KEY`/`DATADOG_APP_KEY` → 21 tools), `@shortcut/mcp` (dummy `SHORTCUT_API_TOKEN` →
+  56 tools), `@runpod/mcp-server` (dummy `RUNPOD_API_KEY` → 147 tools), `@esaio/esa-mcp-server`
+  (dummy `ESA_ACCESS_TOKEN` → 22 tools), `@z_ai/mcp-server` (dummy `Z_AI_API_KEY` → 8 tools),
+  `@nexus2520/bitbucket-mcp-server` (dummy `BITBUCKET_USERNAME` + `BITBUCKET_APP_PASSWORD` → 20
+  tools) and `@nexus2520/jira-mcp-server` (dummy `JIRA_EMAIL`/`JIRA_API_TOKEN` → 6 tools) (a dummy
+  value or nothing was enough). `tiny-http-mcp-server`
   was uninstallable at 0.1.138, fixed upstream after poe-code#805, and re-tests clean on 0.1.141
   (HTTP, loopback only, foreign Origin rejected).
-- **1 finding (medium)** — `server-pdf` listens on `0.0.0.0:3001`, answers `initialize`/`tools/list`
+- **3 findings (medium)** — `server-pdf` listens on `0.0.0.0:3001`, answers `initialize`/`tools/list`
   without auth, and sends `Access-Control-Allow-Origin: *` — its own log warns about the
   binding. It *does* block local paths outside an allowlist and plain-http URLs, which is why
-  it's medium and not critical. Issue: modelcontextprotocol/ext-apps#912.
+  it's medium and not critical. Issue: modelcontextprotocol/ext-apps#912. The other two break the
+  same low-level contract: `tools/call` for a tool name that is not in `tools/list` comes back as
+  a JSON-RPC **result** with the error buried in the text and no `isError: true`, instead of a
+  `-32602` protocol error, so a client that branches on `isError` reads it as a successful call.
+  `@roychri/mcp-server-asana` 1.8.0 (41 tools, 5,926/wk) and `bitrix24-tasks-mcp-server` 1.8.0
+  (49 tools, 1,225/wk — no repository in its npm metadata, so there is no tracker to file on).
 - **5 not a finding (by design)** — `desktop-commander` has no directory boundary by default;
   it is a machine-wide file + terminal tool, so "escape from root" does not apply. Two are
   gateways: `mcp-proxy` (877k/wk) and `supergateway` (117k/wk) expose the stdio server they
@@ -54,20 +65,25 @@ Current ledger (107 servers, 2026-12-22):
   foreign `Origin` — a guard, not a missing default. The fifth is `@llmindset/hf-mcp-server`: in stdio mode it also
   opens `*:3000` (a local web UI), but a Host allowlist answers any Host other than
   localhost/127.0.0.1 with `403` — again a guard, not a missing default.
-- **30 not tested** — 13 need credentials (`mongodb-mcp-server`, whose 3.6.0 can't even be
+- **37 not tested** — 13 need credentials (`mongodb-mcp-server`, whose 3.6.0 can't even be
   installed: missing npm dependency, issue mongodb-js/mongodb-mcp-server#1794;
   `axe-mcp-server`, `kubernetes-mcp-server`, `@apify/actors-mcp-server`, `@anyproto/anytype-mcp`,
   `@brave/brave-search-mcp-server`, `slack-mcp-server`, `@sentry/mcp-server`, `mcp-server-axiom`,
   `@hubspot/mcp-server`, `@aventurevc/mcp-server` — HTTP-only, loopback, 401 without a Bearer key,
   403 to a foreign Origin — `outline-mcp-server` — HTTP on `127.0.0.1:6060`, requires a key — and
-  `@upstash/mcp-server`); 8 won't start (`mcp-server-sqlite`,
+  `@upstash/mcp-server`); 11 won't start (`mcp-server-sqlite`,
   `argocd-mcp`, `mcps-logger` — not an MCP server, it is a stdio log sink, `@pandacss/mcp` 2.8.0
   — pins `@pandacss/config@2.8.0`, never published, `@storybook/mcp` / `@voltagent/mcp-server` /
-  `@vouchington/mcp-server` — no `bin`, library packages, and `@unthread-io/mcp-server`); and 9
-  timed out (`@mindstone/mcp-server-office`, `@flexprice/mcp-server`, `podman-mcp-server`, `@smartbear/mcp`, `@benborla29/mcp-server-mysql` — answers
+  `@vouchington/mcp-server` — no `bin`, library packages, `@unthread-io/mcp-server`,
+  `@iobroker/mcp-server` — no `bin`, `@trackunit/serverside-mcp-tools` — a library for the Iris
+  App SDK, and `@contentful/mcp-server` 1.24.15 — its `@contentful/mcp-tools@0.12.71` pins
+  `contentful-export@^8.5.2`, which is not on npm (highest 8.x is 8.5.1), issue
+  contentful/contentful-mcp-server#675); and 13 timed out (`@mindstone/mcp-server-office`,
+  `@flexprice/mcp-server`, `podman-mcp-server`, `@smartbear/mcp`, `@benborla29/mcp-server-mysql` — answers
   `initialize`, not `tools/list`, `@superblocksteam/mcp-server`, `@contextstream/mcp-server` —
-  its launcher downloads a binary at startup, `@sap/mdk-mcp-server`, and `@pandacss/mcp@2.7.0`). They are marked
-  untested, not clean.
+  its launcher downloads a binary at startup, `@sap/mdk-mcp-server`, `@pandacss/mcp@2.7.0`,
+  `@phantom/mcp-server`, `bailian-mcp-server`, `@sigmacomputing/slack-mcp-server`, and
+  `@memberjunction/ai-mcp-server`). They are marked untested, not clean.
 
 Two things I'd ask for feedback on:
 
@@ -82,7 +98,7 @@ flawed reference server plus a fixed twin, so you can check that the probes dist
 
 ## r/mcp
 
-**Title:** I ran six behavioural probes against 107 MCP servers — 71 clean, one medium, thirty untested
+**Title:** I ran six behavioural probes against 126 MCP servers — 81 clean, three medium, thirty-seven untested
 
 Same body as above, plus: "If you maintain a server and want it in the ledger, reply with the
 repo and the start command; I'll run it and publish the result either way, including clean."
@@ -96,8 +112,8 @@ repo and the start command; I'll run it and publish the result either way, inclu
   The ledger's value is the pass/fail per build plus the upstream link, not a score.
 - *"Your probes are shallow."* True — six families, not a full audit. That's why every row says
   `clean (probed)`, never `secure`, and why the flawed/fixed specimen is in the repo.
-- *"Who are you?"* A new account with a reproducible harness and five upstream reports (ext-apps#912 and
-  the fix PR ext-apps#913, mongodb-mcp-server#1794, poe-code#805 — closed as completed, fix verified in 0.1.141 — and panda#4186).
+- *"Who are you?"* A new account with a reproducible harness and six upstream reports (ext-apps#912 and
+  the fix PR ext-apps#913, mongodb-mcp-server#1794, poe-code#805 — closed as completed, fix verified in 0.1.141 —, panda#4186 and contentful/contentful-mcp-server#675).
   One of them already landed: poe-code#805 was closed as completed 11 minutes after filing and
   `tiny-http-mcp-server@0.1.141` re-tested clean — the ledger keeps the before/after.
   The defence is that everything here can be re-run in 30 seconds.
