@@ -50,6 +50,15 @@ English: [`METHOD.md`](METHOD.md)
 在把安装失败说成上游缺陷之前，先确认该版本在 `registry.npmjs.org` 上存在
 （`curl -s https://registry.npmjs.org/<pkg> | jq .dist-tags.latest`）。
 
+## 种子名单
+
+npm 候选来自 npm search API（`mcp server`、`mcp-server`、`modelcontextprotocol`、`keywords:mcp`），
+按 `api.npmjs.org/downloads` 的周下载量排序，npm 前 100 落在 `data/top-mcp-npm.csv`。PyPI 候选先取
+PyPI 下载量前 15,000 的项目（hugovk/top-pypi-packages，2026-12-01 的 30 天快照），按名字含 `mcp`
+过滤得 84 个包；周/月下载量取自 `pypistats.org`，写入 `data/top-mcp-pypi.csv`（83 行；被限流的
+查询后来重试补上了两个）。按名字过滤只是种子，不是排名：名字里没有 `mcp` 的包还没覆盖；两份名单都是账本的
+输入，不是“最热门 MCP server”的论断。
+
 ## 这份方法不声称什么
 
 mcpsmelt 不证明某个 server 是安全的。它证明的是：对某个特定构建，某几条具体的断言成立，并留下证据。

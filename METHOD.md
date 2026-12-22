@@ -55,6 +55,17 @@ false "packaging break" reports (all retracted the same day) and three rows wron
 Before calling an install failure an upstream defect, check the version exists on
 `registry.npmjs.org` (`curl -s https://registry.npmjs.org/<pkg> | jq .dist-tags.latest`).
 
+## Seed list
+
+The npm candidates come from the npm search API (`mcp server`, `mcp-server`, `modelcontextprotocol`,
+`keywords:mcp`), ranked by weekly downloads from `api.npmjs.org/downloads`; the npm top-100 is in
+`data/top-mcp-npm.csv`. The PyPI candidates start from the 15,000 most-downloaded PyPI projects
+(hugovk/top-pypi-packages, 30-day snapshot 2026-12-01) filtered to names containing `mcp` (84
+packages); weekly and monthly numbers come from `pypistats.org` and are written to
+`data/top-mcp-pypi.csv` (83 rows; the rate-limited lookups were retried later and two of them filled in). A name filter is a
+seed, not a ranking: packages without `mcp` in the name are not covered yet, and both lists are
+inputs to the ledger, not claims about "the top MCP servers".
+
 ## What this does not claim
 
 mcpsmelt does not prove a server is safe. It proves a specific set of claims are true for a
