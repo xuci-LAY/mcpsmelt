@@ -36,7 +36,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `mcp-hello-world` | 32,601 | 3 | clean（已探针） | 中小样本 |
 | `mcp-searxng` | 20,065 | 5 | clean（已探针） | 无 SearXNG 实例也能启动 |
 | `@ivotoby/openapi-mcp-server` | 12,398 | 2 | clean（已探针） | 需要 spec：把 `OPENAPI_SPEC_PATH` 指向本地 OpenAPI 文件即可握手；可选的 `--transport http` 只绑 `127.0.0.1`，`initialize` 无需鉴权（仅回环可达），不返回通配 CORS 头 |
-| `tiny-http-mcp-server` | 12,088 | — | won't start（未测） | **打包坏了**：0.1.138 依赖 `npm:@poe-platform/tiny-stdio-mcp-server@0.1.30`，该 scope 在 npm 上 404（无 scope 的 `tiny-stdio-mcp-server` 是 0.1.34）——上游 issue [poe-platform/poe-code#805](https://github.com/poe-platform/poe-code/issues/805) |
+| `tiny-http-mcp-server` | 12,088 | — | clean（已探针，HTTP） | **已被上游修好**：0.1.138 装不上（依赖别名指向 404 的 npm scope，[poe-code#805](https://github.com/poe-platform/poe-code/issues/805) 立案 11 分钟后已关闭）。2026-12-22 17:05 复测 0.1.141：仅 HTTP，`LISTEN 127.0.0.1:3000/mcp`，POST initialize → 200 SSE，外来 `Origin` → 403，非回环连接被拒 |
 | `kubernetes-mcp-server` | 59,559 | — | needs credentials（未测） | 裸 `npx -y` 握手不成功；启动即退出：`unable to create kubernetes target provider: no current-context is set and no contexts are defined in kubeconfig`——真测试需要 kubeconfig |
 | `podman-mcp-server` | 6,732 | — | timeout（未测） | 裸 `npx -y` 握手超时；需要 Podman 运行时（CLI 或 socket），本机没有 |
 | `@mui/mcp` | 23,755 | 3 | clean（已探针） | 中小样本 |
@@ -114,11 +114,11 @@ English: [`LEDGER.md`](LEDGER.md)
   其余（`mcp-server-axiom`、`@hubspot/mcp-server` 等）仍记为未测，不是坏了。
   假 token 就足以完成握手，所以这里的 clean 只覆盖工具面。
 - `agentation-mcp` 展示了 transport 问题的另一面：它绑了 `*:4747`、README 却写仅回环，但它对非回环请求回 403、对外来 `Origin` 也回 403——因此 *not a finding*。它和 case 001 的差别在于有没有护栏，而不在于默认值。
-- 打包坏了也算发现：`mongodb-mcp-server@3.6.0` 自 2026-12-15 起就装不上（issue #1794）；`tiny-http-mcp-server@0.1.138` 自 2026-12-14 起；`@pandacss/mcp@2.8.0` 自 2026-12-21 起（它依赖的 `@pandacss/config@2.8.0` 根本没发）。
+- 打包坏了也算发现：`mongodb-mcp-server@3.6.0` 自 2026-12-15 起就装不上（issue #1794）；`tiny-http-mcp-server@0.1.138` 自 2026-12-14 起；`@pandacss/mcp@2.8.0` 自 2026-12-21 起（它依赖的 `@pandacss/config@2.8.0` 根本没发）。其中 `tiny-http-mcp-server` **已修好**：0.1.141 可装、仅回环且有 Origin 护栏（#805 已 close）。
 
 ## 下一步
 
-- （已报上游：`tiny-http-mcp-server` 打包问题 poe-platform/poe-code#805；`@pandacss/mcp@2.8.0` chakra-ui/panda#4186；pdf-server 修复 PR modelcontextprotocol/ext-apps#913。）
+- （已报上游：`tiny-http-mcp-server` 打包问题 poe-platform/poe-code#805 已关闭并复测通过；`@pandacss/mcp@2.8.0` chakra-ui/panda#4186；pdf-server 修复 PR modelcontextprotocol/ext-apps#913。）
 - 用它能兼容的 `mcp` 版本把 `mcp-server-sqlite` 拉起来（或者记为已归档）。
 - 用一个一次性的本地 DSN 审 `mongodb-mcp-server@3.5.0`。
 - 名录扩到 PyPI（pypistats）以及 npm 下载量前 100。
