@@ -95,5 +95,7 @@ repo and the start command; I'll run it and publish the result either way, inclu
 - *"Your probes are shallow."* True — six families, not a full audit. That's why every row says
   `clean (probed)`, never `secure`, and why the flawed/fixed specimen is in the repo.
 - *"Who are you?"* A new account with a reproducible harness and five upstream reports (ext-apps#912 and
-  the fix PR ext-apps#913, mongodb-mcp-server#1794, poe-code#805, panda#4186).
+  the fix PR ext-apps#913, mongodb-mcp-server#1794, poe-code#805 — closed as completed, fix verified in 0.1.141 — and panda#4186).
+  One of them already landed: poe-code#805 was closed as completed 11 minutes after filing and
+  `tiny-http-mcp-server@0.1.141` re-tested clean — the ledger keeps the before/after.
   The defence is that everything here can be re-run in 30 seconds.
