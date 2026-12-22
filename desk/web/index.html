@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>mcpsmelt 体检台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2312151E'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23fff' stroke-width='3'/%3E%3Cpath d='M10.5 16.4l3.4 3.4 7.6-8' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --canvas:#F3F5FA;
+  --surface:#FFFFFF;
+  --ink:#12151E;
+  --ink-2:#5F6677;
+  --ink-3:#959BAA;
+  --line:rgba(60,64,80,.13);
+  --blue:#0A6CFF;
+  --blue-press:#0056D6;
+  --blue-tint:#E9F1FF;
+  --green:#178A4C;
+  --amber:#C86A00;
+  --red:#C92A2A;
+  --slate:#5B6684;
+  --plate:#121A2C;
+  --radius-group:26px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang SC","HarmonyOS Sans SC","Segoe UI Variable","Segoe UI","Microsoft YaHei UI","Noto Sans SC",sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,"Roboto Mono",monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--canvas);color:var(--ink);
+  font-family:var(--font);font-size:16px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+::selection{background:#CFE0FF}
+
+.bar{
+  position:sticky;top:0;z-index:20;
+  background:rgba(243,245,250,.82);
+  -webkit-backdrop-filter:saturate(1.6) blur(20px);backdrop-filter:saturate(1.6) blur(20px);
+  border-bottom:1px solid var(--line);
+}
+.bar-in{max-width:880px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:10px}
+.mark{width:26px;height:26px;border-radius:8px;background:var(--ink);display:grid;place-items:center;flex:none}
+.mark svg{display:block}
+.bar-name{font-size:15px;font-weight:700;letter-spacing:-.01em}
+.bar-sub{font-size:13px;color:var(--ink-3);margin-left:2px}
+.bar-right{margin-left:auto;font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:6px}
+.dot-live{width:6px;height:6px;border-radius:50%;background:var(--green)}
+
+main{max-width:880px;margin:0 auto;padding:0 24px 88px}
+
+.hero{padding:44px 0 26px}
+h1{
+  margin:0;font-size:clamp(40px,7vw,58px);line-height:1.04;font-weight:800;
+  letter-spacing:-.035em;
+}
+.hero p{margin:14px 0 0;font-size:17px;color:var(--ink-2);max-width:34em;line-height:1.55}
+.hero p strong{color:var(--ink);font-weight:650}
+
+.group{
+  background:var(--surface);border-radius:var(--radius-group);
+  border:1px solid rgba(255,255,255,.7);
+  box-shadow:0 1px 2px rgba(18,26,44,.04),0 8px 28px -18px rgba(18,26,44,.18);
+  overflow:hidden;
+}
+.row{padding:16px 20px}
+.row + .row{border-top:1px solid var(--line)}
+.row-label{display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:6px;letter-spacing:.01em}
+.row input[type=text],.row textarea{
+  width:100%;border:0;outline:0;background:transparent;padding:0;
+  font-size:17px;font-weight:500;
+}
+.row textarea{
+  font-family:var(--mono);font-size:14.5px;line-height:1.6;resize:none;
+  min-height:50px;letter-spacing:-.01em;color:#1B2233;display:block;
+}
+.row input::placeholder,.row textarea::placeholder{color:var(--ink-3);font-weight:400}
+.row input:focus-visible,.row textarea:focus-visible{outline:none}
+.row:focus-within{background:#FAFBFE}
+
+.row-split{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.split-cell{display:flex;align-items:center;gap:12px}
+.split-cell .row-label{margin:0}
+
+/* iOS segmented control */
+.seg{display:inline-flex;background:#EEF0F6;border-radius:11px;padding:2px;gap:2px}
+.seg button{
+  border:0;background:transparent;border-radius:9px;padding:6px 14px;
+  font-size:14px;font-weight:600;color:var(--ink-2);transition:background .18s,color .18s,box-shadow .18s;
+  font-variant-numeric:tabular-nums;
+}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(18,26,44,.14),0 0 0 .5px rgba(18,26,44,.06)}
+
+/* iOS switch */
+.switch{position:relative;display:inline-block;width:51px;height:31px;flex:none}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.slider{position:absolute;inset:0;background:#E3E6EE;border-radius:31px;transition:background .2s}
+.slider::before{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;
+  box-shadow:0 2px 4px rgba(18,26,44,.18),0 0 0 .5px rgba(18,26,44,.06);transition:transform .22s cubic-bezier(.3,.7,.4,1)}
+.switch input:checked + .slider{background:#32C759}
+.switch input:checked + .slider::before{transform:translateX(20px)}
+.switch input:focus-visible + .slider{outline:2px solid var(--blue);outline-offset:2px}
+
+.presets{display:flex;align-items:center;gap:8px;margin:16px 2px 0;flex-wrap:wrap}
+.presets span{font-size:13px;color:var(--ink-3);margin-right:2px}
+.chip{
+  border:0;background:var(--blue-tint);color:#0A5BD8;font-size:13.5px;font-weight:600;
+  border-radius:999px;padding:7px 13px;transition:background .15s,transform .15s;
+}
+.chip:hover{background:#DCE9FF}
+.chip:active{transform:scale(.97)}
+
+.run-wrap{margin-top:22px}
+.run{
+  width:100%;height:54px;border:0;border-radius:18px;background:var(--blue);color:#fff;
+  font-size:17px;font-weight:700;letter-spacing:.01em;
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  box-shadow:0 10px 24px -12px rgba(10,108,255,.65);
+  transition:background .15s,transform .1s,box-shadow .15s;
+}
+.run:hover{background:#0863EB}
+.run:active{transform:scale(.99)}
+.run:disabled{background:#B9C4D8;box-shadow:none;cursor:default}
+.run:focus-visible{outline:3px solid rgba(10,108,255,.4);outline-offset:3px}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+section.block{margin-top:36px}
+.block-head{display:flex;align-items:baseline;gap:10px;margin:0 4px 12px}
+.block-head h2{margin:0;font-size:21px;font-weight:750;letter-spacing:-.02em}
+.block-head .count{font-size:14px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+
+/* live / step timeline */
+.steps{padding:6px 0}
+.step{display:flex;align-items:flex-start;gap:12px;padding:12px 20px;position:relative}
+.step + .step{border-top:1px solid rgba(60,64,80,.07)}
+.s-icon{width:20px;height:20px;border-radius:50%;flex:none;margin-top:2px;display:grid;place-items:center}
+.s-icon svg{width:11px;height:11px}
+.s-ok{background:#E2F4E9;color:#178A4C}
+.s-warn{background:#FFEEDD;color:#C86A00}
+.s-fail{background:#FCE4E4;color:#C92A2A}
+.s-skip{background:#E9ECF3;color:#6B7488}
+.s-run{background:#E9F1FF;color:#0A6CFF}
+.s-run .spin{width:12px;height:12px;border-width:1.6px;border-color:rgba(10,108,255,.25);border-top-color:#0A6CFF}
+.st-body{flex:1;min-width:0}
+.st-label{font-size:15.5px;font-weight:600}
+.st-detail{font-size:13.5px;color:var(--ink-2);margin-top:2px;word-break:break-word;line-height:1.5}
+.st-ms{font-family:var(--mono);font-size:12.5px;color:var(--ink-3);flex:none;margin-top:3px;font-variant-numeric:tabular-nums}
+
+/* verdict plate — the one loud thing */
+.plate{
+  background:var(--plate);color:#fff;border-radius:32px;padding:30px 30px 24px;
+  position:relative;overflow:hidden;
+  box-shadow:0 30px 60px -34px rgba(18,26,44,.55),inset 0 1px 0 rgba(255,255,255,.07);
+}
+.plate::after{ /* hairline instrument arcs, very faint */
+  content:"";position:absolute;right:-190px;top:-210px;width:460px;height:460px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.07);pointer-events:none;
+  box-shadow:0 0 0 46px rgba(255,255,255,.018),0 0 0 94px rgba(255,255,255,.012);
+}
+.plate-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;position:relative;z-index:1}
+.verdict{
+  font-size:clamp(52px,10vw,76px);font-weight:800;line-height:1.02;letter-spacing:-.04em;margin:0;
+}
+.verdict-sub{margin-top:10px;font-size:14px;color:rgba(255,255,255,.58);line-height:1.55;max-width:24em}
+.seal{
+  width:112px;height:112px;flex:none;border-radius:50%;
+  display:grid;place-items:center;text-align:center;position:relative;
+  border:1px solid rgba(255,255,255,.18);
+}
+.seal::before{content:"";position:absolute;inset:7px;border-radius:50%;border:1px solid currentColor;opacity:.55}
+.seal-num{font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.seal-lbl{font-size:11.5px;margin-top:4px;opacity:.82;font-weight:600}
+.seal.clean{color:#5EE39A}
+.seal.findings{color:#FFB454}
+.seal.untested{color:#A9B1C4}
+.plate-meta{
+  margin-top:26px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12);
+  display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center;
+  font-size:13.5px;color:rgba(255,255,255,.72);position:relative;z-index:1;
+  font-variant-numeric:tabular-nums;
+}
+.plate-meta b{color:#fff;font-weight:600}
+.plate-meta .mono{font-family:var(--mono);font-size:12.5px}
+
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.act{
+  border:0;border-radius:14px;padding:11px 16px;font-size:14.5px;font-weight:650;
+  background:#E4EAFF;color:#0B4FD1;transition:background .15s,transform .1s;
+}
+.act:hover{background:#D8E2FF}
+.act:active{transform:scale(.98)}
+.act.ghost{background:transparent;color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--line)}
+.act.ghost:hover{background:rgba(255,255,255,.6);color:var(--ink)}
+.act:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+/* grouped lists */
+.list{padding:4px 0}
+.item{padding:15px 20px}
+.item + .item{border-top:1px solid var(--line);margin-left:0}
+.f-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;line-height:1.5}
+.pill.medium{background:#FFEEDD;color:#A85A00}
+.pill.low{background:#EAEDF6;color:#4C5778}
+.pill.high{background:#FCE4E4;color:#B42323}
+.f-id{font-family:var(--mono);font-size:12.5px;color:var(--ink-3)}
+.f-subject{font-size:15.5px;font-weight:650;margin-top:6px;font-family:var(--mono);word-break:break-all}
+.f-detail{font-size:14.5px;color:var(--ink-2);margin-top:4px;line-height:1.55}
+details.ev{margin-top:8px}
+details.ev summary{font-size:13.5px;font-weight:600;color:var(--blue);cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:4px}
+details.ev summary::-webkit-details-marker{display:none}
+details.ev summary::after{content:"›";font-size:16px;line-height:1;transform:rotate(90deg);transition:transform .15s}
+details.ev[open] summary::after{transform:rotate(-90deg)}
+details.ev pre{
+  margin:8px 0 0;padding:12px 14px;border-radius:12px;background:#F4F6FA;
+  font-family:var(--mono);font-size:12.5px;line-height:1.6;color:#2A3145;
+  white-space:pre-wrap;word-break:break-word;overflow-x:auto;
+}
+
+.kv{display:grid;grid-template-columns:104px 1fr;gap:0}
+.kv dt,.kv dd{margin:0;padding:12px 0;font-size:14.5px}
+.kv dt{color:var(--ink-2);font-weight:500;padding-left:20px}
+.kv dd{padding-right:20px;font-weight:550;word-break:break-word}
+.kv .line-t{border-top:1px solid var(--line)}
+.ok-t{color:var(--green)}
+.warn-t{color:var(--amber)}
+.muted{color:var(--ink-2);font-weight:450}
+
+.tool{display:flex;gap:14px;align-items:flex-start;padding:14px 20px}
+.tool + .tool{border-top:1px solid var(--line)}
+.tool-main{flex:1;min-width:0}
+.tool-name{font-family:var(--mono);font-size:14px;font-weight:600;word-break:break-all}
+.tool-desc{font-size:13.5px;color:var(--ink-2);margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5}
+.tool-side{flex:none;font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums;text-align:right;padding-top:2px;white-space:nowrap}
+.tool-side .flag{display:block;color:var(--amber);font-weight:600;margin-top:3px}
+.more{
+  width:100%;border:0;border-top:1px solid var(--line);background:transparent;padding:14px;
+  font-size:14.5px;font-weight:650;color:var(--blue);border-radius:0 0 var(--radius-group) var(--radius-group);
+}
+.more:hover{background:#F7F9FE}
+
+.empty{padding:22px 20px;font-size:14.5px;color:var(--ink-2)}
+
+.err-box{padding:16px 20px;border-top:1px solid var(--line)}
+.err-title{font-size:14px;font-weight:650;color:var(--red)}
+.err-msg{font-family:var(--mono);font-size:13px;margin-top:6px;color:#2A3145;word-break:break-word}
+
+.hist{display:flex;flex-direction:column}
+.hist-item{
+  display:flex;align-items:center;gap:12px;padding:13px 20px;border:0;background:transparent;
+  text-align:left;width:100%;
+}
+.hist-item + .hist-item{border-top:1px solid var(--line)}
+.hist-item:hover{background:#F8FAFE}
+.hist-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.hist-name{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.hist-meta{font-size:13px;color:var(--ink-3);flex:none;font-variant-numeric:tabular-nums}
+
+footer.page{max-width:880px;margin:0 auto;padding:0 24px 56px;font-size:13px;color:var(--ink-3);line-height:1.7}
+footer.page a{color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--line)}
+
+.toast{
+  position:fixed;left:50%;bottom:34px;transform:translate(-50%,16px);opacity:0;pointer-events:none;
+  background:rgba(18,21,30,.94);color:#fff;font-size:14.5px;font-weight:600;
+  padding:11px 20px;border-radius:999px;z-index:50;transition:opacity .2s,transform .2s;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+[hidden]{display:none !important}
+@media (max-width:560px){
+  main{padding:0 16px 72px}
+  .bar-in{padding:11px 16px}
+  .hero{padding:30px 2px 20px}
+  .plate{padding:24px 22px 20px;border-radius:28px}
+  .plate-top{gap:10px}
+  .seal{width:92px;height:92px}
+  .seal-num{font-size:28px}
+  .row{padding:14px 16px}
+  .item,.step,.tool,.kv dt{padding-left:16px}
+  .item,.step,.tool,.kv dd,.err-box{padding-right:16px}
+  .kv{grid-template-columns:92px 1fr}
+  footer.page{padding:0 16px 44px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms !important;transition-duration:.001ms !important}
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="bar-in">
+    <span class="mark" aria-hidden="true">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.2" stroke="#fff" stroke-width="1.6"/><path d="M4.6 7.2l1.6 1.6 3.2-3.4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+    <span class="bar-name">mcpsmelt 体检台</span>
+    <span class="bar-sub">v0.1.0</span>
+    <span class="bar-right"><span class="dot-live" aria-hidden="true"></span>离线运行</span>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>给 MCP server<br>做一次体检</h1>
+    <p>输入启动命令，30 秒拿到握手、工具清单、schema 与传输层的证据。全程<strong>不调用任何 tool</strong>，零副作用。</p>
+  </section>
+
+  <form id="form" autocomplete="off">
+    <div class="group">
+      <div class="row">
+        <label class="row-label" for="name">名称</label>
+        <input id="name" type="text" placeholder="例如 server-pdf" value="server-pdf" spellcheck="false">
+      </div>
+      <div class="row">
+        <label class="row-label" for="cmd">启动命令</label>
+        <textarea id="cmd" rows="2" spellcheck="false" placeholder="npx -y @modelcontextprotocol/server-pdf">npx -y @modelcontextprotocol/server-pdf</textarea>
+      </div>
+      <div class="row row-split">
+        <div class="split-cell">
+          <span class="row-label" id="lbl-timeout">超时</span>
+          <div class="seg" role="group" aria-labelledby="lbl-timeout">
+            <button type="button" data-timeout="30" aria-pressed="false">30 秒</button>
+            <button type="button" data-timeout="45" aria-pressed="true">45 秒</button>
+            <button type="button" data-timeout="90" aria-pressed="false">90 秒</button>
+          </div>
+        </div>
+        <div class="split-cell">
+          <label class="row-label" for="transport">传输层探针</label>
+          <span class="switch">
+            <input id="transport" type="checkbox" checked>
+            <span class="slider"></span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="presets">
+      <span>示例</span>
+      <button type="button" class="chip" data-name="server-everything" data-cmd="npx -y @modelcontextprotocol/server-everything">server-everything</button>
+      <button type="button" class="chip" data-name="server-pdf" data-cmd="npx -y @modelcontextprotocol/server-pdf">server-pdf</button>
+      <button type="button" class="chip" data-name="server-memory" data-cmd="npx -y @modelcontextprotocol/server-memory">server-memory</button>
+    </div>
+
+    <div class="run-wrap">
+      <button id="run" class="run" type="submit">开始体检</button>
+    </div>
+  </form>
+
+  <section id="live" class="block" hidden aria-live="polite">
+    <div class="block-head"><h2>进展</h2><span class="count" id="live-count"></span></div>
+    <div class="group"><div class="steps" id="live-steps"></div></div>
+  </section>
+
+  <section id="result" class="block" hidden></section>
+
+  <section id="hist-wrap" class="block" hidden>
+    <div class="block-head"><h2>最近体检</h2></div>
+    <div class="group"><div class="hist" id="hist"></div></div>
+  </section>
+</main>
+
+<footer class="page">
+  mcpsmelt 体检台只做只读探测：initialize、tools/list、resources/list、prompts/list、一次不存在的工具调用，以及一次 HTTP initialize。它不执行你的任何真实工具，也不上传数据。
+  <br>报告可一键复制成 Markdown 或 GitHub Issue 模板；完整方法见仓库里的 GUIDE。
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(s){ return document.querySelector(s); };
+  var state = { timeout: 45, transport: true, job: null, report: null, poll: null, showAllTools: false };
+
+  /* ---------- helpers ---------- */
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function fmtMs(ms){
+    if (ms == null) return "";
+    if (ms < 1000) return ms + " ms";
+    return (ms/1000).toFixed(1) + " s";
+  }
+  function toast(msg){
+    var t = $("#toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove("show"); }, 1900);
+  }
+  function copyText(text, okMsg){
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast(okMsg); }, function(){ fallbackCopy(text, okMsg); });
+    } else { fallbackCopy(text, okMsg); }
+  }
+  function fallbackCopy(text, okMsg){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast(okMsg); } catch(e){ toast("复制失败，请手动选择"); }
+    document.body.removeChild(ta);
+  }
+  var ICON = {
+    ok: '<svg viewBox="0 0 12 12" fill="none"><path d="M2.4 6.3l2.2 2.2 4.8-5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    warn: '<svg viewBox="0 0 12 12" fill="none"><path d="M6 2.2v4.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="6" cy="9.4" r="1.1" fill="currentColor"/></svg>',
+    fail: '<svg viewBox="0 0 12 12" fill="none"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
+    skip: '<svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6h7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
+    run: '<span class="spin"></span>'
+  };
+
+  /* ---------- form ---------- */
+  document.querySelectorAll(".seg button").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll(".seg button").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+      b.setAttribute("aria-pressed","true");
+      state.timeout = parseInt(b.dataset.timeout, 10);
+    });
+  });
+  $("#transport").addEventListener("change", function(e){ state.transport = e.target.checked; });
+  document.querySelectorAll(".chip").forEach(function(c){
+    c.addEventListener("click", function(){
+      $("#name").value = c.dataset.name;
+      $("#cmd").value = c.dataset.cmd;
+      autoGrow($("#cmd"));
+    });
+  });
+  function autoGrow(ta){
+    ta.style.height = "auto";
+    ta.style.height = Math.min(160, Math.max(50, ta.scrollHeight)) + "px";
+  }
+  $("#cmd").addEventListener("input", function(e){ autoGrow(e.target); });
+  setTimeout(function(){ autoGrow($("#cmd")); }, 0);
+
+  $("#form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var cmd = $("#cmd").value.trim();
+    if (!cmd){ $("#cmd").focus(); return; }
+    startCheck({ name: $("#name").value.trim() || "target", command: cmd, timeout: state.timeout, transport: state.transport });
+  });
+
+  /* ---------- run ---------- */
+  function setRunning(on){
+    var btn = $("#run");
+    btn.disabled = on;
+    btn.innerHTML = on ? '<span class="spin"></span>正在体检…' : "开始体检";
+  }
+
+  function startCheck(opts){
+    if (state.poll) { clearInterval(state.poll); state.poll = null; }
+    state.report = null; state.showAllTools = false; state.job = null;
+    setRunning(true);
+    $("#result").hidden = true;
+    $("#result").innerHTML = "";
+    $("#live").hidden = false;
+    $("#live-steps").innerHTML = stepHTML({key:"submit", label:"提交任务", status:"run", detail:"正在启动本地探针", ms:null});
+    $("#live-count").textContent = "";
+    window.scrollTo({ top: $("#live").offsetTop - 70, behavior: "smooth" });
+
+    fetch("/api/jobs", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(opts)
+    }).then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
+    .then(function(res){
+      if (!res.ok) throw new Error(res.j.error || "无法创建任务");
+      state.job = res.j.id;
+      state.poll = setInterval(poll, 350);
+      poll();
+    }).catch(function(err){
+      setRunning(false);
+      $("#live").hidden = true;
+      showFatal(err.message);
+    });
+  }
+
+  function poll(){
+    if (!state.job) return;
+    fetch("/api/jobs/" + state.job).then(function(r){ return r.json(); }).then(function(job){
+      if (!job || job.error === "no such job") return;
+      renderLive(job.steps || []);
+      if (job.status === "done"){
+        clearInterval(state.poll); state.poll = null;
+        state.report = job.result;
+        setRunning(false);
+        $("#live").hidden = true;
+        renderReport(job.result);
+        saveHistory(job.result);
+        setTimeout(function(){ $("#result").scrollIntoView({behavior:"smooth", block:"start"}); }, 60);
+      }
+    }).catch(function(){});
+  }
+
+  function stepHTML(s, i){
+    var cls = s.status === "ok" ? "s-ok" : s.status === "warn" ? "s-warn" : s.status === "fail" ? "s-fail" : s.status === "skip" ? "s-skip" : "s-run";
+    var ic = ICON[s.status] || ICON.skip;
+    return '<div class="step">' +
+      '<span class="s-icon ' + cls + '">' + ic + '</span>' +
+      '<div class="st-body"><div class="st-label">' + esc(s.label) + '</div>' +
+      (s.detail ? '<div class="st-detail">' + esc(s.detail) + '</div>' : '') + '</div>' +
+      '<span class="st-ms">' + esc(fmtMs(s.ms)) + '</span></div>';
+  }
+  function renderLive(steps){
+    $("#live-steps").innerHTML = steps.map(stepHTML).join("");
+    $("#live-count").textContent = steps.length ? steps.length + " 步" : "";
+  }
+  function showFatal(msg){
+    var r = $("#result"); r.hidden = false;
+    r.innerHTML = '<div class="group"><div class="err-box" style="border-top:0"><div class="err-title">没能发起体检</div><div class="err-msg">' + esc(msg) + '</div></div></div>';
+  }
+
+  /* ---------- report ---------- */
+  var VERDICT = {
+    clean:    { word:"干净",     sub:"握手、工具声明与负向探针全部通过，没有发现需要上游修的问题。", seal:"clean",    unit:"个发现", en:"clean" },
+    findings: { word:"发现问题", sub:"有可以复现的问题。证据在下面，可直接带证据去提 issue。",     seal:"findings", unit:"条发现", en:"findings" },
+    untested: { word:"测不出来", sub:"没完成握手。多半是缺凭据、缺参数，或者它根本不是 stdio server。", seal:"untested", unit:"条发现", en:"untested" }
+  };
+
+  function renderReport(rep){
+    state.report = rep; state.showAllTools = false;
+    var v = VERDICT[rep.verdict] || VERDICT.untested;
+    var serverName = rep.server && rep.server.name ? rep.server.name : "未识别";
+    var serverVer = rep.server && rep.server.version ? " " + rep.server.version : "";
+    var findings = rep.findings || [];
+    var stamp = new Date().toLocaleString("zh-CN", {month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit"});
+    var html = "";
+
+    /* plate */
+    html += '<div class="plate">' +
+      '<div class="plate-top">' +
+        '<div><p class="verdict">' + esc(v.word) + '</p>' +
+        '<p class="verdict-sub">' + esc(v.sub) + '</p></div>' +
+        '<div class="seal ' + v.seal + '" aria-label="' + esc(v.en) + '"><div>' +
+          '<div class="seal-num">' + (rep.verdict === "clean" ? "0" : rep.verdict === "findings" ? findings.length : "—") + '</div>' +
+          '<div class="seal-lbl">' + (rep.verdict === "clean" ? "发现" : v.unit) + '</div>' +
+        '</div></div>' +
+      '</div>' +
+      '<div class="plate-meta">' +
+        '<span><b>' + esc(rep.name) + '</b></span>' +
+        '<span>server <b>' + esc(serverName) + esc(serverVer) + '</b></span>' +
+        '<span><b>' + (rep.tool_count || 0) + '</b> 个工具</span>' +
+        '<span>用时 <b>' + esc(fmtMs(rep.duration_ms)) + '</b></span>' +
+        '<span class="mono">' + esc(stamp) + '</span>' +
+      '</div>' +
+    '</div>';
+
+    /* actions */
+    html += '<div class="actions">' +
+      '<button class="act" data-act="copy-md" type="button">复制 Markdown 报告</button>' +
+      '<button class="act" data-act="copy-issue" type="button">复制 Issue 模板</button>' +
+      '<button class="act ghost" data-act="download-md" type="button">下载 .md</button>' +
+    '</div>';
+
+    /* error (untested) */
+    if (rep.error){
+      html += '<div class="group" style="margin-top:14px"><div class="err-box" style="border-top:0">' +
+        '<div class="err-title">握手没有完成</div>' +
+        '<div class="err-msg">' + esc(rep.error) + '</div>' +
+        (rep.stderr_tail && rep.stderr_tail.length ? '<details class="ev" style="margin-top:10px"><summary>查看 stderr 末尾</summary><pre>' + esc(rep.stderr_tail.join("\n")) + '</pre></details>' : '') +
+      '</div></div>';
+    }
+
+    /* findings */
+    if (findings.length){
+      html += '<div class="block-head" style="margin-top:34px"><h2>发现</h2><span class="count">' + findings.length + ' 条</span></div>';
+      html += '<div class="group"><div class="list">' + findings.map(function(f){
+        var sev = f.severity === "high" ? "高危" : f.severity === "medium" ? "中危" : "低危";
+        return '<div class="item"><div class="f-top"><span class="pill ' + esc(f.severity) + '">' + sev + '</span><span class="f-id">' + esc(f.id) + '</span></div>' +
+          '<div class="f-subject">' + esc(f.subject) + '</div>' +
+          '<div class="f-detail">' + esc(f.detail) + '</div>' +
+          (f.evidence && f.evidence.length ? '<details class="ev"><summary>证据</summary><pre>' + esc(f.evidence.join("\n\n")) + '</pre></details>' : '') +
+        '</div>';
+      }).join("") + '</div></div>';
+    } else if (rep.verdict !== "untested"){
+      html += '<div class="block-head" style="margin-top:34px"><h2>发现</h2><span class="count">0 条</span></div>';
+      html += '<div class="group"><div class="empty">行为探针没有发现问题。这只说明下面测过的项目没翻车，不等于安全审计。</div></div>';
+    }
+
+    /* transport */
+    if (rep.transport){
+      var t = rep.transport;
+      html += '<div class="block-head" style="margin-top:34px"><h2>传输层</h2></div>';
+      if (!t.found){
+        html += '<div class="group"><div class="empty">' + esc(t.note) + '</div></div>';
+      } else {
+        var scope = t.wildcard ? "所有网卡" : "仅本机回环";
+        var guard = t.auth_required ? "要求鉴权（HTTP " + t.status + "）" : (t.open ? "无鉴权" : "未识别");
+        var cors = !t.cors || t.cors === "none" ? "未放行任意 Origin" : ("放行 " + (t.cors === "*" ? "任意 Origin（*）" : t.cors));
+        html += '<div class="group"><dl class="kv" style="margin:0">' +
+          '<dt>监听</dt><dd>' + esc(t.addr === "0.0.0.0" || t.addr === "::" ? "*" : t.addr) + ':' + t.port + ' <span class="muted">（' + scope + '）</span></dd>' +
+          '<dt class="line-t">入口</dt><dd class="line-t"><span style="font-family:var(--mono);font-size:13.5px">POST ' + esc(t.path) + '</span> <span class="muted">→ HTTP ' + t.status + '</span></dd>' +
+          '<dt class="line-t">鉴权</dt><dd class="line-t ' + (t.auth_required ? 'ok-t' : (t.open && t.wildcard ? 'warn-t' : '')) + '">' + esc(guard) + '</dd>' +
+          '<dt class="line-t">CORS</dt><dd class="line-t ' + (t.cors === "*" || t.cors === "evil.example" ? 'warn-t' : '') + '">' + esc(cors) + '</dd>' +
+        '</dl>' +
+        (t.evidence && t.evidence.length ? '<div class="item" style="border-top:1px solid var(--line)"><details class="ev" style="margin-top:0"><summary>请求证据</summary><pre>' + esc(t.evidence.join("\n\n")) + '</pre></details></div>' : '') +
+        '</div>';
+      }
+    }
+
+    /* tools */
+    if (rep.tool_count > 0){
+      html += '<div class="block-head" style="margin-top:34px"><h2>工具清单</h2><span class="count">' + rep.tool_count + ' 个</span></div>';
+      html += '<div class="group" id="tools-group">' + toolsHTML(rep) + '</div>';
+    }
+
+    /* capabilities */
+    if (rep.verdict !== "untested"){
+      html += '<div class="block-head" style="margin-top:34px"><h2>协议细节</h2></div>';
+      html += '<div class="group"><dl class="kv" style="margin:0">' +
+        '<dt>协议版本</dt><dd>' + esc(rep.protocol || "—") + '</dd>' +
+        '<dt class="line-t">resources</dt><dd class="line-t">' + (rep.resource_count || 0) + ' 个</dd>' +
+        '<dt class="line-t">prompts</dt><dd class="line-t">' + (rep.prompt_count || 0) + ' 个</dd>' +
+        '<dt class="line-t">结束时进程</dt><dd class="line-t ' + (rep.alive_at_end ? 'ok-t' : 'warn-t') + '">' + (rep.alive_at_end ? "存活" : "已退出") + '</dd>' +
+      '</dl></div>';
+    }
+
+    /* steps */
+    html += '<div class="block-head" style="margin-top:34px"><h2>体检过程</h2><span class="count">' + (rep.steps || []).length + ' 步</span></div>';
+    html += '<div class="group"><div class="steps">' + (rep.steps || []).map(stepHTML).join("") + '</div></div>';
+
+    /* raw */
+    if (rep.raw_trace && rep.raw_trace.length){
+      html += '<div class="group" style="margin-top:14px"><div class="item"><details class="ev" style="margin-top:0"><summary>原始 JSON-RPC 记录（' + rep.raw_trace.length + ' 行）</summary><pre>' + esc(rep.raw_trace.map(function(l){ return (l.dir === "send" ? "→ " : l.dir === "recv" ? "← " : "! ") + l.line; }).join("\n")) + '</pre></details></div></div>';
+    }
+
+    var r = $("#result");
+    r.innerHTML = html;
+    r.hidden = false;
+    r.querySelectorAll("[data-act]").forEach(function(b){
+      b.addEventListener("click", function(){
+        if (b.dataset.act === "copy-md") copyText(buildMarkdown(rep), "已复制 Markdown 报告");
+        if (b.dataset.act === "copy-issue") copyText(buildIssue(rep), "已复制 Issue 模板");
+        if (b.dataset.act === "download-md") downloadMd(rep);
+      });
+    });
+    var more = r.querySelector("#tools-more");
+    if (more) more.addEventListener("click", function(){
+      state.showAllTools = true;
+      $("#tools-group").innerHTML = toolsHTML(rep);
+    });
+  }
+
+  function toolsHTML(rep){
+    var list = rep.tools || [];
+    var limit = state.showAllTools ? list.length : 12;
+    var out = list.slice(0, limit).map(function(t){
+      var p = (t.params || []).length, r = (t.required || []).length;
+      var side = p ? (r ? r + " 必填 / " + p + " 参数" : p + " 参数") : "无参数";
+      var flags = (t.issues || []).length ? '<span class="flag">' + esc(t.issues[0]) + '</span>' : '';
+      return '<div class="tool"><div class="tool-main"><div class="tool-name">' + esc(t.name) + '</div>' +
+        (t.description ? '<div class="tool-desc">' + esc(t.description) + '</div>' : '') + '</div>' +
+        '<div class="tool-side">' + side + flags + '</div></div>';
+    }).join("");
+    if (list.length > limit){
+      out += '<button class="more" id="tools-more" type="button">展开其余 ' + (list.length - limit) + ' 个</button>';
+    }
+    return out;
+  }
+
+  /* ---------- markdown / issue ---------- */
+  function line(s){ return s == null ? "" : String(s).replace(/\r?\n/g, " "); }
+  function buildMarkdown(rep){
+    var L = [];
+    L.push("# mcpsmelt check: " + rep.name);
+    L.push("");
+    L.push("- Command: `" + rep.cmd + "`");
+    L.push("- Date: " + rep.started + " · Duration: " + fmtMs(rep.duration_ms));
+    L.push("- Verdict: **" + rep.verdict + "**");
+    if (rep.server) L.push("- Server: " + (rep.server.name || "?") + " " + (rep.server.version || "") + " (protocol " + (rep.protocol || "?") + ")");
+    L.push("- Tools: " + rep.tool_count + (rep.verdict !== "untested" ? " · Resources: " + rep.resource_count + " · Prompts: " + rep.prompt_count : ""));
+    L.push("- Probed with mcpsmelt desk 0.1.0 — no tool was called (zero side effects).");
+    L.push("");
+    if (rep.error){
+      L.push("## Error"); L.push(""); L.push("```"); L.push(rep.error); L.push("```"); L.push("");
+      if (rep.stderr_tail && rep.stderr_tail.length){
+        L.push("### stderr tail"); L.push("```"); L.push(rep.stderr_tail.join("\n")); L.push("```"); L.push("");
+      }
+    }
+    L.push("## Findings (" + (rep.findings || []).length + ")"); L.push("");
+    if (!(rep.findings || []).length){ L.push("None."); L.push(""); }
+    (rep.findings || []).forEach(function(f, i){
+      L.push("### " + (i+1) + ". [" + f.severity + "] `" + f.id + "` — `" + f.subject + "`");
+      L.push(""); L.push(f.detail); L.push("");
+      (f.evidence || []).forEach(function(e){ L.push("```"); L.push(e); L.push("```"); L.push(""); });
+    });
+    if (rep.tools && rep.tools.length){
+      L.push("## Tools (" + rep.tools.length + ")"); L.push("");
+      L.push("| tool | params | description |"); L.push("| --- | --- | --- |");
+      rep.tools.forEach(function(t){
+        L.push("| `" + t.name + "` | " + (t.params || []).length + " | " + line(t.description).replace(/\|/g, "\\|").slice(0, 120) + " |");
+      });
+      L.push("");
+    }
+    if (rep.transport){
+      L.push("## Transport"); L.push("");
+      if (!rep.transport.found){ L.push(rep.transport.note); L.push(""); }
+      else {
+        L.push("- Listener: `" + ((rep.transport.addr === "::" || rep.transport.addr === "0.0.0.0") ? "*" : rep.transport.addr) + ":" + rep.transport.port + "`");
+        L.push("- Entry: `POST " + rep.transport.path + "` → HTTP " + rep.transport.status);
+        L.push("- Auth required: " + rep.transport.auth_required + " · CORS: " + (rep.transport.cors || "none"));
+        L.push("");
+        (rep.transport.evidence || []).forEach(function(e){ L.push("```"); L.push(e); L.push("```"); L.push(""); });
+      }
+    }
+    L.push("## Steps"); L.push("");
+    (rep.steps || []).forEach(function(s){
+      L.push("- `" + s.status + "` " + s.label + " — " + s.detail + " (" + fmtMs(s.ms) + ")");
+    });
+    L.push("");
+    return L.join("\n");
+  }
+
+  function buildIssue(rep){
+    var first = (rep.findings || [])[0];
+    var title = rep.verdict === "findings" && first
+      ? "[" + first.id + "] " + line(first.detail).slice(0, 80)
+      : rep.error ? "Server did not complete MCP handshake: " + rep.error.slice(0, 70)
+      : "MCP check-up report: " + rep.name;
+    var L = [];
+    L.push("### What I ran");
+    L.push(""); L.push("```"); L.push(rep.cmd); L.push("```"); L.push("");
+    L.push("### What happened");
+    if (rep.verdict === "findings" && first){
+      L.push(""); L.push("**" + first.id + "** (" + first.severity + "): " + first.detail);
+      (first.evidence || []).forEach(function(e){ L.push(""); L.push("```"); L.push(e); L.push("```"); });
+    } else if (rep.error){
+      L.push(""); L.push("Handshake failed: `" + rep.error + "`");
+      if (rep.stderr_tail && rep.stderr_tail.length){
+        L.push(""); L.push("stderr (tail):"); L.push("```"); L.push(rep.stderr_tail.join("\n")); L.push("```");
+      }
+    } else {
+      L.push(""); L.push("Verdict: " + rep.verdict + " (" + (rep.findings || []).length + " findings).");
+    }
+    L.push(""); L.push("### Environment");
+    L.push(""); L.push("- Checked with mcpsmelt desk 0.1.0 (behavioural probes; no tool was called)");
+    L.push("- Server: " + (rep.server ? (rep.server.name || "?") + " " + (rep.server.version || "") : "not identified"));
+    L.push("- Protocol: " + (rep.protocol || "n/a") + " · Tools: " + rep.tool_count + " · Duration: " + fmtMs(rep.duration_ms));
+    if (rep.transport && rep.transport.found && rep.transport.note) L.push("- Transport: " + rep.transport.note);
+    L.push(""); L.push("### Steps");
+    (rep.steps || []).forEach(function(s){ L.push("- `" + s.status + "` " + s.label + " — " + s.detail); });
+    L.push(""); L.push("---"); L.push("Generated from a mcpsmelt check-up report.");
+    return "<!--\nTitle: " + title.replace(/--/g, "-") + "\n-->\n" + L.join("\n");
+  }
+
+  function downloadMd(rep){
+    var blob = new Blob([buildMarkdown(rep)], {type: "text/markdown;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "mcpsmelt-" + rep.name.replace(/[^A-Za-z0-9._-]/g, "_") + ".md";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  /* ---------- history ---------- */
+  var HKEY = "mcpsmelt.desk.history.v1";
+  function loadHistory(){ try { return JSON.parse(localStorage.getItem(HKEY) || "[]"); } catch(e){ return []; } }
+  function saveHistory(rep){
+    try {
+      var h = loadHistory().filter(function(x){ return x.cmd !== rep.cmd; });
+      h.unshift({ name: rep.name, cmd: rep.cmd, verdict: rep.verdict, ts: Date.now(), findings: (rep.findings || []).length, report: rep });
+      h = h.slice(0, 6);
+      localStorage.setItem(HKEY, JSON.stringify(h));
+      renderHistory();
+    } catch(e){}
+  }
+  function renderHistory(){
+    var h = loadHistory();
+    if (!h.length){ $("#hist-wrap").hidden = true; return; }
+    $("#hist-wrap").hidden = false;
+    $("#hist").innerHTML = h.map(function(x, i){
+      var color = x.verdict === "clean" ? "var(--green)" : x.verdict === "findings" ? "var(--amber)" : "var(--ink-3)";
+      var d = new Date(x.ts);
+      var when = d.toLocaleString("zh-CN", {month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit"});
+      return '<button class="hist-item" type="button" data-i="' + i + '">' +
+        '<span class="hist-dot" style="background:' + color + '"></span>' +
+        '<span class="hist-name">' + esc(x.name) + '</span>' +
+        '<span class="hist-meta">' + (x.verdict === "clean" ? "干净" : x.verdict === "findings" ? x.findings + " 条发现" : "测不出来") + ' · ' + esc(when) + '</span></button>';
+    }).join("");
+    $("#hist").querySelectorAll(".hist-item").forEach(function(b){
+      b.addEventListener("click", function(){
+        var item = loadHistory()[parseInt(b.dataset.i, 10)];
+        if (item && item.report) renderReport(item.report);
+        $("#result").scrollIntoView({behavior:"smooth", block:"start"});
+      });
+    });
+  }
+  renderHistory();
+})();
+</script>
+</body>
+</html>
