@@ -119,6 +119,25 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@agent-inspect/mcp-server` | 1,242 | 23 | clean（已探针） | 仅 stdio |
 | `@flexprice/mcp-server` | 1,228 | — | timeout（未测） | 裸 `npx -y` 70 秒内没完成握手 |
 | `@remnux/mcp-server` | 1,468 | 19 | clean（已探针） | 仅 stdio |
+| `@winor30/mcp-server-datadog` | 22,944 | 21 | clean（已探针） | 缺 `DATADOG_API_KEY`/`DATADOG_APP_KEY` 直接退出；假值 → 21 工具（只验握手/工具面） |
+| `@iobroker/mcp-server` | 13,808 | — | won't start（未测） | 1.13.0 没有 `bin`，`npx -y` 报 `could not determine executable to run` |
+| `@phantom/mcp-server` | 11,844 | — | timeout（未测） | 裸 `npx -y` 35 秒内未握手；包的是 Phantom CLI，stdout 无输出 |
+| `bailian-mcp-server` | 12,031 | — | timeout（未测） | 缺 `DASHSCOPE_API_KEY` 直接退出；假 key 仍 35 秒未握手；0.0.4，`bin` 仍叫 `mcp-server-brave-search`，`author` 写的是 "Anthropic, PBC"（从 brave-search 模板改的），维护者是个人 |
+| `@shortcut/mcp` | 10,589 | 56 | clean（已探针） | 缺 token 退出（`A Shortcut api token is required`）；假 `SHORTCUT_API_TOKEN` → 56 工具；npm README 已称此仓为历史存档，指向托管版 `mcp.shortcut.com/mcp` |
+| `@contentful/mcp-server` | 10,604 | — | won't start（未测） | **打包断裂**：1.24.15 → `@contentful/mcp-tools@0.12.71` → `contentful-export@^8.5.2`，npm 上不存在（8.x 最高 8.5.1，下一条线是 9.0.0）→ `npx` 报 ETARGET；上游 issue [contentful/contentful-mcp-server#675](https://github.com/contentful/contentful-mcp-server/issues/675)；证据 `findings/contentful-install.txt` |
+| `@nexus2520/bitbucket-mcp-server` | 8,797 | 20 | clean（已探针） | 缺 `BITBUCKET_USERNAME` + `BITBUCKET_APP_PASSWORD`/`BITBUCKET_TOKEN` 退出；假值 → 20 工具 |
+| `@esaio/esa-mcp-server` | 7,744 | 22 | clean（已探针） | 缺 `ESA_ACCESS_TOKEN` 退出；假 token → 22 工具 |
+| `@runpod/mcp-server` | 7,671 | 147 | clean（已探针） | 裸跑打印用法；假 `RUNPOD_API_KEY` → 147 工具 |
+| `@z_ai/mcp-server` | 7,315 | 8 | clean（已探针） | 缺 `Z_AI_API_KEY` 退出；假 key → 8 工具 |
+| `@sigmacomputing/slack-mcp-server` | 6,558 | — | timeout（未测） | 裸 `npx -y` 35 秒内未握手（`--help` 打印 stdio/HTTP 用法，`AUTH_TOKEN` 可选） |
+| `@roychri/mcp-server-asana` | 5,926 | 41 | **finding (medium)** | 缺 `ASANA_ACCESS_TOKEN` 退出；假 token → 41 工具；对不在 `tools/list` 里的工具名 `tools/call` 返回的是 JSON-RPC **result**（文本 `{"error":"Unknown tool: …"}`），没有 `isError`，也不是 `-32602` 协议错误——按 `isError` 分支的客户端会当成成功；证据 `findings/asana-mcp.check.json` |
+| `@trackunit/serverside-mcp-tools` | 2,555 | — | won't start（未测） | Trackunit Iris App SDK 的库（`defineMcpTools` / `createMcpToolsApp`）；没有 `bin`，`npx` 无从跑起 |
+| `@tankpkg/mcp-server` | 2,478 | 17 | clean（已探针） | 仅 stdio |
+| `@igniteui/mcp-server` | 1,924 | 7 | clean（已探针） | 仅 stdio |
+| `@nexus2520/jira-mcp-server` | 1,917 | 6 | clean（已探针） | 缺 `JIRA_EMAIL` + `JIRA_API_TOKEN` 退出；假值 → 6 工具 |
+| `@memberjunction/ai-mcp-server` | 1,757 | — | timeout（未测） | 裸 `npx -y` 与 `--list-tools` 均 35 秒内未握手 |
+| `mcp-server-linear` | 1,698 | 24 | clean（已探针） | 仅 stdio |
+| `bitrix24-tasks-mcp-server` | 1,225 | 49 | **finding (medium)** | 对不在 `tools/list` 里的工具名 `tools/call` 返回 JSON-RPC **result**（文本 `{"success": false, "error": "Tool is not exposed by the active profile: …"}`），没有 `isError`，也不是 `-32602` 协议错误；npm 元数据没有 repository/homepage（维护者 `chrome-consulting`），没有公开仓库可提 issue；证据 `findings/bitrix24-tasks-mcp.check.json` |
 
 ## 这张表说明了什么
 
@@ -144,11 +163,13 @@ English: [`LEDGER.md`](LEDGER.md)
   其余（`mcp-server-axiom`、`@hubspot/mcp-server` 等）仍记为未测，不是坏了。
   假 token 就足以完成握手，所以这里的 clean 只覆盖工具面。
 - `agentation-mcp` 展示了 transport 问题的另一面：它绑了 `*:4747`、README 却写仅回环，但它对非回环请求回 403、对外来 `Origin` 也回 403——因此 *not a finding*。它和 case 001 的差别在于有没有护栏，而不在于默认值。同类第二个样本：`@llmindset/hf-mcp-server` 在 stdio 模式下也开了 `*:3000`，但 Host 白名单把非 localhost/127.0.0.1 的请求一律回 403（`findings/hf-mcp.transport.json`）。
+- 有两个 server 在同一个底层约定上翻车：对不在 `tools/list` 里的工具名发 `tools/call`，返回的是普通 JSON-RPC `result`，错误埋在文本里、没有 `isError: true`，而不是 `-32602` 协议错误——`@roychri/mcp-server-asana`（41 工具，5,926/周）和 `bitrix24-tasks-mcp-server`（49 工具，1,225/周）。按 `isError`（文档里的失败信号）分支的客户端会把它当成功。两者都不危险，修起来都很便宜。
 - 打包坏了也算发现：`mongodb-mcp-server@3.6.0` 自 2026-12-15 起就装不上（issue #1794）；`tiny-http-mcp-server@0.1.138` 自 2026-12-14 起；`@pandacss/mcp@2.8.0` 自 2026-12-21 起（它依赖的 `@pandacss/config@2.8.0` 根本没发）。其中 `tiny-http-mcp-server` **已修好**：0.1.141 可装、仅回环且有 Origin 护栏（#805 已 close）。
+  `@contentful/mcp-server@1.24.15` 自 2026-12-22 起装不上（它的 `@contentful/mcp-tools@0.12.71` 钉了 `contentful-export@^8.5.2`，npm 上 8.x 最高只有 8.5.1；issue contentful/contentful-mcp-server#675）。
 
 ## 下一步
 
-- （已报上游：`tiny-http-mcp-server` 打包问题 poe-platform/poe-code#805 已关闭并复测通过；`@pandacss/mcp@2.8.0` chakra-ui/panda#4186；pdf-server 修复 PR modelcontextprotocol/ext-apps#913。）
+- （已报上游：`tiny-http-mcp-server` 打包问题 poe-platform/poe-code#805 已关闭并复测通过；`@pandacss/mcp@2.8.0` chakra-ui/panda#4186；pdf-server 修复 PR modelcontextprotocol/ext-apps#913；`@contentful/mcp-server@1.24.15` contentful/contentful-mcp-server#675。）
 - 用它能兼容的 `mcp` 版本把 `mcp-server-sqlite` 拉起来（或者记为已归档）。
 - 用一个一次性的本地 DSN 审 `mongodb-mcp-server@3.5.0`。
 - 名录扩到 PyPI（pypistats）以及 npm 下载量前 100。
