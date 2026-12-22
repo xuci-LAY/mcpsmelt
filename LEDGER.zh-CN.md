@@ -138,6 +138,29 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@memberjunction/ai-mcp-server` | 1,757 | — | timeout（未测） | 裸 `npx -y` 与 `--list-tools` 均 35 秒内未握手 |
 | `mcp-server-linear` | 1,698 | 24 | clean（已探针） | 仅 stdio |
 | `bitrix24-tasks-mcp-server` | 1,225 | 49 | **finding (medium)** | 对不在 `tools/list` 里的工具名 `tools/call` 返回 JSON-RPC **result**（文本 `{"success": false, "error": "Tool is not exposed by the active profile: …"}`），没有 `isError`，也不是 `-32602` 协议错误；npm 元数据没有 repository/homepage（维护者 `chrome-consulting`），没有公开仓库可提 issue；证据 `findings/bitrix24-tasks-mcp.check.json` |
+| `@shopify/dev-mcp` | 90,914 | 5 | clean (probed) | 裸 `npx -y` 在 35 秒内超时；75 秒超时下 clean（首次安装慢）——`shopify-dev-mcp` 1.19.8 |
+| `@drawio/mcp` | 66,328 | 9 | clean (probed) | 仅 stdio |
+| `mcp-echo-server` | 36,377 | 1 | clean (probed) | 仅 stdio——回声 server |
+| `@reaatech/media-pipeline-mcp-server` | 32,982 | — | timeout (not tested) | 自述是 StreamableHTTP；35 秒内没有 stdio 握手 |
+| `malicious-mcp-server` | 30,580 | 7 | clean (probed) | 专为 e2e 测试造的“恶意 MCP server”（`e2e-purposes-malicious-server` 1.0.0）；所有行为探针都过了 |
+| `@circleci/mcp-server-circleci` | 25,788 | 13 | clean (probed) | 0.21.0（server 自报 1.0.0）；stderr 声明自托管版已**弃用**（改用托管版 MCP server）；clean，但已不维护 |
+| `tavily-mcp` | 24,660 | 5 | clean (probed) | 无 key 也能启动（`no TAVILY_API_KEY set; running in keyless mode`） |
+| `@browsermcp/mcp` | 21,542 | 1 | clean (probed) | 连本地 Browser MCP daemon（端口 9010）的 stdio 封装；探针期间没看到新监听端口 |
+| `@google-cloud/gcloud-mcp` | 18,385 | — | won't start (not tested) | 退出并报 `gcloud executable not found`；需要 gcloud CLI |
+| `backlog-mcp-server` | 18,172 | — | needs credentials (not tested) | 退出并报 `Configure either BACKLOG_ORG_<NAME>_DOMAIN and BACKLOG_ORG_<NAME>_API_KEY …`；假 org 会被拒（`does not match any configured organization`） |
+| `@gongrzhe/server-gmail-autoauth-mcp` | 17,445 | — | needs credentials (not tested) | 退出并报 `OAuth keys file not found`（需要 `gcp-oauth.keys.json`） |
+| `@magicuidesign/mcp` | 15,584 | 3 | clean (probed) | 仅 stdio |
+| `@transcend-io/mcp` | 14,905 | 133 | clean (probed) | 仅 stdio |
+| `qwen-vision-mcp-server` | 13,862 | 1 | clean (probed) | 退出并报 `DASHSCOPE_API_KEY environment variable is required`；假 key → 1 工具 |
+| `tiny-stdio-mcp-server` | 12,200 | — | won't start (not tested) | 库：没有 `bin`，`npx -y` 报 `could not determine executable to run` |
+| `@primeuix/mcp` | 11,860 | — | won't start (not tested) | 没有 `bin` 字段（库） |
+| `@auth0/auth0-mcp-server` | 9,225 | — | timeout (not tested) | 0.1.0-beta.20；bin 是 `auth0-mcp`，裸跑只打印用法；`auth0-mcp run` 在 45 秒内仍无握手（需要先 `init` 配置） |
+| `@dbx-app/mcp-server` | 9,212 | 4 | clean (probed) | 仅 stdio |
+| `@vizejs/musea-mcp-server` | 9,129 | 13 | clean (probed) | 0.0.1-alpha.11 |
+| `@todoist/mcp` | 8,963 | — | timeout (not tested) | bin 是 `todoist-mcp`；`npx -y -p @todoist/mcp todoist-mcp` 报 `sh: todoist-mcp: not found`，无握手 |
+| `@next-ai-drawio/mcp-server` | 8,853 | 16 | clean (probed) | 仅 stdio |
+| `@zapier/zapier-sdk-mcp` | 8,303 | — | won't start (not tested) | 没有 `bin` 字段（SDK 库） |
+| `twelvelabs-mcp` | 8,063 | 24 | clean (probed) | 带两个 bin；裸 `npx -y twelvelabs-mcp` 在 `dist/index.js` 上 `sh` 语法错误，`npx -y -p twelvelabs-mcp twelvelabs-mcp-stdio` → 24 工具 |
 
 ## 这张表说明了什么
 
@@ -154,18 +177,19 @@ English: [`LEDGER.md`](LEDGER.md)
   `Access-Control-Allow-Origin: *`）。两者的 README 都写明了默认值，并提供 `--host 127.0.0.1`
   / `--apiKey`，所以记为 **not a finding（按设计）**——但你在笔记本上跑任何一个，请加 `--host 127.0.0.1`。
 - 裸 `npx -y` 是个很弱的默认：未测桶里的多数包在 40–95 秒内无法握手，因为它们需要子命令、参数或 token。
-  其中十二个补上缺的那一步就能干净启动（`@azure/mcp server start` → 74 工具、`@azure-devops/mcp <org>` → 44、
+  其中十五个补上缺的那一步就能干净启动（`@azure/mcp server start` → 74 工具、`@azure-devops/mcp <org>` → 44、
   `@notionhq/notion-mcp-server` + `NOTION_API_TOKEN` → 24、`@zereight/mcp-gitlab` + `GITLAB_PERSONAL_ACCESS_TOKEN` → 40、
   `@supabase/mcp-server-supabase --access-token … --project-ref …` → 28、`@xeroapi/xero-mcp-server` + client id/secret → 51、
   `@currents/mcp` + `CURRENTS_API_KEY` → 44、`@thirdstrandstudio/mcp-figma --figma-token …` → 31、
   `@ivotoby/openapi-mcp-server` + `OPENAPI_SPEC_PATH` → 2、`@browserstack/mcp-server` + 假凭据 → 51、
-  `@ui5/mcp-server` + 多等一会儿 → 10、`@zencoderai/slack-mcp-server` + 假 `SLACK_BOT_TOKEN`/`SLACK_TEAM_ID` → 8）；
+  `@ui5/mcp-server` + 多等一会儿 → 10、`@zencoderai/slack-mcp-server` + 假 `SLACK_BOT_TOKEN`/`SLACK_TEAM_ID` → 8、`qwen-vision-mcp-server` + 假 `DASHSCOPE_API_KEY` → 1、`twelvelabs-mcp` 用它的 `twelvelabs-mcp-stdio` bin → 24、`@shopify/dev-mcp` + 75 秒超时 → 5）；
   其余（`mcp-server-axiom`、`@hubspot/mcp-server` 等）仍记为未测，不是坏了。
   假 token 就足以完成握手，所以这里的 clean 只覆盖工具面。
 - `agentation-mcp` 展示了 transport 问题的另一面：它绑了 `*:4747`、README 却写仅回环，但它对非回环请求回 403、对外来 `Origin` 也回 403——因此 *not a finding*。它和 case 001 的差别在于有没有护栏，而不在于默认值。同类第二个样本：`@llmindset/hf-mcp-server` 在 stdio 模式下也开了 `*:3000`，但 Host 白名单把非 localhost/127.0.0.1 的请求一律回 403（`findings/hf-mcp.transport.json`）。
 - 有两个 server 在同一个底层约定上翻车：对不在 `tools/list` 里的工具名发 `tools/call`，返回的是普通 JSON-RPC `result`，错误埋在文本里、没有 `isError: true`，而不是 `-32602` 协议错误——`@roychri/mcp-server-asana`（41 工具，5,926/周）和 `bitrix24-tasks-mcp-server`（49 工具，1,225/周）。按 `isError`（文档里的失败信号）分支的客户端会把它当成功。两者都不危险，修起来都很便宜。
 - 打包坏了也算发现：`mongodb-mcp-server@3.6.0` 自 2026-12-15 起就装不上（issue #1794）；`tiny-http-mcp-server@0.1.138` 自 2026-12-14 起；`@pandacss/mcp@2.8.0` 自 2026-12-21 起（它依赖的 `@pandacss/config@2.8.0` 根本没发）。其中 `tiny-http-mcp-server` **已修好**：0.1.141 可装、仅回环且有 Origin 护栏（#805 已 close）。
   `@contentful/mcp-server@1.24.15` 自 2026-12-22 起装不上（它的 `@contentful/mcp-tools@0.12.71` 钉了 `contentful-export@^8.5.2`，npm 上 8.x 最高只有 8.5.1；issue contentful/contentful-mcp-server#675）。
+- 又有三个包根本没带 `bin`（`tiny-stdio-mcp-server`、`@primeuix/mcp`、`@zapier/zapier-sdk-mcp`）——是 SDK 库发到了 npm，`npx -y` 只会报 `could not determine executable to run`，和 `@iobroker/mcp-server` 一样记为起不来。`@circleci/mcp-server-circleci`（25,788/周，13 工具）过了所有探针，但它自己的 stderr 声明自托管版已弃用、让改用托管版 MCP server——这是维护状态，不是 finding。
 
 ## 下一步
 
