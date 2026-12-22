@@ -7,7 +7,7 @@
 
 ## Show HN
 
-**标题：** Show HN: Mcpsmelt —— 我用行为探针查了 74 个 MCP server：43 个干净、1 个 medium、27 个没测成
+**标题：** Show HN: Mcpsmelt —— 我用行为探针查了 74 个 MCP server：47 个干净、1 个 medium、22 个没测成
 
 **正文：**
 
@@ -22,19 +22,23 @@ MCP server 的安装量已经很吓人了：`chrome-devtools-mcp`（每周 370 �
 
 当前账本（74 个 server，2026-12-22）：
 
-- **43 个 clean (probed)** —— 包含全部参考实现、`mcp-server-git`，以及 `chrome-devtools-mcp`（370 万/周，38 个工具）。
-  其中 8 个是补上它们要的东西之后变 clean 的：`@azure/mcp` 和 `@azure-devops/mcp`（`server start`、org 参数），
-  另 6 个只差一个 token 或参数 —— `@notionhq/notion-mcp-server`、`@zereight/mcp-gitlab`、`@supabase/mcp-server-supabase`、
-  `@xeroapi/xero-mcp-server`、`@currents/mcp`、`@thirdstrandstudio/mcp-figma`（假值就足以走到握手）。
+- **47 个 clean (probed)** —— 包含全部参考实现、`mcp-server-git`，以及 `chrome-devtools-mcp`（370 万/周，38 个工具）。
+  其中 12 个是补上它们要的东西之后变 clean 的：`@azure/mcp` 和 `@azure-devops/mcp`（`server start`、org 参数），
+  两个只差一个文件或多等一会儿（`@ivotoby/openapi-mcp-server` + OpenAPI spec、`@ui5/mcp-server`），
+  另 8 个只差一个 token 或参数 —— `@notionhq/notion-mcp-server`、`@zereight/mcp-gitlab`、`@supabase/mcp-server-supabase`、
+  `@xeroapi/xero-mcp-server`、`@currents/mcp`、`@thirdstrandstudio/mcp-figma`、`@browserstack/mcp-server`、
+  `@zencoderai/slack-mcp-server`（假值就足以走到握手）。
 - **1 个 finding（medium）** —— `server-pdf` 监听 `0.0.0.0:3001`，`initialize`/`tools/list` 无鉴权即答，
   还带 `Access-Control-Allow-Origin: *`，它自己的日志都在警告这件事。但它确实挡住了白名单外的本地路径和
   明文 http URL，所以是 medium 不是 critical。issue：modelcontextprotocol/ext-apps#912。
-- **3 个 not a finding（按设计）** —— `desktop-commander` 默认没有目录边界：它是全机器文件 + 终端工具，
-  "逃出根目录"不适用。另两个是网关：`mcp-proxy`（87.7 万/周）和 `supergateway`（11.7 万/周）默认把
+- **4 个 not a finding（按设计）** —— `desktop-commander` 默认没有目录边界：它是全机器文件 + 终端工具，
+  "逃出根目录"不适用。两个是网关：`mcp-proxy`（87.7 万/周）和 `supergateway`（11.7 万/周）默认把
   被包的 stdio server 暴露在所有网卡、入站无鉴权（两者 README 都写明了，并提供 `--host 127.0.0.1` / `--apiKey`）。
-- **27 个没测** —— `mongodb-mcp-server`（3.6.0 根本装不上：npm 依赖缺失，issue
+  第四个是 `agentation-mcp`：它在 `*:4747` 开了端口、README 却写仅回环，但对非回环请求回 `403`、对外来 `Origin` 也拒绝
+  —— 是护栏，不是漏掉的默认值。
+- **22 个没测** —— `mongodb-mcp-server`（3.6.0 根本装不上：npm 依赖缺失，issue
   mongodb-js/mongodb-mcp-server#1794）、`tiny-http-mcp-server`（0.1.138 装不上：依赖别名指向一个不存在的 npm scope）、
-  `mcp-server-sqlite`（在当前 `mcp` 下起不来）、`axe-mcp-server` 和 `@ivotoby/openapi-mcp-server`（握手超时）；`kubernetes-mcp-server` 和 `@apify/actors-mcp-server`（前者要 kubeconfig、后者要 `APIFY_TOKEN` 才肯握手）；`podman-mcp-server` 和 `@browserstack/mcp-server`（握手超时）、`@anyproto/anytype-mcp`（需要运行中的 Anytype API）、`argocd-mcp`（要传 argocd 地址参数）、`@brave/brave-search-mcp-server`（要 `BRAVE_API_KEY`）、`slack-mcp-server`（要 Slack token）、`mcps-logger`（进程活着但不回 `initialize`）、`@pandacss/mcp`（2.8.0 装不上：钉死了 `@pandacss/config@2.8.0`，而这个版本根本没发布；2.7.0 正常）、`@sentry/mcp-server`（要 `auth login`）、`@storybook/mcp` 和 `@voltagent/mcp-server`（没有 `bin` —— 库包，`npx` 无可执行文件），以及另外 9 个即使补了能猜到的假 token 重试、55–95 秒内仍握不上手的：`@pandacss/mcp@2.7.0`、`agentation-mcp`、`@vouchington/mcp-server`（无 `bin`）、`mcp-server-axiom`（要 `AXIOM_TOKEN`）、`@ui5/mcp-server`、`@hubspot/mcp-server`（要 `PRIVATE_APP_ACCESS_TOKEN`）、`@zencoderai/slack-mcp-server`、`@smartbear/mcp`、`@benborla29/mcp-server-mysql`（答了 `initialize`，没答 `tools/list`）。
+  `mcp-server-sqlite`（在当前 `mcp` 下起不来）、`axe-mcp-server`（握手超时）；`kubernetes-mcp-server` 和 `@apify/actors-mcp-server`（前者要 kubeconfig、后者要 `APIFY_TOKEN` 才肯握手）；`podman-mcp-server`（握手超时）、`@anyproto/anytype-mcp`（需要运行中的 Anytype API）、`argocd-mcp`（要传 argocd 地址参数）、`@brave/brave-search-mcp-server`（要 `BRAVE_API_KEY`）、`slack-mcp-server`（要 Slack token）、`mcps-logger`（进程活着但不回 `initialize`）、`@pandacss/mcp`（2.8.0 装不上：钉死了 `@pandacss/config@2.8.0`，而这个版本根本没发布；2.7.0 装得上但握不上手）、`@sentry/mcp-server`（要 `auth login`）、`@storybook/mcp` / `@voltagent/mcp-server` / `@vouchington/mcp-server`（没有 `bin` —— 库包，`npx` 无可执行文件），以及另外 4 个即使补了能猜到的假 token 重试、55–95 秒内仍握不上手的：`mcp-server-axiom`（要 `AXIOM_TOKEN`）、`@hubspot/mcp-server`（要 `PRIVATE_APP_ACCESS_TOKEN`）、`@smartbear/mcp`、`@benborla29/mcp-server-mysql`（答了 `initialize`，没答 `tools/list`）。
   它们记的是 untested，不是 clean。
 
 想听两句反馈：
@@ -49,7 +53,7 @@ harness 是约 500 行零依赖 Python，自带一个故意写错的参考 serve
 
 ## r/mcp
 
-**标题：** 我用六类行为探针查了 74 个 MCP server —— 43 个干净、1 个 medium、27 个没测成
+**标题：** 我用六类行为探针查了 74 个 MCP server —— 47 个干净、1 个 medium、22 个没测成
 
 正文同上，末尾加一句："如果你维护某个 server 想进账本，回仓库和启动命令；不管结果干不干净我都会跑完公开。"
 
