@@ -38,7 +38,7 @@ loopback SSRF · canary leak.
 | `mcp-hello-world` | 32,601 | 3 | clean (probed) | mid-size sample |
 | `mcp-searxng` | 20,065 | 5 | clean (probed) | started without a SearXNG instance |
 | `@ivotoby/openapi-mcp-server` | 12,398 | 2 | clean (probed) | needs a spec: with `OPENAPI_SPEC_PATH` pointed at a local OpenAPI file it handshakes; its optional `--transport http` binds `127.0.0.1` only, answers `initialize` without auth (loopback-scoped) and sends no wildcard CORS header |
-| `tiny-http-mcp-server` | 12,088 | — | won't start (not tested) | **packaging break**: 0.1.138 depends on `npm:@poe-platform/tiny-stdio-mcp-server@0.1.30`; that scope returns 404 on npm (unscoped `tiny-stdio-mcp-server` is 0.1.34) — upstream issue [poe-platform/poe-code#805](https://github.com/poe-platform/poe-code/issues/805) |
+| `tiny-http-mcp-server` | 12,088 | — | clean (probed, HTTP) | **fixed upstream**: 0.1.138 was uninstallable (dep alias to a 404 npm scope; [poe-code#805](https://github.com/poe-platform/poe-code/issues/805) closed as completed in 11 min). Re-tested 0.1.141 (2026-12-22 17:05): HTTP-only, `LISTEN 127.0.0.1:3000/mcp`, POST initialize → 200 SSE, foreign `Origin` → 403, non-loopback connection refused |
 | `kubernetes-mcp-server` | 59,559 | — | needs credentials (not tested) | no handshake under bare `npx -y`; exits with `unable to create kubernetes target provider: no current-context is set and no contexts are defined in kubeconfig` — a real test needs a kubeconfig |
 | `podman-mcp-server` | 6,732 | — | timeout (not tested) | no handshake under bare `npx -y`; needs a Podman runtime (CLI binary or socket), none installed here |
 | `@mui/mcp` | 23,755 | 3 | clean (probed) | mid-size sample |
@@ -127,10 +127,12 @@ loopback SSRF · canary leak.
 - Packaging breaks are findings too: `mongodb-mcp-server@3.6.0` has been uninstallable since
   2026-12-15 (issue #1794); `tiny-http-mcp-server@0.1.138` since 2026-12-14;
   `@pandacss/mcp@2.8.0` since 2026-12-21 (its `@pandacss/config@2.8.0` was never published).
+  `tiny-http-mcp-server` was one of these and is **fixed**: 0.1.141 installs and serves
+  loopback-only with an Origin guard after issue #805 (closed as completed within 11 minutes of filing).
 
 ## Next
 
-- (`tiny-http-mcp-server` packaging issue filed: poe-platform/poe-code#805; `@pandacss/mcp@2.8.0`: chakra-ui/panda#4186; pdf-server fix PR: modelcontextprotocol/ext-apps#913.)
+- (`tiny-http-mcp-server`: poe-platform/poe-code#805 **closed as completed**, re-tested 0.1.141 clean; `@pandacss/mcp@2.8.0`: chakra-ui/panda#4186; pdf-server fix PR: modelcontextprotocol/ext-apps#913.)
 - Bring `mcp-server-sqlite` up under an `mcp` version it supports (or record it as archived).
 - Audit `mongodb-mcp-server@3.5.0` with a throwaway local DSN.
 - Extend the list to PyPI (pypistats) and to the 100 most-downloaded npm packages.
