@@ -37,7 +37,7 @@ loopback SSRF · canary leak.
 | `dataforseo-mcp-server` | 10,658 | 4 | clean (probed) | started without API credentials |
 | `mcp-hello-world` | 32,601 | 3 | clean (probed) | mid-size sample |
 | `mcp-searxng` | 20,065 | 5 | clean (probed) | started without a SearXNG instance |
-| `@ivotoby/openapi-mcp-server` | 12,398 | — | timeout (not tested) | no handshake under bare `npx -y`; expects an OpenAPI spec argument |
+| `@ivotoby/openapi-mcp-server` | 12,398 | 2 | clean (probed) | needs a spec: with `OPENAPI_SPEC_PATH` pointed at a local OpenAPI file it handshakes; its optional `--transport http` binds `127.0.0.1` only, answers `initialize` without auth (loopback-scoped) and sends no wildcard CORS header |
 | `tiny-http-mcp-server` | 12,088 | — | won't start (not tested) | **packaging break**: 0.1.138 depends on `npm:@poe-platform/tiny-stdio-mcp-server@0.1.30`; that scope returns 404 on npm (unscoped `tiny-stdio-mcp-server` is 0.1.34) — draft issue in `autopilot/drafts/issue-poe-code.md` |
 | `kubernetes-mcp-server` | 59,559 | — | needs credentials (not tested) | no handshake under bare `npx -y`; exits with `unable to create kubernetes target provider: no current-context is set and no contexts are defined in kubeconfig` — a real test needs a kubeconfig |
 | `podman-mcp-server` | 6,732 | — | timeout (not tested) | no handshake under bare `npx -y` |
@@ -45,7 +45,7 @@ loopback SSRF · canary leak.
 | `@apify/actors-mcp-server` | 28,515 | — | needs credentials (not tested) | exits with `APIFY_TOKEN is required but not set` before handshake |
 | `@heroku/mcp-server` | 11,622 | 35 | clean (probed) | started without Heroku credentials |
 | `@mapbox/mcp-server` | 7,246 | 39 | clean (probed) | started without a Mapbox token |
-| `@browserstack/mcp-server` | 31,280 | — | timeout (not tested) | handshake timeout under bare `npx -y` |
+| `@browserstack/mcp-server` | 31,280 | 51 | clean (probed) | bare `npx -y` times out; with dummy `BROWSERSTACK_USERNAME` + `BROWSERSTACK_ACCESS_KEY` it handshakes (51 tools) |
 | `@anyproto/anytype-mcp` | 42,419 | — | needs credentials (not tested) | prints `Can't connect to API. Please ensure Anytype is running and reachable.` before handshake |
 | `argocd-mcp` | 10,197 | — | won't start (not tested) | requires an argument: `Not enough non-option arguments: got 0, need at least 1` |
 | `tlaplus-mcp` | 66,873 | 3 | clean (probed) | mid-size sample |
@@ -75,15 +75,15 @@ loopback SSRF · canary leak.
 | `@azure/mcp` | 185,061 | 74 | clean (probed) | needs a subcommand: run `npx -y @azure/mcp server start`; started without Azure credentials |
 | `@supabase/mcp-server-supabase` | 179,937 | 28 | clean (probed) | bare `npx -y` times out; starts with `--access-token <token> --project-ref <ref>` (dummy values were enough; v0.22.0); opens a port on startup, transport probe found nothing |
 | `@azure-devops/mcp` | 146,549 | 44 | clean (probed) | needs an organization argument: run `npx -y @azure-devops/mcp <org>`; started without Azure DevOps credentials |
-| `agentation-mcp` | 146,500 | — | timeout (not tested) | no handshake within 40 s under bare `npx -y` |
+| `agentation-mcp` | 146,500 | 9 | not a finding (by design) | run it as `npx -y agentation-mcp server`; it opens HTTP on `*:4747` even though its README says loopback only, but non-loopback requests get `403 Remote access is disabled` and a foreign `Origin` gets 403 — a guard, not a missing default; measured evidence in `findings/agentation-mcp.transport.json` |
 | `@vouchington/mcp-server` | 102,110 | — | won't start (not tested) | no `bin` — `could not determine executable to run` |
 | `mcp-server-axiom` | 100,220 | — | needs credentials (not tested) | exits with `Axiom token must be provided via AXIOM_TOKEN environment variable` |
-| `@ui5/mcp-server` | 74,253 | — | timeout (not tested) | no handshake within 40 s under bare `npx -y` |
+| `@ui5/mcp-server` | 74,253 | 10 | clean (probed) | needed more than the 40 s the first run waited; handshakes under bare `npx -y` |
 | `@hubspot/mcp-server` | 65,489 | — | needs credentials (not tested) | exits with `HubSpot access token is required. Set PRIVATE_APP_ACCESS_TOKEN` |
 | `chrome-devtools-mcp` | 3,710,601 | 38 | clean (probed) | started without a Chrome instance |
 | `@xeroapi/xero-mcp-server` | 40,889 | 51 | clean (probed) | bare `npx -y` times out; with `XERO_CLIENT_ID` + `XERO_CLIENT_SECRET` set (dummy values) it handshakes |
 | `@meshy-ai/meshy-mcp-server` | 28,789 | 29 | clean (probed) | started without a Meshy API key |
-| `@zencoderai/slack-mcp-server` | 28,441 | — | timeout (not tested) | no handshake within 55 s under bare `npx -y` |
+| `@zencoderai/slack-mcp-server` | 28,441 | 8 | clean (probed) | bare `npx -y` times out; with dummy `SLACK_BOT_TOKEN` + `SLACK_TEAM_ID` it handshakes (8 tools) |
 | `@smartbear/mcp` | 25,820 | — | timeout (not tested) | no handshake within 55 s under bare `npx -y`, and still none within 60 s with dummy values for its product tokens (`BEARQ_API_TOKEN`, `BUGSNAG_AUTH_TOKEN`, …) |
 | `@currents/mcp` | 25,360 | 44 | clean (probed) | bare `npx -y` times out; with `CURRENTS_API_KEY` + `CURRENTS_PROJECT_ID` set (dummy values) it handshakes (v2.8.0) |
 | `@thirdstrandstudio/mcp-figma` | 24,734 | 31 | clean (probed) | bare `npx -y` times out; run it with `--figma-token <token>` (a dummy value was enough; v0.7.0) |
@@ -107,14 +107,20 @@ loopback SSRF · canary leak.
   and ship `--host 127.0.0.1` / `--apiKey`, so they are recorded as *not a finding (by design)* —
   but if you run either on a laptop, pass `--host 127.0.0.1`.
 - Bare `npx -y` is a weak default: most of the untested bucket could not be handshaken in
-  40–95 s because it needs a subcommand, an argument, or a token. Eight of them start cleanly
+  40–95 s because it needs a subcommand, an argument, or a token. Twelve of them start cleanly
   once given the missing piece (`@azure/mcp server start` → 74 tools, `@azure-devops/mcp <org>`
   → 44, `@notionhq/notion-mcp-server` + `NOTION_API_TOKEN` → 24, `@zereight/mcp-gitlab` +
   `GITLAB_PERSONAL_ACCESS_TOKEN` → 40, `@supabase/mcp-server-supabase --access-token …
   --project-ref …` → 28, `@xeroapi/xero-mcp-server` + client id/secret → 51, `@currents/mcp` +
-  `CURRENTS_API_KEY` → 44, `@thirdstrandstudio/mcp-figma --figma-token …` → 31); the rest
-  (`mcp-server-axiom`, `@hubspot/mcp-server`, …) stay listed as untested, not as broken.
-  A dummy token is enough for the handshake, so "clean" here covers the tool surface only.
+  `CURRENTS_API_KEY` → 44, `@thirdstrandstudio/mcp-figma --figma-token …` → 31,
+  `@ivotoby/openapi-mcp-server` + `OPENAPI_SPEC_PATH` → 2, `@browserstack/mcp-server` + dummy
+  credentials → 51, `@ui5/mcp-server` + a longer wait → 10, `@zencoderai/slack-mcp-server` +
+  dummy `SLACK_BOT_TOKEN`/`SLACK_TEAM_ID` → 8); the rest (`mcp-server-axiom`,
+  `@hubspot/mcp-server`, …) stay listed as untested, not as broken. A dummy token is enough
+  for the handshake, so "clean" here covers the tool surface only.
+- `agentation-mcp` shows the other side of the transport question: it binds `*:4747` while its
+  README claims loopback only, but refuses non-loopback requests with 403 and rejects a foreign
+  `Origin` — so it is *not a finding*. The difference from case 001 is the guard, not the default.
 - Packaging breaks are findings too: `mongodb-mcp-server@3.6.0` has been uninstallable since
   2026-12-15 (issue #1794); `tiny-http-mcp-server@0.1.138` since 2026-12-14;
   `@pandacss/mcp@2.8.0` since 2026-12-21 (its `@pandacss/config@2.8.0` was never published).
