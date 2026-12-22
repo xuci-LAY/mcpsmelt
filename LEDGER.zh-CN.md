@@ -309,10 +309,57 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@imgly/codesign-mcp` | 85,980 | — | needs credentials（未测） | 打印配置/环境变量说明后退出；需要登录（`login` 工具）或 `IMGLY_GATEWAY_API_KEY` |
 | `chatcut-desktop-mcp` | 464,314 | — | won't start（未测） | npm `EBADPLATFORM`：`wanted {"os":"darwin,win32"}` |
 | `@flightradar24/fr24api-mcp` | 103,544 | — | timeout（未测） | 55 s 内静默退出，stderr 空（需要 API key） |
+| `comfyui-mcp` | 69,312 | 41 | clean（已探针） | stdio → 41 工具（1.1.0） |
+| `@qwen-code/node-repl-mcp` | 84,119 | 2 | clean（已探针） | stdio → 2 工具 |
+| `@metamask/device-mcp` | 73,203 | 29 | clean（已探针） | stdio → 29 工具 |
+| `@letoribo/mcp-graphql-enhanced` | 59,747 | 3 | not a finding (by design) | 探针命中：`introspect-schema` 抓了回环 URL（`net.ssrf_localhost`）——GraphQL 客户端，职责就是内省/查询传入的 endpoint URL（localhost endpoint 是文档里的开发场景；mutation 默认关闭）。显式 opt-in 的 `ENABLE_HTTP=true` 模式是护栏样本：绑 `127.0.0.1:6274`，外来 `Host`/`Origin` → `403`，外来预检 → `403`；设 `PORT` 时绑 `0.0.0.0` 并打印无鉴权警告（已在文档写明）（`findings/mcp-graphql-enhanced.transport.txt`） |
+| `mcp-vision-server` | 46,926 | — | needs credentials（未测） | `Fatal error: 缺少配置项 apiBaseUrl`——要配置视觉模型 endpoint |
+| `n8n-mcp` | 42,355 | 7 | clean（已探针） | stdio → 7 工具（2.108.0） |
+| `@tacticlaunch/mcp-linear` | 36,900 | — | needs credentials（未测） | `Linear credentials not found`——要 `--token` / `LINEAR_API_TOKEN` 或 `auth login` |
+| `resend-mcp` | 36,671 | — | needs credentials（未测） | `No API key. Set RESEND_API_KEY or use --key=…` |
+| `@google-cloud/cloud-run-mcp` | 25,516 | 8 | clean（已探针） | stdio → 8 工具（1.0.0）；不需要 gcloud 认证即可启动 |
+| `appium-mcp` | 24,234 | 32 | clean（已探针） | stdio → 32 工具（3.4.1） |
+| `@larksuiteoapi/lark-mcp` | 20,812 | 19 | **finding (low)** | *HTTP 模式（需显式 `-m streamable`）不校验 Host/Origin、也没有入站凭据：`initialize` 与 `tools/list`（19 工具，含 `im_v1_message_create`、`docx_v1_document_rawContent`）对 `Host: rebind.evil.example` + `Origin: http://rebind.evil.example` 回 `200` → DNS rebinding 可借已配置应用凭据驱动；只绑 `127.0.0.1`，无 CORS 头。stdio 模式 clean：给假 `-a cli_… -s …` → 19 工具* —— 见 `findings/lark-mcp.transport.txt` |
+| `@cloudbase/cloudbase-mcp` | 20,185 | 40 | clean（已探针） | stdio → 40 工具（2.39.2） |
+| `@tiberriver256/mcp-server-azure-devops` | 19,136 | — | needs credentials（未测） | `AzureDevOpsValidationError: Organization URL is required` |
+| `@taiga-ai/mcp-server` | 17,576 | — | needs credentials（未测） | `TAIGA_API_KEY environment variable is required` |
+| `@dangahagan/weather-mcp` | 16,857 | 6 | clean（已探针） | stdio → 6 工具；无需任何 API key |
+| `korean-law-mcp` | 16,798 | 10 | clean（已探针） | stdio → 10 工具 |
+| `opencode-mcp` | 16,502 | 67 | clean（已探针） | stdio → 67 工具（4.0.0） |
+| `@atlassian-dc-mcp/jira` | 15,113 | — | needs credentials（未测） | `Missing required environment variables: JIRA_API_TOKEN, JIRA_HOST or JIRA_API_BASE_PATH` |
+| `ssh-mcp` | 13,166 | 16 | clean（已探针） | stdio → 16 工具；不给 `--host/--user` 也能启动（只打提示） |
+| `@coding-solo/godot-mcp` | 12,769 | 14 | clean（已探针） | stdio → 14 工具 |
+| `@trustao/qwen-image-edit-mcp` | 13,474 | — | needs credentials（未测） | `缺少 DASHSCOPE_API_KEY` |
+| `@thevgergroup/apollo-io-mcp` | 12,040 | — | needs credentials（未测） | `APOLLO_API_KEY is required (env)` |
+| `@univerjs-pro/sheets-mcp` | 11,703 | — | won't start（未测） | 包里没有 `bin`——`npm error could not determine executable to run`（是库） |
+| `@pecot/workflow-mcp` | 10,581 | 21 | clean（已探针） | stdio → 21 工具（16.2.0） |
+| `aiterm-mcp` | 8,915 | 28 | clean（已探针） | stdio → 28 工具 |
+| `@codescene/codehealth-mcp` | 8,787 | 28 | clean（已探针） | stdio → 28 工具；没有浏览器时交互登录失败但不影响握手 |
+| `bitbucket-mcp` | 8,375 | — | needs credentials（未测） | `Either BITBUCKET_TOKEN or BITBUCKET_USERNAME/PASSWORD is required` |
+| `@sylphlab/pdf-reader-mcp` | 8,179 | 1 | clean（已探针） | stdio → 1 工具 |
+| `@missionsquad/mcp-discord` | 7,592 | 7 | clean（已探针） | stdio → 7 工具（token 在调用时校验） |
+| `@tontoko/fast-playwright-mcp` | 7,470 | 7 | clean（已探针） | stdio → 7 工具 |
+| `enarro-mcp` | 7,240 | 5 | clean（已探针） | stdio → 5 工具 |
+| `easyeda-mcp-pro` | 7,157 | — | timeout（未测） | 55 s 内无 `initialize`；stderr 空 |
+| `coderabbitai-mcp` | 7,027 | — | needs credentials（未测） | `GITHUB_PAT environment variable is required` |
+| `@heroui/react-mcp` | 6,999 | 6 | clean（已探针） | stdio → 6 工具 |
+| `@cyanheads/pubmed-mcp-server` | 6,836 | 9 | clean（已探针） | stdio → 9 工具（0.8.18） |
+| `post-engineer-mcp` | 6,730 | — | needs credentials（未测） | `POST_ENGINEER_API_KEY is required` |
+| `bambu-printer-mcp` | 6,615 | 75 | clean（已探针） | stdio → 75 工具（1.1.124） |
+| `@kud/mcp-jenkins` | 6,577 | — | needs credentials（未测） | `Missing MCP_JENKINS_URL` |
+| `@funnest/charts-mcp` | 6,209 | 6 | clean（已探针） | stdio → 6 工具（0.6.29） |
+| `@mondaydotcomorg/monday-api-mcp` | 5,328 | — | needs credentials（未测） | 要 `-t <token>` / `monday_token` |
+| `@google-cloud/storage-mcp` | 5,206 | 15 | clean（已探针） | stdio → 15 工具（0.6.0） |
+| `mcp-fetch-server` | 7,882 | 6 | clean（已探针） | stdio → 6 工具（2.0.1） |
+| `12306-mcp` | 4,608 | 8 | clean（已探针） | stdio → 8 工具（0.3.10） |
+| `obsidian-mcp` | 4,116 | 12 | clean（已探针） | `serve --vault notes=<dir>` → 12 工具；目录必须先含 `.obsidian/` |
+| `@usejunior/docx-mcp` | 4,683 | 34 | clean（已探针） | stdio → 34 工具（0.2.0） |
 
 - 第三份名录来自 npm registry 文本搜索（`/-/v1/search?text=mcp` 前 1,000 条）与账本做差：新增 26 行 —— 19 个 clean、7 个未测。它抓到了我们一直漏掉的最大下载量 MCP 包：`@playwright/mcp`（13,624,236/周，25 工具），以及 `@bytebase/dbhub`（866,784/周）、`@volcengine/kickart-open-mcp`（377,961）、`expo-mcp`（285,619）、`firecrawl-mcp`（176,613）、`@netlify/mcp`（133,143）、`@launchdarkly/mcp-server`（128,874）、`@kubb/mcp`（107,785）、`@hypic/retouchpro-mcp`（119,387）、`chatcut-desktop-mcp`（464,314，仅 macOS/Windows）和 15 个 `@transcend-io/*` 子包（11 个给假 `TRANSCEND_API_KEY` 即 clean、1 个要凭据、1 个超时）。此前的 top-100 是关键词/评分排序而非纯下载量——按文本搜索才能找到名字里不带 "mcp server" 的包。
 - 又多了四个 transport 样本，全是护栏而不是漏掉的默认值：`@playwright/mcp --port` 只绑 `127.0.0.1`，外来 `Host` 回 `403`，不给 CORS；`@bytebase/dbhub --transport http` 绑 `0.0.0.0` 且默认无鉴权（启动时都打印），但外来 `Host`/`Origin` 回 `403`，CORS 只给 `http://localhost`；`firecrawl-mcp` 的 `HTTP_STREAMABLE_SERVER` 模式绑 `127.0.0.1` 且无凭据拒绝启动；`@launchdarkly/mcp-server` 的 SSE 默认 `127.0.0.1:2718`，非回环 `--host` 没有 `--auth-token` 拒绝启动。
 - 未测桶多了七个：`expo-mcp`（要 `--dev-server-url`）、`chatcut-desktop-mcp`（npm `EBADPLATFORM`，仅 darwin/win32）、`netsapiens-mcp`（要 `NETSAPIENS_API_URL`）、`@imgly/codesign-mcp`（要登录或 `IMGLY_GATEWAY_API_KEY`）、`@transcend-io/mcp-server-inventory`（要 `TRANSCEND_API_KEY`）、`@transcend-io/mcp-server-dsr` 与 `@flightradar24/fr24api-mcp`（超时）。
+
+- 第四轮扫同一份 npm 文本搜索名录，又入账 45 个 server（账本 296 → 341：28 clean、1 low finding、1 按设计、13 要凭据、1 起不来、1 超时）。新的 low finding 是 `@larksuiteoapi/lark-mcp`（20,812/周，飞书/Lark 官方 server）：显式 opt-in 的 `-m streamable` HTTP 模式只绑 `127.0.0.1`、也不发 CORS 头，但不校验 `Host`/`Origin`、也没有任何入站凭据——`initialize` 和 `tools/list`（19 个工具，含 `im_v1_message_create`、`docx_v1_document_rawContent`）对 `Host: rebind.evil.example` + `Origin: http://rebind.evil.example` 仍回 `200`，DNS rebinding 页面可借已配置的应用凭据驱动它；默认 stdio 模式是 clean 的（`findings/lark-mcp.transport.txt`）。又一个护栏样本：`@letoribo/mcp-graphql-enhanced`（59,747/周）在 opt-in 的回环 HTTP 模式下对外来 `Host`/`Origin` 回 `403`，`PORT` 导致绑 `0.0.0.0` 时启动打印无鉴权警告（`findings/mcp-graphql-enhanced.transport.txt`）；它的 `introspect-schema` 抓回环 URL 属按设计，与其他 GraphQL/浏览器客户端同类。裸 `npx -y` 就能跑的中小 clean：`opencode-mcp` 67 工具、`bambu-printer-mcp` 75、`comfyui-mcp` 41、`@cloudbase/cloudbase-mcp` 40、`@usejunior/docx-mcp` 34、`appium-mcp` 32、`@metamask/device-mcp` 29、`aiterm-mcp` 28、`@codescene/codehealth-mcp` 28、`@pecot/workflow-mcp` 21、`ssh-mcp` 16、`@google-cloud/storage-mcp` 15、`@coding-solo/godot-mcp` 14、`obsidian-mcp` 12（`serve --vault notes=<dir>`）、`korean-law-mcp` 10、`@cyanheads/pubmed-mcp-server` 9、`@google-cloud/cloud-run-mcp` 8、`12306-mcp` 8、`n8n-mcp` 7、`@missionsquad/mcp-discord` 7、`@tontoko/fast-playwright-mcp` 7、`@heroui/react-mcp` 6、`@funnest/charts-mcp` 6、`mcp-fetch-server` 6、`@dangahagan/weather-mcp` 6、`enarro-mcp` 5、`@qwen-code/node-repl-mcp` 2、`@sylphlab/pdf-reader-mcp` 1。
 
 ## 这张表说明了什么
 
@@ -359,6 +406,6 @@ English: [`LEDGER.md`](LEDGER.md)
 - 用它能兼容的 `mcp` 版本把 `mcp-server-sqlite` 拉起来（或者记为已归档）。
 - 用一个一次性的本地 DSN 审 `mongodb-mcp-server@3.6.0`（握手干净，27 工具）。
 - 给 `@fanyangmeng/ghost-mcp` 找仓库/tracker（npm 元数据里没有），找得到就报空描述那条 finding。
-- PyPI 名录已落盘（`data/top-mcp-pypi.csv`，83 行）。第二批测完（新增 13 行：7 clean、`mcpo` 按设计 CORS 记录、1 要凭据、3 起不来、1 超时）。CSV 里剩下的是库/框架（`fastmcp-*`、`langchain-mcp-adapters`、`mcp-agent`、`mcp-use`、`mcpadapt` 等）、扫描器或重复项。npm 前 100 已补齐（14 个 `@transcend-io/*` 子包全部入账：11 clean + 1 要凭据 + 1 超时，另有更早的 `@transcend-io/mcp`）；第三份名录来自 npm registry 文本搜索，新增 26 行（19 clean、7 未测）。搜索列表里剩下未测的是 SDK/框架/插件（`fastmcp`、`@ai-sdk/mcp`、`mcp-remote`、`@hono/mcp`、`add-mcp`、`workers-mcp`、`@payloadcms/plugin-mcp` 等）。
-- 待提上游：`mysql-mcp-server`（designcomputer/mysql_mcp_server）与 `nextcloud-mcp-server`（cbcoutinho/nextcloud-mcp-server）。
+- PyPI 名录已落盘（`data/top-mcp-pypi.csv`，83 行）。第二批测完（新增 13 行：7 clean、`mcpo` 按设计 CORS 记录、1 要凭据、3 起不来、1 超时）。CSV 里剩下的是库/框架（`fastmcp-*`、`langchain-mcp-adapters`、`mcp-agent`、`mcp-use`、`mcpadapt` 等）、扫描器或重复项。npm 前 100 已补齐（14 个 `@transcend-io/*` 子包全部入账：11 clean + 1 要凭据 + 1 超时，另有更早的 `@transcend-io/mcp`）；第三份名录来自 npm registry 文本搜索，新增 26 行（19 clean、7 未测）。搜索列表里剩下未测的是 SDK/框架/插件（`fastmcp`、`@ai-sdk/mcp`、`mcp-remote`、`@hono/mcp`、`add-mcp`、`workers-mcp`、`@payloadcms/plugin-mcp` 等）。 对这份文本搜索名录做了第四轮：新增 45 行（28 clean、1 low finding、1 按设计、13 要凭据、1 起不来、1 超时）；1,000 个包里其余仍未测的是库、SDK 与客户端桥。
+- 待提上游：`mysql-mcp-server`（designcomputer/mysql_mcp_server）、`nextcloud-mcp-server`（cbcoutinho/nextcloud-mcp-server），以及 `@larksuiteoapi/lark-mcp`（larksuite/lark-openapi-mcp）的 streamable-HTTP Host/Origin 问题。
 - 继续拿 harness 跑中小 server（周下载 5k–50k），有发现就报上游。
