@@ -67,11 +67,11 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@aikidosec/mcp` | 90,154 | 13 | clean（已探针） | 不需要 Aikido 凭据即可启动 |
 | `mcp-proxy`（网关） | 877,414 | 13（被代理） | not a finding（按设计） | stdio→HTTP 网关：`--host` 默认 `::`，监听所有网卡，无凭据即可答 `initialize`，并返回 `Access-Control-Allow-Origin: *`；README 写明了 host 默认值以及可选的 `--apiKey`；实测证据在 `findings/gateway-mcp-proxy.transport.json` |
 | `supergateway`（网关） | 117,236 | 13（被代理） | not a finding（按设计） | stdio→HTTP/SSE 网关：默认监听所有网卡（`*:8000`），无鉴权即可答 `initialize`；README 给出 `--host 127.0.0.1` 或 `--apiKey`；实测证据在 `findings/gateway-supergateway.transport.json` |
-| `@notionhq/notion-mcp-server` | 416,373 | — | timeout（未测） | 裸 `npx -y` 75 秒内没有握手；进程仍存活 |
+| `@notionhq/notion-mcp-server` | 416,373 | 24 | clean（已探针） | 裸 `npx -y` 始终不握手（进程存活）；设了 `NOTION_API_TOKEN`（假值即可）后握手成功 |
 | `@pandacss/mcp@2.7.0` | 284,314 | — | timeout（未测） | 最后一个能装的版本 `--help` 能打印用法，但裸 `npx -y` 下始终不答 `initialize` |
-| `@zereight/mcp-gitlab` | 271,298 | — | timeout（未测） | 裸 `npx -y` 95 秒内没有握手 |
+| `@zereight/mcp-gitlab` | 271,298 | 40 | clean（已探针） | 裸 `npx -y` 超时；设了 `GITLAB_PERSONAL_ACCESS_TOKEN` + `GITLAB_API_URL`（假值）后握手成功（v3.4.2） |
 | `@azure/mcp` | 185,061 | 74 | clean（已探针） | 需要子命令：`npx -y @azure/mcp server start`；无 Azure 凭据也启动成功 |
-| `@supabase/mcp-server-supabase` | 179,937 | — | timeout（未测） | 裸 `npx -y` 40 秒内没有握手 |
+| `@supabase/mcp-server-supabase` | 179,937 | 28 | clean（已探针） | 裸 `npx -y` 超时；加 `--access-token <token> --project-ref <ref>` 可启动（假值即可；v0.22.0）；启动时会开一个端口，传输探针没发现任何问题 |
 | `@azure-devops/mcp` | 146,549 | 44 | clean（已探针） | 需要 organization 参数：`npx -y @azure-devops/mcp <org>`；无 Azure DevOps 凭据也启动成功 |
 | `agentation-mcp` | 146,500 | — | timeout（未测） | 裸 `npx -y` 40 秒内没有握手 |
 | `@vouchington/mcp-server` | 102,110 | — | won't start（未测） | 没有 `bin` —— `could not determine executable to run` |
@@ -79,13 +79,13 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@ui5/mcp-server` | 74,253 | — | timeout（未测） | 裸 `npx -y` 40 秒内没有握手 |
 | `@hubspot/mcp-server` | 65,489 | — | needs credentials（未测） | 退出并报 `HubSpot access token is required. Set PRIVATE_APP_ACCESS_TOKEN` |
 | `chrome-devtools-mcp` | 3,710,601 | 38 | clean（已探针） | 无 Chrome 实例也启动成功 |
-| `@xeroapi/xero-mcp-server` | 40,889 | — | timeout（未测） | 裸 `npx -y` 95 秒内没有握手 |
+| `@xeroapi/xero-mcp-server` | 40,889 | 51 | clean（已探针） | 裸 `npx -y` 超时；设了 `XERO_CLIENT_ID` + `XERO_CLIENT_SECRET`（假值）后握手成功 |
 | `@meshy-ai/meshy-mcp-server` | 28,789 | 29 | clean（已探针） | 无 Meshy API key 也启动成功 |
 | `@zencoderai/slack-mcp-server` | 28,441 | — | timeout（未测） | 裸 `npx -y` 55 秒内没有握手 |
-| `@smartbear/mcp` | 25,820 | — | timeout（未测） | 裸 `npx -y` 55 秒内没有握手 |
-| `@currents/mcp` | 25,360 | — | timeout（未测） | 裸 `npx -y` 55 秒内没有握手 |
-| `@thirdstrandstudio/mcp-figma` | 24,734 | — | timeout（未测） | 裸 `npx -y` 95 秒内没有握手 |
-| `@benborla29/mcp-server-mysql` | 24,133 | — | timeout（未测） | 答了 `initialize` 但 55 秒内没答 `tools/list`（需要 MySQL 连接配置） |
+| `@smartbear/mcp` | 25,820 | — | timeout（未测） | 裸 `npx -y` 55 秒内没有握手；把它的产品 token（`BEARQ_API_TOKEN`、`BUGSNAG_AUTH_TOKEN` 等）都设成假值后 60 秒内仍没有 |
+| `@currents/mcp` | 25,360 | 44 | clean（已探针） | 裸 `npx -y` 超时；设了 `CURRENTS_API_KEY` + `CURRENTS_PROJECT_ID`（假值）后握手成功（v2.8.0） |
+| `@thirdstrandstudio/mcp-figma` | 24,734 | 31 | clean（已探针） | 裸 `npx -y` 超时；加 `--figma-token <token>` 即可（假值即可；v0.7.0） |
+| `@benborla29/mcp-server-mysql` | 24,133 | — | timeout（未测） | 答了 `initialize` 但 55 秒内没答 `tools/list`，裸跑或给假的 `MYSQL_*` 配置都一样 |
 
 ## 这张表说明了什么
 
@@ -101,9 +101,13 @@ English: [`LEDGER.md`](LEDGER.md)
   HTTP 暴露出去。两者默认都**监听所有网卡、且入站无鉴权**（`mcp-proxy` 还返回
   `Access-Control-Allow-Origin: *`）。两者的 README 都写明了默认值，并提供 `--host 127.0.0.1`
   / `--apiKey`，所以记为 **not a finding（按设计）**——但你在笔记本上跑任何一个，请加 `--host 127.0.0.1`。
-- 裸 `npx -y` 是个很弱的默认：有 11 个包在 40–75 秒内无法握手，因为它们需要子命令、参数或 token。
-  其中两个补上缺的那一步就能干净启动（`@azure/mcp server start` → 74 工具、`@azure-devops/mcp <org>` → 44 工具）；
+- 裸 `npx -y` 是个很弱的默认：未测桶里的多数包在 40–95 秒内无法握手，因为它们需要子命令、参数或 token。
+  其中八个补上缺的那一步就能干净启动（`@azure/mcp server start` → 74 工具、`@azure-devops/mcp <org>` → 44、
+  `@notionhq/notion-mcp-server` + `NOTION_API_TOKEN` → 24、`@zereight/mcp-gitlab` + `GITLAB_PERSONAL_ACCESS_TOKEN` → 40、
+  `@supabase/mcp-server-supabase --access-token … --project-ref …` → 28、`@xeroapi/xero-mcp-server` + client id/secret → 51、
+  `@currents/mcp` + `CURRENTS_API_KEY` → 44、`@thirdstrandstudio/mcp-figma --figma-token …` → 31）；
   其余（`mcp-server-axiom`、`@hubspot/mcp-server` 等）仍记为未测，不是坏了。
+  假 token 就足以完成握手，所以这里的 clean 只覆盖工具面。
 - 打包坏了也算发现：`mongodb-mcp-server@3.6.0` 自 2026-12-15 起就装不上（issue #1794）；`tiny-http-mcp-server@0.1.138` 自 2026-12-14 起；`@pandacss/mcp@2.8.0` 自 2026-12-21 起（它依赖的 `@pandacss/config@2.8.0` 根本没发）。
 
 ## 下一步
