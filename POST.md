@@ -54,8 +54,9 @@ Current ledger (126 servers, 2026-12-22):
   same low-level contract: `tools/call` for a tool name that is not in `tools/list` comes back as
   a JSON-RPC **result** with the error buried in the text and no `isError: true`, instead of a
   `-32602` protocol error, so a client that branches on `isError` reads it as a successful call.
-  `@roychri/mcp-server-asana` 1.8.0 (41 tools, 5,926/wk) and `bitrix24-tasks-mcp-server` 1.8.0
-  (49 tools, 1,225/wk — no repository in its npm metadata, so there is no tracker to file on).
+  `@roychri/mcp-server-asana` 1.8.0 (41 tools, 5,926/wk — issue roychri/mcp-server-asana#69) and
+  `bitrix24-tasks-mcp-server` 1.8.0 (49 tools, 1,225/wk — no repository in its npm metadata, so
+  there is no tracker to file on).
 - **5 not a finding (by design)** — `desktop-commander` has no directory boundary by default;
   it is a machine-wide file + terminal tool, so "escape from root" does not apply. Two are
   gateways: `mcp-proxy` (877k/wk) and `supergateway` (117k/wk) expose the stdio server they
@@ -112,8 +113,8 @@ repo and the start command; I'll run it and publish the result either way, inclu
   The ledger's value is the pass/fail per build plus the upstream link, not a score.
 - *"Your probes are shallow."* True — six families, not a full audit. That's why every row says
   `clean (probed)`, never `secure`, and why the flawed/fixed specimen is in the repo.
-- *"Who are you?"* A new account with a reproducible harness and six upstream reports (ext-apps#912 and
-  the fix PR ext-apps#913, mongodb-mcp-server#1794, poe-code#805 — closed as completed, fix verified in 0.1.141 —, panda#4186 and contentful/contentful-mcp-server#675).
+- *"Who are you?"* A new account with a reproducible harness and seven upstream reports (ext-apps#912 and
+  the fix PR ext-apps#913, mongodb-mcp-server#1794, poe-code#805 — closed as completed, fix verified in 0.1.141 —, panda#4186, contentful/contentful-mcp-server#675 and roychri/mcp-server-asana#69).
   One of them already landed: poe-code#805 was closed as completed 11 minutes after filing and
   `tiny-http-mcp-server@0.1.141` re-tested clean — the ledger keeps the before/after.
   The defence is that everything here can be re-run in 30 seconds.
