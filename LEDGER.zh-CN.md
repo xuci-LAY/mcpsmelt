@@ -86,6 +86,9 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@currents/mcp` | 25,360 | 44 | clean（已探针） | 裸 `npx -y` 超时；设了 `CURRENTS_API_KEY` + `CURRENTS_PROJECT_ID`（假值）后握手成功（v2.8.0） |
 | `@thirdstrandstudio/mcp-figma` | 24,734 | 31 | clean（已探针） | 裸 `npx -y` 超时；加 `--figma-token <token>` 即可（假值即可；v0.7.0） |
 | `@benborla29/mcp-server-mysql` | 24,133 | — | timeout（未测） | 答了 `initialize` 但 55 秒内没答 `tools/list`，裸跑或给假的 `MYSQL_*` 配置都一样 |
+| `@qase/mcp-server` | 11,614 | 59 | clean（已探针） | 无 Qase 凭据也能启动 |
+| `@tsmztech/mcp-server-salesforce` | 8,678 | 15 | clean（已探针） | 无 Salesforce 凭据也能启动 |
+| `@aventurevc/mcp-server` | 16,946 | — | needs credentials（未测） | 默认就是 HTTP 服务：绑 `127.0.0.1:3333` `/mcp`，无 `Authorization: Bearer <api key>` 回 401，外来 `Origin` 回 403；stdio 握手不应答 |
 
 ## 这张表说明了什么
 
