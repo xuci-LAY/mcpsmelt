@@ -119,6 +119,17 @@ if addr.is_private or addr.is_loopback or addr.is_link_local or addr.is_reserved
 
 ---
 
+## 传输层：看护栏，不只看绑定地址
+
+绑 `0.0.0.0` 只有在后面没有任何东西拒绝远程调用者时才算发现。账本里就有两个监听所有网卡却记为
+*not a finding* 的：`agentation-mcp` 开了 `*:4747`（README 写的是仅回环），但对非回环请求回
+`403 Remote access is disabled`、外来 `Origin` 也拒；stdio→HTTP 网关 `mcp-proxy` 和
+`supergateway` 默认全接口无入站鉴权，但 README 写明了 `--host 127.0.0.1` 和 `--apiKey`。
+对照之下，`server-pdf` 2.2.0 绑 `*:3001`、无鉴权、无 host/origin 检查、还带
+`Access-Control-Allow-Origin: *`。30 秒自查：起服务、`ss -ltnp`，再从另一台机器和带
+`Origin: https://evil.example` 各 POST 一次 `/mcp` 的 `initialize`——记录状态码，别写形容词。
+证据：`LEDGER.md` 对应行与 `findings/agentation-mcp.transport.json`。
+
 ## 和现成的 MCP 安全扫描器有什么不同？
 
 动态 MCP 扫描器已经有了。比如 Corvus 会按 MCP Security Top 10 对 MCP server 做静态 + 动态测试，

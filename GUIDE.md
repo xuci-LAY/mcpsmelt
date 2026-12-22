@@ -137,6 +137,19 @@ every property has a type and a description, required fields are honest.
 
 ---
 
+## Transport: check the guard, not just the bind address
+
+A bind to `0.0.0.0` is only a finding when nothing behind it refuses remote callers. Two
+servers in our ledger listen on every interface and are recorded as *not a finding*:
+`agentation-mcp` opens `*:4747` (its README says loopback only) but answers non-loopback
+requests with `403 Remote access is disabled` and rejects a foreign `Origin`; the stdio→HTTP
+gateways `mcp-proxy` and `supergateway` default to all interfaces with no inbound auth but
+document `--host 127.0.0.1` and `--apiKey`. Against that, `server-pdf` 2.2.0 binds `*:3001`
+with no auth, no host/origin guard and `Access-Control-Allow-Origin: *`. The 30-second check:
+start the server, run `ss -ltnp`, then POST `/mcp` with an `initialize` both from another host
+and with `Origin: https://evil.example` — and record status codes, not adjectives. Evidence:
+`LEDGER.md` rows and `findings/agentation-mcp.transport.json`.
+
 ## Why not just use a scanner?
 
 Dynamic MCP scanners already exist. Corvus, for example, tests MCP servers (static and live)
