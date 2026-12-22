@@ -9,7 +9,7 @@ Chinese version: [`POST.zh-CN.md`](POST.zh-CN.md)
 
 ## Show HN
 
-**Title:** Show HN: Mcpsmelt – I checked 217 MCP servers with behavioural probes; 138 clean, 3 medium + 1 low, 67 untested
+**Title:** Show HN: Mcpsmelt – I checked 257 MCP servers with behavioural probes; 163 clean, 4 medium + 2 low, 78 untested
 
 **Body:**
 
@@ -26,9 +26,9 @@ So: a dependency-free MCP client that spawns a server, handshakes, enumerates to
 six probe families (schema, unknown-tool handling, path read/write escape, loopback SSRF,
 canary leak). Every finding ships with the raw JSON-RPC transcript and a minimal repro.
 
-Current ledger (217 servers, 2026-12-22):
+Current ledger (257 servers, 2026-12-22):
 
-- **138 clean (probed)** — including all the reference implementations, `mcp-server-git`, and
+- **163 clean (probed)** — including all the reference implementations, `mcp-server-git`, `mcp-server-time`, and
   `chrome-devtools-mcp` (3.7M/wk, 38 tools). Thirty-nine are clean once you give them what they ask
   for: `@azure/mcp` and `@azure-devops/mcp` (`server start`, an org argument), three that needed
   a file or a longer wait (`@ivotoby/openapi-mcp-server` + an OpenAPI spec, `@ui5/mcp-server`,
@@ -57,7 +57,7 @@ Current ledger (217 servers, 2026-12-22):
   needed nothing beyond `npx -y` (`@spacefast/mcp` 584 tools, `loopctl-mcp-server` 340 in a static
   fallback, `@avallon-labs/mcp` 255, `@porkbunllc/mcp-server` 169, `@pptx-viewer-mcp` 74,
   `@myspec/mcp-server` 62, `@debugmcp/mcp-debugger` 29, `@antv/mcp-server-chart` 27, `@statelyai/mcp` 25).
-- **3 findings (medium) + 1 low** — `server-pdf` listens on `0.0.0.0:3001`, answers `initialize`/`tools/list`
+- **4 findings (medium) + 2 low** — `server-pdf` listens on `0.0.0.0:3001`, answers `initialize`/`tools/list`
   without auth, and sends `Access-Control-Allow-Origin: *` — its own log warns about the
   binding. It *does* block local paths outside an allowlist and plain-http URLs, which is why
   it's medium and not critical. Issue: modelcontextprotocol/ext-apps#912. The other two break the
@@ -68,8 +68,8 @@ Current ledger (217 servers, 2026-12-22):
   `bitrix24-tasks-mcp-server` 1.8.0 (49 tools, 1,225/wk — no repository in its npm metadata, so
   there is no tracker to file on). The low one: `@fanyangmeng/ghost-mcp` 0.2.0 (42 tools, 9,978/wk)
   sends an **empty description for every one of its 42 tools** and no input schemas, so an agent has
-  nothing to choose by (`finding (low)`); its npm metadata has no repository either.
-- **8 not a finding (by design)** — `desktop-commander` has no directory boundary by default;
+  nothing to choose by (`finding (low)`); its npm metadata has no repository either. Two more from the first PyPI pass: `mysql-mcp-server` 0.5.0 (36,011/wk) breaks the same unknown-tool contract (`tools/call` for a missing tool → normal result with `isError: false`), and `nextcloud-mcp-server` 0.276.0 (14,337/wk) starts a Prometheus metrics server on `0.0.0.0:9090` with no auth by default (19 KB of metrics, reachable on the non-loopback interface) while its MCP app correctly binds `127.0.0.1:8000` — `finding (low)`; the function's own docstring calls the dedicated port a guard against external exposure.
+- **10 not a finding (by design)** — `desktop-commander` has no directory boundary by default;
   it is a machine-wide file + terminal tool, so "escape from root" does not apply. Two are
   gateways: `mcp-proxy` (877k/wk) and `supergateway` (117k/wk) expose the stdio server they
   wrap on every interface with no inbound auth by default (both document that and ship
@@ -81,8 +81,8 @@ Current ledger (217 servers, 2026-12-22):
   batch are the same story from the other side: `@ironbee-ai/devtools` (a devtools server whose
   `content_save-as-pdf` wrote a PDF under the path the caller passed and whose `navigation_go-to`
   fetched a loopback URL), `@mearl/mcp-server` (`browser_send_request`) and `a11y-mcp-server`
-  (`test_accessibility`) — browser-automation / accessibility tools that do exactly what they say.
-- **67 not tested** — 20 need credentials (`axe-mcp-server`, `kubernetes-mcp-server`,
+  (`test_accessibility`) — browser-automation / accessibility tools that do exactly what they say. Two from PyPI: `markitdown-mcp` (`convert_to_markdown` fetched a loopback URL, but converting whatever URI it is handed is its documented job; `--http` mode binds `127.0.0.1` by default) and the PyPI `mcp-proxy` (a different project from the npm one: binds `127.0.0.1` by default, no CORS by default, optional bearer token).
+- **78 not tested** — 24 need credentials (`axe-mcp-server`, `kubernetes-mcp-server`,
   `@apify/actors-mcp-server`, `@anyproto/anytype-mcp`, `@brave/brave-search-mcp-server`,
   `slack-mcp-server`, `@sentry/mcp-server`, `mcp-server-axiom`, `@hubspot/mcp-server`,
   `@aventurevc/mcp-server` — HTTP-only, loopback, 401 without a Bearer key, 403 to a foreign
@@ -90,8 +90,9 @@ Current ledger (217 servers, 2026-12-22):
   `backlog-mcp-server`, `@gongrzhe/server-gmail-autoauth-mcp`; `freee-mcp` (needs `freee-mcp configure`),
   `@cocal/google-calendar-mcp` (needs `gcp-oauth.keys.json`), `@dopplerhq/mcp-server`,
   `@battlegrid/mcp-server`, `@typeroll/mcp-server` (each rejects a dummy key client-side), and
-  `@structured-world/gitlab-mcp` — handshakes but lists 0 tools without a GitLab instance);
-  25 won't start (`mcp-server-sqlite`, `argocd-mcp`, `mcps-logger` — not an MCP server, a stdio log
+  `@structured-world/gitlab-mcp` — handshakes but lists 0 tools without a GitLab instance;
+  `ha-mcp` (needs `HOMEASSISTANT_TOKEN`), `elevenlabs-mcp` (needs `ELEVENLABS_API_KEY`), `falcon-mcp`, `pagerduty-mcp`);
+  32 won't start (`mcp-server-sqlite`, `argocd-mcp`, `mcps-logger` — not an MCP server, a stdio log
   sink —, `@storybook/mcp` / `@voltagent/mcp-server` / `@vouchington/mcp-server` — no `bin`,
   libraries —, `@unthread-io/mcp-server`, `@iobroker/mcp-server` — no `bin` —,
   `@trackunit/serverside-mcp-tools` — an Iris App SDK library —, `@google-cloud/gcloud-mcp` — needs
@@ -102,7 +103,7 @@ Current ledger (217 servers, 2026-12-22):
   `docusaurus-plugin-mcp-server` — a build-time plugin —, `@microsoft/dataverse` — a CLI, needs
   `dataverse mcp <url>` —, `mcp-server-diff` — exits without `--config` or `--base`/`--target` —,
   `cclsp` — exits without `CCLSP_CONFIG_PATH` —, `@cloudflare/mcp-server-cloudflare` — exits
-  without a wrangler config); and 22 timed out (`@mindstone/mcp-server-office`,
+  without a wrangler config —, `postgres-mcp` / `serper-mcp-server` — built against the `mcp` 1.x SDK, `AttributeError` under the 2.x that `uvx` resolves —, `office-powerpoint-mcp-server` / `mcp-google-sheets` — `No module named 'mcp.server.fastmcp'` —, `chroma-mcp` — pydantic `ImportError` —, `windows-mcp` — needs `pywin32` —, `arcade-mcp-server` — no executables); and 22 timed out (`@mindstone/mcp-server-office`,
   `@flexprice/mcp-server`, `podman-mcp-server`, `@smartbear/mcp`, `@benborla29/mcp-server-mysql` —
   answers `initialize`, not `tools/list` —, `@superblocksteam/mcp-server`,
   `@contextstream/mcp-server` — its launcher downloads a binary at startup —, `@sap/mdk-mcp-server`,
@@ -134,7 +135,7 @@ flawed reference server plus a fixed twin, so you can check that the probes dist
 
 ## r/mcp
 
-**Title:** I ran six behavioural probes against 217 MCP servers — 138 clean, three medium and one low, sixty-seven untested
+**Title:** I ran six behavioural probes against 257 MCP servers — 163 clean, four medium and two low, seventy-eight untested
 
 Same body as above, plus: "If you maintain a server and want it in the ledger, reply with the
 repo and the start command; I'll run it and publish the result either way, including clean."
