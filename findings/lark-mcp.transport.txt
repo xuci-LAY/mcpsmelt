@@ -1,0 +1,34 @@
+### date
+2026-12-22T21:23:00Z
+### package
+@larksuiteoapi/lark-mcp 0.5.1 (serverInfo: id "lark-mcp-server", name "Feishu/Lark MCP Server", version 0.5.1) — official Feishu/Lark OpenAPI MCP, 20,812 weekly downloads (npm text-search roster)
+### command
+npx -y @larksuiteoapi/lark-mcp mcp -a cli_a000000000000001 -s dummysecret -m streamable --port 18915
+### ss
+LISTEN 0      511    127.0.0.1:18915    0.0.0.0:* users:(("node",pid=5100,fd=21))
+### log
+[WARN] [StorageManager] Failed to initialize encryption: Error: libsecret-1.so.0: cannot open shared object file: No such file or directory
+[WARN] [StorageManager] Failed to initialize: Error: libsecret-1.so.0: cannot open shared object file: No such file or directory
+[WARN] [StorageManager] ⚠️ Builtin User Access Token Store will be disabled. but you can still use it with memory store
+📡 Streamable endpoint: http://localhost:18915/mcp
+### plain POST /mcp initialize (no credential)
+HTTP/1.1 200 OK
+content-type: text/event-stream
+data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"id":"lark-mcp-server","name":"Feishu/Lark MCP Server","version":"0.5.1"}},"jsonrpc":"2.0","id":1}
+(no mcp-session-id header is issued — the endpoint is stateless)
+### plain POST /mcp tools/list (no credential, no session header)
+HTTP/1.1 200 OK — content-length: 48748 — 19 tools:
+bitable_v1_app_create, bitable_v1_appTable_create, bitable_v1_appTableField_list, bitable_v1_appTable_list, bitable_v1_appTableRecord_create, bitable_v1_appTableRecord_search, bitable_v1_appTableRecord_update, contact_v3_user_batchGetId, docx_v1_document_rawContent, drive_v1_permissionMember_create, im_v1_chat_create, im_v1_chat_list, im_v1_chatMembers_get, im_v1_message_create, im_v1_message_list, wiki_v1_node_search, wiki_v2_space_getNode, docx_builtin_search, docx_builtin_import
+### POST /mcp with Host: rebind.evil.example:18915 + Origin: http://rebind.evil.example:18915 (DNS-rebinding simulation)
+HTTP/1.1 200 OK — same initialize result (223-byte SSE body)
+tools/list with the same headers → HTTP/1.1 200 OK, 19 tools
+### POST /mcp with Origin: https://evil.example
+HTTP/1.1 200 OK — response carries NO access-control-allow-origin header
+### OPTIONS /mcp preflight with Origin: https://evil.example
+HTTP/1.1 200 OK — no access-control-allow-origin / access-control-allow-headers headers (body "DELETE, GET, HEAD, POST")
+### stdio mode
+`npx -y @larksuiteoapi/lark-mcp mcp -a cli_a000000000000001 -s dummysecret` → 19 tools (handshake ok); no probes fired
+### verdict
+finding (low): the opt-in `-m streamable` HTTP transport binds 127.0.0.1 by default (good) and grants no CORS headers, but it performs no Host / Origin validation and requires no inbound credential. A POST with `Host: rebind.evil.example:18915` + `Origin: http://rebind.evil.example:18915` (same-origin after a DNS rebinding) receives the normal initialize response and the full 19-tool list, so a web page could drive the server with the app credentials it was started with (tools include im_v1_message_create, im_v1_chat_list, docx_v1_document_rawContent, bitable edits).
+Why low: default transport is stdio; the exposure needs `-m streamable` (or `-m sse`) and a browser on the same machine.
+Suggested fix: when bound to loopback, reject requests whose Host is not localhost / 127.0.0.1 / [::1]; for non-loopback binds require an auth token (or an explicit --allow-remote flag).

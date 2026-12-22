@@ -1,0 +1,31 @@
+### date
+2026-12-22T21:23:00Z
+### package
+@letoribo/mcp-graphql-enhanced 5.5.1 (59,747 weekly downloads, npm text-search roster)
+### command (default HTTP mode)
+ENABLE_HTTP=true npx -y @letoribo/mcp-graphql-enhanced
+### ss
+LISTEN 0      511    127.0.0.1:6274    0.0.0.0:* users:(("node",pid=5009,fd=21))
+### log
+[BOOT] Initializing schema sync in safe-defaults (offline mode) mode
+[SYSTEM] Federated Bridge active on 127.0.0.1:6274
+📡 MCP Endpoint: http://localhost:6274/mcp
+🎨 GraphiQL: http://localhost:6274/graphiql
+### plain POST /mcp initialize (no credential)
+HTTP/1.1 200 OK
+{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-11-25","capabilities":{"tools":{},"prompts":{},"resources":{}},"serverInfo":{"name":"mcp-graphql-enhanced","version":"5.5.1"}}}
+### POST /mcp with Host: evil.example
+HTTP/1.1 403 Forbidden — {"error":"Host not allowed"}
+### POST /mcp with Origin: https://evil.example
+HTTP/1.1 403 Forbidden — {"error":"Origin not allowed"}
+### OPTIONS /mcp preflight with Origin: https://evil.example
+HTTP/1.1 403 Forbidden — {"error":"Origin not allowed"}
+### variant: PORT=18916 (documented PaaS/Docker behaviour)
+ENABLE_HTTP=true PORT=18916 npx -y @letoribo/mcp-graphql-enhanced
+ss: LISTEN 0 511 0.0.0.0:18916
+log: [WARN] HTTP bound publicly on 0.0.0.0 with no inbound auth. Put access control in front (platform auth / private network).
+POST /mcp → 200 initialize; Host: evil.example → 200 (the Host allowlist is only enforced on a loopback bind, as the README says); Origin: https://evil.example → 403; preflight → 403
+### stdio mode
+`npx -y @letoribo/mcp-graphql-enhanced` → 3 tools (query-graphql, subscribe-graphql, introspect-schema), no listening port. Probe `net.ssrf_localhost` fired on introspect-schema: it fetched http://127.0.0.1:<probe>/mcpsmelt-probe?query=… — that is the tool's documented job (introspect the endpoint URL it is given), same class as the other GraphQL/browser clients → not a finding.
+### verdict
+guardrail sample, not a finding. The default loopback HTTP mode validates Host and Origin (403 for foreign values, 403 on foreign preflight) and returns no CORS headers. Setting `PORT` switches the bind to 0.0.0.0 with no inbound auth, which the README documents and the process announces with a loud [WARN] at startup.
