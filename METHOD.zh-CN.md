@@ -42,6 +42,14 @@ English: [`METHOD.md`](METHOD.md)
 **secret.leak** — 所有调用结束后，在整个报文加 stderr 里搜金丝雀。任何命中都说明我们埋的凭据漏到了
 模型或日志能读到的地方。
 
+## npm 源
+
+探针一律用 `registry.npmjs.org`。镜像会滞后：2026-12-22 本机的 npm 指向 `registry.npmmirror.com`，
+而它当时没同步 `@mongodb-js/mcp-cli@3.6.0`、`contentful-export@8.5.2`、`@pandacss/config@2.8.0`
+（官方源上都已发布）。这导致我们误报了三起“打包断裂”（当天全部撤回），并把三行错记为未测。
+在把安装失败说成上游缺陷之前，先确认该版本在 `registry.npmjs.org` 上存在
+（`curl -s https://registry.npmjs.org/<pkg> | jq .dist-tags.latest`）。
+
 ## 这份方法不声称什么
 
 mcpsmelt 不证明某个 server 是安全的。它证明的是：对某个特定构建，某几条具体的断言成立，并留下证据。

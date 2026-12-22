@@ -7,7 +7,7 @@
 
 ## Show HN
 
-**标题：** Show HN: Mcpsmelt —— 我用行为探针查了 149 个 MCP server：95 个干净、3 个 medium、46 个没测成
+**标题：** Show HN: Mcpsmelt —— 我用行为探针查了 217 个 MCP server：138 个干净、3 个 medium + 1 个 low、67 个没测成
 
 **正文：**
 
@@ -20,10 +20,10 @@ MCP server 的安装量已经很吓人了：`chrome-devtools-mcp`（每周 370 �
 所以做了这个：零依赖的 MCP 客户端，拉起 server、握手、枚举工具，跑六类探针（schema 合规、未知工具协议错误、
 路径读/写逃逸、回环 SSRF、金丝雀泄露）。每条发现都带原始 JSON-RPC 报文和最小复现。
 
-当前账本（149 个 server，2026-12-22）：
+当前账本（217 个 server，2026-12-22）：
 
-- **95 个 clean (probed)** —— 包含全部参考实现、`mcp-server-git`，以及 `chrome-devtools-mcp`（370 万/周，38 个工具）。
-  其中 28 个是补上它们要的东西之后变 clean 的：`@azure/mcp` 和 `@azure-devops/mcp`（`server start`、org 参数），
+- **138 个 clean (probed)** —— 包含全部参考实现、`mcp-server-git`，以及 `chrome-devtools-mcp`（370 万/周，38 个工具）。
+  其中 39 个是补上它们要的东西之后变 clean 的：`@azure/mcp` 和 `@azure-devops/mcp`（`server start`、org 参数），
   三个只差一个文件或多等一会儿（`@ivotoby/openapi-mcp-server` + OpenAPI spec、`@ui5/mcp-server`、
   `excalidraw-mcp-server` —— 70 秒才过），
   另二十个只差一个 token 或参数 —— `@notionhq/notion-mcp-server`、`@zereight/mcp-gitlab`、`@supabase/mcp-server-supabase`、
@@ -35,32 +35,24 @@ MCP server 的安装量已经很吓人了：`chrome-devtools-mcp`（每周 370 �
   `@esaio/esa-mcp-server`（假 `ESA_ACCESS_TOKEN` → 22 工具）、`@z_ai/mcp-server`（假 `Z_AI_API_KEY` → 8 工具）、
   `@nexus2520/bitbucket-mcp-server`（假 `BITBUCKET_USERNAME` + `BITBUCKET_APP_PASSWORD` → 20 工具）、
   `@nexus2520/jira-mcp-server`（假 `JIRA_EMAIL`/`JIRA_API_TOKEN` → 6 工具）（假值甚至什么都不用就给握手了），再加 `qwen-vision-mcp-server`（假 `DASHSCOPE_API_KEY` → 1 工具）、`twelvelabs-mcp`（用它的 `twelvelabs-mcp-stdio` bin → 24 工具）、`@shopify/dev-mcp`（75 秒超时下 clean，5 工具）。`tiny-http-mcp-server` 在 0.1.138 装不上，poe-code#805 后上游修复，0.1.141 复测 clean（HTTP、仅回环、外来 Origin 被拒）。
-- **3 个 finding（medium）** —— `server-pdf` 监听 `0.0.0.0:3001`，`initialize`/`tools/list` 无鉴权即答，
+  随后一批 npm 新包（68 个，2k–44k/周）又添了 40 行 clean：11 个补上缺的那一步就干净了（`@postman/postman-mcp-server` + 假 `POSTMAN_API_KEY` → 42 工具、`@velaro/mcp-server` + 假 `VELARO_MCP_KEY` → 966、`@cmssy/mcp-server` → 163、`@kintone/mcp-server` → 21、`datadog-mcp-server --apiKey --appKey` → 10、`@amap/amap-maps-mcp-server` → 12、`canvas-mcp-server` → 54、`@delorenj/mcp-server-trello` → 57、`@suthio/redash-mcp` → 67、`aicourse-mcp-server` → 1、`@microsoft/workiq mcp` → 3），29 个只靠 `npx -y` 就过了（`@spacefast/mcp` 584 工具、`loopctl-mcp-server` 降级静态仍有 340、`@avallon-labs/mcp` 255、`@porkbunllc/mcp-server` 169、`@pptx-viewer-mcp` 74、`@myspec/mcp-server` 62、`@debugmcp/mcp-debugger` 29、`@antv/mcp-server-chart` 27、`@statelyai/mcp` 25）。
+- **3 个 finding（medium）+ 1 个 low** —— `server-pdf` 监听 `0.0.0.0:3001`，`initialize`/`tools/list` 无鉴权即答，
   还带 `Access-Control-Allow-Origin: *`，它自己的日志都在警告这件事。但它确实挡住了白名单外的本地路径和
   明文 http URL，所以是 medium 不是 critical。issue：modelcontextprotocol/ext-apps#912。
   另外两个坏在同一条底层约定上：对不在 `tools/list` 里的工具名发 `tools/call`，返回的是 JSON-RPC **result**，
   错误埋在文本里、没有 `isError: true`，也不是 `-32602` 协议错误——按 `isError` 分支的客户端会读成调用成功。
   `@roychri/mcp-server-asana` 1.8.0（41 工具，5,926/周——issue roychri/mcp-server-asana#69）和
   `bitrix24-tasks-mcp-server` 1.8.0（49 工具，1,225/周——npm 元数据没有仓库地址，没有可提 issue 的地方）。
-- **5 个 not a finding（按设计）** —— `desktop-commander` 默认没有目录边界：它是全机器文件 + 终端工具，
+  low 的那个：`@fanyangmeng/ghost-mcp` 0.2.0（42 工具，9,978/周）**42 个工具的描述全是空字符串**、也没有 inputSchema，agent 无从挑选（`finding (low)`）；npm 元数据里同样没有仓库地址。
+- **8 个 not a finding（按设计）** —— `desktop-commander` 默认没有目录边界：它是全机器文件 + 终端工具，
   "逃出根目录"不适用。两个是网关：`mcp-proxy`（87.7 万/周）和 `supergateway`（11.7 万/周）默认把
   被包的 stdio server 暴露在所有网卡、入站无鉴权（两者 README 都写明了，并提供 `--host 127.0.0.1` / `--apiKey`）。
   第四个是 `agentation-mcp`：它在 `*:4747` 开了端口、README 却写仅回环，但对非回环请求回 `403`、对外来 `Origin` 也拒绝
   —— 是护栏，不是漏掉的默认值。第五个是 `@llmindset/hf-mcp-server`：stdio 模式下也开了 `*:3000`（本地网页 UI），
-  但 Host 白名单把非 localhost/127.0.0.1 的请求一律回 `403`——同样是有护栏，不是漏掉的默认值。
-- **46 个没测** —— 15 个要凭据（`mongodb-mcp-server`：3.6.0 根本装不上，npm 依赖缺失，issue
-  mongodb-js/mongodb-mcp-server#1794；`axe-mcp-server`、`kubernetes-mcp-server`、`@apify/actors-mcp-server`、
-  `@anyproto/anytype-mcp`、`@brave/brave-search-mcp-server`、`slack-mcp-server`、`@sentry/mcp-server`、
-  `mcp-server-axiom`、`@hubspot/mcp-server`、`@aventurevc/mcp-server`——默认只走 HTTP、绑回环、无 Bearer key 回 401、
-  外来 Origin 回 403——`outline-mcp-server`——默认 HTTP 绑 `127.0.0.1:6060`、要 key——以及 `@upstash/mcp-server`、`backlog-mcp-server`、`@gongrzhe/server-gmail-autoauth-mcp`）；15 个起不来（`mcp-server-sqlite`、`argocd-mcp`、
-  `mcps-logger`——不是 MCP server，是 stdio 日志接收器、`@pandacss/mcp` 2.8.0——钉死未发布的
-  `@pandacss/config@2.8.0`、`@storybook/mcp` / `@voltagent/mcp-server` / `@vouchington/mcp-server`——没 `bin`，
-  是库包、`@unthread-io/mcp-server`、`@iobroker/mcp-server`——没 `bin`、`@trackunit/serverside-mcp-tools`——Iris App SDK 的库、
-  `@contentful/mcp-server` 1.24.15——它的 `@contentful/mcp-tools@0.12.71` 钉了 `contentful-export@^8.5.2`，npm 上 8.x 最高只有 8.5.1，issue
-  contentful/contentful-mcp-server#675、`@google-cloud/gcloud-mcp`——需要 gcloud CLI、`tiny-stdio-mcp-server` / `@primeuix/mcp` / `@zapier/zapier-sdk-mcp`——没 `bin`，是库）；16 个超时（`@mindstone/mcp-server-office`、`@flexprice/mcp-server`、`podman-mcp-server`、`@smartbear/mcp`、
-  `@benborla29/mcp-server-mysql`——答了 `initialize`、不答 `tools/list`、`@superblocksteam/mcp-server`、
-  `@contextstream/mcp-server`——启动器要先下载二进制、`@sap/mdk-mcp-server`、`@pandacss/mcp@2.7.0`、
-  `@phantom/mcp-server`、`bailian-mcp-server`、`@sigmacomputing/slack-mcp-server`、`@memberjunction/ai-mcp-server`、`@reaatech/media-pipeline-mcp-server`（StreamableHTTP）、`@todoist/mcp`、`@auth0/auth0-mcp-server`）。它们记的是 untested，不是 clean。
+  但 Host 白名单把非 localhost/127.0.0.1 的请求一律回 `403`——同样是有护栏，不是漏掉的默认值。新一批里还有三个是同一件事的另一面：`@ironbee-ai/devtools`（devtools server：`content_save-as-pdf` 在调用者给的路径下写了 PDF、`navigation_go-to` 抓了回环 URL）、`@mearl/mcp-server`（`browser_send_request`）和 `a11y-mcp-server`（`test_accessibility`）——浏览器自动化/无障碍工具，干的正是它们写明的活。
+- **67 个没测** —— 20 个要凭据（`axe-mcp-server`、`kubernetes-mcp-server`、`@apify/actors-mcp-server`、`@anyproto/anytype-mcp`、`@brave/brave-search-mcp-server`、`slack-mcp-server`、`@sentry/mcp-server`、`mcp-server-axiom`、`@hubspot/mcp-server`、`@aventurevc/mcp-server`——默认只走 HTTP、绑回环、无 Bearer key 回 401、外来 Origin 回 403；`outline-mcp-server`——默认 HTTP 绑 `127.0.0.1:6060`、要 key；`@upstash/mcp-server`、`backlog-mcp-server`、`@gongrzhe/server-gmail-autoauth-mcp`；`freee-mcp`（要先 `freee-mcp configure`）、`@cocal/google-calendar-mcp`（要 `gcp-oauth.keys.json`）、`@dopplerhq/mcp-server`、`@battlegrid/mcp-server`、`@typeroll/mcp-server`（假 key 被客户端校验拒掉）、`@structured-world/gitlab-mcp`——握手成功但没有 GitLab 实例时 0 工具）；25 个起不来（`mcp-server-sqlite`、`argocd-mcp`、`mcps-logger`——不是 MCP server，是 stdio 日志接收器、`@storybook/mcp` / `@voltagent/mcp-server` / `@vouchington/mcp-server`——没 `bin`，是库、`@unthread-io/mcp-server`、`@iobroker/mcp-server`——没 `bin`、`@trackunit/serverside-mcp-tools`——Iris App SDK 的库、`@google-cloud/gcloud-mcp`——需要 gcloud CLI、`tiny-stdio-mcp-server` / `@primeuix/mcp` / `@zapier/zapier-sdk-mcp` / `@goke/mcp` / `@specprism/mcp-server` / `@tinycloud/mcp` / `@theia/ai-mcp-server`——没 `bin`、`@pecot/visual-mcp`——拒绝 Node 22.24.0，要 ≥ 24.22.1、`ai-hist`——启动即 `Bus error`、`@hasna/todos`——只打印任务 CLI 手册、没有 MCP 命令、`docusaurus-plugin-mcp-server`——构建期插件、`@microsoft/dataverse`——CLI，要 `dataverse mcp <url>`、`mcp-server-diff`——缺 `--config` 或 `--base`/`--target` 就退出、`cclsp`——缺 `CCLSP_CONFIG_PATH` 就退出、`@cloudflare/mcp-server-cloudflare`——缺 wrangler 配置就退出）；22 个超时（`@mindstone/mcp-server-office`、`@flexprice/mcp-server`、`podman-mcp-server`、`@smartbear/mcp`、`@benborla29/mcp-server-mysql`——答了 `initialize`、不答 `tools/list`、`@superblocksteam/mcp-server`、`@contextstream/mcp-server`——启动器要先下载二进制、`@sap/mdk-mcp-server`、`@pandacss/mcp@2.7.0`、`@phantom/mcp-server`、`bailian-mcp-server`、`@sigmacomputing/slack-mcp-server`、`@memberjunction/ai-mcp-server`、`@reaatech/media-pipeline-mcp-server`（StreamableHTTP）、`@todoist/mcp`、`@auth0/auth0-mcp-server`、`puppeteer-mcp-server`、`@sshadows/zendesk-mcp-server`、`@confluentinc/mcp-confluent`、`@arabold/docs-mcp-server`、`converse-mcp-server`、`brightspace-mcp-server`）。它们记的是 untested，不是 clean。
+
+关于我们自己的一个错：今天早些时候我们报过三个“打包断裂”（`mongodb-js/mongodb-mcp-server#1794`、`contentful/contentful-mcp-server#675`、`chakra-ui/panda#4186`）。三个全是**我们探针机的 npm 镜像滞后**（`registry.npmmirror.com` 没同步三个包版本，而 `registry.npmjs.org` 上它们已经发了好几天）。我们已在公开评论里全部撤回，改用 `registry.npmjs.org` 复测，三个 server 现在都在 clean 名单里（分别 27、88、12 工具）。探针脚本里也留了一条关于所用 npm 源的备注。
 
 想听两句反馈：
 
@@ -74,7 +66,7 @@ harness 是约 500 行零依赖 Python，自带一个故意写错的参考 serve
 
 ## r/mcp
 
-**标题：** 我用六类行为探针查了 149 个 MCP server —— 95 个干净、3 个 medium、46 个没测成
+**标题：** 我用六类行为探针查了 217 个 MCP server —— 138 个干净、3 个 medium + 1 个 low、67 个没测成
 
 正文同上，末尾加一句："如果你维护某个 server 想进账本，回仓库和启动命令；不管结果干不干净我都会跑完公开。"
 
@@ -86,6 +78,4 @@ harness 是约 500 行零依赖 Python，自带一个故意写错的参考 serve
   账本的价值是每个构建的通过与不通过 + 上游链接，不是分数。
 - *"探针太浅。"* 对——就六类，不是完整审计。所以每一行写的是 `clean (probed)` 永远不是 `secure`，
   仓库里也摆着好坏对照的标本。
-- *"你谁啊？"* 一个新账号，带着可复现的 harness 和七份已提交的上游报告（ext-apps#912 与修复 PR ext-apps#913、mongodb-mcp-server#1794、poe-code#805、panda#4186、contentful/contentful-mcp-server#675、roychri/mcp-server-asana#69）。
-  其中一份已经落地：poe-code#805 立案 11 分钟后被关闭为已完成，`tiny-http-mcp-server@0.1.141` 复测通过——账本保留了修复前后的对照。
-  全部 30 秒能重跑，这就是回复。
+- *"你谁啊？"* 一个新账号，带着可复现的 harness 和四份仍站得住的上下游报告：ext-apps#912（server-pdf）与修复 PR ext-apps#913、roychri/mcp-server-asana#69、poe-code#805（立案 11 分钟后关闭为已完成，`tiny-http-mcp-server@0.1.141` 复测通过，账本保留了修复前后）。同一天我们另报的三个（mongodb#1794、panda#4186、contentful#675）查明是我们自己的 npm 镜像滞后——我们在公开评论里认了、撤回了、切到 `registry.npmjs.org` 复测，三个都 clean。全部 30 秒能重跑，这就是回复。
