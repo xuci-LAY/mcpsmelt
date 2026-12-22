@@ -270,6 +270,19 @@ English: [`LEDGER.md`](LEDGER.md)
 | `office-powerpoint-mcp-server` (PyPI) | 9,530 | — | won't start（未测） | `ModuleNotFoundError: No module named 'mcp.server.fastmcp'`（`mcp` 2.x SDK 已移除） |
 | `mcp-google-sheets` (PyPI) | 20,720 | — | won't start（未测） | 同样的 `mcp.server.fastmcp` 导入失败 |
 | `arcade-mcp-server` (PyPI) | 16,906 | — | won't start（未测） | 该包不提供任何可执行文件 |
+| `mcp-proxy-for-aws` (PyPI) | 424,870 | 8 | clean（已探针） | stdio→远端代理：`uvx --from mcp-proxy-for-aws mcp-proxy-for-aws https://aws-mcp.us-east-1.api.aws/mcp --skip-auth` → 8 工具；本地不开端口 |
+| `mcp-atlassian` (PyPI) | 268,735 | 98 | clean（已探针） | 无凭据时 0 工具；假 `JIRA_URL`/`JIRA_USERNAME`/`JIRA_API_TOKEN` + `CONFLUENCE_*` → 98 工具 |
+| `mcpo` (PyPI) | 134,733 | 3（包装） | not a finding（按设计） | OpenAPI 代理：默认绑 `127.0.0.1:8000`；`--cors-allow-origins` 默认 `*`，且 FastAPI `CORSMiddleware` 带 `allow_credentials=True`，任意 `Origin` 都被回显（`access-control-allow-origin: <Origin>`、`access-control-allow-credentials: true`），跨源 `POST` 工具路由无 key 返回 200。README 写明了 `*` 默认，`SECURITY.md` 说未设 `--api-key` 时 API 对能访问到的人开放 → 按设计；笔记本上跑请加 `--api-key` 和固定 `--cors-allow-origins http://localhost:3000`（`findings/mcpo.transport.json`） |
+| `analytics-mcp` (PyPI) | 33,252 | 10 | clean（已探针） | 无 Google Analytics 凭据也能启动 |
+| `awslabs-redshift-mcp-server` (PyPI) | 26,412 | 9 | clean（已探针） | `uvx --from awslabs-redshift-mcp-server@latest awslabs.redshift-mcp-server` |
+| `jcodemunch-mcp` (PyPI) | 17,717 | 6 | clean（已探针） | |
+| `awslabs-mcp-lambda-handler` (PyPI) | 14,094 | — | won't start（未测） | 入口损坏：`ModuleNotFoundError: No module named 'awslabs.mcp_lambda_handler.server'` |
+| `awslabs-billing-cost-management-mcp-server` (PyPI) | 13,764 | 50 | clean（已探针） | `uvx --from awslabs-billing-cost-management-mcp-server@latest awslabs.billing-cost-management-mcp-server` |
+| `awslabs-bedrock-kb-retrieval-mcp-server` (PyPI) | 8,550 | 3 | clean（已探针） | `uvx --from awslabs-bedrock-kb-retrieval-mcp-server@latest awslabs.bedrock-kb-retrieval-mcp-server` |
+| `mcp-gee-sweet` (PyPI) | 5,200 | — | needs credentials（未测） | `RuntimeError: All authentication methods failed. Please configure credentials.` |
+| `ha-mcp-dev` (PyPI) | 4,799 | — | won't start（未测） | `uvx` 解析不了它的预发布约束（`ha-mcp-dev>10.0.0.dev4142,<10.0.0.dev4144 … pre-releases weren't enabled`） |
+| `github-mcp-extensions` (PyPI) | 3,559 | — | won't start（未测） | `ModuleNotFoundError: No module named 'mcp.server.fastmcp'`（`mcp` 2.x SDK 已移除） |
+| `ose-knowledge-mcp` (PyPI) | 1,453 | — | timeout（未测） | 首次启动拉 `torch` + 93 个包，50 s 内未完成 `initialize` |
 
 ## 这张表说明了什么
 
@@ -306,12 +319,16 @@ English: [`LEDGER.md`](LEDGER.md)
 - PyPI 上也有“默认命令不对”的问题：裸 `uvx <包名>` 对 `awslabs.*`（发行名带连字符、可执行文件带点）、`office-word-mcp-server`、`mcpforunityserver`、`notebooklm-mcp-cli`、`mysql-mcp-server` 会对不上；`uvx --from <包> <可执行文件>` 才起得来。
 - PyPI 的第二类打包失败：按 `mcp` 1.x SDK 写的包，在 `uvx` 解析到 `mcp` 2.x 后起不来——`postgres-mcp`（`'Server' object has no attribute 'list_resources'`）、`serper-mcp-server`（`… 'list_tools'`）、`office-powerpoint-mcp-server` 与 `mcp-google-sheets`（`No module named 'mcp.server.fastmcp'`），加上之前的 `mcp-server-sqlite`；`chroma-mcp` 挂在 pydantic 导入，`windows-mcp` 需要 `pywin32`。
 
+- 第二批 PyPI（新增 13 个 server，账本 257 → 270）：7 个 clean（`mcp-proxy-for-aws` 424,870/周 → `--skip-auth` 连公共 AWS 端点 8 工具、`mcp-atlassian` 268,735/周 → 假 Atlassian 凭据后 98 工具、剩下三个 `awslabs-*` server、`analytics-mcp`、`jcodemunch-mcp`），1 个按设计，1 个要凭据，3 个起不来，1 个超时。
+- `mcpo`（134,733/周）是本批的 transport 样本：它默认绑 `127.0.0.1:8000`（好），但 `--cors-allow-origins` 默认 `*` 且 `allow_credentials=True`，任意网页的 `Origin` 都被回显，跨源 `POST` 工具路由无 key 返回 200。README 写明了 `*` 默认，`SECURITY.md` 说未设 `--api-key` 时 API 对能访问到的人开放——与 `mcp-proxy`/`supergateway` 同一条线：*not a finding（按设计）*，建议：笔记本上跑请加 `--api-key` 并固定 `--cors-allow-origins`。
+- 本批又见两种 PyPI 失败模式：`awslabs-mcp-lambda-handler` 的入口导入不存在的 `awslabs.mcp_lambda_handler.server` → `ModuleNotFoundError`；`ha-mcp-dev` 的自引用预发布约束让 `uvx` 无法解析（需 `--prerelease=allow`）。`github-mcp-extensions` 是第 6 个在 `mcp` 2.x SDK 下仍导入 `mcp.server.fastmcp` 的包。
+
 ## 下一步
 
 - 开着上游：`modelcontextprotocol/ext-apps#912`（server-pdf）与修复 PR `#913`；`@roychri/mcp-server-asana#69`；`tiny-http-mcp-server` 的 poe-platform/poe-code#805 已关闭并复测通过。镜像核查后已撤回：`mongodb-js/mongodb-mcp-server#1794`（已以 not planned 关闭）、`contentful/contentful-mcp-server#675`、`chakra-ui/panda#4186`（均已在评论撤回，可直接关闭）。
 - 用它能兼容的 `mcp` 版本把 `mcp-server-sqlite` 拉起来（或者记为已归档）。
 - 用一个一次性的本地 DSN 审 `mongodb-mcp-server@3.6.0`（握手干净，27 工具）。
 - 给 `@fanyangmeng/ghost-mcp` 找仓库/tracker（npm 元数据里没有），找得到就报空描述那条 finding。
-- PyPI 名录已落盘（`data/top-mcp-pypi.csv`，83 行）；继续扩 npm 前 100 与 PyPI 长尾。
+- PyPI 名录已落盘（`data/top-mcp-pypi.csv`，83 行）。第二批测完（新增 13 行：7 clean、`mcpo` 按设计 CORS 记录、1 要凭据、3 起不来、1 超时）。CSV 里剩下的是库/框架（`fastmcp-*`、`langchain-mcp-adapters`、`mcp-agent`、`mcp-use`、`mcpadapt` 等）、扫描器或重复项。npm 前 100 只剩 14 个 `@transcend-io/*` 子包未入账。
 - 待提上游：`mysql-mcp-server`（designcomputer/mysql_mcp_server）与 `nextcloud-mcp-server`（cbcoutinho/nextcloud-mcp-server）。
 - 继续拿 harness 跑中小 server（周下载 5k–50k），有发现就报上游。
