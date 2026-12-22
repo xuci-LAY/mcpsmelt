@@ -38,6 +38,34 @@ def listeners():
     return ports
 
 
+def _pgid_owned(port, pgid):
+    """True if the socket on `port` belongs to a process in process group `pgid`.
+    Returns None when the owner cannot be determined (e.g. ss without -p data)."""
+    try:
+        out = subprocess.run(["ss", "-ltnpH"], capture_output=True, text=True, timeout=10).stdout
+    except Exception:
+        return None
+    found = False
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) < 4:
+            continue
+        m = re.match(r"^(.*):(\d+)$", parts[3])
+        if not m or int(m.group(2)) != port:
+            continue
+        pids = [int(x) for x in re.findall(r"pid=(\d+)", line)]
+        if not pids:
+            continue
+        found = True
+        for pid in pids:
+            try:
+                if os.getpgid(pid) == pgid:
+                    return True
+            except ProcessLookupError:
+                pass
+    return False if found else None
+
+
 def post(url, payload=INIT, timeout=6):
     out = subprocess.run(
         ["curl", "-s", "-i", "--max-time", str(timeout), "-X", "POST", url,
@@ -96,12 +124,24 @@ def start_and_find(cmd, wait=25):
     proc = subprocess.Popen(shlex.split(cmd), stdin=subprocess.DEVNULL, stdout=log,
                             stderr=log, start_new_session=True)
     deadline = time.time() + wait
+    fallback = None
     while time.time() < deadline:
         time.sleep(2)
         new = {p: a for p, a in listeners().items() if p not in before}
-        if new:
-            port = sorted(new)[0]
-            return proc, port, new[port]
+        if not new:
+            continue
+        owned = None
+        for p in sorted(new):
+            r = _pgid_owned(p, proc.pid)
+            if r is True:
+                owned = p
+                break
+            if r is None:
+                fallback = fallback if fallback is not None else p
+        if owned is not None:
+            return proc, owned, new[owned]
+    if fallback is not None:
+        return proc, fallback, listeners().get(fallback, "")
     return proc, None, None
 
 

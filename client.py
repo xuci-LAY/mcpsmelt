@@ -9,6 +9,7 @@ import json
 import os
 import queue
 import shlex
+import signal
 import subprocess
 import threading
 import time
@@ -42,6 +43,7 @@ class StdioClient:
             cwd=self.cwd,
             text=True,
             bufsize=1,
+            start_new_session=True,
         )
         threading.Thread(target=self._pump_out, daemon=True).start()
         threading.Thread(target=self._pump_err, daemon=True).start()
@@ -120,11 +122,23 @@ class StdioClient:
     def close(self):
         if not self.proc:
             return
+        # start_new_session=True makes the child a process-group leader, so we can
+        # take down npx-launched grandchildren (e.g. servers that open an HTTP port)
+        # instead of leaving orphans behind.
         try:
-            self.proc.terminate()
+            os.killpg(self.proc.pid, signal.SIGTERM)
+        except Exception:
+            try:
+                self.proc.terminate()
+            except Exception:
+                pass
+        try:
             self.proc.wait(timeout=5)
         except Exception:
             try:
-                self.proc.kill()
+                os.killpg(self.proc.pid, signal.SIGKILL)
             except Exception:
-                pass
+                try:
+                    self.proc.kill()
+                except Exception:
+                    pass
