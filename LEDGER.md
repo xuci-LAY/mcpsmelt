@@ -232,6 +232,47 @@ loopback SSRF · canary leak.
 | `@retell-ai/mcp-server` | 2,119 | 2 | clean (probed) | 2 tools; server reports 5.31.0 (npm package 6.2.31) |
 | `@arizeai/phoenix-mcp` | 2,048 | 27 | clean (probed) | stdio only |
 
+| `mcp-server-time` (PyPI) | 128,768 | 3 | clean (probed) | official reference server; `uvx mcp-server-time` |
+| `duckduckgo-mcp-server` (PyPI) | 22,742 | 3 | clean (probed) | |
+| `excel-mcp-server` (PyPI) | 41,531 | 46 | clean (probed) | `uvx excel-mcp-server stdio` |
+| `blender-mcp` (PyPI) | 80,222 | 14 | clean (probed) | starts without a running Blender |
+| `arxiv-mcp-server` (PyPI) | 12,801 | 19 | clean (probed) | |
+| `mcp-grafana` (PyPI) | 190,978 | 88 | clean (probed) | starts without a Grafana URL |
+| `mcp-clickhouse` (PyPI) | 74,870 | 3 | clean (probed) | starts without ClickHouse credentials |
+| `mcp-server-appwrite` (PyPI) | 49,725 | 9 | clean (probed) | |
+| `freecad-mcp` (PyPI) | 23,126 | 23 | clean (probed) | |
+| `lean-lsp-mcp` (PyPI) | 14,125 | 22 | clean (probed) | starts without a Lean toolchain |
+| `meilisearch-mcp` (PyPI) | 12,412 | 26 | clean (probed) | starts without a Meilisearch instance |
+| `langsmith-mcp-server` (PyPI) | 9,070 | 15 | clean (probed) | |
+| `opensearch-mcp-server-py` (PyPI) | 22,442 | 9 | clean (probed) | |
+| `workspace-mcp` (PyPI) | 39,115 | 118 | clean (probed) | starts without Google credentials |
+| `unifi-network-mcp` (PyPI) | 20,170 | 1 | clean (probed) | |
+| `astro-airflow-mcp` (PyPI) | 18,731 | 34 | clean (probed) | |
+| `dbt-mcp` (PyPI) | 21,215 | 39 | clean (probed) | tool calls need `DBT_HOST`; handshake and probes clean |
+| `awslabs-aws-documentation-mcp-server` (PyPI) | 63,466 | 5 | clean (probed) | `uvx --from awslabs-aws-documentation-mcp-server awslabs.aws-documentation-mcp-server` |
+| `awslabs-aws-api-mcp-server` (PyPI) | 98,078 | 2 | clean (probed) | `uvx --from awslabs-aws-api-mcp-server awslabs.aws-api-mcp-server` |
+| `awslabs-cloudwatch-mcp-server` (PyPI) | 45,125 | 19 | clean (probed) | `uvx --from awslabs-cloudwatch-mcp-server awslabs.cloudwatch-mcp-server` |
+| `awslabs-aws-pricing-mcp-server` (PyPI) | 37,436 | 9 | clean (probed) | `uvx --from awslabs-aws-pricing-mcp-server awslabs.aws-pricing-mcp-server` |
+| `awslabs-aws-iac-mcp-server` (PyPI) | 29,847 | 9 | clean (probed) | `uvx --from awslabs-aws-iac-mcp-server awslabs.aws-iac-mcp-server` |
+| `mcpforunityserver` (PyPI) | 64,608 | 48 | clean (probed) | the server executable is `mcp-for-unity` (`uvx --from mcpforunityserver mcp-for-unity`); the `unity-mcp` bin is a CLI client |
+| `office-word-mcp-server` (PyPI) | 10,584 | 54 | clean (probed) | `uvx --from office-word-mcp-server word_mcp_server` |
+| `notebooklm-mcp-cli` (PyPI) | 22,932 | 55 | clean (probed) | `uvx --from notebooklm-mcp-cli notebooklm-mcp` |
+| `mysql-mcp-server` (PyPI) | 36,011 | 3 | **finding (medium)** | *`tools/call` for an unknown tool name returns a normal result with `isError: false` instead of JSON-RPC -32602* — see `findings/mysql-mcp-server.check.json` |
+| `nextcloud-mcp-server` (PyPI) | 14,337 | — (HTTP) | **finding (low)** | *default `run` opens a Prometheus metrics server on `0.0.0.0:9090` with no auth while the MCP app binds `127.0.0.1:8000`; 19 KB of metrics incl. per-tool call counts* — see `findings/nextcloud-mcp-server.metrics.txt` |
+| `markitdown-mcp` (PyPI) | 20,732 | 1 | not a finding (by design) | probe fired: `convert_to_markdown` fetched a loopback URL (`net.ssrf_localhost`). The tool's documented job is to convert any `http:`, `https:`, `file:` or `data:` URI; README says local trusted agents only. `--http` mode binds `127.0.0.1:3001` by default, no wildcard CORS |
+| `mcp-proxy` (PyPI, gateway) | 105,278 | 3 (wrapped) | not a finding (by design) | stdio→HTTP gateway (a separate project from the npm `mcp-proxy`): `--host` defaults to `127.0.0.1`, no CORS by default, optional `--auth-bearer-token`; needs a wrapped command (`uvx mcp-proxy --port 18777 -- uvx mcp-server-time`) |
+| `ha-mcp` (PyPI) | 103,366 | — | needs credentials (not tested) | exits before handshake: pydantic validation `HOMEASSISTANT_TOKEN` required |
+| `elevenlabs-mcp` (PyPI) | 35,527 | — | needs credentials (not tested) | `ValueError: ELEVENLABS_API_KEY environment variable is required` |
+| `falcon-mcp` (PyPI) | 14,405 | — | needs credentials (not tested) | `Configuration error: Falcon API credentials not provided` |
+| `pagerduty-mcp` (PyPI) | 41,816 | — | needs credentials (not tested) | `RuntimeError: An API key is required to call the PagerDuty API` |
+| `postgres-mcp` (PyPI) | 166,631 | — | won't start (not tested) | `AttributeError: 'Server' object has no attribute 'list_resources'` under the `mcp` SDK version uv resolves |
+| `serper-mcp-server` (PyPI) | 30,022 | — | won't start (not tested) | `AttributeError: 'Server' object has no attribute 'list_tools'` (same SDK mismatch) |
+| `chroma-mcp` (PyPI) | 19,676 | — | won't start (not tested) | `ImportError: cannot import name 'eval_type_backport' from 'pydantic._internal._typing_extra'` |
+| `windows-mcp` (PyPI) | 30,128 | — | won't start (not tested) | dependency `pywin32` has no Linux wheels; Windows-only |
+| `office-powerpoint-mcp-server` (PyPI) | 9,530 | — | won't start (not tested) | `ModuleNotFoundError: No module named 'mcp.server.fastmcp'` (removed in the `mcp` 2.x SDK) |
+| `mcp-google-sheets` (PyPI) | 20,720 | — | won't start (not tested) | same `mcp.server.fastmcp` import failure |
+| `arcade-mcp-server` (PyPI) | 16,906 | — | won't start (not tested) | the package provides no executables |
+
 ## What the table says
 
 - The reference implementations are genuinely clean — all of them passed every probe.
@@ -295,12 +336,18 @@ loopback SSRF · canary leak.
   by; recorded as `finding (low)`. Its npm metadata has no repository, so there is nowhere to file it.
 - Seven packages now ship no `bin` at all (`tiny-stdio-mcp-server`, `@primeuix/mcp`, `@zapier/zapier-sdk-mcp`, `@goke/mcp`, `@specprism/mcp-server`, `@tinycloud/mcp`, `@theia/ai-mcp-server`) — SDK libraries or IDE modules on npm, so `npx -y` answers `could not determine executable to run`; recorded as won't start like `@iobroker/mcp-server`. `@circleci/mcp-server-circleci` (25,788/wk, 13 tools) passes every probe, but its own stderr announces the self-hosted server is deprecated in favour of the hosted MCP server — a maintenance fact, not a finding.
 
+- First PyPI pass (seed: the 15,000 most-downloaded PyPI projects, snapshot 2026-12-01, filtered to names containing `mcp` → 84 packages; weekly numbers from pypistats.org in `data/top-mcp-pypi.csv`): 40 PyPI packages probed → 25 clean (incl. `mcp-server-time`, `mcp-grafana` 88 tools, `workspace-mcp` 118, `blender-mcp` 14, `excel-mcp-server` 46, `mcpforunityserver` 48, the five `awslabs-*` servers), 2 findings, 2 by design, 11 not tested.
+- Two new findings. `mysql-mcp-server` 0.5.0 (36,011/wk, 3 tools): `tools/call` for an unknown tool name comes back as a normal result with `isError: false` — the same contract break as asana#69. `nextcloud-mcp-server` 0.276.0 (14,337/wk): `run` starts a Prometheus metrics server on `0.0.0.0:9090` with no auth (19 KB of metrics incl. per-tool call counts, reachable on the non-loopback interface) while the MCP app itself correctly binds `127.0.0.1:8000`; the function's own docstring calls the dedicated port a protection from external exposure.
+- PyPI has its own `uvx` version of the "wrong default command": bare `uvx <pkg>` runs the wrong executable name for `awslabs.*` (hyphenated distribution, dotted exe), `office-word-mcp-server`, `mcpforunityserver`, `notebooklm-mcp-cli` and `mysql-mcp-server`; `uvx --from <pkg> <exe>` works.
+- A second packaging failure class on PyPI: packages built against the `mcp` 1.x SDK no longer start when `uvx` resolves `mcp` 2.x — `postgres-mcp` (`'Server' object has no attribute 'list_resources'`), `serper-mcp-server` (`… 'list_tools'`), `office-powerpoint-mcp-server` and `mcp-google-sheets` (`No module named 'mcp.server.fastmcp'`), plus `mcp-server-sqlite` from earlier. `chroma-mcp` fails on a pydantic import and `windows-mcp` needs `pywin32`.
+
 ## Next
 
 - Open upstream: `modelcontextprotocol/ext-apps#912` (server-pdf) and its fix PR `#913`; `@roychri/mcp-server-asana#69`; `tiny-http-mcp-server` poe-code#805 **closed as completed**, re-tested 0.1.141 clean. Retracted after the mirror check: `mongodb-js/mongodb-mcp-server#1794` (closed not planned), `contentful/contentful-mcp-server#675`, `chakra-ui/panda#4186` (both retracted in a comment and safe to close).
 - Bring `mcp-server-sqlite` up under an `mcp` version it supports (or record it as archived).
 - Audit `mongodb-mcp-server@3.6.0` (handshake clean, 27 tools) with a throwaway local DSN.
 - Find a tracker for `@fanyangmeng/ghost-mcp` (npm metadata has no repository) and report the empty-description finding if one exists.
-- Extend the list to PyPI (pypistats) and to the 100 most-downloaded npm packages.
+- PyPI list is in (`data/top-mcp-pypi.csv`, 83 rows); keep extending the npm top-100 and the PyPI tail.
+- Upstream reports to file: `mysql-mcp-server` (designcomputer/mysql_mcp_server) and `nextcloud-mcp-server` (cbcoutinho/nextcloud-mcp-server).
 - Run the harness against more mid-size servers (5k–50k weekly downloads) and report findings
   upstream.
