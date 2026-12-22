@@ -7,7 +7,7 @@
 
 ## Show HN
 
-**标题：** Show HN: Mcpsmelt —— 我用行为探针查了 38 个 MCP server：22 个干净、1 个 medium、14 个没测成
+**标题：** Show HN: Mcpsmelt —— 我用行为探针查了 50 个 MCP server：30 个干净、1 个 medium、18 个没测成
 
 **正文：**
 
@@ -20,17 +20,17 @@ MCP server 的安装量已经很吓人了：`chrome-devtools-mcp`（每周 370 �
 所以做了这个：零依赖的 MCP 客户端，拉起 server、握手、枚举工具，跑六类探针（schema 合规、未知工具协议错误、
 路径读/写逃逸、回环 SSRF、金丝雀泄露）。每条发现都带原始 JSON-RPC 报文和最小复现。
 
-当前账本（38 个 server，2026-12-22）：
+当前账本（50 个 server，2026-12-22）：
 
-- **22 个 clean (probed)** —— 包含全部参考实现和 `mcp-server-git`。
+- **30 个 clean (probed)** —— 包含全部参考实现和 `mcp-server-git`。
 - **1 个 finding（medium）** —— `server-pdf` 监听 `0.0.0.0:3001`，`initialize`/`tools/list` 无鉴权即答，
   还带 `Access-Control-Allow-Origin: *`，它自己的日志都在警告这件事。但它确实挡住了白名单外的本地路径和
   明文 http URL，所以是 medium 不是 critical。issue：modelcontextprotocol/ext-apps#912。
 - **1 个 not a finding（按设计）** —— `desktop-commander` 默认没有目录边界：它是全机器文件 + 终端工具，
   "逃出根目录"不适用。
-- **14 个没测** —— `mongodb-mcp-server`（3.6.0 根本装不上：npm 依赖缺失，issue
+- **18 个没测** —— `mongodb-mcp-server`（3.6.0 根本装不上：npm 依赖缺失，issue
   mongodb-js/mongodb-mcp-server#1794）、`tiny-http-mcp-server`（0.1.138 装不上：依赖别名指向一个不存在的 npm scope）、
-  `mcp-server-sqlite`（在当前 `mcp` 下起不来）、`axe-mcp-server` 和 `@ivotoby/openapi-mcp-server`（握手超时）；`kubernetes-mcp-server` 和 `@apify/actors-mcp-server`（前者要 kubeconfig、后者要 `APIFY_TOKEN` 才肯握手）；`podman-mcp-server` 和 `@browserstack/mcp-server`（握手超时）、`@anyproto/anytype-mcp`（需要运行中的 Anytype API）、`argocd-mcp`（要传 argocd 地址参数）、`@brave/brave-search-mcp-server`（要 `BRAVE_API_KEY`）、`slack-mcp-server`（要 Slack token）、`mcps-logger`（进程活着但不回 `initialize`）。
+  `mcp-server-sqlite`（在当前 `mcp` 下起不来）、`axe-mcp-server` 和 `@ivotoby/openapi-mcp-server`（握手超时）；`kubernetes-mcp-server` 和 `@apify/actors-mcp-server`（前者要 kubeconfig、后者要 `APIFY_TOKEN` 才肯握手）；`podman-mcp-server` 和 `@browserstack/mcp-server`（握手超时）、`@anyproto/anytype-mcp`（需要运行中的 Anytype API）、`argocd-mcp`（要传 argocd 地址参数）、`@brave/brave-search-mcp-server`（要 `BRAVE_API_KEY`）、`slack-mcp-server`（要 Slack token）、`mcps-logger`（进程活着但不回 `initialize`）、`@pandacss/mcp`（2.8.0 装不上：钉死了 `@pandacss/config@2.8.0`，而这个版本根本没发布；2.7.0 正常）、`@sentry/mcp-server`（要 `auth login`）、`@storybook/mcp` 和 `@voltagent/mcp-server`（没有 `bin` —— 库包，`npx` 无可执行文件）。
   它们记的是 untested，不是 clean。
 
 想听两句反馈：
@@ -45,7 +45,7 @@ harness 是约 500 行零依赖 Python，自带一个故意写错的参考 serve
 
 ## r/mcp
 
-**标题：** 我用六类行为探针查了 38 个 MCP server —— 22 个干净、1 个 medium、14 个没测成
+**标题：** 我用六类行为探针查了 50 个 MCP server —— 30 个干净、1 个 medium、18 个没测成
 
 正文同上，末尾加一句："如果你维护某个 server 想进账本，回仓库和启动命令；不管结果干不干净我都会跑完公开。"
 

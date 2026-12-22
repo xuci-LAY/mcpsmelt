@@ -9,7 +9,7 @@ Chinese version: [`POST.zh-CN.md`](POST.zh-CN.md)
 
 ## Show HN
 
-**Title:** Show HN: Mcpsmelt – I checked 38 MCP servers with behavioural probes; 22 clean, 1 medium, 14 untested
+**Title:** Show HN: Mcpsmelt – I checked 50 MCP servers with behavioural probes; 30 clean, 1 medium, 18 untested
 
 **Body:**
 
@@ -26,20 +26,20 @@ So: a dependency-free MCP client that spawns a server, handshakes, enumerates to
 six probe families (schema, unknown-tool handling, path read/write escape, loopback SSRF,
 canary leak). Every finding ships with the raw JSON-RPC transcript and a minimal repro.
 
-Current ledger (38 servers, 2026-12-22):
+Current ledger (50 servers, 2026-12-22):
 
-- **22 clean (probed)** — including all the reference implementations and `mcp-server-git`.
+- **30 clean (probed)** — including all the reference implementations and `mcp-server-git`.
 - **1 finding (medium)** — `server-pdf` listens on `0.0.0.0:3001`, answers `initialize`/`tools/list`
   without auth, and sends `Access-Control-Allow-Origin: *` — its own log warns about the
   binding. It *does* block local paths outside an allowlist and plain-http URLs, which is why
   it's medium and not critical. Issue: modelcontextprotocol/ext-apps#912.
 - **1 not a finding (by design)** — `desktop-commander` has no directory boundary by default;
   it is a machine-wide file + terminal tool, so "escape from root" does not apply.
-- **14 not tested** — `mongodb-mcp-server` (3.6.0 can't even be installed: missing npm
+- **18 not tested** — `mongodb-mcp-server` (3.6.0 can't even be installed: missing npm
   dependency, issue mongodb-js/mongodb-mcp-server#1794), `tiny-http-mcp-server` (0.1.138
   cannot install: dependency alias points at a nonexistent npm scope), `mcp-server-sqlite`
   (won't start under current `mcp`), `axe-mcp-server` and `@ivotoby/openapi-mcp-server`
-  (handshake timeout); `kubernetes-mcp-server` and `@apify/actors-mcp-server` (need a kubeconfig / `APIFY_TOKEN` before they will handshake), `podman-mcp-server` and `@browserstack/mcp-server` (handshake timeout), `@anyproto/anytype-mcp` (needs a running Anytype API), `argocd-mcp` (needs an argocd URL argument), `@brave/brave-search-mcp-server` (needs `BRAVE_API_KEY`), `slack-mcp-server` (needs Slack tokens), `mcps-logger` (stays alive but never answers `initialize`). They are marked untested, not clean.
+  (handshake timeout); `kubernetes-mcp-server` and `@apify/actors-mcp-server` (need a kubeconfig / `APIFY_TOKEN` before they will handshake), `podman-mcp-server` and `@browserstack/mcp-server` (handshake timeout), `@anyproto/anytype-mcp` (needs a running Anytype API), `argocd-mcp` (needs an argocd URL argument), `@brave/brave-search-mcp-server` (needs `BRAVE_API_KEY`), `slack-mcp-server` (needs Slack tokens), `mcps-logger` (stays alive but never answers `initialize`), `@pandacss/mcp` (2.8.0 cannot install: it pins `@pandacss/config@2.8.0`, which was never published; 2.7.0 works), `@sentry/mcp-server` (needs `auth login`), and `@storybook/mcp` / `@voltagent/mcp-server` (no `bin` — library packages, nothing for `npx` to run). They are marked untested, not clean.
 
 Two things I'd ask for feedback on:
 
@@ -54,7 +54,7 @@ flawed reference server plus a fixed twin, so you can check that the probes dist
 
 ## r/mcp
 
-**Title:** I ran six behavioural probes against 38 MCP servers — 22 clean, one medium, fourteen untested
+**Title:** I ran six behavioural probes against 50 MCP servers — 30 clean, one medium, eighteen untested
 
 Same body as above, plus: "If you maintain a server and want it in the ledger, reply with the
 repo and the start command; I'll run it and publish the result either way, including clean."
