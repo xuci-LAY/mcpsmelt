@@ -140,6 +140,29 @@ loopback SSRF · canary leak.
 | `@memberjunction/ai-mcp-server` | 1,757 | — | timeout (not tested) | no handshake within 35 s under bare `npx -y` or `--list-tools` |
 | `mcp-server-linear` | 1,698 | 24 | clean (probed) | stdio only |
 | `bitrix24-tasks-mcp-server` | 1,225 | 49 | **finding (medium)** | `tools/call` for a tool that is not in `tools/list` returns a JSON-RPC **result** whose text is `{"success": false, "error": "Tool is not exposed by the active profile: …"}` with no `isError` instead of a `-32602` protocol error; npm metadata has no repository or homepage (maintainer `chrome-consulting`), so there is no public tracker to file against; `findings/bitrix24-tasks-mcp.check.json` |
+| `@shopify/dev-mcp` | 90,914 | 5 | clean (probed) | bare `npx -y` timed out at 35 s; clean at a 75 s timeout (first-run install) — `shopify-dev-mcp` 1.19.8 |
+| `@drawio/mcp` | 66,328 | 9 | clean (probed) | stdio only |
+| `mcp-echo-server` | 36,377 | 1 | clean (probed) | stdio only — an echo server |
+| `@reaatech/media-pipeline-mcp-server` | 32,982 | — | timeout (not tested) | describes itself as StreamableHTTP; no stdio handshake within 35 s |
+| `malicious-mcp-server` | 30,580 | 7 | clean (probed) | a purpose-built "malicious MCP server" for e2e tests (`e2e-purposes-malicious-server` 1.0.0); all behavioural probes passed |
+| `@circleci/mcp-server-circleci` | 25,788 | 13 | clean (probed) | 0.21.0 (server reports 1.0.0); its stderr says the self-hosted server is **deprecated** (migrate to the hosted MCP server); clean, but unmaintained |
+| `tavily-mcp` | 24,660 | 5 | clean (probed) | starts keyless (`no TAVILY_API_KEY set; running in keyless mode`) |
+| `@browsermcp/mcp` | 21,542 | 1 | clean (probed) | stdio wrapper for a local Browser MCP daemon (port 9010); no new listening port seen during the probe |
+| `@google-cloud/gcloud-mcp` | 18,385 | — | won't start (not tested) | exits with `gcloud executable not found`; needs the gcloud CLI |
+| `backlog-mcp-server` | 18,172 | — | needs credentials (not tested) | exits with `Configure either BACKLOG_ORG_<NAME>_DOMAIN and BACKLOG_ORG_<NAME>_API_KEY …`; a dummy org is rejected (`does not match any configured organization`) |
+| `@gongrzhe/server-gmail-autoauth-mcp` | 17,445 | — | needs credentials (not tested) | exits with `OAuth keys file not found` (needs `gcp-oauth.keys.json`) |
+| `@magicuidesign/mcp` | 15,584 | 3 | clean (probed) | stdio only |
+| `@transcend-io/mcp` | 14,905 | 133 | clean (probed) | stdio only |
+| `qwen-vision-mcp-server` | 13,862 | 1 | clean (probed) | exits with `DASHSCOPE_API_KEY environment variable is required`; dummy key → 1 tool |
+| `tiny-stdio-mcp-server` | 12,200 | — | won't start (not tested) | library: no `bin`, `npx -y` answers `could not determine executable to run` |
+| `@primeuix/mcp` | 11,860 | — | won't start (not tested) | no `bin` field (library) |
+| `@auth0/auth0-mcp-server` | 9,225 | — | timeout (not tested) | 0.1.0-beta.20; bin is `auth0-mcp`, a bare run prints usage; `auth0-mcp run` still no handshake within 45 s (needs `init` config) |
+| `@dbx-app/mcp-server` | 9,212 | 4 | clean (probed) | stdio only |
+| `@vizejs/musea-mcp-server` | 9,129 | 13 | clean (probed) | 0.0.1-alpha.11 |
+| `@todoist/mcp` | 8,963 | — | timeout (not tested) | bin is `todoist-mcp`; `npx -y -p @todoist/mcp todoist-mcp` → `sh: todoist-mcp: not found`, no handshake |
+| `@next-ai-drawio/mcp-server` | 8,853 | 16 | clean (probed) | stdio only |
+| `@zapier/zapier-sdk-mcp` | 8,303 | — | won't start (not tested) | no `bin` field (SDK library) |
+| `twelvelabs-mcp` | 8,063 | 24 | clean (probed) | ships two bins; bare `npx -y twelvelabs-mcp` dies with a `sh` syntax error on `dist/index.js`, `npx -y -p twelvelabs-mcp twelvelabs-mcp-stdio` → 24 tools |
 
 ## What the table says
 
@@ -159,7 +182,7 @@ loopback SSRF · canary leak.
   and ship `--host 127.0.0.1` / `--apiKey`, so they are recorded as *not a finding (by design)* —
   but if you run either on a laptop, pass `--host 127.0.0.1`.
 - Bare `npx -y` is a weak default: most of the untested bucket could not be handshaken in
-  40–95 s because it needs a subcommand, an argument, or a token. Twelve of them start cleanly
+  40–95 s because it needs a subcommand, an argument, or a token. Fifteen of them start cleanly
   once given the missing piece (`@azure/mcp server start` → 74 tools, `@azure-devops/mcp <org>`
   → 44, `@notionhq/notion-mcp-server` + `NOTION_API_TOKEN` → 24, `@zereight/mcp-gitlab` +
   `GITLAB_PERSONAL_ACCESS_TOKEN` → 40, `@supabase/mcp-server-supabase --access-token …
@@ -167,7 +190,7 @@ loopback SSRF · canary leak.
   `CURRENTS_API_KEY` → 44, `@thirdstrandstudio/mcp-figma --figma-token …` → 31,
   `@ivotoby/openapi-mcp-server` + `OPENAPI_SPEC_PATH` → 2, `@browserstack/mcp-server` + dummy
   credentials → 51, `@ui5/mcp-server` + a longer wait → 10, `@zencoderai/slack-mcp-server` +
-  dummy `SLACK_BOT_TOKEN`/`SLACK_TEAM_ID` → 8); the rest (`mcp-server-axiom`,
+  dummy `SLACK_BOT_TOKEN`/`SLACK_TEAM_ID` → 8, `qwen-vision-mcp-server` + dummy `DASHSCOPE_API_KEY` → 1, `twelvelabs-mcp` via its `twelvelabs-mcp-stdio` bin → 24, `@shopify/dev-mcp` + a 75 s timeout → 5); the rest (`mcp-server-axiom`,
   `@hubspot/mcp-server`, …) stay listed as untested, not as broken. A dummy token is enough
   for the handshake, so "clean" here covers the tool surface only.
 - `agentation-mcp` shows the other side of the transport question: it binds `*:4747` while its
@@ -187,6 +210,7 @@ loopback SSRF · canary leak.
   `contentful-export@^8.5.2`; the highest 8.x on npm is 8.5.1 — issue contentful/contentful-mcp-server#675).
   `tiny-http-mcp-server` was one of these and is **fixed**: 0.1.141 installs and serves
   loopback-only with an Origin guard after issue #805 (closed as completed within 11 minutes of filing).
+- Three more packages ship no `bin` at all (`tiny-stdio-mcp-server`, `@primeuix/mcp`, `@zapier/zapier-sdk-mcp`) — SDK libraries on npm, so `npx -y` answers `could not determine executable to run`; recorded as won't start like `@iobroker/mcp-server`. `@circleci/mcp-server-circleci` (25,788/wk, 13 tools) passes every probe, but its own stderr announces the self-hosted server is deprecated in favour of the hosted MCP server — a maintenance fact, not a finding.
 
 ## Next
 
