@@ -9,7 +9,7 @@ Chinese version: [`POST.zh-CN.md`](POST.zh-CN.md)
 
 ## Show HN
 
-**Title:** Show HN: Mcpsmelt – I checked 77 MCP servers with behavioural probes; 49 clean, 1 medium, 23 untested
+**Title:** Show HN: Mcpsmelt – I checked 87 MCP servers with behavioural probes; 56 clean, 1 medium, 26 untested
 
 **Body:**
 
@@ -26,9 +26,9 @@ So: a dependency-free MCP client that spawns a server, handshakes, enumerates to
 six probe families (schema, unknown-tool handling, path read/write escape, loopback SSRF,
 canary leak). Every finding ships with the raw JSON-RPC transcript and a minimal repro.
 
-Current ledger (77 servers, 2026-12-22):
+Current ledger (87 servers, 2026-12-22):
 
-- **49 clean (probed)** — including all the reference implementations, `mcp-server-git`, and
+- **56 clean (probed)** — including all the reference implementations, `mcp-server-git`, and
   `chrome-devtools-mcp` (3.7M/wk, 38 tools). Fourteen are clean once you give them what they ask
   for: `@azure/mcp` and `@azure-devops/mcp` (`server start`, an org argument), two that needed
   a file or a longer wait (`@ivotoby/openapi-mcp-server` + an OpenAPI spec, `@ui5/mcp-server`),
@@ -36,7 +36,9 @@ Current ledger (77 servers, 2026-12-22):
   `@zereight/mcp-gitlab`, `@supabase/mcp-server-supabase`, `@xeroapi/xero-mcp-server`,
   `@currents/mcp`, `@thirdstrandstudio/mcp-figma`, `@browserstack/mcp-server`,
   `@zencoderai/slack-mcp-server`, `@qase/mcp-server` (59 tools) and
-  `@tsmztech/mcp-server-salesforce` (15 tools) (a dummy value or nothing was enough).
+  `@tsmztech/mcp-server-salesforce` (15 tools) (a dummy value or nothing was enough). `tiny-http-mcp-server`
+  was uninstallable at 0.1.138, fixed upstream after poe-code#805, and re-tests clean on 0.1.141
+  (HTTP, loopback only, foreign Origin rejected).
 - **1 finding (medium)** — `server-pdf` listens on `0.0.0.0:3001`, answers `initialize`/`tools/list`
   without auth, and sends `Access-Control-Allow-Origin: *` — its own log warns about the
   binding. It *does* block local paths outside an allowlist and plain-http URLs, which is why
@@ -48,24 +50,19 @@ Current ledger (77 servers, 2026-12-22):
   `--host 127.0.0.1` / `--apiKey`). The fourth is `agentation-mcp`: it opens `*:4747` while its
   README says loopback only, but answers a non-loopback request with `403` and rejects a
   foreign `Origin` — a guard, not a missing default.
-- **23 not tested** — `mongodb-mcp-server` (3.6.0 can't even be installed: missing npm
-  dependency, issue mongodb-js/mongodb-mcp-server#1794), `tiny-http-mcp-server` (0.1.138
-  cannot install: dependency alias points at a nonexistent npm scope), `mcp-server-sqlite`
-  (won't start under current `mcp`), `axe-mcp-server` (exits: needs `AXE_API_KEY`);
-  `kubernetes-mcp-server` and `@apify/actors-mcp-server` (need a kubeconfig / `APIFY_TOKEN`
-  before they will handshake), `podman-mcp-server` (timeout; needs a Podman runtime), `@anyproto/anytype-mcp`
-  (needs a running Anytype API), `argocd-mcp` (needs an argocd URL argument),
-  `@brave/brave-search-mcp-server` (needs `BRAVE_API_KEY`), `slack-mcp-server` (needs Slack
-  tokens), `mcps-logger` (not an MCP server — it is a stdio log sink), `@pandacss/mcp` (2.8.0
-  cannot install: it pins `@pandacss/config@2.8.0`, which was never published; 2.7.0 installs
-  but never handshakes), `@sentry/mcp-server` (needs `auth login`), `@storybook/mcp` /
-  `@voltagent/mcp-server` / `@vouchington/mcp-server` (no `bin` — library packages, nothing for
-  `npx` to run), plus 4 more that still would not handshake within 55–95 s even after a retry
-  with dummy tokens where we could guess them: `mcp-server-axiom` (needs `AXIOM_TOKEN`),
-  `@hubspot/mcp-server` (needs `PRIVATE_APP_ACCESS_TOKEN`), `@smartbear/mcp`,
-  `@benborla29/mcp-server-mysql` (answers `initialize`, not `tools/list`). They are marked
-  untested, not clean. `@aventurevc/mcp-server` is HTTP-only by default: it binds `127.0.0.1:3333`
-  and answers 401 without a Bearer key and 403 to a foreign Origin — needs credentials.
+- **26 not tested** — 12 need credentials (`mongodb-mcp-server`, whose 3.6.0 can't even be
+  installed: missing npm dependency, issue mongodb-js/mongodb-mcp-server#1794;
+  `axe-mcp-server`, `kubernetes-mcp-server`, `@apify/actors-mcp-server`, `@anyproto/anytype-mcp`,
+  `@brave/brave-search-mcp-server`, `slack-mcp-server`, `@sentry/mcp-server`, `mcp-server-axiom`,
+  `@hubspot/mcp-server`, `@aventurevc/mcp-server` — HTTP-only, loopback, 401 without a Bearer key,
+  403 to a foreign Origin — and `@upstash/mcp-server`); 8 won't start (`mcp-server-sqlite`,
+  `argocd-mcp`, `mcps-logger` — not an MCP server, it is a stdio log sink, `@pandacss/mcp` 2.8.0
+  — pins `@pandacss/config@2.8.0`, never published, `@storybook/mcp` / `@voltagent/mcp-server` /
+  `@vouchington/mcp-server` — no `bin`, library packages, and `@unthread-io/mcp-server`); and 6
+  timed out (`podman-mcp-server`, `@smartbear/mcp`, `@benborla29/mcp-server-mysql` — answers
+  `initialize`, not `tools/list`, `@superblocksteam/mcp-server`, `@contextstream/mcp-server` —
+  its launcher downloads a binary at startup, and `@pandacss/mcp@2.7.0`). They are marked
+  untested, not clean.
 
 Two things I'd ask for feedback on:
 
@@ -80,7 +77,7 @@ flawed reference server plus a fixed twin, so you can check that the probes dist
 
 ## r/mcp
 
-**Title:** I ran six behavioural probes against 77 MCP servers — 49 clean, one medium, twenty-three untested
+**Title:** I ran six behavioural probes against 87 MCP servers — 56 clean, one medium, twenty-six untested
 
 Same body as above, plus: "If you maintain a server and want it in the ledger, reply with the
 repo and the start command; I'll run it and publish the result either way, including clean."
