@@ -89,6 +89,16 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@qase/mcp-server` | 11,614 | 59 | clean（已探针） | 无 Qase 凭据也能启动 |
 | `@tsmztech/mcp-server-salesforce` | 8,678 | 15 | clean（已探针） | 无 Salesforce 凭据也能启动 |
 | `@aventurevc/mcp-server` | 16,946 | — | needs credentials（未测） | 默认就是 HTTP 服务：绑 `127.0.0.1:3333` `/mcp`，无 `Authorization: Bearer <api key>` 回 401，外来 `Origin` 回 403；stdio 握手不应答 |
+| `@bitwarden/mcp-server` | 1,526 | 59 | clean（已探针） | 无 Bitwarden 凭据也能启动 |
+| `touchdesigner-mcp-server` | 3,535 | 14 | clean（已探针） | 没开 TouchDesigner 也能启动 |
+| `@doitintl/doit-mcp-server` | 3,500 | 311 | clean（已探针） | 无 DoiT 凭据也能启动 |
+| `@tocharianou/mcp-server-kibana` | 3,369 | 17 | clean（已探针） | 无 Kibana 实例也能启动 |
+| `@transloadit/mcp-server` | 4,881 | 10 | clean（已探针） | 无 Transloadit 凭据也能启动 |
+| `mcp-server-code-runner` | 2,568 | 1 | clean（已探针） | 无需任何配置即可启动 |
+| `@superblocksteam/mcp-server` | 2,165 | — | timeout（未测） | 裸 `npx -y` 35 秒内未握手 |
+| `@contextstream/mcp-server` | 7,187 | — | timeout（未测） | 启动器要先下载 Rust 二进制（`could not download https://cs.contextstream.io/mcp/…/version.json`），始终未握手 |
+| `@upstash/mcp-server` | 1,117 | — | needs credentials（未测） | 握手前先打印用法：要 `--email` + `--api-key`（或 `UPSTASH_EMAIL` / `UPSTASH_API_KEY`）或 `--box-api-key` |
+| `@unthread-io/mcp-server` | 2,274 | — | won't start（未测） | 模块加载即崩（stderr 是 Node loader 堆栈），未握手 |
 
 ## 这张表说明了什么
 
