@@ -101,6 +101,8 @@ loopback SSRF · canary leak.
 | `@contextstream/mcp-server` | 7,187 | — | timeout (not tested) | its launcher tries to download the Rust server binary at startup (`could not download https://cs.contextstream.io/mcp/…/version.json`) and never handshakes |
 | `@upstash/mcp-server` | 1,117 | — | needs credentials (not tested) | prints usage before handshake: needs `--email` + `--api-key` (or `UPSTASH_EMAIL` / `UPSTASH_API_KEY`) or `--box-api-key` |
 | `@unthread-io/mcp-server` | 2,274 | — | won't start (not tested) | crashes at module load (Node loader stack on stderr), no handshake |
+| `outline-mcp-server` | 5,033 | — | needs credentials (not tested) | HTTP by default: binds `127.0.0.1:6060` `/mcp`, answers a keyless POST with `API key required: Set OUTLINE_API_KEY environment variable or provide x-outline-api-key header`; stdio handshake not answered; loopback only, no CORS header |
+| `@sap/mdk-mcp-server` | 7,138 | — | timeout (not tested) | no handshake within 35 s under bare `npx -y` |
 
 ## What the table says
 

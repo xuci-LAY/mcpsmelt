@@ -7,7 +7,7 @@
 
 ## Show HN
 
-**标题：** Show HN: Mcpsmelt —— 我用行为探针查了 87 个 MCP server：56 个干净、1 个 medium、26 个没测成
+**标题：** Show HN: Mcpsmelt —— 我用行为探针查了 89 个 MCP server：56 个干净、1 个 medium、28 个没测成
 
 **正文：**
 
@@ -20,7 +20,7 @@ MCP server 的安装量已经很吓人了：`chrome-devtools-mcp`（每周 370 �
 所以做了这个：零依赖的 MCP 客户端，拉起 server、握手、枚举工具，跑六类探针（schema 合规、未知工具协议错误、
 路径读/写逃逸、回环 SSRF、金丝雀泄露）。每条发现都带原始 JSON-RPC 报文和最小复现。
 
-当前账本（87 个 server，2026-12-22）：
+当前账本（89 个 server，2026-12-22）：
 
 - **56 个 clean (probed)** —— 包含全部参考实现、`mcp-server-git`，以及 `chrome-devtools-mcp`（370 万/周，38 个工具）。
   其中 14 个是补上它们要的东西之后变 clean 的：`@azure/mcp` 和 `@azure-devops/mcp`（`server start`、org 参数），
@@ -36,16 +36,16 @@ MCP server 的安装量已经很吓人了：`chrome-devtools-mcp`（每周 370 �
   被包的 stdio server 暴露在所有网卡、入站无鉴权（两者 README 都写明了，并提供 `--host 127.0.0.1` / `--apiKey`）。
   第四个是 `agentation-mcp`：它在 `*:4747` 开了端口、README 却写仅回环，但对非回环请求回 `403`、对外来 `Origin` 也拒绝
   —— 是护栏，不是漏掉的默认值。
-- **26 个没测** —— 12 个要凭据（`mongodb-mcp-server`：3.6.0 根本装不上，npm 依赖缺失，issue
+- **28 个没测** —— 13 个要凭据（`mongodb-mcp-server`：3.6.0 根本装不上，npm 依赖缺失，issue
   mongodb-js/mongodb-mcp-server#1794；`axe-mcp-server`、`kubernetes-mcp-server`、`@apify/actors-mcp-server`、
   `@anyproto/anytype-mcp`、`@brave/brave-search-mcp-server`、`slack-mcp-server`、`@sentry/mcp-server`、
   `mcp-server-axiom`、`@hubspot/mcp-server`、`@aventurevc/mcp-server`——默认只走 HTTP、绑回环、无 Bearer key 回 401、
-  外来 Origin 回 403——以及 `@upstash/mcp-server`）；8 个起不来（`mcp-server-sqlite`、`argocd-mcp`、
+  外来 Origin 回 403——`outline-mcp-server`——默认 HTTP 绑 `127.0.0.1:6060`、要 key——以及 `@upstash/mcp-server`）；8 个起不来（`mcp-server-sqlite`、`argocd-mcp`、
   `mcps-logger`——不是 MCP server，是 stdio 日志接收器、`@pandacss/mcp` 2.8.0——钉死未发布的
   `@pandacss/config@2.8.0`、`@storybook/mcp` / `@voltagent/mcp-server` / `@vouchington/mcp-server`——没 `bin`，
-  是库包、`@unthread-io/mcp-server`）；6 个超时（`podman-mcp-server`、`@smartbear/mcp`、
+  是库包、`@unthread-io/mcp-server`）；7 个超时（`podman-mcp-server`、`@smartbear/mcp`、
   `@benborla29/mcp-server-mysql`——答了 `initialize`、不答 `tools/list`、`@superblocksteam/mcp-server`、
-  `@contextstream/mcp-server`——启动器要先下载二进制、`@pandacss/mcp@2.7.0`）。它们记的是 untested，不是 clean。
+  `@contextstream/mcp-server`——启动器要先下载二进制、`@sap/mdk-mcp-server`、`@pandacss/mcp@2.7.0`）。它们记的是 untested，不是 clean。
 
 想听两句反馈：
 
@@ -59,7 +59,7 @@ harness 是约 500 行零依赖 Python，自带一个故意写错的参考 serve
 
 ## r/mcp
 
-**标题：** 我用六类行为探针查了 87 个 MCP server —— 56 个干净、1 个 medium、26 个没测成
+**标题：** 我用六类行为探针查了 89 个 MCP server —— 56 个干净、1 个 medium、28 个没测成
 
 正文同上，末尾加一句："如果你维护某个 server 想进账本，回仓库和启动命令；不管结果干不干净我都会跑完公开。"
 

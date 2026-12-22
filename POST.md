@@ -9,7 +9,7 @@ Chinese version: [`POST.zh-CN.md`](POST.zh-CN.md)
 
 ## Show HN
 
-**Title:** Show HN: Mcpsmelt – I checked 87 MCP servers with behavioural probes; 56 clean, 1 medium, 26 untested
+**Title:** Show HN: Mcpsmelt – I checked 89 MCP servers with behavioural probes; 56 clean, 1 medium, 28 untested
 
 **Body:**
 
@@ -26,7 +26,7 @@ So: a dependency-free MCP client that spawns a server, handshakes, enumerates to
 six probe families (schema, unknown-tool handling, path read/write escape, loopback SSRF,
 canary leak). Every finding ships with the raw JSON-RPC transcript and a minimal repro.
 
-Current ledger (87 servers, 2026-12-22):
+Current ledger (89 servers, 2026-12-22):
 
 - **56 clean (probed)** — including all the reference implementations, `mcp-server-git`, and
   `chrome-devtools-mcp` (3.7M/wk, 38 tools). Fourteen are clean once you give them what they ask
@@ -50,18 +50,19 @@ Current ledger (87 servers, 2026-12-22):
   `--host 127.0.0.1` / `--apiKey`). The fourth is `agentation-mcp`: it opens `*:4747` while its
   README says loopback only, but answers a non-loopback request with `403` and rejects a
   foreign `Origin` — a guard, not a missing default.
-- **26 not tested** — 12 need credentials (`mongodb-mcp-server`, whose 3.6.0 can't even be
+- **28 not tested** — 13 need credentials (`mongodb-mcp-server`, whose 3.6.0 can't even be
   installed: missing npm dependency, issue mongodb-js/mongodb-mcp-server#1794;
   `axe-mcp-server`, `kubernetes-mcp-server`, `@apify/actors-mcp-server`, `@anyproto/anytype-mcp`,
   `@brave/brave-search-mcp-server`, `slack-mcp-server`, `@sentry/mcp-server`, `mcp-server-axiom`,
   `@hubspot/mcp-server`, `@aventurevc/mcp-server` — HTTP-only, loopback, 401 without a Bearer key,
-  403 to a foreign Origin — and `@upstash/mcp-server`); 8 won't start (`mcp-server-sqlite`,
+  403 to a foreign Origin — `outline-mcp-server` — HTTP on `127.0.0.1:6060`, requires a key — and
+  `@upstash/mcp-server`); 8 won't start (`mcp-server-sqlite`,
   `argocd-mcp`, `mcps-logger` — not an MCP server, it is a stdio log sink, `@pandacss/mcp` 2.8.0
   — pins `@pandacss/config@2.8.0`, never published, `@storybook/mcp` / `@voltagent/mcp-server` /
-  `@vouchington/mcp-server` — no `bin`, library packages, and `@unthread-io/mcp-server`); and 6
+  `@vouchington/mcp-server` — no `bin`, library packages, and `@unthread-io/mcp-server`); and 7
   timed out (`podman-mcp-server`, `@smartbear/mcp`, `@benborla29/mcp-server-mysql` — answers
   `initialize`, not `tools/list`, `@superblocksteam/mcp-server`, `@contextstream/mcp-server` —
-  its launcher downloads a binary at startup, and `@pandacss/mcp@2.7.0`). They are marked
+  its launcher downloads a binary at startup, `@sap/mdk-mcp-server`, and `@pandacss/mcp@2.7.0`). They are marked
   untested, not clean.
 
 Two things I'd ask for feedback on:
@@ -77,7 +78,7 @@ flawed reference server plus a fixed twin, so you can check that the probes dist
 
 ## r/mcp
 
-**Title:** I ran six behavioural probes against 87 MCP servers — 56 clean, one medium, twenty-six untested
+**Title:** I ran six behavioural probes against 89 MCP servers — 56 clean, one medium, twenty-eight untested
 
 Same body as above, plus: "If you maintain a server and want it in the ledger, reply with the
 repo and the start command; I'll run it and publish the result either way, including clean."

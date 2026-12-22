@@ -99,6 +99,8 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@contextstream/mcp-server` | 7,187 | — | timeout（未测） | 启动器要先下载 Rust 二进制（`could not download https://cs.contextstream.io/mcp/…/version.json`），始终未握手 |
 | `@upstash/mcp-server` | 1,117 | — | needs credentials（未测） | 握手前先打印用法：要 `--email` + `--api-key`（或 `UPSTASH_EMAIL` / `UPSTASH_API_KEY`）或 `--box-api-key` |
 | `@unthread-io/mcp-server` | 2,274 | — | won't start（未测） | 模块加载即崩（stderr 是 Node loader 堆栈），未握手 |
+| `outline-mcp-server` | 5,033 | — | needs credentials（未测） | 默认就是 HTTP 服务：绑 `127.0.0.1:6060` `/mcp`，无 key 的 POST 回 `API key required: Set OUTLINE_API_KEY environment variable or provide x-outline-api-key header`；stdio 握手不应答；仅回环、无 CORS 头 |
+| `@sap/mdk-mcp-server` | 7,138 | — | timeout（未测） | 裸 `npx -y` 35 秒内未握手 |
 
 ## 这张表说明了什么
 
