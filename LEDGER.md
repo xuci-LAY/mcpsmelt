@@ -52,6 +52,18 @@ loopback SSRF · canary leak.
 | `@brave/brave-search-mcp-server` | 32,135 | — | needs credentials (not tested) | exits with `A Brave API key is required via --brave-api-key, BRAVE_API_KEY, …` |
 | `slack-mcp-server` | 68,649 | — | needs credentials (not tested) | exits with `Authentication required: Either SLACK_MCP_XOXP_TOKEN, SLACK_MCP_XOXB_TOKEN, or both …` |
 | `mcps-logger` | 102,313 | — | timeout (not tested) | process stays alive but never answers `initialize` under bare `npx -y` |
+| `next-devtools-mcp` | 257,099 | 4 | clean (probed) | Next.js devtools server; handshake needs no Next app |
+| `@cnbcool/mcp-server` | 463,516 | 40 | clean (probed) | ships two bins — run it as `npx -y -p @cnbcool/mcp-server cnb-mcp-stdio`; bare `npx -y @cnbcool/mcp-server` finds no executable |
+| `@coinbase/cds-mcp-server` | 21,705 | 2 | clean (probed) | started without Coinbase credentials |
+| `@microsoft/clarity-mcp-server` | 20,918 | 30 | clean (probed) | started without a Clarity token |
+| `@siemens/element-mcp` | 8,069 | 2 | clean (probed) | started without Siemens credentials |
+| `lsp-mcp-server` | 8,265 | 29 | clean (probed) | stdio only |
+| `chelaile-mcp-server` | 23,936 | 15 | clean (probed) | stdio only; bus-data calls need the network |
+| `@openbnb/mcp-server-airbnb` | 8,587 | 2 | clean (probed) | stdio only (makes outbound web requests) |
+| `@pandacss/mcp` | 284,314 | — | won't start (not tested) | **packaging break**: 2.8.0 (published 2026-12-21) depends on `@pandacss/compiler@2.8.0` → `@pandacss/config@2.8.0`, which is not on npm (latest is 2.7.0); 2.7.0 installs and starts — draft issue in `autopilot/drafts/issue-panda-280.md` |
+| `@sentry/mcp-server` | 239,649 | — | needs credentials (not tested) | exits with `Not authenticated. Run 'npx -y @sentry/mcp-server auth login' first.` |
+| `@storybook/mcp` | 3,338,872 | — | won't start (not tested) | no `bin` — it is a library package; `npx -y @storybook/mcp` → `could not determine executable to run` |
+| `@voltagent/mcp-server` | 22,256 | — | won't start (not tested) | no `bin` — library package, same `could not determine executable to run` |
 
 ## What the table says
 
@@ -66,7 +78,8 @@ loopback SSRF · canary leak.
 - Not tested is its own bucket: **timeout**, **needs credentials**, **won't start** are never
   folded into `clean`.
 - Packaging breaks are findings too: `mongodb-mcp-server@3.6.0` has been uninstallable since
-  2026-12-15 (issue #1794); `tiny-http-mcp-server@0.1.138` since 2026-12-14.
+  2026-12-15 (issue #1794); `tiny-http-mcp-server@0.1.138` since 2026-12-14;
+  `@pandacss/mcp@2.8.0` since 2026-12-21 (its `@pandacss/config@2.8.0` was never published).
 
 ## Next
 

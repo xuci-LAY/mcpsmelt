@@ -50,6 +50,18 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@brave/brave-search-mcp-server` | 32,135 | — | needs credentials（未测） | 启动即退出：`A Brave API key is required via --brave-api-key, BRAVE_API_KEY, …` |
 | `slack-mcp-server` | 68,649 | — | needs credentials（未测） | 启动即退出：`Authentication required: Either SLACK_MCP_XOXP_TOKEN, SLACK_MCP_XOXB_TOKEN, or both …` |
 | `mcps-logger` | 102,313 | — | timeout（未测） | 进程活着但裸 `npx -y` 下始终不回 `initialize` |
+| `next-devtools-mcp` | 257,099 | 4 | clean（已探针） | Next.js 开发工具 server；握手不需要 Next 应用 |
+| `@cnbcool/mcp-server` | 463,516 | 40 | clean（已探针） | 带两个 bin —— 要 `npx -y -p @cnbcool/mcp-server cnb-mcp-stdio`；裸 `npx -y @cnbcool/mcp-server` 找不到可执行文件 |
+| `@coinbase/cds-mcp-server` | 21,705 | 2 | clean（已探针） | 无 Coinbase 凭据也能启动 |
+| `@microsoft/clarity-mcp-server` | 20,918 | 30 | clean（已探针） | 无 Clarity token 也能启动 |
+| `@siemens/element-mcp` | 8,069 | 2 | clean（已探针） | 无西门子凭据也能启动 |
+| `lsp-mcp-server` | 8,265 | 29 | clean（已探针） | 仅 stdio |
+| `chelaile-mcp-server` | 23,936 | 15 | clean（已探针） | 仅 stdio；查公交数据要联网 |
+| `@openbnb/mcp-server-airbnb` | 8,587 | 2 | clean（已探针） | 仅 stdio（对外发网页请求） |
+| `@pandacss/mcp` | 284,314 | — | won't start（未测） | **打包断裂**：2.8.0（2026-12-21 发布）依赖 `@pandacss/compiler@2.8.0` → `@pandacss/config@2.8.0`，而 npm 上不存在（最新 2.7.0）；2.7.0 能装能起 —— issue 草稿 `autopilot/drafts/issue-panda-280.md` |
+| `@sentry/mcp-server` | 239,649 | — | needs credentials（未测） | 退出并打印 `Not authenticated. Run 'npx -y @sentry/mcp-server auth login' first.` |
+| `@storybook/mcp` | 3,338,872 | — | won't start（未测） | 没有 `bin` —— 是库包；`npx -y @storybook/mcp` 报 `could not determine executable to run` |
+| `@voltagent/mcp-server` | 22,256 | — | won't start（未测） | 没有 `bin` —— 库包，同样 `could not determine executable to run` |
 
 ## 这张表说明了什么
 
@@ -61,7 +73,7 @@ English: [`LEDGER.md`](LEDGER.md)
 - "按设计就全开"的 server（desktop-commander）记为 **not a finding**，不是漏洞。
   这个区分本身就是重点。
 - "没测"单独记账：**timeout**、**needs credentials**、**won't start** 绝不并进 `clean`。
-- 打包坏了也算发现：`mongodb-mcp-server@3.6.0` 自 2026-12-15 起就装不上（issue #1794）；`tiny-http-mcp-server@0.1.138` 自 2026-12-14 起。
+- 打包坏了也算发现：`mongodb-mcp-server@3.6.0` 自 2026-12-15 起就装不上（issue #1794）；`tiny-http-mcp-server@0.1.138` 自 2026-12-14 起；`@pandacss/mcp@2.8.0` 自 2026-12-21 起（它依赖的 `@pandacss/config@2.8.0` 根本没发）。
 
 ## 下一步
 
