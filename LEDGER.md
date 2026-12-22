@@ -64,6 +64,22 @@ loopback SSRF · canary leak.
 | `@sentry/mcp-server` | 239,649 | — | needs credentials (not tested) | exits with `Not authenticated. Run 'npx -y @sentry/mcp-server auth login' first.` |
 | `@storybook/mcp` | 3,338,872 | — | won't start (not tested) | no `bin` — it is a library package; `npx -y @storybook/mcp` → `could not determine executable to run` |
 | `@voltagent/mcp-server` | 22,256 | — | won't start (not tested) | no `bin` — library package, same `could not determine executable to run` |
+| `@softeria/ms-365-mcp-server` | 110,250 | 203 | clean (probed) | started without Microsoft credentials |
+| `@sap-ux/fiori-mcp-server` | 92,949 | 9 | clean (probed) | started without SAP credentials |
+| `@aikidosec/mcp` | 90,154 | 13 | clean (probed) | started without Aikido credentials |
+| `mcp-proxy` (gateway) | 877,414 | 13 (wrapped) | not a finding (by design) | stdio→HTTP gateway: `--host` defaults to `::`, listens on all interfaces, answers `initialize` with no credential and sends `Access-Control-Allow-Origin: *`; README documents the host default and the optional `--apiKey`; measured evidence in `findings/gateway-mcp-proxy.transport.json` |
+| `supergateway` (gateway) | 117,236 | 13 (wrapped) | not a finding (by design) | stdio→HTTP/SSE gateway: defaults to every interface (`*:8000`), answers `initialize` without auth; README says `--host 127.0.0.1` or `--apiKey`; measured evidence in `findings/gateway-supergateway.transport.json` |
+| `@notionhq/notion-mcp-server` | 416,373 | — | timeout (not tested) | no handshake within 75 s under bare `npx -y`; the process stays alive |
+| `@pandacss/mcp@2.7.0` | 284,314 | — | timeout (not tested) | the last installable version prints usage with `--help` but never answers `initialize` under bare `npx -y` |
+| `@zereight/mcp-gitlab` | 271,298 | — | timeout (not tested) | no handshake within 40 s under bare `npx -y` |
+| `@azure/mcp` | 185,061 | — | won't start (not tested) | needs a subcommand: `Required command was not provided.` |
+| `@supabase/mcp-server-supabase` | 179,937 | — | timeout (not tested) | no handshake within 40 s under bare `npx -y` |
+| `@azure-devops/mcp` | 146,549 | — | won't start (not tested) | needs an organization argument: `Not enough non-option arguments: got 0, need at least 1` |
+| `agentation-mcp` | 146,500 | — | timeout (not tested) | no handshake within 40 s under bare `npx -y` |
+| `@vouchington/mcp-server` | 102,110 | — | won't start (not tested) | no `bin` — `could not determine executable to run` |
+| `mcp-server-axiom` | 100,220 | — | needs credentials (not tested) | exits with `Axiom token must be provided via AXIOM_TOKEN environment variable` |
+| `@ui5/mcp-server` | 74,253 | — | timeout (not tested) | no handshake within 40 s under bare `npx -y` |
+| `@hubspot/mcp-server` | 65,489 | — | needs credentials (not tested) | exits with `HubSpot access token is required. Set PRIVATE_APP_ACCESS_TOKEN` |
 
 ## What the table says
 
@@ -77,6 +93,14 @@ loopback SSRF · canary leak.
   not as a vulnerability. The distinction is the point.
 - Not tested is its own bucket: **timeout**, **needs credentials**, **won't start** are never
   folded into `clean`.
+- Gateways are their own category: `mcp-proxy` (877k/wk) and `supergateway` (117k/wk) wrap a
+  stdio server and expose it over HTTP. Both default to **every interface with no inbound
+  auth** (`mcp-proxy` also sends `Access-Control-Allow-Origin: *`). Both document the default
+  and ship `--host 127.0.0.1` / `--apiKey`, so they are recorded as *not a finding (by design)* —
+  but if you run either on a laptop, pass `--host 127.0.0.1`.
+- Bare `npx -y` is a weak default: 11 more packages could not be handshaken in 40–75 s because
+  they need a subcommand, an argument, or a token (`@azure/mcp`, `@azure-devops/mcp`,
+  `mcp-server-axiom`, `@hubspot/mcp-server`, …). They are listed as untested, not as broken.
 - Packaging breaks are findings too: `mongodb-mcp-server@3.6.0` has been uninstallable since
   2026-12-15 (issue #1794); `tiny-http-mcp-server@0.1.138` since 2026-12-14;
   `@pandacss/mcp@2.8.0` since 2026-12-21 (its `@pandacss/config@2.8.0` was never published).
