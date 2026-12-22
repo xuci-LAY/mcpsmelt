@@ -24,7 +24,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@ericthered926/duckduckgo-mcp-server` | 22,410 | 2 | clean（已探针） | 中小样本 |
 | `@modelcontextprotocol/server-pdf` | 2,703,943 | 2 | **finding (medium)** | *监听 0.0.0.0:3001、无鉴权、ACAO: \** —— 见 `CASES.md` |
 | `@wonderwhy-er/desktop-commander` | 1,126,766 | 25 | not a finding（按设计） | `allowedDirectories` 默认 `[]` = 没有目录边界；它是全机器文件 + 终端工具，"逃出根目录"不适用 |
-| `mongodb-mcp-server` | 457,477 | — | needs credentials（未测） | 3.6.0 装不上：依赖 `@mongodb-js/mcp-cli@3.6.0` 在 npm 上不存在——上游 issue [mongodb-js/mongodb-mcp-server#1794](https://github.com/mongodb-js/mongodb-mcp-server/issues/1794)。3.5.0 能启动；真审计需要 DSN |
+| `mongodb-mcp-server` | 457,477 | 27 | clean (probed) | 把 npm 指向 `registry.npmjs.org` 后 3.6.0 能装、握手成功 27 工具；此前“3.6.0 装不上”是镜像滞后（registry.npmmirror.com 缺 `@mongodb-js/mcp-cli@3.6.0`）——issue mongodb-js/mongodb-mcp-server#1794 已在评论更正并由维护者以 not planned 关闭；带真实数据的审计仍需 DSN（`findings/mongodb-mcp-server.check.json`） |
 | `mcp-server-sqlite` (PyPI, 2025.4.25) | — | — | won't start（未测） | 始终没完成握手：`mcp 2.4.0` 下报 `AttributeError: 'Server' object has no attribute 'list_resources'`；上游包已归档 |
 | `axe-mcp-server` | 32,209 | — | needs credentials（未测） | 握手前退出：`Configuration error: AXE_API_KEY, AXE_MOBILE_API_KEY or AXE_ACCESS_TOKEN: No credential was found`；还需要 Chromium |
 | `@modelcontextprotocol/server-git` / `server-sqlite` (npm) | — | — | 不存在 | npm 上 404；真包在 PyPI（`mcp-server-git`、`mcp-server-sqlite`） |
@@ -58,7 +58,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `lsp-mcp-server` | 8,265 | 29 | clean（已探针） | 仅 stdio |
 | `chelaile-mcp-server` | 23,936 | 15 | clean（已探针） | 仅 stdio；查公交数据要联网 |
 | `@openbnb/mcp-server-airbnb` | 8,587 | 2 | clean（已探针） | 仅 stdio（对外发网页请求） |
-| `@pandacss/mcp` | 284,314 | — | won't start（未测） | **打包断裂**：2.8.0（2026-12-21 发布）依赖 `@pandacss/compiler@2.8.0` → `@pandacss/config@2.8.0`，而 npm 上不存在（最新 2.7.0）；2.7.0 能装能起 —— 上游 issue [chakra-ui/panda#4186](https://github.com/chakra-ui/panda/issues/4186) |
+| `@pandacss/mcp` | 284,314 | 12 | clean (probed) | 从 `registry.npmjs.org` 装 2.8.0 正常；在带 `panda.config.ts` + `@pandacss/dev@2.8.0` 的项目里运行会打印 `Panda CSS MCP server started` → 12 工具；没有 panda 项目时以 `ERR_PANDA_CONFIG_NOT_FOUND` 退出。此前“打包断裂”是镜像滞后（registry.npmmirror.com 缺 `@pandacss/config@2.8.0`）；issue chakra-ui/panda#4186 已更正（`findings/pandacss-mcp-280.check.json`） |
 | `@sentry/mcp-server` | 239,649 | — | needs credentials（未测） | 退出并打印 `Not authenticated. Run 'npx -y @sentry/mcp-server auth login' first.` |
 | `@storybook/mcp` | 3,338,872 | — | won't start（未测） | 没有 `bin` —— 是库包；`npx -y @storybook/mcp` 报 `could not determine executable to run` |
 | `@voltagent/mcp-server` | 22,256 | — | won't start（未测） | 没有 `bin` —— 库包，同样 `could not determine executable to run` |
@@ -124,7 +124,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@phantom/mcp-server` | 11,844 | — | timeout（未测） | 裸 `npx -y` 35 秒内未握手；包的是 Phantom CLI，stdout 无输出 |
 | `bailian-mcp-server` | 12,031 | — | timeout（未测） | 缺 `DASHSCOPE_API_KEY` 直接退出；假 key 仍 35 秒未握手；0.0.4，`bin` 仍叫 `mcp-server-brave-search`，`author` 写的是 "Anthropic, PBC"（从 brave-search 模板改的），维护者是个人 |
 | `@shortcut/mcp` | 10,589 | 56 | clean（已探针） | 缺 token 退出（`A Shortcut api token is required`）；假 `SHORTCUT_API_TOKEN` → 56 工具；npm README 已称此仓为历史存档，指向托管版 `mcp.shortcut.com/mcp` |
-| `@contentful/mcp-server` | 10,604 | — | won't start（未测） | **打包断裂**：1.24.15 → `@contentful/mcp-tools@0.12.71` → `contentful-export@^8.5.2`，npm 上不存在（8.x 最高 8.5.1，下一条线是 9.0.0）→ `npx` 报 ETARGET；上游 issue [contentful/contentful-mcp-server#675](https://github.com/contentful/contentful-mcp-server/issues/675)；证据 `findings/contentful-install.txt` |
+| `@contentful/mcp-server` | 10,604 | 88 | clean (probed) | 从 `registry.npmjs.org` 装 1.24.15 正常（此前“打包断裂”是镜像滞后——registry.npmmirror.com 缺 `contentful-export@8.5.2`；issue contentful/contentful-mcp-server#675 已更正）；启动后报 `CONTENTFUL_MANAGEMENT_ACCESS_TOKEN: Required`；假 token → 88 工具（server 自报 1.24.14） |
 | `@nexus2520/bitbucket-mcp-server` | 8,797 | 20 | clean（已探针） | 缺 `BITBUCKET_USERNAME` + `BITBUCKET_APP_PASSWORD`/`BITBUCKET_TOKEN` 退出；假值 → 20 工具 |
 | `@esaio/esa-mcp-server` | 7,744 | 22 | clean（已探针） | 缺 `ESA_ACCESS_TOKEN` 退出；假 token → 22 工具 |
 | `@runpod/mcp-server` | 7,671 | 147 | clean（已探针） | 裸跑打印用法；假 `RUNPOD_API_KEY` → 147 工具 |
@@ -161,6 +161,74 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@next-ai-drawio/mcp-server` | 8,853 | 16 | clean (probed) | 仅 stdio |
 | `@zapier/zapier-sdk-mcp` | 8,303 | — | won't start (not tested) | 没有 `bin` 字段（SDK 库） |
 | `twelvelabs-mcp` | 8,063 | 24 | clean (probed) | 带两个 bin；裸 `npx -y twelvelabs-mcp` 在 `dist/index.js` 上 `sh` 语法错误，`npx -y -p twelvelabs-mcp twelvelabs-mcp-stdio` → 24 工具 |
+| `@spacefast/mcp` | 43,962 | 584 | clean (probed) | 仅 stdio |
+| `@freee-mcp` | 36,994 | — | needs credentials (not tested) | fatal 退出：`認証情報が設定されていません`，需先跑 `freee-mcp configure` 配置凭据 |
+| `@antv/mcp-server-chart` | 36,900 | 27 | clean (probed) | 仅 stdio；未知工具时打日志 `❌ Unknown tool: …` |
+| `@hasna/todos` | 33,494 | — | won't start (not tested) | 裸 `npx -y` 只打印任务 CLI 手册、不握手；`--help` 里没找到 MCP stdio 子命令 |
+| `davinci-resolve-mcp` | 18,257 | 37 | clean (probed) | DaVinci Resolve MCP 的 npm 引导包；握手成功，37 工具 |
+| `@goke/mcp` | 15,638 | — | won't start (not tested) | npm 上没有 `bin`（`could not determine executable to run`） |
+| `aicourse-mcp-server` | 13,823 | 1 | clean (probed) | 缺 `APP_ID` 退出；假 `APP_ID` + `DASHSCOPE_API_KEY` → 1 工具 |
+| `pptx-viewer-mcp` | 13,821 | 74 | clean (probed) | 日志 `no root configured (--root or PPTX_TOOLS_ROOT); using the current working directory` → 74 工具 |
+| `@ironbee-ai/devtools` | 13,032 | 58 | not a finding (by design) | 探针命中：`content_save-as-pdf` 在调用者给的输出路径下写了 PDF（`fs.write_escape`），`navigation_go-to` 抓了回环 URL（`net.ssrf_localhost`）。它是本地浏览器/devtools 工具：打开你给的 URL、存到你给的路径就是它写明的用途——与 desktop-commander 同类 |
+| `@microsoft/workiq` | 12,830 | 3 | clean (probed) | 需要 `mcp` 子命令（`npx -y @microsoft/workiq mcp`）；Linux 上日志 `[MCP Proxy] Entity tools will not be available in this session` 并报缺 `msalruntime` → 3 工具 |
+| `ai-hist` | 11,486 | — | won't start (not tested) | 启动即崩：`Bus error`（两次复现） |
+| `@fanyangmeng/ghost-mcp` | 9,978 | 42 | **finding (low)** | 需 `GHOST_API_URL` 和格式合法的 `GHOST_ADMIN_API_KEY`（`24 hex : 64 hex`）才不退出；给假值后 → 42 工具，但**42 个工具的描述全是空字符串**、也没有 inputSchema（`schema.description` ×42），模型无从判断该调哪个。npm 元数据里没有 repository/homepage/author，无处提 issue |
+| `cclsp` | 9,328 | — | won't start (not tested) | 退出：`configPath is required when CCLSP_CONFIG_PATH environment variable is not set`；需要 LSP 配置文件 |
+| `@statelyai/mcp` | 9,016 | 25 | clean (probed) | 仅 stdio |
+| `@debugmcp/mcp-debugger` | 8,764 | 29 | clean (probed) | 仅 stdio |
+| `@cocal/google-calendar-mcp` | 8,314 | — | needs credentials (not tested) | 需要 OAuth 密钥文件：找不到 `gcp-oauth.keys.json` |
+| `@chakra-ui/react-mcp` | 7,865 | 7 | clean (probed) | 仅 stdio |
+| `docusaurus-plugin-mcp-server` | 7,831 | — | won't start (not tested) | Docusaurus 构建期插件：bin 是 `docusaurus-mcp-verify [buildDir]`，不是 server |
+| `ios-simulator-mcp` | 6,889 | 17 | clean (probed) | 在 Linux 上也能起，17 工具 |
+| `@typeroll/mcp-server` | 6,852 | — | needs credentials (not tested) | 需 `TYPEROLL_API_URL` + `TYPEROLL_API_KEY`；key 必须以 `typeroll_live_` 开头且服务端校验（`Invalid or revoked token`） |
+| `@negokaz/excel-mcp-server` | 6,349 | 6 | clean (probed) | 仅 stdio；server 自报版本 `0.12.0-SNAPSHOT-1ff4340` |
+| `@postman/postman-mcp-server` | 6,270 | 42 | clean (probed) | 缺 `POSTMAN_API_KEY` 退出；假 key → 42 工具 |
+| `@pecot/visual-mcp` | 6,209 | — | won't start (not tested) | Node 22.24.0 上拒绝启动：`Node.js 22.24.0 does not include fixes for known vulnerabilities; not starting`，要求 ≥24.22.1 / 26.12.1 |
+| `@amap/amap-maps-mcp-server` | 5,491 | 12 | clean (probed) | 缺 `AMAP_MAPS_API_KEY` 退出；假 key → 12 工具 |
+| `@laiye-adp/mcp` | 5,373 | 14 | clean (probed) | 仅 stdio |
+| `@battlegrid/mcp-server` | 5,359 | — | needs credentials (not tested) | 客户端校验 key：须以 `bg_live_` 开头且为真 key，假 key 被拒 |
+| `@avallon-labs/mcp` | 5,200 | 255 | clean (probed) | 仅 stdio |
+| `@delorenj/mcp-server-trello` | 5,121 | 57 | clean (probed) | 缺 `TRELLO_API_KEY`/`TRELLO_TOKEN` 退出；假值 → 57 工具 |
+| `@microlink/mcp` | 4,959 | 20 | clean (probed) | Node 22.24.0 上 20 工具可用，但 npm 报 `EBADENGINE` 警告：部分依赖声明 `node >= 24` |
+| `datadog-mcp-server` | 4,855 | 10 | clean (probed) | 缺 `DD_APP_KEY` 退出；`--apiKey=fake --appKey=fake` → 10 工具 |
+| `@dopplerhq/mcp-server` | 4,765 | — | needs credentials (not tested) | 假 `DOPPLER_TOKEN` 被拒：`Cached token appears invalid. Not authenticated` |
+| `@suthio/redash-mcp` | 4,754 | 67 | clean (probed) | 缺 `REDASH_URL` 退出；假 `REDASH_URL` + `REDASH_API_KEY` → 67 工具 |
+| `excalidraw-mcp` | 4,507 | 11 | clean (probed) | 仅 stdio |
+| `brightspace-mcp-server` | 4,066 | — | timeout (not tested) | 50 秒内无握手，stderr 无输出（两次） |
+| `@velaro/mcp-server` | 3,854 | 966 | clean (probed) | 缺 `VELARO_MCP_KEY`/`VELARO_JWT` 退出；假 `VELARO_MCP_KEY` → 966 工具 |
+| `@mearl/mcp-server` | 3,794 | 20 | not a finding (by design) | 探针命中：`browser_send_request` 抓了回环 URL（`net.ssrf_localhost`）。浏览器自动化/调试 server 的本职工作——按设计 |
+| `@specprism/mcp-server` | 3,715 | — | won't start (not tested) | npm 上没有 `bin`（`could not determine executable to run`） |
+| `@myspec/mcp-server` | 3,706 | 62 | clean (probed) | 未鉴权也能起（`starting unauthenticated. Set MYSPEC_API_TOKEN …`）→ 62 工具 |
+| `a11y-mcp-server` | 3,598 | 6 | not a finding (by design) | 探针命中：`test_accessibility` 抓了回环 URL（`net.ssrf_localhost`）。axe-core 无障碍测试器的本职就是打开你给的 URL——按设计 |
+| `canvas-mcp-server` | 3,494 | 54 | clean (probed) | 需 `CANVAS_API_TOKEN` + `CANVAS_DOMAIN`；假值 → 54 工具 |
+| `loopctl-mcp-server` | 3,476 | 340 | clean (probed) | 无 API key → 日志 `degrading to static tools`，仍列出 340 工具 |
+| `tailwindcss-mcp-server` | 3,168 | 8 | clean (probed) | 仅 stdio |
+| `@tinycloud/mcp` | 3,123 | — | won't start (not tested) | npm 上没有 `bin`（`could not determine executable to run`） |
+| `@snowflake/stellar-mcp` | 2,984 | 10 | clean (probed) | 仅 stdio |
+| `@theia/ai-mcp-server` | 2,978 | — | won't start (not tested) | npm 上没有 `bin`（`could not determine executable to run`）——它是 Theia IDE 内部的 MCP server 模块 |
+| `mssql-mcp-server` | 2,943 | 33 | clean (probed) | 启动并列出 33 工具 |
+| `@kintone/mcp-server` | 2,880 | 21 | clean (probed) | 需 `KINTONE_BASE_URL` + `KINTONE_API_TOKEN`（或用户名密码）；假值 → 21 工具 |
+| `@cmssy/mcp-server` | 2,837 | 163 | clean (probed) | 需 `CMSSY_API_TOKEN` + `CMSSY_WORKSPACE_ID`（或 `--token`/`--workspace-id`）；假值 → 163 工具，API 默认 `https://api.cmssy.io` |
+| `@porkbunllc/mcp-server` | 2,819 | 169 | clean (probed) | 仅 stdio；169 工具 |
+| `@microsoft/dataverse` | 2,773 | — | won't start (not tested) | CLI，不是 stdio server：要 `dataverse mcp <url>` 并给出环境 URL 才起 MCP server |
+| `converse-mcp-server` | 2,759 | — | timeout (not tested) | 50 秒内无握手，stderr 只有弃用警告 |
+| `@aborruso/ckan-mcp-server` | 2,700 | 20 | clean (probed) | 仅 stdio |
+| `@arabold/docs-mcp-server` | 2,673 | — | timeout (not tested) | 两次 50 秒内都无握手（stderr 只有一条弃用警告） |
+| `@cloudflare/mcp-server-cloudflare` | 2,600 | — | won't start (not tested) | 退出：`No config file found at ~/.config/.wrangler/config/default.toml`（`init`/`run` CLI，需 wrangler 配置） |
+| `@professional-wiki/mediawiki-mcp-server` | 2,556 | 31 | clean (probed) | 31 工具；日志有 `stray_stdout` 警告，但协议面干净 |
+| `@confluentinc/mcp-confluent` | 2,540 | — | timeout (not tested) | 50 秒内无握手（stderr 只有弃用警告） |
+| `@formio/mcp` | 2,526 | 25 | clean (probed) | 仅 stdio |
+| `puppeteer-mcp-server` | 2,491 | — | timeout (not tested) | 50 秒内无握手；stderr 有 `puppeteer@23.11.1` 弃用警告 |
+| `@sshadows/zendesk-mcp-server` | 2,327 | — | timeout (not tested) | 50 秒内无握手，stderr 为空 |
+| `mcp-server-diff` | 2,284 | — | won't start (not tested) | 退出：`Must provide --config or both --base and --target`，需要 diff 参数 |
+| `@thesvg/mcp-server` | 2,217 | 5 | clean (probed) | 仅 stdio |
+| `@structured-world/gitlab-mcp` | 2,198 | — | needs credentials (not tested) | 握手成功但 `tools/list` 为空（README 写 67 工具、按 GitLab 实例过滤；需 Node ≥ 24 + `GITLAB_TOKEN` + `GITLAB_API_URL`；Node 22 上给假值 → 0 工具） |
+| `@0xmonaco/mcp-server` | 2,192 | 29 | clean (probed) | 无 key 以只读模式运行 → 29 工具 |
+| `@variflight-ai/variflight-mcp` | 2,189 | 9 | clean (probed) | 仅 stdio |
+| `search-mcp-server` | 2,179 | 8 | clean (probed) | 仅 stdio |
+| `figma-mcp` | 2,157 | 5 | clean (probed) | 仅 stdio |
+| `@retell-ai/mcp-server` | 2,119 | 2 | clean (probed) | 2 工具；server 自报 5.31.0（npm 包 6.2.31） |
+| `@arizeai/phoenix-mcp` | 2,048 | 27 | clean (probed) | 仅 stdio |
 
 ## 这张表说明了什么
 
@@ -177,24 +245,26 @@ English: [`LEDGER.md`](LEDGER.md)
   `Access-Control-Allow-Origin: *`）。两者的 README 都写明了默认值，并提供 `--host 127.0.0.1`
   / `--apiKey`，所以记为 **not a finding（按设计）**——但你在笔记本上跑任何一个，请加 `--host 127.0.0.1`。
 - 裸 `npx -y` 是个很弱的默认：未测桶里的多数包在 40–95 秒内无法握手，因为它们需要子命令、参数或 token。
-  其中十五个补上缺的那一步就能干净启动（`@azure/mcp server start` → 74 工具、`@azure-devops/mcp <org>` → 44、
+  其中二十六个补上缺的那一步就能干净启动（`@azure/mcp server start` → 74 工具、`@azure-devops/mcp <org>` → 44、
   `@notionhq/notion-mcp-server` + `NOTION_API_TOKEN` → 24、`@zereight/mcp-gitlab` + `GITLAB_PERSONAL_ACCESS_TOKEN` → 40、
   `@supabase/mcp-server-supabase --access-token … --project-ref …` → 28、`@xeroapi/xero-mcp-server` + client id/secret → 51、
   `@currents/mcp` + `CURRENTS_API_KEY` → 44、`@thirdstrandstudio/mcp-figma --figma-token …` → 31、
   `@ivotoby/openapi-mcp-server` + `OPENAPI_SPEC_PATH` → 2、`@browserstack/mcp-server` + 假凭据 → 51、
-  `@ui5/mcp-server` + 多等一会儿 → 10、`@zencoderai/slack-mcp-server` + 假 `SLACK_BOT_TOKEN`/`SLACK_TEAM_ID` → 8、`qwen-vision-mcp-server` + 假 `DASHSCOPE_API_KEY` → 1、`twelvelabs-mcp` 用它的 `twelvelabs-mcp-stdio` bin → 24、`@shopify/dev-mcp` + 75 秒超时 → 5）；
+  `@ui5/mcp-server` + 多等一会儿 → 10、`@zencoderai/slack-mcp-server` + 假 `SLACK_BOT_TOKEN`/`SLACK_TEAM_ID` → 8、`qwen-vision-mcp-server` + 假 `DASHSCOPE_API_KEY` → 1、`twelvelabs-mcp` 用它的 `twelvelabs-mcp-stdio` bin → 24、`@shopify/dev-mcp` + 75 秒超时 → 5；再下一批 npm 里又有：`@postman/postman-mcp-server` + 假 `POSTMAN_API_KEY` → 42、`@velaro/mcp-server` + 假 `VELARO_MCP_KEY` → 966、`@cmssy/mcp-server` + 假 token/workspace → 163、`@kintone/mcp-server` + 假 base URL/token → 21、`datadog-mcp-server --apiKey --appKey` → 10、`@amap/amap-maps-mcp-server` + 假 key → 12、`canvas-mcp-server` + 假 token/domain → 54、`@delorenj/mcp-server-trello` + 假 key/token → 57、`@suthio/redash-mcp` + 假 URL/key → 67、`aicourse-mcp-server` + 假 `APP_ID`/`DASHSCOPE_API_KEY` → 1、`@microsoft/workiq mcp` → 3）；
   其余（`mcp-server-axiom`、`@hubspot/mcp-server` 等）仍记为未测，不是坏了。
   假 token 就足以完成握手，所以这里的 clean 只覆盖工具面。
 - `agentation-mcp` 展示了 transport 问题的另一面：它绑了 `*:4747`、README 却写仅回环，但它对非回环请求回 403、对外来 `Origin` 也回 403——因此 *not a finding*。它和 case 001 的差别在于有没有护栏，而不在于默认值。同类第二个样本：`@llmindset/hf-mcp-server` 在 stdio 模式下也开了 `*:3000`，但 Host 白名单把非 localhost/127.0.0.1 的请求一律回 403（`findings/hf-mcp.transport.json`）。
 - 有两个 server 在同一个底层约定上翻车：对不在 `tools/list` 里的工具名发 `tools/call`，返回的是普通 JSON-RPC `result`，错误埋在文本里、没有 `isError: true`，而不是 `-32602` 协议错误——`@roychri/mcp-server-asana`（41 工具，5,926/周）和 `bitrix24-tasks-mcp-server`（49 工具，1,225/周）。按 `isError`（文档里的失败信号）分支的客户端会把它当成功。两者都不危险，修起来都很便宜。
-- 打包坏了也算发现：`mongodb-mcp-server@3.6.0` 自 2026-12-15 起就装不上（issue #1794）；`tiny-http-mcp-server@0.1.138` 自 2026-12-14 起；`@pandacss/mcp@2.8.0` 自 2026-12-21 起（它依赖的 `@pandacss/config@2.8.0` 根本没发）。其中 `tiny-http-mcp-server` **已修好**：0.1.141 可装、仅回环且有 Origin 护栏（#805 已 close）。
-  `@contentful/mcp-server@1.24.15` 自 2026-12-22 起装不上（它的 `@contentful/mcp-tools@0.12.71` 钉了 `contentful-export@^8.5.2`，npm 上 8.x 最高只有 8.5.1；issue contentful/contentful-mcp-server#675）。
-- 又有三个包根本没带 `bin`（`tiny-stdio-mcp-server`、`@primeuix/mcp`、`@zapier/zapier-sdk-mcp`）——是 SDK 库发到了 npm，`npx -y` 只会报 `could not determine executable to run`，和 `@iobroker/mcp-server` 一样记为起不来。`@circleci/mcp-server-circleci`（25,788/周，13 工具）过了所有探针，但它自己的 stderr 声明自托管版已弃用、让改用托管版 MCP server——这是维护状态，不是 finding。
+- 现在把“npm 源”也算进方法里：我们之前（2026-12-22）报的三个“打包断裂”（`mongodb-js/mongodb-mcp-server#1794`、`contentful/contentful-mcp-server#675`、`chakra-ui/panda#4186`）其实是**我们探针机上的 npm 镜像滞后**，不是上游的问题。本机设了 `NPM_CONFIG_REGISTRY=https://registry.npmmirror.com`，而该镜像当时没同步 `@mongodb-js/mcp-cli@3.6.0`（npmjs 2026-12-15 就有）、`contentful-export@8.5.2`（npmjs 2026-12-16）和 `@pandacss/config@2.8.0`（npmjs 2026-12-21）。改回 `registry.npmjs.org` 复测：`mongodb-mcp-server@3.6.0` → 27 工具；`@contentful/mcp-server` + 假 token → 88 工具；`@pandacss/mcp@2.8.0` 在带 `panda.config.ts` + `@pandacss/dev@2.8.0` 的项目里 → 12 工具。三行现在都是 `clean (probed)`；三个 issue 都已在评论里撤回（mongodb 那个已被维护者以 not planned 关闭）；从这批起所有探针都用 `registry.npmjs.org`。目前唯一确认的打包断裂仍是 `tiny-http-mcp-server@0.1.138` → poe-code#805 后在 0.1.141 修好。
+- 有三个新命中记为 *not a finding（按设计）*、不算漏洞：`@ironbee-ai/devtools`（`content_save-as-pdf` 在调用者给的输出路径下写了 PDF → `fs.write_escape`；`navigation_go-to` 抓了回环 URL → `net.ssrf_localhost`）、`@mearl/mcp-server`（`browser_send_request`）、`a11y-mcp-server`（`test_accessibility`）——一个是 devtools、一个是浏览器自动化、一个是 axe-core 无障碍测试器，打开你给的 URL、往你给的路径写文件就是它们写明的用途。和 desktop-commander 同一条线：探针会响，但根本没有边界可逃。
+- 一个新的 low 发现：`@fanyangmeng/ghost-mcp` 0.2.0（42 工具，9,978/周）**42 个工具的描述全是空字符串**、也没有 inputSchema——agent 无从挑选；记为 `finding (low)`。npm 元数据里没有仓库地址，无处提 issue。
+- 现在有七个包根本没带 `bin`（`tiny-stdio-mcp-server`、`@primeuix/mcp`、`@zapier/zapier-sdk-mcp`、`@goke/mcp`、`@specprism/mcp-server`、`@tinycloud/mcp`、`@theia/ai-mcp-server`）——是 SDK 库或 IDE 内部模块发到了 npm，`npx -y` 只会报 `could not determine executable to run`，和 `@iobroker/mcp-server` 一样记为起不来。`@circleci/mcp-server-circleci`（25,788/周，13 工具）过了所有探针，但它自己的 stderr 声明自托管版已弃用、让改用托管版 MCP server——这是维护状态，不是 finding。
 
 ## 下一步
 
-- （已报上游：`tiny-http-mcp-server` 打包问题 poe-platform/poe-code#805 已关闭并复测通过；`@pandacss/mcp@2.8.0` chakra-ui/panda#4186；pdf-server 修复 PR modelcontextprotocol/ext-apps#913；`@contentful/mcp-server@1.24.15` contentful/contentful-mcp-server#675；`@roychri/mcp-server-asana` roychri/mcp-server-asana#69。）
+- 开着上游：`modelcontextprotocol/ext-apps#912`（server-pdf）与修复 PR `#913`；`@roychri/mcp-server-asana#69`；`tiny-http-mcp-server` 的 poe-platform/poe-code#805 已关闭并复测通过。镜像核查后已撤回：`mongodb-js/mongodb-mcp-server#1794`（已以 not planned 关闭）、`contentful/contentful-mcp-server#675`、`chakra-ui/panda#4186`（均已在评论撤回，可直接关闭）。
 - 用它能兼容的 `mcp` 版本把 `mcp-server-sqlite` 拉起来（或者记为已归档）。
-- 用一个一次性的本地 DSN 审 `mongodb-mcp-server@3.5.0`。
+- 用一个一次性的本地 DSN 审 `mongodb-mcp-server@3.6.0`（握手干净，27 工具）。
+- 给 `@fanyangmeng/ghost-mcp` 找仓库/tracker（npm 元数据里没有），找得到就报空描述那条 finding。
 - 名录扩到 PyPI（pypistats）以及 npm 下载量前 100。
 - 继续拿 harness 跑中小 server（周下载 5k–50k），有发现就报上游。
