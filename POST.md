@@ -9,7 +9,7 @@ Chinese version: [`POST.zh-CN.md`](POST.zh-CN.md)
 
 ## Show HN
 
-**Title:** Show HN: Mcpsmelt – I checked 126 MCP servers with behavioural probes; 81 clean, 3 medium, 37 untested
+**Title:** Show HN: Mcpsmelt – I checked 149 MCP servers with behavioural probes; 95 clean, 3 medium, 46 untested
 
 **Body:**
 
@@ -26,10 +26,10 @@ So: a dependency-free MCP client that spawns a server, handshakes, enumerates to
 six probe families (schema, unknown-tool handling, path read/write escape, loopback SSRF,
 canary leak). Every finding ships with the raw JSON-RPC transcript and a minimal repro.
 
-Current ledger (126 servers, 2026-12-22):
+Current ledger (149 servers, 2026-12-22):
 
-- **81 clean (probed)** — including all the reference implementations, `mcp-server-git`, and
-  `chrome-devtools-mcp` (3.7M/wk, 38 tools). Twenty-five are clean once you give them what they ask
+- **95 clean (probed)** — including all the reference implementations, `mcp-server-git`, and
+  `chrome-devtools-mcp` (3.7M/wk, 38 tools). Twenty-eight are clean once you give them what they ask
   for: `@azure/mcp` and `@azure-devops/mcp` (`server start`, an org argument), three that needed
   a file or a longer wait (`@ivotoby/openapi-mcp-server` + an OpenAPI spec, `@ui5/mcp-server`,
   `excalidraw-mcp-server` — clean at 70 s), and twenty that only needed a token or flag — `@notionhq/notion-mcp-server`,
@@ -44,7 +44,9 @@ Current ledger (126 servers, 2026-12-22):
   (dummy `ESA_ACCESS_TOKEN` → 22 tools), `@z_ai/mcp-server` (dummy `Z_AI_API_KEY` → 8 tools),
   `@nexus2520/bitbucket-mcp-server` (dummy `BITBUCKET_USERNAME` + `BITBUCKET_APP_PASSWORD` → 20
   tools) and `@nexus2520/jira-mcp-server` (dummy `JIRA_EMAIL`/`JIRA_API_TOKEN` → 6 tools) (a dummy
-  value or nothing was enough). `tiny-http-mcp-server`
+  value or nothing was enough), plus `qwen-vision-mcp-server` (dummy `DASHSCOPE_API_KEY` → 1 tool),
+  `twelvelabs-mcp` via its `twelvelabs-mcp-stdio` bin (24 tools), and `@shopify/dev-mcp` (clean at
+  a 75 s timeout, 5 tools). `tiny-http-mcp-server`
   was uninstallable at 0.1.138, fixed upstream after poe-code#805, and re-tests clean on 0.1.141
   (HTTP, loopback only, foreign Origin rejected).
 - **3 findings (medium)** — `server-pdf` listens on `0.0.0.0:3001`, answers `initialize`/`tools/list`
@@ -66,25 +68,28 @@ Current ledger (126 servers, 2026-12-22):
   foreign `Origin` — a guard, not a missing default. The fifth is `@llmindset/hf-mcp-server`: in stdio mode it also
   opens `*:3000` (a local web UI), but a Host allowlist answers any Host other than
   localhost/127.0.0.1 with `403` — again a guard, not a missing default.
-- **37 not tested** — 13 need credentials (`mongodb-mcp-server`, whose 3.6.0 can't even be
+- **46 not tested** — 15 need credentials (`mongodb-mcp-server`, whose 3.6.0 can't even be
   installed: missing npm dependency, issue mongodb-js/mongodb-mcp-server#1794;
   `axe-mcp-server`, `kubernetes-mcp-server`, `@apify/actors-mcp-server`, `@anyproto/anytype-mcp`,
   `@brave/brave-search-mcp-server`, `slack-mcp-server`, `@sentry/mcp-server`, `mcp-server-axiom`,
   `@hubspot/mcp-server`, `@aventurevc/mcp-server` — HTTP-only, loopback, 401 without a Bearer key,
   403 to a foreign Origin — `outline-mcp-server` — HTTP on `127.0.0.1:6060`, requires a key — and
-  `@upstash/mcp-server`); 11 won't start (`mcp-server-sqlite`,
+  `@upstash/mcp-server`, `backlog-mcp-server`, `@gongrzhe/server-gmail-autoauth-mcp`); 15 won't start (`mcp-server-sqlite`,
   `argocd-mcp`, `mcps-logger` — not an MCP server, it is a stdio log sink, `@pandacss/mcp` 2.8.0
   — pins `@pandacss/config@2.8.0`, never published, `@storybook/mcp` / `@voltagent/mcp-server` /
   `@vouchington/mcp-server` — no `bin`, library packages, `@unthread-io/mcp-server`,
   `@iobroker/mcp-server` — no `bin`, `@trackunit/serverside-mcp-tools` — a library for the Iris
   App SDK, and `@contentful/mcp-server` 1.24.15 — its `@contentful/mcp-tools@0.12.71` pins
   `contentful-export@^8.5.2`, which is not on npm (highest 8.x is 8.5.1), issue
-  contentful/contentful-mcp-server#675); and 13 timed out (`@mindstone/mcp-server-office`,
+  contentful/contentful-mcp-server#675, `@google-cloud/gcloud-mcp` — needs the gcloud CLI,
+  `tiny-stdio-mcp-server` / `@primeuix/mcp` / `@zapier/zapier-sdk-mcp` — no `bin`, libraries);
+  and 16 timed out (`@mindstone/mcp-server-office`,
   `@flexprice/mcp-server`, `podman-mcp-server`, `@smartbear/mcp`, `@benborla29/mcp-server-mysql` — answers
   `initialize`, not `tools/list`, `@superblocksteam/mcp-server`, `@contextstream/mcp-server` —
   its launcher downloads a binary at startup, `@sap/mdk-mcp-server`, `@pandacss/mcp@2.7.0`,
   `@phantom/mcp-server`, `bailian-mcp-server`, `@sigmacomputing/slack-mcp-server`, and
-  `@memberjunction/ai-mcp-server`). They are marked untested, not clean.
+  `@memberjunction/ai-mcp-server`, `@reaatech/media-pipeline-mcp-server` (StreamableHTTP),
+  `@todoist/mcp`, `@auth0/auth0-mcp-server`). They are marked untested, not clean.
 
 Two things I'd ask for feedback on:
 
@@ -99,7 +104,7 @@ flawed reference server plus a fixed twin, so you can check that the probes dist
 
 ## r/mcp
 
-**Title:** I ran six behavioural probes against 126 MCP servers — 81 clean, three medium, thirty-seven untested
+**Title:** I ran six behavioural probes against 149 MCP servers — 95 clean, three medium, forty-six untested
 
 Same body as above, plus: "If you maintain a server and want it in the ledger, reply with the
 repo and the start command; I'll run it and publish the result either way, including clean."
