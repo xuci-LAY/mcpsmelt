@@ -118,7 +118,7 @@ loopback SSRF · canary leak.
 | `figma-mcp-server` | 1,456 | 55 | clean (probed) | exits without `FIGMA_API_KEY`; dummy key → 55 tools (handshake/tool surface only, no real API calls) |
 | `@llmindset/hf-mcp-server` | 1,251 | 3 | not a finding (by design) | stdio mode also opens `*:3000` (local web UI) although it logs `localhost:3000`; a Host allowlist rejects any Host other than localhost/127.0.0.1 with 403 (`Host … is not allowed`), no ACAO, `POST /mcp` 404 — guarded, same class as `agentation-mcp`; `findings/hf-mcp.transport.json` |
 | `accessflow-mcp-server` | 1,243 | 4 | clean (probed) | stdio only |
-| `@agent-inspect/mcp-server` | 1,242 | 23 | clean (probed) | stdio only |
+| `@agent-inspect/mcp-server` | 1,238 | 23 | clean (probed) | stdio only |
 | `@flexprice/mcp-server` | 1,228 | — | timeout (not tested) | no handshake within 70 s under bare `npx -y` |
 | `@remnux/mcp-server` | 1,468 | 19 | clean (probed) | stdio only |
 | `@winor30/mcp-server-datadog` | 22,944 | 21 | clean (probed) | exits with `DATADOG_API_KEY and DATADOG_APP_KEY must be set`; dummy values → 21 tools (handshake/tool surface only) |
@@ -311,10 +311,57 @@ loopback SSRF · canary leak.
 | `@imgly/codesign-mcp` | 85,980 | — | needs credentials (not tested) | prints its config/env reference and exits; needs sign-in (`login` tool) or `IMGLY_GATEWAY_API_KEY` |
 | `chatcut-desktop-mcp` | 464,314 | — | won't start (not tested) | npm `EBADPLATFORM`: `wanted {"os":"darwin,win32"}` |
 | `@flightradar24/fr24api-mcp` | 103,544 | — | timeout (not tested) | process exits silently within 55 s, empty stderr (expects an API key) |
+| `comfyui-mcp` | 69,312 | 41 | clean (probed) | stdio → 41 tools (1.1.0) |
+| `@qwen-code/node-repl-mcp` | 84,119 | 2 | clean (probed) | stdio → 2 tools |
+| `@metamask/device-mcp` | 73,203 | 29 | clean (probed) | stdio → 29 tools |
+| `@letoribo/mcp-graphql-enhanced` | 59,747 | 3 | not a finding (by design) | probe fired: `introspect-schema` fetched a loopback URL (`net.ssrf_localhost`) — a GraphQL client whose job is to introspect/query the endpoint URL it is handed (localhost endpoints are the documented dev case; mutations off by default). Its opt-in `ENABLE_HTTP=true` mode is a guardrail sample: binds `127.0.0.1:6274`, foreign `Host`/`Origin` → `403`, foreign preflight → `403`; with `PORT` set it binds `0.0.0.0` and prints a no-auth warning (documented) (`findings/mcp-graphql-enhanced.transport.txt`) |
+| `mcp-vision-server` | 46,926 | — | needs credentials (not tested) | `Fatal error: 缺少配置项 apiBaseUrl` — needs a vision endpoint URL |
+| `n8n-mcp` | 42,355 | 7 | clean (probed) | stdio → 7 tools (2.108.0) |
+| `@tacticlaunch/mcp-linear` | 36,900 | — | needs credentials (not tested) | `Linear credentials not found` — needs `--token` / `LINEAR_API_TOKEN` or `auth login` |
+| `resend-mcp` | 36,671 | — | needs credentials (not tested) | `No API key. Set RESEND_API_KEY or use --key=…` |
+| `@google-cloud/cloud-run-mcp` | 25,516 | 8 | clean (probed) | stdio → 8 tools (1.0.0); starts without gcloud auth |
+| `appium-mcp` | 24,234 | 32 | clean (probed) | stdio → 32 tools (3.4.1) |
+| `@larksuiteoapi/lark-mcp` | 20,812 | 19 | **finding (low)** | *HTTP mode (opt-in `-m streamable`) has no Host/Origin check and no inbound credential: `initialize` and `tools/list` (19 tools incl. `im_v1_message_create`, `docx_v1_document_rawContent`) answered `200` to `Host: rebind.evil.example` + `Origin: http://rebind.evil.example` → DNS rebinding can drive it with the configured app credentials; binds `127.0.0.1` only, no CORS headers. Stdio mode clean: 19 tools with dummy `-a cli_… -s …`* — see `findings/lark-mcp.transport.txt` |
+| `@cloudbase/cloudbase-mcp` | 20,185 | 40 | clean (probed) | stdio → 40 tools (2.39.2) |
+| `@tiberriver256/mcp-server-azure-devops` | 19,136 | — | needs credentials (not tested) | `AzureDevOpsValidationError: Organization URL is required` |
+| `@taiga-ai/mcp-server` | 17,576 | — | needs credentials (not tested) | `TAIGA_API_KEY environment variable is required` |
+| `@dangahagan/weather-mcp` | 16,857 | 6 | clean (probed) | stdio → 6 tools; zero API keys |
+| `korean-law-mcp` | 16,798 | 10 | clean (probed) | stdio → 10 tools |
+| `opencode-mcp` | 16,502 | 67 | clean (probed) | stdio → 67 tools (4.0.0) |
+| `@atlassian-dc-mcp/jira` | 15,113 | — | needs credentials (not tested) | `Missing required environment variables: JIRA_API_TOKEN, JIRA_HOST or JIRA_API_BASE_PATH` |
+| `ssh-mcp` | 13,166 | 16 | clean (probed) | stdio → 16 tools; starts without `--host/--user` (logs a notice) |
+| `@coding-solo/godot-mcp` | 12,769 | 14 | clean (probed) | stdio → 14 tools |
+| `@trustao/qwen-image-edit-mcp` | 13,474 | — | needs credentials (not tested) | `缺少 DASHSCOPE_API_KEY` |
+| `@thevgergroup/apollo-io-mcp` | 12,040 | — | needs credentials (not tested) | `APOLLO_API_KEY is required (env)` |
+| `@univerjs-pro/sheets-mcp` | 11,703 | — | won't start (not tested) | no `bin` in the package — `npm error could not determine executable to run` (library) |
+| `@pecot/workflow-mcp` | 10,581 | 21 | clean (probed) | stdio → 21 tools (16.2.0) |
+| `aiterm-mcp` | 8,915 | 28 | clean (probed) | stdio → 28 tools |
+| `@codescene/codehealth-mcp` | 8,787 | 28 | clean (probed) | stdio → 28 tools; interactive login fails harmlessly without a browser |
+| `bitbucket-mcp` | 8,375 | — | needs credentials (not tested) | `Either BITBUCKET_TOKEN or BITBUCKET_USERNAME/PASSWORD is required` |
+| `@sylphlab/pdf-reader-mcp` | 8,179 | 1 | clean (probed) | stdio → 1 tool |
+| `@missionsquad/mcp-discord` | 7,592 | 7 | clean (probed) | stdio → 7 tools (token checked per call) |
+| `@tontoko/fast-playwright-mcp` | 7,470 | 7 | clean (probed) | stdio → 7 tools |
+| `enarro-mcp` | 7,240 | 5 | clean (probed) | stdio → 5 tools |
+| `easyeda-mcp-pro` | 7,157 | — | timeout (not tested) | no `initialize` within 55 s; stderr empty |
+| `coderabbitai-mcp` | 7,027 | — | needs credentials (not tested) | `GITHUB_PAT environment variable is required` |
+| `@heroui/react-mcp` | 6,999 | 6 | clean (probed) | stdio → 6 tools |
+| `@cyanheads/pubmed-mcp-server` | 6,836 | 9 | clean (probed) | stdio → 9 tools (0.8.18) |
+| `post-engineer-mcp` | 6,730 | — | needs credentials (not tested) | `POST_ENGINEER_API_KEY is required` |
+| `bambu-printer-mcp` | 6,615 | 75 | clean (probed) | stdio → 75 tools (1.1.124) |
+| `@kud/mcp-jenkins` | 6,577 | — | needs credentials (not tested) | `Missing MCP_JENKINS_URL` |
+| `@funnest/charts-mcp` | 6,209 | 6 | clean (probed) | stdio → 6 tools (0.6.29) |
+| `@mondaydotcomorg/monday-api-mcp` | 5,328 | — | needs credentials (not tested) | needs `-t <token>` / `monday_token` |
+| `@google-cloud/storage-mcp` | 5,206 | 15 | clean (probed) | stdio → 15 tools (0.6.0) |
+| `mcp-fetch-server` | 7,882 | 6 | clean (probed) | stdio → 6 tools (2.0.1) |
+| `12306-mcp` | 4,608 | 8 | clean (probed) | stdio → 8 tools (0.3.10) |
+| `obsidian-mcp` | 4,116 | 12 | clean (probed) | `serve --vault notes=<dir>` → 12 tools; the directory must already contain `.obsidian/` |
+| `@usejunior/docx-mcp` | 4,683 | 34 | clean (probed) | stdio → 34 tools (0.2.0) |
 
 - A third roster came from the npm registry text search (`/-/v1/search?text=mcp`, first 1,000 results) diffed against this ledger: 26 new rows — 19 clean, 7 not tested. It caught the most-downloaded MCP package we had never listed: `@playwright/mcp` (13,624,236/wk, 25 tools), plus `@bytebase/dbhub` (866,784/wk), `@volcengine/kickart-open-mcp` (377,961), `expo-mcp` (285,619), `firecrawl-mcp` (176,613), `@netlify/mcp` (133,143), `@launchdarkly/mcp-server` (128,874), `@kubb/mcp` (107,785), `@hypic/retouchpro-mcp` (119,387), `chatcut-desktop-mcp` (464,314, macOS/Windows only) and 15 `@transcend-io/*` sub-packages (11 clean with a dummy `TRANSCEND_API_KEY`, 1 needs credentials, 1 timed out). The top-100 list had come from a keyword/score ranking, not pure downloads — search-by-text finds the packages whose names do not say "mcp server".
 - Four more transport samples, all guardrails rather than missing defaults: `@playwright/mcp --port` binds `127.0.0.1` only, returns `403` to a foreign `Host`, grants no CORS; `@bytebase/dbhub --transport http` binds `0.0.0.0` with auth disabled (both printed at startup) but answers foreign `Host`/`Origin` with `403` and restricts CORS to `http://localhost`; `firecrawl-mcp` in `HTTP_STREAMABLE_SERVER` mode binds `127.0.0.1` and refuses to serve without a credential; `@launchdarkly/mcp-server` defaults its SSE transport to `127.0.0.1:2718` and refuses a non-loopback `--host` without `--auth-token`.
 - The untested bucket grew by seven: `expo-mcp` (needs `--dev-server-url`), `chatcut-desktop-mcp` (npm `EBADPLATFORM`, darwin/win32 only), `netsapiens-mcp` (`NETSAPIENS_API_URL` required), `@imgly/codesign-mcp` (sign-in or `IMGLY_GATEWAY_API_KEY`), `@transcend-io/mcp-server-inventory` (needs `TRANSCEND_API_KEY`), `@transcend-io/mcp-server-dsr` and `@flightradar24/fr24api-mcp` (timeout).
+
+- A fourth pass over the same npm text-search roster added 45 servers (ledger 296 → 341: 28 clean, 1 low finding, 1 by-design, 13 needs credentials, 1 won't start, 1 timeout). The low finding is `@larksuiteoapi/lark-mcp` (20,812/wk, the official Feishu/Lark server): its opt-in `-m streamable` HTTP mode binds `127.0.0.1` and sends no CORS headers, but performs no `Host`/`Origin` check and asks for no inbound credential — `initialize` and `tools/list` (19 tools incl. `im_v1_message_create`, `docx_v1_document_rawContent`) answered `200` to `Host: rebind.evil.example` + `Origin: http://rebind.evil.example`, so a DNS-rebinding page could drive it with the configured app credentials; the default stdio mode is clean (`findings/lark-mcp.transport.txt`). One more guardrail sample: `@letoribo/mcp-graphql-enhanced` (59,747/wk) answers a foreign `Host`/`Origin` with `403` on its opt-in loopback HTTP mode and prints a loud no-auth warning when `PORT` makes it bind `0.0.0.0` (`findings/mcp-graphql-enhanced.transport.txt`); its `introspect-schema` loopback fetch is by design, like the other GraphQL/browser clients. Mid-size clean rows that needed nothing beyond `npx -y`: `opencode-mcp` 67 tools, `bambu-printer-mcp` 75, `comfyui-mcp` 41, `@cloudbase/cloudbase-mcp` 40, `@usejunior/docx-mcp` 34, `appium-mcp` 32, `@metamask/device-mcp` 29, `aiterm-mcp` 28, `@codescene/codehealth-mcp` 28, `@pecot/workflow-mcp` 21, `ssh-mcp` 16, `@google-cloud/storage-mcp` 15, `@coding-solo/godot-mcp` 14, `obsidian-mcp` 12 (`serve --vault notes=<dir>`), `korean-law-mcp` 10, `@cyanheads/pubmed-mcp-server` 9, `@google-cloud/cloud-run-mcp` 8, `12306-mcp` 8, `n8n-mcp` 7, `@missionsquad/mcp-discord` 7, `@tontoko/fast-playwright-mcp` 7, `@heroui/react-mcp` 6, `@funnest/charts-mcp` 6, `mcp-fetch-server` 6, `@dangahagan/weather-mcp` 6, `enarro-mcp` 5, `@qwen-code/node-repl-mcp` 2, `@sylphlab/pdf-reader-mcp` 1.
 
 ## What the table says
 
@@ -394,7 +441,7 @@ loopback SSRF · canary leak.
 - Bring `mcp-server-sqlite` up under an `mcp` version it supports (or record it as archived).
 - Audit `mongodb-mcp-server@3.6.0` (handshake clean, 27 tools) with a throwaway local DSN.
 - Find a tracker for `@fanyangmeng/ghost-mcp` (npm metadata has no repository) and report the empty-description finding if one exists.
-- PyPI list is in (`data/top-mcp-pypi.csv`, 83 rows). Pass 2 done (13 rows: 7 clean, 1 by-design CORS note for `mcpo`, 1 needs credentials, 3 won't start, 1 timeout). What remains in the PyPI CSV are libraries/frameworks (`fastmcp-*`, `langchain-mcp-adapters`, `mcp-agent`, `mcp-use`, `mcpadapt`, …), scanners or duplicates. npm top-100 is done (all 14 `@transcend-io/*` sub-packages are now in, 11 clean + 1 needs credentials + 1 timeout + `@transcend-io/mcp` from earlier); a third roster from the npm registry text search added 26 rows (19 clean, 7 untested). What remains unprobed in that search list are SDKs/frameworks/plugins (`fastmcp`, `@ai-sdk/mcp`, `mcp-remote`, `@hono/mcp`, `add-mcp`, `workers-mcp`, `@payloadcms/plugin-mcp`, …).
-- Upstream reports to file: `mysql-mcp-server` (designcomputer/mysql_mcp_server) and `nextcloud-mcp-server` (cbcoutinho/nextcloud-mcp-server).
+- PyPI list is in (`data/top-mcp-pypi.csv`, 83 rows). Pass 2 done (13 rows: 7 clean, 1 by-design CORS note for `mcpo`, 1 needs credentials, 3 won't start, 1 timeout). What remains in the PyPI CSV are libraries/frameworks (`fastmcp-*`, `langchain-mcp-adapters`, `mcp-agent`, `mcp-use`, `mcpadapt`, …), scanners or duplicates. npm top-100 is done (all 14 `@transcend-io/*` sub-packages are now in, 11 clean + 1 needs credentials + 1 timeout + `@transcend-io/mcp` from earlier); a third roster from the npm registry text search added 26 rows (19 clean, 7 untested). What remains unprobed in that search list are SDKs/frameworks/plugins (`fastmcp`, `@ai-sdk/mcp`, `mcp-remote`, `@hono/mcp`, `add-mcp`, `workers-mcp`, `@payloadcms/plugin-mcp`, …). A fourth pass over that text-search roster added 45 rows (28 clean, 1 low finding, 1 by-design, 13 needs credentials, 1 won't start, 1 timeout); the rest of the 1,000-package list that is still unprobed is libraries, SDKs and client bridges.
+- Upstream reports to file: `mysql-mcp-server` (designcomputer/mysql_mcp_server), `nextcloud-mcp-server` (cbcoutinho/nextcloud-mcp-server) and `@larksuiteoapi/lark-mcp` (larksuite/lark-openapi-mcp) for the streamable-HTTP Host/Origin gap.
 - Run the harness against more mid-size servers (5k–50k weekly downloads) and report findings
   upstream.
