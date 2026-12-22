@@ -136,3 +136,20 @@ unrelated local Caddy on :8080) and is **not** part of this finding.
 
 Fix: `httpServer.listen(port, '127.0.0.1')` and reject WebSocket upgrades whose Origin/Host is
 not the loopback URL.
+
+
+---
+
+# Case 004 — `simple-loki-mcp` (npm, 3,034 downloads/week)
+
+**Verdict: low.** All three tools (`query_loki`, `get_label_values`, `get_labels`) are
+returned with an **empty description** (`"description": ""`). The source registers them as
+`server.tool("query_loki", {schema}, handler)` — the SDK overload without the description
+argument — so an agent has nothing to pick by. Same class as `@fanyangmeng/ghost-mcp`.
+
+**Upstream:** https://github.com/ghrud92/simple-loki-mcp (issue not filed yet).
+**Build tested:** 0.0.9, stdio (`npx -y simple-loki-mcp`), Linux.
+**Evidence:** `findings/simple-loki-mcp.check.json`, `findings/simple-loki-mcp.descriptions.txt`.
+
+Fix: pass a description as the second argument to `server.tool(name, description, schema, handler)`
+for each of the three tools.

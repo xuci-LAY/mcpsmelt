@@ -1,0 +1,28 @@
+### date
+2026-12-22T23:23Z
+### package
+simple-loki-mcp 0.0.9 (serverInfo: name loki-query-server, description "MCP server for querying Loki logs via logcli") — repo ghrud92/simple-loki-mcp, 3,034 weekly downloads (npm text-search roster)
+### command
+npx -y simple-loki-mcp   (check.py --timeout 55 --transport-wait 8)
+### log
+handshake : ok (3 tools)
+transport : no new listening port
+findings  : 3
+  - [low] schema.description query_loki
+  - [low] schema.description get_label_values
+  - [low] schema.description get_labels
+### tools/list as received
+tools: query_loki, get_label_values, get_labels
+each tool has "description": "" (empty string) and no top-level description text.
+### source (repo main, 2026-12-23, src/index.ts)
+line 58:  server.tool("query_loki", {  ...zod object shape... }, async (args, extra) => {
+line 149: server.tool("get_label_values", { ... }, async (...) => {
+line 180: server.tool("get_labels", {}, async (_args, extra) => {
+The MCP SDK overload server.tool(name, paramsSchema, cb) is used without the
+description argument, so no description is registered for any of the three tools.
+### verdict
+finding (low): all 3 tools come back with empty descriptions, so an agent has nothing
+to choose by. Same class as @fanyangmeng/ghost-mcp (empty descriptions, low).
+Reproduced 2026-12-22 against 0.0.9. Repo exists: https://github.com/ghrud92/simple-loki-mcp
+(issue #9 already reports that the README's logcli claim is wrong). No exploit; fix is
+to pass descriptions to server.tool.

@@ -122,3 +122,16 @@ curl -sI http://<LAN-IP>:19422/bridge.js # Access-Control-Allow-Origin: *
 完整记录：`findings/threejs-devtools-mcp.transport.txt`。注意：自动检查里还把 `/mcp` 报成了无鉴权，那是沙箱假象（桥把 `/mcp` 代理到了本机 :8080 上无关的 Caddy），**不**计入本 finding。
 
 修法：`httpServer.listen(port, '127.0.0.1')`，并拒绝 Origin/Host 不是回环 URL 的 WebSocket 升级。
+
+
+---
+
+# 案例 004 —— `simple-loki-mcp`（npm，3,034 下载/周）
+
+**结论：low。** 三个工具（`query_loki`、`get_label_values`、`get_labels`）返回的**描述全是空字符串**（`"description": ""`）。源码用 `server.tool("query_loki", {schema}, handler)` 注册——这是 SDK 里不传 description 参数的重载——agent 无从挑选。与 `@fanyangmeng/ghost-mcp` 同类。
+
+**上游：** https://github.com/ghrud92/simple-loki-mcp（issue 尚未提交）。
+**测试版本：** 0.0.9，stdio（`npx -y simple-loki-mcp`），Linux。
+**证据：** `findings/simple-loki-mcp.check.json`、`findings/simple-loki-mcp.descriptions.txt`。
+
+修法：三个工具都用 `server.tool(name, description, schema, handler)` 补上第二个参数 description。
