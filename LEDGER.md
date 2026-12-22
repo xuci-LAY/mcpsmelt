@@ -272,6 +272,19 @@ loopback SSRF · canary leak.
 | `office-powerpoint-mcp-server` (PyPI) | 9,530 | — | won't start (not tested) | `ModuleNotFoundError: No module named 'mcp.server.fastmcp'` (removed in the `mcp` 2.x SDK) |
 | `mcp-google-sheets` (PyPI) | 20,720 | — | won't start (not tested) | same `mcp.server.fastmcp` import failure |
 | `arcade-mcp-server` (PyPI) | 16,906 | — | won't start (not tested) | the package provides no executables |
+| `mcp-proxy-for-aws` (PyPI) | 424,870 | 8 | clean (probed) | stdio→remote proxy: `uvx --from mcp-proxy-for-aws mcp-proxy-for-aws https://aws-mcp.us-east-1.api.aws/mcp --skip-auth` → 8 tools; opens no local port |
+| `mcp-atlassian` (PyPI) | 268,735 | 98 | clean (probed) | 0 tools without credentials; dummy `JIRA_URL`/`JIRA_USERNAME`/`JIRA_API_TOKEN` + `CONFLUENCE_*` → 98 tools |
+| `mcpo` (PyPI) | 134,733 | 3 (wrapped) | not a finding (by design) | OpenAPI proxy: binds `127.0.0.1:8000` by default; `--cors-allow-origins` defaults to `*` and the FastAPI `CORSMiddleware` is added with `allow_credentials=True`, so every `Origin` is reflected (`access-control-allow-origin: <Origin>`, `access-control-allow-credentials: true`) and a cross-origin `POST` to a tool route answered 200 with no key. README documents the `*` default; `SECURITY.md` says the API is open to anyone who can reach it when no `--api-key` is set → by design; if you run it on a laptop, pass `--api-key` and `--cors-allow-origins http://localhost:3000` (`findings/mcpo.transport.json`) |
+| `analytics-mcp` (PyPI) | 33,252 | 10 | clean (probed) | starts without Google Analytics credentials |
+| `awslabs-redshift-mcp-server` (PyPI) | 26,412 | 9 | clean (probed) | `uvx --from awslabs-redshift-mcp-server@latest awslabs.redshift-mcp-server` |
+| `jcodemunch-mcp` (PyPI) | 17,717 | 6 | clean (probed) | |
+| `awslabs-mcp-lambda-handler` (PyPI) | 14,094 | — | won't start (not tested) | broken entry point: `ModuleNotFoundError: No module named 'awslabs.mcp_lambda_handler.server'` |
+| `awslabs-billing-cost-management-mcp-server` (PyPI) | 13,764 | 50 | clean (probed) | `uvx --from awslabs-billing-cost-management-mcp-server@latest awslabs.billing-cost-management-mcp-server` |
+| `awslabs-bedrock-kb-retrieval-mcp-server` (PyPI) | 8,550 | 3 | clean (probed) | `uvx --from awslabs-bedrock-kb-retrieval-mcp-server@latest awslabs.bedrock-kb-retrieval-mcp-server` |
+| `mcp-gee-sweet` (PyPI) | 5,200 | — | needs credentials (not tested) | `RuntimeError: All authentication methods failed. Please configure credentials.` |
+| `ha-mcp-dev` (PyPI) | 4,799 | — | won't start (not tested) | `uvx` cannot resolve its pre-release pin (`ha-mcp-dev>10.0.0.dev4142,<10.0.0.dev4144 … pre-releases weren't enabled`) |
+| `github-mcp-extensions` (PyPI) | 3,559 | — | won't start (not tested) | `ModuleNotFoundError: No module named 'mcp.server.fastmcp'` (removed in the `mcp` 2.x SDK) |
+| `ose-knowledge-mcp` (PyPI) | 1,453 | — | timeout (not tested) | first start pulls `torch` + 93 packages; no `initialize` within 50 s |
 
 ## What the table says
 
@@ -341,13 +354,17 @@ loopback SSRF · canary leak.
 - PyPI has its own `uvx` version of the "wrong default command": bare `uvx <pkg>` runs the wrong executable name for `awslabs.*` (hyphenated distribution, dotted exe), `office-word-mcp-server`, `mcpforunityserver`, `notebooklm-mcp-cli` and `mysql-mcp-server`; `uvx --from <pkg> <exe>` works.
 - A second packaging failure class on PyPI: packages built against the `mcp` 1.x SDK no longer start when `uvx` resolves `mcp` 2.x — `postgres-mcp` (`'Server' object has no attribute 'list_resources'`), `serper-mcp-server` (`… 'list_tools'`), `office-powerpoint-mcp-server` and `mcp-google-sheets` (`No module named 'mcp.server.fastmcp'`), plus `mcp-server-sqlite` from earlier. `chroma-mcp` fails on a pydantic import and `windows-mcp` needs `pywin32`.
 
+- Second PyPI batch (13 more servers, ledger 257 → 270): 7 clean (`mcp-proxy-for-aws` 424,870/wk → 8 tools via `--skip-auth` against the public AWS endpoint, `mcp-atlassian` 268,735/wk → 98 tools with dummy Atlassian credentials, the three remaining `awslabs-*` servers, `analytics-mcp`, `jcodemunch-mcp`), 1 by design, 1 needs credentials, 3 won't start, 1 timeout.
+- `mcpo` (134,733/wk) is the transport sample of this batch: it binds `127.0.0.1:8000` by default, but `--cors-allow-origins` defaults to `*` with `allow_credentials=True`, so any web page's `Origin` is reflected and a cross-origin `POST` to a tool route returned 200 without a key. Its README documents the `*` default and `SECURITY.md` says the API is open to anyone who can reach it when no `--api-key` is set — same line as `mcp-proxy` / `supergateway`: *not a finding (by design)*, advice: on a laptop pass `--api-key` and a fixed `--cors-allow-origins`.
+- Two more PyPI failure modes seen in this batch: `awslabs-mcp-lambda-handler` ships an entry point that imports `awslabs.mcp_lambda_handler.server` (does not exist) → `ModuleNotFoundError`; `ha-mcp-dev` cannot be resolved by `uvx` because its self-referential pre-release pin needs `--prerelease=allow`. `github-mcp-extensions` is the sixth package that still imports `mcp.server.fastmcp` under the `mcp` 2.x SDK.
+
 ## Next
 
 - Open upstream: `modelcontextprotocol/ext-apps#912` (server-pdf) and its fix PR `#913`; `@roychri/mcp-server-asana#69`; `tiny-http-mcp-server` poe-code#805 **closed as completed**, re-tested 0.1.141 clean. Retracted after the mirror check: `mongodb-js/mongodb-mcp-server#1794` (closed not planned), `contentful/contentful-mcp-server#675`, `chakra-ui/panda#4186` (both retracted in a comment and safe to close).
 - Bring `mcp-server-sqlite` up under an `mcp` version it supports (or record it as archived).
 - Audit `mongodb-mcp-server@3.6.0` (handshake clean, 27 tools) with a throwaway local DSN.
 - Find a tracker for `@fanyangmeng/ghost-mcp` (npm metadata has no repository) and report the empty-description finding if one exists.
-- PyPI list is in (`data/top-mcp-pypi.csv`, 83 rows); keep extending the npm top-100 and the PyPI tail.
+- PyPI list is in (`data/top-mcp-pypi.csv`, 83 rows). Pass 2 done (13 rows: 7 clean, 1 by-design CORS note for `mcpo`, 1 needs credentials, 3 won't start, 1 timeout). What remains in the PyPI CSV are libraries/frameworks (`fastmcp-*`, `langchain-mcp-adapters`, `mcp-agent`, `mcp-use`, `mcpadapt`, …), scanners or duplicates. npm top-100: 14 `@transcend-io/*` sub-packages are the only unlisted rows.
 - Upstream reports to file: `mysql-mcp-server` (designcomputer/mysql_mcp_server) and `nextcloud-mcp-server` (cbcoutinho/nextcloud-mcp-server).
 - Run the harness against more mid-size servers (5k–50k weekly downloads) and report findings
   upstream.
