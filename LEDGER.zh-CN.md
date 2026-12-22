@@ -35,7 +35,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `dataforseo-mcp-server` | 10,658 | 4 | clean（已探针） | 无 API 凭据也能启动 |
 | `mcp-hello-world` | 32,601 | 3 | clean（已探针） | 中小样本 |
 | `mcp-searxng` | 20,065 | 5 | clean（已探针） | 无 SearXNG 实例也能启动 |
-| `@ivotoby/openapi-mcp-server` | 12,398 | — | timeout（未测） | 裸 `npx -y` 握手超时；需要传 OpenAPI spec 参数 |
+| `@ivotoby/openapi-mcp-server` | 12,398 | 2 | clean（已探针） | 需要 spec：把 `OPENAPI_SPEC_PATH` 指向本地 OpenAPI 文件即可握手；可选的 `--transport http` 只绑 `127.0.0.1`，`initialize` 无需鉴权（仅回环可达），不返回通配 CORS 头 |
 | `tiny-http-mcp-server` | 12,088 | — | won't start（未测） | **打包坏了**：0.1.138 依赖 `npm:@poe-platform/tiny-stdio-mcp-server@0.1.30`，该 scope 在 npm 上 404（无 scope 的 `tiny-stdio-mcp-server` 是 0.1.34）——草稿见 `autopilot/drafts/issue-poe-code.md` |
 | `kubernetes-mcp-server` | 59,559 | — | needs credentials（未测） | 裸 `npx -y` 握手不成功；启动即退出：`unable to create kubernetes target provider: no current-context is set and no contexts are defined in kubeconfig`——真测试需要 kubeconfig |
 | `podman-mcp-server` | 6,732 | — | timeout（未测） | 裸 `npx -y` 握手超时 |
@@ -43,7 +43,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@apify/actors-mcp-server` | 28,515 | — | needs credentials（未测） | 握手前即退出：`APIFY_TOKEN is required but not set` |
 | `@heroku/mcp-server` | 11,622 | 35 | clean（已探针） | 无 Heroku 凭据也能启动 |
 | `@mapbox/mcp-server` | 7,246 | 39 | clean（已探针） | 无 Mapbox token 也能启动 |
-| `@browserstack/mcp-server` | 31,280 | — | timeout（未测） | 裸 `npx -y` 握手超时 |
+| `@browserstack/mcp-server` | 31,280 | 51 | clean（已探针） | 裸 `npx -y` 超时；补上假的 `BROWSERSTACK_USERNAME` + `BROWSERSTACK_ACCESS_KEY` 即可握手（51 工具） |
 | `@anyproto/anytype-mcp` | 42,419 | — | needs credentials（未测） | 握手前打印 `Can't connect to API. Please ensure Anytype is running and reachable.` |
 | `argocd-mcp` | 10,197 | — | won't start（未测） | 必须带参数：`Not enough non-option arguments: got 0, need at least 1` |
 | `tlaplus-mcp` | 66,873 | 3 | clean（已探针） | 中小样本 |
@@ -73,15 +73,15 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@azure/mcp` | 185,061 | 74 | clean（已探针） | 需要子命令：`npx -y @azure/mcp server start`；无 Azure 凭据也启动成功 |
 | `@supabase/mcp-server-supabase` | 179,937 | 28 | clean（已探针） | 裸 `npx -y` 超时；加 `--access-token <token> --project-ref <ref>` 可启动（假值即可；v0.22.0）；启动时会开一个端口，传输探针没发现任何问题 |
 | `@azure-devops/mcp` | 146,549 | 44 | clean（已探针） | 需要 organization 参数：`npx -y @azure-devops/mcp <org>`；无 Azure DevOps 凭据也启动成功 |
-| `agentation-mcp` | 146,500 | — | timeout（未测） | 裸 `npx -y` 40 秒内没有握手 |
+| `agentation-mcp` | 146,500 | 9 | not a finding（按设计） | 需以 `npx -y agentation-mcp server` 运行；它在 `*:4747` 开 HTTP（README 写的是仅回环），但非回环请求一律 `403 Remote access is disabled`、外来 `Origin` 也 403——是护栏而不是漏掉的默认值；实测证据见 `findings/agentation-mcp.transport.json` |
 | `@vouchington/mcp-server` | 102,110 | — | won't start（未测） | 没有 `bin` —— `could not determine executable to run` |
 | `mcp-server-axiom` | 100,220 | — | needs credentials（未测） | 退出并报 `Axiom token must be provided via AXIOM_TOKEN environment variable` |
-| `@ui5/mcp-server` | 74,253 | — | timeout（未测） | 裸 `npx -y` 40 秒内没有握手 |
+| `@ui5/mcp-server` | 74,253 | 10 | clean（已探针） | 首次跑只等了 40 秒；裸 `npx -y` 可握手 |
 | `@hubspot/mcp-server` | 65,489 | — | needs credentials（未测） | 退出并报 `HubSpot access token is required. Set PRIVATE_APP_ACCESS_TOKEN` |
 | `chrome-devtools-mcp` | 3,710,601 | 38 | clean（已探针） | 无 Chrome 实例也启动成功 |
 | `@xeroapi/xero-mcp-server` | 40,889 | 51 | clean（已探针） | 裸 `npx -y` 超时；设了 `XERO_CLIENT_ID` + `XERO_CLIENT_SECRET`（假值）后握手成功 |
 | `@meshy-ai/meshy-mcp-server` | 28,789 | 29 | clean（已探针） | 无 Meshy API key 也启动成功 |
-| `@zencoderai/slack-mcp-server` | 28,441 | — | timeout（未测） | 裸 `npx -y` 55 秒内没有握手 |
+| `@zencoderai/slack-mcp-server` | 28,441 | 8 | clean（已探针） | 裸 `npx -y` 超时；补上假的 `SLACK_BOT_TOKEN` + `SLACK_TEAM_ID` 即可握手（8 工具） |
 | `@smartbear/mcp` | 25,820 | — | timeout（未测） | 裸 `npx -y` 55 秒内没有握手；把它的产品 token（`BEARQ_API_TOKEN`、`BUGSNAG_AUTH_TOKEN` 等）都设成假值后 60 秒内仍没有 |
 | `@currents/mcp` | 25,360 | 44 | clean（已探针） | 裸 `npx -y` 超时；设了 `CURRENTS_API_KEY` + `CURRENTS_PROJECT_ID`（假值）后握手成功（v2.8.0） |
 | `@thirdstrandstudio/mcp-figma` | 24,734 | 31 | clean（已探针） | 裸 `npx -y` 超时；加 `--figma-token <token>` 即可（假值即可；v0.7.0） |
@@ -102,12 +102,15 @@ English: [`LEDGER.md`](LEDGER.md)
   `Access-Control-Allow-Origin: *`）。两者的 README 都写明了默认值，并提供 `--host 127.0.0.1`
   / `--apiKey`，所以记为 **not a finding（按设计）**——但你在笔记本上跑任何一个，请加 `--host 127.0.0.1`。
 - 裸 `npx -y` 是个很弱的默认：未测桶里的多数包在 40–95 秒内无法握手，因为它们需要子命令、参数或 token。
-  其中八个补上缺的那一步就能干净启动（`@azure/mcp server start` → 74 工具、`@azure-devops/mcp <org>` → 44、
+  其中十二个补上缺的那一步就能干净启动（`@azure/mcp server start` → 74 工具、`@azure-devops/mcp <org>` → 44、
   `@notionhq/notion-mcp-server` + `NOTION_API_TOKEN` → 24、`@zereight/mcp-gitlab` + `GITLAB_PERSONAL_ACCESS_TOKEN` → 40、
   `@supabase/mcp-server-supabase --access-token … --project-ref …` → 28、`@xeroapi/xero-mcp-server` + client id/secret → 51、
-  `@currents/mcp` + `CURRENTS_API_KEY` → 44、`@thirdstrandstudio/mcp-figma --figma-token …` → 31）；
+  `@currents/mcp` + `CURRENTS_API_KEY` → 44、`@thirdstrandstudio/mcp-figma --figma-token …` → 31、
+  `@ivotoby/openapi-mcp-server` + `OPENAPI_SPEC_PATH` → 2、`@browserstack/mcp-server` + 假凭据 → 51、
+  `@ui5/mcp-server` + 多等一会儿 → 10、`@zencoderai/slack-mcp-server` + 假 `SLACK_BOT_TOKEN`/`SLACK_TEAM_ID` → 8）；
   其余（`mcp-server-axiom`、`@hubspot/mcp-server` 等）仍记为未测，不是坏了。
   假 token 就足以完成握手，所以这里的 clean 只覆盖工具面。
+- `agentation-mcp` 展示了 transport 问题的另一面：它绑了 `*:4747`、README 却写仅回环，但它对非回环请求回 403、对外来 `Origin` 也回 403——因此 *not a finding*。它和 case 001 的差别在于有没有护栏，而不在于默认值。
 - 打包坏了也算发现：`mongodb-mcp-server@3.6.0` 自 2026-12-15 起就装不上（issue #1794）；`tiny-http-mcp-server@0.1.138` 自 2026-12-14 起；`@pandacss/mcp@2.8.0` 自 2026-12-21 起（它依赖的 `@pandacss/config@2.8.0` 根本没发）。
 
 ## 下一步
