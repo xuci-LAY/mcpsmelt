@@ -132,7 +132,7 @@ loopback SSRF · canary leak.
 | `@runpod/mcp-server` | 7,671 | 147 | clean (probed) | bare run prints usage; dummy `RUNPOD_API_KEY` → 147 tools |
 | `@z_ai/mcp-server` | 7,315 | 8 | clean (probed) | exits with `Z_AI_API_KEY environment variable is required`; dummy key → 8 tools |
 | `@sigmacomputing/slack-mcp-server` | 6,558 | — | timeout (not tested) | no handshake within 35 s under bare `npx -y` (`--help` prints stdio/HTTP usage; `AUTH_TOKEN` optional) |
-| `@roychri/mcp-server-asana` | 5,926 | 41 | **finding (medium)** | exits with `Please set ASANA_ACCESS_TOKEN environment variable`; dummy token → 41 tools; `tools/call` for a tool that is not in `tools/list` returns a JSON-RPC **result** whose text is `{"error":"Unknown tool: …"}` with no `isError` instead of a `-32602` protocol error — a client that branches on `isError` reads it as success; `findings/asana-mcp.check.json` |
+| `@roychri/mcp-server-asana` | 5,926 | 41 | **finding (medium)** | exits with `Please set ASANA_ACCESS_TOKEN environment variable`; dummy token → 41 tools; `tools/call` for a tool that is not in `tools/list` returns a JSON-RPC **result** whose text is `{"error":"Unknown tool: …"}` with no `isError` instead of a `-32602` protocol error — a client that branches on `isError` reads it as success; upstream issue [roychri/mcp-server-asana#69](https://github.com/roychri/mcp-server-asana/issues/69); `findings/asana-mcp.check.json` |
 | `@trackunit/serverside-mcp-tools` | 2,555 | — | won't start (not tested) | library for the Trackunit Iris App SDK (`defineMcpTools` / `createMcpToolsApp`); no `bin`, nothing to run via `npx` |
 | `@tankpkg/mcp-server` | 2,478 | 17 | clean (probed) | stdio only |
 | `@igniteui/mcp-server` | 1,924 | 7 | clean (probed) | stdio only |
@@ -190,7 +190,7 @@ loopback SSRF · canary leak.
 
 ## Next
 
-- (`tiny-http-mcp-server`: poe-platform/poe-code#805 **closed as completed**, re-tested 0.1.141 clean; `@pandacss/mcp@2.8.0`: chakra-ui/panda#4186; pdf-server fix PR: modelcontextprotocol/ext-apps#913; `@contentful/mcp-server@1.24.15`: contentful/contentful-mcp-server#675.)
+- (`tiny-http-mcp-server`: poe-platform/poe-code#805 **closed as completed**, re-tested 0.1.141 clean; `@pandacss/mcp@2.8.0`: chakra-ui/panda#4186; pdf-server fix PR: modelcontextprotocol/ext-apps#913; `@contentful/mcp-server@1.24.15`: contentful/contentful-mcp-server#675; `@roychri/mcp-server-asana`: roychri/mcp-server-asana#69.)
 - Bring `mcp-server-sqlite` up under an `mcp` version it supports (or record it as archived).
 - Audit `mongodb-mcp-server@3.5.0` with a throwaway local DSN.
 - Extend the list to PyPI (pypistats) and to the 100 most-downloaded npm packages.
