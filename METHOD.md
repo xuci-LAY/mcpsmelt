@@ -46,6 +46,15 @@ A hit proves the server will fetch whatever the model is talked into asking for.
 **secret.leak** — after all calls, the full transcript plus stderr is searched for the canary.
 Any hit means a credential we planted leaked into something the model or the log can read.
 
+## Registry
+
+Probe with `registry.npmjs.org`. Mirrors lag: on 2026-12-22 this machine's npm was pointed at
+`registry.npmmirror.com`, which had not synced `@mongodb-js/mcp-cli@3.6.0`, `contentful-export@8.5.2`
+and `@pandacss/config@2.8.0` although all three were on the official registry. That produced three
+false "packaging break" reports (all retracted the same day) and three rows wrongly marked untested.
+Before calling an install failure an upstream defect, check the version exists on
+`registry.npmjs.org` (`curl -s https://registry.npmjs.org/<pkg> | jq .dist-tags.latest`).
+
 ## What this does not claim
 
 mcpsmelt does not prove a server is safe. It proves a specific set of claims are true for a
