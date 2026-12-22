@@ -42,6 +42,10 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@mui/mcp` | 23,755 | 3 | clean（已探针） | 中小样本 |
 | `@apify/actors-mcp-server` | 28,515 | — | needs credentials（未测） | 握手前即退出：`APIFY_TOKEN is required but not set` |
 | `@heroku/mcp-server` | 11,622 | 35 | clean（已探针） | 无 Heroku 凭据也能启动 |
+| `@mapbox/mcp-server` | 7,246 | 39 | clean（已探针） | 无 Mapbox token 也能启动 |
+| `@browserstack/mcp-server` | 31,280 | — | timeout（未测） | 裸 `npx -y` 握手超时 |
+| `@anyproto/anytype-mcp` | 42,419 | — | needs credentials（未测） | 握手前打印 `Can't connect to API. Please ensure Anytype is running and reachable.` |
+| `argocd-mcp` | 10,197 | — | won't start（未测） | 必须带参数：`Not enough non-option arguments: got 0, need at least 1` |
 
 ## 这张表说明了什么
 
