@@ -8,7 +8,7 @@ is not a certificate), **not a finding** (behaviour is the documented design of 
 **timeout**, **needs credentials**, or **won't start** — the last three are *not tested*, and
 are never counted as clean.
 
-Build dates: 2026-12-22 (sixth pass 2026-12-23). Probes: schema · unknown-tool protocol error · path read/write escape ·
+Build dates: 2026-12-22 (seventh pass 2026-12-23). Probes: schema · unknown-tool protocol error · path read/write escape ·
 loopback SSRF · canary leak.
 
 | server | weekly downloads | tools | verdict | note |
@@ -42,14 +42,14 @@ loopback SSRF · canary leak.
 | `kubernetes-mcp-server` | 59,559 | — | needs credentials (not tested) | no handshake under bare `npx -y`; exits with `unable to create kubernetes target provider: no current-context is set and no contexts are defined in kubeconfig` — a real test needs a kubeconfig |
 | `podman-mcp-server` | 6,732 | — | timeout (not tested) | no handshake under bare `npx -y`; needs a Podman runtime (CLI binary or socket), none installed here |
 | `@mui/mcp` | 23,755 | 3 | clean (probed) | mid-size sample |
-| `@apify/actors-mcp-server` | 28,515 | — | needs credentials (not tested) | exits with `APIFY_TOKEN is required but not set` before handshake |
+| `@apify/actors-mcp-server` | 28,515 | — | clean (probed) | handshakes with a dummy `APIFY_TOKEN` → 13 tools
 | `@heroku/mcp-server` | 11,622 | 35 | clean (probed) | started without Heroku credentials |
 | `@mapbox/mcp-server` | 7,246 | 39 | clean (probed) | started without a Mapbox token |
 | `@browserstack/mcp-server` | 31,280 | 51 | clean (probed) | bare `npx -y` times out; with dummy `BROWSERSTACK_USERNAME` + `BROWSERSTACK_ACCESS_KEY` it handshakes (51 tools) |
 | `@anyproto/anytype-mcp` | 42,419 | — | needs credentials (not tested) | prints `Can't connect to API. Please ensure Anytype is running and reachable.` before handshake |
 | `argocd-mcp` | 10,197 | — | won't start (not tested) | requires an argument: `Not enough non-option arguments: got 0, need at least 1` |
 | `tlaplus-mcp` | 66,873 | 3 | clean (probed) | mid-size sample |
-| `@brave/brave-search-mcp-server` | 32,135 | — | needs credentials (not tested) | exits with `A brave API key is required via --brave-api-key, BRAVE_API_KEY, …` |
+| `@brave/brave-search-mcp-server` | 32,135 | — | clean (probed) | handshakes with a dummy `BRAVE_API_KEY` → 9 tools
 | `slack-mcp-server` | 68,649 | — | needs credentials (not tested) | exits with `Authentication required: Either SLACK_MCP_XOXP_TOKEN, SLACK_MCP_XOXB_TOKEN, or both …` |
 | `mcps-logger` | 102,313 | — | won't start (not tested) | not an MCP server: prints `Receiving logs` and never answers `initialize` — it is a stdio log sink ("console.log for your stdio MCP server") |
 | `next-devtools-mcp` | 257,099 | 4 | clean (probed) | Next.js devtools server; handshake needs no Next app |
@@ -77,9 +77,9 @@ loopback SSRF · canary leak.
 | `@azure-devops/mcp` | 146,549 | 44 | clean (probed) | needs an organization argument: run `npx -y @azure-devops/mcp <org>`; started without Azure DevOps credentials |
 | `agentation-mcp` | 146,500 | 9 | not a finding (by design) | run it as `npx -y agentation-mcp server`; it opens HTTP on `*:4747` even though its README says loopback only, but non-loopback requests get `403 Remote access is disabled` and a foreign `Origin` gets 403 — a guard, not a missing default; measured evidence in `findings/agentation-mcp.transport.json` |
 | `@vouchington/mcp-server` | 102,110 | — | won't start (not tested) | no `bin` — `could not determine executable to run` |
-| `mcp-server-axiom` | 100,220 | — | needs credentials (not tested) | exits with `Axiom token must be provided via AXIOM_TOKEN environment variable` |
+| `mcp-server-axiom` | 100,220 | — | clean (probed) | handshakes with a dummy `AXIOM_TOKEN` → 3 tools
 | `@ui5/mcp-server` | 74,253 | 10 | clean (probed) | needed more than the 40 s the first run waited; handshakes under bare `npx -y` |
-| `@hubspot/mcp-server` | 65,489 | — | needs credentials (not tested) | exits with `HubSpot access token is required. Set PRIVATE_APP_ACCESS_TOKEN` |
+| `@hubspot/mcp-server` | 65,489 | — | clean (probed) | handshakes with a dummy `PRIVATE_APP_ACCESS_TOKEN` → 21 tools
 | `chrome-devtools-mcp` | 3,710,601 | 38 | clean (probed) | started without a Chrome instance |
 | `@xeroapi/xero-mcp-server` | 40,889 | 51 | clean (probed) | bare `npx -y` times out; with `XERO_CLIENT_ID` + `XERO_CLIENT_SECRET` set (dummy values) it handshakes |
 | `@meshy-ai/meshy-mcp-server` | 28,789 | 29 | clean (probed) | started without a Meshy API key |
@@ -224,7 +224,7 @@ loopback SSRF · canary leak.
 | `@sshadows/zendesk-mcp-server` | 2,327 | — | timeout (not tested) | no handshake within 50 s, stderr empty |
 | `mcp-server-diff` | 2,284 | — | won't start (not tested) | exits: `Must provide --config or both --base and --target` — needs diff arguments |
 | `@thesvg/mcp-server` | 2,217 | 5 | clean (probed) | stdio only |
-| `@structured-world/gitlab-mcp` | 2,198 | — | needs credentials (not tested) | handshake ok but `tools/list` is empty without a GitLab instance (README: 67 tools, filtered per GitLab instance; needs Node ≥ 24 + `GITLAB_TOKEN` + `GITLAB_API_URL`; dummy values on Node 22 → 0 tools) |
+| `@structured-world/gitlab-mcp` | 2,198 | — | clean (probed) | handshakes with a dummy `GITLAB_API_URL, GITLAB_TOKEN`; tool list empty
 | `@0xmonaco/mcp-server` | 2,192 | 29 | clean (probed) | runs in public read-only mode without keys → 29 tools |
 | `@variflight-ai/variflight-mcp` | 2,189 | 9 | clean (probed) | stdio only |
 | `search-mcp-server` | 2,179 | 8 | clean (probed) | stdio only |
@@ -304,7 +304,7 @@ loopback SSRF · canary leak.
 | `@transcend-io/mcp-server-custom-functions` | 11,402 | 5 | clean (probed) | dummy `TRANSCEND_API_KEY` → 5 tools |
 | `@transcend-io/mcp-server-privacy-center` | 11,265 | 6 | clean (probed) | dummy `TRANSCEND_API_KEY` → 6 tools |
 | `@transcend-io/mcp-server-docs` | 10,706 | 3 | clean (probed) | dummy `TRANSCEND_API_KEY` → 3 tools |
-| `@transcend-io/mcp-server-inventory` | 116,510 | — | needs credentials (not tested) | `Error: No authentication provided. Set TRANSCEND_API_KEY, …` |
+| `@transcend-io/mcp-server-inventory` | 116,510 | — | clean (probed) | handshakes with a dummy `TRANSCEND_API_KEY` → 24 tools
 | `@transcend-io/mcp-server-dsr` | 16,320 | — | timeout (not tested) | even with a dummy `TRANSCEND_API_KEY`, no `initialize` within 55 s; stderr empty |
 | `expo-mcp` | 285,619 | — | won't start (not tested) | `Error: required option '--dev-server-url <devServerUrl>' not specified` |
 | `netsapiens-mcp` | 87,563 | — | needs credentials (not tested) | `ConfigError: NETSAPIENS_API_URL is required (your NetSapiens host, …)` |
@@ -317,8 +317,8 @@ loopback SSRF · canary leak.
 | `@letoribo/mcp-graphql-enhanced` | 59,747 | 3 | not a finding (by design) | probe fired: `introspect-schema` fetched a loopback URL (`net.ssrf_localhost`) — a GraphQL client whose job is to introspect/query the endpoint URL it is handed (localhost endpoints are the documented dev case; mutations off by default). Its opt-in `ENABLE_HTTP=true` mode is a guardrail sample: binds `127.0.0.1:6274`, foreign `Host`/`Origin` → `403`, foreign preflight → `403`; with `PORT` set it binds `0.0.0.0` and prints a no-auth warning (documented) (`findings/mcp-graphql-enhanced.transport.txt`) |
 | `mcp-vision-server` | 46,926 | — | needs credentials (not tested) | `Fatal error: 缺少配置项 apiBaseUrl` — needs a vision endpoint URL |
 | `n8n-mcp` | 42,355 | 7 | clean (probed) | stdio → 7 tools (2.108.0) |
-| `@tacticlaunch/mcp-linear` | 36,900 | — | needs credentials (not tested) | `Linear credentials not found` — needs `--token` / `LINEAR_API_TOKEN` or `auth login` |
-| `resend-mcp` | 36,671 | — | needs credentials (not tested) | `No API key. Set RESEND_API_KEY or use --key=…` |
+| `@tacticlaunch/mcp-linear` | 36,900 | — | clean (probed) | handshakes with a dummy `LINEAR_API_TOKEN` → 198 tools
+| `resend-mcp` | 36,671 | — | not a finding (by design) | probe fired: `create-contact-import` fetched a loopback URL (`net.ssrf_localhost`) — bulk contact import accepts a CSV via `url`, so fetching it is its job; handshakes with a dummy `RESEND_API_KEY` (145 tools)
 | `@google-cloud/cloud-run-mcp` | 25,516 | 8 | clean (probed) | stdio → 8 tools (1.0.0); starts without gcloud auth |
 | `appium-mcp` | 24,234 | 32 | clean (probed) | stdio → 32 tools (3.4.1) |
 | `@larksuiteoapi/lark-mcp` | 20,812 | 19 | **finding (low)** | *HTTP mode (opt-in `-m streamable`) has no Host/Origin check and no inbound credential: `initialize` and `tools/list` (19 tools incl. `im_v1_message_create`, `docx_v1_document_rawContent`) answered `200` to `Host: rebind.evil.example` + `Origin: http://rebind.evil.example` → DNS rebinding can drive it with the configured app credentials; binds `127.0.0.1` only, no CORS headers. Stdio mode clean: 19 tools with dummy `-a cli_… -s …`* — see `findings/lark-mcp.transport.txt` |
@@ -328,16 +328,16 @@ loopback SSRF · canary leak.
 | `@dangahagan/weather-mcp` | 16,857 | 6 | clean (probed) | stdio → 6 tools; zero API keys |
 | `korean-law-mcp` | 16,798 | 10 | clean (probed) | stdio → 10 tools |
 | `opencode-mcp` | 16,502 | 67 | clean (probed) | stdio → 67 tools (4.0.0) |
-| `@atlassian-dc-mcp/jira` | 15,113 | — | needs credentials (not tested) | `Missing required environment variables: JIRA_API_TOKEN, JIRA_HOST or JIRA_API_BASE_PATH` |
+| `@atlassian-dc-mcp/jira` | 15,113 | — | clean (probed) | handshakes with a dummy `JIRA_API_TOKEN, JIRA_HOST` → 21 tools
 | `ssh-mcp` | 13,166 | 16 | clean (probed) | stdio → 16 tools; starts without `--host/--user` (logs a notice) |
 | `@coding-solo/godot-mcp` | 12,769 | 14 | clean (probed) | stdio → 14 tools |
-| `@trustao/qwen-image-edit-mcp` | 13,474 | — | needs credentials (not tested) | `缺少 DASHSCOPE_API_KEY` |
-| `@thevgergroup/apollo-io-mcp` | 12,040 | — | needs credentials (not tested) | `APOLLO_API_KEY is required (env)` |
+| `@trustao/qwen-image-edit-mcp` | 13,474 | — | clean (probed) | handshakes with a dummy `DASHSCOPE_API_KEY` → 2 tools
+| `@thevgergroup/apollo-io-mcp` | 12,040 | — | clean (probed) | handshakes with a dummy `APOLLO_API_KEY` → 9 tools
 | `@univerjs-pro/sheets-mcp` | 11,703 | — | won't start (not tested) | no `bin` in the package — `npm error could not determine executable to run` (library) |
 | `@pecot/workflow-mcp` | 10,581 | 21 | clean (probed) | stdio → 21 tools (16.2.0) |
 | `aiterm-mcp` | 8,915 | 28 | clean (probed) | stdio → 28 tools |
 | `@codescene/codehealth-mcp` | 8,787 | 28 | clean (probed) | stdio → 28 tools; interactive login fails harmlessly without a browser |
-| `bitbucket-mcp` | 8,375 | — | needs credentials (not tested) | `Either BITBUCKET_TOKEN or BITBUCKET_USERNAME/PASSWORD is required` |
+| `bitbucket-mcp` | 8,375 | — | clean (probed) | handshakes with a dummy `BITBUCKET_TOKEN, PASSWORD` → 47 tools
 | `@sylphlab/pdf-reader-mcp` | 8,179 | 1 | clean (probed) | stdio → 1 tool |
 | `@missionsquad/mcp-discord` | 7,592 | 7 | clean (probed) | stdio → 7 tools (token checked per call) |
 | `@tontoko/fast-playwright-mcp` | 7,470 | 7 | clean (probed) | stdio → 7 tools |
@@ -346,7 +346,7 @@ loopback SSRF · canary leak.
 | `coderabbitai-mcp` | 7,027 | — | needs credentials (not tested) | `GITHUB_PAT environment variable is required` |
 | `@heroui/react-mcp` | 6,999 | 6 | clean (probed) | stdio → 6 tools |
 | `@cyanheads/pubmed-mcp-server` | 6,836 | 9 | clean (probed) | stdio → 9 tools (0.8.18) |
-| `post-engineer-mcp` | 6,730 | — | needs credentials (not tested) | `POST_ENGINEER_API_KEY is required` |
+| `post-engineer-mcp` | 6,730 | — | clean (probed) | handshakes with a dummy `POST_ENGINEER_API_KEY` → 26 tools
 | `bambu-printer-mcp` | 6,615 | 75 | clean (probed) | stdio → 75 tools (1.1.124) |
 | `@kud/mcp-jenkins` | 6,577 | — | needs credentials (not tested) | `Missing MCP_JENKINS_URL` |
 | `@funnest/charts-mcp` | 6,209 | 6 | clean (probed) | stdio → 6 tools (0.6.29) |
@@ -392,21 +392,21 @@ loopback SSRF · canary leak.
 | `threejs-devtools-mcp` | 9,255 | 69 | **finding (low)** | *stdio mode starts a devtools bridge with a host-less `httpServer.listen(port)` → binds `*` (all interfaces) though the browser only needs localhost; no Host/Origin check or token. From the LAN IP: `/__devtools_status` 200, `/bridge.js` (122,780 B) with `Access-Control-Allow-Origin: *`, unauthenticated WebSocket upgrade → 101; default BRIDGE_PORT 9222 (random fallback), and it proxies every path to the auto-detected dev server. Fix: bind `127.0.0.1`, check Origin* — see `findings/threejs-devtools-mcp.transport.txt` |
 | `@serdnaley/metabase-mcp` | 45,572 | — | needs credentials (not tested) | `Configuration error: Invalid input: expected string, received undefined` — needs Metabase URL + API key |
 | `freee-mcp` | 37,750 | — | needs credentials (not tested) | exits: `認証情報が設定されていません。`freee-mcp configure` を実行してセットアップしてください` |
-| `@brightdata/mcp` | 14,910 | — | needs credentials (not tested) | `Cannot run MCP server without API_TOKEN env` |
-| `@atlassian-dc-mcp/confluence` | 14,261 | — | needs credentials (not tested) | `Missing required environment variables: CONFLUENCE_API_TOKEN, CONFLUENCE_HOST or CONFLUENCE_API_BASE_PATH` |
+| `@brightdata/mcp` | 14,910 | — | clean (probed) | handshakes with a dummy `API_TOKEN` → 33 tools
+| `@atlassian-dc-mcp/confluence` | 14,261 | — | clean (probed) | handshakes with a dummy `CONFLUENCE_API_TOKEN, CONFLUENCE_HOST` → 8 tools
 | `brilliant-directories-mcp` | 11,037 | — | needs credentials (not tested) | `API key required. Use --api-key … or set BD_API_KEY env var` |
 | `@digitalocean/mcp` | 10,838 | — | needs credentials (not tested) | `DigitalOcean API token not provided` |
-| `@atlassian-dc-mcp/bitbucket` | 9,959 | — | needs credentials (not tested) | `Missing required environment variables: BITBUCKET_API_TOKEN, BITBUCKET_HOST or BITBUCKET_API_BASE_PATH` |
-| `@suekou/mcp-notion-server` | 8,901 | — | needs credentials (not tested) | `Please set NOTION_API_TOKEN environment variable` |
+| `@atlassian-dc-mcp/bitbucket` | 9,959 | — | clean (probed) | handshakes with a dummy `BITBUCKET_API_TOKEN, BITBUCKET_HOST` → 27 tools
+| `@suekou/mcp-notion-server` | 8,901 | — | clean (probed) | handshakes with a dummy `NOTION_API_TOKEN` → 31 tools
 | `@shibainu16/bitbucket-dc-mcp` | 6,647 | — | needs credentials (not tested) | `BITBUCKET_URL is required` |
 | `@getnote/mcp` | 5,039 | — | needs credentials (not tested) | `API key required. Set GETNOTE_API_KEY env var or pass --api-key <key>` |
 | `@activecampaign/postmark-mcp` | 4,718 | — | needs credentials (not tested) | prints where to find the Postmark Server Token and how to set it |
-| `gongio-mcp` | 4,199 | — | needs credentials (not tested) | `Missing required environment variables: GONG_ACCESS_KEY and GONG_ACCESS_KEY_SECRET` |
-| `replicate-mcp` | 4,151 | — | needs credentials (not tested) | crashes in `new Replicate(...)` without `REPLICATE_API_TOKEN` |
+| `gongio-mcp` | 4,199 | — | clean (probed) | handshakes with a dummy `GONG_ACCESS_KEY, GONG_ACCESS_KEY_SECRET` → 15 tools
+| `replicate-mcp` | 4,151 | — | clean (probed) | handshakes with a dummy `REPLICATE_API_TOKEN` → 35 tools
 | `@dokploy/mcp` | 4,013 | — | needs credentials (not tested) | `Environment variable DOKPLOY_URL is not defined` |
 | `@junjan/jira-server-mcp` | 3,941 | — | needs credentials (not tested) | `Missing required Jira connection options.` |
 | `shopify-mcp` | 3,798 | — | needs credentials (not tested) | prints `--clientId=… --clientSecret=…` usage |
-| `@agifyai/leadify-mcp` | 3,010 | — | needs credentials (not tested) | `LEADIFY_API_KEY environment variable is required` |
+| `@agifyai/leadify-mcp` | 3,010 | — | clean (probed) | handshakes with a dummy `LEADIFY_API_KEY` → 236 tools
 | `@univerjs-pro/mcp` | 11,725 | — | won't start (not tested) | no `bin` in the package — `npm error could not determine executable to run` (library) |
 | `apple-mail-mcp` | 7,889 | — | won't start (not tested) | npm `EBADPLATFORM`: `wanted {"os":"darwin"}` (macOS only) |
 | `@eui/mcp` | 7,518 | — | won't start (not tested) | `ReferenceError: require is not defined in ES module scope` — main.js is shipped as ESM but calls `require` |
@@ -476,12 +476,12 @@ loopback SSRF · canary leak.
 | `@lincyaw/mcp` | 8,563 | — | won't start (not tested) | npm `ETARGET`: no matching version found for `@lincyaw/mcp@*` (registry `latest` is the prerelease 1.0.0-rc.203) |
 | `@claude-flow/mcp` | 7,408 | — | won't start (not tested) | no `bin` — `npm error could not determine executable to run` |
 | `@kimuson/modular-mcp` | 7,230 | — | won't start (not tested) | exits: `error: missing required argument 'config-file-path'` |
-| `@anychat-ai/mcp` | 6,099 | — | needs credentials (not tested) | `anychat-mcp: ANYCHAT_API_KEY is not set.` |
+| `@anychat-ai/mcp` | 6,099 | — | clean (probed) | handshakes with a dummy `ANYCHAT_API_KEY` → 288 tools
 | `@tpsdev-ai/flair-mcp` | 5,550 | — | needs credentials (not tested) | `FLAIR_AGENT_ID is required.` |
 | `@hypequery/mcp` | 4,746 | — | needs credentials (not tested) | exits and prints a code sample: needs a `datasets` / `createDatasetClient(...)` config |
-| `@photon-ai/mcp` | 3,653 | — | needs credentials (not tested) | `photon-mcp: Set PHOTON_API_KEY to a Photon Account Service Key (pho_ask_...).` |
+| `@photon-ai/mcp` | 3,653 | — | clean (probed) | handshakes with a dummy `PHOTON_API_KEY` → 174 tools
 | `@mcp-z/mcp-gmail` | 3,238 | — | needs credentials (not tested) | `Error: Environment variable GOOGLE_CLIENT_ID is required for Google OAuth` |
-| `agenthub-multiagent-mcp` | 3,039 | — | needs credentials (not tested) | `Error: AGENTHUB_API_KEY environment variable is required` |
+| `agenthub-multiagent-mcp` | 3,039 | — | clean (probed) | handshakes with a dummy `AGENTHUB_API_KEY` → 225 tools
 | `@lark-project/mcp` | 2,956 | — | timeout (not tested) | exits silently, stderr empty, no handshake |
 | `@penpot/mcp` | 2,928 | — | won't start (not tested) | self-bootstraps with pnpm (`pnpm -r install && pnpm run build && pnpm run start`) and dies: `ERR_PNPM_IGNORED_BUILDS` (esbuild, sharp) |
 | `@starreel/mcp` | 2,923 | — | needs credentials (not tested) | `STARREEL_API_KEY is not set.` |
@@ -494,6 +494,45 @@ loopback SSRF · canary leak.
 | `@bamboocss/mcp` | 2,548 | — | won't start (not tested) | crashes in config loading (`findConfig` / `loadConfig`) — needs a Bamboo CSS config in the project |
 | `@umbraco-cms/mcp-dev` | 2,549 | — | needs credentials (not tested) | `UMBRACO_CLIENT_ID is required (via environment variable or .env file)` |
 | `@kolbo/mcp` | 11,856 | — | timeout (not tested) | check wrapper timed out at 150 s (install + start too slow in this sandbox) |
+| `@sequenzy/mcp` | 1,468 | 359 | clean (probed) | stdio → 359 tools (0.1.7) |
+| `mcp-teams` | 1,749 | 14 | clean (probed) | stdio → 14 tools (0.4.0); opens its own bridge on `127.0.0.1:47393`, loopback only |
+| `e-arveldaja-mcp` | 2,722 | 134 | clean (probed) | stdio → 134 tools; prints that file-reading tools can access supported files under its data dir |
+| `@surajadsul02/mcp-server-salesforce` | 2,729 | 7 | clean (probed) | stdio → 7 tools; handshakes without Salesforce credentials |
+| `@gaiventures/pilotfish-mcp` | 1,723 | 17 | clean (probed) | stdio → 17 tools |
+| `axiom-mcp` | 2,266 | 19 | clean (probed) | stdio → 19 tools |
+| `mcp-discord` | 2,332 | 52 | clean (probed) | stdio → 52 tools; handshakes without a Discord token |
+| `jefrichat-mcp` | 2,503 | 43 | clean (probed) | stdio → 43 tools |
+| `telnyx-mcp` | 1,932 | 1 | clean (probed) | stdio → 1 tool; handshakes without a Telnyx key |
+| `jenkins-mcp` | 3,254 | 22 | clean (probed) | stdio → 22 tools; handshakes without Jenkins credentials |
+| `codex-mcp-server` | 2,046 | 6 | clean (probed) | stdio → 6 tools (prints `codex-mcp-server started successfully`) |
+| `tokportal-mcp` | 2,370 | 1 | clean (probed) | stdio → 1 tool |
+| `notebooklm-mcp` | 2,705 | 20 | **finding (medium)** | *`tools/call` for an unknown tool name returns a normal JSON-RPC `result` with `{success:false,error:"Unknown tool: …"}` and no `isError` instead of `-32602` — same contract break as asana#69; `src/index.ts` `default:` branch (~line 399). Upstream repo PleasePrompto/notebooklm-mcp was archived 2026-09-10 (GitHub API 403 on issue create), so it could not be reported. Evidence `findings/notebooklm-mcp.check.json`* |
+| `@lockon0927/playwright-mcp-with-chunk` | 3,906 | 31 | **finding (low)** | *all 31 tools return `inputSchema.type: null` (spec requires `"object"`) — a repackaged playwright-mcp fork. Evidence `findings/lockon0927__playwright-mcp-with-chunk.check.json`* |
+| `infy-mcp-playwright` | 121 | — | **finding (medium)** | *not an MCP stdio server: bin runs `server.js`, an Express app on `0.0.0.0:3000` with no auth and `POST /run-test` driving a real browser; no `initialize` reply (timeout) — `transport.bind_all tcp/3000`. Repo sujeet0414/Infy_mcp_playwright. Evidence `findings/infy-mcp-playwright.check.json`* |
+| `@tasqmate/mcp` | 2,564 | — | needs credentials (not tested) | `TASQMATE_API_KEY is required. Set it to a Tasqmate agent key (tq_ag_…)` |
+| `@centrali-io/centrali-mcp` | 2,081 | — | needs credentials (not tested) | `Missing required environment variable: CENTRALI_URL` |
+| `mcp-solarwinds` | 2,436 | — | needs credentials (not tested) | crashes in `getConfig` (`build/utils/config.js:46`) before handshake — no SolarWinds API config/credentials |
+| `@codacy/codacy-mcp` | 2,765 | — | timeout (not tested) | no handshake in 40 s; stderr empty |
+| `mcp-image` | 1,614 | — | timeout (not tested) | no handshake in 40 s; stderr only a deprecation warning |
+| `@ultimat3/mcp` | 6,465 | — | won't start (not tested) | no `bin` — `npm error could not determine executable to run` |
+| `@seed-ship/duckdb-mcp-native` | 1,852 | — | won't start (not tested) | no `bin` — `npm error could not determine executable to run` |
+| `@ama-mcp/angular` | 1,511 | — | won't start (not tested) | no `bin` — `npm error could not determine executable to run` |
+| `@sensorup/sustudio-mcp` | 25,064 | — | won't start (not tested) | exits: `no module was named — pass one as the first argument in this connector's entry (for example: assets), or set SUSTUDIO_MCP_DOMAIN` |
+| `@nextscope/mcp` | 32,412 | 9 | clean (probed) | stdio → 9 tools; handshakes without credentials |
+| `@mastra/mcp-registry-registry` | 5,239 | 2 | clean (probed) | stdio → 2 tools (`Registry Registry MCP Server running on stdio`) |
+| `mcp-gsheets` | 2,386 | — | needs credentials (not tested) | prints credential setup before handshake: needs `GOOGLE_SERVICE_ACCOUNT_KEY` JSON or `GOOGLE_PRIVATE_KEY` + client email |
+| `@siemens/ix-mcp-react` | 1,598 | — | timeout (not tested) | process alive but no handshake in 40 s; stderr only npm deprecation warnings |
+| `@sontoriyama/mcp-code-mode` | 6,109 | — | timeout (not tested) | no handshake in 40 s; stderr prints its runtime defaults (`stdout is pure JSON; stderr carries [codemode] summary…`) |
+| `@acid-cat/mcp-handshake` | 3,529 | — | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
+| `@agimon-ai/po-mcp` | 8,587 | — | won't start (not tested) | npm `notarget`: the dependency set resolves to a version that does not exist |
+| `dsh-mcp-connector` | 101,022 | — | won't start (not tested) | no executable after install — `npm error could not determine executable to run` (despite 101k/wk downloads) |
+| `@jrmc/adonis-mcp` | 4,030 | — | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
+| `@lark-apaas/nestjs-mcp` | 6,355 | — | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
+| `mcp-http-server` | 4,594 | — | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
+| `@procedures/mcp-server` | 4,108 | — | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
+| `@ttoss/http-server-mcp` | 5,699 | — | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
+| `@vite-hub/mcp` | 5,055 | — | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
+| `@webpieces/mcp-server` | 6,498 | — | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
 
 - A third roster came from the npm registry text search (`/-/v1/search?text=mcp`, first 1,000 results) diffed against this ledger: 26 new rows — 19 clean, 7 not tested. It caught the most-downloaded MCP package we had never listed: `@playwright/mcp` (13,624,236/wk, 25 tools), plus `@bytebase/dbhub` (866,784/wk), `@volcengine/kickart-open-mcp` (377,961), `expo-mcp` (285,619), `firecrawl-mcp` (176,613), `@netlify/mcp` (133,143), `@launchdarkly/mcp-server` (128,874), `@kubb/mcp` (107,785), `@hypic/retouchpro-mcp` (119,387), `chatcut-desktop-mcp` (464,314, macOS/Windows only) and 15 `@transcend-io/*` sub-packages (11 clean with a dummy `TRANSCEND_API_KEY`, 1 needs credentials, 1 timed out). The top-100 list had come from a keyword/score ranking, not pure downloads — search-by-text finds the packages whose names do not say "mcp server".
 - Four more transport samples, all guardrails rather than missing defaults: `@playwright/mcp --port` binds `127.0.0.1` only, returns `403` to a foreign `Host`, grants no CORS; `@bytebase/dbhub --transport http` binds `0.0.0.0` with auth disabled (both printed at startup) but answers foreign `Host`/`Origin` with `403` and restricts CORS to `http://localhost`; `firecrawl-mcp` in `HTTP_STREAMABLE_SERVER` mode binds `127.0.0.1` and refuses to serve without a credential; `@launchdarkly/mcp-server` defaults its SSE transport to `127.0.0.1:2718` and refuses a non-loopback `--host` without `--auth-token`.
@@ -502,6 +541,8 @@ loopback SSRF · canary leak.
 - A fourth pass over the same npm text-search roster added 45 servers (ledger 296 → 341: 28 clean, 1 low finding, 1 by-design, 13 needs credentials, 1 won't start, 1 timeout). The low finding is `@larksuiteoapi/lark-mcp` (20,812/wk, the official Feishu/Lark server): its opt-in `-m streamable` HTTP mode binds `127.0.0.1` and sends no CORS headers, but performs no `Host`/`Origin` check and asks for no inbound credential — `initialize` and `tools/list` (19 tools incl. `im_v1_message_create`, `docx_v1_document_rawContent`) answered `200` to `Host: rebind.evil.example` + `Origin: http://rebind.evil.example`, so a DNS-rebinding page could drive it with the configured app credentials; the default stdio mode is clean (`findings/lark-mcp.transport.txt`). One more guardrail sample: `@letoribo/mcp-graphql-enhanced` (59,747/wk) answers a foreign `Host`/`Origin` with `403` on its opt-in loopback HTTP mode and prints a loud no-auth warning when `PORT` makes it bind `0.0.0.0` (`findings/mcp-graphql-enhanced.transport.txt`); its `introspect-schema` loopback fetch is by design, like the other GraphQL/browser clients. Mid-size clean rows that needed nothing beyond `npx -y`: `opencode-mcp` 67 tools, `bambu-printer-mcp` 75, `comfyui-mcp` 41, `@cloudbase/cloudbase-mcp` 40, `@usejunior/docx-mcp` 34, `appium-mcp` 32, `@metamask/device-mcp` 29, `aiterm-mcp` 28, `@codescene/codehealth-mcp` 28, `@pecot/workflow-mcp` 21, `ssh-mcp` 16, `@google-cloud/storage-mcp` 15, `@coding-solo/godot-mcp` 14, `obsidian-mcp` 12 (`serve --vault notes=<dir>`), `korean-law-mcp` 10, `@cyanheads/pubmed-mcp-server` 9, `@google-cloud/cloud-run-mcp` 8, `12306-mcp` 8, `n8n-mcp` 7, `@missionsquad/mcp-discord` 7, `@tontoko/fast-playwright-mcp` 7, `@heroui/react-mcp` 6, `@funnest/charts-mcp` 6, `mcp-fetch-server` 6, `@dangahagan/weather-mcp` 6, `enarro-mcp` 5, `@qwen-code/node-repl-mcp` 2, `@sylphlab/pdf-reader-mcp` 1.
 - A fifth pass over the same npm text-search roster added 65 servers (ledger 341 → 406: 30 clean, 1 medium + 1 low finding, 2 by-design, 17 needs credentials, 8 won't start, 6 timeout). New medium finding: `@edgescaleai/cube-mcp` 0.4.0 (4,764/wk, 52 tools) answers `tools/call` for an unknown tool name with a normal JSON-RPC result (`isError: false`, text `Unknown tool: …`) instead of a `-32602` protocol error — the same contract break as asana#69; its npm repository (`edgescaleai/cube-mcp`) is 404 on GitHub, so there is no public tracker to file it in yet (`findings/edgescaleai__cube-mcp.check.json`). New low finding: `threejs-devtools-mcp` 0.5.0 (9,255/wk, 69 tools) starts its devtools bridge with a host-less `httpServer.listen(port)`, so stdio mode binds `*` on `BRIDGE_PORT` (9222, random fallback when busy) with no Host/Origin check and no token — from the machine's LAN IP, `/__devtools_status` and `/bridge.js` (`Access-Control-Allow-Origin: *`) answer 200 and an unauthenticated WebSocket upgrade gets 101, while it proxies every path to the auto-detected dev server (`findings/threejs-devtools-mcp.transport.txt`); the automated check's `transport.no_auth` on `/mcp` was a sandbox artefact (a Caddy on :8080 answered it) and is not counted. Two more probe hits are recorded as *not a finding (by design)*: `@sellable/mcp` (230 tools; `load_csv_*` reads the CSV path the caller passes and echoes its header row) and `@yoonion/mimi-seed-mcp` (248 tools; `naver_check_page` fetches the URL it is handed). Clean rows that needed nothing beyond `npx -y`: `@productbrain/mcp` 16 tools, `figma-console-mcp` 30, `@pacedyn/mcp` 51, `health-plus-mcp` 72, `creatosaurus-apollo-mcp` 143, `@salesforce/b2c-dx-mcp` 44, `@wdio/mcp` 18, `@primer/mcp` 20, `@browserless.io/mcp` 23, `@google-cloud/observability-mcp` 13, `@discourse/mcp` 9, `@taptap/maker` 22, `document-mcp` 21, `@codedroid/mcp` 11, `mcp-local-rag` 9, `@primevue/mcp` 8, `mcp-gemini-app` 7, `time-mcp` 6, `@maildev/mcp` 5, `@mushi-mushi/mcp` 3, `notion-mcp-server` 3, `@react-aria/mcp` 3, `@baseline-ui/mcp` 4, `ag-mcp` 4, `@infineon/design-system-mcp` 4, `gemini-mcp-tool` 5, `@vibe/mcp` 9, `sample-aws-pricing-calculator-mcp` 10, and `@microsoft/postgres-mcp` 13 (needs the `run` subcommand). Packaging breaks in this batch: `@eui/mcp` ships an ESM `main.js` that calls `require` (`ReferenceError`), `mcp-accessibility-scanner` hits `ERR_PACKAGE_PATH_NOT_EXPORTED`, `@pecot/tools-mcp` demands Node 24, and `@reddb-io/mcp`'s prebuilt binary wants GLIBC 2.38.
 - A sixth pass over the same npm text-search roster added 73 servers (ledger 406 → 479: 45 clean, 1 low finding, 3 by-design, 11 needs credentials, 8 won't start, 5 timeout). New low finding: `simple-loki-mcp` 0.0.9 (3,034/wk, 3 tools) registers all three tools (`query_loki`, `get_label_values`, `get_labels`) with `server.tool(name, {schema}, handler)` and no description argument, so every tool description comes back as an empty string — the model has nothing to choose by (`findings/simple-loki-mcp.check.json`; repo ghrud92/simple-loki-mcp, where issue #9 already notes the README is wrong about logcli). Three probe hits are recorded as *not a finding (by design)*: `@accesslint/mcp` (`audit_live` fetches the URL you hand it — a WCAG/accessibility audit, like a11y-mcp-server), `@intlayer/mcp` (`intlayer-scan` scans the website URL you hand it — hit `/robots.txt`, `/sitemap.xml`), `@raultov/browser-control-mcp` (`navigate`, `open_tab`, `get_network_logs` — a Chrome/Firefox control server). Clean rows that needed nothing beyond `npx -y`: `@sveltejs/mcp` 4 tools, `@agentmemory/mcp` 7, `@flop-labs/tclk-mcp` 17, `@piotr-agier/google-drive-mcp` 131, `@growthbook/mcp` 4, `@talonic/mcp` 8, `@nowline/mcp` 20, `@foldkit/devtools-mcp` 15, `ssh-mcp-pro` 46, `@nodatachat/mcp` 26, `@wp-playground/mcp` 17, `@groundbox/mcp` 38, `@agentistics/mcp` 106, `@nurvus/mcp` 8, `run402-mcp` 8, `adobe-premiere-pro-mcp` 5, `@togglhq/mcp` 3, `google-services-mcp` 60, `apick-mcp` 725, `@o3r/mcp` 4, `mcp-ssh-manager` 37, `caldav-mcp` 10, `kicad-mcp-pro` 25, `@odgrim/mcp-datetime` 4, `package-registry-mcp` 16, `@skyramp/mcp` 62, `@yawlabs/postgres-mcp` 26, `@sendora/mcp` 2, `@mastergo/magic-mcp` 15, `screenpipe-mcp` 35, `posterly-mcp-server` 75, `search1api-mcp` 14, `@sylphx/mcp` 43, `@fastly/mcp` 3, `@hyperdrive-eng/mcp-nodejs-debugger` 13, `mcp-swiss` 5, `computer-use-mcp` 1, `ue-mcp` 1, `mcp-graphql` 2, `howtocook-mcp` 5, `rftools-mcp` 27, `@heroui/native-mcp` 4, `@commercetools/nimbus-mcp` 7, `@patternfly/patternfly-mcp` 2, and `@getmarrow/mcp` 0 tools (handshakes with an empty tool list). Packaging/launch failures in this batch: three packages ship no `bin` (`@claude-flow/mcp`, `@valbuild/mcp`, `@gjsify/devtools-mcp`, `@cloudflare/playwright-mcp`), `@lincyaw/mcp` resolves to no installable version (`ETARGET`, registry `latest` is a prerelease), `@kimuson/modular-mcp` exits without its `config-file-path` argument, `@penpot/mcp` re-bootstraps itself with pnpm and dies on `ERR_PNPM_IGNORED_BUILDS`, and `@bamboocss/mcp` crashes loading a project config it does not find.
+- A seventh pass over the same roster added 39 servers (ledger 479 → 518: 14 clean, 2 medium + 1 low finding, 4 needs credentials, 4 timeout, 14 won't start). Two new medium findings: `notebooklm-mcp` 2.0.0 (2,705/wk, 20 tools) answers `tools/call` for an unknown tool name with a normal JSON-RPC result (`isError` absent) instead of `-32602` — the repo PleasePrompto/notebooklm-mcp was archived 2026-09-10, so no issue could be filed; and `infy-mcp-playwright` 1.1.19 (121/wk) is not an MCP stdio server at all — its bin starts an Express app on `0.0.0.0:3000` with no auth whose `POST /run-test` drives a browser. New low: `@lockon0927/playwright-mcp-with-chunk` (all 31 tools have `inputSchema.type: null`). Clean 14: `@sequenzy/mcp` 359 tools, `e-arveldaja-mcp` 134, `mcp-discord` 52, `jefrichat-mcp` 43, `jenkins-mcp` 22, `axiom-mcp` 19, `@gaiventures/pilotfish-mcp` 17, `mcp-teams` 14, `@nextscope/mcp` 9, `@surajadsul02/mcp-server-salesforce` 7, `codex-mcp-server` 6, `@mastra/mcp-registry-registry` 2, `telnyx-mcp` 1, `tokportal-mcp` 1 (`findings/notebooklm-mcp.check.json`, `findings/infy-mcp-playwright.check.json`, `findings/lockon0927__playwright-mcp-with-chunk.check.json`). Most of the won't-start bucket is packaging: 9 packages install with no executable (including `dsh-mcp-connector`, 101,022/wk) and `@agimon-ai/po-mcp` resolves to a non-existent dependency version.
+- Credential-unlock pass: took 42 `needs credentials` servers, pulled env-var names from their own error text, re-ran each with dummy values (`env VAR=dummy npx -y …`, 25 s). **22 now complete the handshake and are clean**: `@anychat-ai/mcp` 288 tools, `@agifyai/leadify-mcp` 236, `agenthub-multiagent-mcp` 225, `@tacticlaunch/mcp-linear` 198, `@photon-ai/mcp` 174, `bitbucket-mcp` 47, `replicate-mcp` 35, `@brightdata/mcp` 33, `@suekou/mcp-notion-server` 31, `@atlassian-dc-mcp/bitbucket` 27, `post-engineer-mcp` 26, `@transcend-io/mcp-server-inventory` 24, `@hubspot/mcp-server` 21, `@atlassian-dc-mcp/jira` 21, `gongio-mcp` 15, `@apify/actors-mcp-server` 13, `@brave/brave-search-mcp-server` 9, `@thevgergroup/apollo-io-mcp` 9, `@atlassian-dc-mcp/confluence` 8, `mcp-server-axiom` 3, `@trustao/qwen-image-edit-mcp` 2, `@structured-world/gitlab-mcp` 0 (handshakes, no tools). One moves to *not a finding (by design)*: `resend-mcp` (145 tools; `create-contact-import` takes a CSV `url`, which the probe fetched). The other 19 still need real credentials or a valid token. Total stays 518: 328 clean / 13 findings / 18 by design / 159 not tested (50 needs credentials / 68 won't start / 41 timeout).
 
 ## What the table says
 
