@@ -119,7 +119,7 @@ No Host/Origin check and no token: from the LAN IP, `/__devtools_status` and `/b
 (`Access-Control-Allow-Origin: *`) answer `200`, and an unauthenticated WebSocket upgrade gets
 `101`. Every path is proxied to the auto-detected dev server.
 
-**Upstream:** https://github.com/DmitriyGolub/threejs-devtools-mcp (issue #11 filed 2026-12-23).
+**Upstream:** https://github.com/DmitriyGolub/threejs-devtools-mcp/issues/11 (filed 2026-12-23).
 
 **Build tested:** 0.5.0, stdio bin (`npx -y threejs-devtools-mcp`), Linux.
 
@@ -184,8 +184,10 @@ with no auth and no Host/Origin check. `POST /run-test` drives a real browser (`
 `press`, `screenshot`, …). Launched the way an MCP client launches stdio servers, it never
 answers `initialize` and exposes the API to the LAN meanwhile.
 
-**Upstream:** https://github.com/sujeet0414/Infy_mcp_playwright (issue not filed yet).
+**Upstream:** https://github.com/sujeet0414/Infy_mcp_playwright/issues/2 (filed 2026-12-23).
 **Build tested:** 1.1.19, `npx -y infy-mcp-playwright`, Linux.
 **Evidence:** `findings/infy-mcp-playwright.check.json` (`transport.bind_all tcp/3000`, `alive_at_end: true`).
 
 Fix: either ship a real stdio MCP entrypoint, or bind `127.0.0.1` and require a token on `/run-test`.
+
+[End of file.]
