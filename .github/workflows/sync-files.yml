@@ -1,0 +1,31 @@
+name: sync-files
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-files.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch files
+        run: |
+          set -e
+          curl -fsSL 'https://aka.doubaocdn.com/s/5NLJYkGZul' -o LEDGER.md
+          curl -fsSL 'https://aka.doubaocdn.com/s/12mVvmBGUJ' -o LEDGER.zh-CN.md
+          curl -fsSL 'https://aka.doubaocdn.com/s/qIZupLZZj3' -o findings/momen-mcp.check.json
+          curl -fsSL 'https://aka.doubaocdn.com/s/ja5aJAGVDF' -o findings/momen-mcp.raw.jsonl
+          curl -fsSL 'https://aka.doubaocdn.com/s/O5VkyByinO' -o findings/agent-infra__mcp-server-browser.check.json
+          curl -fsSL 'https://aka.doubaocdn.com/s/2f5rFAn2XH' -o findings/agent-infra__mcp-server-browser.raw.jsonl
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || git commit -m 'Round 10: ledger 584 -> 620 (momen-mcp + agent-infra browser by design) + evidence'
+          git push
