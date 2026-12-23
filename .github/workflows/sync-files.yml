@@ -1,0 +1,31 @@
+name: sync-files
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-files.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch files
+        run: |
+          set -e
+          curl -fsSL 'https://aka.doubaocdn.com/s/6XbV8Gh241' -o LEDGER.md
+          curl -fsSL 'https://aka.doubaocdn.com/s/VJzQu4hQhz' -o LEDGER.zh-CN.md
+          curl -fsSL 'https://aka.doubaocdn.com/s/34as9dg3Mr' -o findings/aiondadotcom__mcp-ssh.check.json
+          curl -fsSL 'https://aka.doubaocdn.com/s/R2OD2UpFqY' -o findings/aiondadotcom__mcp-ssh.raw.jsonl
+          curl -fsSL 'https://aka.doubaocdn.com/s/6unilsvUis' -o findings/regle__mcp-server.check.json
+          curl -fsSL 'https://aka.doubaocdn.com/s/oiDwVyu5x4' -o findings/regle__mcp-server.raw.jsonl
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || git commit -m 'Round 12: ledger 656 -> 692 (mcp-ssh unknown-tool medium, regle-mcp low) + evidence'
+          git push
