@@ -39,7 +39,7 @@ $ python3 check.py --cmd "node dist/index.js"    # 探针 + 传输，一条结�
 
 完整账本：[`LEDGER.md`](LEDGER.md) · [`LEDGER.zh-CN.md`](LEDGER.zh-CN.md)；专题：[`CASES.md`](CASES.md) / [`CASES.zh-CN.md`](CASES.zh-CN.md)。
 
-机器可读版：[`data/ledger.csv`](data/ledger.csv) · [`data/ledger.json`](data/ledger.json)（`python3 export_ledger.py` 重新生成）。模式分析：[`ANALYSIS.md`](ANALYSIS.md) / [`ANALYSIS.zh-CN.md`](ANALYSIS.zh-CN.md)。
+机器可读版：[`data/ledger.csv`](data/ledger.csv) · [`data/ledger.json`](data/ledger.json)（`python3 export_ledger.py` 重新生成）。模式分析：[`ANALYSIS.md`](ANALYSIS.md) / [`ANALYSIS.zh-CN.md`](ANALYSIS.zh-CN.md)。工具面统计（541 个 server、20,334 个工具）：[`data/tool_surface.json`](data/tool_surface.json)（`python3 tool_surface.py`）。
 
 **24 个问题长什么样**
 

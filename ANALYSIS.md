@@ -100,6 +100,28 @@ model with a name and a parameter schema, and nothing about when or why to call 
 `inputSchema.type: null`; the spec requires `"object"`. It is a repackaged fork of
 playwright-mcp.
 
+## The tool surface in numbers
+
+Across the 1,001 probe transcripts in `findings/`, **541 servers answered `tools/list` with at
+least one tool — 20,334 tools in total** ([`data/tool_surface.json`](data/tool_surface.json),
+regenerate with `python3 tool_surface.py`; each transcript stores only a tool's `name` and
+`description`, so schema facts are not part of this count).
+
+- Median **15 tools** per server (p25 6, p75 37, p90 75, p99 311). The largest surfaces are
+  **966** (`velaro-mcp-server`), 725 (`apick-mcp`), 620 (`elevenlabs-mcp-server`), 584
+  (`spacefast-mcp`).
+- **40 servers (7.4%) declare 100 or more tools and account for 9,721 of the 20,334 tools
+  (47.8%)**; at the other end, 129 servers have 5 or fewer.
+- Descriptions: **79 empty (0.4%)** — the same six servers as pattern 3 above. Non-empty
+  descriptions have a median length of **196 characters** (p25 82, p75 399); 1,789 tools (8.8%)
+  are under 40 characters and 7,072 (34.8%) under 120.
+- 12 tool names are duplicated inside 3 servers.
+
+Why it matters: every entry in `tools/list` is something the model has to read before it can
+choose. A 900-tool surface is not automatically wrong (one-tool-per-API-endpoint servers can be
+honest about it), but it is the first number to look at when an agent "ignores" a server — and a
+duplicated tool name leaves the model guessing which one to pick.
+
 ## What went upstream
 
 Ten reports were filed in total, and the outcomes are part of the record:

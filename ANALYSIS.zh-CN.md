@@ -96,6 +96,24 @@ MCP 规范 Tools 一章把**未知工具**归为协议错误（Protocol Errors�
 `@lockon0927/playwright-mcp-with-chunk`（3,906/周）：全部 31 个工具返回的
 `inputSchema.type` 都是 `null`，而规范要求 `"object"`。它是 playwright-mcp 的二次打包 fork。
 
+## 工具面的数字
+
+`findings/` 里的 1,001 份探测记录中，**541 个 server 的 `tools/list` 返回了至少 1 个工具——合计
+20,334 个工具**（[`data/tool_surface.json`](data/tool_surface.json)，可用 `python3 tool_surface.py`
+重算；每份记录只存了工具的 `name` 与 `description`，所以这里不含 schema 维度的统计）。
+
+- 每个 server 的工具数中位数 **15**（p25 6、p75 37、p90 75、p99 311）；最多的是 **966**
+  （`velaro-mcp-server`），其后是 725（`apick-mcp`）、620（`elevenlabs-mcp-server`）、584（`spacefast-mcp`）。
+- **40 个 server（7.4%）声明了 100 个及以上工具，占全部 20,334 个工具中的 9,721 个（47.8%）**；
+  另一端，129 个 server 只有 5 个或更少。
+- 描述：**79 个为空（0.4%）**——正是上面模式 3 的那 6 个 server。非空描述长度中位数 **196 字符**
+  （p25 82、p75 399）；1,789 个工具（8.8%）短于 40 字符，7,072 个（34.8%）短于 120 字符。
+- 3 个 server 内部出现 12 个重名工具。
+
+这意味着什么：`tools/list` 里的每一项，模型都得先读一遍才能选。900 个工具的工具面不一定错
+（按 API 端点一比一生成工具的 server 可以理直气壮），但当一个 Agent 表现得"无视"某个 server 时，
+这是第一个该看的数字；而重名工具会让模型不知道该选哪一个。
+
 ## 给上游发了什么、结果如何
 
 一共提交过 10 条，结果也是记录的一部分：

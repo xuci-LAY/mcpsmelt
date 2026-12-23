@@ -1,0 +1,87 @@
+{
+ "generated_from": "findings/*.check.json",
+ "check_files": 1001,
+ "servers_that_listed_tools": 541,
+ "tools_total": 20334,
+ "tools_per_server": {
+  "min": 1,
+  "p25": 6,
+  "median": 15,
+  "p75": 37,
+  "p90": 75,
+  "p99": 311,
+  "max": 966
+ },
+ "servers_with_100_or_more_tools": {
+  "servers": 40,
+  "tools": 9721,
+  "share_of_all_tools_percent": 47.8
+ },
+ "servers_with_5_or_fewer_tools": 129,
+ "top10_servers_by_tool_count": [
+  {
+   "slug": "velaro-mcp-server",
+   "tools": 966
+  },
+  {
+   "slug": "apick-mcp",
+   "tools": 725
+  },
+  {
+   "slug": "angelogiacco__elevenlabs-mcp-server",
+   "tools": 620
+  },
+  {
+   "slug": "spacefast-mcp",
+   "tools": 584
+  },
+  {
+   "slug": "sequenzy__mcp",
+   "tools": 359
+  },
+  {
+   "slug": "loopctl-mcp-server",
+   "tools": 340
+  },
+  {
+   "slug": "doit",
+   "tools": 311
+  },
+  {
+   "slug": "aibtc__mcp-server",
+   "tools": 306
+  },
+  {
+   "slug": "anychat-ai__mcp",
+   "tools": 288
+  },
+  {
+   "slug": "avallon-labs-mcp",
+   "tools": 255
+  }
+ ],
+ "descriptions": {
+  "empty": 79,
+  "empty_percent": 0.39,
+  "servers_with_empty_descriptions": [
+   "ghost-mcp",
+   "node-red-mcp-server",
+   "regle__mcp-server",
+   "rsdoctor__mcp-server",
+   "simple-loki-mcp",
+   "wikipedia-mcp"
+  ],
+  "non_empty_length": {
+   "p25": 82,
+   "median": 196,
+   "p75": 399
+  },
+  "under_40_chars": 1789,
+  "under_120_chars": 7072
+ },
+ "duplicate_tool_names": {
+  "names": 12,
+  "servers": 3
+ },
+ "note": "Counted over servers that answered tools/list with >=1 tool; only name and description are stored per tool, so inputSchema is not summarised. A count is a snapshot, not a quality score."
+}
