@@ -1,0 +1,25 @@
+name: sync-annotation-weight
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-annotation-weight.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    if: contains(github.event.head_commit.message, 'Add sync-annotation-weight workflow')
+    steps:
+      - uses: actions/checkout@v4
+      - name: download and copy
+        run: |
+          set -e
+          dl() { for i in 1 2 3 4 5 6; do curl -fsSL --retry 3 -o "$2" "$1" && return 0; sleep 5; done; return 1; }
+          dl https://aka.doubaocdn.com/s/LD2nOsMqKo annotation_weight.py
+          dl https://aka.doubaocdn.com/s/EbUlK2kTbM data/annotation_weight.json
+          dl https://aka.doubaocdn.com/s/x5Hc2fvLnO ANALYSIS.md
+          dl https://aka.doubaocdn.com/s/fC6knJ1QA6 ANALYSIS.zh-CN.md
+          dl https://aka.doubaocdn.com/s/kKjxMzl2Yr README.md
+          dl https://aka.doubaocdn.com/s/Qxj5rTDQ4c README.zh-CN.md
+      - run: git diff --stat
+      - run: git config user.name xuci-LAY && git config user.email 269715304+xuci-LAY@users.noreply.github.com && git add -A && git commit -m 'Add download-weighted annotation coverage' && git push
