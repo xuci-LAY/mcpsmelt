@@ -1,0 +1,13 @@
+notebooklm-mcp 2.0.0 — npx -y notebooklm-mcp — tools=20 ok=True
+transport_port=None
+
+{
+  "id": "proto.unknown_tool",
+  "severity": "medium",
+  "subject": "tools/call",
+  "detail": "unknown tool name returned a success result instead of JSON-RPC error -32602",
+  "evidence": "{\"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\n  \\\"success\\\": false,\\\n  \\\"error\\\": \\\"Unknown tool: mcpsmelt_tool_that_does_not_exist\\\"\\n}\"}]}, \"jsonrpc\": \"2.0\", \"id\": 3}"
+}
+
+raw response (probe):
+{"result": {"content": [{"type": "text", "text": "{\n  \"success\": false,\n  \"error\": \"Unknown tool: mcpsmelt_tool_that_does_not_exist\"\n}"}]}, "jsonrpc": "2.0", "id": 3}

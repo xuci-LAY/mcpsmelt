@@ -1,0 +1,13 @@
+infy-mcp-playwright 1.1.19 — npx -y infy-mcp-playwright
+ok=False error=timeout waiting for initialize alive_at_end=True transport_port=3000
+
+[
+  {
+    "id": "transport.bind_all",
+    "severity": "medium",
+    "subject": "tcp/3000",
+    "detail": "listening on *:3000 — reachable from every interface, not just localhost"
+  }
+]
+
+source: bin/cli.js = require('../server.js'); server.js:37 const PORT = process.env.PORT || 3000; server.js:39 app.listen(PORT)  (all interfaces, no auth, POST /run-test)

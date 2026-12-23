@@ -119,7 +119,7 @@ No Host/Origin check and no token: from the LAN IP, `/__devtools_status` and `/b
 (`Access-Control-Allow-Origin: *`) answer `200`, and an unauthenticated WebSocket upgrade gets
 `101`. Every path is proxied to the auto-detected dev server.
 
-**Upstream:** https://github.com/DmitriyGolub/threejs-devtools-mcp (issue not filed yet).
+**Upstream:** https://github.com/DmitriyGolub/threejs-devtools-mcp (issue #11 filed 2026-12-23).
 
 **Build tested:** 0.5.0, stdio bin (`npx -y threejs-devtools-mcp`), Linux.
 
@@ -153,3 +153,39 @@ argument — so an agent has nothing to pick by. Same class as `@fanyangmeng/gho
 
 Fix: pass a description as the second argument to `server.tool(name, description, schema, handler)`
 for each of the three tools.
+
+
+---
+
+# Case 005 — `notebooklm-mcp` (npm, 2,705 downloads/week)
+
+**Verdict: medium.** `tools/call` for a tool name that is not in `tools/list` comes back as a
+normal JSON-RPC `result` whose text is `{"success": false, "error": "Unknown tool: …"}` — no
+`isError: true`, no `-32602`. Clients that branch on `isError` read it as a successful call. Same
+contract break as `roychri/mcp-server-asana#69`. (`notebooklm-mcp-cli` on PyPI is a different
+package.)
+
+**Upstream:** https://github.com/PleasePrompto/notebooklm-mcp — **archived 2026-09-10**, GitHub
+returns `403 Repository was archived` on issue create; no upstream channel. Source
+`src/index.ts` `default:` branch (~line 399) returns the JSON body directly.
+**Build tested:** 2.0.0, stdio (`npx -y notebooklm-mcp`), 20 tools, Linux.
+**Evidence:** `findings/notebooklm-mcp.check.json`.
+
+Fix (for a fork): throw `new McpError(ErrorCode.InvalidParams, "Unknown tool: " + name)` from the
+`default:` branch, or at minimum set `isError: true` on the returned content.
+
+---
+
+# Case 006 — `infy-mcp-playwright` (npm, 121 downloads/week)
+
+**Verdict: medium.** Advertised as an MCP Playwright server, but `bin/cli.js` only does
+`require('../server.js')`, which starts an Express app on `0.0.0.0:3000` (`app.listen(PORT)`),
+with no auth and no Host/Origin check. `POST /run-test` drives a real browser (`click`, `fill`,
+`press`, `screenshot`, …). Launched the way an MCP client launches stdio servers, it never
+answers `initialize` and exposes the API to the LAN meanwhile.
+
+**Upstream:** https://github.com/sujeet0414/Infy_mcp_playwright (issue not filed yet).
+**Build tested:** 1.1.19, `npx -y infy-mcp-playwright`, Linux.
+**Evidence:** `findings/infy-mcp-playwright.check.json` (`transport.bind_all tcp/3000`, `alive_at_end: true`).
+
+Fix: either ship a real stdio MCP entrypoint, or bind `127.0.0.1` and require a token on `/run-test`.
