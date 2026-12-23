@@ -1,0 +1,119 @@
+{
+ "generated_from": "findings/*.check.json + *.raw.jsonl joined to data/ledger.json by probe command",
+ "servers_listing_tools": 541,
+ "servers_with_download_number": 504,
+ "servers_without_download_number": {
+  "servers": 37,
+  "annotating_at_least_one_tool": 14,
+  "annotating_no_tool": 23
+ },
+ "weekly_downloads_of_servers_with_number": 27205576,
+ "median_weekly_downloads": {
+  "annotating_at_least_one_tool": 6184.5,
+  "annotating_no_tool": 2231.5
+ },
+ "all_servers_with_download_number": {
+  "servers": 504,
+  "weekly_downloads": 27205576,
+  "servers_annotating_no_tool": {
+   "servers": 236,
+   "percent_downloads": 10.7
+  },
+  "servers_annotating_at_least_one_tool": {
+   "servers": 268,
+   "percent_downloads": 89.3
+  },
+  "servers_with_readOnlyHint_true_on_at_least_one_tool": {
+   "servers": 258,
+   "percent_downloads": 88.4
+  },
+  "servers_with_readOnlyHint_true_on_every_tool": {
+   "servers": 48,
+   "percent_downloads": 3.1
+  },
+  "tool_weighted_percent_annotated": 91.4,
+  "tool_weighted_percent_readOnlyHint_true": 33.7
+ },
+ "excluding_the_single_largest_server": {
+  "excluded": [
+   {
+    "slug": "playwright-mcp",
+    "weekly_downloads": 13624236,
+    "share_percent": 50.1
+   }
+  ],
+  "servers": 503,
+  "weekly_downloads": 13581340,
+  "servers_annotating_no_tool": {
+   "servers": 236,
+   "percent_downloads": 21.5
+  },
+  "servers_annotating_at_least_one_tool": {
+   "servers": 267,
+   "percent_downloads": 78.5
+  },
+  "servers_with_readOnlyHint_true_on_at_least_one_tool": {
+   "servers": 257,
+   "percent_downloads": 76.7
+  },
+  "servers_with_readOnlyHint_true_on_every_tool": {
+   "servers": 48,
+   "percent_downloads": 6.3
+  },
+  "tool_weighted_percent_annotated": 84.8,
+  "tool_weighted_percent_readOnlyHint_true": 38.1
+ },
+ "top10_servers_without_any_annotation": [
+  {
+   "slug": "cnbcool__mcp-server",
+   "weekly_downloads": 463516,
+   "tools": 40
+  },
+  {
+   "slug": "volcengine-kickart",
+   "weekly_downloads": 377961,
+   "tools": 12
+  },
+  {
+   "slug": "next-devtools-mcp",
+   "weekly_downloads": 257099,
+   "tools": 4
+  },
+  {
+   "slug": "agentation-mcp",
+   "weekly_downloads": 146500,
+   "tools": 9
+  },
+  {
+   "slug": "launchdarkly-mcp",
+   "weekly_downloads": 128874,
+   "tools": 30
+  },
+  {
+   "slug": "mcp-server-axiom",
+   "weekly_downloads": 100220,
+   "tools": 3
+  },
+  {
+   "slug": "shopify-dev-mcp",
+   "weekly_downloads": 90914,
+   "tools": 5
+  },
+  {
+   "slug": "blender-mcp",
+   "weekly_downloads": 80222,
+   "tools": 14
+  },
+  {
+   "slug": "drawio-mcp",
+   "weekly_downloads": 66328,
+   "tools": 9
+  },
+  {
+   "slug": "_eslint_mcp",
+   "weekly_downloads": 55302,
+   "tools": 1
+  }
+ ],
+ "note": "Weekly downloads are a per-package figure, not a per-tool or per-user figure. The tool-weighted view assumes a server's downloads spread evenly over its tools. A missing annotation is not a defect; hints are voluntary. A count is a snapshot, not a quality score."
+}

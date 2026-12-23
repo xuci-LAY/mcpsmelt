@@ -151,6 +151,28 @@ present on only half the tools, which means an agent host that gates confirmatio
 blind on the other half; and `readOnlyHint: true` on *every* tool holds for only 51 servers, so
 "safe to auto-approve" can rarely be inferred from a whole server.
 
+### Weighted by weekly downloads
+
+Downloads are a per-package figure, so this asks which servers the weekly volume pulls in
+([`data/annotation_weight.json`](data/annotation_weight.json), `python3 annotation_weight.py`;
+504 of the 541 have a download number, totalling 27,205,576/week; of the 37 without one, 14
+annotate at least one tool and 23 annotate none):
+
+- 268 servers annotate at least one tool and account for **89.3%** of that volume; 236 servers
+  annotate no tool and account for 10.7%. Median weekly downloads: 6,185 (annotating) vs 2,232
+  (not).
+- `readOnlyHint: true` on at least one tool: 258 servers, 88.4% of the volume; on every tool:
+  48 servers, 3.1%.
+- One server decides much of the total: `playwright-mcp` (13.6M/week, 50.1%). **Excluding it:**
+  21.5% of the volume goes to servers with no annotation, 76.7% to servers with at least one
+  `readOnlyHint: true` tool, 6.3% to servers marking every tool read-only.
+- Tool-weighted (assuming a server's downloads spread evenly over its tools): **91.4%** of the
+  weight is on annotated tools and **33.7%** on tools with `readOnlyHint: true` (84.8% / 38.1%
+  excluding `playwright-mcp`).
+- Largest never-annotated servers by weekly downloads: `@cnbcool/mcp-server` 463,516 (40 tools),
+  `volcengine-kickart` 377,961 (12), `next-devtools-mcp` 257,099 (4), `agentation-mcp` 146,500
+  (9), `launchdarkly-mcp` 128,874 (30).
+
 ## What went upstream
 
 Ten reports were filed in total, and the outcomes are part of the record:

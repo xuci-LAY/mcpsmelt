@@ -141,6 +141,26 @@ MCP 规范 Tools 一章把**未知工具**归为协议错误（Protocol Errors�
 是否弹确认框的 agent 宿主，在另一半上是"盲的"；而"每个工具都标了 `readOnlyHint: true`" 的
 server 只有 51 个，所以很难凭整个 server 推断"可以自动放行"。
 
+### 按周下载量加权
+
+下载量是「包」级的数字，所以这里问的是：每周的下载量流向了哪些 server
+（[`data/annotation_weight.json`](data/annotation_weight.json)，`python3 annotation_weight.py`；
+541 个里有 504 个有下载数字，合计 27,205,576/周；没有数字的 37 个里，14 个至少注解了 1 个工具、
+23 个一个都没注）：
+
+- 268 个 server 至少注解 1 个工具，占上述周下载量的 **89.3%**；236 个一个都不注，占 10.7%。
+  周下载量中位数：注解的 6,185，不注解的 2,232。
+- 至少在 1 个工具上标 `readOnlyHint: true`：258 个 server，占下载量 88.4%；所有工具都标：
+  48 个 server，占 3.1%。
+- 总量被一个 server 主导：`playwright-mcp`（13.6M/周，占 50.1%）。**把它去掉后：**21.5% 的下载量
+  流向完全不注解的 server，76.7% 流向至少有一个 `readOnlyHint: true` 工具的 server，6.3% 流向
+  所有工具都标只读的 server。
+- 工具加权（假设一个 server 的下载量均匀摊到它的工具上）：**91.4%** 的权重落在带注解的工具上，
+  **33.7%** 落在带 `readOnlyHint: true` 的工具上（去掉 `playwright-mcp` 为 84.8% / 38.1%）。
+- 周下载量最大的完全不注解 server：`@cnbcool/mcp-server` 463,516（40 个工具）、
+  `volcengine-kickart` 377,961（12）、`next-devtools-mcp` 257,099（4）、`agentation-mcp`
+  146,500（9）、`launchdarkly-mcp` 128,874（30）。
+
 ## 给上游发了什么、结果如何
 
 一共提交过 10 条，结果也是记录的一部分：
