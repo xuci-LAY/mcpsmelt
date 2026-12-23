@@ -219,7 +219,7 @@ First filed as `roychri/mcp-server-asana#69`; the rest were found by the same on
 | `@aiondadotcom/mcp-ssh` | 470 | aiondadotcom/mcp-ssh | `{"error":"Unknown tool: …"}` |
 | `@popstas/planfix-mcp-server` | 296 | popstas/planfix-mcp-server | `{"error": "Handler not found for tool: …"}` (`structuredContent.error`; also swallows thrown handler errors) |
 | `@noves/noves-mcp-server` | 239 | no repository in npm metadata | `Error: Unknown tool: …` |
-| `sonos-ts-mcp` | 91 | no repository in npm metadata | `Unknown tool: …` |
+| `sonos-ts-mcp` | 91 | Tommertom/sonos-ts-mcp | `Unknown tool: …` |
 
 **Evidence:** `findings/{mysql-mcp-server,roychri__mcp-server-asana,edgescaleai__cube-mcp,notebooklm-mcp,terraform-mcp-server,bitrix24-tasks-mcp,aiondadotcom__mcp-ssh,popstas__planfix-mcp-server,noves__noves-mcp-server,sonos-ts-mcp}.check.json`
 (each contains `proto.unknown_tool`, severity `medium`).
@@ -232,9 +232,10 @@ audit logs all see green. And `planfix-mcp-server` shows the second half of the 
 `src/server.ts:94-105` routes both "handler not found" and a thrown exception through the same
 `getAnswerJson({error})`, so a crashing handler also reports success.
 
-Three servers (`cube-mcp`, `noves-mcp-server`, `sonos-ts-mcp`) and `bitrix24-tasks-mcp-server` publish
-no repository link, so there is nowhere to file it. That is a finding in itself: four of ten have no
-upstream channel at all.
+Two servers (`cube-mcp`, `noves-mcp-server`) and `bitrix24-tasks-mcp-server` publish no repository
+link, so there is nowhere to file it. That is a finding in itself: three of ten have no upstream
+channel at all. (`sonos-ts-mcp` also leaves the link out of its npm metadata, but the repo was
+found on GitHub: Tommertom/sonos-ts-mcp.)
 
 ## The fix we would send
 

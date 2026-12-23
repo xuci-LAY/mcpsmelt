@@ -180,13 +180,13 @@ curl -sI http://<LAN-IP>:19422/bridge.js # Access-Control-Allow-Origin: *
 | `@aiondadotcom/mcp-ssh` | 470 | aiondadotcom/mcp-ssh | `{"error":"Unknown tool: …"}` |
 | `@popstas/planfix-mcp-server` | 296 | popstas/planfix-mcp-server | `{"error": "Handler not found for tool: …"}`（在 `structuredContent.error`；同时吞掉抛出的 handler 异常） |
 | `@noves/noves-mcp-server` | 239 | npm 元数据无仓库地址 | `Error: Unknown tool: …` |
-| `sonos-ts-mcp` | 91 | npm 元数据无仓库地址 | `Unknown tool: …` |
+| `sonos-ts-mcp` | 91 | Tommertom/sonos-ts-mcp | `Unknown tool: …` |
 
 **证据：** `findings/{mysql-mcp-server,roychri__mcp-server-asana,edgescaleai__cube-mcp,notebooklm-mcp,terraform-mcp-server,bitrix24-tasks-mcp,aiondadotcom__mcp-ssh,popstas__planfix-mcp-server,noves__noves-mcp-server,sonos-ts-mcp}.check.json`（每个都含 `proto.unknown_tool`，severity `medium`）。
 
 为什么这比"状态码不好看"严重：驱动工具的 LLM 没有可靠办法区分"调用成功了，答案是一句关于未知工具的话"和"调用失败了"。看 `notebooklm-mcp` 和 `bitrix24`，载荷里白纸黑字写着 `{"success": false}`——server 明明知道失败，却把它编码成了成功的 JSON-RPC 响应。重试逻辑、错误处理、审计日志看到的全是绿色。`planfix-mcp-server` 展示了同一个错误的另一半：`src/server.ts:94-105` 把"handler 不存在"和抛出的异常都走同一个 `getAnswerJson({error})`，所以 handler 崩了也一样报成功。
 
-有三家（`cube-mcp`、`noves-mcp-server`、`sonos-ts-mcp`）和 `bitrix24-tasks-mcp-server` 没在 npm 元数据里放仓库链接，没地方上报——这本身也是一条发现：十个里有四个根本没有上游渠道。
+有两家（`cube-mcp`、`noves-mcp-server`）和 `bitrix24-tasks-mcp-server` 没在 npm 元数据里放仓库链接，没地方上报——这本身也是一条发现：十个里有三个根本没有上游渠道。（`sonos-ts-mcp` 同样没在 npm 元数据里放链接，但仓库在 GitHub 上找到了：Tommertom/sonos-ts-mcp。）
 
 ## 我们愿意提的修法
 
