@@ -191,3 +191,60 @@ answers `initialize` and exposes the API to the LAN meanwhile.
 Fix: either ship a real stdio MCP entrypoint, or bind `127.0.0.1` and require a token on `/run-test`.
 
 [End of file.]
+
+---
+
+# Case 007 — Nine servers, one broken contract: an unknown tool name is answered as a *successful* `tools/call`
+
+**Verdict: medium (pattern, 9 servers, ~53k downloads/week combined).** Ask these servers to call a
+tool that is not in their own `tools/list`, and they do not return a JSON-RPC error (`-32602`) and
+do not set `isError: true`. They return a plain `result` whose text or structured payload happens
+to say "Unknown tool" / "not found". Per the MCP spec, a tool execution error is reported as a
+result with `isError: true`; a malformed request such as an unknown tool name is a protocol error.
+An agent that branches on `isError` — which is what the spec tells it to do — reads these as
+successful calls and moves on.
+
+This is one bug with nine unrelated authors, which is why it is a case and not nine separate notes.
+First filed as `roychri/mcp-server-asana#69`; the rest were found by the same one-request probe
+(`tools/call` with `{"name": "mcpsmelt_tool_that_does_not_exist", "arguments": {}}`).
+
+| server (npm unless noted) | dl/week | upstream | what comes back in `result.content[0].text` |
+|---|---:|---|---|
+| `mysql-mcp-server` (PyPI) | 36,011 | designcomputer/mysql_mcp_server | `Error calling tool mcpsmelt_tool_that_does_not_exist` |
+| `@roychri/mcp-server-asana` | 5,926 | roychri/mcp-server-asana#69 | `{"error":"Unknown tool: …"}` |
+| `@edgescaleai/cube-mcp` | 4,764 | repo 404 | `Unknown tool: …` |
+| `notebooklm-mcp` | 2,705 | PleasePrompto/notebooklm-mcp (archived) | `{"success": false, "error": "Unknown tool: …"}` |
+| `terraform-mcp-server` | 1,382 | thrashr888/terraform-mcp-server | `{"status":"error","error":"Unknown tool: …"}` |
+| `bitrix24-tasks-mcp-server` | 1,225 | no repository in npm metadata | `{"success": false, "error": "Tool is not exposed by the active profile: …"}` |
+| `@aiondadotcom/mcp-ssh` | 470 | aiondadotcom/mcp-ssh | `{"error":"Unknown tool: …"}` |
+| `@popstas/planfix-mcp-server` | 296 | popstas/planfix-mcp-server | `{"error": "Handler not found for tool: …"}` (`structuredContent.error`; also swallows thrown handler errors) |
+| `@noves/noves-mcp-server` | 239 | no repository in npm metadata | `Error: Unknown tool: …` |
+
+**Evidence:** `findings/{mysql-mcp-server,roychri__mcp-server-asana,edgescaleai__cube-mcp,notebooklm-mcp,terraform-mcp-server,bitrix24-tasks-mcp,aiondadotcom__mcp-ssh,popstas__planfix-mcp-server,noves__noves-mcp-server}.check.json`
+(each contains `proto.unknown_tool`, severity `medium`).
+
+Why it matters more than a cosmetic status code: an LLM driving tools has no reliable way to tell
+"the call worked and the answer is a sentence about an unknown tool" from "the call failed". Look
+at `notebooklm-mcp` and `bitrix24`: the payload is literally `{"success": false}`. The server knew
+it failed and encoded that as a successful JSON-RPC response. Retry logic, error handling and
+audit logs all see green. And `planfix-mcp-server` shows the second half of the same mistake —
+`src/server.ts:94-105` routes both "handler not found" and a thrown exception through the same
+`getAnswerJson({error})`, so a crashing handler also reports success.
+
+Two servers (`cube-mcp`, `noves-mcp-server`) and `bitrix24-tasks-mcp-server` publish no repository
+link, so there is nowhere to file it. That is a finding in itself: three of nine have no upstream
+channel at all.
+
+## The fix we would send
+
+In the tool dispatch switch, make the default branch a protocol error, not a return value:
+
+```ts
+throw new McpError(ErrorCode.InvalidParams, `Unknown tool: ${name}`);
+```
+
+and make sure the `try/catch` around a handler rethrows `McpError` instead of wrapping it in a
+success object. For a server that wants to stay lenient, the minimum is `isError: true` on the
+result — but `-32602` is the right answer for "you asked for a tool that does not exist".
+
+[End of file.]

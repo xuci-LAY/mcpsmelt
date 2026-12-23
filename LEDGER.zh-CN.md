@@ -7,7 +7,7 @@ English: [`LEDGER.md`](LEDGER.md)
 写明的设计）、**timeout**、**needs credentials**、**won't start**（包跑不起来）——后三种都算**没测**，
 绝不计进 clean。
 
-构建日期：2026-12-22（第十四轮 2026-12-23）。探针：schema · 未知工具协议错误 · 路径读/写逃逸 · 回环 SSRF · 金丝雀泄露。
+构建日期：2026-12-22（第十五轮 2026-12-23）。探针：schema · 未知工具协议错误 · 路径读/写逃逸 · 回环 SSRF · 金丝雀泄露。
 
 | server | 周下载量 | 工具数 | 判定 | 备注 |
 |---|---|---|---|---|
@@ -531,6 +531,42 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@ttoss/http-server-mcp` | 5,699 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `@vite-hub/mcp` | 5,055 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `@webpieces/mcp-server` | 6,498 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
+| `foundryvtt-mcp` | 145 | 0 | needs credentials（未测） | 打印配置帮助并等待；需要 `FOUNDRY_URL` 与 `.env` |
+| `taski-mcp-server` | 144 | 0 | needs credentials（未测） | 未设置 `TASKI_TOKEN`（或 `TASKI_EMAIL`+`TASKI_PASSWORD`） |
+| `@sebastienrousseau/noyalib-mcp` | 141 | 6 | clean（已探测） |  |
+| `@oraichain/mcp-server` | 136 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `@gheima/mcp` | 136 | 0 | needs credentials（未测） | 未设置 `GHEIMA_API_KEY`（`gheima login`） |
+| `@lostgradient/cinder-mcp` | 134 | 4 | clean（已探测） |  |
+| `@informatiktirol/anthrop.ops_mcp` | 132 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `aws-lambda-mcp-server` | 128 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
+| `@agentbrain/mcp-server` | 123 | 6 | clean（已探测） |  |
+| `@radholm/azure-devops-mcp` | 121 | 0 | needs credentials（未测） | 打印 CLI 帮助；需要组织与认证（`--tenant`、PAT） |
+| `@usethoth/mcp-server` | 120 | 0 | needs credentials（未测） | 打印客户端配置；需要 `--api-key` |
+| `@iflow-mcp/toowiredd-chatgpt-mcp-server` | 116 | 7 | clean（已探测） |  |
+| `@weaveintel/mcp-server` | 111 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
+| `@relay-science/mcp` | 111 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
+| `@s1larry/mcp-file-surgeon` | 104 | 12 | not a finding（按设计） | 探针的 `read_file`/`write_file`/`create_file` 读到/写到 cwd 之外（1 条 high 读、2 条 high 写）——但 12 个工具的 `file_path` 本就接受任意绝对路径，README 未声明任何 root 或沙箱；整机文件工具按设计（与 desktop-commander 同类） |
+| `mcp-desktop-automation` | 99 | 0 | timeout（未测） | 40 s 内只有 npm 弃用警告；initialize 超时 |
+| `hn-mcp-server` | 98 | 5 | clean（已探测） |  |
+| `@real-a11y-dev/mcp` | 98 | 22 | clean（已探测） |  |
+| `@push-based/angular-toolkit-mcp` | 93 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `@iflow-mcp/hyperbrowser` | 93 | 10 | clean（已探测） |  |
+| `@iflow-mcp/exploitdb-mcp-server` | 91 | 18 | clean（已探测） |  |
+| `logicmonitor-mcp-server` | 87 | 0 | needs credentials（未测） | 需要 `LM_COMPANY` + `LM_BEARER_TOKEN` |
+| `@mathis1m/gmod-mcp` | 86 | 5 | clean（已探测） |  |
+| `holaspirit-mcp-server` | 83 | 0 | needs credentials（未测） | 握手前退出：`HOLASPIRIT_API_TOKEN environment variable is required` |
+| `greenline-works-mcp-server` | 83 | 0 | needs credentials（未测） | 需要 `GREENLINE_API_KEY` |
+| `@pawells/mcp-memory` | 81 | 9 | clean（已探测） |  |
+| `snowflake-mcp-server` | 79 | 0 | needs credentials（未测） | 配置校验失败：需要 `SNOWFLAKE_ACCOUNT`/`USER`/`DATABASE`/`SCHEMA`/`WAREHOUSE`/`ROLE` |
+| `houyidb-mcp` | 75 | 5 | clean（已探测） |  |
+| `@epicdm/flowstate-mcp` | 72 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `helios9-mcp-server` | 62 | 65 | clean（已探测） | 无 key 可列出 65 个工具；工具调用返回 `HELIOS_API_KEY environment variable is required` |
+| `@winterjung/mcp-korean-spell` | 57 | 1 | clean（已探测） |  |
+| `@kazuph/mcp-gmail-gas` | 57 | 0 | needs credentials（未测） | 握手前退出：`GAS configuration is missing` |
+| `@beyland/tincan-mcp` | 50 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
+| `coding-mcp-server` | 42 | 0 | needs credentials（未测） | 握手前退出：`Personal Access Token (token) is required` |
+| `@cuonghuunguyen/bitbucket-mcp` | 40 | 0 | needs credentials（未测） | 启动时环境变量校验失败（`Invalid input: expected string, received undefined`） |
+| `swagger-mcp-server` | 36 | — | won't start（未测） | 退出：`No config file provided. Exiting.` |
 | `@ckalima/pipedrive-mcp-server` | 280 | 123 | clean（已探测） |  |
 | `@indigoprotocol/indigo-mcp` | 278 | 69 | clean（已探测） |  |
 | `@xyd-js/mcp-server` | 271 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
@@ -796,6 +832,7 @@ English: [`LEDGER.md`](LEDGER.md)
 - 第十一轮沿用同一关键词名录再测 36 个 server（账本 620 → 656：16 clean、1 low finding、0 按设计、12 要凭据、3 起不来、4 超时）。新 low：`node-red-mcp-server` 1.0.2（839/周，20 工具）用三参 `server.tool(name, schema, handler)` 注册、**所有工具都没写描述**——`get-flows`、`update-flows`、`inject`、`search-nodes`、`get-diagnostics` 全部 20 个（仓库 karavaev-evgeniy/node-red-mcp-server）。只需 `npx -y` 即通过：`@macroforge/mcp-server` 5 工具、`propstack-mcp-server` 64、`@get-technology-inc/jamf-docs-mcp-server` 6、`@pubnub/mcp` 17、`@guandata/guanbi-mcp-server` 1、`narrarium-mcp-server` 82、`@donotdev/mcp-server` 17、`@relay-org/relay-mcp` 43、`@yjzf/mcp-server-yjzf` 61、`@agent-infra/mcp-server-commands` 2、`@r-huijts/strava-mcp-server` 30、`plantuml-mcp-server` 3、`@siemens/ix-mcp-vue` 2、`@openmbee/opensysml-mcp` 91、`@ezmodo/mcp-server` 127、`@ibm/ibmi-mcp-server` 1。打包/启动问题：`@companygraph/mcp-server` 没有可执行入口，`linkup-mcp-server` 与 `mcp-server-sqlite-npx` 需要位置参数。合计：656 个 = 389 clean / 17 findings（8 medium + 9 low）/ 23 按设计 / 227 未测（90 要凭据、83 起不来、54 超时）。
 
 - 第十二轮沿用同一关键词名录再测 36 个 server（账本 656 → 692：13 clean、1 medium + 1 low finding、0 按设计、8 要凭据、7 起不来、6 超时）。新 medium：`@aiondadotcom/mcp-ssh` 1.3.9（470/周，7 工具）对未知工具名的 `tools/call` 返回**成功**结果，文本 `{"error":"Unknown tool: …"}`——没有 `isError`、也不是 JSON-RPC `-32602`（仓库 aiondadotcom/mcp-ssh；与 `terraform-mcp-server` 同类）。新 low：`@regle/mcp-server` 1.31.0（462/周，11 工具）**全部 11 个工具描述为空**（仓库 victorgarciaesgi/regle）。只需 `npx -y` 即通过：`ast-mcp-server` 17 工具、`@remembrance-ai/mcp-server` 48、`@ash_j1997/ffmpeg-mcp-server` 24、`@onlyoffice/docspace-mcp` 25、`@mapcentia/gc2-mcp-server` 172、`@microsoft/m365agentstoolkit-mcp` 4、`jira-qmetry-mcp-server` 93、`polite-crawler-mcp` 9、`@conto_finance/mcp-server` 2、`frontrun-mcp-server` 51、`@authn8/mcp-server` 5、`osint-mcp-server` 37、`reciteme-accessibility-mcp-server` 11。打包/启动问题：`@bit2me/mcp-server`、`@claudexor/mcp-server`、`@viberevert/mcp` 没有可执行入口；`@tarve/mcp` 与 `secondbrainos-mcp-server` 需要位置参数；`@oneuptime/mcp-server` 的 shebang（`npx ts-node`）在 sh 下失败；`@bucketeer/docs-local-mcp-server` 发布包缺内置文档索引。合计：692 个 = 402 clean / 19 findings（9 medium + 10 low）/ 23 按设计 / 248 未测（98 要凭据、90 起不来、60 超时）。
+- 第十五轮沿用同一关键词名录再测 36 个 server（账本 764 → 800：13 clean、0 findings、1 按设计、12 要凭据、5 起不来、5 超时）。唯一一次探针命中被判定为**按设计、不是 finding**：`@s1larry/mcp-file-surgeon` 0.1.30（仓库 lbrichards/mcp-file-surgeon，12 个文件工具）让探针的 `read_file`/`write_file`/`create_file` 越出 cwd 沙箱，但这些工具的 `file_path` 本就接受任意绝对路径，README 未声明任何 root、jail 或沙箱——整机文件工具是其文档化行为（与 desktop-commander 同类）。只需 `npx -y` 即通过：`@sebastienrousseau/noyalib-mcp` 6 工具、`@lostgradient/cinder-mcp` 4、`@agentbrain/mcp-server` 6、`@iflow-mcp/toowiredd-chatgpt-mcp-server` 7、`hn-mcp-server` 5、`@real-a11y-dev/mcp` 22、`@iflow-mcp/hyperbrowser` 10、`@iflow-mcp/exploitdb-mcp-server` 18、`@mathis1m/gmod-mcp` 5、`@pawells/mcp-memory` 9、`houyidb-mcp` 5、`helios9-mcp-server` 65（无 key 可列 65 工具，调用返回 `HELIOS_API_KEY environment variable is required`）、`@winterjung/mcp-korean-spell` 1。打包问题：`aws-lambda-mcp-server`、`@weaveintel/mcp-server`、`@relay-science/mcp`、`@beyland/tincan-mcp` 没有可执行入口；`swagger-mcp-server` 以 `No config file provided` 退出。合计：800 个 = 443 clean / 21 findings（11 medium + 10 low）/ 25 按设计 / 311 未测（131 要凭据、109 起不来、71 超时）。
 - 第十四轮沿用同一关键词名录再测 36 个 server（账本 728 → 764：11 clean、1 medium finding、0 按设计、14 要凭据、8 起不来、2 超时）。新 medium：`@noves/noves-mcp-server` 0.1.2（239/周，9 工具）对未知工具名的 `tools/call` 返回**成功**结果，文本 `Error: Unknown tool: mcpsmelt_tool_that_does_not_exist`——没有 `isError`、不是 JSON-RPC `-32602`；npm 元数据无仓库链接，暂时没有 tracker。只需 `npx -y` 即通过：`@ckalima/pipedrive-mcp-server` 123 工具、`@indigoprotocol/indigo-mcp` 69、`@opentofu/opentofu-mcp-server` 5、`@de-otio/repo-aegis-mcp` 9、`@midscene/ios-mcp` 21、`@hoshikawashiro/ide-mcp-server` 13、`togello-mcp-server` 13、`@vitus-labs/tools-mcp` 3、`iterm-mcp` 3、`@crscreditapi/mware-mcp-server` 10、`monobank-mcp-server` 3。打包/启动问题：`@fhir-dsl/mcp`、`google-search-console-mcp-server`、`@dsmith-dev/mcp-server`、`@tiangong-lca/mcp-server` 没有可执行入口；`awesome-copilot-mcp` 与 `@mulesoft/mcp-server` 打印 CLI 帮助、需要子命令；`@burger-editor/mcp-server` 在 Node 22 下解析失败（`Unexpected identifier '_processing'`）；`@pebblerye/watcherstats_mcp` 因自身上游下载服务 503 启动即崩；`@flyle/ai-cx-mcp` 需要交互登录。合计：764 个 = 430 clean / 21 findings（11 medium + 10 low）/ 24 按设计 / 289 未测（119 要凭据、104 起不来、66 超时）。
 - 第十三轮沿用同一关键词名录再测 36 个 server（账本 692 → 728：17 clean、1 medium finding、1 按设计、7 要凭据、6 起不来、4 超时）。新 medium：`@popstas/planfix-mcp-server` 2.0.0（296/周，22 工具）对未知工具名的 `tools/call` 返回**成功**结果，`structuredContent.error` 写 `Handler not found for tool: …`——`src/server.ts:98` 把缺失 handler 与第 103 行捕获的异常都走同一个 `getAnswerJson`，agent 永远看不到 `isError` 或 `-32602`（仓库 popstas/planfix-mcp-server）。按设计：`@markasso/mcp` 0.10.4（282/周，21 工具）——`diagram_save` 按 schema 接收调用方给的绝对 `path` 写文件，`fs.write_escape` 命中是文档写明的保存行为；另注 `.markasso` 后缀提示未强制校验。只需 `npx -y` 即通过：`openai-mcp-server` 1 工具、`@clearlist/mcp-server` 31、`functype-mcp-server` 5、`iconify-mcp-server` 4、`ollama-mcp-server` 9、`mcp-server-apple-shortcuts` 2、`@imenam/database-mcp` 6、`@trishchuk/codex-mcp-tool` 13、`@extentos/mcp-server` 36、`@driflyte/mcp-server` 2、`@didcid/mcp-server` 186、`playwright-stealth-mcp-server` 6、`sdd-mcp-server` 17、`blacksmith-mcp` 21、`@wireweave/mcp-server` 32、`@simonecoelhosfo/optimizely-mcp-server` 30、`@langwatch/mcp-server` 110。打包/启动问题：`@takuhon/mcp`、`mcp-server-whisper`、`@geohar/opencode-svg-mcp` 没有可执行入口；`@agent-infra/mcp-server-search` 以 `MODULE_NOT_FOUND` 崩溃；`@nimap/mcp` 需要 `--config`；`@aristanetworks/eos-mcp-server` 没有可安装版本（`ETARGET`）；`@flyle/ai-operator-mcp` 需要交互登录。合计：728 个 = 419 clean / 20 findings（10 medium + 10 low）/ 24 按设计 / 265 未测（105 要凭据、96 起不来、64 超时）。
 

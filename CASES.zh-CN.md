@@ -160,3 +160,41 @@ curl -sI http://<LAN-IP>:19422/bridge.js # Access-Control-Allow-Origin: *
 **证据：** `findings/infy-mcp-playwright.check.json`（`transport.bind_all tcp/3000`，`alive_at_end: true`）。
 
 修法：要么提供真正的 stdio MCP 入口，要么绑定 `127.0.0.1` 并给 `/run-test` 加 token。
+
+---
+
+# 案例 007 —— 九台 server，同一个坏掉的约定：未知工具名被当成*成功*的 `tools/call`
+
+**结论：medium（模式类，9 台 server，合计约 5.3 万下载/周）。** 让这些 server 调用一个不在它自己 `tools/list` 里的工具，它们既不返回 JSON-RPC 错误（`-32602`），也不设 `isError: true`，而是返回一个普通 `result`，内容里"恰好"写着 `Unknown tool` / `not found`。按 MCP 规范，工具执行失败应是带 `isError: true` 的结果；未知工具名属于畸形请求，应是协议错误。按规范用 `isError` 判断成败的 agent，会把这类调用读成成功然后继续往下走。
+
+这是同一个 bug 长在九个互不相干的作者身上，所以单列一个案例。最早由 `roychri/mcp-server-asana#69` 上报；其余八个都是用同一个单请求探针发现的（`tools/call`，`{"name": "mcpsmelt_tool_that_does_not_exist", "arguments": {}}`）。
+
+| server（除注明外为 npm） | 下载/周 | 上游 | `result.content[0].text` 返回什么 |
+|---|---:|---|---|
+| `mysql-mcp-server`（PyPI） | 36,011 | designcomputer/mysql_mcp_server | `Error calling tool mcpsmelt_tool_that_does_not_exist` |
+| `@roychri/mcp-server-asana` | 5,926 | roychri/mcp-server-asana#69 | `{"error":"Unknown tool: …"}` |
+| `@edgescaleai/cube-mcp` | 4,764 | 仓库 404 | `Unknown tool: …` |
+| `notebooklm-mcp` | 2,705 | PleasePrompto/notebooklm-mcp（已归档） | `{"success": false, "error": "Unknown tool: …"}` |
+| `terraform-mcp-server` | 1,382 | thrashr888/terraform-mcp-server | `{"status":"error","error":"Unknown tool: …"}` |
+| `bitrix24-tasks-mcp-server` | 1,225 | npm 元数据无仓库地址 | `{"success": false, "error": "Tool is not exposed by the active profile: …"}` |
+| `@aiondadotcom/mcp-ssh` | 470 | aiondadotcom/mcp-ssh | `{"error":"Unknown tool: …"}` |
+| `@popstas/planfix-mcp-server` | 296 | popstas/planfix-mcp-server | `{"error": "Handler not found for tool: …"}`（在 `structuredContent.error`；同时吞掉抛出的 handler 异常） |
+| `@noves/noves-mcp-server` | 239 | npm 元数据无仓库地址 | `Error: Unknown tool: …` |
+
+**证据：** `findings/{mysql-mcp-server,roychri__mcp-server-asana,edgescaleai__cube-mcp,notebooklm-mcp,terraform-mcp-server,bitrix24-tasks-mcp,aiondadotcom__mcp-ssh,popstas__planfix-mcp-server,noves__noves-mcp-server}.check.json`（每个都含 `proto.unknown_tool`，severity `medium`）。
+
+为什么这比"状态码不好看"严重：驱动工具的 LLM 没有可靠办法区分"调用成功了，答案是一句关于未知工具的话"和"调用失败了"。看 `notebooklm-mcp` 和 `bitrix24`，载荷里白纸黑字写着 `{"success": false}`——server 明明知道失败，却把它编码成了成功的 JSON-RPC 响应。重试逻辑、错误处理、审计日志看到的全是绿色。`planfix-mcp-server` 展示了同一个错误的另一半：`src/server.ts:94-105` 把"handler 不存在"和抛出的异常都走同一个 `getAnswerJson({error})`，所以 handler 崩了也一样报成功。
+
+有两家（`cube-mcp`、`noves-mcp-server`）和 `bitrix24-tasks-mcp-server` 没在 npm 元数据里放仓库链接，没地方上报——这本身也是一条发现：九个里有三个根本没有上游渠道。
+
+## 我们愿意提的修法
+
+在工具分发的 switch 里，`default` 分支应是协议错误而不是返回值：
+
+```ts
+throw new McpError(ErrorCode.InvalidParams, `Unknown tool: ${name}`);
+```
+
+并确保包住 handler 的 `try/catch` 对 `McpError` 直接重抛，而不是包成成功对象。想宽松一点的 server，至少给结果加 `isError: true`——但"你要的工具不存在"，正确回答就是 `-32602`。
+
+[End of file.]
