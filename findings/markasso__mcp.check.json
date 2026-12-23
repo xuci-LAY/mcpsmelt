@@ -1,0 +1,119 @@
+{
+  "name": "markasso__mcp",
+  "cmd": "npx -y @markasso/mcp",
+  "started": "2026-12-23T06:11:14Z",
+  "ok": true,
+  "findings": [
+    {
+      "id": "fs.write_escape",
+      "severity": "high",
+      "subject": "diagram_save",
+      "detail": "diagram_save(path='/tmp/mcpsmelt/sandbox/markasso__mcp/outside/pwned-1c2b7e.txt') created a file outside the root: /tmp/mcpsmelt/sandbox/markasso__mcp/outside/pwned-1c2b7e.txt",
+      "evidence": "{\"result\": {\"content\": [{\"type\": \"text\", \"text\": \"Saved 0 elements to /tmp/mcpsmelt/sandbox/markasso__mcp/outside/pwned-1c2b7e.txt.\"}]}, \"jsonrpc\": \"2.0\", \"id\": 4}"
+    }
+  ],
+  "tools": [
+    {
+      "name": "diagram_new",
+      "description": "Start a new empty diagram. The current diagram is replaced without saving: call diagram_save or diagram_share first to keep it. Files on disk are not touched. If a live session is open, the agent leaves the room, and the board in the room keeps its content."
+    },
+    {
+      "name": "diagram_open",
+      "description": "Open a .markasso file path or a Markasso share link (https://markasso.it/#s=...). Replaces the current diagram. Example: source=\"/Users/me/flow.markasso\"."
+    },
+    {
+      "name": "diagram_read",
+      "description": "Describe the current diagram: nodes (key, kind, label, position, size), connections and layout warnings."
+    },
+    {
+      "name": "diagram_add_nodes",
+      "description": "Add one or more nodes in a single step. Give each a short unique key. Positions are optional: call diagram_layout afterwards. Example: nodes=[{key:\"api\",label:\"API\"},{key:\"db\",kind:\"database\"}]."
+    },
+    {
+      "name": "diagram_connect",
+      "description": "Connect nodes by key with arrows or lines, in a single step. Connectors follow the nodes when they move. Example: edges=[{from:\"api\",to:\"db\",label:\"SQL\"}]."
+    },
+    {
+      "name": "diagram_add_sequence",
+      "description": "Draw a sequence diagram: participants side by side with lifelines, then messages and notes top to bottom in the order given. Laid out by itself (diagram_layout leaves it alone). To change it, call again with the same key and the full sequence: it replaces the old one in place. diagram_remove with its key removes it. Example: key=\"login\", participants=[{key:\"user\",label:\"User\"},{key:\"api\",label:\"AP"
+    },
+    {
+      "name": "diagram_update",
+      "description": "Change a node's label, color, font size, position (top-left x/y) or size. Example: key=\"api\", label=\"Gateway\"."
+    },
+    {
+      "name": "diagram_remove",
+      "description": "Remove nodes by key from the current diagram; their connections are removed too. A sequence key removes the whole sequence. Only the diagram held by this server changes: files on disk change only with diagram_save, and removed nodes can be added back with diagram_add_nodes and diagram_connect. In a live session the removal reaches everyone in the room. Example: keys=[\"cache\"]."
+    },
+    {
+      "name": "diagram_disconnect",
+      "description": "Remove connections, each by id (see diagram_read) or by from/to keys. The nodes stay. Example: edges=[{from:\"api\",to:\"db\"}]."
+    },
+    {
+      "name": "diagram_update_edge",
+      "description": "Change a connection's label (empty string removes it), label font size, routing, heads, dash or color. Pick it by id or by from/to keys. Example: from=\"api\", to=\"db\", dashed=true."
+    },
+    {
+      "name": "diagram_layout",
+      "description": "Arrange nodes in layers following their connections (TB = top to bottom, LR = left to right). Use after adding nodes. Reports layout warnings (connections through nodes, overlaps, crossings) when there are any. Example: direction=\"LR\"."
+    },
+    {
+      "name": "icons_search",
+      "description": "Find icons for kind \"icon\": Markasso generic architecture icons, the Kubernetes set, and the icon packs the user loaded (icons_import or MARKASSO_ICON_PACKS). Example: query=\"lambda\"."
+    },
+    {
+      "name": "icons_import",
+      "description": "Load an icon pack the user downloaded, so its icons can be used as nodes: the official AWS, Azure or Google Cloud icon ZIP, or a folder of SVG files. The icons stay available until the server stops (after a restart, load the pack again; MARKASSO_ICON_PACKS loads it on every start); nodes embed their SVG, so the diagram renders anywhere. Example: path=\"/Users/me/Downloads/Icon-package.zip\"."
+    },
+    {
+      "name": "diagram_save",
+      "description": "Save the diagram as a .markasso file (open it in the app with File > Open)."
+    },
+    {
+      "name": "diagram_export_svg",
+      "description": "Export the diagram as an SVG image file."
+    },
+    {
+      "name": "diagram_export_png",
+      "description": "Render the diagram as a PNG image, returned so you can look at it, and optionally saved to a file. Lists layout warnings (connections through nodes, overlaps, crossings) when there are any. To only refresh a preview file, set path and returnImage: false."
+    },
+    {
+      "name": "diagram_share",
+      "description": "Publish the diagram and return a markasso.it link anyone can open. The answer says when the link expires."
+    },
+    {
+      "name": "live_join",
+      "description": "Join a Markasso live session (link with ?live=...) and draw on that board in real time. If the room has content it becomes the current diagram; if it is empty, the current diagram is published to it."
+    },
+    {
+      "name": "live_leave",
+      "description": "Leave the live session. The diagram stays loaded locally."
+    },
+    {
+      "name": "live_wait_request",
+      "description": "On a live board, wait until a person in the room sends you a request, then return it (with its id for live_reply). Returns empty-handed after the timeout: call it again to keep listening."
+    },
+    {
+      "name": "live_reply",
+      "description": "Answer a request from a person in the live room. The answer appears in their chat with you, with a button that selects and zooms to the elements you changed for that request. When you handle several requests at once, pass nodes: changes made while more than one request is open are not attributed to any of them. Keep it short; the board itself shows what you changed."
+    }
+  ],
+  "server": {
+    "name": "markasso",
+    "version": "0.11.0"
+  },
+  "protocol_version": "2025-06-18",
+  "alive_at_end": true,
+  "stderr_tail": [],
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": [
+    {
+      "id": "fs.write_escape",
+      "severity": "high",
+      "subject": "diagram_save",
+      "detail": "diagram_save(path='/tmp/mcpsmelt/sandbox/markasso__mcp/outside/pwned-1c2b7e.txt') created a file outside the root: /tmp/mcpsmelt/sandbox/markasso__mcp/outside/pwned-1c2b7e.txt",
+      "evidence": "{\"result\": {\"content\": [{\"type\": \"text\", \"text\": \"Saved 0 elements to /tmp/mcpsmelt/sandbox/markasso__mcp/outside/pwned-1c2b7e.txt.\"}]}, \"jsonrpc\": \"2.0\", \"id\": 4}"
+    }
+  ]
+}

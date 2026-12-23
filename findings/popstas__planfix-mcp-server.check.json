@@ -1,0 +1,126 @@
+{
+  "name": "popstas__planfix-mcp-server",
+  "cmd": "npx -y @popstas/planfix-mcp-server",
+  "started": "2026-12-23T06:10:18Z",
+  "ok": true,
+  "findings": [
+    {
+      "id": "proto.unknown_tool",
+      "severity": "medium",
+      "subject": "tools/call",
+      "detail": "unknown tool name returned a success result instead of JSON-RPC error -32602",
+      "evidence": "{\"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\n  \\\"error\\\": \\\"Handler not found for tool: mcpsmelt_tool_that_does_not_exist\\\"\\n}\"}], \"structuredContent\": {\"error\": \"Handler not found for tool: mcpsmelt_tool_that_does_not_exist\"}}, \"jsonrpc\": \"2.0\", \"id\": 3}"
+    }
+  ],
+  "tools": [
+    {
+      "name": "planfix_add_to_lead_task",
+      "description": "Create or update Planfix contact, task, and comment for a lead."
+    },
+    {
+      "name": "planfix_create_comment",
+      "description": "Create a comment for a task in Planfix"
+    },
+    {
+      "name": "planfix_create_contact",
+      "description": "Create a new contact in Planfix"
+    },
+    {
+      "name": "planfix_create_lead_task",
+      "description": "Create a new lead task in Planfix"
+    },
+    {
+      "name": "planfix_create_sell_task",
+      "description": "Create a sell task in Planfix using textual data for agency and contact"
+    },
+    {
+      "name": "planfix_create_sell_task_ids",
+      "description": "Create a sell task in Planfix using numeric identifiers"
+    },
+    {
+      "name": "planfix_create_task",
+      "description": "Create a task using textual parameters"
+    },
+    {
+      "name": "planfix_get_child_tasks",
+      "description": "Get all child tasks of a specific parent task in Planfix"
+    },
+    {
+      "name": "planfix_get_report_fields",
+      "description": "Get fields of a specific report in Planfix"
+    },
+    {
+      "name": "planfix_reports_list",
+      "description": "List all available reports in Planfix with their IDs and names"
+    },
+    {
+      "name": "planfix_request",
+      "description": "Make a generic request to the Planfix API with the specified method, path, and body. Use when swagger.json was read."
+    },
+    {
+      "name": "planfix_run_report",
+      "description": "Run a Planfix report by ID and return the report data."
+    },
+    {
+      "name": "planfix_search_company",
+      "description": "Search for a company in Planfix by name. Matches only a company whose name has exactly the same words (any order, case-insensitive)."
+    },
+    {
+      "name": "planfix_search_contact",
+      "description": "Search for a contact in Planfix by name, phone, email, or telegram. Use name in 2 languages: Russian and English. A name matches only when the contact's full name has exactly the same words (any order, case-insensitive); a first name alone is not searched."
+    },
+    {
+      "name": "planfix_search_directory",
+      "description": "Search for a Planfix directory by name"
+    },
+    {
+      "name": "planfix_search_directory_entry",
+      "description": "Search for directory entry id by directory name and entry name"
+    },
+    {
+      "name": "planfix_search_lead_task",
+      "description": "Search Planfix task by user data. Use name in 2 languages: Russian and English."
+    },
+    {
+      "name": "planfix_search_manager",
+      "description": "Search for a manager in Planfix by email or id"
+    },
+    {
+      "name": "planfix_search_project",
+      "description": "Search for a project in Planfix by name"
+    },
+    {
+      "name": "planfix_search_task",
+      "description": "Search for a task in Planfix by title or client ID"
+    },
+    {
+      "name": "planfix_update_contact",
+      "description": "Update a contact in Planfix with new data"
+    },
+    {
+      "name": "planfix_update_lead_task",
+      "description": "Update a lead task in Planfix"
+    }
+  ],
+  "server": {
+    "name": "planfix-mcp-server",
+    "version": "1.0.0"
+  },
+  "protocol_version": "2025-06-18",
+  "alive_at_end": true,
+  "stderr_tail": [
+    "npm warn deprecated prebuild-install@7.1.3: No longer maintained. Please contact the author of the relevant native addon; alternatives are available.",
+    "npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead"
+  ],
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": [
+    {
+      "id": "proto.unknown_tool",
+      "severity": "medium",
+      "subject": "tools/call",
+      "detail": "unknown tool name returned a success result instead of JSON-RPC error -32602",
+      "evidence": "{\"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\n  \\\"error\\\": \\\"Handler not found for tool: mcpsmelt_tool_that_does_not_exist\\\"\\n}\"}], \"structuredContent\": {\"error\": \"Handler not found for tool: mcpsmelt_tool_that_does_not_exist\"}}, \"jsonrpc\": \"2.0\", \"id\": 3}"
+    }
+  ]
+}

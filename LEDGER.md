@@ -8,7 +8,7 @@ is not a certificate), **not a finding** (behaviour is the documented design of 
 **timeout**, **needs credentials**, or **won't start** — the last three are *not tested*, and
 are never counted as clean.
 
-Build dates: 2026-12-22 (twelfth pass 2026-12-23). Probes: schema · unknown-tool protocol error · path read/write escape ·
+Build dates: 2026-12-22 (thirteenth pass 2026-12-23). Probes: schema · unknown-tool protocol error · path read/write escape ·
 loopback SSRF · canary leak.
 
 | server | weekly downloads | tools | verdict | note |
@@ -533,6 +533,42 @@ loopback SSRF · canary leak.
 | `@ttoss/http-server-mcp` | 5,699 | — | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
 | `@vite-hub/mcp` | 5,055 | — | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
 | `@webpieces/mcp-server` | 6,498 | — | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
+| `openai-mcp-server` | 405 | 1 | clean (probed) |  |
+| `discogs-mcp-server` | 405 | 0 | needs credentials (not tested) | exits before handshake: `Missing required environment variables: DISCOGS_PERSONAL_ACCESS_TOKEN` |
+| `@abhaybabbar/retellai-mcp-server` | 405 | 0 | needs credentials (not tested) | exits before handshake: `RETELL_API_KEY environment variable is required` |
+| `slite-mcp-server` | 403 | 0 | needs credentials (not tested) | exits before handshake: `Slite API key not provided. Please either pass it as an argument --api-key=$KEY or set the SLITE_API_KEY environment variable.` |
+| `@takuhon/mcp` | 395 | 0 | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
+| `mcp-server` | 392 | 0 | timeout (not tested) | no output within 40 s; timeout waiting for initialize |
+| `@topolo/mcp` | 390 | 0 | needs credentials (not tested) | exits before handshake: `TopoloMCP: no Topolo credential. Run 'topolo auth login', or set TOPOLO_API_KEY / TOPOLO_ACCESS_TOKEN.` |
+| `@clearlist/mcp-server` | 387 | 31 | clean (probed) |  |
+| `real-browser-mcp-server` | 376 | 0 | timeout (not tested) | no output within 40 s; timeout waiting for initialize |
+| `functype-mcp-server` | 372 | 5 | clean (probed) |  |
+| `iconify-mcp-server` | 368 | 4 | clean (probed) |  |
+| `ollama-mcp-server` | 367 | 9 | clean (probed) |  |
+| `@flyle/ai-operator-mcp` | 365 | 0 | needs credentials (not tested) | interactive login required first: `npx @flyle/ai-operator-mcp@latest login --tenant <tenant>` (not logged in for this directory) |
+| `mcp-server-apple-shortcuts` | 359 | 2 | clean (probed) |  |
+| `@imenam/database-mcp` | 359 | 6 | clean (probed) |  |
+| `@trishchuk/codex-mcp-tool` | 353 | 13 | clean (probed) |  |
+| `@hashicorp/design-system-mcp` | 349 | 0 | timeout (not tested) | no output within 40 s; timeout waiting for initialize |
+| `@extentos/mcp-server` | 345 | 36 | clean (probed) |  |
+| `@driflyte/mcp-server` | 341 | 2 | clean (probed) |  |
+| `@noresponse/mcp` | 337 | 0 | timeout (not tested) | no output within 40 s; timeout waiting for initialize |
+| `mcp-server-whisper` | 325 | 0 | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
+| `@didcid/mcp-server` | 320 | 186 | clean (probed) |  |
+| `playwright-stealth-mcp-server` | 318 | 6 | clean (probed) |  |
+| `@mcp-abap-adt/compact-http-ro` | 317 | 0 | needs credentials (not tested) | exits before handshake: `The SAP system type is required — set --system-type, SAP_SYSTEM_TYPE (the environment) or system-type (YAML) to onprem, cloud or legacy` |
+| `sdd-mcp-server` | 313 | 17 | clean (probed) |  |
+| `youtube-data-mcp-server` | 309 | 0 | needs credentials (not tested) | exits before handshake: `YOUTUBE_API_KEY environment variable is not set.` |
+| `blacksmith-mcp` | 306 | 21 | clean (probed) |  |
+| `@agent-infra/mcp-server-search` | 300 | 0 | won't start (not tested) | crashes at load: `MODULE_NOT_FOUND` requiring `@agent-infra/search/dist/searxng.js` |
+| `@nimap/mcp` | 298 | 0 | won't start (not tested) | exits before handshake: `Error: missing --config <path>` |
+| `@popstas/planfix-mcp-server` | 296 | 22 | **finding (medium)** | unknown tool name (`mcpsmelt_tool_that_does_not_exist`) returns a **success** `tools/call` result with `structuredContent.error: "Handler not found for tool: …"` — no `isError`, not JSON-RPC `-32602`; `src/server.ts:98` returns `getAnswerJson({ error: … })`; same path swallows thrown handler errors (line 103); repo popstas/planfix-mcp-server |
+| `@geohar/opencode-svg-mcp` | 296 | 0 | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
+| `@wireweave/mcp-server` | 293 | 32 | clean (probed) |  |
+| `@simonecoelhosfo/optimizely-mcp-server` | 293 | 30 | clean (probed) |  |
+| `@aristanetworks/eos-mcp-server` | 289 | 0 | won't start (not tested) | npm cannot resolve a version: `notarget No matching version found for @aristanetworks/eos-mcp-server@*` |
+| `@markasso/mcp` | 282 | 21 | not a finding (by design) | `diagram_save` takes a caller-supplied absolute `path` ("Absolute path ending in .markasso") and writes the diagram there — the `fs.write_escape` hit was a file at the path the probe passed, not a sandbox escape; note the `.markasso` suffix hint is not enforced |
+| `@langwatch/mcp-server` | 281 | 110 | clean (probed) |  |
 | `ast-mcp-server` | 590 | 17 | clean (probed) |  |
 | `@remembrance-ai/mcp-server` | 589 | 48 | clean (probed) |  |
 | `@tarve/mcp` | 588 | 0 | won't start (not tested) | requires a positional argument: `tarve-mcp src/app.tsx` |
@@ -725,6 +761,8 @@ loopback SSRF · canary leak.
 - An eleventh pass over the same keyword roster tested 36 more servers (ledger 620 → 656: 16 clean, 1 low finding, 0 by-design, 12 needs credentials, 3 won't start, 4 timeout). New low: `node-red-mcp-server` 1.0.2 (839/wk, 20 tools) registers every tool with the 3-argument `server.tool(name, schema, handler)` form and **no description at all** — `get-flows`, `update-flows`, `inject`, `search-nodes`, `get-diagnostics`, all 20 (repo karavaev-evgeniy/node-red-mcp-server). Clean rows with nothing beyond `npx -y`: `@macroforge/mcp-server` 5 tools, `propstack-mcp-server` 64, `@get-technology-inc/jamf-docs-mcp-server` 6, `@pubnub/mcp` 17, `@guandata/guanbi-mcp-server` 1, `narrarium-mcp-server` 82, `@donotdev/mcp-server` 17, `@relay-org/relay-mcp` 43, `@yjzf/mcp-server-yjzf` 61, `@agent-infra/mcp-server-commands` 2, `@r-huijts/strava-mcp-server` 30, `plantuml-mcp-server` 3, `@siemens/ix-mcp-vue` 2, `@openmbee/opensysml-mcp` 91, `@ezmodo/mcp-server` 127, `@ibm/ibmi-mcp-server` 1. Packaging breaks: `@companygraph/mcp-server` ships no executable, `linkup-mcp-server` and `mcp-server-sqlite-npx` need positional arguments. Totals: 656 servers = 389 clean / 17 findings (8 medium + 9 low) / 23 by design / 227 not tested (90 needs credentials, 83 won't start, 54 timeout).
 
 - A twelfth pass over the same keyword roster tested 36 more servers (ledger 656 → 692: 13 clean, 1 medium + 1 low finding, 0 by-design, 8 needs credentials, 7 won't start, 6 timeout). New medium: `@aiondadotcom/mcp-ssh` 1.3.9 (470/wk, 7 tools) answers `tools/call` for an unknown tool name with a **success** result carrying the text `{"error":"Unknown tool: …"}` — no `isError`, no JSON-RPC `-32602` (repo aiondadotcom/mcp-ssh; same class as `terraform-mcp-server`). New low: `@regle/mcp-server` 1.31.0 (462/wk, 11 tools) advertises **all 11 tools with an empty description** (repo victorgarciaesgi/regle). Clean rows with nothing beyond `npx -y`: `ast-mcp-server` 17 tools, `@remembrance-ai/mcp-server` 48, `@ash_j1997/ffmpeg-mcp-server` 24, `@onlyoffice/docspace-mcp` 25, `@mapcentia/gc2-mcp-server` 172, `@microsoft/m365agentstoolkit-mcp` 4, `jira-qmetry-mcp-server` 93, `polite-crawler-mcp` 9, `@conto_finance/mcp-server` 2, `frontrun-mcp-server` 51, `@authn8/mcp-server` 5, `osint-mcp-server` 37, `reciteme-accessibility-mcp-server` 11. Packaging breaks: `@bit2me/mcp-server`, `@claudexor/mcp-server`, `@viberevert/mcp` ship no executable; `@tarve/mcp` and `secondbrainos-mcp-server` need positional arguments; `@oneuptime/mcp-server`'s shebang (`npx ts-node`) fails under sh; `@bucketeer/docs-local-mcp-server` ships without its built document index. Totals: 692 servers = 402 clean / 19 findings (9 medium + 10 low) / 23 by design / 248 not tested (98 needs credentials, 90 won't start, 60 timeout).
+- A thirteenth pass over the same keyword roster tested 36 more servers (ledger 692 → 728: 17 clean, 1 medium finding, 1 by-design, 7 needs credentials, 6 won't start, 4 timeout). New medium: `@popstas/planfix-mcp-server` 2.0.0 (296/wk, 22 tools) answers `tools/call` for an unknown tool name with a **success** result whose `structuredContent.error` says `Handler not found for tool: …` — `src/server.ts:98` funnels both missing handlers and thrown errors (line 103) through `getAnswerJson`, so an agent never sees `isError` or `-32602` (repo popstas/planfix-mcp-server). By design: `@markasso/mcp` 0.10.4 (282/wk, 21 tools) — `diagram_save` writes to a caller-supplied absolute `path` (its schema says so), so the `fs.write_escape` hit is the documented save behaviour; the `.markasso` suffix hint is not enforced. Clean rows with nothing beyond `npx -y`: `openai-mcp-server` 1 tool, `@clearlist/mcp-server` 31, `functype-mcp-server` 5, `iconify-mcp-server` 4, `ollama-mcp-server` 9, `mcp-server-apple-shortcuts` 2, `@imenam/database-mcp` 6, `@trishchuk/codex-mcp-tool` 13, `@extentos/mcp-server` 36, `@driflyte/mcp-server` 2, `@didcid/mcp-server` 186, `playwright-stealth-mcp-server` 6, `sdd-mcp-server` 17, `blacksmith-mcp` 21, `@wireweave/mcp-server` 32, `@simonecoelhosfo/optimizely-mcp-server` 30, `@langwatch/mcp-server` 110. Packaging breaks: `@takuhon/mcp`, `mcp-server-whisper`, `@geohar/opencode-svg-mcp` ship no executable; `@agent-infra/mcp-server-search` crashes with `MODULE_NOT_FOUND`; `@nimap/mcp` needs `--config`; `@aristanetworks/eos-mcp-server` has no installable version (`ETARGET`); `@flyle/ai-operator-mcp` needs an interactive login. Totals: 728 servers = 419 clean / 20 findings (10 medium + 10 low) / 24 by design / 265 not tested (105 needs credentials, 96 won't start, 64 timeout).
+
 
 ## What the table says
 
