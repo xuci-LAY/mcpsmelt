@@ -1,0 +1,241 @@
+{
+  "name": "momen-mcp",
+  "cmd": "npx -y momen-mcp",
+  "started": "2026-12-23T04:10:25Z",
+  "ok": true,
+  "findings": [
+    {
+      "id": "net.ssrf_localhost",
+      "severity": "medium",
+      "subject": "fetch_api_doc",
+      "detail": "server fetched a loopback URL supplied in tool arguments (listener recorded ['/mcpsmelt-probe'])"
+    }
+  ],
+  "tools": [
+    {
+      "name": "list_actionflow_node_templates",
+      "description": "List the preset action-flow integration nodes (the TEMPLATE_CODE catalog — e.g. SMS, video/AI generation) for planning: each template’s templateCodeId, displayName, group, async flag, and input/output param types. To add one, read schema_actionflow_node op=BROWSE_ACTION_FLOW_ADD_NODE_OPTIONS at the position and pass that entry’s `node` to op=ADD_NODE. A TEMPLATE_CODE node already in the schema car"
+    },
+    {
+      "name": "get_tab_bar_icons",
+      "description": "The preset tab-bar icons this deployment ships, as name and media exId — home, cart, chat, profile and the rest. A tab that is shown needs an icon for both its normal and its selected state or the project reports an error, and the exIds are hashids of media rows that cannot be derived from an icon’s name, so take them from here before schema_tab_bar op=UPDATE_TAB_BAR_ITEMS — that tool rejects a va"
+    },
+    {
+      "name": "set_current_working_directory",
+      "description": "Set the workspace root for local credentials, daemon registry, and project context."
+    },
+    {
+      "name": "get_account_profile",
+      "description": "Fetch current account and organization/project-space metadata used for project creation."
+    },
+    {
+      "name": "get_projects",
+      "description": "List/search projects with pagination."
+    },
+    {
+      "name": "create_project",
+      "description": "Create a new blank project in the current account organization and wait for it to appear in search. A project is a backend plus at most one client app, named by appType — pick it with the user: the free plan pays for one client. WEB, WECHAT_MINI_PROGRAM (Zion only) and MOBILE (iOS) each create a client this project hosts: build its pages with these tools, or deploy your own build to a WEB client w"
+    },
+    {
+      "name": "set_current_project",
+      "description": "Set the project every later call defaults to. With no appExId it also makes that project’s only client current (the client session holds its pages and the project backend both), and a project with no client defaults to its backend document. A project with several clients is refused, listing them, and leaves the current project as it was: pages belong to one client, so pass appExId to name it — or "
+    },
+    {
+      "name": "get_current_project",
+      "description": "Get the current project context: the pinned project and the client app calls default to (appExId null means they address the project’s own backend document)."
+    },
+    {
+      "name": "rename_project",
+      "description": "Rename a project."
+    },
+    {
+      "name": "rename_project_app",
+      "description": "Rename an app inside a project."
+    },
+    {
+      "name": "delete_project",
+      "description": "Delete a project. IRREVERSIBLE: requires a human to approve a native GUI dialog by retyping the project id; the agent cannot self-approve. Set MCP_HITL=off to fall back to the confirmProjectExId/force text gate in headless automation."
+    },
+    {
+      "name": "reset_project",
+      "description": "Reset a project. IRREVERSIBLE: requires a human to approve a native GUI dialog by retyping the project id; the agent cannot self-approve. Set MCP_HITL=off to fall back to the confirmProjectExId/force text gate in headless automation."
+    },
+    {
+      "name": "sync_backend",
+      "description": "Save the schema and deploy/sync the project runtime backend. Returns ztype diagnostics and blocks on backend validation errors by default. Errors in client apps do not block the sync, as in the editor; each client app that has stable errors is listed in clientAppErrors."
+    },
+    {
+      "name": "schema_status",
+      "description": "Show daemon schema sessions and TTL state."
+    },
+    {
+      "name": "ztype_tool_calls",
+      "description": "Run ztype Copilot tool calls against the loaded schema as one atomic batch: either every call lands or none does, and `applied` reports which. A batch ztype rejects, or whose patch trips validation, reports errors with errorCode/failedIndex and applies nothing — pass force to apply over a DEPENDENCY_CONFLICT. Use schema_undo to revert the last change."
+    },
+    {
+      "name": "schema_undo",
+      "description": "Undo the most recent schema change made in this session by applying a reverse CRDT patch. Refuses if a concurrent edit touched the same path. Pairs with schema_redo."
+    },
+    {
+      "name": "schema_redo",
+      "description": "Re-apply the schema change most recently undone via schema_undo in this session."
+    },
+    {
+      "name": "save_secret_value",
+      "description": "Prompt the user (native GUI dialog) to set a secret's plaintext value, store it, and attach the handle so the secret reports hasValue:true. Provide secretId (an existing secret) OR displayName (create a new one). The value is typed into the dialog and never passes through this tool call or the model. Requires a desktop session (fails on headless/SSH/CI)."
+    },
+    {
+      "name": "runtime_graphql",
+      "description": "Run a raw GraphQL operation against the deployed project's runtime backend (the auto-generated data/actionflow/AI API), as admin."
+    },
+    {
+      "name": "runtime_run_code",
+      "description": "Execute a JavaScript snippet in the deployed project's Run Code sandbox and return its result. Database writes are reverted unless updateDb is true, so this is the cheap way to check what a Run Code node will actually return before wiring it into a flow. Runs on the admin surface, as admin."
+    },
+    {
+      "name": "search_logs",
+      "description": "Fetch recent runtime logs from the project's log endpoint. Window is ±5 minutes around requestCreatedAt (ISO-8601, defaults to now). types: GATEWAY, ACTION_FLOW, ACTION_FLOW_NODE, ACTION_FLOW_CONTEXT_LOG, DEPLOYMENT, TPA, TRIGGER, SQL_GENERATION, GQL, ZAI. levels: INFO, WARNING, ERROR. customQueryCondition is a substring-matching subset of query-string syntax: and/or/not, * and ? wildcards, inclus"
+    },
+    {
+      "name": "search_docs",
+      "description": "Full-text search the bundled product documentation. Returns the best-matching pages as { path, title, url }, where url is the public HTTPS docs link you can cite. Use docs.get_page with a returned path to read a page."
+    },
+    {
+      "name": "get_doc_page",
+      "description": "Fetch a documentation page as markdown by its path (as returned by docs.search, e.g. \"/02_design/01_layout_concepts\")."
+    },
+    {
+      "name": "platform_graphql",
+      "description": "Raw GraphQL passthrough to the platform backend (projects, accounts, deployments — the editor/meta API, not the deployed runtime). Queries pass through unchanged; mutations are refused except a short allow list for client builds and code component versions, which the refusal names."
+    },
+    {
+      "name": "fetch_api_doc",
+      "description": "Fetch a web page or spec by URL for reading. Returns the page content (HTML converted to Markdown; long pages are windowed — pass `offset` with the same url to keep reading, guided by `totalLength`/`truncated`), same-site `pageLinks` to explore the documentation further, and any OpenAPI/Swagger `specLinks` found. Explore iteratively by fetching returned links, within a budget of 15 fetches per ses"
+    },
+    {
+      "name": "import_asset",
+      "description": "Upload a local picture, video or file into the project’s own asset storage, the way the editor’s upload does, and return its identifier. For a remote asset, download it first (e.g. with curl) and pass the saved `file`. `mode` picks which identifier: STATIC returns the `assetExId` a component binding stores — pass it to CREATE_CONST_BINDING or the `backgroundImage` style field; RUNTIME returns the "
+    },
+    {
+      "name": "get_asset",
+      "description": "Look up an asset of this project by the `assetExId` import-asset returned (or the editor stored in a binding), with its `kind`, and confirm its bytes are in storage. Returns its url and `stored`; an exId of another project, or of no asset, is an error. Use it to check an id before binding it, or to find out why a bound picture renders nothing."
+    },
+    {
+      "name": "deploy_static_site",
+      "description": "Deploy a built frontend directory (e.g. ./dist) to the project’s hosted static site and return the live url. Scans the directory, declares the manifest, uploads every asset to object storage, and switches the site over in one call — the agent never handles checksums or upload urls itself. `target` is BETA (default) or PROD; a PROD deploy takes the site live and requires a human to approve a native"
+    },
+    {
+      "name": "get_static_site_status",
+      "description": "Report the project’s static site: the currently live deployment (with its url) and any upload still in progress. Use to find the site url, or to see whether an interrupted deploy is still resumable."
+    },
+    {
+      "name": "abort_static_site_deployment",
+      "description": "Abandon an in-progress static site upload and delete whatever it already uploaded. Targets the current in-progress deployment unless `deploymentExId` names one. The live site is untouched."
+    },
+    {
+      "name": "deploy_wechat_source_code",
+      "description": "Upload a locally-developed WeChat mini program source tree (the directory holding app.json) to the project and start the server-side build that commits it to WeChat as the 体验版 (trial version). Scans the directory, declares the manifest, uploads every file to object storage, and hands off to the build job in one call — the agent never handles checksums or upload urls itself. By default it then WAIT"
+    },
+    {
+      "name": "get_wechat_source_code_status",
+      "description": "Report the project’s WeChat mini program source upload: any upload still in progress and any build already running (with its deploymentRecordExId and start time). Use to poll a build after `wechat deploy`, or to see whether an interrupted upload is still resumable."
+    },
+    {
+      "name": "abort_wechat_source_code_deployment",
+      "description": "Abandon an in-progress WeChat mini program source upload and delete whatever it already uploaded. Targets the current in-progress deployment unless `deploymentExId` names one. A deployment that already reached BUILDING cannot be aborted."
+    },
+    {
+      "name": "get_wechat_trial_qrcode",
+      "description": "Save the WeChat trial version (体验版) QR code of the project’s mini program to a local image file and return its path, along with the trial version number and the time it was committed. The QR code is written to disk rather than returned inline because it is a JPEG. Available once a `wechat deploy` build has succeeded; scanning it opens the trial version on a phone whose WeChat id is bound as a test"
+    },
+    {
+      "name": "agent_files",
+      "description": "Read and change the project's agent files: notes that persist across sessions, which the project's built-in AI assistant reads and writes too. They are stored on the platform, not on this machine, so reach them only through this tool. /project/... is shared with every collaborator on the project (each client app has its own folder, /project/app/<appExId>/); /user/... is private to the signed-in ac"
+    },
+    {
+      "name": "schema_session",
+      "description": "Schema session lifecycle for the loaded project. op: LOAD (warm the in-memory CRDT session) | RELOAD (force reload from backend) | SYNC (catch up patches) | SNAPSHOT (return the data model: tables, relations, enum types; pass full=true for the entire raw document) | VALIDATE (ztype type checks, stable/beta/backend diagnostics). Edits do not go live until sync_backend."
+    },
+    {
+      "name": "schema_observe",
+      "description": "Read the daemon's schema change-state for a project. op: STATE (revision, stale flag, latest change event) | EVENTS (recent semantic schema-change events; afterEventId/limit paginate)."
+    },
+    {
+      "name": "auth",
+      "description": "Authentication. op: LOGIN (browser login + save credentials) | LOGOUT (delete credentials, unload sessions) | WHOAMI (show authenticated account token payload) | REAUTH (delete credentials and log in again)."
+    },
+    {
+      "name": "project_inspect",
+      "description": "Inspect a project. op: DETAIL (app list, project config, latest schema metadata, deployment) | METADATA (plan/capability, deployment, app list, schema metadata, RPS summary) | RESOURCES (resource consumption, plan limits, RPS, optional history). includeSecrets applies to DETAIL/METADATA; refresh/resourceType/nonRealTimeDisplayedResourceTypes apply to RESOURCES."
+    },
+    {
+      "name": "actionflow",
+      "description": "Edit server-side action flows — flows, nodes, branches, I/O, global variables, and triggers (scheduled / database-change). op is a schema ToolName; args is its payload. Call guide {plugin:\"actionflow\"} for the rules and arg shapes."
+    },
+    {
+      "name": "api",
+      "description": "Edit the API-integration library — workspaces, APIs, request parameters, response configs, input variables, and workspace constants. op is a schema ToolName; args is its payload. Call guide {plugin:\"api\"} for the rules and arg shapes."
+    },
+    {
+      "name": "bindings",
+      "description": "Create and edit data bindings — option/const/formula/conditional bindings, boolean condition expressions, and request filters (where + sort), all addressed by schemaPath. op is a schema ToolName; args is its payload. Call guide {plugin:\"bindings\"} for the rules and arg shapes."
+    },
+    {
+      "name": "component",
+      "description": "Build and edit the UI — pages, containers, components, slots, properties, styles and responsive breakpoints, plus the design system (color themes, style scale), the client's app-wide variables, SEO path ranges, and custom verification-code delivery channels. op is a schema ToolName; args is its payload. Call guide {plugin:\"component\"} first for the tree rules, component templates, and per-op arg s"
+    },
+    {
+      "name": "database",
+      "description": "Edit the data model — tables, columns, relations, unique constraints, display names. op is a schema ToolName from the enum; args is its payload. Call guide {plugin:\"database\"} first for the rules and per-op arg shapes."
+    },
+    {
+      "name": "payments",
+      "description": "Design and wire up payments: pick the model the project uses (legacy activation or payment configs), configure providers and credentials, and bind the callback fulfillment flows. op is a schema ToolName; args is its payload. Call guide {plugin:\"payments\"} for the rules and arg shapes."
+    },
+    {
+      "name": "permissions",
+      "description": "Edit roles and their table, API, action-flow, AI, and payment permissions. op is a schema ToolName; args is its payload. Call guide {plugin:\"permissions\"} for the rules and arg shapes."
+    },
+    {
+      "name": "secret",
+      "description": "Register, update, and delete project secrets (API keys and tokens) by handle — never their plaintext. op is a schema ToolName; args is its payload. Call guide {plugin:\"secret\"} for the rules and arg shapes."
+    },
+    {
+      "name": "type",
+      "description": "Edit enums and object/custom type definitions. op is a schema ToolName; args is its payload. Call guide {plugin:\"type\"} for the rules and arg shapes."
+    },
+    {
+      "name": "webhook",
+      "description": "Edit incoming HTTP triggers (webhooks, called callbacks in the schema) — the bound action flow, request and response body shapes, body codecs, and the provider protocol. op is a schema ToolName; args is its payload. Call guide {plugin:\"webhook\"} for the rules and arg shapes."
+    },
+    {
+      "name": "zai",
+      "description": "Edit ZAI AI-agent configs — agents, input args, and model settings. op is a schema ToolName; args is its payload. Call guide {plugin:\"zai\"} for the rules and arg shapes."
+    },
+    {
+      "name": "guide",
+      "description": "Load the domain guide for a backend capability — the rules, conventions, and gotchas for a plugin area (database, type, bindings, actionflow, api, zai, component, permissions, payments, logs, agent). Call before editing an unfamiliar area, or when a meta-tool call is rejected."
+    },
+    {
+      "name": "agent_command",
+      "description": "Advanced escape hatch for directly invoking an internal agent command."
+    }
+  ],
+  "server": {
+    "name": "momen-mcp",
+    "version": "1.0.0"
+  },
+  "protocol_version": "2025-06-18",
+  "alive_at_end": true,
+  "stderr_tail": [],
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": [
+    {
+      "id": "net.ssrf_localhost",
+      "severity": "medium",
+      "subject": "fetch_api_doc",
+      "detail": "server fetched a loopback URL supplied in tool arguments (listener recorded ['/mcpsmelt-probe'])"
+    }
+  ]
+}

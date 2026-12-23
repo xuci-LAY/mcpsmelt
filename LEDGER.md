@@ -8,7 +8,7 @@ is not a certificate), **not a finding** (behaviour is the documented design of 
 **timeout**, **needs credentials**, or **won't start** — the last three are *not tested*, and
 are never counted as clean.
 
-Build dates: 2026-12-22 (ninth pass 2026-12-23). Probes: schema · unknown-tool protocol error · path read/write escape ·
+Build dates: 2026-12-22 (tenth pass 2026-12-23). Probes: schema · unknown-tool protocol error · path read/write escape ·
 loopback SSRF · canary leak.
 
 | server | weekly downloads | tools | verdict | note |
@@ -533,6 +533,42 @@ loopback SSRF · canary leak.
 | `@ttoss/http-server-mcp` | 5,699 | — | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
 | `@vite-hub/mcp` | 5,055 | — | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
 | `@webpieces/mcp-server` | 6,498 | — | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
+| `@deepseek-ai/dsh-cua-mcp` | 305,092 | — | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
+| `@pnp/cli-microsoft365-mcp-server` | 2,909 | 4 | clean (probed) |  |
+| `@pandanpc/mcp-server` | 1,867 | 84 | clean (probed) |  |
+| `@hugeicons/mcp-server` | 1,857 | 6 | clean (probed) |  |
+| `@crscreditapi/finstack-mcp-server` | 1,765 | 26 | clean (probed) |  |
+| `@octanejs/mcp-server` | 1,734 | — | timeout (not tested) | no output within 40 s; timeout waiting for initialize |
+| `@procedures/mcp-dev-tools` | 1,674 | — | timeout (not tested) | no output within 40 s; timeout waiting for initialize |
+| `@zeplin/mcp-server` | 1,599 | 4 | clean (probed) |  |
+| `affine-mcp-server` | 1,572 | — | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
+| `@clipwright/mcp-server` | 1,561 | — | needs credentials (not tested) | exits before handshake: `CLIPWRIGHT_API_KEY env var is required` |
+| `hand-mcp` | 1,508 | — | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
+| `@siemens/ix-mcp` | 1,497 | 2 | clean (probed) |  |
+| `@angelogiacco/elevenlabs-mcp-server` | 1,473 | 620 | clean (probed) |  |
+| `@dialpad/dialtone-mcp-server` | 1,457 | 7 | clean (probed) |  |
+| `@floriscornel/teams-mcp` | 1,452 | 31 | clean (probed) |  |
+| `@playcanvas/editor-mcp-server` | 1,449 | 130 | clean (probed) |  |
+| `@sinch/mcp` | 1,433 | 59 | clean (probed) |  |
+| `@karakeep/mcp` | 1,426 | 30 | clean (probed) |  |
+| `finimpulse-mcp-server` | 1,392 | 46 | clean (probed) |  |
+| `@decodo/mcp-server` | 1,387 | — | needs credentials (not tested) | exits before handshake: `env DECODO_API_KEY missing` |
+| `momen-mcp` | 1,361 | 52 | not a finding (by design) | `fetch_api_doc` fetches a web page/spec by the URL you give it — fetching the page URL you hand it is the tool's job (`net.ssrf_localhost`), like `@websearch/mcp` — see `findings/momen-mcp.check.json` |
+| `@apono-io/apono-mcp` | 1,303 | — | won't start (not tested) | requires an argument: `required flag(s) "agent-type" not set` |
+| `supabase-mcp` | 1,270 | — | needs credentials (not tested) | exits before handshake: crashes in `validateSupabaseUrl` without a Supabase project URL / key |
+| `@agent-infra/mcp-server-browser` | 1,269 | 21 | not a finding (by design) | browser automation server: `browser_navigate` and `browser_new_tab` opened a loopback URL given in arguments — navigating to the URL you hand it is the tool's job (`net.ssrf_localhost`), like the Playwright MCP servers — see `findings/agent-infra__mcp-server-browser.check.json` |
+| `@alchemy/mcp-server` | 1,253 | 97 | clean (probed) |  |
+| `debreu-mcp` | 1,213 | — | needs credentials (not tested) | exits before handshake: `Error: DEBREU_API_KEY environment variable is required` |
+| `@didit-protocol/mcp-server` | 1,202 | 233 | clean (probed) |  |
+| `conductor-node-mcp` | 926 | — | needs credentials (not tested) | exits before handshake: asks for an API key from the Conductor dashboard |
+| `@sharpe-terminal/mcp-server` | 921 | 45 | clean (probed) |  |
+| `@rushstack/mcp-server` | 886 | — | won't start (not tested) | requires an argument: `Please provide workspace root path as the first argument` |
+| `@milaboratories/pl-mcp-server` | 879 | — | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
+| `hyperbrowser-mcp` | 875 | 10 | clean (probed) |  |
+| `@zeroheight/mcp-server` | 871 | — | needs credentials (not tested) | exits before handshake: OAuth browser login (`auth.zeroheight.com/oauth/authorize`) |
+| `electron-mcp-server` | 870 | — | won't start (not tested) | launcher script fails under sh: `Syntax error: "(" unexpected` |
+| `@testingbot/mcp-server` | 862 | — | timeout (not tested) | no output within 40 s; timeout waiting for initialize |
+| `@greynoise/greynoise-mcp-server` | 852 | — | needs credentials (not tested) | exits before handshake: `API_KEY is required. Set it as an environment variable.` |
 | `jira-mcp-server` | 1,198 | — | timeout (not tested) | no output within 40 s; timeout waiting for initialize |
 | `@kaneo/mcp` | 1,182 | 41 | clean (probed) |  |
 | `@infomaniak/mcp-server-mail` | 1,178 | — | needs credentials (not tested) | exits before handshake: `Please set MAIL_TOKEN environment variable` |
@@ -611,6 +647,8 @@ loopback SSRF · canary leak.
 - Credential-unlock pass: took 42 `needs credentials` servers, pulled env-var names from their own error text, re-ran each with dummy values (`env VAR=dummy npx -y …`, 25 s). **22 now complete the handshake and are clean**: `@anychat-ai/mcp` 288 tools, `@agifyai/leadify-mcp` 236, `agenthub-multiagent-mcp` 225, `@tacticlaunch/mcp-linear` 198, `@photon-ai/mcp` 174, `bitbucket-mcp` 47, `replicate-mcp` 35, `@brightdata/mcp` 33, `@suekou/mcp-notion-server` 31, `@atlassian-dc-mcp/bitbucket` 27, `post-engineer-mcp` 26, `@transcend-io/mcp-server-inventory` 24, `@hubspot/mcp-server` 21, `@atlassian-dc-mcp/jira` 21, `gongio-mcp` 15, `@apify/actors-mcp-server` 13, `@brave/brave-search-mcp-server` 9, `@thevgergroup/apollo-io-mcp` 9, `@atlassian-dc-mcp/confluence` 8, `mcp-server-axiom` 3, `@trustao/qwen-image-edit-mcp` 2, `@structured-world/gitlab-mcp` 0 (handshakes, no tools). One moves to *not a finding (by design)*: `resend-mcp` (145 tools; `create-contact-import` takes a CSV `url`, which the probe fetched). The other 19 still need real credentials or a valid token. Total stays 518: 328 clean / 13 findings / 18 by design / 159 not tested (50 needs credentials / 68 won't start / 41 timeout).
 - An eighth pass opened a new roster source — npm registry keyword search (`mcp server`, `model context protocol server`, `mcp server tools`, `mcp-plugin`, `mcp server for`, 1,953 candidates not yet listed) — and tested 30 servers (ledger 518 → 548: 13 clean, 1 medium + 1 low finding, 1 by-design, 9 needs credentials, 2 won't start, 3 timeout). New medium: `terraform-mcp-server` 10 tools answers `tools/call` for an unknown tool with a JSON-RPC result (no `isError`) carrying `{"status":"error","error":"Unknown tool: …"}` (thrashr888/terraform-mcp-server) — same class as asana#69. New low: `@rsdoctor/mcp-server` (6,406/wk, 15 tools) ships `get_duplicate_packages` with an empty description. Self-correction: `@lonyi/lloom-mcp` was first flagged for dotted tool names (`lloom.guide`), then re-checked against the spec (dots are allowed) and the probe regex was fixed — it is clean (14 tools). `@mozilla/firefox-devtools-mcp` (4,078/wk, 37 tools) is by design (the tool navigates a browser to the URL it is given). Totals: 548 servers = 341 clean / 15 findings (8 medium + 7 low) / 19 by design / 173 not tested (59 needs credentials, 70 won't start, 44 timeout).
 - A ninth pass over the same keyword roster tested 36 more servers (ledger 548 → 584: 15 clean, 1 low finding, 2 by-design, 12 needs credentials, 3 won't start, 3 timeout). New low: `wikipedia-mcp` 1.0.3 (949/wk, 2 tools) registers `search` and `readArticle` with empty descriptions — the model has nothing to choose by (repo timjuenemann/wikipedia-mcp). Two probe hits recorded as *not a finding (by design)*: `@mokoenterprises/mokowindows-mcp` 3.12.13 (1,138/wk, 82 tools incl. `windows_execute` shell; `windows_file_read` / `windows_file_write` accepted absolute and `../` paths outside the probe sandbox — a machine-wide Windows desktop tool, same category as desktop-commander) and `@websearch/mcp` 0.5.4 (967/wk, 3 tools; `web_fetch` fetched the loopback URL it was handed — a web fetch tool doing its job, like markitdown-mcp). Clean rows that needed nothing beyond `npx -y`: `mikromcp` 140 tools, `fsb-mcp-server` 72, `godot-mcp-server` 71, `microsandbox-mcp` 70, `@ffschrattenecker/tm1-mcp-server` 56, `@kaneo/mcp` 41, `imap-mcp-server` 40, `mcp-devices` 15, `@preceptai/mcp-server` 14, `fileditor-mcp` 7, `code-review-mcp-server` 7, `@coaspe/sap-abap-mcp` 5, `shadcn-ui-mcp-server` 4, `@withpica/mcp-server` 3, `@tacitai/mcp-server` 1. Packaging breaks: `@master/css-mcp` crashes on import (`SyntaxError: Unexpected identifier 'tooling'` — `using` syntax Node 22 cannot parse), `@open-wa/mcp` ships no executable, `@agent-infra/mcp-server-filesystem` needs `--allowed-directories <dir>`. Totals: 584 servers = 356 clean / 16 findings (8 medium + 8 low) / 21 by design / 191 not tested (71 needs credentials, 73 won't start, 47 timeout).
+
+- A tenth pass over the same keyword roster tested 36 more servers (ledger 584 → 620: 17 clean, 0 findings, 2 by-design, 7 needs credentials, 7 won't start, 3 timeout). Both probe hits are *not a finding (by design)*: `momen-mcp` (1,361/wk, 52 tools) — `fetch_api_doc` fetched the loopback URL it was handed, fetching a page/spec by URL is the tool's job (same as `@websearch/mcp`); `@agent-infra/mcp-server-browser` (1,269/wk, 21 tools) — `browser_navigate` and `browser_new_tab` opened the loopback URL, a browser automation server navigating where it is told (same category as the Playwright MCP servers). Clean rows with nothing beyond `npx -y`: `@angelogiacco/elevenlabs-mcp-server` 620 tools, `@didit-protocol/mcp-server` 233, `@playcanvas/editor-mcp-server` 130, `@alchemy/mcp-server` 97, `@pandanpc/mcp-server` 84, `@sinch/mcp` 59, `finimpulse-mcp-server` 46, `@sharpe-terminal/mcp-server` 45, `@floriscornel/teams-mcp` 31, `@karakeep/mcp` 30, `hyperbrowser-mcp` 10, `@dialpad/dialtone-mcp-server` 7, `@hugeicons/mcp-server` 6, `@pnp/cli-microsoft365-mcp-server` 4, `@crscreditapi/finstack-mcp-server` 26, `@zeplin/mcp-server` 4, `@siemens/ix-mcp` 2. Packaging breaks: `@deepseek-ai/dsh-cua-mcp`, `affine-mcp-server`, `hand-mcp`, `@milaboratories/pl-mcp-server` ship no executable; `@apono-io/apono-mcp` needs `--agent-type`, `@rushstack/mcp-server` needs a workspace root path argument, `electron-mcp-server`'s bin fails under sh (`Syntax error: "(" unexpected`). Totals: 620 servers = 373 clean / 16 findings (8 medium + 8 low) / 23 by design / 208 not tested (78 needs credentials, 80 won't start, 50 timeout).
 
 ## What the table says
 

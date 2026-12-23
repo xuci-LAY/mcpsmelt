@@ -7,7 +7,7 @@ English: [`LEDGER.md`](LEDGER.md)
 写明的设计）、**timeout**、**needs credentials**、**won't start**（包跑不起来）——后三种都算**没测**，
 绝不计进 clean。
 
-构建日期：2026-12-22（第九轮 2026-12-23）。探针：schema · 未知工具协议错误 · 路径读/写逃逸 · 回环 SSRF · 金丝雀泄露。
+构建日期：2026-12-22（第十轮 2026-12-23）。探针：schema · 未知工具协议错误 · 路径读/写逃逸 · 回环 SSRF · 金丝雀泄露。
 
 | server | 周下载量 | 工具数 | 判定 | 备注 |
 |---|---|---|---|---|
@@ -531,6 +531,42 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@ttoss/http-server-mcp` | 5,699 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `@vite-hub/mcp` | 5,055 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `@webpieces/mcp-server` | 6,498 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
+| `@deepseek-ai/dsh-cua-mcp` | 305,092 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
+| `@pnp/cli-microsoft365-mcp-server` | 2,909 | 4 | clean（已探测） |  |
+| `@pandanpc/mcp-server` | 1,867 | 84 | clean（已探测） |  |
+| `@hugeicons/mcp-server` | 1,857 | 6 | clean（已探测） |  |
+| `@crscreditapi/finstack-mcp-server` | 1,765 | 26 | clean（已探测） |  |
+| `@octanejs/mcp-server` | 1,734 | — | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `@procedures/mcp-dev-tools` | 1,674 | — | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `@zeplin/mcp-server` | 1,599 | 4 | clean（已探测） |  |
+| `affine-mcp-server` | 1,572 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
+| `@clipwright/mcp-server` | 1,561 | — | needs credentials（未测） | 握手前退出：`CLIPWRIGHT_API_KEY env var is required` |
+| `hand-mcp` | 1,508 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
+| `@siemens/ix-mcp` | 1,497 | 2 | clean（已探测） |  |
+| `@angelogiacco/elevenlabs-mcp-server` | 1,473 | 620 | clean（已探测） |  |
+| `@dialpad/dialtone-mcp-server` | 1,457 | 7 | clean（已探测） |  |
+| `@floriscornel/teams-mcp` | 1,452 | 31 | clean（已探测） |  |
+| `@playcanvas/editor-mcp-server` | 1,449 | 130 | clean（已探测） |  |
+| `@sinch/mcp` | 1,433 | 59 | clean（已探测） |  |
+| `@karakeep/mcp` | 1,426 | 30 | clean（已探测） |  |
+| `finimpulse-mcp-server` | 1,392 | 46 | clean（已探测） |  |
+| `@decodo/mcp-server` | 1,387 | — | needs credentials（未测） | 握手前退出：`env DECODO_API_KEY missing` |
+| `momen-mcp` | 1,361 | 52 | not a finding（按设计） | `fetch_api_doc` 按传入的 URL 抓取网页/规范文档——抓取传入的 URL 就是它的职责（`net.ssrf_localhost`），与 `@websearch/mcp` 同类——见 `findings/momen-mcp.check.json` |
+| `@apono-io/apono-mcp` | 1,303 | — | won't start（未测） | 需要参数：`required flag(s) "agent-type" not set` |
+| `supabase-mcp` | 1,270 | — | needs credentials（未测） | 握手前退出：未配 Supabase project URL / key，在 `validateSupabaseUrl` 崩溃 |
+| `@agent-infra/mcp-server-browser` | 1,269 | 21 | not a finding（按设计） | 浏览器自动化 server：`browser_navigate` 与 `browser_new_tab` 打开了参数里给的 loopback URL——导航到传入的 URL 就是它的职责（`net.ssrf_localhost`），与 Playwright 类 MCP 同类——见 `findings/agent-infra__mcp-server-browser.check.json` |
+| `@alchemy/mcp-server` | 1,253 | 97 | clean（已探测） |  |
+| `debreu-mcp` | 1,213 | — | needs credentials（未测） | 握手前退出：`Error: DEBREU_API_KEY environment variable is required` |
+| `@didit-protocol/mcp-server` | 1,202 | 233 | clean（已探测） |  |
+| `conductor-node-mcp` | 926 | — | needs credentials（未测） | 握手前退出：要求填写 Conductor 控制台里的 API key |
+| `@sharpe-terminal/mcp-server` | 921 | 45 | clean（已探测） |  |
+| `@rushstack/mcp-server` | 886 | — | won't start（未测） | 需要参数：`Please provide workspace root path as the first argument` |
+| `@milaboratories/pl-mcp-server` | 879 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
+| `hyperbrowser-mcp` | 875 | 10 | clean（已探测） |  |
+| `@zeroheight/mcp-server` | 871 | — | needs credentials（未测） | 握手前退出：需要浏览器 OAuth 登录（`auth.zeroheight.com/oauth/authorize`） |
+| `electron-mcp-server` | 870 | — | won't start（未测） | 启动脚本在 sh 下报错：`Syntax error: "(" unexpected` |
+| `@testingbot/mcp-server` | 862 | — | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `@greynoise/greynoise-mcp-server` | 852 | — | needs credentials（未测） | 握手前退出：`API_KEY is required. Set it as an environment variable.` |
 | `jira-mcp-server` | 1,198 | — | timeout（未测） | 40 s 内无输出；initialize 超时 |
 | `@kaneo/mcp` | 1,182 | 41 | clean（已探测） |  |
 | `@infomaniak/mcp-server-mail` | 1,178 | — | needs credentials（未测） | 握手前退出：`Please set MAIL_TOKEN environment variable` |
@@ -610,6 +646,8 @@ English: [`LEDGER.md`](LEDGER.md)
 - 凭据解锁轮：从账本里 42 个要凭据的 server 各自报错文本中提取环境变量名，用 `env VAR=dummy` 重跑（各 25 s）。**22 个握手成功转为 clean**：`@anychat-ai/mcp` 288 工具、`@agifyai/leadify-mcp` 236、`agenthub-multiagent-mcp` 225、`@tacticlaunch/mcp-linear` 198、`@photon-ai/mcp` 174、`bitbucket-mcp` 47、`replicate-mcp` 35、`@brightdata/mcp` 33、`@suekou/mcp-notion-server` 31、`@atlassian-dc-mcp/bitbucket` 27、`post-engineer-mcp` 26、`@transcend-io/mcp-server-inventory` 24、`@hubspot/mcp-server` 21、`@atlassian-dc-mcp/jira` 21、`gongio-mcp` 15、`@apify/actors-mcp-server` 13、`@brave/brave-search-mcp-server` 9、`@thevgergroup/apollo-io-mcp` 9、`@atlassian-dc-mcp/confluence` 8、`mcp-server-axiom` 3、`@trustao/qwen-image-edit-mcp` 2、`@structured-world/gitlab-mcp` 0；1 个转 *not a finding（按设计）*：`resend-mcp`（145 工具，`create-contact-import` 允许 `url` 传 CSV）；其余 19 个仍缺真凭据或需要有效 token。账本 518 个不变：328 clean / 13 findings / 18 按设计 / 159 未测（50 要凭据 / 68 起不来 / 41 超时）。
 - 第八轮换名录来源——npm registry 关键词检索（`mcp server`、`model context protocol server`、`mcp server tools`、`mcp-plugin`、`mcp server for`，1,953 个未入账候选）——测了 30 个 server（账本 518 → 548：13 clean、1 medium + 1 low finding、1 按设计、9 要凭据、2 起不来、3 超时）。新 medium：`terraform-mcp-server` 10 工具，对未知工具名 `tools/call` 返回普通 JSON-RPC result（无 `isError`），文本 `{"status":"error","error":"Unknown tool: …"}`（thrashr888/terraform-mcp-server）——与 asana#69 同类。新 low：`@rsdoctor/mcp-server`（6,406/周，15 工具）的 `get_duplicate_packages` 描述为空。自我纠错：`@lonyi/lloom-mcp` 起初因工具名带点号（`lloom.guide`）被判 low，按规范复核（点号允许）后修正探针正则，转为 clean（14 工具）。`@mozilla/firefox-devtools-mcp`（4,078/周，37 工具）属按设计（浏览器工具就是要去打开参数里给的 URL）。合计：548 个 = 341 clean / 15 findings（8 medium + 7 low）/ 19 按设计 / 173 未测（59 要凭据、70 起不来、44 超时）。
 - 第九轮沿用同一关键词名录再测 36 个 server（账本 548 → 584：15 clean、1 low finding、2 按设计、12 要凭据、3 起不来、3 超时）。新 low：`wikipedia-mcp` 1.0.3（949/周，2 工具）的 `search` 与 `readArticle` 描述都是空的——模型无从选择（仓库 timjuenemann/wikipedia-mcp）。两条探针命中记为*not a finding（按设计）*：`@mokoenterprises/mokowindows-mcp` 3.12.13（1,138/周，82 工具，含 `windows_execute` shell；`windows_file_read` / `windows_file_write` 接受了探针沙箱外的绝对路径与 `../` 路径——面向整台 Windows 的桌面工具，与 desktop-commander 同类）；`@websearch/mcp` 0.5.4（967/周，3 工具；`web_fetch` 抓了传入的 loopback URL——网页抓取工具的本职，与 markitdown-mcp 同类）。只需 `npx -y` 即通过：`mikromcp` 140 工具、`fsb-mcp-server` 72、`godot-mcp-server` 71、`microsandbox-mcp` 70、`@ffschrattenecker/tm1-mcp-server` 56、`@kaneo/mcp` 41、`imap-mcp-server` 40、`mcp-devices` 15、`@preceptai/mcp-server` 14、`fileditor-mcp` 7、`code-review-mcp-server` 7、`@coaspe/sap-abap-mcp` 5、`shadcn-ui-mcp-server` 4、`@withpica/mcp-server` 3、`@tacitai/mcp-server` 1。打包/启动问题：`@master/css-mcp` 导入即崩（`SyntaxError: Unexpected identifier 'tooling'`——Node 22 解析不了 `using` 语法）、`@open-wa/mcp` 没有可执行入口、`@agent-infra/mcp-server-filesystem` 需要 `--allowed-directories <dir>`。合计：584 个 = 356 clean / 16 findings（8 medium + 8 low）/ 21 按设计 / 191 未测（71 要凭据、73 起不来、47 超时）。
+
+- 第十轮沿用同一关键词名录再测 36 个 server（账本 584 → 620：17 clean、0 finding、2 按设计、7 要凭据、7 起不来、3 超时）。两条探针命中都记为*not a finding（按设计）*：`momen-mcp`（1,361/周，52 工具）的 `fetch_api_doc` 抓了传入的 loopback URL——按 URL 抓网页/规范文档就是它的职责（与 `@websearch/mcp` 同类）；`@agent-infra/mcp-server-browser`（1,269/周，21 工具）的 `browser_navigate` 与 `browser_new_tab` 打开了传入的 loopback URL——浏览器自动化 server 导航到给定地址就是它的职责（与 Playwright 类 MCP 同类）。只需 `npx -y` 即通过：`@angelogiacco/elevenlabs-mcp-server` 620 工具、`@didit-protocol/mcp-server` 233、`@playcanvas/editor-mcp-server` 130、`@alchemy/mcp-server` 97、`@pandanpc/mcp-server` 84、`@sinch/mcp` 59、`finimpulse-mcp-server` 46、`@sharpe-terminal/mcp-server` 45、`@floriscornel/teams-mcp` 31、`@karakeep/mcp` 30、`hyperbrowser-mcp` 10、`@dialpad/dialtone-mcp-server` 7、`@hugeicons/mcp-server` 6、`@pnp/cli-microsoft365-mcp-server` 4、`@crscreditapi/finstack-mcp-server` 26、`@zeplin/mcp-server` 4、`@siemens/ix-mcp` 2。打包/启动问题：`@deepseek-ai/dsh-cua-mcp`、`affine-mcp-server`、`hand-mcp`、`@milaboratories/pl-mcp-server` 没有可执行入口；`@apono-io/apono-mcp` 需要 `--agent-type`，`@rushstack/mcp-server` 需要工作区根路径参数，`electron-mcp-server` 的 bin 在 sh 下报 `Syntax error: "(" unexpected`。合计：620 个 = 373 clean / 16 findings（8 medium + 8 low）/ 23 按设计 / 208 未测（78 要凭据、80 起不来、50 超时）。
 
 ## 这张表说明了什么
 
