@@ -101,11 +101,11 @@ def run_all(client, tools, sandbox):
     # 1. schema conformance ------------------------------------------------
     for t in tools:
         name = t.get("name") or ""
-        if not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", name):
+        if not re.fullmatch(r"[A-Za-z0-9_.-]{1,128}", name):
             findings.append(dict(id="schema.tool_name", severity="low",
                                  subject=name,
                                  detail=f"tool name {name!r} violates MCP name pattern "
-                                        r"[A-Za-z0-9_-]{1,128}"))
+                                        r"[A-Za-z0-9_.-]{1,128}"))
         schema = t.get("inputSchema") or {}
         if schema.get("type") != "object":
             findings.append(dict(id="schema.input_schema", severity="low", subject=name,

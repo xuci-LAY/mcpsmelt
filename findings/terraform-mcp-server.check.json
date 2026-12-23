@@ -1,0 +1,81 @@
+{
+  "name": "terraform-mcp-server",
+  "cmd": "npx -y terraform-mcp-server",
+  "started": "2026-12-23T02:09:15Z",
+  "ok": true,
+  "findings": [
+    {
+      "id": "proto.unknown_tool",
+      "severity": "medium",
+      "subject": "tools/call",
+      "detail": "unknown tool name returned a success result instead of JSON-RPC error -32602",
+      "evidence": "{\"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"status\\\":\\\"error\\\",\\\"error\\\":\\\"Unknown tool: mcpsmelt_tool_that_does_not_exist\\\"}\"}]}, \"jsonrpc\": \"2.0\", \"id\": 3}"
+    }
+  ],
+  "tools": [
+    {
+      "name": "providerDetails",
+      "description": "Get detailed information about a Terraform provider by name and optionally version."
+    },
+    {
+      "name": "resourceUsage",
+      "description": "Get an example usage of a Terraform resource and related resources."
+    },
+    {
+      "name": "moduleSearch",
+      "description": "Search for and recommend Terraform modules based on a query."
+    },
+    {
+      "name": "listDataSources",
+      "description": "List all available data sources for a provider and their basic details."
+    },
+    {
+      "name": "resourceArgumentDetails",
+      "description": "Fetches comprehensive details about a specific resource type's arguments, including required and optional attributes, nested blocks, and their descriptions."
+    },
+    {
+      "name": "moduleDetails",
+      "description": "Retrieves detailed metadata for a Terraform module including versions, inputs, outputs, and dependencies."
+    },
+    {
+      "name": "functionDetails",
+      "description": "Get details about a Terraform provider function."
+    },
+    {
+      "name": "providerGuides",
+      "description": "List and view provider-specific guides, including version upgrades and feature guides."
+    },
+    {
+      "name": "policySearch",
+      "description": "Search for policy libraries in the Terraform Registry."
+    },
+    {
+      "name": "policyDetails",
+      "description": "Get detailed information about a specific policy library including its latest version."
+    }
+  ],
+  "server": {
+    "name": "terraform-registry-mcp",
+    "version": "0.13.0"
+  },
+  "protocol_version": "2025-06-18",
+  "alive_at_end": true,
+  "stderr_tail": [
+    "npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead",
+    "npm warn deprecated glob@11.1.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me",
+    "🚀 Starting terraform-registry-mcp MCP server v0.13.0...",
+    "✅ Server connected and ready for requests via stdio",
+    "{\"level\":\"error\",\"message\":\"2026-12-23T02:09:18.999Z terraform-registry-mcp:error Error handling tool request:\",\"metadata\":{}}"
+  ],
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": [
+    {
+      "id": "proto.unknown_tool",
+      "severity": "medium",
+      "subject": "tools/call",
+      "detail": "unknown tool name returned a success result instead of JSON-RPC error -32602",
+      "evidence": "{\"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"status\\\":\\\"error\\\",\\\"error\\\":\\\"Unknown tool: mcpsmelt_tool_that_does_not_exist\\\"}\"}]}, \"jsonrpc\": \"2.0\", \"id\": 3}"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "name": "lonyi__lloom-mcp",
+  "cmd": "npx -y @lonyi/lloom-mcp",
+  "started": "2026-12-23T02:09:36Z",
+  "ok": true,
+  "findings": [],
+  "tools": [
+    {
+      "name": "lloom.guide",
+      "description": "Get a single-file starter or one bundled reference. Use project for lloom.design.json, @setState and event-driven page flows, design for UI review, composition for DSL, default state and on events, editing for scoped patches, verification for batch previews."
+    },
+    {
+      "name": "lloom.outline",
+      "description": "List Regions, layers and named elements. Reuse returned targets and revision for inspect and propose. A target selects its containing Region."
+    },
+    {
+      "name": "lloom.inspect",
+      "description": "Read properties, content, bounds and references. Inspect a Region for its states, default flag and event declarations. Optionally read DSL source in chunks."
+    },
+    {
+      "name": "lloom.query",
+      "description": "Find elements including anonymous ones. Combine filters for scope, type, name, bounding area and state."
+    },
+    {
+      "name": "lloom.check",
+      "description": "Check layout diagnostics for a file or an unsaved proposal. When given a target, check its containing Region."
+    },
+    {
+      "name": "lloom.render",
+      "description": "Render a file or unsaved proposal. Omit state to preview the Region's default state, falling back to ordinary layers. Compare selected or all states on a common frame. Choose png for a visual preview or svg for markup (default)."
+    },
+    {
+      "name": "lloom.render_source",
+      "description": "Render a self-contained lloom source string without reading or writing a design file. Regions must declare their sizes."
+    },
+    {
+      "name": "lloom.gallery",
+      "description": "List locally declared @gallery Regions and their states. Optionally render a page as a contact sheet."
+    },
+    {
+      "name": "lloom.export",
+      "description": "On request, write PNG, SVG, or offline Gallery HTML to new local files. For batch image export use targets gallery and an existing outputDir."
+    },
+    {
+      "name": "lloom.analyze",
+      "description": "Inspect bounding boxes and layout issues in a Region and optional state. Text measurements and occlusion are approximate."
+    },
+    {
+      "name": "lloom.icons",
+      "description": "List built-in icon names or search for a name to use in an icon element."
+    },
+    {
+      "name": "lloom.propose",
+      "description": "Validate 1–100 ordered edits without writing the file. Use the revision and exact targets from outline, inspect or query. Preview the proposal with check or render."
+    },
+    {
+      "name": "lloom.layout",
+      "description": "Prepare a proposal to align elements or distribute them by a fixed or even gap. Targets must share one layer."
+    },
+    {
+      "name": "lloom.apply",
+      "description": "Write an existing proposal to its original file after the user authorizes the edit. Rejects changed files or imports. A successful proposal can only be applied once."
+    }
+  ],
+  "server": {
+    "name": "lloom",
+    "version": "0.17.1"
+  },
+  "protocol_version": "2025-06-18",
+  "alive_at_end": true,
+  "stderr_tail": [],
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": []
+}

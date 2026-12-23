@@ -1,0 +1,102 @@
+{
+  "name": "rsdoctor__mcp-server",
+  "cmd": "npx -y @rsdoctor/mcp-server",
+  "started": "2026-12-23T02:05:33Z",
+  "ok": true,
+  "findings": [
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "get_duplicate_packages",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    }
+  ],
+  "tools": [
+    {
+      "name": "get_chunks",
+      "description": "get all chunks"
+    },
+    {
+      "name": "get_chunk_by_id",
+      "description": "get chunk by id"
+    },
+    {
+      "name": "get_module_by_id",
+      "description": "\n    get module detail by id (Rspack or Webpack module id)：\n    - id: the id of the module (corresponds to Rspack or Webpack's internal module id)\n    - issuerPath: the referrer chain (array of module ids, from entry to this module)\n    - dependencies: direct dependencies (array of module ids this module imports/requires)\n    - allDependencies: all transitive dependencies (if user asks for detail)"
+    },
+    {
+      "name": "get_module_by_path",
+      "description": "\n    get module detail by module name or path (absolute or relative, as in Rspack or Webpack stats)\n    - If multiple modules match, return all matched module paths and stop, let user select.\n    - Otherwise, return the same fields as getModuleById.\n    - Always include bailoutReason if present.\n    - If user asks for \"why is this module in the bundle\", show the full issuerPath chain.\n    - If use"
+    },
+    {
+      "name": "get_module_issuer_path",
+      "description": "\n    get module issuer path (who imported this module, recursively)\n    - Return as a dependency chain (array of module ids from entry to this module)\n    - If possible, render as a tree or graph for clarity.\n    - For each module in the chain, show its path and (if present) bailoutReason.\n  "
+    },
+    {
+      "name": "get_package_info",
+      "description": "get package info"
+    },
+    {
+      "name": "get_package_dependency",
+      "description": "get package dependency"
+    },
+    {
+      "name": "get_rule_info",
+      "description": "get rules info, the rules info is a Record<{id: number, name: string, description: string, severity: string, category: string, module: string, path: string, line: number, column: number, message: string, fix: string}>, where:\n  - id: an incremental sequence mark\n  - name: the name of the rule\n  - description: the description of the rule\n  - severity: the severity of the rule\n  - category: the cate"
+    },
+    {
+      "name": "get_similar_packages",
+      "description": "get similar packages. Similar packages are categorized as follows, with each line representing a category of similar packages. The presence of packages below does not necessarily mean there are similar packages - replacement should only be considered when packages from the same category exist:\n    1. cannot exist simultaneously: lodash、lodash-es、string_decode：Consider migrating to lodash-es for be"
+    },
+    {
+      "name": "get_packages_by_package_name",
+      "description": "get similar packages. Similar packages are categorized as follows, with each line representing a category of similar packages. The presence of packages below does not necessarily mean there are similar packages - replacement should only be considered when packages from the same category exist:\n    1. cannot exist simultaneously: lodash、lodash-es、string_decode：Consider migrating to lodash-es for be"
+    },
+    {
+      "name": "get_duplicate_packages",
+      "description": ""
+    },
+    {
+      "name": "get_bundle_optimize",
+      "description": "\n    getBundleOptimize calls multiple functions to provide conclusions to users:\n      - getRuleInfo for duplicate packages\n      - GetSimilarPackages to check if there are similar packages that need optimization\n      - getMediaAssetPrompt to check if media assets need optimization\n      - GetAllChunks to check if there are oversized resources and provide splitChunk suggestions\n  "
+    },
+    {
+      "name": "get_loader_time_all_files",
+      "description": "Get compilation time spent by each loader on individual files"
+    },
+    {
+      "name": "get_loader_times",
+      "description": "Get compiled directories loader times"
+    },
+    {
+      "name": "get_port",
+      "description": "Get the port of the MCP server"
+    }
+  ],
+  "server": {
+    "name": "RsdoctorAnalyticsMCPServer",
+    "version": "1.0.0"
+  },
+  "protocol_version": "2025-06-18",
+  "alive_at_end": true,
+  "stderr_tail": [
+    "Rsdoctor MCP Server running on stdio",
+    "[RSDOCTOR ERROR] Socket will start on port: 3000",
+    "[RSDOCTOR ERROR] socket created",
+    "[RSDOCTOR ERROR] [mcp]socket client is started",
+    "[RSDOCTOR ERROR] Socket will start on port: 3000",
+    "[RSDOCTOR ERROR] [mcp]socket client is started",
+    "[RSDOCTOR ERROR] Socket will start on port: 3000",
+    "[RSDOCTOR ERROR] [mcp]socket client is started"
+  ],
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": [
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "get_duplicate_packages",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    }
+  ]
+}
