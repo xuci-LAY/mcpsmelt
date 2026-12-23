@@ -7,7 +7,7 @@ English: [`LEDGER.md`](LEDGER.md)
 写明的设计）、**timeout**、**needs credentials**、**won't start**（包跑不起来）——后三种都算**没测**，
 绝不计进 clean。
 
-构建日期：2026-12-22（第十九轮 2026-12-23）。探针：schema · 未知工具协议错误 · 路径读/写逃逸 · 回环 SSRF · 金丝雀泄露。
+构建日期：2026-12-22（第二十轮 2026-12-23）。探针：schema · 未知工具协议错误 · 路径读/写逃逸 · 回环 SSRF · 金丝雀泄露。
 
 | server | 周下载量 | 工具数 | 判定 | 备注 |
 |---|---|---|---|---|
@@ -531,6 +531,42 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@ttoss/http-server-mcp` | 5,699 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `@vite-hub/mcp` | 5,055 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `@webpieces/mcp-server` | 6,498 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
+| `mdshare-mcp` | 2,018 | 29 | clean（已探测） | |
+| `microsoft-todo-mcp` | — | 16 | clean（已探测） | |
+| `mobai-mcp` | 406 | 22 | clean（已探测） | |
+| `msteams-mcp` | 2,296 | 49 | clean（已探测） | |
+| `newrelic-mcp` | 1,223 | 18 | clean（已探测） | |
+| `nodewright-mcp-registry` | 299 | 5 | clean（已探测） | |
+| `nx-mcp` | 137,472 | 1 | clean（已探测） | |
+| `mealie-mcp-server` | 243 | — | needs credentials（未测） | 握手前退出：`ERROR: MEALIE_BASE_URL environment variable is required.` |
+| `meta-ads-mcp` | 670 | — | needs credentials（未测） | 握手前退出：`Meta access token is required. Set META_ACCESS_TOKEN environment variable.` |
+| `mindgraph-mcp` | 1,136 | — | needs credentials（未测） | 握手前退出：`Error: MINDGRAPH_API_KEY environment variable is required.` |
+| `mysql-mcp` | 404 | — | needs credentials（未测） | 握手前退出：`Database connection error: Failed to connect to MySQL database:`——需要一个 MySQL 实例和凭据 |
+| `mural-mcp` | 76 | — | needs credentials（未测） | 握手前退出：`Fatal error in main(): Error: Missing required environment variable: MURAL_CLIENT_ID.` |
+| `ncloud-mcp-server` | 708 | — | needs credentials（未测） | 握手前退出：`Error: NCLOUD_ACCESS_KEY 환경 변수가 설정되지 않았습니다.` |
+| `neoterren-mcp` | 909 | — | needs credentials（未测） | 握手前退出：`neoterren-mcp: Set NEOTERREN_API_KEY in this MCP server's env to a NeoTerren API key` |
+| `nocodb-mcp-server` | 166 | — | needs credentials（未测） | 握手前崩溃：`Error: Missing required environment variables`（`dist/start.js:13`） |
+| `nodestorm-mcp` | 101 | — | needs credentials（未测） | 握手前退出：`Error: NODESTORM_API_KEY environment variable is required` |
+| `mcp-tenant-isolation` | 14,531 | — | won't start（未测） | 装出来的 `mti` 是坏掉的 shell 脚本（`use strict: not found`、`/bin: Permission denied`、`Syntax error: "(" unexpected`） |
+| `mcp-tool-allowlist` | 2,550 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
+| `mcp2scripts` | 28 | — | won't start（未测） | 打印 CLI 用法（`servers`、`generate`、`tools`）后退出 |
+| `mcpcac` | 31 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
+| `mcporter` | 331,510 | — | won't start（未测） | 默认命令只打印 CLI 用法后退出——它是自动加载 `./config/mcporter.json` 的 CLI，不带参数不会起 stdio server |
+| `mcpprobe` | 18 | — | won't start（未测） | 握手前退出，无 stderr |
+| `mcpgrader` | 901 | — | won't start（未测） | 打印 `usage: mcpgrader [OPTIONS] <URL>`（或 `-- <command> [args...]`）后退出 |
+| `mews-mcp` | 77 | — | won't start（未测） | 打印 `[DEBUG] Running as imported module - skipping stdio server initialization` 后退出 |
+| `middy-mcp` | 9,124 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
+| `miridev-mcp` | 80 | — | won't start（未测） | 打印 CLI 命令帮助（`server` / `srv` 子命令是 `Start MCP server mode`）后退出 |
+| `mobilebuildmcp` | 4,879 | — | won't start（未测） | 打印 CLI 用法/帮助后退出 |
+| `muckaway-ai-mcp` | 9 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
+| `nist-rmf-ai-mcp` | 12 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
+| `notebooklm-mcp-server` | 407 | — | won't start（未测） | 握手前退出，无 stderr |
+| `mssql-mcp-node` | 820 | — | timeout（未测） | 40 秒内无握手，进程仍存活 |
+| `mulesoft-mcp-server` | 327 | — | timeout（未测） | 40 秒内无握手，进程仍存活；stderr 为空 |
+| `mulmocast-mcp` | — | — | timeout（未测） | 40 秒内无握手，进程仍存活；stderr 只有 npm 弃用警告 |
+| `multicluster-mcp-server` | 132 | — | timeout（未测） | 40 秒内无握手，进程仍存活 |
+| `npm-search-mcp-server` | 250 | — | timeout（未测） | 40 秒内无握手，进程仍存活 |
+| `nushell-mcp` | 62 | — | timeout（未测） | 40 秒内无握手，进程仍存活 |
 | `omerta-mcp` | 83 | 10 | **finding (medium)** | 未知工具 `tools/call` 返回**成功**结果，文本 `{"error":"unknown_tool","name":…}`——无 `isError`、非 `-32602`（Case 007 模式）；源码 `omerta-mcp/index.js:790` 的 `default: return ok({ error: 'unknown_tool', name })`——见 `findings/omerta-mcp.check.json` |
 | `openapi-mcp-server` | 260 | 2 | **finding (medium)** | 发布的 2.1.0 对未知工具返回 `{"content":[],"toolResult":{"content":[…],"isError":true}}`——报错被套在 `toolResult` 里，顶层没有 `isError`，调用方拿到的是**成功**但内容为空的结果（Case 007 模式）；npm 包 `index.js:211-223`；仓库 `worker.ts` 已改成标准顶层 `isError: true`——见 `findings/openapi-mcp-server.check.json` |
 | `omitly-mcp` | 1,283 | 18 | clean（已探测） | |
@@ -976,6 +1012,7 @@ English: [`LEDGER.md`](LEDGER.md)
 - 第十一轮沿用同一关键词名录再测 36 个 server（账本 620 → 656：16 clean、1 low finding、0 按设计、12 要凭据、3 起不来、4 超时）。新 low：`node-red-mcp-server` 1.0.2（839/周，20 工具）用三参 `server.tool(name, schema, handler)` 注册、**所有工具都没写描述**——`get-flows`、`update-flows`、`inject`、`search-nodes`、`get-diagnostics` 全部 20 个（仓库 karavaev-evgeniy/node-red-mcp-server）。只需 `npx -y` 即通过：`@macroforge/mcp-server` 5 工具、`propstack-mcp-server` 64、`@get-technology-inc/jamf-docs-mcp-server` 6、`@pubnub/mcp` 17、`@guandata/guanbi-mcp-server` 1、`narrarium-mcp-server` 82、`@donotdev/mcp-server` 17、`@relay-org/relay-mcp` 43、`@yjzf/mcp-server-yjzf` 61、`@agent-infra/mcp-server-commands` 2、`@r-huijts/strava-mcp-server` 30、`plantuml-mcp-server` 3、`@siemens/ix-mcp-vue` 2、`@openmbee/opensysml-mcp` 91、`@ezmodo/mcp-server` 127、`@ibm/ibmi-mcp-server` 1。打包/启动问题：`@companygraph/mcp-server` 没有可执行入口，`linkup-mcp-server` 与 `mcp-server-sqlite-npx` 需要位置参数。合计：656 个 = 389 clean / 17 findings（8 medium + 9 low）/ 23 按设计 / 227 未测（90 要凭据、83 起不来、54 超时）。
 
 - 第十二轮沿用同一关键词名录再测 36 个 server（账本 656 → 692：13 clean、1 medium + 1 low finding、0 按设计、8 要凭据、7 起不来、6 超时）。新 medium：`@aiondadotcom/mcp-ssh` 1.3.9（470/周，7 工具）对未知工具名的 `tools/call` 返回**成功**结果，文本 `{"error":"Unknown tool: …"}`——没有 `isError`、也不是 JSON-RPC `-32602`（仓库 aiondadotcom/mcp-ssh；与 `terraform-mcp-server` 同类）。新 low：`@regle/mcp-server` 1.31.0（462/周，11 工具）**全部 11 个工具描述为空**（仓库 victorgarciaesgi/regle）。只需 `npx -y` 即通过：`ast-mcp-server` 17 工具、`@remembrance-ai/mcp-server` 48、`@ash_j1997/ffmpeg-mcp-server` 24、`@onlyoffice/docspace-mcp` 25、`@mapcentia/gc2-mcp-server` 172、`@microsoft/m365agentstoolkit-mcp` 4、`jira-qmetry-mcp-server` 93、`polite-crawler-mcp` 9、`@conto_finance/mcp-server` 2、`frontrun-mcp-server` 51、`@authn8/mcp-server` 5、`osint-mcp-server` 37、`reciteme-accessibility-mcp-server` 11。打包/启动问题：`@bit2me/mcp-server`、`@claudexor/mcp-server`、`@viberevert/mcp` 没有可执行入口；`@tarve/mcp` 与 `secondbrainos-mcp-server` 需要位置参数；`@oneuptime/mcp-server` 的 shebang（`npx ts-node`）在 sh 下失败；`@bucketeer/docs-local-mcp-server` 发布包缺内置文档索引。合计：692 个 = 402 clean / 19 findings（9 medium + 10 low）/ 23 按设计 / 248 未测（98 要凭据、90 起不来、60 超时）。
+- 第二十轮沿用同一关键词名录再测 36 个 server（账本 944 → 980：7 clean、0 finding、0 按设计、9 要凭据、14 起不来、6 超时）。本轮没有探针命中。只需 `npx -y` 即通过：`mdshare-mcp` 29 工具、`microsoft-todo-mcp` 16、`mobai-mcp` 22、`msteams-mcp` 49、`newrelic-mcp` 18、`nodewright-mcp-registry` 5、`nx-mcp` 1。长尾多是 CLI 和要凭据的 server：本轮下载量最大的 `mcporter`（33.2 万/周）默认只打印 CLI 用法（`mcporter list …`、`mcporter call …`），不带子命令不会起 stdio server；`mcp-tenant-isolation`（14,531/周）装出的 `mti` 启动脚本是坏的；`middy-mcp`（9,124/周）没有可执行入口，`mobilebuildmcp`（4,879/周）打印帮助。合计：980 个 = 509 clean / 24 findings（14 medium + 10 low）/ 29 按设计 / 418 未测（165 要凭据、159 起不来、94 超时）。
 - 第十九轮沿用同一关键词名录再测 36 个 server（账本 908 → 944：13 clean、2 medium finding、0 按设计、4 要凭据、11 起不来、6 超时）。两条新 medium，都是 Case 007 的坏约定（对不在 `tools/list` 里的工具调 `tools/call`，返回**成功**结果）：`omerta-mcp` 1.6.0（83/周，10 个工具）——`omerta-mcp/index.js:790` 分发末尾写着 `default: return ok({ error: 'unknown_tool', name })`，报错被当成普通 content 文本发出，`isError` 从未设置（仓库 `OmertaDev/Omerta`）；`openapi-mcp-server` 2.1.0（260/周，2 个工具）——发布 tarball 的 catch 块返回 `{ toolResult: { content: […], isError: true } }`（`index.js:211-223`），实际发送的是 `{"content":[],"toolResult":{…}}`：顶层既没有 `content` 也没有 `isError`（仓库 `worker.ts:646` 已改回标准顶层 `isError: true`，但用户安装的是 npm 包；仓库 `janwilmake/openapi-mcp-server`）。只需 `npx -y` 即通过：`omitly-mcp` 18 工具、`openalex-research-mcp` 31、`opencode-subagent-mcp` 5、`osm-overpass-mcp` 1、`pagespeed-insights-mcp` 6、`parliament-poland-mcp-server` 35、`pdf-metadata-editor-mcp` 13、`photopea-mcp-server` 46、`pixabay-mcp` 2、`pizzamcp` 1、`polygraph-mcp` 25、`print3d-mcp` 34、`projectpulse-mcp` 8。合计：944 个 = 502 clean / 24 findings（14 medium + 10 low）/ 29 按设计 / 389 未测（156 要凭据、145 起不来、88 超时）。
 - 第十八轮沿用同一关键词名录再测 36 个 server（账本 872 → 908：19 clean、0 findings、3 按设计、7 要凭据、5 起不来、2 超时）。三条探针命中都判为**按设计、不是 finding**：`search-console-mcp` 2.1.5（1,526/周，25 工具）的 `schema_validate` 抓取参数里给的网页 URL；`roku-mcp` 1.15.0（614/周，60 工具）的 `roku_diagnose_stream` 抓取调用方给的 manifest URL；`qdrant-api-mcp` 0.3.0（189/周，21 工具）的 `list_collections` 接受每次调用传入的 `cluster_url`（"Optional dynamic cluster URL. When provided, connects to this cluster directly"）。只需 `npx -y` 即通过：`reddit-mcp-server` 25 工具、`shatale-mcp-server` 7、`sharp-mcp` 8、`senado-br-mcp` 69、`sempiternal-mcp` 143、`seatalk-mcp-server` 11、`scopewalker-mcp` 9、`samarth-gtm-mcp` 203、`rivian-mcp` 9、`rhombus-node-mcp` 56、`quick-chart-mcp` 1、`qgis-mcp` 5、`pup-recorder-mcp` 1、`pulsemcp-server` 2、`publisher-revenue-audit-mcp` 31、`psn-mcp` 9、`protakeoff-mcp-server` 86、`prometiam-risk-mcp` 39、`prometheus-mcp-server` 5。合计：908 个 = 489 clean / 22 findings（12 medium + 10 low）/ 29 按设计 / 368 未测（152 要凭据、134 起不来、82 超时）。
 - 第十七轮沿用同一关键词名录再测 36 个 server（账本 836 → 872：16 clean、1 medium finding、0 按设计、6 要凭据、7 起不来、6 超时）。新 medium：`sonos-ts-mcp` 1.4.8（91/周，60 个工具）对不在 `tools/list` 里的工具调用 `tools/call`，返回**成功**结果，文本是 `Unknown tool: mcpsmelt_tool_that_does_not_exist`——无 `isError`、非 `-32602`；是 Case 007 模式里的第十台。npm 元数据无仓库地址，没地方上报。只需 `npx -y` 即通过：`komodo-mcp-server` 88、`boondmanager-mcp-server` 240（无凭据可列出，调用需 `BOOND_*`）、`urdr-mcp-server` 18、`u-space-mcp` 6、`tracepass-mcp-server` 9（无 key 可列出，调用需 `TRACEPASS_API_KEY`）、`timr-mcp` 2、`tiendanube-mcp-server` 123、`threenative-asset-mcp` 58、`thingiverse-mcp-v2` 24、`svn-agent-mcp` 23、`superpowers-mcp` 2、`super-productivity-mcp` 36、`suganthan-gsc-mcp` 36、`strencoderkit-mcp` 2、`splunk-mcp` 11、`sp-mcp` 6。`google-tag-manager-mcp-server`（1,077/周）以 `No Google credentials configured` 退出；`suprawall-mcp-plugin` 的 bin 是没有 shebang 的 JS 文件（`sh: 1: use strict: not found`）；六个包安装后没有可执行入口。合计：872 个 = 470 clean / 22 findings（12 medium + 10 low）/ 26 按设计 / 360 未测（145 要凭据、129 起不来、80 超时）。

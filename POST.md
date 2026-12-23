@@ -9,7 +9,7 @@ Chinese version: [`POST.zh-CN.md`](POST.zh-CN.md)
 
 ## Show HN
 
-**Title:** Show HN: Mcpsmelt – I probed 944 MCP servers; 502 clean, 14 medium + 10 low, 389 untested
+**Title:** Show HN: Mcpsmelt – I probed 980 MCP servers; 509 clean, 14 medium + 10 low, 418 untested
 
 **Body:**
 
@@ -27,9 +27,9 @@ six probe families (schema, unknown-tool handling, path read/write escape, loopb
 canary leak, and transport: listen address / auth / CORS). Every finding ships with the raw
 JSON-RPC transcript and a minimal repro.
 
-Current ledger (944 servers, 2026-12-23):
+Current ledger (980 servers, 2026-12-23):
 
-- **502 clean (probed)** — including the reference implementations, `mcp-server-git`,
+- **509 clean (probed)** — including the reference implementations, `mcp-server-git`,
   `mcp-server-time`, `chrome-devtools-mcp` (3.7M/wk, 38 tools) and the top of the npm and PyPI
   download rosters. Clean means "nothing from these six probes", never "secure".
 
@@ -88,8 +88,8 @@ Current ledger (944 servers, 2026-12-23):
   tools that open the URL the caller passed (e.g. `markitdown-mcp`, `zion-mcp`) do what they
   say on the tin.
 
-- **389 not tested** — 156 need credentials, 145 won't start (no `bin`, wrong Node, missing
-  config), 88 time out. They are marked untested, not clean. In a later pass, 42 of the
+- **418 not tested** — 165 need credentials, 159 won't start (no `bin`, wrong Node, missing
+  config), 94 time out. They are marked untested, not clean. In a later pass, 42 of the
   42 credential-gated ones were re-run with dummy environment values and 22 of them
   handshook fine and were probed clean.
 
@@ -119,7 +119,7 @@ flawed reference server plus a fixed twin, so you can check that the probes dist
 
 ## r/mcp
 
-**Title:** I ran six behavioural probes against 944 MCP servers — 502 clean, 14 medium and 10 low, 389 untested
+**Title:** I ran six behavioural probes against 980 MCP servers — 509 clean, 14 medium and 10 low, 418 untested
 
 Same body as above, plus: "If you maintain a server and want it in the ledger, reply with the
 repo and the start command; I'll run it and publish the result either way, including clean."

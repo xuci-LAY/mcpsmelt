@@ -21,19 +21,19 @@ The reports that exist stop at a grade; the code ships unchanged.
 
 ## 账本现状 · The ledger so far (2026-12-23)
 
-**EN** — 944 MCP servers pulled from npm and PyPI by real weekly downloads and run through
+**EN** — 980 MCP servers pulled from npm and PyPI by real weekly downloads and run through
 the same local, read-only probe harness. Every verdict has a replayable transcript on disk.
 
-**中文** — 按真实周下载量从 npm 和 PyPI 拉了 944 个 MCP server，全跑同一套本地只读探针。
+**中文** — 按真实周下载量从 npm 和 PyPI 拉了 980 个 MCP server，全跑同一套本地只读探针。
 每个判定都有可重放的原始报文留在仓库里。
 
 | verdict 判定 | servers | 说明 |
 |---|---:|---|
-| **clean (probed)** · 干净 | **502** | probes ran, nothing fired · 探针全过（不等于"安全"） |
+| **clean (probed)** · 干净 | **509** | probes ran, nothing fired · 探针全过（不等于"安全"） |
 | **finding — medium** | **14** | reproducible defect with real impact · 可复现、有实际影响 |
 | **finding — low** | **10** | hygiene / contract issues · 规范或描述问题 |
 | **not a finding (by design)** | **29** | behaves as its schema says · 按设计行事 |
-| **untested** · 未测成 | **389** | 156 needs credentials · 145 won't start · 88 timeout |
+| **untested** · 未测成 | **418** | 165 needs credentials · 159 won't start · 94 timeout |
 
 Full table: [`LEDGER.md`](LEDGER.md) · [`LEDGER.zh-CN.md`](LEDGER.zh-CN.md).
 Raw evidence: [`findings/`](findings/). Two deep dives: [`CASES.md`](CASES.md).
@@ -169,7 +169,7 @@ harness 没人敢信。如果真有烂的地方，那它就在没人拿 CI 跑�
 
 - [x] harness: handshake, tool enumeration, 6 probe families + transport probes, replayable transcripts · 握手、枚举、探针、可重放报文
 - [x] ranking: the most-installed MCP servers by real download counts · 按真实下载量排名 → `data/top-mcp-npm.csv` (npm), `data/top-mcp-pypi.csv` (PyPI)
-- [x] ledger: 944 servers with verdict + evidence · 账本 → [`LEDGER.md`](LEDGER.md)
+- [x] ledger: 980 servers with verdict + evidence · 账本 → [`LEDGER.md`](LEDGER.md)
 - [x] upstream reports: 6 issues + 1 patch PR, 1 fix landed, 3 false alarms retracted · 7 条上游报告，1 条已修，3 条主动撤回
 - [ ] more upstream fixes: hand over the remaining finding write-ups · 把剩余问题的报告递出去
 - [ ] `mcpsmelt` as an MCP server, so an agent can check a tool before handing it its keys · 让 agent 先验矿再交钥匙
@@ -196,7 +196,7 @@ copy a Markdown report or a GitHub issue template. It never calls a real tool.
 
 ## 文档 · Docs
 
-- [`POST.md`](POST.md) · [`POST.zh-CN.md`](POST.zh-CN.md) — the full write-up: 944 servers, what we found, what we got wrong
+- [`POST.md`](POST.md) · [`POST.zh-CN.md`](POST.zh-CN.md) — the full write-up: 980 servers, what we found, what we got wrong
 - [`CASES.md`](CASES.md) · [`CASES.zh-CN.md`](CASES.zh-CN.md) — Case 001–008, each with a one-command repro
 - [`LEDGER.md`](LEDGER.md) · [`LEDGER.zh-CN.md`](LEDGER.zh-CN.md) — every audited server, verdict and note
 - [`GUIDE.md`](GUIDE.md) · [`GUIDE.zh-CN.md`](GUIDE.zh-CN.md) — MCP server 常见的六个坑 / six common mistakes MCP servers make

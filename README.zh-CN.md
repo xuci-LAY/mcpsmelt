@@ -26,16 +26,16 @@ $ python3 check.py --cmd "node dist/index.js"    # 探针 + 传输，一条结�
 
 ## 账本现状（2026-12-23）
 
-按真实周下载量从 npm 和 PyPI 拉了 **944 个 MCP server**，全跑同一套本地只读探针。
+按真实周下载量从 npm 和 PyPI 拉了 **980 个 MCP server**，全跑同一套本地只读探针。
 每个判定都有可重放的原始报文留在 [`findings/`](findings/) 里。
 
 | 判定 | 数量 | 说明 |
 |---|---:|---|
-| **干净（已探测）** | **502** | 探针全过，不等于"安全" |
+| **干净（已探测）** | **509** | 探针全过，不等于"安全" |
 | **发现问题 — medium** | **14** | 可复现、有实际影响 |
 | **发现问题 — low** | **10** | 规范或描述问题 |
 | **不算问题（按设计）** | **29** | 行为与它的 schema 声明一致 |
-| **没测成** | **389** | 156 缺凭据 · 145 起不来 · 88 超时 |
+| **没测成** | **418** | 165 缺凭据 · 159 起不来 · 94 超时 |
 
 完整账本：[`LEDGER.md`](LEDGER.md) · [`LEDGER.zh-CN.md`](LEDGER.zh-CN.md)；专题：[`CASES.md`](CASES.md) / [`CASES.zh-CN.md`](CASES.zh-CN.md)。
 
@@ -111,7 +111,7 @@ $ python3 check.py --cmd "node dist/index.js"    # 探针 + 传输，一条结�
 
 - [x] harness：握手、工具枚举、探针集 + 传输层探针、可重放报文
 - [x] 真实下载量排名：按 npm / PyPI 实际下载数排 MCP server → `data/top-mcp-npm.csv`、`data/top-mcp-pypi.csv`
-- [x] 账本：944 个 server 的判定 + 证据 → [`LEDGER.md`](LEDGER.md)
+- [x] 账本：980 个 server 的判定 + 证据 → [`LEDGER.md`](LEDGER.md)
 - [x] 上游报告：6 个 issue + 1 个修法 PR，1 条已修，3 条主动撤回
 - [ ] 继续把剩余问题的报告递出去
 - [ ] `mcpsmelt` 本身做成一个 MCP server，让 agent 在把钥匙交出去之前先验一下矿
@@ -130,7 +130,7 @@ $ python3 check.py --cmd "node dist/index.js"    # 探针 + 传输，一条结�
 
 ## 配套文档
 
-- [`POST.md`](POST.md) · [`POST.zh-CN.md`](POST.zh-CN.md) — 完整长文：944 个 server、发现了什么、我们错在哪
+- [`POST.md`](POST.md) · [`POST.zh-CN.md`](POST.zh-CN.md) — 完整长文：980 个 server、发现了什么、我们错在哪
 - [`CASES.md`](CASES.md) · [`CASES.zh-CN.md`](CASES.zh-CN.md) — 案例 001–008，每条都有一条命令复现
 - [`LEDGER.md`](LEDGER.md) · [`LEDGER.zh-CN.md`](LEDGER.zh-CN.md) — 已审计 server 的完整账本
 - [`GUIDE.md`](GUIDE.md) · [`GUIDE.zh-CN.md`](GUIDE.zh-CN.md) — MCP server 常见的六个坑（30 秒自查）
