@@ -1,0 +1,535 @@
+#!/usr/bin/env python3
+"""mcpsmelt MCP server — check an MCP server before handing it your keys.
+
+A zero-dependency Model Context Protocol server (stdio, newline-delimited JSON-RPC 2.0)
+that answers questions from the 980-server mcpsmelt ledger: what was found, what the
+evidence file is, and what the repro command looks like.
+
+Run:  python3 mcp_server.py
+Data: data/ledger.json (generated from LEDGER.md by export_ledger.py), findings/
+
+Design notes:
+- Unknown tool name -> JSON-RPC error -32602 (what we ask of other servers; see CASES.md Case 007).
+- Bad arguments -> tool result with isError: true (MCP 2025-06-18 Tools / Error handling).
+- Everything is read-only. This server never launches another MCP server; it only reads files
+  in this repository.
+"""
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+SERVER_INFO = {"name": "mcpsmelt", "title": "mcpsmelt — ledger lookup", "version": "0.1.0"}
+PROTOCOLS = ("2025-06-18", "2025-03-26", "2024-11-05")
+INSTRUCTIONS = (
+    "Read-only lookup over the mcpsmelt ledger: 980 MCP servers from npm and PyPI, each run "
+    "through the same local read-only probe harness. 'clean' means no probe fired, NOT that "
+    "the server is certified safe. Findings carry a repro and a raw JSON-RPC transcript in "
+    "findings/. Use lookup_server first; get_evidence for the raw transcript."
+)
+
+# Evidence files whose path is not written in the ledger note.
+EVIDENCE_FALLBACK = {
+    "@modelcontextprotocol/server-pdf": ["findings/pdf-check.check.json", "findings/pdf-check.raw.jsonl"],
+    "@fanyangmeng/ghost-mcp": ["findings/ghost-mcp.check.json"],
+    "@noves/noves-mcp-server": ["findings/noves__noves-mcp-server.check.json"],
+    "@popstas/planfix-mcp-server": ["findings/popstas__planfix-mcp-server.check.json"],
+}
+
+VERDICT_HELP = {
+    "clean": "probes ran, nothing fired (not a security certificate)",
+    "finding": "reproducible defect with a raw transcript",
+    "by_design": "behaved as its schema/README says — not counted as a finding",
+    "needs_credentials": "could not be started without real credentials (not tested)",
+    "wont_start": "package/server failed to start (not tested)",
+    "timeout": "started but never answered initialize (not tested)",
+    "does_not_exist": "npm/PyPI name did not resolve",
+}
+
+STATE = {"ledger": None, "error": None}
+
+
+def load_ledger():
+    if STATE["ledger"] is not None or STATE["error"] is not None:
+        return STATE["ledger"]
+    candidates = [
+        os.environ.get("MCPSMELT_LEDGER"),
+        os.path.join(ROOT, "data", "ledger.json"),
+        os.path.join(os.getcwd(), "data", "ledger.json"),
+    ]
+    for p in candidates:
+        if p and os.path.isfile(p):
+            try:
+                with open(p, encoding="utf-8") as fh:
+                    STATE["ledger"] = json.load(fh)
+                return STATE["ledger"]
+            except Exception as exc:  # noqa: BLE001
+                STATE["error"] = f"could not parse {p}: {exc}"
+                return None
+    STATE["error"] = "data/ledger.json not found (set MCPSMELT_LEDGER or run from the repo root)"
+    return None
+
+
+def ledger_rows():
+    led = load_ledger()
+    if not led:
+        return []
+    return led.get("rows", [])
+
+
+def ledger_summary():
+    led = load_ledger()
+    if not led:
+        return {}
+    return led.get("summary", {})
+
+
+def evidence_files(row):
+    note = row.get("note") or ""
+    files = re.findall(r"findings/[A-Za-z0-9_.\-]+", note)
+    for f in EVIDENCE_FALLBACK.get(row.get("server", ""), []):
+        if f not in files:
+            files.append(f)
+    if not files and row.get("verdict") == "finding":
+        slug = row["server"].lstrip("@").replace("/", "__")
+        for cand in (f"findings/{slug}.check.json", f"findings/{slug}.raw.jsonl"):
+            if os.path.isfile(os.path.join(ROOT, cand)):
+                files.append(cand)
+    return [f for f in files if os.path.isfile(os.path.join(ROOT, f))]
+
+
+def row_public(row):
+    out = {
+        "server": row.get("server"),
+        "ecosystem": row.get("ecosystem"),
+        "weekly_downloads": row.get("weekly_downloads"),
+        "tools": row.get("tools"),
+        "verdict": row.get("verdict"),
+        "verdict_raw": row.get("verdict_raw"),
+        "note": row.get("note"),
+    }
+    if row.get("severity"):
+        out["severity"] = row["severity"]
+    out["evidence_files"] = evidence_files(row)
+    return out
+
+
+def row_line(row):
+    dl = row.get("weekly_downloads")
+    dl_txt = f"{dl:,}/week" if isinstance(dl, int) and dl >= 0 else "downloads unknown"
+    tools = row.get("tools")
+    tools_txt = f"{tools} tools" if isinstance(tools, int) else "tools unknown"
+    sev = f" [{row['severity']}]" if row.get("severity") else ""
+    return f"- `{row['server']}` ({row.get('ecosystem')}, {dl_txt}, {tools_txt}) — **{row.get('verdict')}**{sev}\n  {row.get('note') or ''}"
+
+
+def _norm(s):
+    return (s or "").strip().lower()
+
+
+def find_rows(name, exact=False):
+    q = _norm(name)
+    rows = ledger_rows()
+    exact_hits = [r for r in rows if _norm(r.get("server")) == q]
+    if exact_hits or exact:
+        return exact_hits
+    base = q.lstrip("@").replace("/", "__")
+    exact_hits = [r for r in rows if _norm(r.get("server")).lstrip("@").replace("/", "__") == base]
+    if exact_hits:
+        return exact_hits
+    return [r for r in rows if q in _norm(r.get("server"))]
+
+
+# ---------------------------------------------------------------- tools
+
+
+def tool_ledger_summary(args):
+    led = load_ledger()
+    if not led:
+        raise ToolError(STATE["error"] or "ledger not loaded")
+    s = led.get("summary", {})
+    c = s.get("counts", {})
+    lines = [
+        "# mcpsmelt ledger summary",
+        f"- rows: {s.get('total_rows')} ({s.get('servers')} servers + 1 name that does not resolve)",
+        f"- clean (probed): {c.get('clean')}",
+        f"- findings: {c.get('findings')} (medium {c.get('findings_medium')}, low {c.get('findings_low')})",
+        f"- not a finding (by design): {c.get('by_design')}",
+        f"- untested: {c.get('untested')} (needs_credentials {c.get('needs_credentials')}, won't_start {c.get('wont_start')}, timeout {c.get('timeout')})",
+        f"- listed weekly downloads (rows with a count): {s.get('weekly_downloads_sum_of_listed_rows'):,}; median {s.get('weekly_downloads_median'):,}",
+        "",
+        "Verdicts: " + "; ".join(f"{k} = {v}" for k, v in VERDICT_HELP.items()),
+        "",
+        "Note: " + str(s.get("note", "")),
+    ]
+    return "\n".join(lines), {"summary": s, "verdict_help": VERDICT_HELP}
+
+
+def tool_lookup_server(args):
+    if not args or not isinstance(args.get("name"), str) or not args["name"].strip():
+        raise ToolError("'name' is required (string), e.g. '@modelcontextprotocol/server-pdf' or 'mysql-mcp-server'")
+    name = args["name"].strip()
+    exact = bool(args.get("exact", False))
+    hits = find_rows(name, exact=exact)
+    if not hits:
+        text = f"No server matching `{name}` in the {ledger_summary().get('servers', '')}-server ledger. Try search_servers with a substring or a verdict filter."
+        return text, {"found": False, "query": name}
+    if len(hits) > 1:
+        exact_hit = [r for r in hits if _norm(r.get("server")) == _norm(name)]
+        if exact_hit:
+            hits = exact_hit
+    shown = hits[:25]
+    lines = [f"# {len(hits)} match(es) for `{name}`", ""]
+    lines += [row_line(r) for r in shown]
+    if len(hits) > 25:
+        lines.append(f"\n… {len(hits) - 25} more — narrow the name.")
+    lines.append("\nNext: `get_evidence` with the exact server name to read the raw transcript.")
+    return "\n".join(lines), {"found": True, "count": len(hits), "matches": [row_public(r) for r in shown]}
+
+
+def tool_search_servers(args):
+    args = args or {}
+    rows = ledger_rows()
+    q = _norm(args.get("query"))
+    verdict = _norm(args.get("verdict"))
+    severity = _norm(args.get("severity"))
+    ecosystem = _norm(args.get("ecosystem"))
+    min_dl = args.get("min_weekly_downloads")
+    limit = args.get("limit", 20)
+    sort = args.get("sort", "downloads")
+    if not isinstance(limit, int) or limit < 1 or limit > 100:
+        raise ToolError("'limit' must be an integer between 1 and 100")
+    if min_dl is not None and (not isinstance(min_dl, int) or min_dl < 0):
+        raise ToolError("'min_weekly_downloads' must be a non-negative integer")
+    valid_verdicts = set(VERDICT_HELP)
+    if verdict and verdict not in valid_verdicts:
+        raise ToolError(f"unknown verdict '{verdict}'. One of: {', '.join(sorted(valid_verdicts))}")
+    out = []
+    for r in rows:
+        if q and q not in _norm(r.get("server")) and q not in _norm(r.get("note")):
+            continue
+        if verdict and _norm(r.get("verdict")) != verdict:
+            continue
+        if severity and _norm(r.get("severity")) != severity:
+            continue
+        if ecosystem and _norm(r.get("ecosystem")) != ecosystem:
+            continue
+        if min_dl is not None:
+            dl = r.get("weekly_downloads")
+            if not isinstance(dl, int) or dl < min_dl:
+                continue
+        out.append(r)
+    if sort == "downloads":
+        out.sort(key=lambda r: (r.get("weekly_downloads") if isinstance(r.get("weekly_downloads"), int) else -1), reverse=True)
+    elif sort == "name":
+        out.sort(key=lambda r: _norm(r.get("server")))
+    total = len(out)
+    shown = out[:limit]
+    lines = [f"# search_servers: {total} match(es), showing {len(shown)}", ""]
+    lines += [row_line(r) for r in shown] or ["(none)"]
+    return "\n".join(lines), {"total": total, "returned": len(shown), "results": [row_public(r) for r in shown]}
+
+
+def tool_list_findings(args):
+    args = args or {}
+    severity = _norm(args.get("severity"))
+    ecosystem = _norm(args.get("ecosystem"))
+    if severity and severity not in ("medium", "low"):
+        raise ToolError("'severity' must be 'medium' or 'low'")
+    rows = [r for r in ledger_rows() if r.get("verdict") == "finding"]
+    if severity:
+        rows = [r for r in rows if _norm(r.get("severity")) == severity]
+    if ecosystem:
+        rows = [r for r in rows if _norm(r.get("ecosystem")) == ecosystem]
+    rows.sort(key=lambda r: (r.get("weekly_downloads") if isinstance(r.get("weekly_downloads"), int) else -1), reverse=True)
+    total_dl = sum(r["weekly_downloads"] for r in rows if isinstance(r.get("weekly_downloads"), int))
+    lines = [f"# {len(rows)} finding(s) · {total_dl:,} combined weekly downloads", ""]
+    lines += [row_line(r) for r in rows] or ["(none)"]
+    return "\n".join(lines), {"count": len(rows), "combined_weekly_downloads": total_dl, "findings": [row_public(r) for r in rows]}
+
+
+def tool_get_evidence(args):
+    if not args or not isinstance(args.get("name"), str) or not args["name"].strip():
+        raise ToolError("'name' is required (string), e.g. 'mysql-mcp-server'")
+    name = args["name"].strip()
+    include_raw = bool(args.get("include_raw", False))
+    hits = find_rows(name)
+    exact_hit = [r for r in hits if _norm(r.get("server")) == _norm(name)]
+    if exact_hit:
+        hits = exact_hit
+    if not hits:
+        return f"No server matching `{name}` in the ledger.", {"found": False}
+    row = hits[0]
+    files = evidence_files(row)
+    if not files:
+        return (
+            f"`{row['server']}` ({row['verdict']}) has no evidence file linked in the ledger note — "
+            f"see LEDGER.md / CASES.md for the write-up.",
+            {"found": True, "server": row["server"], "verdict": row.get("verdict"), "evidence_files": []},
+        )
+    parts = [f"# Evidence for `{row['server']}` — {row.get('verdict_raw')}", "", f"note: {row.get('note') or ''}", ""]
+    bundle = {"found": True, "server": row["server"], "verdict": row.get("verdict"), "files": []}
+    for rel in files:
+        path = os.path.join(ROOT, rel)
+        try:
+            size = os.path.getsize(path)
+        except OSError:
+            continue
+        entry = {"path": rel, "bytes": size}
+        if rel.endswith(".check.json"):
+            try:
+                with open(path, encoding="utf-8") as fh:
+                    j = json.load(fh)
+                entry["ok"] = j.get("ok")
+                entry["cmd"] = j.get("cmd")
+                entry["error"] = j.get("error")
+                fs = j.get("all_findings") or j.get("findings") or []
+                entry["findings"] = [
+                    {"id": f.get("id"), "severity": f.get("severity"), "subject": f.get("subject"),
+                     "detail": f.get("detail"), "evidence": (f.get("evidence") or "")[:1500]}
+                    for f in fs
+                ]
+                parts.append(f"## {rel}")
+                parts.append(f"cmd: `{j.get('cmd')}`")
+                for f in entry["findings"]:
+                    parts.append(f"- **{f.get('id')}** ({f.get('severity')}) — {f.get('detail')}")
+                    if f.get("evidence"):
+                        parts.append("  evidence: `" + f["evidence"][:600].replace("\n", " ") + "`")
+                parts.append("")
+            except Exception as exc:  # noqa: BLE001
+                entry["parse_error"] = str(exc)
+        elif rel.endswith(".raw.jsonl"):
+            entry["lines"] = sum(1 for _ in open(path, encoding="utf-8", errors="replace"))
+            parts.append(f"## {rel} — {entry['lines']} transcript lines (send / recv / stderr)")
+            if include_raw:
+                with open(path, encoding="utf-8", errors="replace") as fh:
+                    excerpt = []
+                    for i, line in enumerate(fh):
+                        if i >= 60:
+                            break
+                        excerpt.append(line.rstrip("\n")[:700])
+                entry["excerpt"] = excerpt
+                parts.append("```jsonl")
+                parts += excerpt
+                parts.append("```")
+                parts.append("")
+        else:
+            parts.append(f"## {rel} — see file ({size} bytes)")
+            parts.append("")
+        bundle["files"].append(entry)
+    parts.append("Reproduce locally: `python3 check.py --name <slug> --cmd \"<cmd>\"` (see ANALYSIS.md).")
+    return "\n".join(parts), bundle
+
+
+class ToolError(Exception):
+    pass
+
+
+TOOLS = [
+    {
+        "name": "ledger_summary",
+        "title": "Ledger summary",
+        "description": "Counts for the whole mcpsmelt ledger: how many servers were probed, clean, findings by severity, untested, and what each verdict means.",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+        "annotations": {"readOnlyHint": True, "openWorldHint": False},
+    },
+    {
+        "name": "lookup_server",
+        "title": "Look up one MCP server",
+        "description": "Return the ledger verdict, weekly downloads, tool count, note and evidence files for an MCP server by npm/PyPI package name (exact or substring).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string", "description": "Package name, e.g. '@modelcontextprotocol/server-pdf' or 'mysql-mcp-server'"},
+                "exact": {"type": "boolean", "description": "Only exact package-name matches (default false)."},
+            },
+            "required": ["name"],
+            "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": True, "openWorldHint": False},
+    },
+    {
+        "name": "search_servers",
+        "title": "Search the ledger",
+        "description": "Filter the 980-server ledger by substring, verdict, severity, ecosystem or minimum weekly downloads. Use this before installing an MCP server: verdict='finding' shows known defects.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string", "description": "Substring matched against package name and note."},
+                "verdict": {"type": "string", "enum": sorted(VERDICT_HELP), "description": "clean | finding | by_design | needs_credentials | wont_start | timeout | does_not_exist"},
+                "severity": {"type": "string", "enum": ["medium", "low"]},
+                "ecosystem": {"type": "string", "enum": ["npm", "pypi"]},
+                "min_weekly_downloads": {"type": "integer", "minimum": 0},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 100, "description": "Default 20, max 100."},
+                "sort": {"type": "string", "enum": ["downloads", "name", "relevance"], "description": "Default downloads."},
+            },
+            "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": True, "openWorldHint": False},
+    },
+    {
+        "name": "list_findings",
+        "title": "List the 24 findings",
+        "description": "All servers where a probe fired: reproducible medium/low defects with the note on what happened, sorted by weekly downloads.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "severity": {"type": "string", "enum": ["medium", "low"]},
+                "ecosystem": {"type": "string", "enum": ["npm", "pypi"]},
+            },
+            "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": True, "openWorldHint": False},
+    },
+    {
+        "name": "get_evidence",
+        "title": "Get raw evidence for one server",
+        "description": "Read the probe evidence for an MCP server: findings detail + evidence string from findings/<slug>.check.json, and (optionally) an excerpt of the raw JSON-RPC transcript.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string", "description": "Exact package name as shown in the ledger."},
+                "include_raw": {"type": "boolean", "description": "Include the first 60 lines of the raw JSON-RPC transcript (default false)."},
+            },
+            "required": ["name"],
+            "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": True, "openWorldHint": False},
+    },
+]
+
+HANDLERS = {
+    "ledger_summary": tool_ledger_summary,
+    "lookup_server": tool_lookup_server,
+    "search_servers": tool_search_servers,
+    "list_findings": tool_list_findings,
+    "get_evidence": tool_get_evidence,
+}
+
+
+# ---------------------------------------------------------------- JSON-RPC
+
+
+def _send(msg):
+    sys.stdout.write(json.dumps(msg, ensure_ascii=False, separators=(",", ":")) + "\n")
+    sys.stdout.flush()
+
+
+def _result(rid, result):
+    _send({"jsonrpc": "2.0", "id": rid, "result": result})
+
+
+def _error(rid, code, message, data=None):
+    err = {"code": code, "message": message}
+    if data is not None:
+        err["data"] = data
+    _send({"jsonrpc": "2.0", "id": rid, "error": err})
+
+
+def handle(msg):
+    """Return a response dict, or None for notifications."""
+    if not isinstance(msg, dict) or msg.get("jsonrpc") != "2.0" or not isinstance(msg.get("method"), str):
+        return {"jsonrpc": "2.0", "id": msg.get("id") if isinstance(msg, dict) else None, "error": {"code": -32600, "message": "Invalid Request"}}
+    method = msg["method"]
+    rid = msg.get("id")
+    is_notification = "id" not in msg
+    params = msg.get("params") or {}
+
+    if method == "initialize":
+        asked = params.get("protocolVersion") if isinstance(params, dict) else None
+        ver = asked if asked in PROTOCOLS else PROTOCOLS[0]
+        return {"jsonrpc": "2.0", "id": rid, "result": {
+            "protocolVersion": ver,
+            "capabilities": {"tools": {"listChanged": False}},
+            "serverInfo": SERVER_INFO,
+            "instructions": INSTRUCTIONS,
+        }}
+    if method == "notifications/initialized" or method.startswith("notifications/"):
+        return None
+    if method == "ping":
+        return {"jsonrpc": "2.0", "id": rid, "result": {}}
+    if method == "tools/list":
+        return {"jsonrpc": "2.0", "id": rid, "result": {"tools": TOOLS}}
+    if method == "tools/call":
+        if is_notification:
+            return None
+        name = params.get("name") if isinstance(params, dict) else None
+        args = params.get("arguments") if isinstance(params, dict) else None
+        if not isinstance(name, str) or name not in HANDLERS:
+            # Spec: unknown tool is a PROTOCOL error (-32602), not a tool result.
+            return {"jsonrpc": "2.0", "id": rid, "error": {"code": -32602, "message": f"Unknown tool: {name}"}}
+        if args is None:
+            args = {}
+        if not isinstance(args, dict):
+            return {"jsonrpc": "2.0", "id": rid, "result": {"content": [{"type": "text", "text": "Error: arguments must be an object"}], "isError": True}}
+        try:
+            text, structured = HANDLERS[name](args)
+            return {"jsonrpc": "2.0", "id": rid, "result": {
+                "content": [{"type": "text", "text": text}],
+                "structuredContent": structured,
+                "isError": False,
+            }}
+        except ToolError as exc:
+            return {"jsonrpc": "2.0", "id": rid, "result": {
+                "content": [{"type": "text", "text": f"Error: {exc}"}],
+                "isError": True,
+            }}
+        except Exception as exc:  # noqa: BLE001
+            return {"jsonrpc": "2.0", "id": rid, "result": {
+                "content": [{"type": "text", "text": f"Internal error: {type(exc).__name__}: {exc}"}],
+                "isError": True,
+            }}
+    if is_notification:
+        return None
+    return {"jsonrpc": "2.0", "id": rid, "error": {"code": -32601, "message": f"Method not found: {method}"}}
+
+
+def main():
+    if "--help" in sys.argv or "-h" in sys.argv:
+        print("mcpsmelt MCP server (stdio). Usage: python3 mcp_server.py\n"
+              "Add to an MCP client as command=python3, args=[\"<repo>/mcp_server.py\"].\n"
+              f"Ledger: {'found' if os.path.isfile(os.path.join(ROOT, 'data', 'ledger.json')) else 'MISSING data/ledger.json'}")
+        return 0
+    if "--selftest" in sys.argv:
+        led = load_ledger()
+        if not led:
+            print("FAIL:", STATE["error"])
+            return 1
+        for m in [
+            {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "selftest", "version": "0"}}},
+            {"jsonrpc": "2.0", "method": "notifications/initialized"},
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+            {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "lookup_server", "arguments": {"name": "@modelcontextprotocol/server-pdf"}}},
+            {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "no_such_tool", "arguments": {}}},
+            {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "search_servers", "arguments": {"verdict": "bogus"}}},
+        ]:
+            r = handle(m)
+            if r is not None:
+                print(json.dumps(r, ensure_ascii=False)[:300])
+        return 0
+    led = load_ledger()
+    if led is None:
+        sys.stderr.write(f"[mcpsmelt] {STATE['error']}\n")
+    for raw in sys.stdin:
+        raw = raw.strip()
+        if not raw:
+            continue
+        try:
+            msg = json.loads(raw)
+        except Exception:  # noqa: BLE001
+            _error(None, -32700, "Parse error")
+            continue
+        try:
+            resp = handle(msg)
+        except Exception as exc:  # noqa: BLE001
+            rid = msg.get("id") if isinstance(msg, dict) else None
+            _error(rid, -32603, f"Internal error: {exc}")
+            continue
+        if resp is not None:
+            _send(resp)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

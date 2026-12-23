@@ -1,4 +1,4 @@
-# 980 个 MCP server、24 个问题，五种模式
+# 980 个 MCP server、24 个问题、四种模式
 
 English: [`ANALYSIS.md`](ANALYSIS.md)
 

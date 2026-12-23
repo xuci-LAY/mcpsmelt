@@ -1,4 +1,4 @@
-# 980 MCP servers, 24 findings, five patterns
+# 980 MCP servers, 24 findings, four patterns
 
 中文版：[`ANALYSIS.zh-CN.md`](ANALYSIS.zh-CN.md)
 
