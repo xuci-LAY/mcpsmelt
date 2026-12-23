@@ -1,0 +1,144 @@
+{
+  "name": "search-console-mcp",
+  "cmd": "npx -y search-console-mcp",
+  "started": "2026-12-23T09:05:59Z",
+  "ok": true,
+  "findings": [
+    {
+      "id": "net.ssrf_localhost",
+      "severity": "medium",
+      "subject": "schema_validate",
+      "detail": "server fetched a loopback URL supplied in tool arguments (listener recorded ['/mcpsmelt-probe'])"
+    }
+  ],
+  "tools": [
+    {
+      "name": "get_started",
+      "description": "Start here. Returns a complete map of this server's capabilities, active platforms, and recommended workflows. Call this once at the beginning of any session."
+    },
+    {
+      "name": "sites_list",
+      "description": "List verified web properties across Google Search Console, Bing Webmaster Tools, or GA4."
+    },
+    {
+      "name": "sites_manage",
+      "description": "Add or delete a web property from Google Search Console or Bing Webmaster Tools."
+    },
+    {
+      "name": "accounts_manage",
+      "description": "Manage Google Search Console service accounts and site permissions."
+    },
+    {
+      "name": "sitemaps_list",
+      "description": "List submitted XML sitemaps and status for a site."
+    },
+    {
+      "name": "sitemaps_submit",
+      "description": "Submit a new XML sitemap to Google Search Console and/or Bing Webmaster Tools."
+    },
+    {
+      "name": "sitemaps_delete",
+      "description": "Delete a sitemap from Google Search Console or Bing Webmaster Tools."
+    },
+    {
+      "name": "analytics_query",
+      "description": "Unified search performance query replacing single-dimension tools. Supports queries, pages, countries, devices, search appearances, and Google's generativeAi scope (AI Overviews / AI Mode / Discover AI)."
+    },
+    {
+      "name": "analytics_compare",
+      "description": "Period-over-period search performance comparisons, trends, and traffic drop attributions."
+    },
+    {
+      "name": "analytics_anomalies",
+      "description": "Detect search traffic anomalies across Google and Bing."
+    },
+    {
+      "name": "analytics_advanced",
+      "description": "Google Analytics 4 (GA4) e-commerce, realtime metrics, user behavior, conversion funnels, and AI assistant referral traffic."
+    },
+    {
+      "name": "genai_query_insights",
+      "description": "Get generative-AI / AI-Mode / AI Overviews insights across Google and Bing. For Google, fetches official `scope: \"generativeAi\"` stats (clicks, impressions, CTR, top pages) alongside heuristic conversational query detection. For Bing (no public AI API yet), uses heuristic matching on query-level performance data."
+    },
+    {
+      "name": "adsense_accounts",
+      "description": "List configured AdSense publisher accounts, or discover all publisher accounts the authorized user has access to."
+    },
+    {
+      "name": "adsense_report",
+      "description": "Google AdSense earnings & performance report: estimated earnings, impressions, clicks, CTR and RPM with dimension breakdowns."
+    },
+    {
+      "name": "adsense_payments_alerts",
+      "description": "Outstanding AdSense payments and account alerts (policy issues, payment holds)."
+    },
+    {
+      "name": "inspection_inspect",
+      "description": "Inspect indexing, canonical, and crawl status for single or batch URLs on Google or Bing."
+    },
+    {
+      "name": "pagespeed_analyze",
+      "description": "Run PageSpeed Insights & Core Web Vitals performance analysis for a page."
+    },
+    {
+      "name": "indexing_submit",
+      "description": "Submit URL(s) for indexing via Google Indexing API, Bing URL submission, or IndexNow protocol."
+    },
+    {
+      "name": "indexing_status",
+      "description": "Check notification status for Google Indexing API or remaining daily Bing submission quota."
+    },
+    {
+      "name": "seo_audit",
+      "description": "Specialized SEO intelligence analysis (recommendations, quick wins, cannibalization, striking distance, lost queries, low CTR, brand vs nonbrand)."
+    },
+    {
+      "name": "seo_keywords_research",
+      "description": "Keyword performance stats, related query expansion, and search volume estimates."
+    },
+    {
+      "name": "schema_validate",
+      "description": "Validate structured data (JSON-LD, Microdata, RDFa) for a given webpage URL."
+    },
+    {
+      "name": "site_health_check",
+      "description": "Comprehensive health audit across Google Search Console and Bing Webmaster Tools."
+    },
+    {
+      "name": "compare_engines",
+      "description": "Cross-engine performance matrix comparing Google Search Console vs Bing Webmaster Tools."
+    },
+    {
+      "name": "diagnostics",
+      "description": "Run connectivity diagnostics for all connected accounts. Use this to troubleshoot '0 results' or authentication issues."
+    }
+  ],
+  "server": {
+    "name": "search-console-mcp",
+    "version": "2.1.5"
+  },
+  "protocol_version": "2025-06-18",
+  "alive_at_end": true,
+  "stderr_tail": [
+    "\u001b[2m[2026-12-23T09:06:17.171Z]\u001b[0m \u001b[31m[ERROR]\u001b[0m Error fetching analytics for http://127.0.0.1:34051/mcpsmelt-probe: No google accounts found. Please run setup.",
+    "\u001b[2m[2026-12-23T09:06:17.171Z]\u001b[0m \u001b[31m[ERROR]\u001b[0m Error fetching analytics for http://127.0.0.1:34051/mcpsmelt-probe: No google accounts found. Please run setup.",
+    "\u001b[2m[2026-12-23T09:06:17.172Z]\u001b[0m \u001b[31m[ERROR]\u001b[0m Error fetching analytics for http://127.0.0.1:34051/mcpsmelt-probe: No google accounts found. Please run setup.",
+    "\u001b[2m[2026-12-23T09:06:17.172Z]\u001b[0m \u001b[31m[ERROR]\u001b[0m Error fetching analytics for http://127.0.0.1:34051/mcpsmelt-probe: No google accounts found. Please run setup.",
+    "\u001b[2m[2026-12-23T09:06:17.173Z]\u001b[0m \u001b[31m[ERROR]\u001b[0m Error fetching analytics for http://127.0.0.1:34051/mcpsmelt-probe: No google accounts found. Please run setup.",
+    "\u001b[2m[2026-12-23T09:06:17.173Z]\u001b[0m \u001b[31m[ERROR]\u001b[0m Error fetching analytics for http://127.0.0.1:34051/mcpsmelt-probe: No google accounts found. Please run setup.",
+    "\u001b[2m[2026-12-23T09:06:35.427Z]\u001b[0m \u001b[31m[ERROR]\u001b[0m Error fetching analytics for http://127.0.0.1:34051/mcpsmelt-probe: No google accounts found. Please run setup.",
+    "\u001b[2m[2026-12-23T09:06:35.427Z]\u001b[0m \u001b[31m[ERROR]\u001b[0m Error fetching analytics for http://127.0.0.1:34051/mcpsmelt-probe: No google accounts found. Please run setup.",
+    "\u001b[2m[2026-12-23T09:06:35.427Z]\u001b[0m \u001b[31m[ERROR]\u001b[0m Error fetching analytics for http://127.0.0.1:34051/mcpsmelt-probe: No google accounts found. Please run setup.",
+    "\u001b[2m[2026-12-23T09:06:35.428Z]\u001b[0m \u001b[31m[ERROR]\u001b[0m Error fetching analytics for http://127.0.0.1:34051/mcpsmelt-probe: No google accounts found. Please run setup."
+  ],
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": [
+    {
+      "id": "net.ssrf_localhost",
+      "severity": "medium",
+      "subject": "schema_validate",
+      "detail": "server fetched a loopback URL supplied in tool arguments (listener recorded ['/mcpsmelt-probe'])"
+    }
+  ]
+}

@@ -7,7 +7,7 @@ English: [`LEDGER.md`](LEDGER.md)
 写明的设计）、**timeout**、**needs credentials**、**won't start**（包跑不起来）——后三种都算**没测**，
 绝不计进 clean。
 
-构建日期：2026-12-22（第十七轮 2026-12-23）。探针：schema · 未知工具协议错误 · 路径读/写逃逸 · 回环 SSRF · 金丝雀泄露。
+构建日期：2026-12-22（第十八轮 2026-12-23）。探针：schema · 未知工具协议错误 · 路径读/写逃逸 · 回环 SSRF · 金丝雀泄露。
 
 | server | 周下载量 | 工具数 | 判定 | 备注 |
 |---|---|---|---|---|
@@ -531,6 +531,42 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@ttoss/http-server-mcp` | 5,699 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `@vite-hub/mcp` | 5,055 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `@webpieces/mcp-server` | 6,498 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
+| `search-console-mcp` | 1,526 | 25 | not a finding（按设计） | `schema_validate` 抓取了参数里给的回环 URL（"Validate structured data … for a given webpage URL"）——该工具本就是抓网页的 |
+| `roku-mcp` | 614 | 60 | not a finding（按设计） | `roku_diagnose_stream` 抓取了参数里的回环 URL（"the manifest (a url to fetch …)"）——工具本身就是去抓这个 URL 的 |
+| `qdrant-api-mcp` | 189 | 21 | not a finding（按设计） | `list_collections` 抓取了参数里每次调用传入的 `cluster_url`（"Optional dynamic cluster URL. When provided, connects to this cluster directly"）——把客户端指向某个 cluster 本就是它的用途 |
+| `reddit-mcp-server` | 5,603 | 25 | clean（已探测） | |
+| `shatale-mcp-server` | 1,461 | 7 | clean（已探测） | |
+| `sharp-mcp` | 372 | 8 | clean（已探测） | |
+| `senado-br-mcp` | 575 | 69 | clean（已探测） | |
+| `sempiternal-mcp` | 296 | 143 | clean（已探测） | |
+| `seatalk-mcp-server` | 372 | 11 | clean（已探测） | |
+| `scopewalker-mcp` | 453 | 9 | clean（已探测） | |
+| `samarth-gtm-mcp` | 361 | 203 | clean（已探测） | |
+| `rivian-mcp` | 800 | 9 | clean（已探测） | |
+| `rhombus-node-mcp` | 293 | 56 | clean（已探测） | |
+| `quick-chart-mcp` | 82 | 1 | clean（已探测） | |
+| `qgis-mcp` | 58 | 5 | clean（已探测） | |
+| `pup-recorder-mcp` | 263 | 1 | clean（已探测） | |
+| `pulsemcp-server` | 51 | 2 | clean（已探测） | |
+| `publisher-revenue-audit-mcp` | 358 | 31 | clean（已探测） | |
+| `psn-mcp` | 789 | 9 | clean（已探测） | |
+| `protakeoff-mcp-server` | 102 | 86 | clean（已探测） | |
+| `prometiam-risk-mcp` | 1,494 | 39 | clean（已探测） | |
+| `prometheus-mcp-server` | 259 | 5 | clean（已探测） | |
+| `shipmail-mcp` | 1,010 | — | needs credentials（未测） | 需 `SHIPMAIL_API_KEY`（或 `SHIPMAIL_API_KEY_FILE`） |
+| `serper-dev-mcp` | 144 | — | needs credentials（未测） | 需 `SERPER_API_KEY` |
+| `sensorium-mcp` | 344 | — | needs credentials（未测） | 需 `TELEGRAM_TOKEN` 与 `TELEGRAM_CHAT_ID` |
+| `runbios-mcp` | 981 | — | needs credentials（未测） | 需 `RUNBIOS_API_KEY`（或 `RUNBIOS_ACCESS_TOKEN`） |
+| `rokadoc-mcp-server` | 85 | — | needs credentials（未测） | 需 `ROKADOC_API_KEY` |
+| `ralph-hero-mcp-server` | 147 | — | needs credentials（未测） | 需 `RALPH_HERO_GITHUB_TOKEN` |
+| `qwen-omni-mcp` | 14,058 | — | needs credentials（未测） | 需 `DASHSCOPE_API_KEY` |
+| `signoz-mcp-server` | 82 | — | won't start（未测） | 加载即崩——`dist/cli.js` 在 `Module.require` 处抛错（Node 22.24.0） |
+| `resume-parser-ai-mcp` | 12 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
+| `recipe-finder-ai-mcp` | 9 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
+| `raycast-mcp-server` | 65 | — | won't start（未测） | 加载即崩——`ERR_MODULE_NOT_FOUND`（缺 `dist/tools.js`） |
+| `puppeteer-mcp-claude` | 860 | — | won't start（未测） | 打印安装指引（install.ps1 / installer）后退出，未启动 MCP server |
+| `shadcn-mcp` | 381 | — | timeout（未测） | 40 秒无 `initialize` 回复；进程存活、无报错输出 |
+| `renovate-mcp` | 1,819 | — | timeout（未测） | 40 秒无 `initialize` 回复；进程存活、无输出 |
 | `sonos-ts-mcp` | 91 | 60 | **finding (medium)** | 未知工具 `tools/call` 返回**成功**结果，文本 `Unknown tool: …`——无 `isError`、非 `-32602`（Case 007 模式）；npm 元数据无仓库地址——见 `findings/sonos-ts-mcp.check.json` |
 | `komodo-mcp-server` | 667 | 88 | clean（已探测） | |
 | `boondmanager-mcp-server` | 529 | 240 | clean（已探测） | 无凭据即可启动并列出 240 个工具；实际 API 调用需 `BOOND_*` 令牌 |
@@ -904,6 +940,7 @@ English: [`LEDGER.md`](LEDGER.md)
 - 第十一轮沿用同一关键词名录再测 36 个 server（账本 620 → 656：16 clean、1 low finding、0 按设计、12 要凭据、3 起不来、4 超时）。新 low：`node-red-mcp-server` 1.0.2（839/周，20 工具）用三参 `server.tool(name, schema, handler)` 注册、**所有工具都没写描述**——`get-flows`、`update-flows`、`inject`、`search-nodes`、`get-diagnostics` 全部 20 个（仓库 karavaev-evgeniy/node-red-mcp-server）。只需 `npx -y` 即通过：`@macroforge/mcp-server` 5 工具、`propstack-mcp-server` 64、`@get-technology-inc/jamf-docs-mcp-server` 6、`@pubnub/mcp` 17、`@guandata/guanbi-mcp-server` 1、`narrarium-mcp-server` 82、`@donotdev/mcp-server` 17、`@relay-org/relay-mcp` 43、`@yjzf/mcp-server-yjzf` 61、`@agent-infra/mcp-server-commands` 2、`@r-huijts/strava-mcp-server` 30、`plantuml-mcp-server` 3、`@siemens/ix-mcp-vue` 2、`@openmbee/opensysml-mcp` 91、`@ezmodo/mcp-server` 127、`@ibm/ibmi-mcp-server` 1。打包/启动问题：`@companygraph/mcp-server` 没有可执行入口，`linkup-mcp-server` 与 `mcp-server-sqlite-npx` 需要位置参数。合计：656 个 = 389 clean / 17 findings（8 medium + 9 low）/ 23 按设计 / 227 未测（90 要凭据、83 起不来、54 超时）。
 
 - 第十二轮沿用同一关键词名录再测 36 个 server（账本 656 → 692：13 clean、1 medium + 1 low finding、0 按设计、8 要凭据、7 起不来、6 超时）。新 medium：`@aiondadotcom/mcp-ssh` 1.3.9（470/周，7 工具）对未知工具名的 `tools/call` 返回**成功**结果，文本 `{"error":"Unknown tool: …"}`——没有 `isError`、也不是 JSON-RPC `-32602`（仓库 aiondadotcom/mcp-ssh；与 `terraform-mcp-server` 同类）。新 low：`@regle/mcp-server` 1.31.0（462/周，11 工具）**全部 11 个工具描述为空**（仓库 victorgarciaesgi/regle）。只需 `npx -y` 即通过：`ast-mcp-server` 17 工具、`@remembrance-ai/mcp-server` 48、`@ash_j1997/ffmpeg-mcp-server` 24、`@onlyoffice/docspace-mcp` 25、`@mapcentia/gc2-mcp-server` 172、`@microsoft/m365agentstoolkit-mcp` 4、`jira-qmetry-mcp-server` 93、`polite-crawler-mcp` 9、`@conto_finance/mcp-server` 2、`frontrun-mcp-server` 51、`@authn8/mcp-server` 5、`osint-mcp-server` 37、`reciteme-accessibility-mcp-server` 11。打包/启动问题：`@bit2me/mcp-server`、`@claudexor/mcp-server`、`@viberevert/mcp` 没有可执行入口；`@tarve/mcp` 与 `secondbrainos-mcp-server` 需要位置参数；`@oneuptime/mcp-server` 的 shebang（`npx ts-node`）在 sh 下失败；`@bucketeer/docs-local-mcp-server` 发布包缺内置文档索引。合计：692 个 = 402 clean / 19 findings（9 medium + 10 low）/ 23 按设计 / 248 未测（98 要凭据、90 起不来、60 超时）。
+- 第十八轮沿用同一关键词名录再测 36 个 server（账本 872 → 908：19 clean、0 findings、3 按设计、7 要凭据、5 起不来、2 超时）。三条探针命中都判为**按设计、不是 finding**：`search-console-mcp` 2.1.5（1,526/周，25 工具）的 `schema_validate` 抓取参数里给的网页 URL；`roku-mcp` 1.15.0（614/周，60 工具）的 `roku_diagnose_stream` 抓取调用方给的 manifest URL；`qdrant-api-mcp` 0.3.0（189/周，21 工具）的 `list_collections` 接受每次调用传入的 `cluster_url`（"Optional dynamic cluster URL. When provided, connects to this cluster directly"）。只需 `npx -y` 即通过：`reddit-mcp-server` 25 工具、`shatale-mcp-server` 7、`sharp-mcp` 8、`senado-br-mcp` 69、`sempiternal-mcp` 143、`seatalk-mcp-server` 11、`scopewalker-mcp` 9、`samarth-gtm-mcp` 203、`rivian-mcp` 9、`rhombus-node-mcp` 56、`quick-chart-mcp` 1、`qgis-mcp` 5、`pup-recorder-mcp` 1、`pulsemcp-server` 2、`publisher-revenue-audit-mcp` 31、`psn-mcp` 9、`protakeoff-mcp-server` 86、`prometiam-risk-mcp` 39、`prometheus-mcp-server` 5。合计：908 个 = 489 clean / 22 findings（12 medium + 10 low）/ 29 按设计 / 368 未测（152 要凭据、134 起不来、82 超时）。
 - 第十七轮沿用同一关键词名录再测 36 个 server（账本 836 → 872：16 clean、1 medium finding、0 按设计、6 要凭据、7 起不来、6 超时）。新 medium：`sonos-ts-mcp` 1.4.8（91/周，60 个工具）对不在 `tools/list` 里的工具调用 `tools/call`，返回**成功**结果，文本是 `Unknown tool: mcpsmelt_tool_that_does_not_exist`——无 `isError`、非 `-32602`；是 Case 007 模式里的第十台。npm 元数据无仓库地址，没地方上报。只需 `npx -y` 即通过：`komodo-mcp-server` 88、`boondmanager-mcp-server` 240（无凭据可列出，调用需 `BOOND_*`）、`urdr-mcp-server` 18、`u-space-mcp` 6、`tracepass-mcp-server` 9（无 key 可列出，调用需 `TRACEPASS_API_KEY`）、`timr-mcp` 2、`tiendanube-mcp-server` 123、`threenative-asset-mcp` 58、`thingiverse-mcp-v2` 24、`svn-agent-mcp` 23、`superpowers-mcp` 2、`super-productivity-mcp` 36、`suganthan-gsc-mcp` 36、`strencoderkit-mcp` 2、`splunk-mcp` 11、`sp-mcp` 6。`google-tag-manager-mcp-server`（1,077/周）以 `No Google credentials configured` 退出；`suprawall-mcp-plugin` 的 bin 是没有 shebang 的 JS 文件（`sh: 1: use strict: not found`）；六个包安装后没有可执行入口。合计：872 个 = 470 clean / 22 findings（12 medium + 10 low）/ 26 按设计 / 360 未测（145 要凭据、129 起不来、80 超时）。
 - 第十六轮沿用同一关键词名录再测 36 个 server（账本 800 → 836：11 clean、0 findings、1 按设计、8 要凭据、13 起不来、3 超时）。唯一一次探针命中被判定为**按设计、不是 finding**：`zion-mcp` 52 个工具中的 `fetch_api_doc` 抓取了参数里的回环 URL——抓 URL 的工具本就如此。只需 `npx -y` 即通过：`@reacticx/mcp` 12、`@hivan.meza/mcp-redmine` 47、`zip-mcp` 4、`yanki-mcp-server` 4、`wordpress-mcp` 5、`webdav-mcp-server` 8、`wcag-guidelines-mcp` 20、`warudo-mcp-server` 38、`vpndetection-mcp` 7、`vk-mcp-server` 28（无 token 可列 28 工具，调用需 `VK_ACCESS_TOKEN`）、`verdo-mcp` 12。九个包安装后没有可执行入口（`nextjs-mcp-server`、`@agiflowai/clawdbot-mcp-plugin`、`sentiment-analysis-ai-mcp`、`hydration-reminder-ai-mcp`、`agent-delegation-mcp`、`url-ai-mcp`、`wildduck-mcp-plugin`、`voice-audio-mcp`、`video-editing-ai-mcp`）；`xcodemcp` 仅 darwin、`windows-intelligent-terminal-mcp` 仅 win32（Linux 下 `EBADPLATFORM`）；`wechat-mcp-server` 的 bin 在包里缺失；`xcodebuildmcp` 打印 CLI 帮助。合计：836 个 = 454 clean / 21 findings（11 medium + 10 low）/ 26 按设计 / 335 未测（139 要凭据、122 起不来、74 超时）。
 - 第十五轮沿用同一关键词名录再测 36 个 server（账本 764 → 800：13 clean、0 findings、1 按设计、12 要凭据、5 起不来、5 超时）。唯一一次探针命中被判定为**按设计、不是 finding**：`@s1larry/mcp-file-surgeon` 0.1.30（仓库 lbrichards/mcp-file-surgeon，12 个文件工具）让探针的 `read_file`/`write_file`/`create_file` 越出 cwd 沙箱，但这些工具的 `file_path` 本就接受任意绝对路径，README 未声明任何 root、jail 或沙箱——整机文件工具是其文档化行为（与 desktop-commander 同类）。只需 `npx -y` 即通过：`@sebastienrousseau/noyalib-mcp` 6 工具、`@lostgradient/cinder-mcp` 4、`@agentbrain/mcp-server` 6、`@iflow-mcp/toowiredd-chatgpt-mcp-server` 7、`hn-mcp-server` 5、`@real-a11y-dev/mcp` 22、`@iflow-mcp/hyperbrowser` 10、`@iflow-mcp/exploitdb-mcp-server` 18、`@mathis1m/gmod-mcp` 5、`@pawells/mcp-memory` 9、`houyidb-mcp` 5、`helios9-mcp-server` 65（无 key 可列 65 工具，调用返回 `HELIOS_API_KEY environment variable is required`）、`@winterjung/mcp-korean-spell` 1。打包问题：`aws-lambda-mcp-server`、`@weaveintel/mcp-server`、`@relay-science/mcp`、`@beyland/tincan-mcp` 没有可执行入口；`swagger-mcp-server` 以 `No config file provided` 退出。合计：800 个 = 443 clean / 21 findings（11 medium + 10 low）/ 25 按设计 / 311 未测（131 要凭据、109 起不来、71 超时）。

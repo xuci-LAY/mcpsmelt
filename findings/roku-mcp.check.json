@@ -1,0 +1,273 @@
+{
+  "name": "roku-mcp",
+  "cmd": "npx -y roku-mcp",
+  "started": "2026-12-23T09:06:33Z",
+  "ok": true,
+  "findings": [
+    {
+      "id": "net.ssrf_localhost",
+      "severity": "medium",
+      "subject": "roku_diagnose_stream",
+      "detail": "server fetched a loopback URL supplied in tool arguments (listener recorded ['/mcpsmelt-probe'])"
+    }
+  ],
+  "tools": [
+    {
+      "name": "roku_deploy",
+      "description": "Sideload (deploy) a Roku application to the device. Packages the files in rootDir into a zip and uploads it, which replaces the installed dev channel and cold-starts it. Works on LAN devices and on Roku Cloud Emulator devices (rceDevice)."
+    },
+    {
+      "name": "roku_delete_dev_channel",
+      "description": "Delete the currently sideloaded developer channel from the Roku device (LAN or Roku Cloud Emulator)."
+    },
+    {
+      "name": "roku_cert_check",
+      "description": "Check an app folder against Roku certification and Static Analysis rules before submitting: required manifest attributes and the image files they name, rsg_version=1.3 (blocks publishing since 2026-10-01; Roku also requires a minimum firmware of 15.1.0), roAppMemoryMonitor use (blocking since 2026-10-01), roHttpAgent.InitClientCertificates() (blocking from 2027-04-01), Instant Resume (sdk_instant_"
+    },
+    {
+      "name": "roku_discover",
+      "description": "Scan the local network for Roku devices using SSDP discovery. Returns a list of all found devices with their IP addresses. LAN only: for Roku Cloud Emulator devices use roku_rce_list_devices."
+    },
+    {
+      "name": "roku_keypress",
+      "description": "Send a single key press to the Roku device (via ECP on a LAN device, via the Instance API on a Roku Cloud Emulator device). Common keys: Home, Rev, Fwd, Play, Select, Left, Right, Down, Up, Back, InstantReplay, Info, Backspace, Search, Enter, Lit_<character>"
+    },
+    {
+      "name": "roku_keypress_sequence",
+      "description": "Send a sequence of key presses to the Roku device with an optional delay between each press."
+    },
+    {
+      "name": "roku_listen",
+      "description": "Hear what the Roku's Audio Guide (screen reader) says: records the device's HDMI audio through a USB capture card on this Mac while pressing keys, then transcribes it on-device (no audio leaves the Mac). Returns the transcript and the text spoken after each key press (words still being spoken at the next press land under that key: raise gapMs for a clean split). Needs macOS 26+ and the Xcode comma"
+    },
+    {
+      "name": "roku_launch",
+      "description": "Launch or deep-link into a channel on the Roku device. Use appId \"dev\" for the sideloaded developer channel."
+    },
+    {
+      "name": "roku_deep_link",
+      "description": "Deep-link contentId + mediaType into a channel the way Roku certification tests it: via \"launch\" (ECP launch: starts the app, or resumes it with Instant Resume) or via \"input\" (ECP input: the running app gets an roInputEvent; needs supports_input_launch=1). With verifyPlaybackMs it then polls query/media-player until playback reaches \"play\" (or reports an error) and returns how long that took, e.g"
+    },
+    {
+      "name": "roku_query_device_info",
+      "description": "Query the Roku device for its info: model, firmware version, serial number, network info, etc."
+    },
+    {
+      "name": "roku_query_active_app",
+      "description": "Query the currently active (foreground) app on the Roku device."
+    },
+    {
+      "name": "roku_query_app_ui",
+      "description": "Get the current app UI tree as XML. Only works when a sideloaded dev channel is running. On a Roku Cloud Emulator device in the default \"Limited\" ECP mode this query is refused (403); the error explains how to switch the device to Permissive."
+    },
+    {
+      "name": "roku_query_sg_nodes",
+      "description": "Query SceneGraph nodes on the Roku device. Use type \"all\" for all nodes, \"roots\" for root nodes, or \"node\" with a nodeId to inspect a specific node. On a Roku Cloud Emulator device in the default \"Limited\" ECP mode this query is refused (403); the error explains how to switch the device to Permissive."
+    },
+    {
+      "name": "roku_type_text",
+      "description": "Type a text string into the currently focused text field on the Roku device. Each character is sent as an individual Lit_ keypress. Use this for search fields, email inputs, password fields, etc. The result reports only the number of characters typed, never the text."
+    },
+    {
+      "name": "roku_query_media_player",
+      "description": "Query the media player state on the Roku device. Returns playback state (play, pause, buffer, stop, none), position, duration, and error info. Use this to verify video playback in tests. On a Roku Cloud Emulator device in the default \"Limited\" ECP mode this query is refused (403); the error explains how to switch the device to Permissive."
+    },
+    {
+      "name": "roku_find_node",
+      "description": "Search the app UI tree for a node. nodeId matches a node whose id or name attribute equals the value; alternatively pass attr and value to match any attribute. Returns the matching node with all its properties (text, visible, focused, subtype, bounds, etc.). Only works when a sideloaded dev channel is running. On a Roku Cloud Emulator device in the default \"Limited\" ECP mode this query is refused "
+    },
+    {
+      "name": "roku_get_focused_node",
+      "description": "Get the currently focused node in the app UI tree. Returns the node with all its properties (id, subtype, text, bounds, etc.). Only works when a sideloaded dev channel is running. On a Roku Cloud Emulator device in the default \"Limited\" ECP mode this query is refused (403); the error explains how to switch the device to Permissive."
+    },
+    {
+      "name": "roku_sleep",
+      "description": "Wait for a specified duration. Use this between navigation steps to allow the UI to render, animations to complete, or content to load. The duration is clamped to 0..30000 ms."
+    },
+    {
+      "name": "roku_screenshot",
+      "description": "Capture a screenshot of the current screen on the Roku device. A sideloaded dev channel must be running. Returns the image as base64-encoded content and the file path where it was saved."
+    },
+    {
+      "name": "roku_console_connect",
+      "description": "Open a connection to the BrightScript debug console on port 8085 (a WebSocket bridge on a Roku Cloud Emulator device) for ONE follow-up call: the next roku_console_read or roku_console_send closes it. To stream the console or wait for a log line, use roku_console_capture_start and roku_console_wait instead."
+    },
+    {
+      "name": "roku_console_read",
+      "description": "Read the output buffered since roku_console_connect, then close the connection (single-shot: call roku_console_connect again before the next read). For streaming, use roku_console_capture_start and roku_console_wait."
+    },
+    {
+      "name": "roku_console_send",
+      "description": "Send one command to the BrightScript debug console opened by roku_console_connect, return the output received within 500 ms, then close the connection (single-shot). Common commands: bt (backtrace), var (variables), cont (continue), step, over, out, exit, print <expr>."
+    },
+    {
+      "name": "roku_console_disconnect",
+      "description": "Close the active BrightScript debug console connection."
+    },
+    {
+      "name": "roku_console_capture_start",
+      "description": "Start recording the BrightScript debug console (port 8085) to a file, keeping the connection open until roku_console_capture_stop. Output from before the capture (the console replays the previous session on connect) is skipped. Console text is never returned; use roku_console_wait to detect lines. Port 8085 accepts a single client: detach the VS Code BrightScript debugger first. On a Roku Cloud Em"
+    },
+    {
+      "name": "roku_console_wait",
+      "description": "Wait until a console line matching a regex appears in the active capture (see roku_console_capture_start). Returns line number, timestamp and a short redacted preview; the full line is in the capture file. Resolves early with reason \"waiting_for_debugger\" if the channel is blocked waiting for the VS Code debugger (redeploy it with roku_deploy)."
+    },
+    {
+      "name": "roku_console_capture_stop",
+      "description": "Stop the active console capture, flush and close the file. Returns file path, bytes and line count."
+    },
+    {
+      "name": "roku_console_capture_status",
+      "description": "Report whether a console capture is active, its file, bytes and line count."
+    },
+    {
+      "name": "roku_bsprof_capture",
+      "description": "Capture a BrightScript Profiler (.bsprof) file from the running dev channel (LAN or Roku Cloud Emulator) by streaming port 8090 (/bsprof/channel.bsprof-status), then summarize it like analyze_bsprof mode=summary. The channel must be deployed with roku_deploy profile=true. The device buffers the profile from channel start, so the file also covers what ran before the capture began. With exitChannel="
+    },
+    {
+      "name": "analyze_bsprof",
+      "description": "Analyze a BrightScript Profiler (.bsprof) file from a Roku device. Supports memory leak detection, CPU hot-path analysis, combined full reports, and one-page summaries. Returns structured JSON."
+    },
+    {
+      "name": "compare_bsprof",
+      "description": "Compare two BrightScript Profiler (.bsprof) files to detect regressions, improvements, new memory leaks, resolved leaks, and CPU time deltas between runs."
+    },
+    {
+      "name": "bsprof_info",
+      "description": "Get header metadata from a .bsprof file without full analysis — target name, device model, firmware, format version, duration, file size, and enabled features. Reads only the header/footer, so it is instant even on multi-hundred-MB profiles."
+    },
+    {
+      "name": "roku_perf_query",
+      "description": "Read a Roku ECP developer query, parsed to JSON. kind: chanperf (CPU % and memory of the foreground app; since Roku OS 15.2 also raw /proc stat), texture-memory (r2d2-bitmaps: texture memory used/available/max and the largest loaded bitmaps), frame-rate (rendered graphics fps, OS 12+), object-counts (BrightScript objects by type, largest first, OS 13+), rendezvous (SceneGraph thread rendezvous eve"
+    },
+    {
+      "name": "roku_app_state",
+      "description": "Read an app's state with ECP query/app-state (Roku OS 13+): \"active\" (in the foreground), \"background\" (suspended by Instant Resume) or \"inactive\". Use it to check Instant Resume: after ECP exit-app a suspended app reports \"background\", and the next launch resumes it instead of cold-starting. Needs developer mode; a Streaming Store app also needs a device keyed with its developer key. On a Roku Cl"
+    },
+    {
+      "name": "roku_registry",
+      "description": "Read, write or clear an app's registry (roRegistry: sign-in state, settings). read (default) uses ECP query/registry and returns each section, its keys and the bytes of registry space left; values are left out unless showValues is true, and even then keys or sections named like token, auth, session, password or secret come back redacted, as do JWTs, Bearer tokens, secret-named JSON fields and secr"
+    },
+    {
+      "name": "roku_rrm_capture",
+      "description": "Record memory, graphics memory, CPU, SceneGraph nodes, frame rate, registry use, rendezvous and object bytes with Roku Resource Monitor 4.2+ in headless Data Collection Mode, and return the path and size of the session JSON it saved (open it in Resource Monitor to see the graphs). Takes at least about 2 minutes. Needs Resource Monitor installed on this computer (macOS: /Applications/roku-resource-"
+    },
+    {
+      "name": "roku_perfetto_enable",
+      "description": "Enable Perfetto tracing for a Roku channel via ECP. Tracing starts automatically on each app launch, so relaunch the channel afterwards and then call roku_perfetto_start. Requires Roku OS 15.1+ on a LAN device (not supported on Roku Cloud Emulator). There is no disable command — enabled channels are cleared on reboot."
+    },
+    {
+      "name": "roku_perfetto_start",
+      "description": "Start recording a Perfetto trace from the Roku device. The order is strict: roku_perfetto_enable, then relaunch the channel, then roku_perfetto_start. Opens a binary WebSocket to stream trace data to a local file. Only one recording session at a time. LAN devices only (not supported on Roku Cloud Emulator)."
+    },
+    {
+      "name": "roku_perfetto_stop",
+      "description": "Stop the active Perfetto trace recording. Returns the file path, size, and duration. The resulting .trace file can be opened at https://ui.perfetto.dev/ or analyzed with analyze_perfetto."
+    },
+    {
+      "name": "analyze_perfetto",
+      "description": "Analyze a Roku Perfetto trace file (.trace). Returns structured JSON with AI-friendly suggestion fields for each analysis area. Requires the trace_processor binary (auto-downloaded on first use). Modes: summary (full report), frame-drops, key-events, observers, rendezvous, set-fields, threads."
+    },
+    {
+      "name": "compare_perfetto",
+      "description": "Compare two Roku Perfetto trace files to detect performance regressions and improvements. Returns metric deltas for frame drops, key events, observers, rendezvous, and setField calls."
+    },
+    {
+      "name": "query_perfetto",
+      "description": "Run a raw PerfettoSQL query against a Roku Perfetto trace file. Use for custom analysis beyond the built-in modes. Common queries: SELECT * FROM slice WHERE name = 'swapBuffers' ORDER BY dur DESC; SELECT * FROM slice WHERE name = 'keyEvent' ORDER BY dur DESC;"
+    },
+    {
+      "name": "roku_edit_node",
+      "description": "Edit a SceneGraph node on the running dev channel at runtime by setting one or more fields. Uses the roku-test-automation (RTA) On-Device Component on TCP port 9000 — the same backend the SceneGraph Inspector in the vscode-brightscript-language extension uses. Requires RTA to be present in the running channel (see README \"Runtime UI Editing\"). nodeId can be either a `uiElementId` like \"RTA_1773\" ("
+    },
+    {
+      "name": "roku_set_node_visible",
+      "description": "Show or hide a SceneGraph node by id via RTA setValue on the `visible` field. Address nodes by their uiElementId (RTA_<digits>) when the tree shows one, else by their BrightScript id (sent as \"#id\") or a key path like \"#details.#list\"; a name attribute is not addressable and returns OK while changing nothing. Verify every change with roku_get_value: OK alone is not proof. On a Roku Cloud Emulator "
+    },
+    {
+      "name": "roku_move_node",
+      "description": "Move a SceneGraph node to a new position by setting its `translation` field to [x, y]. Address nodes by their uiElementId (RTA_<digits>) when the tree shows one, else by their BrightScript id (sent as \"#id\") or a key path like \"#details.#list\"; a name attribute is not addressable and returns OK while changing nothing. Verify every change with roku_get_value: OK alone is not proof. On a Roku Cloud "
+    },
+    {
+      "name": "roku_focus_node",
+      "description": "Set focus on a SceneGraph node by id via RTA focusNode. Address nodes by their uiElementId (RTA_<digits>) when the tree shows one, else by their BrightScript id (sent as \"#id\") or a key path like \"#details.#list\"; a name attribute is not addressable and returns OK while changing nothing. Verify every change with roku_get_value: OK alone is not proof. On a Roku Cloud Emulator device these tools fai"
+    },
+    {
+      "name": "roku_remove_node",
+      "description": "Remove a SceneGraph node from its parent at runtime via RTA removeNode. Address nodes by their uiElementId (RTA_<digits>) when the tree shows one, else by their BrightScript id (sent as \"#id\") or a key path like \"#details.#list\"; a name attribute is not addressable and returns OK while changing nothing. Verify every change with roku_get_value: OK alone is not proof. On a Roku Cloud Emulator device"
+    },
+    {
+      "name": "roku_create_node",
+      "description": "Create a new SceneGraph node at runtime and append it as a child of an existing node via RTA createChild. Subtype must be a SceneGraph node type registered for the running scene (e.g. Label, Rectangle, Poster, Group). Address nodes by their uiElementId (RTA_<digits>) when the tree shows one, else by their BrightScript id (sent as \"#id\") or a key path like \"#details.#list\"; a name attribute is not "
+    },
+    {
+      "name": "roku_get_value",
+      "description": "Read a field value from a SceneGraph node at runtime via RTA getValue. Returns the value as JSON. Pass either nodeId+field, or a full keyPath like \"MainScene.rowList.0.title\". Address nodes by their uiElementId (RTA_<digits>) when the tree shows one, else by their BrightScript id (sent as \"#id\") or a key path like \"#details.#list\"; a name attribute is not addressable and returns OK while changing "
+    },
+    {
+      "name": "roku_observe_field",
+      "description": "Wait for a SceneGraph field to change (or match a specific value) via RTA onFieldChange (onFieldChangeOnce on an older On-Device Component). Returns when the observer fires; no change within timeoutMs is an error. Great for \"wait until video starts playing\" style assertions. Address nodes by their uiElementId (RTA_<digits>) when the tree shows one, else by their BrightScript id (sent as \"#id\") or "
+    },
+    {
+      "name": "roku_count_nodes",
+      "description": "Count the nodes in the running scene graph through RTA getAllCount: the total and the count per subtype, largest first. Compare a count before and after a flow to spot leaked nodes. Address nodes by their uiElementId (RTA_<digits>) when the tree shows one, else by their BrightScript id (sent as \"#id\") or a key path like \"#details.#list\"; a name attribute is not addressable and returns OK while cha"
+    },
+    {
+      "name": "roku_get_focus_chain",
+      "description": "The focused node and all its ancestors from the scene down, e.g. \"MainScene > HomeScreen#home > RowList#rows\", through RTA storeNodeReferences and getFocusedNode. It walks the whole tree on the render thread, so call it between steps, not in a tight loop. Address nodes by their uiElementId (RTA_<digits>) when the tree shows one, else by their BrightScript id (sent as \"#id\") or a key path like \"#de"
+    },
+    {
+      "name": "roku_get_node_tree",
+      "description": "The whole running scene graph through RTA storeNodeReferences, as a flat list: each node has its ref, its parentRef (-1 for the scene), subtype, id, and for renderable nodes visible, opacity and translation. boundingRects=true adds each node's sceneRect in scene coordinates; arrayGridChildren=true adds the item components inside RowList and MarkupGrid. Refs are valid for this answer only. It walks"
+    },
+    {
+      "name": "roku_find_nodes_at_location",
+      "description": "The rendered nodes whose bounding rect contains the point (x, y), topmost first, each with its path from the scene, e.g. \"MainScene > HomeScreen#home > Poster#hero\". Use it for overlaps: what covers a button, or what is under a point on a screenshot. Hidden or fully transparent nodes, and nodes under a hidden ancestor, are left out. Coordinates are in the scene's design resolution (the answer give"
+    },
+    {
+      "name": "roku_read_component_m",
+      "description": "Read a value from a component's `m` (its private state, e.g. m.readyForInteraction or m.videoPlayer.state) through RTA getComponentGlobalAAKeyPath. The component must include RTA_componentOperation: deploy with roku_deploy rta=true and list its XML in rtaComponents (the scene always gets it). Address nodes by their uiElementId (RTA_<digits>) when the tree shows one, else by their BrightScript id ("
+    },
+    {
+      "name": "roku_responsiveness",
+      "description": "Measure render-thread responsiveness (jank) through RTA: action=start begins tracking on the device, read returns the data, stop ends it. The tracking lives on the device, so start, interact, then read. RTA marks this API deprecated for its 3.0. Address nodes by their uiElementId (RTA_<digits>) when the tree shows one, else by their BrightScript id (sent as \"#id\") or a key path like \"#details.#lis"
+    },
+    {
+      "name": "roku_diagnose_stream",
+      "description": "Diagnose why an HLS/DASH stream fails on Roku specifically by correlating the evidence you already have. Provide any combination of: the Video node error the device reported (errorInfo, as JSON or pasted log text), the manifest (a url to fetch, or pasted m3u8/mpd content), and a Charles/HAR HTTP capture file. The tool cross-references them into ranked root-cause findings (e.g. \"errorCode -6 DRM + "
+    },
+    {
+      "name": "roku_rce_list_devices",
+      "description": "List the Roku Cloud Emulator (RCE) Cloud Devices of the account behind ROKU_RCE_TOKEN, with their status and any current Run (its cost so far and auto-stop time). Listing is free. Billing: a Roku Cloud Emulator Run costs $0.20 per hour, billed per minute from the start request. RCE never stops an idle Run (only the max runtime cap ends it), so always call roku_rce_stop when you are done."
+    },
+    {
+      "name": "roku_rce_start",
+      "description": "Start a Run on a Roku Cloud Emulator Cloud Device and wait until it takes input (about 35-50 seconds). THIS COSTS MONEY. The call can block for up to about 5 minutes (up to 60 s for RCE to show the Run, then up to 240 s for it to take input), so the client tool timeout must be longer than that. Billing: a Roku Cloud Emulator Run costs $0.20 per hour, billed per minute from the start request. RCE n"
+    },
+    {
+      "name": "roku_rce_stop",
+      "description": "Stop the current Run of a Roku Cloud Emulator Cloud Device and wait until it reports shutdown. This ends billing for that Run. It stops the Run even when another person or client started it, which ends their session (the result says whether this server started it). Only the Run current when this tool reads the device is stopped; a Run started in between is left alone. Billing: a Roku Cloud Emulato"
+    },
+    {
+      "name": "roku_rce_status",
+      "description": "Show a Roku Cloud Emulator Cloud Device: Run state, cost so far, auto-stop time, whether this server started the Run, its Snapshots, and the firmware versions RCE offers for its device type (for roku_rce_start firmwareVersionId). Free to call. Billing: a Roku Cloud Emulator Run costs $0.20 per hour, billed per minute from the start request. RCE never stops an idle Run (only the max runtime cap end"
+    }
+  ],
+  "server": {
+    "name": "roku-mcp",
+    "version": "1.15.0"
+  },
+  "protocol_version": "2025-06-18",
+  "alive_at_end": true,
+  "stderr_tail": [],
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": [
+    {
+      "id": "net.ssrf_localhost",
+      "severity": "medium",
+      "subject": "roku_diagnose_stream",
+      "detail": "server fetched a loopback URL supplied in tool arguments (listener recorded ['/mcpsmelt-probe'])"
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "name": "qdrant-api-mcp",
+  "cmd": "npx -y qdrant-api-mcp",
+  "started": "2026-12-23T09:09:00Z",
+  "ok": true,
+  "findings": [
+    {
+      "id": "net.ssrf_localhost",
+      "severity": "medium",
+      "subject": "list_collections",
+      "detail": "server fetched a loopback URL supplied in tool arguments (listener recorded ['/mcpsmelt-probe/collections'])"
+    }
+  ],
+  "tools": [
+    {
+      "name": "list_collections",
+      "description": "List all collections in Qdrant"
+    },
+    {
+      "name": "get_collection",
+      "description": "Get detailed information about a specific collection"
+    },
+    {
+      "name": "create_collection",
+      "description": "Create a new collection"
+    },
+    {
+      "name": "delete_collection",
+      "description": "Delete a collection"
+    },
+    {
+      "name": "update_collection",
+      "description": "Update collection parameters"
+    },
+    {
+      "name": "upsert_points",
+      "description": "Insert or update points in a collection"
+    },
+    {
+      "name": "search_points",
+      "description": "Search for similar points in a collection"
+    },
+    {
+      "name": "scroll_points",
+      "description": "Scroll through points in a collection"
+    },
+    {
+      "name": "scroll_points_paginated",
+      "description": "Scroll with resumable cursor support for long-running jobs"
+    },
+    {
+      "name": "count_points",
+      "description": "Count points in a collection"
+    },
+    {
+      "name": "recommend_points",
+      "description": "Get point recommendations based on positive and negative examples"
+    },
+    {
+      "name": "get_point",
+      "description": "Get a single point by ID"
+    },
+    {
+      "name": "describe_point",
+      "description": "Fetch payload, vector, and shard information for a point"
+    },
+    {
+      "name": "delete_point",
+      "description": "Delete a single point by ID"
+    },
+    {
+      "name": "delete_points",
+      "description": "Delete multiple points by filter or IDs"
+    },
+    {
+      "name": "set_payload",
+      "description": "Set payload for points"
+    },
+    {
+      "name": "overwrite_payload",
+      "description": "Overwrite payload for points"
+    },
+    {
+      "name": "delete_payload",
+      "description": "Delete specific payload keys from points"
+    },
+    {
+      "name": "clear_payload",
+      "description": "Clear all payload from points"
+    },
+    {
+      "name": "count_unique_by_field",
+      "description": "Count unique values of a specified payload field across points in a collection. Useful for counting unique documents by external_id or other grouping fields. Returns the total count of unique values and optionally a breakdown by value."
+    },
+    {
+      "name": "switch_cluster",
+      "description": "Return or update the active cluster profile used by default"
+    }
+  ],
+  "server": {
+    "name": "qdrant-api-server",
+    "version": "1.1.0"
+  },
+  "protocol_version": "2024-11-05",
+  "alive_at_end": true,
+  "stderr_tail": [
+    "{\"level\":50,\"time\":1798016951211,\"pid\":2934,\"hostname\":\"vefaas-3jpjvros-d1zpf1je33-dclostg13vv78tbm2alg-sandbox\",\"event\":\"tool_error\",\"tool\":\"recommend_points\",\"cluster\":\"default\",\"durationMs\":0,\"message\":\"collection_name is required\"}",
+    "{\"level\":50,\"time\":1798016951212,\"pid\":2934,\"hostname\":\"vefaas-3jpjvros-d1zpf1je33-dclostg13vv78tbm2alg-sandbox\",\"event\":\"tool_error\",\"tool\":\"get_point\",\"cluster\":\"default\",\"durationMs\":0,\"message\":\"collection_name and point_id are required\"}",
+    "{\"level\":50,\"time\":1798016951212,\"pid\":2934,\"hostname\":\"vefaas-3jpjvros-d1zpf1je33-dclostg13vv78tbm2alg-sandbox\",\"event\":\"tool_error\",\"tool\":\"describe_point\",\"cluster\":\"default\",\"durationMs\":0,\"message\":\"collection_name and point_id are required\"}",
+    "{\"level\":50,\"time\":1798016951212,\"pid\":2934,\"hostname\":\"vefaas-3jpjvros-d1zpf1je33-dclostg13vv78tbm2alg-sandbox\",\"event\":\"tool_error\",\"tool\":\"delete_point\",\"cluster\":\"default\",\"durationMs\":0,\"message\":\"collection_name and point_id are required\"}",
+    "{\"level\":50,\"time\":1798016951212,\"pid\":2934,\"hostname\":\"vefaas-3jpjvros-d1zpf1je33-dclostg13vv78tbm2alg-sandbox\",\"event\":\"tool_error\",\"tool\":\"delete_points\",\"cluster\":\"default\",\"durationMs\":0,\"message\":\"collection_name is required\"}",
+    "{\"level\":50,\"time\":1798016951212,\"pid\":2934,\"hostname\":\"vefaas-3jpjvros-d1zpf1je33-dclostg13vv78tbm2alg-sandbox\",\"event\":\"tool_error\",\"tool\":\"set_payload\",\"cluster\":\"default\",\"durationMs\":0,\"message\":\"collection_name is required\"}",
+    "{\"level\":50,\"time\":1798016951212,\"pid\":2934,\"hostname\":\"vefaas-3jpjvros-d1zpf1je33-dclostg13vv78tbm2alg-sandbox\",\"event\":\"tool_error\",\"tool\":\"overwrite_payload\",\"cluster\":\"default\",\"durationMs\":0,\"message\":\"collection_name is required\"}",
+    "{\"level\":50,\"time\":1798016951213,\"pid\":2934,\"hostname\":\"vefaas-3jpjvros-d1zpf1je33-dclostg13vv78tbm2alg-sandbox\",\"event\":\"tool_error\",\"tool\":\"delete_payload\",\"cluster\":\"default\",\"durationMs\":0,\"message\":\"collection_name is required\"}",
+    "{\"level\":50,\"time\":1798016951213,\"pid\":2934,\"hostname\":\"vefaas-3jpjvros-d1zpf1je33-dclostg13vv78tbm2alg-sandbox\",\"event\":\"tool_error\",\"tool\":\"clear_payload\",\"cluster\":\"default\",\"durationMs\":0,\"message\":\"collection_name is required\"}",
+    "{\"level\":50,\"time\":1798016951213,\"pid\":2934,\"hostname\":\"vefaas-3jpjvros-d1zpf1je33-dclostg13vv78tbm2alg-sandbox\",\"event\":\"tool_error\",\"tool\":\"count_unique_by_field\",\"cluster\":\"default\",\"durationMs\":0,\"message\":\"collection_name is required\"}"
+  ],
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": [
+    {
+      "id": "net.ssrf_localhost",
+      "severity": "medium",
+      "subject": "list_collections",
+      "detail": "server fetched a loopback URL supplied in tool arguments (listener recorded ['/mcpsmelt-probe/collections'])"
+    }
+  ]
+}
