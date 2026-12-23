@@ -1,0 +1,82 @@
+{
+  "name": "noves__noves-mcp-server",
+  "cmd": "npx -y @noves/noves-mcp-server",
+  "started": "2026-12-23T06:19:01Z",
+  "ok": true,
+  "findings": [
+    {
+      "id": "proto.unknown_tool",
+      "severity": "medium",
+      "subject": "tools/call",
+      "detail": "unknown tool name returned a success result instead of JSON-RPC error -32602",
+      "evidence": "{\"result\": {\"content\": [{\"type\": \"text\", \"text\": \"Error: Unknown tool: mcpsmelt_tool_that_does_not_exist\"}]}, \"jsonrpc\": \"2.0\", \"id\": 3}"
+    }
+  ],
+  "tools": [
+    {
+      "name": "get_recent_transactions",
+      "description": "Get recent transactions for a wallet address with natural language descriptions"
+    },
+    {
+      "name": "get_transaction_details",
+      "description": "Get detailed analysis of a specific transaction with natural language description"
+    },
+    {
+      "name": "get_translated_transaction",
+      "description": "Get human-readable description of a specific transaction using Noves translation"
+    },
+    {
+      "name": "get_transaction_transfers",
+      "description": "Get detailed transfer information from recent transactions (focus on token movements)"
+    },
+    {
+      "name": "get_wallet_summary",
+      "description": "Get a comprehensive summary of wallet activity with key insights"
+    },
+    {
+      "name": "analyze_wallet",
+      "description": "Analyze wallet activity and provide insights with natural language summaries"
+    },
+    {
+      "name": "get_current_token_price",
+      "description": "Get current price of a token on a specific blockchain"
+    },
+    {
+      "name": "get_historical_token_price",
+      "description": "Get historical price of a token at a specific timestamp"
+    },
+    {
+      "name": "get_token_price_comparison",
+      "description": "Compare token price between two timestamps to show price change"
+    }
+  ],
+  "server": {
+    "name": "noves-mcp-server",
+    "version": "1.0.0"
+  },
+  "protocol_version": "2024-11-05",
+  "alive_at_end": true,
+  "stderr_tail": [
+    "  'getHistoricalTokenPrices',",
+    "  'getChainNewTxs',",
+    "  'getTokenPrice',",
+    "  'getTokensBalances'",
+    "]",
+    "🔧 Has getTokenPrice method: function",
+    "✅ getTokenPrice method exists on provider",
+    "🚀 Initializing Noves MCP server...",
+    "📡 Creating transport...",
+    "✅ Noves MCP server running on stdio"
+  ],
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": [
+    {
+      "id": "proto.unknown_tool",
+      "severity": "medium",
+      "subject": "tools/call",
+      "detail": "unknown tool name returned a success result instead of JSON-RPC error -32602",
+      "evidence": "{\"result\": {\"content\": [{\"type\": \"text\", \"text\": \"Error: Unknown tool: mcpsmelt_tool_that_does_not_exist\"}]}, \"jsonrpc\": \"2.0\", \"id\": 3}"
+    }
+  ]
+}
