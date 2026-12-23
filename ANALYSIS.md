@@ -104,8 +104,9 @@ playwright-mcp.
 
 Across the 1,001 probe transcripts in `findings/`, **541 servers answered `tools/list` with at
 least one tool — 20,334 tools in total** ([`data/tool_surface.json`](data/tool_surface.json),
-regenerate with `python3 tool_surface.py`; each transcript stores only a tool's `name` and
-`description`, so schema facts are not part of this count).
+regenerate with `python3 tool_surface.py`; the transcripts store only a tool's `name` and
+`description` there — schema and annotation facts come from the raw transcripts and are in the
+next section).
 
 - Median **15 tools** per server (p25 6, p75 37, p90 75, p99 311). The largest surfaces are
   **966** (`velaro-mcp-server`), 725 (`apick-mcp`), 620 (`elevenlabs-mcp-server`), 584
@@ -121,6 +122,34 @@ Why it matters: every entry in `tools/list` is something the model has to read b
 choose. A 900-tool surface is not automatically wrong (one-tool-per-API-endpoint servers can be
 honest about it), but it is the first number to look at when an agent "ignores" a server — and a
 duplicated tool name leaves the model guessing which one to pick.
+
+## What servers declare: protocol, capabilities, and tool hints
+
+From the `initialize` response and the full `tools/list` reply in the same 1,001 raw transcripts
+([`data/capability_surface.json`](data/capability_surface.json), regenerate with
+`python3 capability_surface.py`):
+
+- **Protocol version:** 544 servers answered `initialize` — 506 (93.0%) negotiated `2025-06-18`,
+  36 `2024-11-05`, 2 `2025-03-26`.
+- **Capabilities:** `tools` 544 (100%), `resources` 205 (37.7%), `prompts` 154 (28.3%),
+  `logging` 48 (8.8%), `completions` 32 (5.9%), `extensions` 31 (5.7% — `skills` 14, `ui` 14,
+  `tasks` 6), `experimental` 17 (3.1%). **289 servers (53.1%) declare `tools` and nothing else.**
+- **Tool annotations:** of the 20,334 tools, **12,482 (61.4%) carry at least one annotation**
+  and 7,852 (38.6%) carry none. Per server: 282 of 541 (52.1%) annotate at least one tool and
+  259 (47.9%) annotate none; 272 (50.3%) set `readOnlyHint: true` on at least one tool and
+  51 (9.4%) set it on every tool.
+- **Hints:** `readOnlyHint` is present on 11,778 tools (57.9%; true 32.3%, false 25.6%) and
+  absent on 42.1%; `destructiveHint` present on 10,430 (51.3%; true 14.4%); `idempotentHint`
+  present on 8,155 (40.1%); `openWorldHint` present on 10,264 (50.5%). There are 105 uses of
+  non-standard annotation keys (`category` 79, `conditions` 6, `riskLevel` 3, …).
+- **`inputSchema` shape:** all 20,334 tools ship one; 20,191 (99.3%) have non-empty
+  `properties`, 143 (0.7%) have none; 31 are not `type: "object"` (the pattern-4 finding);
+  7,273 (35.8%) set `additionalProperties: false`.
+
+Why it matters: hints are voluntary, so a missing one is not a defect. But `destructiveHint` is
+present on only half the tools, which means an agent host that gates confirmation on hints is
+blind on the other half; and `readOnlyHint: true` on *every* tool holds for only 51 servers, so
+"safe to auto-approve" can rarely be inferred from a whole server.
 
 ## What went upstream
 

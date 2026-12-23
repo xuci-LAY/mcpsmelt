@@ -1,0 +1,147 @@
+{
+ "generated_from": "findings/*.raw.jsonl for the 1,001 slugs in findings/*.check.json",
+ "check_files": 1001,
+ "servers_answering_initialize": 544,
+ "protocol_version": {
+  "2025-06-18": 506,
+  "2024-11-05": 36,
+  "2025-03-26": 2
+ },
+ "protocol_version_2025_06_18_percent": 93.0,
+ "capabilities_declared": {
+  "tools": {
+   "servers": 544,
+   "percent": 100.0
+  },
+  "resources": {
+   "servers": 205,
+   "percent": 37.7
+  },
+  "prompts": {
+   "servers": 154,
+   "percent": 28.3
+  },
+  "logging": {
+   "servers": 48,
+   "percent": 8.8
+  },
+  "completions": {
+   "servers": 32,
+   "percent": 5.9
+  },
+  "extensions": {
+   "servers": 31,
+   "percent": 5.7
+  },
+  "experimental": {
+   "servers": 17,
+   "percent": 3.1
+  }
+ },
+ "servers_declaring_tools_only": {
+  "servers": 289,
+  "percent": 53.1
+ },
+ "extensions_declared": {
+  "io.modelcontextprotocol/skills": 14,
+  "io.modelcontextprotocol/ui": 14,
+  "io.modelcontextprotocol/tasks": 6,
+  "openai/settings": 1,
+  "openai/mentions": 1
+ },
+ "servers_listing_tools": 541,
+ "tools_total": 20334,
+ "tool_annotations": {
+  "tools_with_any_annotation": {
+   "tools": 12482,
+   "percent": 61.4
+  },
+  "tools_without_annotation": {
+   "tools": 7852,
+   "percent": 38.6
+  },
+  "servers_annotating_at_least_one_tool": {
+   "servers": 282,
+   "percent": 52.1
+  },
+  "servers_annotating_no_tool": {
+   "servers": 259,
+   "percent": 47.9
+  },
+  "servers_with_readOnlyHint_true_on_at_least_one_tool": {
+   "servers": 272,
+   "percent": 50.3
+  },
+  "servers_with_readOnlyHint_true_on_every_tool": {
+   "servers": 51,
+   "percent": 9.4
+  },
+  "tools_with_only_nonstandard_annotation_keys": 0,
+  "nonstandard_annotation_key_uses": 105,
+  "nonstandard_annotation_keys_top": {
+   "category": 79,
+   "conditions": 6,
+   "riskLevel": 3,
+   "requiresConfirmation": 3,
+   "createsExternalSideEffects": 3,
+   "returnsPaginated": 3,
+   "requiresFollowUpInspection": 3,
+   "requiresVersion": 1,
+   "priority": 1,
+   "preferredFor": 1
+  }
+ },
+ "hints": {
+  "readOnlyHint": {
+   "present": 11778,
+   "true": 6577,
+   "false": 5201,
+   "absent": 8556,
+   "percent_true": 32.3,
+   "percent_present": 57.9
+  },
+  "destructiveHint": {
+   "present": 10430,
+   "true": 2936,
+   "false": 7494,
+   "absent": 9904,
+   "percent_true": 14.4,
+   "percent_present": 51.3
+  },
+  "idempotentHint": {
+   "present": 8155,
+   "true": 5539,
+   "false": 2616,
+   "absent": 12179,
+   "percent_true": 27.2,
+   "percent_present": 40.1
+  },
+  "openWorldHint": {
+   "present": 10264,
+   "true": 4479,
+   "false": 5785,
+   "absent": 10070,
+   "percent_true": 22.0,
+   "percent_present": 50.5
+  }
+ },
+ "input_schema": {
+  "present": 20334,
+  "missing": 0,
+  "object_type": 20303,
+  "non_object_type": 31,
+  "with_properties": {
+   "tools": 18750,
+   "percent": 92.2
+  },
+  "without_properties": {
+   "tools": 1584,
+   "percent": 7.8
+  },
+  "additionalProperties_false": {
+   "tools": 7273,
+   "percent": 35.8
+  }
+ },
+ "note": "Counted over the same 1,001 check transcripts as tool_surface.json; raw transcripts are read for initialize and full tools/list. A missing annotation is not a defect; hints are voluntary. A count is a snapshot, not a quality score."
+}

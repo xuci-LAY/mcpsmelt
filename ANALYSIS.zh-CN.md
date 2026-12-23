@@ -100,7 +100,7 @@ MCP 规范 Tools 一章把**未知工具**归为协议错误（Protocol Errors�
 
 `findings/` 里的 1,001 份探测记录中，**541 个 server 的 `tools/list` 返回了至少 1 个工具——合计
 20,334 个工具**（[`data/tool_surface.json`](data/tool_surface.json)，可用 `python3 tool_surface.py`
-重算；每份记录只存了工具的 `name` 与 `description`，所以这里不含 schema 维度的统计）。
+重算；`check.json` 只存了工具的 `name` 与 `description`，schema 与注解维度的统计来自原始报文，见下一节）。
 
 - 每个 server 的工具数中位数 **15**（p25 6、p75 37、p90 75、p99 311）；最多的是 **966**
   （`velaro-mcp-server`），其后是 725（`apick-mcp`）、620（`elevenlabs-mcp-server`）、584（`spacefast-mcp`）。
@@ -113,6 +113,33 @@ MCP 规范 Tools 一章把**未知工具**归为协议错误（Protocol Errors�
 这意味着什么：`tools/list` 里的每一项，模型都得先读一遍才能选。900 个工具的工具面不一定错
 （按 API 端点一比一生成工具的 server 可以理直气壮），但当一个 Agent 表现得"无视"某个 server 时，
 这是第一个该看的数字；而重名工具会让模型不知道该选哪一个。
+
+## server 声明了什么：协议、能力与工具提示
+
+来自同一批 1,001 份原始报文里的 `initialize` 响应与完整 `tools/list`
+（[`data/capability_surface.json`](data/capability_surface.json)，可用 `python3 capability_surface.py`
+重算）：
+
+- **协议版本**：544 个 server 回应了 `initialize` —— 506 个（93.0%）协商到 `2025-06-18`，
+  36 个 `2024-11-05`，2 个 `2025-03-26`。
+- **能力声明**：`tools` 544（100%）、`resources` 205（37.7%）、`prompts` 154（28.3%）、
+  `logging` 48（8.8%）、`completions` 32（5.9%）、`extensions` 31（5.7%——`skills` 14、
+  `ui` 14、`tasks` 6）、`experimental` 17（3.1%）。**289 个 server（53.1%）只声明 `tools`。**
+- **工具注解（annotations）**：20,334 个工具里 **12,482 个（61.4%）至少带一个注解**，
+  7,852 个（38.6%）一个都没有。按 server 算：541 个里 282 个（52.1%）至少注解 1 个工具，
+  259 个（47.9%）一个都不注解；272 个（50.3%）至少在 1 个工具上标了 `readOnlyHint: true`，
+  51 个（9.4%）在所有工具上都标了。
+- **四项提示**：`readOnlyHint` 出现在 11,778 个工具上（57.9%；true 32.3%、false 25.6%），
+  42.1% 缺失；`destructiveHint` 出现 10,430 个（51.3%；true 14.4%）；`idempotentHint`
+  8,155 个（40.1%）；`openWorldHint` 10,264 个（50.5%）。非标准注解键共用了 105 次
+  （`category` 79、`conditions` 6、`riskLevel` 3……）。
+- **`inputSchema` 形态**：20,334 个工具全部带 schema；20,191 个（99.3%）`properties` 非空，
+  143 个（0.7%）为空；31 个不是 `type: "object"`（即上面模式 4）；7,273 个（35.8%）设了
+  `additionalProperties: false`。
+
+这意味着什么：注解是自愿填的，缺了不算缺陷。但 `destructiveHint` 只覆盖一半工具，靠注解来决定
+是否弹确认框的 agent 宿主，在另一半上是"盲的"；而"每个工具都标了 `readOnlyHint: true`" 的
+server 只有 51 个，所以很难凭整个 server 推断"可以自动放行"。
 
 ## 给上游发了什么、结果如何
 
