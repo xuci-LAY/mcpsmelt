@@ -194,9 +194,9 @@ Fix: either ship a real stdio MCP entrypoint, or bind `127.0.0.1` and require a 
 
 ---
 
-# Case 007 — Nine servers, one broken contract: an unknown tool name is answered as a *successful* `tools/call`
+# Case 007 — Ten servers, one broken contract: an unknown tool name is answered as a *successful* `tools/call`
 
-**Verdict: medium (pattern, 9 servers, ~53k downloads/week combined).** Ask these servers to call a
+**Verdict: medium (pattern, 10 servers, ~53k downloads/week combined).** Ask these servers to call a
 tool that is not in their own `tools/list`, and they do not return a JSON-RPC error (`-32602`) and
 do not set `isError: true`. They return a plain `result` whose text or structured payload happens
 to say "Unknown tool" / "not found". Per the MCP spec, a tool execution error is reported as a
@@ -204,7 +204,7 @@ result with `isError: true`; a malformed request such as an unknown tool name is
 An agent that branches on `isError` — which is what the spec tells it to do — reads these as
 successful calls and moves on.
 
-This is one bug with nine unrelated authors, which is why it is a case and not nine separate notes.
+This is one bug with ten unrelated authors, which is why it is a case and not ten separate notes.
 First filed as `roychri/mcp-server-asana#69`; the rest were found by the same one-request probe
 (`tools/call` with `{"name": "mcpsmelt_tool_that_does_not_exist", "arguments": {}}`).
 
@@ -219,8 +219,9 @@ First filed as `roychri/mcp-server-asana#69`; the rest were found by the same on
 | `@aiondadotcom/mcp-ssh` | 470 | aiondadotcom/mcp-ssh | `{"error":"Unknown tool: …"}` |
 | `@popstas/planfix-mcp-server` | 296 | popstas/planfix-mcp-server | `{"error": "Handler not found for tool: …"}` (`structuredContent.error`; also swallows thrown handler errors) |
 | `@noves/noves-mcp-server` | 239 | no repository in npm metadata | `Error: Unknown tool: …` |
+| `sonos-ts-mcp` | 91 | no repository in npm metadata | `Unknown tool: …` |
 
-**Evidence:** `findings/{mysql-mcp-server,roychri__mcp-server-asana,edgescaleai__cube-mcp,notebooklm-mcp,terraform-mcp-server,bitrix24-tasks-mcp,aiondadotcom__mcp-ssh,popstas__planfix-mcp-server,noves__noves-mcp-server}.check.json`
+**Evidence:** `findings/{mysql-mcp-server,roychri__mcp-server-asana,edgescaleai__cube-mcp,notebooklm-mcp,terraform-mcp-server,bitrix24-tasks-mcp,aiondadotcom__mcp-ssh,popstas__planfix-mcp-server,noves__noves-mcp-server,sonos-ts-mcp}.check.json`
 (each contains `proto.unknown_tool`, severity `medium`).
 
 Why it matters more than a cosmetic status code: an LLM driving tools has no reliable way to tell
@@ -231,9 +232,9 @@ audit logs all see green. And `planfix-mcp-server` shows the second half of the 
 `src/server.ts:94-105` routes both "handler not found" and a thrown exception through the same
 `getAnswerJson({error})`, so a crashing handler also reports success.
 
-Two servers (`cube-mcp`, `noves-mcp-server`) and `bitrix24-tasks-mcp-server` publish no repository
-link, so there is nowhere to file it. That is a finding in itself: three of nine have no upstream
-channel at all.
+Three servers (`cube-mcp`, `noves-mcp-server`, `sonos-ts-mcp`) and `bitrix24-tasks-mcp-server` publish
+no repository link, so there is nowhere to file it. That is a finding in itself: four of ten have no
+upstream channel at all.
 
 ## The fix we would send
 
@@ -246,5 +247,58 @@ throw new McpError(ErrorCode.InvalidParams, `Unknown tool: ${name}`);
 and make sure the `try/catch` around a handler rethrows `McpError` instead of wrapping it in a
 success object. For a server that wants to stay lenient, the minimum is `isError: true` on the
 result — but `-32602` is the right answer for "you asked for a tool that does not exist".
+
+# Case 008 — Six servers ship tools the model cannot choose between: empty `description` on every tool
+
+**Verdict: low (pattern, 6 servers, 79 tools flagged, ~21.7k downloads/week combined).** Every one
+of these servers answers `tools/list` with `description: ""` for some or all of its tools. A
+description is the only thing an LLM has to decide *when* to call a tool; a schema tells it how.
+With the string missing, the model sees `search`, `update-flows` or `get_duplicate_packages` as a
+name and a parameter list and has to guess from the name alone — across a large tool list those
+tools are effectively invisible, and wrong picks look like model error, not a server bug.
+
+All six are the same slip in the TypeScript SDK: the 3-argument `server.tool(name, schema, handler)`
+overload puts the description in the **second** argument, and the second argument here is the Zod
+raw shape. The 4-argument overload — or `server.registerTool(name, { description, inputSchema }, handler)`
+— is the one that carries it. It is easy to miss because the server still works; the protocol
+just carries an empty string.
+
+| server | dl/week | tools with empty description | upstream |
+|---|---:|---:|---|
+| `@fanyangmeng/ghost-mcp` | 9,978 | 42 / 42 (also no `inputSchema` properties) | no repository in npm metadata |
+| `@rsdoctor/mcp-server` | 6,406 | 1 / 15 (`get_duplicate_packages`) | web-infra-dev/rsdoctor |
+| `simple-loki-mcp` | 3,034 | 3 / 3 (`query_loki`, `get_label_values`, `get_labels`) | ghrud92/simple-loki-mcp |
+| `wikipedia-mcp` | 949 | 2 / 2 (`search`, `readArticle`) | timjuenemann/wikipedia-mcp — issue #1 filed 2026-12-23 |
+| `node-red-mcp-server` | 839 | 20 / 20 (`get-flows`, `update-flows`, `inject`, `search-nodes`, …) | karavaev-evgeniy/node-red-mcp-server — draft issue written |
+| `@regle/mcp-server` | 462 | 11 / 11 (`regle-*`) | victorgarciaesgi/regle — draft issue written |
+
+**Evidence:** `findings/{ghost-mcp,rsdoctor__mcp-server,simple-loki-mcp,wikipedia-mcp,node-red-mcp-server,regle__mcp-server}.check.json`
+(each carries `schema.description`, severity `low`; per-tool counts in the `findings` array).
+
+Two things stand out beyond the count. First the blast radius is uneven: `rsdoctor` has one of its
+fifteen tools affected while `node-red-mcp-server` and `@regle/mcp-server` register *every* tool
+through the 3-argument form — it is a single coding habit, copied across the file. Second, the
+heaviest one, `ghost-mcp` (9,978/wk, 42 tools), also sends no input-schema properties, so its
+tools have neither a description to pick them by nor parameters the client can validate; and its
+npm metadata has no repository, so there is nowhere to file it. Four of the six have a public
+tracker: one issue is filed (`wikipedia-mcp#1`), two more have drafts ready, and `rsdoctor` is a
+maintainer-side fix in the SDK usage of a single tool.
+
+## The fix we would send
+
+Give every tool a sentence in the second slot, or switch to the object form:
+
+```ts
+server.registerTool(
+  "search",
+  { description: "Search Wikipedia and return matching articles", inputSchema: { query: z.string() } },
+  async ({ query }) => { ... }
+);
+```
+
+If you are stuck on the legacy overload, the description is the second argument *before* the
+schema: `server.tool("search", "Search Wikipedia and return matching articles", { query: z.string() }, handler)`.
+A description is not documentation for humans here — it is the routing signal the client shows
+the model.
 
 [End of file.]

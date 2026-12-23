@@ -1,0 +1,287 @@
+{
+  "name": "sonos-ts-mcp",
+  "cmd": "npx -y sonos-ts-mcp",
+  "started": "2026-12-23T07:49:13Z",
+  "ok": true,
+  "findings": [
+    {
+      "id": "proto.unknown_tool",
+      "severity": "medium",
+      "subject": "tools/call",
+      "detail": "unknown tool name returned a success result instead of JSON-RPC error -32602",
+      "evidence": "{\"result\": {\"content\": [{\"type\": \"text\", \"text\": \"Unknown tool: mcpsmelt_tool_that_does_not_exist\"}]}, \"jsonrpc\": \"2.0\", \"id\": 3}"
+    }
+  ],
+  "tools": [
+    {
+      "name": "sonos_discover",
+      "description": "Actively scan the network for Sonos devices using SSDP. Always call this when the sonos_list_devices tool returns empty or you are missing a device. Returns device UUID, IP address, room name, model, and firmware version. Use room name to communicate with the user."
+    },
+    {
+      "name": "sonos_add_device",
+      "description": "Manually add a Sonos device by IP address. Use when SSDP discovery fails due to network restrictions or firewall rules. Device must be network-accessible on port 1400."
+    },
+    {
+      "name": "sonos_list_devices",
+      "description": "List devices currently in the registry. Note: Call sonos_discover first to populate the registry if a device is not found in the current registry. Returns UUID, IP address, room name, model, and software version of registered devices. Use room name to communicate with the user."
+    },
+    {
+      "name": "sonos_play",
+      "description": "Start or resume playback on a Sonos device. Continues from current queue position and respects volume settings. If device is in a group, affects entire group."
+    },
+    {
+      "name": "sonos_pause",
+      "description": "Pause playback on a Sonos device. Maintains current position in track and queue for quick resume. If device is in a group, affects entire group."
+    },
+    {
+      "name": "sonos_stop",
+      "description": "Stop playback on a Sonos device. Clears playback state, unlike pause which maintains position."
+    },
+    {
+      "name": "sonos_next",
+      "description": "Skip to next track in the queue."
+    },
+    {
+      "name": "sonos_previous",
+      "description": "Skip to previous track or restart current track if played more than a few seconds."
+    },
+    {
+      "name": "sonos_get_transport_info",
+      "description": "Get current transport state (playing, paused, stopped) and playback speed."
+    },
+    {
+      "name": "sonos_get_position_info",
+      "description": "Get current track information, position, and duration. Includes track metadata like title, artist, album."
+    },
+    {
+      "name": "sonos_get_queue",
+      "description": "Retrieve the current playback queue with track information. Supports pagination for large queues."
+    },
+    {
+      "name": "sonos_add_to_queue",
+      "description": "Add a track URI to the playback queue. Supports music library URIs and streaming service URIs. Optional metadata in DIDL-Lite XML format."
+    },
+    {
+      "name": "sonos_remove_from_queue",
+      "description": "Remove a track from the queue at the specified position."
+    },
+    {
+      "name": "sonos_clear_queue",
+      "description": "Remove all tracks from the queue. Does not stop current playback."
+    },
+    {
+      "name": "sonos_play_from_queue",
+      "description": "Start playing from the queue at a specific position."
+    },
+    {
+      "name": "sonos_save_queue",
+      "description": "Save the current queue as a Sonos playlist with the specified title."
+    },
+    {
+      "name": "sonos_set_shuffle",
+      "description": "Enable or disable shuffle mode for queue playback."
+    },
+    {
+      "name": "sonos_set_repeat",
+      "description": "Set repeat mode for queue playback. Options: off (no repeat), all (repeat entire queue), one (repeat current track)."
+    },
+    {
+      "name": "sonos_set_crossfade",
+      "description": "Enable or disable crossfade between tracks. Crossfade creates smooth transitions between songs."
+    },
+    {
+      "name": "sonos_get_playback_state",
+      "description": "Get current playback settings including shuffle, repeat, crossfade, transport state, and speed."
+    },
+    {
+      "name": "sonos_set_volume",
+      "description": "Set volume level on a Sonos device. Range: 0 (silent) to 100 (maximum). Affects entire group if device is grouped."
+    },
+    {
+      "name": "sonos_get_volume",
+      "description": "Get current volume level from a Sonos device."
+    },
+    {
+      "name": "sonos_set_mute",
+      "description": "Mute or unmute a Sonos device. Mute preserves volume level for quick unmute."
+    },
+    {
+      "name": "sonos_set_bass",
+      "description": "Set bass EQ level. Range: -10 (reduced bass) to +10 (enhanced bass)."
+    },
+    {
+      "name": "sonos_set_treble",
+      "description": "Set treble EQ level. Range: -10 (reduced treble) to +10 (enhanced treble)."
+    },
+    {
+      "name": "sonos_set_loudness",
+      "description": "Enable or disable loudness compensation. Loudness boosts bass and treble at low volumes for better sound quality."
+    },
+    {
+      "name": "sonos_get_eq",
+      "description": "Get current EQ settings including bass, treble, and loudness."
+    },
+    {
+      "name": "sonos_set_night_mode",
+      "description": "Set night mode for home theater devices. Reduces loud sounds and enhances quiet sounds for late-night viewing."
+    },
+    {
+      "name": "sonos_set_dialog_mode",
+      "description": "Set dialog enhancement for home theater devices. Enhances speech clarity in movies and TV shows."
+    },
+    {
+      "name": "sonos_get_zone_groups",
+      "description": "Get zone group topology showing which devices are grouped together and their coordinator."
+    },
+    {
+      "name": "sonos_join_group",
+      "description": "Join a device to another device's group for synchronized multi-room playback. The device will follow the master's playback."
+    },
+    {
+      "name": "sonos_unjoin",
+      "description": "Remove a device from its current group, making it a standalone player."
+    },
+    {
+      "name": "sonos_party_mode",
+      "description": "Join all discovered devices to the specified device to create a whole-house audio experience."
+    },
+    {
+      "name": "sonos_browse_artists",
+      "description": "Browse artists in the music library. Supports pagination for large collections."
+    },
+    {
+      "name": "sonos_browse_albums",
+      "description": "Browse albums in the music library. Supports pagination for large collections."
+    },
+    {
+      "name": "sonos_browse_tracks",
+      "description": "Browse all tracks in the music library. Supports pagination for large collections."
+    },
+    {
+      "name": "sonos_browse_genres",
+      "description": "Browse music genres in the library. Supports pagination for large collections."
+    },
+    {
+      "name": "sonos_browse_playlists",
+      "description": "Browse Sonos playlists. Supports pagination for large collections."
+    },
+    {
+      "name": "sonos_get_favorite_radio_stations",
+      "description": "Get favorite radio stations from Sonos favorites. Returns a list of saved radio stations with their metadata and streaming URIs."
+    },
+    {
+      "name": "sonos_search_library",
+      "description": "Search the music library by artist, album, track, or genre. Returns matching items."
+    },
+    {
+      "name": "sonos_browse_item",
+      "description": "Browse a specific library item to get its children. For example, get albums for an artist or tracks for an album."
+    },
+    {
+      "name": "sonos_list_alarms",
+      "description": "List all configured alarms including their schedule, enabled status, and room assignments."
+    },
+    {
+      "name": "sonos_create_alarm",
+      "description": "Create a new alarm with specified time, days, music source, and settings. Returns the alarm ID."
+    },
+    {
+      "name": "sonos_update_alarm",
+      "description": "Update an existing alarm. Only specified fields will be changed."
+    },
+    {
+      "name": "sonos_delete_alarm",
+      "description": "Delete an existing alarm permanently."
+    },
+    {
+      "name": "sonos_set_sleep_timer",
+      "description": "Set a sleep timer to automatically stop playback after the specified duration. Format: HH:MM:SS (e.g., \"00:30:00\" for 30 minutes)."
+    },
+    {
+      "name": "sonos_get_sleep_timer",
+      "description": "Get remaining sleep timer duration. Returns empty if no timer is active."
+    },
+    {
+      "name": "sonos_cancel_sleep_timer",
+      "description": "Cancel the active sleep timer."
+    },
+    {
+      "name": "sonos_snapshot",
+      "description": "Take a snapshot of current device state including playback, volume, and EQ settings. Returns snapshot data for later restoration."
+    },
+    {
+      "name": "sonos_restore_snapshot",
+      "description": "Restore a previously saved snapshot to return device to its captured state. Optionally fade in volume."
+    },
+    {
+      "name": "sonos_subscribe_events",
+      "description": "Subscribe to real-time events from a Sonos device service to receive automatic notifications of state changes."
+    },
+    {
+      "name": "sonos_unsubscribe_events",
+      "description": "Unsubscribe from a specific event subscription to stop receiving notifications."
+    },
+    {
+      "name": "sonos_unsubscribe_all",
+      "description": "Unsubscribe from all active event subscriptions for a specific device."
+    },
+    {
+      "name": "sonos_list_subscriptions",
+      "description": "List all active event subscriptions for a device including subscription IDs and services."
+    },
+    {
+      "name": "sonos_list_music_services",
+      "description": "List all available music services (Sonos Radio, TuneIn, Spotify, etc.) registered with the Sonos system. Returns service details including name, ID, and authentication type. IMPORTANT: Most services require authentication (authType: DeviceLink or AppLink) and will not work unless the user has linked their account through the Sonos app. Only \"Anonymous\" services work without authentication."
+    },
+    {
+      "name": "sonos_browse_music_service",
+      "description": "Browse content from a music service. WARNING: Most services (especially Sonos Radio, Spotify, Apple Music) require authentication and will return empty results or errors if not authenticated. Check authType from sonos_list_music_services first. Only \"Anonymous\" services (like SomaFM Radio) are guaranteed to work. Use sonos_get_favorite_radio_stations instead for pre-configured radio stations."
+    },
+    {
+      "name": "sonos_search_music_service",
+      "description": "Search for content within a music service. WARNING: Requires authentication for most services. Will return errors if the service requires DeviceLink or AppLink authentication and the user has not linked their account in the Sonos app. Prefer sonos_get_favorite_radio_stations for radio content."
+    },
+    {
+      "name": "sonos_play_music_service_item",
+      "description": "Play a specific item from a music service such as a radio station, track, album, or playlist. Use the item ID from browse or search results."
+    },
+    {
+      "name": "sonos_get_music_service_item_uri",
+      "description": "Get the playable streaming URI for a specific music service item. This is useful for debugging or inspecting the actual stream URL."
+    },
+    {
+      "name": "sonos_agent",
+      "description": "An AI-powered assistant that can take natural language instructions and autonomously control the Sonos system. Use this when you need to solve complex multi-step tasks or when you're unsure which specific tools to use. The agent can discover devices, control playback, manage groups, browse music, and more based on your instruction. Examples: \"Play jazz in the living room\", \"Group kitchen and bedro"
+    }
+  ],
+  "server": {
+    "name": "sonos-mcp-server",
+    "version": "1.3.0",
+    "description": "MCP server for Sonos multi-room audio control. Provides tools for device discovery, playback control, volume management, EQ settings, alarms, grouping, and music library browsing. All tools require a deviceId (room name, UUID, or IP address)."
+  },
+  "protocol_version": "2025-06-18",
+  "alive_at_end": true,
+  "stderr_tail": [
+    "[SSDP Client] Joined multicast on eth0 (9.134.190.231)",
+    "[SSDP Client] Joined multicast on eth1 (169.254.113.75)",
+    "[SSDP Client] Multicast configured, sending M-SEARCH...",
+    "[SSDP Client] M-SEARCH sent, waiting 8000ms for responses...",
+    "[SSDP Client] Timeout reached, found 0 device(s)",
+    "[Auto-Discovery] Found 0 device(s), total registered: 0",
+    "[Persistence] Saved 0 device(s) to /runtime/cache/npm/_npx/5233048ef3403a51/node_modules/sonos-ts-mcp/mcp_data/sonos_topology.json",
+    "[SSDP Client] Timeout reached, found 0 device(s)",
+    "[Auto-Discovery] Found 0 device(s), total registered: 0",
+    "[Persistence] Saved 0 device(s) to /runtime/cache/npm/_npx/5233048ef3403a51/node_modules/sonos-ts-mcp/mcp_data/sonos_topology.json"
+  ],
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": [
+    {
+      "id": "proto.unknown_tool",
+      "severity": "medium",
+      "subject": "tools/call",
+      "detail": "unknown tool name returned a success result instead of JSON-RPC error -32602",
+      "evidence": "{\"result\": {\"content\": [{\"type\": \"text\", \"text\": \"Unknown tool: mcpsmelt_tool_that_does_not_exist\"}]}, \"jsonrpc\": \"2.0\", \"id\": 3}"
+    }
+  ]
+}

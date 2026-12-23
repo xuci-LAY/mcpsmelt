@@ -163,11 +163,11 @@ curl -sI http://<LAN-IP>:19422/bridge.js # Access-Control-Allow-Origin: *
 
 ---
 
-# 案例 007 —— 九台 server，同一个坏掉的约定：未知工具名被当成*成功*的 `tools/call`
+# 案例 007 —— 十台 server，同一个坏掉的约定：未知工具名被当成*成功*的 `tools/call`
 
-**结论：medium（模式类，9 台 server，合计约 5.3 万下载/周）。** 让这些 server 调用一个不在它自己 `tools/list` 里的工具，它们既不返回 JSON-RPC 错误（`-32602`），也不设 `isError: true`，而是返回一个普通 `result`，内容里"恰好"写着 `Unknown tool` / `not found`。按 MCP 规范，工具执行失败应是带 `isError: true` 的结果；未知工具名属于畸形请求，应是协议错误。按规范用 `isError` 判断成败的 agent，会把这类调用读成成功然后继续往下走。
+**结论：medium（模式类，10 台 server，合计约 5.3 万下载/周）。** 让这些 server 调用一个不在它自己 `tools/list` 里的工具，它们既不返回 JSON-RPC 错误（`-32602`），也不设 `isError: true`，而是返回一个普通 `result`，内容里"恰好"写着 `Unknown tool` / `not found`。按 MCP 规范，工具执行失败应是带 `isError: true` 的结果；未知工具名属于畸形请求，应是协议错误。按规范用 `isError` 判断成败的 agent，会把这类调用读成成功然后继续往下走。
 
-这是同一个 bug 长在九个互不相干的作者身上，所以单列一个案例。最早由 `roychri/mcp-server-asana#69` 上报；其余八个都是用同一个单请求探针发现的（`tools/call`，`{"name": "mcpsmelt_tool_that_does_not_exist", "arguments": {}}`）。
+这是同一个 bug 长在十个互不相干的作者身上，所以单列一个案例。最早由 `roychri/mcp-server-asana#69` 上报；其余八个都是用同一个单请求探针发现的（`tools/call`，`{"name": "mcpsmelt_tool_that_does_not_exist", "arguments": {}}`）。
 
 | server（除注明外为 npm） | 下载/周 | 上游 | `result.content[0].text` 返回什么 |
 |---|---:|---|---|
@@ -180,12 +180,13 @@ curl -sI http://<LAN-IP>:19422/bridge.js # Access-Control-Allow-Origin: *
 | `@aiondadotcom/mcp-ssh` | 470 | aiondadotcom/mcp-ssh | `{"error":"Unknown tool: …"}` |
 | `@popstas/planfix-mcp-server` | 296 | popstas/planfix-mcp-server | `{"error": "Handler not found for tool: …"}`（在 `structuredContent.error`；同时吞掉抛出的 handler 异常） |
 | `@noves/noves-mcp-server` | 239 | npm 元数据无仓库地址 | `Error: Unknown tool: …` |
+| `sonos-ts-mcp` | 91 | npm 元数据无仓库地址 | `Unknown tool: …` |
 
-**证据：** `findings/{mysql-mcp-server,roychri__mcp-server-asana,edgescaleai__cube-mcp,notebooklm-mcp,terraform-mcp-server,bitrix24-tasks-mcp,aiondadotcom__mcp-ssh,popstas__planfix-mcp-server,noves__noves-mcp-server}.check.json`（每个都含 `proto.unknown_tool`，severity `medium`）。
+**证据：** `findings/{mysql-mcp-server,roychri__mcp-server-asana,edgescaleai__cube-mcp,notebooklm-mcp,terraform-mcp-server,bitrix24-tasks-mcp,aiondadotcom__mcp-ssh,popstas__planfix-mcp-server,noves__noves-mcp-server,sonos-ts-mcp}.check.json`（每个都含 `proto.unknown_tool`，severity `medium`）。
 
 为什么这比"状态码不好看"严重：驱动工具的 LLM 没有可靠办法区分"调用成功了，答案是一句关于未知工具的话"和"调用失败了"。看 `notebooklm-mcp` 和 `bitrix24`，载荷里白纸黑字写着 `{"success": false}`——server 明明知道失败，却把它编码成了成功的 JSON-RPC 响应。重试逻辑、错误处理、审计日志看到的全是绿色。`planfix-mcp-server` 展示了同一个错误的另一半：`src/server.ts:94-105` 把"handler 不存在"和抛出的异常都走同一个 `getAnswerJson({error})`，所以 handler 崩了也一样报成功。
 
-有两家（`cube-mcp`、`noves-mcp-server`）和 `bitrix24-tasks-mcp-server` 没在 npm 元数据里放仓库链接，没地方上报——这本身也是一条发现：九个里有三个根本没有上游渠道。
+有三家（`cube-mcp`、`noves-mcp-server`、`sonos-ts-mcp`）和 `bitrix24-tasks-mcp-server` 没在 npm 元数据里放仓库链接，没地方上报——这本身也是一条发现：十个里有四个根本没有上游渠道。
 
 ## 我们愿意提的修法
 
@@ -196,5 +197,38 @@ throw new McpError(ErrorCode.InvalidParams, `Unknown tool: ${name}`);
 ```
 
 并确保包住 handler 的 `try/catch` 对 `McpError` 直接重抛，而不是包成成功对象。想宽松一点的 server，至少给结果加 `isError: true`——但"你要的工具不存在"，正确回答就是 `-32602`。
+
+# 案例 008 —— 六台 server 的工具，模型无从选择：每个工具的 `description` 都是空串
+
+**结论：low（模式类，6 台 server，79 个工具被标记，合计约 2.17 万下载/周）。** 这些 server 在 `tools/list` 里给部分或全部工具返回 `description: ""`。描述是 LLM 判断*何时*该调用这个工具的唯一依据，参数 schema 只说明怎么调。描述为空时，模型看到的只是名字（`search`、`update-flows`、`get_duplicate_packages`）加一串参数，只能靠名字硬猜；工具一多，这些工具等于隐身，选错了还像是模型的问题，看不出是 server 的 bug。
+
+六家犯的是同一个 TypeScript SDK 的疏忽：三参数 `server.tool(name, schema, handler)` 重载把描述放在**第二个**参数，而这里的第二个参数是 Zod raw shape。描述要走四参数重载或对象形式 `server.registerTool(name, { description, inputSchema }, handler)`。容易漏，是因为 server 照样能跑，协议里只是多了一个空字符串。
+
+| server | 下载/周 | 描述为空的工具 | 上游 |
+|---|---:|---:|---|
+| `@fanyangmeng/ghost-mcp` | 9,978 | 42 / 42（且 `inputSchema` 无属性） | npm 元数据无仓库 |
+| `@rsdoctor/mcp-server` | 6,406 | 1 / 15（`get_duplicate_packages`） | web-infra-dev/rsdoctor |
+| `simple-loki-mcp` | 3,034 | 3 / 3（`query_loki`、`get_label_values`、`get_labels`） | ghrud92/simple-loki-mcp |
+| `wikipedia-mcp` | 949 | 2 / 2（`search`、`readArticle`） | timjuenemann/wikipedia-mcp——已提 issue #1（2026-12-23） |
+| `node-red-mcp-server` | 839 | 20 / 20（`get-flows`、`update-flows`、`inject`、`search-nodes` 等） | karavaev-evgeniy/node-red-mcp-server——草稿已写 |
+| `@regle/mcp-server` | 462 | 11 / 11（`regle-*`） | victorgarciaesgi/regle——草稿已写 |
+
+**证据：** `findings/{ghost-mcp,rsdoctor__mcp-server,simple-loki-mcp,wikipedia-mcp,node-red-mcp-server,regle__mcp-server}.check.json`（均含 `schema.description`，severity `low`；逐工具计数在 `findings` 数组里）。
+
+除数量外有两点值得说。一是波及面不均：`rsdoctor` 只有十五个工具里的一个中招，而 `node-red-mcp-server` 和 `@regle/mcp-server` 是整份文件都用三参数写法注册——同一种编码习惯被复制到了每一个工具。二是最重的那家 `ghost-mcp`（9,978/周，42 个工具）连 `inputSchema` 属性都没有，既没有描述可供选择，也没有参数可供客户端校验；且 npm 元数据里没有仓库地址，没地方上报。六家里四家有公开 tracker：已提一份（`wikipedia-mcp#1`），另两份草稿就绪，`rsdoctor` 只是单个工具的 SDK 用法问题，属于维护者顺手可改。
+
+## 我们愿意提的修法
+
+要么在第二个参数的位置给每个工具写一句话，要么换成对象形式：
+
+```ts
+server.registerTool(
+  "search",
+  { description: "Search Wikipedia and return matching articles", inputSchema: { query: z.string() } },
+  async ({ query }) => { ... }
+);
+```
+
+如果还用旧重载，描述是在 schema **之前**的那个参数：`server.tool("search", "Search Wikipedia and return matching articles", { query: z.string() }, handler)`。这里的描述不是给人类看的文档，而是客户端展示给模型的路由信号。
 
 [End of file.]
