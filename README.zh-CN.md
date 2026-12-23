@@ -39,6 +39,8 @@ $ python3 check.py --cmd "node dist/index.js"    # 探针 + 传输，一条结�
 
 完整账本：[`LEDGER.md`](LEDGER.md) · [`LEDGER.zh-CN.md`](LEDGER.zh-CN.md)；专题：[`CASES.md`](CASES.md) / [`CASES.zh-CN.md`](CASES.zh-CN.md)。
 
+机器可读版：[`data/ledger.csv`](data/ledger.csv) · [`data/ledger.json`](data/ledger.json)（`python3 export_ledger.py` 重新生成）。模式分析：[`ANALYSIS.md`](ANALYSIS.md) / [`ANALYSIS.zh-CN.md`](ANALYSIS.zh-CN.md)。
+
 **24 个问题长什么样**
 
 - **案例 007 —— 十二台 server，同一个坏掉的约定**（合计约 5.3 万下载/周）：未知工具名被当成**成功**的 `tools/call` 返回，而不是 JSON-RPC 错误。agent 分不清"工具不存在"和"工具真跑完了"。
@@ -132,7 +134,8 @@ $ python3 check.py --cmd "node dist/index.js"    # 探针 + 传输，一条结�
 
 - [`POST.md`](POST.md) · [`POST.zh-CN.md`](POST.zh-CN.md) — 完整长文：980 个 server、发现了什么、我们错在哪
 - [`CASES.md`](CASES.md) · [`CASES.zh-CN.md`](CASES.zh-CN.md) — 案例 001–008，每条都有一条命令复现
-- [`LEDGER.md`](LEDGER.md) · [`LEDGER.zh-CN.md`](LEDGER.zh-CN.md) — 已审计 server 的完整账本
+- [`LEDGER.md`](LEDGER.md) · [`LEDGER.zh-CN.md`](LEDGER.zh-CN.md) — 已审计 server 的完整账本；机器可读副本在 [`data/ledger.csv`](data/ledger.csv) / [`data/ledger.json`](data/ledger.json)
+- [`ANALYSIS.md`](ANALYSIS.md) · [`ANALYSIS.zh-CN.md`](ANALYSIS.zh-CN.md) — 24 个问题归纳成五种模式（12 个未知工具返回成功、5 个网络暴露、6 个描述为空、1 个 schema 不合法）
 - [`GUIDE.md`](GUIDE.md) · [`GUIDE.zh-CN.md`](GUIDE.zh-CN.md) — MCP server 常见的六个坑（30 秒自查）
 - [`METHOD.md`](METHOD.md) · [`METHOD.zh-CN.md`](METHOD.zh-CN.md) — 判定依据、沙箱结构、为什么"不声称安全"
 

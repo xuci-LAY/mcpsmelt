@@ -38,6 +38,8 @@ the same local, read-only probe harness. Every verdict has a replayable transcri
 Full table: [`LEDGER.md`](LEDGER.md) · [`LEDGER.zh-CN.md`](LEDGER.zh-CN.md).
 Raw evidence: [`findings/`](findings/). Two deep dives: [`CASES.md`](CASES.md).
 
+Machine-readable: [`data/ledger.csv`](data/ledger.csv) · [`data/ledger.json`](data/ledger.json) (regenerate with `python3 export_ledger.py`). Pattern write-up: [`ANALYSIS.md`](ANALYSIS.md) · [`ANALYSIS.zh-CN.md`](ANALYSIS.zh-CN.md).
+
 **What the 24 findings look like · 24 个问题长什么样**
 
 - **Case 007 — twelve servers, one broken contract** (~53k downloads/week combined): an
@@ -198,7 +200,8 @@ copy a Markdown report or a GitHub issue template. It never calls a real tool.
 
 - [`POST.md`](POST.md) · [`POST.zh-CN.md`](POST.zh-CN.md) — the full write-up: 980 servers, what we found, what we got wrong
 - [`CASES.md`](CASES.md) · [`CASES.zh-CN.md`](CASES.zh-CN.md) — Case 001–008, each with a one-command repro
-- [`LEDGER.md`](LEDGER.md) · [`LEDGER.zh-CN.md`](LEDGER.zh-CN.md) — every audited server, verdict and note
+- [`LEDGER.md`](LEDGER.md) · [`LEDGER.zh-CN.md`](LEDGER.zh-CN.md) — every audited server, verdict and note; machine-readable copies in [`data/ledger.csv`](data/ledger.csv) / [`data/ledger.json`](data/ledger.json)
+- [`ANALYSIS.md`](ANALYSIS.md) · [`ANALYSIS.zh-CN.md`](ANALYSIS.zh-CN.md) — the 24 findings grouped into five patterns (12 unknown-tool-as-result, 5 network exposure, 6 empty descriptions, 1 malformed schema)
 - [`GUIDE.md`](GUIDE.md) · [`GUIDE.zh-CN.md`](GUIDE.zh-CN.md) — MCP server 常见的六个坑 / six common mistakes MCP servers make
 - [`METHOD.md`](METHOD.md) · [`METHOD.zh-CN.md`](METHOD.zh-CN.md) — 判定依据、沙箱结构、为什么"不声称安全" / how verdicts are reached, why we never say "secure"
 - [`README.zh-CN.md`](README.zh-CN.md) — 完整中文版

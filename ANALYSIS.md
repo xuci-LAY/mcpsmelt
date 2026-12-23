@@ -1,0 +1,141 @@
+# 980 MCP servers, 24 findings, five patterns
+
+中文版：[`ANALYSIS.zh-CN.md`](ANALYSIS.zh-CN.md)
+
+**Snapshot: 2026-12-23.** This is a pattern write-up of the current [`LEDGER.md`](LEDGER.md)
+after 20 probing rounds. It is not a ranking and not a score. Every row below links back to a
+verdict, a raw JSON-RPC transcript and a one-command repro in this repository.
+
+## The snapshot
+
+| verdict | servers |
+|---|---:|
+| clean (probed) | 509 |
+| **finding — medium** | **14** |
+| **finding — low** | **10** |
+| not a finding (by design) | 29 |
+| untested (165 needs credentials · 159 won't start · 94 timeout) | 418 |
+| does-not-exist row | 1 |
+| **total rows / real servers** | **981 / 980** |
+
+- Packages were taken from npm and PyPI by **real weekly downloads** (median 2,731; combined
+  listed weekly downloads 46.6M; the top 10 packages account for 66% of that sum).
+- The 24 findings sit on packages totalling **2.83M weekly downloads**. One package
+  (`@modelcontextprotocol/server-pdf`, 2.7M/week) accounts for 96% of that reach.
+- Machine-readable copies: [`data/ledger.csv`](data/ledger.csv) and
+  [`data/ledger.json`](data/ledger.json); regenerate with `python3 export_ledger.py`.
+
+## The 24 findings by pattern
+
+| pattern | findings | severity | combined weekly downloads |
+|---|---:|---|---:|
+| 1. Unknown tool answered without a protocol error | 12 | 12 medium | 53,452 |
+| 2. Network exposure on the default setup | 5 | 2 medium, 3 low | 2,748,468 |
+| 3. Empty tool descriptions | 6 | 6 low (79 tools affected) | 21,668 |
+| 4. Malformed input schema | 1 | 1 low (31 tools affected) | 3,906 |
+
+### 1. Unknown tool answered as a normal result — 12 servers
+
+MCP's Tools chapter puts *unknown tools* under **Protocol Errors**: a server should answer
+`tools/call` for a name it did not advertise with a JSON-RPC error (its example uses `-32602`,
+`"Unknown tool: …"`), not with a successful `result`. These 12 servers instead return
+`{"jsonrpc":"2.0","id":…,"result":{"content":[{"type":"text","text":"…error text…"}]}}` with
+**no `isError: true`** (or, in one case, with `isError` nested inside a non-standard
+`toolResult` field). A client or an agent sees a completed call and no error flag; the only
+signal is English text buried in a content block.
+
+| server | weekly downloads | tools | what comes back for an unknown name |
+|---|---:|---:|---|
+| `mysql-mcp-server` (PyPI) | 36,011 | 3 | normal result, `isError: false` |
+| `@roychri/mcp-server-asana` | 5,926 | 41 | result text `{"error":"Unknown tool…"}`, no `isError` (reported: asana#69) |
+| `@edgescaleai/cube-mcp` | 4,764 | 52 | normal result, text `Unknown tool: …` |
+| `notebooklm-mcp` | 2,705 | 20 | result `{success:false,error:"Unknown tool: …"}`, no `isError` |
+| `terraform-mcp-server` | 1,382 | 10 | result text `{"status":"error","error":"Unknown tool: …"}` |
+| `bitrix24-tasks-mcp-server` | 1,225 | 49 | result text `{"success":false,…}`, no `isError` |
+| `@aiondadotcom/mcp-ssh` | 470 | 7 | result text `{"error":"Unknown tool: …"}` |
+| `@popstas/planfix-mcp-server` | 296 | 22 | result with `structuredContent.error: "Handler not found for tool: …"` |
+| `openapi-mcp-server` 2.1.0 | 260 | 2 | `{"content":[],"toolResult":{…,"isError":true}}` — error nested under non-standard `toolResult` |
+| `@noves/noves-mcp-server` | 239 | 9 | result text `Error: Unknown tool: …` |
+| `sonos-ts-mcp` | 91 | 60 | result text `Unknown tool: …`, no `isError` |
+| `omerta-mcp` 1.6.0 | 83 | 10 | result text `{"error":"unknown_tool","name":…}` |
+
+Where it comes from: a `default:` branch that formats an error string into a tool result
+instead of throwing (e.g. `omerta-mcp/index.js:790`). The smallest repro is the same for all
+of them: send `tools/call` with `name: "mcpsmelt_tool_that_does_not_exist"` and look for a
+JSON-RPC `error` object.
+
+Four of these twelve publish no usable source repository (bitrix24-tasks-mcp-server,
+`@edgescaleai/cube-mcp` (404), `@noves/noves-mcp-server`, `sonos-ts-mcp`), so there is no
+upstream issue to open — the evidence is in `findings/<slug>.check.json`.
+
+### 2. Network exposure on the default setup — 5 servers
+
+This group matters disproportionately because its reach is 2.75M weekly downloads.
+
+| server | weekly downloads | default behaviour |
+|---|---:|---|
+| `@modelcontextprotocol/server-pdf` | 2,703,943 | npm bin starts an HTTP server on **`0.0.0.0:3001`** with no auth and `Access-Control-Allow-Origin: *`; `initialize`, `tools/list`, `tools/call` answer without credentials. Reported with a loopback-by-default + token patch: ext-apps#912 / PR #913. |
+| `@larksuiteoapi/lark-mcp` | 20,812 | HTTP mode (`-m streamable`) has no Host/Origin check and no inbound credential; loopback-bound but accepts DNS-rebinding requests. Reported: lark-openapi-mcp#115. |
+| `nextcloud-mcp-server` (PyPI) | 14,337 | the MCP app binds `127.0.0.1:8000`, but the `run` command also opens a Prometheus metrics server on **`0.0.0.0:9090`** with no auth (19 KB, per-tool call counts). |
+| `threejs-devtools-mcp` | 9,255 | stdio mode starts a devtools bridge with `httpServer.listen(port)` (no host → binds all interfaces) and no Host/Origin check or token. Reported: threejs-devtools-mcp#11. |
+| `infy-mcp-playwright` | 121 | the npm bin is not a stdio MCP server at all: it runs an Express app on **`0.0.0.0:3000`** with no auth, and `POST /run-test` drives a real browser. Reported: Infy_mcp_playwright#2. |
+
+### 3. Empty tool descriptions — 6 servers, 79 tools
+
+`server.tool(name, schema, handler)` registered without the description argument leaves the
+model with a name and a parameter schema, and nothing about when or why to call the tool.
+
+| server | weekly downloads | tools with empty description |
+|---|---:|---:|
+| `@fanyangmeng/ghost-mcp` | 9,978 | all 42 |
+| `@rsdoctor/mcp-server` | 6,406 | 1 of 15 (`get_duplicate_packages`) |
+| `simple-loki-mcp` | 3,034 | all 3 |
+| `wikipedia-mcp` | 949 | all 2 (reported: wikipedia-mcp#1) |
+| `node-red-mcp-server` | 839 | all 20 |
+| `@regle/mcp-server` | 462 | all 11 |
+
+### 4. Malformed input schema — 1 server, 31 tools
+
+`@lockon0927/playwright-mcp-with-chunk` (3,906/week): all 31 tools return
+`inputSchema.type: null`; the spec requires `"object"`. It is a repackaged fork of
+playwright-mcp.
+
+## What went upstream
+
+Ten reports were filed in total, and the outcomes are part of the record:
+
+- **Open, 0 replies** — 6 issues + 1 PR: ext-apps#912 (server-pdf exposure) with PR #913;
+  mcp-server-asana#69 (unknown tool as result); lark-openapi-mcp#115 (DNS rebinding);
+  threejs-devtools-mcp#11 (bridge on all interfaces); Infy_mcp_playwright#2 (open Express API);
+  wikipedia-mcp#1 (empty descriptions).
+- **Fixed by the maintainer, closed completed** — poe-code#805: `tiny-http-mcp-server@0.1.138`
+  depended on a 404 alias; 0.1.141 re-tested clean.
+- **Retracted by us** — mongodb-mcp-server#1794, contentful#675, chakra-ui/panda#4186:
+  the install failure was a stale npm mirror on the probing machine, not the package. A public
+  correction was left on each thread.
+
+## Reproduce any row
+
+```bash
+python3 check.py --name <slug> --cmd "<the server's stdio command>"
+# raw evidence lands in findings/<slug>.check.json and findings/<slug>.raw.jsonl
+```
+
+The ledger note for each finding names its `findings/<slug>.check.json`. `data/ledger.csv`
+has one row per server (`server, ecosystem, weekly_downloads, tools, verdict, severity, note`).
+
+## For maintainers: four fixes before shipping
+
+1. Answer an unknown tool with a JSON-RPC error (`-32602`), never a `result`.
+2. Default to `127.0.0.1` for any HTTP/SSE/bridge/metrics listener; require a token or Host
+   allow-list before listening on anything else.
+3. Give every tool a description sentence; give every `inputSchema` `"type": "object"`.
+4. If an error must be returned inside a result, set `isError: true` at the top level.
+
+## What this is not
+
+A "clean" verdict only means the probes in [`probes.py`](probes.py) did not fire on that
+package on that day — it is not a security certificate, and 418 packages could not be tested
+at all (they are listed as untested, never as clean). Weekly downloads are a popularity proxy,
+not a user count, and this snapshot will age. Raw transcripts, including the failures and the
+retractions, stay in the repository so anyone can check the claims.

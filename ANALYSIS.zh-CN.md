@@ -1,0 +1,133 @@
+# 980 个 MCP server、24 个问题，五种模式
+
+English: [`ANALYSIS.md`](ANALYSIS.md)
+
+**快照时间：2026-12-23。** 这是 20 轮探测后对当前 [`LEDGER.zh-CN.md`](LEDGER.zh-CN.md) 的模式归纳，
+不是排行榜，也不是评分。下面每一行都对应仓库里的一个判定、一份原始 JSON-RPC 报文和一条复现命令。
+
+## 现状
+
+| 判定 | server 数 |
+|---|---:|
+| clean（已探测） | 509 |
+| **finding — medium** | **14** |
+| **finding — low** | **10** |
+| not a finding（按设计） | 29 |
+| 未测成（165 需凭据 · 159 起不来 · 94 超时） | 418 |
+| 不存在的包行 | 1 |
+| **总行数 / 真实 server 数** | **981 / 980** |
+
+- 包按**真实周下载量**从 npm 和 PyPI 拉取（中位数 2,731；账本中有下载量数据的行合计 4,660 万/周；
+  前 10 个包占了其中的 66%）。
+- 24 个问题所在的包合计 **283 万周下载**；其中 `@modelcontextprotocol/server-pdf`（270 万/周）
+  一个就占了 96%。
+- 机器可读版本：[`data/ledger.csv`](data/ledger.csv)、[`data/ledger.json`](data/ledger.json)，
+  运行 `python3 export_ledger.py` 可重新生成。
+
+## 24 个问题按模式分类
+
+| 模式 | 数量 | 严重级别 | 合计周下载 |
+|---|---:|---|---:|
+| 1. 未知工具没有返回协议错误，而是返回成功结果 | 12 | 12 个 medium | 53,452 |
+| 2. 默认配置下的网络暴露 | 5 | 2 medium、3 low | 2,748,468 |
+| 3. 工具描述为空 | 6 | 6 个 low（涉及 79 个工具） | 21,668 |
+| 4. inputSchema 不合法 | 1 | 1 个 low（涉及 31 个工具） | 3,906 |
+
+### 1. 未知工具返回正常结果 —— 12 个 server
+
+MCP 规范 Tools 一章把**未知工具**归为协议错误（Protocol Errors）：对没有在 `tools/list` 里出现过的
+名字调用 `tools/call`，server 应该返回 JSON-RPC `error`（规范示例用 `-32602`，`"Unknown tool: …"`），
+而不是一个成功的 `result`。这 12 个 server 返回的却是
+`{"jsonrpc":"2.0","id":…,"result":{"content":[{"type":"text","text":"…错误文字…"}]}}`，
+**没有 `isError: true`**（其中一个把 `isError` 嵌在非标准的 `toolResult` 字段里）。客户端或 agent
+看到的是"调用完成、没有报错"，唯一线索是藏在 content 文本里的一句英文。
+
+| server | 周下载量 | 工具数 | 未知工具名返回什么 |
+|---|---:|---:|---|
+| `mysql-mcp-server`（PyPI） | 36,011 | 3 | 正常 result，`isError: false` |
+| `@roychri/mcp-server-asana` | 5,926 | 41 | result 文本 `{"error":"Unknown tool…"}`，无 `isError`（已报 asana#69） |
+| `@edgescaleai/cube-mcp` | 4,764 | 52 | 正常 result，文本 `Unknown tool: …` |
+| `notebooklm-mcp` | 2,705 | 20 | result `{success:false,error:"Unknown tool: …"}`，无 `isError` |
+| `terraform-mcp-server` | 1,382 | 10 | result 文本 `{"status":"error","error":"Unknown tool: …"}` |
+| `bitrix24-tasks-mcp-server` | 1,225 | 49 | result 文本 `{"success":false,…}`，无 `isError` |
+| `@aiondadotcom/mcp-ssh` | 470 | 7 | result 文本 `{"error":"Unknown tool: …"}` |
+| `@popstas/planfix-mcp-server` | 296 | 22 | result 的 `structuredContent.error: "Handler not found for tool: …"` |
+| `openapi-mcp-server` 2.1.0 | 260 | 2 | `{"content":[],"toolResult":{…,"isError":true}}`，错误嵌在非标准 `toolResult` 里 |
+| `@noves/noves-mcp-server` | 239 | 9 | result 文本 `Error: Unknown tool: …` |
+| `sonos-ts-mcp` | 91 | 60 | result 文本 `Unknown tool: …`，无 `isError` |
+| `omerta-mcp` 1.6.0 | 83 | 10 | result 文本 `{"error":"unknown_tool","name":…}` |
+
+根因通常是 `default:` 分支把错误字符串格式化进了 tool result，而不是抛错（例如
+`omerta-mcp/index.js:790`）。12 个的最小复现相同：发一个 `name` 为
+`mcpsmelt_tool_that_does_not_exist` 的 `tools/call`，看返回里有没有 JSON-RPC `error` 对象。
+
+这 12 个里有 4 个没有可用的公开源码仓库（bitrix24-tasks-mcp-server、`@edgescaleai/cube-mcp`
+（仓库 404）、`@noves/noves-mcp-server`、`sonos-ts-mcp`），所以没有可提 issue 的上游——
+证据保留在 `findings/<slug>.check.json`。
+
+### 2. 默认配置下的网络暴露 —— 5 个 server
+
+这一组的权重最大，因为它的覆盖面是 275 万周下载。
+
+| server | 周下载量 | 默认行为 |
+|---|---:|---|
+| `@modelcontextprotocol/server-pdf` | 2,703,943 | npm bin 启动一个 **`0.0.0.0:3001`** 的 HTTP server，无鉴权、`Access-Control-Allow-Origin: *`；不带凭据就能 `initialize` / `tools/list` / `tools/call`。已上报，并附"默认只监听回环 + 对外需 token"的补丁：ext-apps#912 / PR #913。 |
+| `@larksuiteoapi/lark-mcp` | 20,812 | HTTP 模式（`-m streamable`）没有 Host/Origin 校验、没有入站凭据；只绑回环，但可被 DNS rebinding 利用。已报：lark-openapi-mcp#115。 |
+| `nextcloud-mcp-server`（PyPI） | 14,337 | MCP 应用本身绑 `127.0.0.1:8000`，但 `run` 命令同时在 **`0.0.0.0:9090`** 开了一个无鉴权的 Prometheus metrics server（19 KB，含每个工具的调用次数）。 |
+| `threejs-devtools-mcp` | 9,255 | stdio 模式启动的 devtools bridge 用 `httpServer.listen(port)`（不写 host → 绑所有网卡），无 Host/Origin 校验或 token。已报：threejs-devtools-mcp#11。 |
+| `infy-mcp-playwright` | 121 | npm bin 根本不是 stdio MCP server：它跑一个 **`0.0.0.0:3000`** 的无鉴权 Express 应用，`POST /run-test` 会驱动真实浏览器。已报：Infy_mcp_playwright#2。 |
+
+### 3. 工具描述为空 —— 6 个 server、79 个工具
+
+调用 `server.tool(name, schema, handler)` 时没传 description，模型只能看到名字和参数 schema，
+不知道这个工具该在什么时候、为什么调用。
+
+| server | 周下载量 | 描述为空的工具数 |
+|---|---:|---:|
+| `@fanyangmeng/ghost-mcp` | 9,978 | 全部 42 个 |
+| `@rsdoctor/mcp-server` | 6,406 | 15 个中的 1 个（`get_duplicate_packages`） |
+| `simple-loki-mcp` | 3,034 | 全部 3 个 |
+| `wikipedia-mcp` | 949 | 全部 2 个（已报：wikipedia-mcp#1） |
+| `node-red-mcp-server` | 839 | 全部 20 个 |
+| `@regle/mcp-server` | 462 | 全部 11 个 |
+
+### 4. inputSchema 不合法 —— 1 个 server、31 个工具
+
+`@lockon0927/playwright-mcp-with-chunk`（3,906/周）：全部 31 个工具返回的
+`inputSchema.type` 都是 `null`，而规范要求 `"object"`。它是 playwright-mcp 的二次打包 fork。
+
+## 给上游发了什么、结果如何
+
+一共提交过 10 条，结果也是记录的一部分：
+
+- **仍开放、0 回复** —— 6 个 issue + 1 个 PR：ext-apps#912（server-pdf 暴露）及 PR #913；
+  mcp-server-asana#69（未知工具返回成功）；lark-openapi-mcp#115（DNS rebinding）；
+  threejs-devtools-mcp#11（bridge 绑所有网卡）；Infy_mcp_playwright#2（开放 Express API）；
+  wikipedia-mcp#1（描述为空）。
+- **维护者修复并关闭** —— poe-code#805：`tiny-http-mcp-server@0.1.138` 依赖一个 404 的别名；
+  0.1.141 复测干净。
+- **由我们主动撤回** —— mongodb-mcp-server#1794、contentful#675、chakra-ui/panda#4186：
+  安装失败根因是探测机上的 npm 镜像过期，不是包的问题；每条下面都留了公开更正。
+
+## 复现任意一行
+
+```bash
+python3 check.py --name <slug> --cmd "<该 server 的 stdio 启动命令>"
+# 原始证据写入 findings/<slug>.check.json 与 findings/<slug>.raw.jsonl
+```
+
+每个 finding 的账本备注里写了对应的 `findings/<slug>.check.json`。`data/ledger.csv` 每行一个
+server（`server, ecosystem, weekly_downloads, tools, verdict, severity, note`）。
+
+## 给维护者的四条自查
+
+1. 未知工具一律返回 JSON-RPC error（`-32602`），不要返回正常 `result`。
+2. 任何 HTTP/SSE/bridge/metrics 监听默认只绑 `127.0.0.1`；要对外先加 token 或 Host 白名单。
+3. 每个工具都要有描述；每个 `inputSchema` 都要有 `"type": "object"`。
+4. 如果非要在 result 里返回错误，把 `isError: true` 放在顶层。
+
+## 这不是什么
+
+"clean" 只表示 [`probes.py`](probes.py) 里的探针当天没有在这个包上触发——它不是安全认证；
+还有 418 个包完全没测成（账本里记为未测成，从不算 clean）。周下载量只是流行度代理，不是用户数；
+这份快照会过时。原始报文（包括失败与撤回的记录）都留在仓库里，任何人都可以核对。
