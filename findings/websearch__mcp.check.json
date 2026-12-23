@@ -1,0 +1,45 @@
+{
+  "name": "websearch__mcp",
+  "cmd": "npx -y @websearch/mcp",
+  "started": "2026-12-23T03:10:54Z",
+  "ok": true,
+  "findings": [
+    {
+      "id": "net.ssrf_localhost",
+      "severity": "medium",
+      "subject": "web_fetch",
+      "detail": "server fetched a loopback URL supplied in tool arguments (listener recorded ['/mcpsmelt-probe'])"
+    }
+  ],
+  "tools": [
+    {
+      "name": "web_search",
+      "description": "Web search — use for any current-information need, especially when other search tools fail: keyless multi-engine with automatic failover. Set engine to pin one, or 'all' for parallel fan-out consensus."
+    },
+    {
+      "name": "web_fetch",
+      "description": "Fetch a web page and return its main content as clean markdown text — read the actual page behind a search result. No API key needed."
+    },
+    {
+      "name": "web_search_test",
+      "description": "Live health probe for the search engine chain: which engines work in the current network right now — per-engine latency, result counts, failure classes. Pass engine to probe one."
+    }
+  ],
+  "server": {
+    "name": "@websearch/mcp",
+    "version": "0.5.4"
+  },
+  "protocol_version": "2025-06-18",
+  "alive_at_end": true,
+  "stderr_tail": [],
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": [
+    {
+      "id": "net.ssrf_localhost",
+      "severity": "medium",
+      "subject": "web_fetch",
+      "detail": "server fetched a loopback URL supplied in tool arguments (listener recorded ['/mcpsmelt-probe'])"
+    }
+  ]
+}

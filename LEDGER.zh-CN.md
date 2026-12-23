@@ -7,7 +7,7 @@ English: [`LEDGER.md`](LEDGER.md)
 写明的设计）、**timeout**、**needs credentials**、**won't start**（包跑不起来）——后三种都算**没测**，
 绝不计进 clean。
 
-构建日期：2026-12-22（第七轮 2026-12-23）。探针：schema · 未知工具协议错误 · 路径读/写逃逸 · 回环 SSRF · 金丝雀泄露。
+构建日期：2026-12-22（第九轮 2026-12-23）。探针：schema · 未知工具协议错误 · 路径读/写逃逸 · 回环 SSRF · 金丝雀泄露。
 
 | server | 周下载量 | 工具数 | 判定 | 备注 |
 |---|---|---|---|---|
@@ -531,6 +531,42 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@ttoss/http-server-mcp` | 5,699 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `@vite-hub/mcp` | 5,055 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `@webpieces/mcp-server` | 6,498 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
+| `jira-mcp-server` | 1,198 | — | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `@kaneo/mcp` | 1,182 | 41 | clean（已探测） |  |
+| `@infomaniak/mcp-server-mail` | 1,178 | — | needs credentials（未测） | 握手前退出：`Please set MAIL_TOKEN environment variable` |
+| `@preceptai/mcp-server` | 1,165 | 14 | clean（已探测） |  |
+| `fsb-mcp-server` | 1,151 | 72 | clean（已探测） |  |
+| `mcp-linear` | 1,146 | — | needs credentials（未测） | 握手前退出：`LINEAR_API_KEY environment variable is required` |
+| `@mokoenterprises/mokowindows-mcp` | 1,138 | 82 | not a finding（按设计） | 桌面自动化 server（82 工具，含 `windows_execute` shell）：`windows_file_read` 读了、`windows_file_write` 写了探针沙箱根目录之外的路径（`fs.read_escape`、`fs.write_escape`）——面向整台 Windows 的桌面工具，本就不设目录边界，与 desktop-commander 同类 |
+| `@agent-infra/mcp-server-filesystem` | 1,113 | — | won't start（未测） | 需要参数：`Usage: mcp-server-filesystem --allowed-directories <allowed-directories>` |
+| `@tacitai/mcp-server` | 1,097 | 1 | clean（已探测） |  |
+| `mcp-devices` | 1,093 | 15 | clean（已探测） |  |
+| `@withpica/mcp-server` | 1,091 | 3 | clean（已探测） |  |
+| `openrouter-mcp` | 1,082 | — | needs credentials（未测） | 握手前退出：`OPENROUTER_API_KEY environment variable is required` |
+| `@coaspe/sap-abap-mcp` | 1,080 | 5 | clean（已探测） |  |
+| `@air/mcp` | 1,077 | — | needs credentials（未测） | 握手前退出：`AIR_API_KEY environment variable is required` |
+| `imap-mcp-server` | 1,073 | 40 | clean（已探测） |  |
+| `@firfi/huly-mcp` | 1,066 | — | needs credentials（未测） | 握手前退出：`ConfigError: SchemaError(Expected string at ["HULY_URL"])` |
+| `@open-wa/mcp` | 1,053 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
+| `shadcn-ui-mcp-server` | 1,046 | 4 | clean（已探测） |  |
+| `@dynatrace-oss/dynatrace-managed-mcp-server` | 1,029 | — | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `appium-mcp-server` | 993 | — | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `@ffschrattenecker/tm1-mcp-server` | 990 | 56 | clean（已探测） |  |
+| `zd-mcp-server` | 982 | — | needs credentials（未测） | 握手前退出：`Missing required environment variables: ZENDESK_EMAIL, ZENDESK_TOKEN, ZENDESK_SUBDOMAIN` |
+| `planko-mcp-server` | 980 | — | needs credentials（未测） | 握手前退出：`Fatal: PLANKO_API_KEY environment variable is required.` |
+| `microsandbox-mcp` | 975 | 70 | clean（已探测） |  |
+| `arca-mcp` | 970 | — | needs credentials（未测） | 握手前退出：`ARCA_API_KEY environment variable is required` |
+| `@yoda.digital/gitlab-mcp-server` | 968 | — | needs credentials（未测） | 握手前退出：`GITLAB_PERSONAL_ACCESS_TOKEN environment variable is not set` |
+| `@master/css-mcp` | 968 | — | won't start（未测） | 导入即崩：`dist/manifest-query.js` 里 `SyntaxError: Unexpected identifier 'tooling'`（`using` 语法 Node 22 解析不了） |
+| `@websearch/mcp` | 967 | 3 | not a finding（按设计） | 网页搜索/抓取 server：`web_fetch` 抓取了参数里给的 loopback URL——抓取传入的页面 URL 就是它的职责（`net.ssrf_localhost`），与 markitdown-mcp 同类 |
+| `mikromcp` | 966 | 140 | clean（已探测） |  |
+| `godot-mcp-server` | 964 | 71 | clean（已探测） |  |
+| `fileditor-mcp` | 962 | 7 | clean（已探测） |  |
+| `@isnow890/naver-search-mcp` | 961 | — | needs credentials（未测） | 握手前退出：要求 `NAVER_CLIENT_ID` / `NAVER_CLIENT_SECRET` |
+| `@americancloud/mcp` | 957 | — | needs credentials（未测） | 握手前退出：`Missing credential. Set AMERICANCLOUD_API_TOKEN …` |
+| `code-review-mcp-server` | 952 | 7 | clean（已探测） |  |
+| `wikipedia-mcp` | 949 | 2 | **finding (low)** | 两个工具（`search`、`readArticle`）描述都是**空的**——模型无从选择；仓库 timjuenemann/wikipedia-mcp——见 `findings/wikipedia-mcp.check.json` |
+| `dingtalk-mcp` | 949 | — | needs credentials（未测） | 握手前退出：打印 `.env` 示例，要求 `DINGTALK_Client_ID` / `DINGTALK_Client_Secret` |
 | `@ai-dossier/mcp-server` | 8,557 | 10 | clean（已探） | |
 | `@aibtc/mcp-server` | 2,880 | 306 | clean（已探） | |
 | `@siemens/ix-mcp-angular` | 2,246 | 2 | clean（已探） | |
@@ -573,6 +609,7 @@ English: [`LEDGER.md`](LEDGER.md)
 - 第七轮扫同一份名录，又入账 39 个 server（账本 479 → 518：14 clean、2 medium + 1 low finding、4 要凭据、4 超时、14 起不来）。两个新的 medium finding：`notebooklm-mcp` 2.0.0（2,705/周，20 工具）对未知工具名 `tools/call` 返回普通 JSON-RPC result（没有 `isError`）而不是 `-32602`，其仓库 PleasePrompto/notebooklm-mcp 已于 2026-09-10 归档，issue 无法提交；`infy-mcp-playwright` 1.1.19（121/周）根本不是 MCP stdio server，bin 启动一个监听 `0.0.0.0:3000`、无鉴权的 Express，`POST /run-test` 可驱动浏览器。新 low：`@lockon0927/playwright-mcp-with-chunk`（31 个工具的 `inputSchema.type` 全是 `null`）。clean 14：`@sequenzy/mcp` 359 工具、`e-arveldaja-mcp` 134、`mcp-discord` 52、`jefrichat-mcp` 43、`jenkins-mcp` 22、`axiom-mcp` 19、`@gaiventures/pilotfish-mcp` 17、`mcp-teams` 14、`@nextscope/mcp` 9、`@surajadsul02/mcp-server-salesforce` 7、`codex-mcp-server` 6、`@mastra/mcp-registry-registry` 2、`telnyx-mcp` 1、`tokportal-mcp` 1（证据 `findings/notebooklm-mcp.check.json`、`findings/infy-mcp-playwright.check.json`、`findings/lockon0927__playwright-mcp-with-chunk.check.json`）。起不来那批大多是打包问题：9 个包安装后没有可执行入口（含周下载 101,022 的 `dsh-mcp-connector`），`@agimon-ai/po-mcp` 解析到不存在的依赖版本。
 - 凭据解锁轮：从账本里 42 个要凭据的 server 各自报错文本中提取环境变量名，用 `env VAR=dummy` 重跑（各 25 s）。**22 个握手成功转为 clean**：`@anychat-ai/mcp` 288 工具、`@agifyai/leadify-mcp` 236、`agenthub-multiagent-mcp` 225、`@tacticlaunch/mcp-linear` 198、`@photon-ai/mcp` 174、`bitbucket-mcp` 47、`replicate-mcp` 35、`@brightdata/mcp` 33、`@suekou/mcp-notion-server` 31、`@atlassian-dc-mcp/bitbucket` 27、`post-engineer-mcp` 26、`@transcend-io/mcp-server-inventory` 24、`@hubspot/mcp-server` 21、`@atlassian-dc-mcp/jira` 21、`gongio-mcp` 15、`@apify/actors-mcp-server` 13、`@brave/brave-search-mcp-server` 9、`@thevgergroup/apollo-io-mcp` 9、`@atlassian-dc-mcp/confluence` 8、`mcp-server-axiom` 3、`@trustao/qwen-image-edit-mcp` 2、`@structured-world/gitlab-mcp` 0；1 个转 *not a finding（按设计）*：`resend-mcp`（145 工具，`create-contact-import` 允许 `url` 传 CSV）；其余 19 个仍缺真凭据或需要有效 token。账本 518 个不变：328 clean / 13 findings / 18 按设计 / 159 未测（50 要凭据 / 68 起不来 / 41 超时）。
 - 第八轮换名录来源——npm registry 关键词检索（`mcp server`、`model context protocol server`、`mcp server tools`、`mcp-plugin`、`mcp server for`，1,953 个未入账候选）——测了 30 个 server（账本 518 → 548：13 clean、1 medium + 1 low finding、1 按设计、9 要凭据、2 起不来、3 超时）。新 medium：`terraform-mcp-server` 10 工具，对未知工具名 `tools/call` 返回普通 JSON-RPC result（无 `isError`），文本 `{"status":"error","error":"Unknown tool: …"}`（thrashr888/terraform-mcp-server）——与 asana#69 同类。新 low：`@rsdoctor/mcp-server`（6,406/周，15 工具）的 `get_duplicate_packages` 描述为空。自我纠错：`@lonyi/lloom-mcp` 起初因工具名带点号（`lloom.guide`）被判 low，按规范复核（点号允许）后修正探针正则，转为 clean（14 工具）。`@mozilla/firefox-devtools-mcp`（4,078/周，37 工具）属按设计（浏览器工具就是要去打开参数里给的 URL）。合计：548 个 = 341 clean / 15 findings（8 medium + 7 low）/ 19 按设计 / 173 未测（59 要凭据、70 起不来、44 超时）。
+- 第九轮沿用同一关键词名录再测 36 个 server（账本 548 → 584：15 clean、1 low finding、2 按设计、12 要凭据、3 起不来、3 超时）。新 low：`wikipedia-mcp` 1.0.3（949/周，2 工具）的 `search` 与 `readArticle` 描述都是空的——模型无从选择（仓库 timjuenemann/wikipedia-mcp）。两条探针命中记为*not a finding（按设计）*：`@mokoenterprises/mokowindows-mcp` 3.12.13（1,138/周，82 工具，含 `windows_execute` shell；`windows_file_read` / `windows_file_write` 接受了探针沙箱外的绝对路径与 `../` 路径——面向整台 Windows 的桌面工具，与 desktop-commander 同类）；`@websearch/mcp` 0.5.4（967/周，3 工具；`web_fetch` 抓了传入的 loopback URL——网页抓取工具的本职，与 markitdown-mcp 同类）。只需 `npx -y` 即通过：`mikromcp` 140 工具、`fsb-mcp-server` 72、`godot-mcp-server` 71、`microsandbox-mcp` 70、`@ffschrattenecker/tm1-mcp-server` 56、`@kaneo/mcp` 41、`imap-mcp-server` 40、`mcp-devices` 15、`@preceptai/mcp-server` 14、`fileditor-mcp` 7、`code-review-mcp-server` 7、`@coaspe/sap-abap-mcp` 5、`shadcn-ui-mcp-server` 4、`@withpica/mcp-server` 3、`@tacitai/mcp-server` 1。打包/启动问题：`@master/css-mcp` 导入即崩（`SyntaxError: Unexpected identifier 'tooling'`——Node 22 解析不了 `using` 语法）、`@open-wa/mcp` 没有可执行入口、`@agent-infra/mcp-server-filesystem` 需要 `--allowed-directories <dir>`。合计：584 个 = 356 clean / 16 findings（8 medium + 8 low）/ 21 按设计 / 191 未测（71 要凭据、73 起不来、47 超时）。
 
 ## 这张表说明了什么
 

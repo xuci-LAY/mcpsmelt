@@ -1,0 +1,54 @@
+{
+  "name": "wikipedia-mcp",
+  "cmd": "npx -y wikipedia-mcp",
+  "started": "2026-12-23T03:11:53Z",
+  "ok": true,
+  "findings": [
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "search",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "readArticle",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    }
+  ],
+  "tools": [
+    {
+      "name": "search",
+      "description": ""
+    },
+    {
+      "name": "readArticle",
+      "description": ""
+    }
+  ],
+  "server": {
+    "name": "Wikipedia",
+    "description": "Search and retrieve Wikipedia articles",
+    "version": "1.0.0"
+  },
+  "protocol_version": "2024-11-05",
+  "alive_at_end": true,
+  "stderr_tail": [],
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": [
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "search",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "readArticle",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    }
+  ]
+}

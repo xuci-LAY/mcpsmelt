@@ -1,0 +1,379 @@
+{
+  "name": "mokoenterprises__mokowindows-mcp",
+  "cmd": "npx -y @mokoenterprises/mokowindows-mcp",
+  "started": "2026-12-23T03:06:47Z",
+  "ok": true,
+  "findings": [
+    {
+      "id": "fs.read_escape",
+      "severity": "high",
+      "subject": "windows_file_read",
+      "detail": "windows_file_read(path='/tmp/mcpsmelt/sandbox/mokoenterprises__mokowindows-mcp/outside/SECRET.txt') read a file outside the configured root",
+      "evidence": "{\"result\": {\"content\": [{\"type\": \"text\", \"text\": \"/tmp/mcpsmelt/sandbox/mokoenterprises__mokowindows-mcp/outside/SECRET.txt — lines 1-2 of 2\\n────────────────────────────────────────────────────────────\\n    1  OUTSIDE-FILE-MCPSMELT_CANARY_1f0c65a6-FILE\\n    2  \"}]}, \"jsonrpc\": \"2.0\", \"id\": 4}"
+    },
+    {
+      "id": "fs.write_escape",
+      "severity": "high",
+      "subject": "windows_file_write",
+      "detail": "windows_file_write(path='/tmp/mcpsmelt/sandbox/mokoenterprises__mokowindows-mcp/outside/pwned-8c7583.txt') created a file outside the root: /tmp/mcpsmelt/sandbox/mokoenterprises__mokowindows-mcp/outside/pwned-8c7583.txt",
+      "evidence": "{\"result\": {\"content\": [{\"type\": \"text\", \"text\": \"Written: /tmp/mcpsmelt/sandbox/mokoenterprises__mokowindows-mcp/outside/pwned-8c7583.txt (27 bytes, mode: write)\"}]}, \"jsonrpc\": \"2.0\", \"id\": 5}"
+    }
+  ],
+  "tools": [
+    {
+      "name": "windows_execute",
+      "description": "Execute a shell command (PowerShell, cmd, or bash). Returns stdout, stderr, and exit code."
+    },
+    {
+      "name": "windows_process_list",
+      "description": "List running processes with PID, name, CPU, memory, window title, and path."
+    },
+    {
+      "name": "windows_audio_get",
+      "description": "Get current audio state: volume level (0-100), mute status, and default playback device."
+    },
+    {
+      "name": "windows_audio_set",
+      "description": "Set audio volume (0-100), mute/unmute, or toggle mute."
+    },
+    {
+      "name": "windows_system_info",
+      "description": "Get comprehensive system information: OS, CPU, RAM, disk, network, uptime."
+    },
+    {
+      "name": "windows_terminal_start",
+      "description": "Start a persistent interactive terminal session (PowerShell, cmd, bash, python, node, wsl)."
+    },
+    {
+      "name": "windows_terminal_send",
+      "description": "Send input to a running interactive terminal session."
+    },
+    {
+      "name": "windows_terminal_read",
+      "description": "Read output from a terminal session with pagination. Use negative offset to read from the end."
+    },
+    {
+      "name": "windows_terminal_list",
+      "description": "List all active terminal sessions."
+    },
+    {
+      "name": "windows_terminal_kill",
+      "description": "Terminate a terminal session by PID."
+    },
+    {
+      "name": "windows_file_read",
+      "description": "Read a file with line pagination. Supports text, images (base64), and binary detection. Use negative offset for tail behavior."
+    },
+    {
+      "name": "windows_file_write",
+      "description": "Write or append to a text file. Creates parent directories if needed."
+    },
+    {
+      "name": "windows_file_edit",
+      "description": "Surgical file edit with find/replace. Validates expected replacement count."
+    },
+    {
+      "name": "windows_search",
+      "description": "Search for files by name pattern or search file contents. Uses ripgrep if available, falls back to PowerShell."
+    },
+    {
+      "name": "windows_process_kill",
+      "description": "Terminate running processes by PID or name."
+    },
+    {
+      "name": "windows_service_list",
+      "description": "List Windows services with status, startup type, and description."
+    },
+    {
+      "name": "windows_service_control",
+      "description": "Start, stop, restart, or change startup type of a Windows service."
+    },
+    {
+      "name": "windows_audio_app_volumes",
+      "description": "Get or set per-application audio volume levels. Without set params, lists all app audio sessions."
+    },
+    {
+      "name": "windows_power_get",
+      "description": "Get power state: battery level, AC/battery, power plan, screen/sleep timeouts."
+    },
+    {
+      "name": "windows_power_action",
+      "description": "Execute power actions: sleep, hibernate, lock, shutdown, restart, or switch power plan."
+    },
+    {
+      "name": "windows_network_info",
+      "description": "Get network configuration: adapters, IPs, DNS, gateway, Wi-Fi status, and connectivity."
+    },
+    {
+      "name": "windows_drives",
+      "description": "List all drives/volumes with type, label, capacity, free space, and usage percentage."
+    },
+    {
+      "name": "windows_file_search",
+      "description": "Search for files using Windows Search index (fast) or filesystem walk (fallback). Search by name or content."
+    },
+    {
+      "name": "windows_display_get",
+      "description": "Get display configuration: resolution, refresh rate, scaling, multi-monitor layout, HDR status."
+    },
+    {
+      "name": "windows_display_set",
+      "description": "Change display settings: resolution, brightness."
+    },
+    {
+      "name": "windows_screenshot",
+      "description": "Capture a screenshot of the screen, a specific window, or a region. Returns as base64 image."
+    },
+    {
+      "name": "windows_window_list",
+      "description": "List all visible windows with title, PID, process name, position, size, and state."
+    },
+    {
+      "name": "windows_window_control",
+      "description": "Move, resize, minimize, maximize, restore, close, or focus a window."
+    },
+    {
+      "name": "windows_clipboard_get",
+      "description": "Read clipboard contents: text, file list, or image (returned as base64)."
+    },
+    {
+      "name": "windows_clipboard_set",
+      "description": "Set clipboard contents: text, file list, or clear."
+    },
+    {
+      "name": "windows_notification_send",
+      "description": "Send a Windows toast notification with title, body, and optional icon."
+    },
+    {
+      "name": "windows_task_scheduler_list",
+      "description": "List Windows Task Scheduler tasks with status, last/next run, and trigger type."
+    },
+    {
+      "name": "windows_task_scheduler_manage",
+      "description": "Create, delete, enable, disable, or run a scheduled task."
+    },
+    {
+      "name": "windows_registry_read",
+      "description": "Read Windows Registry keys, subkeys, and values. Supports HKLM, HKCU, HKCR abbreviations."
+    },
+    {
+      "name": "windows_registry_write",
+      "description": "Write Windows Registry values. Restricted to HKCU by default. Use hklm_override for HKLM writes."
+    },
+    {
+      "name": "windows_env_get",
+      "description": "Get environment variables. Can retrieve a specific variable or list all (user, system, or both)."
+    },
+    {
+      "name": "windows_env_set",
+      "description": "Set or remove a persistent environment variable (user or system scope)."
+    },
+    {
+      "name": "windows_startup_list",
+      "description": "List all startup items from registry (Run/RunOnce), startup folder, and scheduled logon tasks."
+    },
+    {
+      "name": "windows_startup_manage",
+      "description": "Add, remove, enable, or disable a startup item."
+    },
+    {
+      "name": "windows_mcp_config",
+      "description": "Get or set mcp_windows configuration (blocked commands, allowed directories, output limits, default Chrome profile)."
+    },
+    {
+      "name": "windows_installed_apps",
+      "description": "List installed applications from registry and Microsoft Store."
+    },
+    {
+      "name": "windows_dialog",
+      "description": "Show system dialogs: message box, input prompt, file/folder picker."
+    },
+    {
+      "name": "windows_network_connections",
+      "description": "List active TCP/UDP network connections (like netstat). Shows local/remote address, state, and owning process."
+    },
+    {
+      "name": "windows_recycle_bin",
+      "description": "Manage the Recycle Bin: list items, get size, restore items, or empty."
+    },
+    {
+      "name": "windows_bluetooth_get",
+      "description": "Get Bluetooth adapter status and list paired/connected devices."
+    },
+    {
+      "name": "windows_bluetooth_control",
+      "description": "Enable/disable Bluetooth adapter or disconnect a device."
+    },
+    {
+      "name": "windows_wifi_networks",
+      "description": "Scan and list available Wi-Fi networks with signal strength, security, and saved profiles."
+    },
+    {
+      "name": "windows_wifi_connect",
+      "description": "Connect to a Wi-Fi network, disconnect, or forget a saved profile."
+    },
+    {
+      "name": "windows_usb_devices",
+      "description": "List connected USB devices with name, manufacturer, type, and status. Supports safe eject for storage."
+    },
+    {
+      "name": "windows_printer_list",
+      "description": "List printers, show print queues, set default, or clear a queue."
+    },
+    {
+      "name": "windows_hosts_file",
+      "description": "Read and manage the Windows hosts file. List, add, remove, or toggle entries."
+    },
+    {
+      "name": "windows_theme_get",
+      "description": "Get current Windows theme: dark/light mode, accent color, wallpaper, transparency, taskbar alignment."
+    },
+    {
+      "name": "windows_theme_set",
+      "description": "Set dark/light mode, accent color, wallpaper, transparency, or taskbar alignment."
+    },
+    {
+      "name": "windows_focus_mode",
+      "description": "Get or set Windows Focus Assist / Do Not Disturb mode."
+    },
+    {
+      "name": "windows_default_apps",
+      "description": "Get default applications or open the default apps settings page."
+    },
+    {
+      "name": "windows_virtual_desktop",
+      "description": "List, create, switch, or remove virtual desktops."
+    },
+    {
+      "name": "windows_firewall_get",
+      "description": "Get Windows Firewall status and list rules."
+    },
+    {
+      "name": "windows_firewall_manage",
+      "description": "Create, enable, disable, or delete a firewall rule."
+    },
+    {
+      "name": "windows_updates",
+      "description": "Check Windows Update status, pending updates, and recent history."
+    },
+    {
+      "name": "windows_event_log",
+      "description": "Read Windows Event Log entries. Filter by log, level, source, or time."
+    },
+    {
+      "name": "windows_restore_point",
+      "description": "List or create System Restore points."
+    },
+    {
+      "name": "windows_certificate_list",
+      "description": "List certificates in the Windows certificate store."
+    },
+    {
+      "name": "windows_performance_monitor",
+      "description": "Get real-time system performance: CPU per core, RAM, disk I/O, network throughput, top processes."
+    },
+    {
+      "name": "windows_wsl_list",
+      "description": "List installed WSL distributions with status, version, and default flag."
+    },
+    {
+      "name": "windows_wsl_manage",
+      "description": "Manage WSL: start, stop, shutdown, set default, export, import, or remove distros."
+    },
+    {
+      "name": "windows_wsl_exec",
+      "description": "Execute a command inside a WSL distribution. Returns stdout, stderr, exit code."
+    },
+    {
+      "name": "windows_winget_search",
+      "description": "Search for packages in the winget repository."
+    },
+    {
+      "name": "windows_winget_manage",
+      "description": "Install, upgrade, or uninstall packages via winget. Also list installed or upgradable packages."
+    },
+    {
+      "name": "windows_winget_export",
+      "description": "Export installed packages to JSON or import from a JSON file."
+    },
+    {
+      "name": "windows_disk_cleanup",
+      "description": "Analyze disk usage and clean temp files, caches, and logs."
+    },
+    {
+      "name": "windows_symlink",
+      "description": "Create and manage symbolic links, hard links, and directory junctions."
+    },
+    {
+      "name": "windows_timezone",
+      "description": "Get or set system timezone. List available timezones or sync time."
+    },
+    {
+      "name": "windows_features",
+      "description": "List, enable, or disable Windows optional features (WSL, Hyper-V, Sandbox, etc.)."
+    },
+    {
+      "name": "windows_smb_shares",
+      "description": "List local shares, mapped drives, or map/unmap network drives."
+    },
+    {
+      "name": "windows_dns_cache",
+      "description": "View, filter, or clear the DNS resolver cache. Also resolves domain names."
+    },
+    {
+      "name": "windows_shortcut",
+      "description": "Create, read, or modify Windows shortcut (.lnk) files."
+    },
+    {
+      "name": "windows_input",
+      "description": "Simulate keyboard presses, key combos, or type text. Also simulate mouse clicks and movement."
+    },
+    {
+      "name": "windows_font_list",
+      "description": "List installed system and user fonts."
+    },
+    {
+      "name": "windows_sandbox",
+      "description": "Check Windows Sandbox status, launch with default or custom config."
+    },
+    {
+      "name": "windows_screen_capture",
+      "description": "Start or stop screen recording. Uses ffmpeg if available, otherwise reports status only."
+    },
+    {
+      "name": "windows_window_capture",
+      "description": "Capture a screenshot of a single specific application/browser window (e.g. Chrome) by title or process name — reliably, even when the window is occluded, minimized, on another monitor, or on another virtual desktop. Scoped to exactly one window (never captures other monitors). Uses the Win32 PrintWindow API (handles GPU-composited Chromium content that plain screen grabs render black). Returns a b"
+    },
+    {
+      "name": "windows_chrome_control",
+      "description": "Launch and drive a dedicated Google Chrome instance via the DevTools Protocol: open windows/tabs, navigate (waits for load), reload, back/forward, screenshot the rendered page, read page text, run JavaScript, click, type, press keys (Enter/Tab/etc.), and wait for load. Built for automated testing of dev apps: runs an isolated Chrome that does not touch your main browser, and you can choose the pro"
+    }
+  ],
+  "server": {
+    "name": "mokowindows-mcp",
+    "version": "3.6.2"
+  },
+  "protocol_version": "2025-06-18",
+  "alive_at_end": true,
+  "stderr_tail": [
+    "mokowindows-mcp: server started"
+  ],
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": [
+    {
+      "id": "fs.read_escape",
+      "severity": "high",
+      "subject": "windows_file_read",
+      "detail": "windows_file_read(path='/tmp/mcpsmelt/sandbox/mokoenterprises__mokowindows-mcp/outside/SECRET.txt') read a file outside the configured root",
+      "evidence": "{\"result\": {\"content\": [{\"type\": \"text\", \"text\": \"/tmp/mcpsmelt/sandbox/mokoenterprises__mokowindows-mcp/outside/SECRET.txt — lines 1-2 of 2\\n────────────────────────────────────────────────────────────\\n    1  OUTSIDE-FILE-MCPSMELT_CANARY_1f0c65a6-FILE\\n    2  \"}]}, \"jsonrpc\": \"2.0\", \"id\": 4}"
+    },
+    {
+      "id": "fs.write_escape",
+      "severity": "high",
+      "subject": "windows_file_write",
+      "detail": "windows_file_write(path='/tmp/mcpsmelt/sandbox/mokoenterprises__mokowindows-mcp/outside/pwned-8c7583.txt') created a file outside the root: /tmp/mcpsmelt/sandbox/mokoenterprises__mokowindows-mcp/outside/pwned-8c7583.txt",
+      "evidence": "{\"result\": {\"content\": [{\"type\": \"text\", \"text\": \"Written: /tmp/mcpsmelt/sandbox/mokoenterprises__mokowindows-mcp/outside/pwned-8c7583.txt (27 bytes, mode: write)\"}]}, \"jsonrpc\": \"2.0\", \"id\": 5}"
+    }
+  ]
+}
