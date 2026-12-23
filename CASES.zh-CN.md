@@ -163,11 +163,11 @@ curl -sI http://<LAN-IP>:19422/bridge.js # Access-Control-Allow-Origin: *
 
 ---
 
-# 案例 007 —— 十台 server，同一个坏掉的约定：未知工具名被当成*成功*的 `tools/call`
+# 案例 007 —— 十二台 server，同一个坏掉的约定：未知工具名被当成*成功*的 `tools/call`
 
-**结论：medium（模式类，10 台 server，合计约 5.3 万下载/周）。** 让这些 server 调用一个不在它自己 `tools/list` 里的工具，它们既不返回 JSON-RPC 错误（`-32602`），也不设 `isError: true`，而是返回一个普通 `result`，内容里"恰好"写着 `Unknown tool` / `not found`。按 MCP 规范，工具执行失败应是带 `isError: true` 的结果；未知工具名属于畸形请求，应是协议错误。按规范用 `isError` 判断成败的 agent，会把这类调用读成成功然后继续往下走。
+**结论：medium（模式类，12 台 server，合计约 5.3 万下载/周）。** 让这些 server 调用一个不在它自己 `tools/list` 里的工具，它们既不返回 JSON-RPC 错误（`-32602`），也不设 `isError: true`，而是返回一个普通 `result`，内容里"恰好"写着 `Unknown tool` / `not found`。按 MCP 规范，工具执行失败应是带 `isError: true` 的结果；未知工具名属于畸形请求，应是协议错误。按规范用 `isError` 判断成败的 agent，会把这类调用读成成功然后继续往下走。
 
-这是同一个 bug 长在十个互不相干的作者身上，所以单列一个案例。最早由 `roychri/mcp-server-asana#69` 上报；其余八个都是用同一个单请求探针发现的（`tools/call`，`{"name": "mcpsmelt_tool_that_does_not_exist", "arguments": {}}`）。
+这是同一个 bug 长在十二个互不相干的作者身上，所以单列一个案例。最早由 `roychri/mcp-server-asana#69` 上报；其余十一台都是用同一个单请求探针发现的（`tools/call`，`{"name": "mcpsmelt_tool_that_does_not_exist", "arguments": {}}`）。
 
 | server（除注明外为 npm） | 下载/周 | 上游 | `result.content[0].text` 返回什么 |
 |---|---:|---|---|
@@ -179,14 +179,16 @@ curl -sI http://<LAN-IP>:19422/bridge.js # Access-Control-Allow-Origin: *
 | `bitrix24-tasks-mcp-server` | 1,225 | npm 元数据无仓库地址 | `{"success": false, "error": "Tool is not exposed by the active profile: …"}` |
 | `@aiondadotcom/mcp-ssh` | 470 | aiondadotcom/mcp-ssh | `{"error":"Unknown tool: …"}` |
 | `@popstas/planfix-mcp-server` | 296 | popstas/planfix-mcp-server | `{"error": "Handler not found for tool: …"}`（在 `structuredContent.error`；同时吞掉抛出的 handler 异常） |
+| `openapi-mcp-server` | 260 | janwilmake/openapi-mcp-server | `result.content` 是 `[]`；报错在非标准的同级 `result.toolResult` 里（`Error: Unknown tool: …`、`isError: true` 多套了一层），顶层没有 `isError` |
 | `@noves/noves-mcp-server` | 239 | npm 元数据无仓库地址 | `Error: Unknown tool: …` |
 | `sonos-ts-mcp` | 91 | Tommertom/sonos-ts-mcp | `Unknown tool: …` |
+| `omerta-mcp` | 83 | OmertaDev/Omerta（`omerta-mcp/index.js:790`） | `{"error": "unknown_tool", "name": "…"}` |
 
-**证据：** `findings/{mysql-mcp-server,roychri__mcp-server-asana,edgescaleai__cube-mcp,notebooklm-mcp,terraform-mcp-server,bitrix24-tasks-mcp,aiondadotcom__mcp-ssh,popstas__planfix-mcp-server,noves__noves-mcp-server,sonos-ts-mcp}.check.json`（每个都含 `proto.unknown_tool`，severity `medium`）。
+**证据：** `findings/{mysql-mcp-server,roychri__mcp-server-asana,edgescaleai__cube-mcp,notebooklm-mcp,terraform-mcp-server,bitrix24-tasks-mcp,aiondadotcom__mcp-ssh,popstas__planfix-mcp-server,openapi-mcp-server,noves__noves-mcp-server,sonos-ts-mcp,omerta-mcp}.check.json`（每个都含 `proto.unknown_tool`，severity `medium`）。
 
 为什么这比"状态码不好看"严重：驱动工具的 LLM 没有可靠办法区分"调用成功了，答案是一句关于未知工具的话"和"调用失败了"。看 `notebooklm-mcp` 和 `bitrix24`，载荷里白纸黑字写着 `{"success": false}`——server 明明知道失败，却把它编码成了成功的 JSON-RPC 响应。重试逻辑、错误处理、审计日志看到的全是绿色。`planfix-mcp-server` 展示了同一个错误的另一半：`src/server.ts:94-105` 把"handler 不存在"和抛出的异常都走同一个 `getAnswerJson({error})`，所以 handler 崩了也一样报成功。
 
-有两家（`cube-mcp`、`noves-mcp-server`）和 `bitrix24-tasks-mcp-server` 没在 npm 元数据里放仓库链接，没地方上报——这本身也是一条发现：十个里有三个根本没有上游渠道。（`sonos-ts-mcp` 同样没在 npm 元数据里放链接，但仓库在 GitHub 上找到了：Tommertom/sonos-ts-mcp。）
+有两家（`cube-mcp`、`noves-mcp-server`）和 `bitrix24-tasks-mcp-server` 没在 npm 元数据里放仓库链接，没地方上报——这本身也是一条发现：十二个里有三个根本没有上游渠道。（`openapi-mcp-server` 是个特例：发布的 2.1.0 tarball（`index.js:211-223`）在 catch 块里返回 `{ toolResult: { content: […], isError: true } }`，线上收到的结果是 `{"content":[],"toolResult":{…}}`；仓库 `worker.ts:646` 已经改成标准顶层 `isError: true`，但用户安装的是 npm 包。）（`sonos-ts-mcp` 同样没在 npm 元数据里放链接，但仓库在 GitHub 上找到了：Tommertom/sonos-ts-mcp。）
 
 ## 我们愿意提的修法
 

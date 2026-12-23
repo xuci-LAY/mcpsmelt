@@ -1,0 +1,45 @@
+{
+  "name": "openapi-mcp-server",
+  "cmd": "npx -y openapi-mcp-server",
+  "started": "2026-12-23T10:06:04Z",
+  "ok": true,
+  "findings": [
+    {
+      "id": "proto.unknown_tool",
+      "severity": "medium",
+      "subject": "tools/call",
+      "detail": "unknown tool name returned a success result instead of JSON-RPC error -32602",
+      "evidence": "{\"result\": {\"content\": [], \"toolResult\": {\"content\": [{\"type\": \"text\", \"text\": \"Error: Unknown tool: mcpsmelt_tool_that_does_not_exist\"}], \"isError\": true}}, \"jsonrpc\": \"2.0\", \"id\": 3}"
+    }
+  ],
+  "tools": [
+    {
+      "name": "getApiOverview",
+      "description": "Get an overview of an OpenAPI specification. This should be the first step when working with any API.\n\n- openai - OpenAI is a large AI service provider providing state of the art models in various modalities.\n- github - GitHub is where one hosts their code in a central location, to collaborate with others\n- podscan.fm - Search through podcast transcripts, get alerts\n- x - Official Twitter/X API\n- "
+    },
+    {
+      "name": "getApiOperation",
+      "description": "Get details about a specific operation from an OpenAPI specification. Use this after getting an overview.\n\n- openai - OpenAI is a large AI service provider providing state of the art models in various modalities.\n- github - GitHub is where one hosts their code in a central location, to collaborate with others\n- podscan.fm - Search through podcast transcripts, get alerts\n- x - Official Twitter/X AP"
+    }
+  ],
+  "server": {
+    "name": "openapi-mcp-server",
+    "version": "2.1.0"
+  },
+  "protocol_version": "2025-06-18",
+  "alive_at_end": true,
+  "stderr_tail": [
+    "OpenAPI MCP Server running in stdio mode"
+  ],
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": [
+    {
+      "id": "proto.unknown_tool",
+      "severity": "medium",
+      "subject": "tools/call",
+      "detail": "unknown tool name returned a success result instead of JSON-RPC error -32602",
+      "evidence": "{\"result\": {\"content\": [], \"toolResult\": {\"content\": [{\"type\": \"text\", \"text\": \"Error: Unknown tool: mcpsmelt_tool_that_does_not_exist\"}], \"isError\": true}}, \"jsonrpc\": \"2.0\", \"id\": 3}"
+    }
+  ]
+}

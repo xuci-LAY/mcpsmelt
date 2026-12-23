@@ -7,7 +7,7 @@
 
 ## Show HN
 
-**标题：** Show HN: Mcpsmelt —— 我用行为探针查了 908 个 MCP server：489 个干净、12 个 medium + 10 个 low、368 个没测成
+**标题：** Show HN: Mcpsmelt —— 我用行为探针查了 944 个 MCP server：502 个干净、14 个 medium + 10 个 low、389 个没测成
 
 **正文：**
 
@@ -20,13 +20,13 @@ MCP server 的安装量已经很吓人了：`@modelcontextprotocol/server-pdf`�
 所以做了这个：零依赖的 MCP client，拉起 server、握手、枚举工具，跑六类探针（schema 合规、未知工具协议错误、
 路径读/写逃逸、回环 SSRF、金丝雀泄露，以及 transport：监听地址 / 鉴权 / CORS）。每条发现都带原始 JSON-RPC 报文和最小复现。
 
-当前账本（908 个 server，2026-12-23）：
+当前账本（944 个 server，2026-12-23）：
 
-- **489 个 clean (probed)** —— 包含全部参考实现、`mcp-server-git`、`mcp-server-time`、
+- **502 个 clean (probed)** —— 包含全部参考实现、`mcp-server-git`、`mcp-server-time`、
   `chrome-devtools-mcp`（370 万/周，38 个工具），以及 npm 与 PyPI 下载榜前列的大部分 server。
   clean 的意思是"这六类探针没抓到东西"，永远不是"安全"。
 
-- **22 条 finding：12 个 medium + 10 个 low。** medium 分三种形态：
+- **24 条 finding：14 个 medium + 10 个 low。** medium 分三种形态：
 
   1. **本不该存在的网络监听。** `@modelcontextprotocol/server-pdf`（270 万/周）监听 `0.0.0.0:3001`，
      `initialize`/`tools/list` 无鉴权即答，还带 `Access-Control-Allow-Origin: *`——它自己的日志都在警告这件事。
@@ -34,13 +34,14 @@ MCP server 的安装量已经很吓人了：`@modelcontextprotocol/server-pdf`�
      issue：modelcontextprotocol/ext-apps#912，修法 PR #913。`infy-mcp-playwright` 根本不是 MCP stdio server：
      它的 bin 起的是一个 Express 应用，监听 `0.0.0.0:3000`、无鉴权，`POST /run-test` 直接驱动真实浏览器。
 
-  2. **坏掉的错误约定，十台。** `tools/call` 传一个不在 `tools/list` 里的工具名，回来的却是 JSON-RPC **result**，
+  2. **坏掉的错误约定，十二台。** `tools/call` 传一个不在 `tools/list` 里的工具名，回来的却是 JSON-RPC **result**，
      错误被埋在文本里、没有 `isError: true`，而不是 `-32602` 协议错误——于是按 `isError` 分支的客户端会把它当成功调用读。
-     十台 server、十个互不相干的作者：`mysql-mcp-server`（36,011/周）、`@roychri/mcp-server-asana`（5,926/周，
+     十二台 server、十二个互不相干的作者：`mysql-mcp-server`（36,011/周）、`@roychri/mcp-server-asana`（5,926/周，
      issue roychri/mcp-server-asana#69）、`@edgescaleai/cube-mcp`（4,764/周）、`notebooklm-mcp`（2,705/周）、
      `terraform-mcp-server`（1,382/周）、`bitrix24-tasks-mcp-server`（1,225/周）、`@aiondadotcom/mcp-ssh`（470/周）、
-     `@popstas/planfix-mcp-server`（296/周）、`@noves/noves-mcp-server`（239/周）、`sonos-ts-mcp`（91/周）
-     ——合计约 5.3 万下载/周。十台里有三台在 npm 元数据里根本没放仓库链接，连地方都没法提。
+     `@popstas/planfix-mcp-server`（296/周）、`openapi-mcp-server`（260/周，报错被套在多余的 `toolResult` 键里、顶层无 `isError`）、
+     `@noves/noves-mcp-server`（239/周）、`sonos-ts-mcp`（91/周）、`omerta-mcp`（83/周）
+     ——合计约 5.3 万下载/周。十二台里有三台在 npm 元数据里根本没放仓库链接，连地方都没法提。
 
   3. **更小的网络暴露。** `nextcloud-mcp-server`（14,337/周）默认 `run` 会在 `0.0.0.0:9090` 起一个无鉴权的 Prometheus
      metrics 端口（19 KB 指标，非回环网卡可达），而它的 MCP 应用本身乖乖绑在 `127.0.0.1:8000`。
@@ -58,13 +59,13 @@ MCP server 的安装量已经很吓人了：`@modelcontextprotocol/server-pdf`�
   `@regle/mcp-server`（462/周，11/11）；常见根因是 `server.tool(name, schema, handler)` 把描述位占给了 Zod shape。
   还有一台 31 个工具的 `inputSchema.type` 全是 `null`，而规范要的是 `"object"`。
 
-- **26 条 not a finding（按设计）** —— `desktop-commander` 这类整机文件/终端工具本就没有可逃的目录边界；
+- **29 条 not a finding（按设计）** —— `desktop-commander` 这类整机文件/终端工具本就没有可逃的目录边界；
   `mcp-proxy`（87.7 万/周）和 `supergateway`（11.7 万/周）默认就把包着的 stdio server 暴露到所有网卡，且文档写明；
   `agentation-mcp` 绑 `*:4747` 但对非回环与外来 Origin 答 `403`；`@llmindset/hf-mcp-server` 开 `*:3000` 但带 Host 白名单；
   `mcpo`（13.4 万/周）绑 `127.0.0.1:8000`，但 `--cors-allow-origins` 默认 `*`；浏览器/无障碍/抓取类工具
   （如 `markitdown-mcp`、`zion-mcp`）打开调用方给的 URL，是它们的本职工作。
 
-- **368 个没测成** —— 152 个需要凭据，134 个起不来（没有 `bin`、Node 版本不对、缺配置），82 个超时。
+- **389 个没测成** —— 156 个需要凭据，145 个起不来（没有 `bin`、Node 版本不对、缺配置），88 个超时。
   它们标的是 untested，不是 clean。后来有一轮把 42 个凭据报错的用假环境变量重跑了一遍，其中 22 个能握手、并探针测成 clean。
 
 **上游到目前为止的回应。** 六个 issue 都还 OPEN、没有回复，所以我不宣称赢了任何一条：modelcontextprotocol/ext-apps#912（+ PR #913）、
@@ -88,7 +89,7 @@ sujeet0414/Infy_mcp_playwright#2、timjuenemann/wikipedia-mcp#1。有一条 11 �
 
 ## r/mcp
 
-**标题：** 我用六类行为探针查了 908 个 MCP server —— 489 个干净、12 个 medium + 10 个 low、368 个没测成
+**标题：** 我用六类行为探针查了 944 个 MCP server —— 502 个干净、14 个 medium + 10 个 low、389 个没测成
 
 正文同上，末尾加一句："如果你是某个 server 的维护者、想让它在账本里，回仓库地址和启动命令就行；
 我会跑一遍并公开结果，clean 也照发。"

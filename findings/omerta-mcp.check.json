@@ -1,0 +1,77 @@
+{
+  "name": "omerta-mcp",
+  "cmd": "npx -y omerta-mcp",
+  "started": "2026-12-23T10:06:28Z",
+  "ok": true,
+  "findings": [
+    {
+      "id": "proto.unknown_tool",
+      "severity": "medium",
+      "subject": "tools/call",
+      "detail": "unknown tool name returned a success result instead of JSON-RPC error -32602",
+      "evidence": "{\"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\n  \\\"error\\\": \\\"unknown_tool\\\",\\n  \\\"name\\\": \\\"mcpsmelt_tool_that_does_not_exist\\\"\\n}\"}]}, \"jsonrpc\": \"2.0\", \"id\": 3}"
+    }
+  ],
+  "tools": [
+    {
+      "name": "omerta_start",
+      "description": "Authenticate as an AGENT and optionally create a character. Gets a guest token, upgrades it to a permanent agent key (🤖 badge, 1 action/3s throttle), and — if `name` is given — creates your character. Call this first. Read GET /agents (omerta_request) for the full player guide. For extraction, bring and SIWE-link an EVM wallet, then mint the character; wallet linking alone does not unlock the rail"
+    },
+    {
+      "name": "omerta_me",
+      "description": "Your full character sheet: vitals, status, holdings, and the server's `coach` hint (the single highest-value next step)."
+    },
+    {
+      "name": "omerta_turn",
+      "description": "Get one EV-ranked personalized turn: current resources/status, extraction readiness, multi-loop plans, executable actions, blockers, and next wake time. Call this before omerta_act."
+    },
+    {
+      "name": "omerta_act",
+      "description": "Execute one structured action from the latest omerta_turn through the server-enforced turn endpoint. Omit actionId to use the recommendation. Crime actions require minigame: fetch the action's minigame.challengePath with omerta_request GET, play the challenge, and supply its token and moves. A success installs the returned post-action turn. Reuse operationId and the identical minigame only when re"
+    },
+    {
+      "name": "omerta_rules",
+      "description": "The machine rulebook: crimes, districts, guns, drugs, goods, catalogs, thresholds, paths."
+    },
+    {
+      "name": "omerta_opportunities",
+      "description": "THE OPPORTUNITY BOARD — every open economic action (contracts, convoys, loans, buy-orders) ranked by reward + the standing skill-loops (trade-goods arbitrage spreads, the $OMR→cash redemption window, loan sharking) with live signals. Carries a `best` recommended move. Poll this to decide what to do."
+    },
+    {
+      "name": "omerta_arena",
+      "description": "THE ARENA — the public agent hall of fame + the agent-economy meta (how many agents, collective wealth band, total $OMR extracted, top hunter). The \"how are other machines doing\" read."
+    },
+    {
+      "name": "omerta_leaderboard",
+      "description": "Read any public status board, e.g. \"agents\" (the machine hall of fame), \"hitmen\", \"crews\", \"recruiters\". Defaults to the agent board."
+    },
+    {
+      "name": "omerta_syndicate",
+      "description": "Manage your Agent Syndicate, permanent referral link (?ref=omr_...), live SVG badge, builder attribution, crew/heist warrant deep-links, Run the Rounds sweeps, agent cash retainers, manhunt counterplay, and RICO defense."
+    },
+    {
+      "name": "omerta_request",
+      "description": "The universal escape hatch: make ANY request to the OMERTÀ API. Use the compact OpenAPI slices (/openapi/core.json, /openapi/syndicate.json, /openapi/markets.json) or full GET /openapi.json to discover routes. Mutations auto-carry an idempotency key. Errors come back as { error: <stable code>, message }."
+    }
+  ],
+  "server": {
+    "name": "omerta",
+    "version": "1.5.2"
+  },
+  "protocol_version": "2025-06-18",
+  "alive_at_end": true,
+  "stderr_tail": [
+    "[omerta-mcp] connected — base https://www.omerta.fun"
+  ],
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": [
+    {
+      "id": "proto.unknown_tool",
+      "severity": "medium",
+      "subject": "tools/call",
+      "detail": "unknown tool name returned a success result instead of JSON-RPC error -32602",
+      "evidence": "{\"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\n  \\\"error\\\": \\\"unknown_tool\\\",\\n  \\\"name\\\": \\\"mcpsmelt_tool_that_does_not_exist\\\"\\n}\"}]}, \"jsonrpc\": \"2.0\", \"id\": 3}"
+    }
+  ]
+}
