@@ -1,0 +1,38 @@
+name: sync-files
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-files.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch files
+        run: |
+          set -e
+          fetch() {
+            for i in 1 2 3 4 5 6; do
+              if curl -fsSL --connect-timeout 20 --max-time 120 "$1" -o "$2"; then return 0; fi
+              echo "retry $i for $2"; sleep 5
+            done
+            return 1
+          }
+          fetch 'https://aka.doubaocdn.com/s/CbZviUqwLT' LEDGER.md
+          fetch 'https://aka.doubaocdn.com/s/UkWiexCf7l' LEDGER.zh-CN.md
+          fetch 'https://aka.doubaocdn.com/s/s8EiA3dneA' CASES.md
+          fetch 'https://aka.doubaocdn.com/s/M31FpCKXgz' CASES.zh-CN.md
+          fetch 'https://aka.doubaocdn.com/s/phfgUyM0VC' findings/sonos-ts-mcp.check.json
+          fetch 'https://aka.doubaocdn.com/s/TuDdVDO0wJ' findings/sonos-ts-mcp.raw.jsonl
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || git commit -m 'Round 17: ledger 836 -> 872, Case 007 -> ten servers, Case 008 + sonos-ts-mcp evidence'
+          git push
