@@ -1,0 +1,189 @@
+{
+ "generated_from": "findings/*.check.json + *.raw.jsonl initialize results, joined to data/ledger.json by probe command",
+ "servers_that_completed_initialize": 544,
+ "servers_with_instructions": {
+  "servers": 198,
+  "percent_of_servers": 36.4
+ },
+ "servers_without_instructions": {
+  "servers": 346,
+  "percent_of_servers": 63.6
+ },
+ "instructions_length_chars": {
+  "median": 1247.0,
+  "p25": 554,
+  "p75": 2211,
+  "p90": 4492,
+  "max": 46436,
+  "min": 40
+ },
+ "length_buckets": {
+  "under_100": 7,
+  "100_to_499": 36,
+  "500_to_999": 44,
+  "1000_to_4999": 95,
+  "5000_and_over": 16
+ },
+ "servers_with_instructions_by_protocol_version": {
+  "2024-11-05": 5,
+  "2025-06-18": 193
+ },
+ "overlap_with_annotations": {
+  "servers_with_instructions_that_annotate_no_tool": 46,
+  "servers_without_instructions_that_annotate_no_tool": 217
+ },
+ "keyword_mentions_among_servers_with_instructions": {
+  "confirm": 37,
+  "credential": 22,
+  "token": 35,
+  "secret": 15,
+  "security": 8,
+  "privacy": 1,
+  "permission": 15,
+  "sensitive": 5,
+  "prompt": 18,
+  "inject": 4,
+  "untrusted": 4,
+  "do not": 62,
+  "don't": 11
+ },
+ "download_weight": {
+  "servers_with_instructions": {
+   "servers": 198,
+   "servers_with_download_number": 185,
+   "weekly_downloads": 3902142,
+   "percent_of_weekly_downloads": 14.3
+  },
+  "servers_without_instructions": {
+   "servers": 346,
+   "servers_with_download_number": 322,
+   "weekly_downloads": 23331320,
+   "percent_of_weekly_downloads": 85.7
+  }
+ },
+ "top10_by_weekly_downloads_among_servers_with_instructions": [
+  {
+   "slug": "mcp-proxy-for-aws",
+   "pkg": "mcp-proxy-for-aws",
+   "weekly_downloads": 424870,
+   "instructions_chars": 515
+  },
+  {
+   "slug": "zereight__mcp-gitlab",
+   "pkg": "@zereight/mcp-gitlab",
+   "weekly_downloads": 271298,
+   "instructions_chars": 979
+  },
+  {
+   "slug": "mcp-grafana",
+   "pkg": "mcp-grafana",
+   "weekly_downloads": 190978,
+   "instructions_chars": 2909
+  },
+  {
+   "slug": "azure__mcp",
+   "pkg": "@azure/mcp",
+   "weekly_downloads": 185061,
+   "instructions_chars": 2327
+  },
+  {
+   "slug": "supabase__mcp-server-supabase",
+   "pkg": "@supabase/mcp-server-supabase",
+   "weekly_downloads": 179937,
+   "instructions_chars": 1318
+  },
+  {
+   "slug": "firecrawl-mcp",
+   "pkg": "firecrawl-mcp",
+   "weekly_downloads": 176613,
+   "instructions_chars": 1638
+  },
+  {
+   "slug": "nx-mcp",
+   "pkg": "nx-mcp",
+   "weekly_downloads": 137472,
+   "instructions_chars": 702
+  },
+  {
+   "slug": "netlify-mcp",
+   "pkg": "@netlify/mcp",
+   "weekly_downloads": 133143,
+   "instructions_chars": 927
+  },
+  {
+   "slug": "hypic-retouchpro",
+   "pkg": "@hypic/retouchpro-mcp",
+   "weekly_downloads": 119387,
+   "instructions_chars": 4620
+  },
+  {
+   "slug": "softeria__ms-365-mcp-server",
+   "pkg": "@softeria/ms-365-mcp-server",
+   "weekly_downloads": 110250,
+   "instructions_chars": 2024
+  }
+ ],
+ "top10_longest_instructions": [
+  {
+   "slug": "mastergo__magic-mcp",
+   "pkg": "@mastergo/magic-mcp",
+   "instructions_chars": 46436,
+   "weekly_downloads": 2846
+  },
+  {
+   "slug": "microsoft__clarity-mcp-server",
+   "pkg": "@microsoft/clarity-mcp-server",
+   "instructions_chars": 23589,
+   "weekly_downloads": 20918
+  },
+  {
+   "slug": "infranodus-mcp",
+   "pkg": "infranodus-mcp-server",
+   "instructions_chars": 16892,
+   "weekly_downloads": 2291
+  },
+  {
+   "slug": "meshy-ai__meshy-mcp-server",
+   "pkg": "@meshy-ai/meshy-mcp-server",
+   "instructions_chars": 13615,
+   "weekly_downloads": 28789
+  },
+  {
+   "slug": "preceptai__mcp-server",
+   "pkg": "@preceptai/mcp-server",
+   "instructions_chars": 9518,
+   "weekly_downloads": 1165
+  },
+  {
+   "slug": "nodatachat__mcp",
+   "pkg": "@nodatachat/mcp",
+   "instructions_chars": 9153,
+   "weekly_downloads": 11012
+  },
+  {
+   "slug": "remembrance-ai__mcp-server",
+   "pkg": "@remembrance-ai/mcp-server",
+   "instructions_chars": 8966,
+   "weekly_downloads": 589
+  },
+  {
+   "slug": "runpod-mcp-env",
+   "pkg": "@runpod/mcp-server",
+   "instructions_chars": 8904,
+   "weekly_downloads": 7671
+  },
+  {
+   "slug": "senado-br-mcp",
+   "pkg": "senado-br-mcp",
+   "instructions_chars": 7844,
+   "weekly_downloads": 575
+  },
+  {
+   "slug": "protakeoff-mcp-server",
+   "pkg": "protakeoff-mcp-server",
+   "instructions_chars": 7780,
+   "weekly_downloads": 102
+  }
+ ],
+ "note": "`instructions` is an optional initialize-result string the spec lets clients add to the system prompt; not sending one is not a defect and the spec sets no length limit. Keyword counts are substring matches on lowercased text, not a judgement of quality or safety. Downloads are per-package weekly figures."
+}

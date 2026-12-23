@@ -39,7 +39,7 @@ $ python3 check.py --cmd "node dist/index.js"    # 探针 + 传输，一条结�
 
 完整账本：[`LEDGER.md`](LEDGER.md) · [`LEDGER.zh-CN.md`](LEDGER.zh-CN.md)；专题：[`CASES.md`](CASES.md) / [`CASES.zh-CN.md`](CASES.zh-CN.md)。
 
-机器可读版：[`data/ledger.csv`](data/ledger.csv) · [`data/ledger.json`](data/ledger.json)（`python3 export_ledger.py` 重新生成）。模式分析：[`ANALYSIS.md`](ANALYSIS.md) / [`ANALYSIS.zh-CN.md`](ANALYSIS.zh-CN.md)。工具面统计（541 个 server、20,334 个工具）：[`data/tool_surface.json`](data/tool_surface.json)（`python3 tool_surface.py`）。协议、能力与工具注解统计：[`data/capability_surface.json`](data/capability_surface.json)（`python3 capability_surface.py`）；按下载量加权的注解覆盖率：[`data/annotation_weight.json`](data/annotation_weight.json)（`python3 annotation_weight.py`）。
+机器可读版：[`data/ledger.csv`](data/ledger.csv) · [`data/ledger.json`](data/ledger.json)（`python3 export_ledger.py` 重新生成）。模式分析：[`ANALYSIS.md`](ANALYSIS.md) / [`ANALYSIS.zh-CN.md`](ANALYSIS.zh-CN.md)。工具面统计（541 个 server、20,334 个工具）：[`data/tool_surface.json`](data/tool_surface.json)（`python3 tool_surface.py`）。协议、能力与工具注解统计：[`data/capability_surface.json`](data/capability_surface.json)（`python3 capability_surface.py`）；按下载量加权的注解覆盖率：[`data/annotation_weight.json`](data/annotation_weight.json)（`python3 annotation_weight.py`）。 server 自带的 `instructions` 字段统计：[`data/instructions_surface.json`](data/instructions_surface.json)（`python3 instructions_surface.py`）。短文：[`NOTES/annotations-and-instructions.zh-CN.md`](NOTES/annotations-and-instructions.zh-CN.md) · [English](NOTES/annotations-and-instructions.md)。
 
 **24 个问题长什么样**
 
