@@ -1,0 +1,341 @@
+{
+  "name": "node-red-mcp-server",
+  "cmd": "npx -y node-red-mcp-server",
+  "started": "2026-12-23T05:04:30Z",
+  "ok": true,
+  "findings": [
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "get-flows",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "update-flows",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "get-flow",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "update-flow",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "list-tabs",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "create-flow",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "delete-flow",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "get-flows-state",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "set-flows-state",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "get-flows-formatted",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "visualize-flows",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "inject",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "get-nodes",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "get-node-info",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "toggle-node-module",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "find-nodes-by-type",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "search-nodes",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "get-settings",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "get-diagnostics",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "api-help",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    }
+  ],
+  "tools": [
+    {
+      "name": "get-flows",
+      "description": ""
+    },
+    {
+      "name": "update-flows",
+      "description": ""
+    },
+    {
+      "name": "get-flow",
+      "description": ""
+    },
+    {
+      "name": "update-flow",
+      "description": ""
+    },
+    {
+      "name": "list-tabs",
+      "description": ""
+    },
+    {
+      "name": "create-flow",
+      "description": ""
+    },
+    {
+      "name": "delete-flow",
+      "description": ""
+    },
+    {
+      "name": "get-flows-state",
+      "description": ""
+    },
+    {
+      "name": "set-flows-state",
+      "description": ""
+    },
+    {
+      "name": "get-flows-formatted",
+      "description": ""
+    },
+    {
+      "name": "visualize-flows",
+      "description": ""
+    },
+    {
+      "name": "inject",
+      "description": ""
+    },
+    {
+      "name": "get-nodes",
+      "description": ""
+    },
+    {
+      "name": "get-node-info",
+      "description": ""
+    },
+    {
+      "name": "toggle-node-module",
+      "description": ""
+    },
+    {
+      "name": "find-nodes-by-type",
+      "description": ""
+    },
+    {
+      "name": "search-nodes",
+      "description": ""
+    },
+    {
+      "name": "get-settings",
+      "description": ""
+    },
+    {
+      "name": "get-diagnostics",
+      "description": ""
+    },
+    {
+      "name": "api-help",
+      "description": ""
+    }
+  ],
+  "server": {
+    "name": "node-red-mcp-server",
+    "version": "1.0.0"
+  },
+  "protocol_version": "2025-06-18",
+  "alive_at_end": true,
+  "stderr_tail": [],
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": [
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "get-flows",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "update-flows",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "get-flow",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "update-flow",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "list-tabs",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "create-flow",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "delete-flow",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "get-flows-state",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "set-flows-state",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "get-flows-formatted",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "visualize-flows",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "inject",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "get-nodes",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "get-node-info",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "toggle-node-module",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "find-nodes-by-type",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "search-nodes",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "get-settings",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "get-diagnostics",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "api-help",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    }
+  ]
+}
