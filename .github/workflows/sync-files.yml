@@ -16,10 +16,17 @@ jobs:
       - name: Fetch files
         run: |
           set -e
-          curl -fsSL 'https://aka.doubaocdn.com/s/iSDUIwZrOp' -o LEDGER.md
-          curl -fsSL 'https://aka.doubaocdn.com/s/sqwX22jSNu' -o LEDGER.zh-CN.md
-          curl -fsSL 'https://aka.doubaocdn.com/s/6ccrEVAM0x' -o findings/noves__noves-mcp-server.check.json
-          curl -fsSL 'https://aka.doubaocdn.com/s/fgrNz8nKvM' -o findings/noves__noves-mcp-server.raw.jsonl
+          fetch() {
+            for i in 1 2 3 4 5 6; do
+              if curl -fsSL --connect-timeout 20 --max-time 120 "$1" -o "$2"; then return 0; fi
+              echo "retry $i for $2"; sleep 5
+            done
+            return 1
+          }
+          fetch 'https://aka.doubaocdn.com/s/iSDUIwZrOp' LEDGER.md
+          fetch 'https://aka.doubaocdn.com/s/sqwX22jSNu' LEDGER.zh-CN.md
+          fetch 'https://aka.doubaocdn.com/s/6ccrEVAM0x' findings/noves__noves-mcp-server.check.json
+          fetch 'https://aka.doubaocdn.com/s/fgrNz8nKvM' findings/noves__noves-mcp-server.raw.jsonl
       - name: Commit
         run: |
           git config user.name 'github-actions[bot]'
