@@ -108,7 +108,7 @@ recv ← {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"Unk
 
 **结论：low。** stdio 二进制用不带 host 的 `httpServer.listen(port)` 启动 devtools 桥，Node 因此绑所有网卡，而浏览器只需要 localhost。无 Host/Origin 校验、无 token：从局域网 IP 访问，`/__devtools_status` 与 `/bridge.js`（带 `Access-Control-Allow-Origin: *`）回 `200`，无凭据 WebSocket 升级回 `101`；所有路径都被代理给它自动探测到的 dev server。
 
-**上游：** https://github.com/DmitriyGolub/threejs-devtools-mcp（issue 尚未提交）。
+**上游：** https://github.com/DmitriyGolub/threejs-devtools-mcp（issue #11 已于 2026-12-23 提交）。
 
 **测试版本：** 0.5.0，stdio bin（`npx -y threejs-devtools-mcp`），Linux。
 
@@ -135,3 +135,28 @@ curl -sI http://<LAN-IP>:19422/bridge.js # Access-Control-Allow-Origin: *
 **证据：** `findings/simple-loki-mcp.check.json`、`findings/simple-loki-mcp.descriptions.txt`。
 
 修法：三个工具都用 `server.tool(name, description, schema, handler)` 补上第二个参数 description。
+
+
+---
+
+# 案例 005 —— `notebooklm-mcp`（npm，2,705 下载/周）
+
+**结论：medium。** 对不在 `tools/list` 里的工具名调 `tools/call`，返回的是普通 JSON-RPC `result`，文本为 `{"success": false, "error": "Unknown tool: …"}`——没有 `isError: true`，也不是 `-32602`。按 `isError` 判断失败的客户端会把它当成功调用。与 `roychri/mcp-server-asana#69` 同类合同破坏。（PyPI 上的 `notebooklm-mcp-cli` 是另一个包。）
+
+**上游：** https://github.com/PleasePrompto/notebooklm-mcp —— **2026-09-10 已归档**，GitHub 创建 issue 返回 `403 Repository was archived`，没有上报渠道。源码 `src/index.ts` 的 `default:` 分支（约 399 行）直接返回该 JSON。
+**测试版本：** 2.0.0，stdio（`npx -y notebooklm-mcp`），20 工具，Linux。
+**证据：** `findings/notebooklm-mcp.check.json`。
+
+修法（fork 后）：在 `default:` 分支 throw `new McpError(ErrorCode.InvalidParams, "Unknown tool: " + name)`，或至少给返回内容加 `isError: true`。
+
+---
+
+# 案例 006 —— `infy-mcp-playwright`（npm，121 下载/周）
+
+**结论：medium。** 自称 MCP Playwright server，但 `bin/cli.js` 只做 `require('../server.js')`，启动一个监听 `0.0.0.0:3000` 的 Express（`app.listen(PORT)`），无鉴权、无 Host/Origin 校验。`POST /run-test` 可驱动真实浏览器（`click`、`fill`、`press`、`screenshot`……）。按 MCP 客户端启动 stdio server 的方式跑，它永远不回 `initialize`，同时把 API 暴露给局域网。
+
+**上游：** https://github.com/sujeet0414/Infy_mcp_playwright（issue 尚未提交）。
+**测试版本：** 1.1.19，`npx -y infy-mcp-playwright`，Linux。
+**证据：** `findings/infy-mcp-playwright.check.json`（`transport.bind_all tcp/3000`，`alive_at_end: true`）。
+
+修法：要么提供真正的 stdio MCP 入口，要么绑定 `127.0.0.1` 并给 `/run-test` 加 token。
