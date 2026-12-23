@@ -1,0 +1,42 @@
+name: sync-files
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-files.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch files
+        run: |
+          set -e
+          fetch() {
+            for i in 1 2 3 4 5 6; do
+              if curl -fsSL --connect-timeout 20 --max-time 120 "$1" -o "$2"; then return 0; fi
+              echo "retry $i for $2"; sleep 5
+            done
+            return 1
+          }
+          fetch 'https://aka.doubaocdn.com/s/nT5g2eCZ19' LEDGER.md
+          fetch 'https://aka.doubaocdn.com/s/qhDPjp2PdM' LEDGER.zh-CN.md
+          fetch 'https://aka.doubaocdn.com/s/osrgcYLRmV' POST.md
+          fetch 'https://aka.doubaocdn.com/s/M65kmBpvdt' POST.zh-CN.md
+          fetch 'https://aka.doubaocdn.com/s/tPA2IHdrUs' findings/search-console-mcp.check.json
+          fetch 'https://aka.doubaocdn.com/s/fBTNVBgNsF' findings/search-console-mcp.raw.jsonl
+          fetch 'https://aka.doubaocdn.com/s/DAJxUbvUMY' findings/roku-mcp.check.json
+          fetch 'https://aka.doubaocdn.com/s/kM6MbaeuRV' findings/roku-mcp.raw.jsonl
+          fetch 'https://aka.doubaocdn.com/s/MLtE7g9TIR' findings/qdrant-api-mcp.check.json
+          fetch 'https://aka.doubaocdn.com/s/wLqiz1F0dh' findings/qdrant-api-mcp.raw.jsonl
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || git commit -m 'Round 18: ledger 872 -> 908 + evidence for 3 by-design probes; refresh launch drafts to 908'
+          git push
