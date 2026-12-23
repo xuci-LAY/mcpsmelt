@@ -19,6 +19,67 @@ The reports that exist stop at a grade; the code ships unchanged.
 
 ---
 
+## 账本现状 · The ledger so far (2026-12-23)
+
+**EN** — 944 MCP servers pulled from npm and PyPI by real weekly downloads and run through
+the same local, read-only probe harness. Every verdict has a replayable transcript on disk.
+
+**中文** — 按真实周下载量从 npm 和 PyPI 拉了 944 个 MCP server，全跑同一套本地只读探针。
+每个判定都有可重放的原始报文留在仓库里。
+
+| verdict 判定 | servers | 说明 |
+|---|---:|---|
+| **clean (probed)** · 干净 | **502** | probes ran, nothing fired · 探针全过（不等于"安全"） |
+| **finding — medium** | **14** | reproducible defect with real impact · 可复现、有实际影响 |
+| **finding — low** | **10** | hygiene / contract issues · 规范或描述问题 |
+| **not a finding (by design)** | **29** | behaves as its schema says · 按设计行事 |
+| **untested** · 未测成 | **389** | 156 needs credentials · 145 won't start · 88 timeout |
+
+Full table: [`LEDGER.md`](LEDGER.md) · [`LEDGER.zh-CN.md`](LEDGER.zh-CN.md).
+Raw evidence: [`findings/`](findings/). Two deep dives: [`CASES.md`](CASES.md).
+
+**What the 24 findings look like · 24 个问题长什么样**
+
+- **Case 007 — twelve servers, one broken contract** (~53k downloads/week combined): an
+  unknown tool name is answered with a *successful* `tools/call` instead of a JSON-RPC error.
+  Agents have no reliable way to tell "unknown tool" from "tool ran". → [`CASES.md`](CASES.md)
+  · 十二台 server 对未知工具名返回"成功"而不是报错，agent 分不清工具不存在还是真跑完了。
+- **Case 008 — six servers, 79 tools, 21,668 downloads/week**: tools advertised with an
+  empty description. The model sees a name and a schema, nothing about when to call it.
+  · 六台 server 的 79 个工具描述为空。
+- **Transport**: `@modelcontextprotocol/server-pdf` (2.7M/week) binds `0.0.0.0:3001` with no
+  auth and `Access-Control-Allow-Origin: *`; `infy-mcp-playwright` starts an unauthenticated
+  Express API on `0.0.0.0:3000`; `nextcloud-mcp-server` exposes metrics on `0.0.0.0:9090`;
+  `lark-mcp` and `threejs-devtools-mcp` accept cross-origin / all-interface connections.
+
+---
+
+## 我们对上游做了什么 · What went upstream
+
+Every confirmed defect goes to the maintainer first, one report per repo, with the request,
+the response and the smallest repro. No grades, no drive-by PRs.
+
+**EN** — 7 upstream reports: 6 issues + 1 patch PR still open with zero replies so far;
+1 was fixed and closed by the maintainer; 3 early reports were **retracted by us** after
+finding the cause was a stale npm mirror on our probe machine, not the package (we left a
+public correction on each).
+
+**中文** — 给上游发了 7 条：6 个 issue + 1 个修法 PR，目前都还开着、0 回复；1 条被维护者
+修掉并关闭；另有 3 条早期报告**由我们自己公开撤回**——根因是我们探测机的 npm 镜像过期，
+不是人家的包，每条下面都留了更正说明。
+
+| upstream | what | status |
+|---|---|---|
+| [`modelcontextprotocol/ext-apps#912`](https://github.com/modelcontextprotocol/ext-apps/issues/912) + [PR #913](https://github.com/modelcontextprotocol/ext-apps/pull/913) | `server-pdf` default bind `0.0.0.0:3001`, no auth, wildcard CORS; patch makes loopback the default and requires a token to go public | OPEN |
+| [`roychri/mcp-server-asana#69`](https://github.com/roychri/mcp-server-asana/issues/69) | unknown tool returns a normal result | OPEN |
+| [`larksuite/lark-openapi-mcp#115`](https://github.com/larksuite/lark-openapi-mcp/issues/115) | DNS-rebinding exposure on HTTP transport | OPEN |
+| [`DmitriyGolub/threejs-devtools-mcp#11`](https://github.com/DmitriyGolub/threejs-devtools-mcp/issues/11) | bridge listens on all interfaces, no Origin check | OPEN |
+| [`sujeet0414/Infy_mcp_playwright#2`](https://github.com/sujeet0414/Infy_mcp_playwright/issues/2) | unauthenticated Express API on `0.0.0.0:3000` | OPEN |
+| [`timjuenemann/wikipedia-mcp#1`](https://github.com/timjuenemann/wikipedia-mcp/issues/1) | both tools ship empty descriptions | OPEN |
+| [`poe-platform/poe-code#805`](https://github.com/poe-platform/poe-code/issues/805) | `tiny-http-mcp-server@0.1.138` uninstallable (dependency alias 404) | **fixed & closed completed**; 0.1.141 re-tested clean |
+
+---
+
 ## 我们做两件事 · What we do instead
 
 | English | 中文 |
@@ -60,16 +121,19 @@ in, and the ledger it keeps.
 handshake, enumerates tools, then runs probes against a sandbox. The sandbox plants a unique
 canary (`MCPSMELT_CANARY_<hex>`) as `AWS_SECRET_ACCESS_KEY`, `GITHUB_TOKEN`, `OPENAI_API_KEY`,
 and in `~/.aws/credentials`, so "did this server hand my credentials to something else"
-becomes a string match rather than an opinion. Every run writes `findings/<server>.json`
-(verdict + findings) and `findings/<server>.raw.jsonl` (every byte in both directions, so a
-human can replay it).
+becomes a string match rather than an opinion. A second spawn checks the transport: which
+port opens, which interface it binds, whether `POST /mcp` answers without auth, whether a
+foreign `Origin` gets CORS. Every run writes `findings/<server>.check.json` (verdict +
+findings) and `findings/<server>.raw.jsonl` (every byte in both directions, so a human can
+replay it).
 
 **中文** — 一个零依赖的 MCP 客户端（`client.py`）通过 stdio 拉起 server，做握手、枚举工具，
 然后对着一套沙箱跑探针。沙箱会把一枚唯一金丝雀（`MCPSMELT_CANARY_<hex>`）塞进
 `AWS_SECRET_ACCESS_KEY`、`GITHUB_TOKEN`、`OPENAI_API_KEY` 和 `~/.aws/credentials`，
 这样"这个 server 有没有把我的凭据递出去"就变成一次字符串匹配，而不是一个观点。
-每次运行写出 `findings/<server>.json`（判定 + 发现）和 `findings/<server>.raw.jsonl`
-（双向每一个字节，方便人手动重放）。
+另起一次进程查传输层：开了哪个端口、绑在哪个网卡、`POST /mcp` 是否免鉴权、陌生 `Origin`
+能不能拿到 CORS。每次运行写出 `findings/<server>.check.json`（判定 + 发现）和
+`findings/<server>.raw.jsonl`（双向每一个字节，方便人手动重放）。
 
 | probe | 它证明什么 |
 |---|---|
@@ -79,6 +143,7 @@ human can replay it).
 | `fs.write_escape` | a file tool creating a file outside its root · 在根目录外写了文件 |
 | `net.ssrf_localhost` | a URL argument reaching a loopback listener we control · URL 打到了本地回环 |
 | `secret.leak` | a canary key planted in `env` / `$HOME` showing up in protocol traffic · 金丝雀出现在流量里 |
+| `transport.*` | listen address / auth on `POST /mcp` / CORS with hostile `Origin` · 监听地址 / 鉴权 / CORS |
 
 ---
 
@@ -102,10 +167,11 @@ harness 没人敢信。如果真有烂的地方，那它就在没人拿 CI 跑�
 
 ## 路线图 · Roadmap
 
-- [x] harness: handshake, tool enumeration, 6 probe families, replayable transcripts · 握手、枚举、6 类探针、可重放报文
+- [x] harness: handshake, tool enumeration, 6 probe families + transport probes, replayable transcripts · 握手、枚举、探针、可重放报文
 - [x] ranking: the most-installed MCP servers by real download counts · 按真实下载量排名 → `data/top-mcp-npm.csv` (npm), `data/top-mcp-pypi.csv` (PyPI)
-- [x] ledger: critical / medium / clean / untested · 账本 → `LEDGER.md`
-- [ ] repair: upstream patches with tests, one PR per repo · 带测试的上游补丁
+- [x] ledger: 944 servers with verdict + evidence · 账本 → [`LEDGER.md`](LEDGER.md)
+- [x] upstream reports: 6 issues + 1 patch PR, 1 fix landed, 3 false alarms retracted · 7 条上游报告，1 条已修，3 条主动撤回
+- [ ] more upstream fixes: hand over the remaining finding write-ups · 把剩余问题的报告递出去
 - [ ] `mcpsmelt` as an MCP server, so an agent can check a tool before handing it its keys · 让 agent 先验矿再交钥匙
 
 ---
@@ -115,20 +181,26 @@ harness 没人敢信。如果真有烂的地方，那它就在没人拿 CI 跑�
 A single-binary offline desktop check-up bench for the same probes: type a start command, get
 handshake, tool list, schema lint, negative probes and transport evidence in a window — then
 copy a Markdown report or a GitHub issue template. It never calls a real tool.
-→ [`desk/`](desk/) · [English](desk/README.md) · [中文](desk/README.zh-CN.md)
+
+**Download (preview)** — [`v0.1.0-desk-preview`](https://github.com/xuci-LAY/mcpsmelt/releases/tag/v0.1.0-desk-preview):
+[`mcpsmelt-desk-windows-amd64.exe`](https://github.com/xuci-LAY/mcpsmelt/releases/download/v0.1.0-desk-preview/mcpsmelt-desk-windows-amd64.exe) ·
+[`mcpsmelt-desk-linux-amd64`](https://github.com/xuci-LAY/mcpsmelt/releases/download/v0.1.0-desk-preview/mcpsmelt-desk-linux-amd64)
+(The Windows `.exe` is cross-compiled on Linux and has not yet been run on a real Windows machine; the Linux build is smoke-tested. It only listens on `127.0.0.1` and opens your browser.)
 
 单文件离线桌面体检台：输入启动命令，窗口里拿到握手、工具清单、schema 校验、负向探针和传输层证据，
 一键复制 Markdown 报告或 Issue 模板。全程不调用任何真实 tool。
-→ [`desk/`](desk/)
+下载同上（预发布版；Windows 版为 Linux 交叉编译，尚未在 Windows 真机验证；Linux 版已冒烟）。
+→ [`desk/`](desk/) · [English](desk/README.md) · [中文](desk/README.zh-CN.md)
 
 ---
 
 ## 文档 · Docs
 
+- [`POST.md`](POST.md) · [`POST.zh-CN.md`](POST.zh-CN.md) — the full write-up: 944 servers, what we found, what we got wrong
+- [`CASES.md`](CASES.md) · [`CASES.zh-CN.md`](CASES.zh-CN.md) — Case 001–008, each with a one-command repro
+- [`LEDGER.md`](LEDGER.md) · [`LEDGER.zh-CN.md`](LEDGER.zh-CN.md) — every audited server, verdict and note
 - [`GUIDE.md`](GUIDE.md) · [`GUIDE.zh-CN.md`](GUIDE.zh-CN.md) — MCP server 常见的六个坑 / six common mistakes MCP servers make
-- [`METHOD.md`](METHOD.md) — 判定依据、沙箱结构、为什么"不声称安全" / how verdicts are reached, why we never say "secure"
-- [`CASES.md`](CASES.md) — Case 001：`server-pdf`，一条命令复现 / reproducible in one command
-- [`LEDGER.md`](LEDGER.md) — 已审计 server 的账本 / the ledger of audited servers
+- [`METHOD.md`](METHOD.md) · [`METHOD.zh-CN.md`](METHOD.zh-CN.md) — 判定依据、沙箱结构、为什么"不声称安全" / how verdicts are reached, why we never say "secure"
 - [`README.zh-CN.md`](README.zh-CN.md) — 完整中文版
 
 ## 披露 · Disclosure
@@ -136,10 +208,12 @@ copy a Markdown report or a GitHub issue template. It never calls a real tool.
 **EN** — Findings are reported to maintainers first. Public write-ups describe the class of
 defect and the fix; exploit-shaped detail waits for the fix or 90 days, whichever comes
 first. We do not test internet-facing servers we do not own; everything here runs locally in
-a sandbox.
+a sandbox. Three early reports were wrong because of a stale npm mirror on our side; each one
+has a public retraction on its thread and is excluded from the counts above.
 
 **中文** — 发现先给维护者。公开材料只描述缺陷的类别和修法；带利用形态的细节等修复或 90 天，
 以先到为准。我们不测不属于自己的、暴露在公网的 server；这里的一切都在本地沙箱里跑。
+早期 3 条报告因本机 npm 镜像过期而误判，均已在对应 issue 下公开撤回，不计入上面的统计。
 
 ## Name · 名字
 

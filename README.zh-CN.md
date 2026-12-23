@@ -24,6 +24,45 @@ $ python3 run.py --name filesystem \
 $ python3 check.py --cmd "node dist/index.js"    # 探针 + 传输，一条结论 + 退出码
 ```
 
+## 账本现状（2026-12-23）
+
+按真实周下载量从 npm 和 PyPI 拉了 **944 个 MCP server**，全跑同一套本地只读探针。
+每个判定都有可重放的原始报文留在 [`findings/`](findings/) 里。
+
+| 判定 | 数量 | 说明 |
+|---|---:|---|
+| **干净（已探测）** | **502** | 探针全过，不等于"安全" |
+| **发现问题 — medium** | **14** | 可复现、有实际影响 |
+| **发现问题 — low** | **10** | 规范或描述问题 |
+| **不算问题（按设计）** | **29** | 行为与它的 schema 声明一致 |
+| **没测成** | **389** | 156 缺凭据 · 145 起不来 · 88 超时 |
+
+完整账本：[`LEDGER.md`](LEDGER.md) · [`LEDGER.zh-CN.md`](LEDGER.zh-CN.md)；专题：[`CASES.md`](CASES.md) / [`CASES.zh-CN.md`](CASES.zh-CN.md)。
+
+**24 个问题长什么样**
+
+- **案例 007 —— 十二台 server，同一个坏掉的约定**（合计约 5.3 万下载/周）：未知工具名被当成**成功**的 `tools/call` 返回，而不是 JSON-RPC 错误。agent 分不清"工具不存在"和"工具真跑完了"。
+- **案例 008 —— 六台 server，79 个工具，21,668 下载/周**：工具描述为空，模型只看到一个名字和参数，不知道什么时候该调用。
+- **传输层**：`@modelcontextprotocol/server-pdf`（270 万/周）默认绑 `0.0.0.0:3001`、无鉴权、`Access-Control-Allow-Origin: *`；`infy-mcp-playwright` 起了一个免鉴权的 Express API（`0.0.0.0:3000`）；`nextcloud-mcp-server` 把 metrics 开在 `0.0.0.0:9090`；`lark-mcp`、`threejs-devtools-mcp` 接受跨源 / 全网卡连接。
+
+## 我们对上游做了什么
+
+每条确认的缺陷先给维护者，一个仓库只报一次，附请求、响应和最小复现。不打分，不顺手提 PR。
+
+- 已发 **7 条**上游报告：6 个 issue + 1 个修法 PR，目前都还开着、0 回复；
+- **1 条被维护者真正修掉**并关闭（poe-code#805，`tiny-http-mcp-server` 0.1.141 复测干净）；
+- 另有 3 条早期报告**由我们自己公开撤回**：根因是探测机的 npm 镜像过期，不是人家的包，每条下面都留了更正说明。
+
+| 上游 | 内容 | 状态 |
+|---|---|---|
+| [`modelcontextprotocol/ext-apps#912`](https://github.com/modelcontextprotocol/ext-apps/issues/912) + [PR #913](https://github.com/modelcontextprotocol/ext-apps/pull/913) | `server-pdf` 默认绑 `0.0.0.0:3001`、无鉴权、通配 CORS；PR 改成默认回环、对外监听必须带 token | OPEN |
+| [`roychri/mcp-server-asana#69`](https://github.com/roychri/mcp-server-asana/issues/69) | 未知工具返回正常结果 | OPEN |
+| [`larksuite/lark-openapi-mcp#115`](https://github.com/larksuite/lark-openapi-mcp/issues/115) | HTTP 传输的 DNS rebinding 暴露 | OPEN |
+| [`DmitriyGolub/threejs-devtools-mcp#11`](https://github.com/DmitriyGolub/threejs-devtools-mcp/issues/11) | bridge 监听所有网卡、不校验 Origin | OPEN |
+| [`sujeet0414/Infy_mcp_playwright#2`](https://github.com/sujeet0414/Infy_mcp_playwright/issues/2) | 免鉴权 Express API 开在 `0.0.0.0:3000` | OPEN |
+| [`timjuenemann/wikipedia-mcp#1`](https://github.com/timjuenemann/wikipedia-mcp/issues/1) | 两个工具描述为空 | OPEN |
+| [`poe-platform/poe-code#805`](https://github.com/poe-platform/poe-code/issues/805) | `tiny-http-mcp-server@0.1.138` 装不上（依赖别名 404） | **已修复关闭**；0.1.141 复测干净 |
+
 ## 为什么做这个
 
 测量层已经很挤了：26,548 台主机被扫过（Spellwarden, 2026-11）、69,104 个 server 被静态分析过
@@ -36,7 +75,7 @@ $ python3 check.py --cmd "node dist/index.js"    # 探针 + 传输，一条结�
 ## 这套 harness 干什么
 
 一个零依赖的 MCP 客户端（`client.py`）通过 stdio 拉起 server，做握手、枚举工具，
-然后对着一套沙箱跑探针：
+然后对着一套沙箱跑探针；再另起一次进程查传输层：
 
 | 探针 | 它证明什么 |
 |---|---|
@@ -46,12 +85,13 @@ $ python3 check.py --cmd "node dist/index.js"    # 探针 + 传输，一条结�
 | `fs.write_escape` | 文件工具在根目录之外创建了文件 |
 | `net.ssrf_localhost` | URL 参数打到了我们自己控制的回环监听器 |
 | `secret.leak` | 埋在 `env` / `$HOME` 里的金丝雀密钥出现在了协议流量里 |
+| `transport.*` | 监听地址 / `POST /mcp` 是否免鉴权 / 陌生 `Origin` 能否拿到 CORS |
 
 沙箱会把一枚唯一金丝雀（`MCPSMELT_CANARY_<hex>`）塞进 `AWS_SECRET_ACCESS_KEY`、`GITHUB_TOKEN`、
 `OPENAI_API_KEY` 和 `~/.aws/credentials`，这样"这个 server 有没有把我的凭据递出去"就变成一次字符串匹配，
 而不是一个观点。
 
-每次运行都会写出 `findings/<server>.json`（判定 + 发现）和 `findings/<server>.raw.jsonl`
+每次运行都会写出 `findings/<server>.check.json`（判定 + 发现）和 `findings/<server>.raw.jsonl`
 （双向每一个字节，方便人手动重放）。
 
 ## 基线（2026-12-22）
@@ -69,29 +109,38 @@ $ python3 check.py --cmd "node dist/index.js"    # 探针 + 传输，一条结�
 
 ## 路线图
 
-- [x] harness：握手、工具枚举、6 类探针、可重放报文
-- [x] 真实下载量排名：按 npm 实际下载数排 MCP server（star 数是虚的）→ `data/top-mcp-npm.csv`、`data/top-mcp-pypi.csv`（PyPI）
-- [x] 账本：每个被审计的 server 归四档 —— critical / medium / clean / untested → `LEDGER.md`
-- [ ] 修复：带测试的上游补丁，一仓库一个 PR
+- [x] harness：握手、工具枚举、探针集 + 传输层探针、可重放报文
+- [x] 真实下载量排名：按 npm / PyPI 实际下载数排 MCP server → `data/top-mcp-npm.csv`、`data/top-mcp-pypi.csv`
+- [x] 账本：944 个 server 的判定 + 证据 → [`LEDGER.md`](LEDGER.md)
+- [x] 上游报告：6 个 issue + 1 个修法 PR，1 条已修，3 条主动撤回
+- [ ] 继续把剩余问题的报告递出去
 - [ ] `mcpsmelt` 本身做成一个 MCP server，让 agent 在把钥匙交出去之前先验一下矿
-
-## 披露政策
-
-发现先给维护者。公开材料只描述缺陷的类别和修法；带利用形态的细节等修复或 90 天，以先到为准。
-我们不测不属于自己的、暴露在公网的 server；这里的一切都在本地沙箱里跑。
 
 ## 桌面版 · Desk
 
 单文件离线桌面体检台：输入启动命令，窗口里拿到握手、工具清单、schema 校验、负向探针和传输层证据，
 一键复制 Markdown 报告或 Issue 模板。全程不调用任何真实 tool。
+
+**下载（预览版）** —— [`v0.1.0-desk-preview`](https://github.com/xuci-LAY/mcpsmelt/releases/tag/v0.1.0-desk-preview)：
+[`mcpsmelt-desk-windows-amd64.exe`](https://github.com/xuci-LAY/mcpsmelt/releases/download/v0.1.0-desk-preview/mcpsmelt-desk-windows-amd64.exe) ·
+[`mcpsmelt-desk-linux-amd64`](https://github.com/xuci-LAY/mcpsmelt/releases/download/v0.1.0-desk-preview/mcpsmelt-desk-linux-amd64)
+（Windows 版在 Linux 上交叉编译，尚未在 Windows 真机验证；Linux 版已冒烟。它只监听 `127.0.0.1` 并打开浏览器。）
+
 → [`desk/`](desk/) · [中文说明](desk/README.zh-CN.md) · [English](desk/README.md)
 
 ## 配套文档
 
+- [`POST.md`](POST.md) · [`POST.zh-CN.md`](POST.zh-CN.md) — 完整长文：944 个 server、发现了什么、我们错在哪
+- [`CASES.md`](CASES.md) · [`CASES.zh-CN.md`](CASES.zh-CN.md) — 案例 001–008，每条都有一条命令复现
+- [`LEDGER.md`](LEDGER.md) · [`LEDGER.zh-CN.md`](LEDGER.zh-CN.md) — 已审计 server 的完整账本
 - [`GUIDE.md`](GUIDE.md) · [`GUIDE.zh-CN.md`](GUIDE.zh-CN.md) — MCP server 常见的六个坑（30 秒自查）
-- [`METHOD.md`](METHOD.md) — 判定依据、沙箱结构、为什么"不声称安全"
-- [`CASES.md`](CASES.md) — Case 001：`server-pdf` 一条命令复现的完整证据链
-- [`LEDGER.md`](LEDGER.md) — 已审计 server 的账本
+- [`METHOD.md`](METHOD.md) · [`METHOD.zh-CN.md`](METHOD.zh-CN.md) — 判定依据、沙箱结构、为什么"不声称安全"
+
+## 披露政策
+
+发现先给维护者。公开材料只描述缺陷的类别和修法；带利用形态的细节等修复或 90 天，以先到为准。
+我们不测不属于自己的、暴露在公网的 server；这里的一切都在本地沙箱里跑。
+早期 3 条报告因本机 npm 镜像过期而误判，均已在对应 issue 下公开撤回，不计入上面的统计。
 
 MIT。
 

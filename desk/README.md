@@ -32,7 +32,10 @@ Verdict is one of three words, never a score:
 
 ## Run it
 
-Download `mcpsmelt-desk-windows-amd64.exe` from the release / hand-off and double-click it.
+Download [`mcpsmelt-desk-windows-amd64.exe`](https://github.com/xuci-LAY/mcpsmelt/releases/download/v0.1.0-desk-preview/mcpsmelt-desk-windows-amd64.exe)
+(Linux: [`mcpsmelt-desk-linux-amd64`](https://github.com/xuci-LAY/mcpsmelt/releases/download/v0.1.0-desk-preview/mcpsmelt-desk-linux-amd64))
+from the [preview release](https://github.com/xuci-LAY/mcpsmelt/releases/tag/v0.1.0-desk-preview) and double-click it.
+The Windows build is cross-compiled on Linux and has not yet been run on a real Windows machine; the Linux build is smoke-tested.
 It starts a local server on `127.0.0.1` (random port), opens your browser, and never listens
 on anything else. Close the console window to quit. `mcpsmelt-desk -port 18123 -no-open` pins
 the port and skips opening the browser.

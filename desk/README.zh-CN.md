@@ -30,7 +30,7 @@ English: [README.md](README.md)
 
 ## 使用
 
-拿到 `mcpsmelt-desk-windows-amd64.exe` 后双击即可。它只在本机 `127.0.0.1` 的随机端口起服务并
+从[预览版 release](https://github.com/xuci-LAY/mcpsmelt/releases/tag/v0.1.0-desk-preview) 下载 [`mcpsmelt-desk-windows-amd64.exe`](https://github.com/xuci-LAY/mcpsmelt/releases/download/v0.1.0-desk-preview/mcpsmelt-desk-windows-amd64.exe)（Linux：[`mcpsmelt-desk-linux-amd64`](https://github.com/xuci-LAY/mcpsmelt/releases/download/v0.1.0-desk-preview/mcpsmelt-desk-linux-amd64)）后双击即可。Windows 版是在 Linux 上交叉编译的，尚未在 Windows 真机验证；Linux 版已冒烟。它只在本机 `127.0.0.1` 的随机端口起服务并
 打开浏览器，关掉控制台窗口即退出。`mcpsmelt-desk -port 18123 -no-open` 可以固定端口、不自动开浏览器。
 
 Windows 上测 `npx` 启动的 server 需要 `PATH` 里有 Node.js（和 `check.py` 一样）。
