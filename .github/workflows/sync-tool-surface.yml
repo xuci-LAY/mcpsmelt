@@ -1,0 +1,25 @@
+name: sync-tool-surface
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-tool-surface.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    if: contains(github.event.head_commit.message, 'Add sync-tool-surface workflow')
+    steps:
+      - uses: actions/checkout@v4
+      - name: download and copy
+        run: |
+          set -e
+          dl() { for i in 1 2 3 4 5 6; do curl -fsSL --retry 3 -o "$2" "$1" && return 0; sleep 5; done; return 1; }
+          dl https://aka.doubaocdn.com/s/gyoDQOyk1t tool_surface.py
+          dl https://aka.doubaocdn.com/s/aIFGcTYipZ data/tool_surface.json
+          dl https://aka.doubaocdn.com/s/HTUGIb8yqP ANALYSIS.md
+          dl https://aka.doubaocdn.com/s/RdCbef5ZtW ANALYSIS.zh-CN.md
+          dl https://aka.doubaocdn.com/s/JGzXmW28LP README.md
+          dl https://aka.doubaocdn.com/s/atiB9iuBJQ README.zh-CN.md
+      - run: git diff --stat
+      - run: git config user.name xuci-LAY && git config user.email 269715304+xuci-LAY@users.noreply.github.com && git add -A && git commit -m 'Add tool-surface stats over 541 servers and 20334 tools' && git push
