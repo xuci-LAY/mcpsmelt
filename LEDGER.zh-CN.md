@@ -7,7 +7,7 @@ English: [`LEDGER.md`](LEDGER.md)
 写明的设计）、**timeout**、**needs credentials**、**won't start**（包跑不起来）——后三种都算**没测**，
 绝不计进 clean。
 
-构建日期：2026-12-22（第十一轮 2026-12-23）。探针：schema · 未知工具协议错误 · 路径读/写逃逸 · 回环 SSRF · 金丝雀泄露。
+构建日期：2026-12-22（第十二轮 2026-12-23）。探针：schema · 未知工具协议错误 · 路径读/写逃逸 · 回环 SSRF · 金丝雀泄露。
 
 | server | 周下载量 | 工具数 | 判定 | 备注 |
 |---|---|---|---|---|
@@ -531,6 +531,42 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@ttoss/http-server-mcp` | 5,699 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `@vite-hub/mcp` | 5,055 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `@webpieces/mcp-server` | 6,498 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
+| `ast-mcp-server` | 590 | 17 | clean（已探测） |  |
+| `@remembrance-ai/mcp-server` | 589 | 48 | clean（已探测） |  |
+| `@tarve/mcp` | 588 | 0 | won't start（未测） | 需要位置参数：`tarve-mcp src/app.tsx` |
+| `joplin-mcp-server` | 587 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `@bucketeer/docs-local-mcp-server` | 580 | 0 | won't start（未测） | 缺内置文档索引：`Document index not found or failed to load … Please run "npm run build:index"` |
+| `@bit2me/mcp-server` | 579 | 0 | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
+| `@orellbuehler/holyarrs-mcp` | 569 | 0 | needs credentials（未测） | 握手前退出：`HOLYARRS_URL (or HOLYARRS_SERVER) and HOLYARRS_API_KEY environment variables are required` |
+| `@ash_j1997/ffmpeg-mcp-server` | 556 | 24 | clean（已探测） |  |
+| `@claudexor/mcp-server` | 553 | 0 | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
+| `@usethrottle/mcp` | 551 | 0 | needs credentials（未测） | 握手前退出：`throttle-mcp: no API key. Pass --api-key or set THROTTLE_API_KEY.` |
+| `@onlyoffice/docspace-mcp` | 548 | 25 | clean（已探测） |  |
+| `@mapcentia/gc2-mcp-server` | 545 | 172 | clean（已探测） |  |
+| `@stellarwp/learndash-mcp-server` | 510 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `@oneuptime/mcp-server` | 505 | 0 | won't start（未测） | sh 下 shebang 报错：`/usr/bin/env: ‘npx ts-node’: No such file or directory` |
+| `@microsoft/m365agentstoolkit-mcp` | 504 | 4 | clean（已探测） |  |
+| `jira-qmetry-mcp-server` | 503 | 93 | clean（已探测） |  |
+| `mcp-brave-search` | 488 | 0 | needs credentials（未测） | 握手前退出：`BRAVE_API_KEY environment variable is required` |
+| `mcp-opsgenie` | 483 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `polite-crawler-mcp` | 477 | 9 | clean（已探测） |  |
+| `@devilsdev/rag-mcp-server` | 477 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `@conto_finance/mcp-server` | 476 | 2 | clean（已探测） |  |
+| `@checkview/mcp-server` | 472 | 0 | needs credentials（未测） | 握手前退出：`Set CHECKVIEW_API_URL and CHECKVIEW_API_KEY` |
+| `@attackforge/mcp-server` | 470 | 0 | needs credentials（未测） | 握手前退出：`Error: Environment variable AF_HOSTNAME is required` |
+| `@aiondadotcom/mcp-ssh` | 470 | 7 | **finding (medium)** | 未知工具名（`mcpsmelt_tool_that_does_not_exist`）的 `tools/call` 返回了**成功**结果、文本 `{"error":"Unknown tool: …"}`——没有 `isError`、也不是 JSON-RPC `-32602`；仓库 aiondadotcom/mcp-ssh——见 `findings/aiondadotcom__mcp-ssh.check.json` |
+| `@felores/airtable-mcp-server` | 469 | 0 | needs credentials（未测） | 握手前退出：`AIRTABLE_API_KEY environment variable is required` |
+| `@regle/mcp-server` | 462 | 11 | **finding (low)** | 全部 **11 个工具**描述都是**空的**——`regle-list-documentation`、`regle-get-documentation`、`regle-search-documentation`……模型只能看到参数 schema；仓库 victorgarciaesgi/regle——见 `findings/regle__mcp-server.check.json` |
+| `frontrun-mcp-server` | 452 | 51 | clean（已探测） |  |
+| `@seline-analytics/mcp` | 441 | 0 | needs credentials（未测） | 握手前退出：`Missing Seline API key. Pass as arg, set SELINE_API_KEY` |
+| `@viberevert/mcp` | 440 | 0 | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
+| `mcp-server-redmine` | 433 | 0 | needs credentials（未测） | 握手前退出：`Set REDMINE_URL and REDMINE_API_KEY` |
+| `@pebbletek/cribl-mcp` | 430 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `qwksearch-mcp-server` | 420 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `secondbrainos-mcp-server` | 414 | 0 | won't start（未测） | 需要位置参数凭据：`Usage: secondbrainos-mcp USER_ID:USER_SECRET` |
+| `@authn8/mcp-server` | 414 | 5 | clean（已探测） |  |
+| `osint-mcp-server` | 413 | 37 | clean（已探测） |  |
+| `reciteme-accessibility-mcp-server` | 409 | 11 | clean（已探测） |  |
 | `node-red-mcp-server` | 839 | 20 | **finding (low)** | 全部 **20 个工具**描述都是**空的**（`server.tool(name, schema, handler)` 三参写法没给描述）——`get-flows`、`update-flows`、`inject`、`search-nodes`……模型只能看到参数 schema；仓库 karavaev-evgeniy/node-red-mcp-server——见 `findings/node-red-mcp-server.check.json` |
 | `@companygraph/mcp-server` | 839 | 0 | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `@lishenxydlgzs/aws-athena-mcp` | 831 | 0 | needs credentials（未测） | 握手前退出：`Error: OUTPUT_S3_PATH environment variable is required` |
@@ -686,6 +722,8 @@ English: [`LEDGER.md`](LEDGER.md)
 - 第十轮沿用同一关键词名录再测 36 个 server（账本 584 → 620：17 clean、0 finding、2 按设计、7 要凭据、7 起不来、3 超时）。两条探针命中都记为*not a finding（按设计）*：`momen-mcp`（1,361/周，52 工具）的 `fetch_api_doc` 抓了传入的 loopback URL——按 URL 抓网页/规范文档就是它的职责（与 `@websearch/mcp` 同类）；`@agent-infra/mcp-server-browser`（1,269/周，21 工具）的 `browser_navigate` 与 `browser_new_tab` 打开了传入的 loopback URL——浏览器自动化 server 导航到给定地址就是它的职责（与 Playwright 类 MCP 同类）。只需 `npx -y` 即通过：`@angelogiacco/elevenlabs-mcp-server` 620 工具、`@didit-protocol/mcp-server` 233、`@playcanvas/editor-mcp-server` 130、`@alchemy/mcp-server` 97、`@pandanpc/mcp-server` 84、`@sinch/mcp` 59、`finimpulse-mcp-server` 46、`@sharpe-terminal/mcp-server` 45、`@floriscornel/teams-mcp` 31、`@karakeep/mcp` 30、`hyperbrowser-mcp` 10、`@dialpad/dialtone-mcp-server` 7、`@hugeicons/mcp-server` 6、`@pnp/cli-microsoft365-mcp-server` 4、`@crscreditapi/finstack-mcp-server` 26、`@zeplin/mcp-server` 4、`@siemens/ix-mcp` 2。打包/启动问题：`@deepseek-ai/dsh-cua-mcp`、`affine-mcp-server`、`hand-mcp`、`@milaboratories/pl-mcp-server` 没有可执行入口；`@apono-io/apono-mcp` 需要 `--agent-type`，`@rushstack/mcp-server` 需要工作区根路径参数，`electron-mcp-server` 的 bin 在 sh 下报 `Syntax error: "(" unexpected`。合计：620 个 = 373 clean / 16 findings（8 medium + 8 low）/ 23 按设计 / 208 未测（78 要凭据、80 起不来、50 超时）。
 
 - 第十一轮沿用同一关键词名录再测 36 个 server（账本 620 → 656：16 clean、1 low finding、0 按设计、12 要凭据、3 起不来、4 超时）。新 low：`node-red-mcp-server` 1.0.2（839/周，20 工具）用三参 `server.tool(name, schema, handler)` 注册、**所有工具都没写描述**——`get-flows`、`update-flows`、`inject`、`search-nodes`、`get-diagnostics` 全部 20 个（仓库 karavaev-evgeniy/node-red-mcp-server）。只需 `npx -y` 即通过：`@macroforge/mcp-server` 5 工具、`propstack-mcp-server` 64、`@get-technology-inc/jamf-docs-mcp-server` 6、`@pubnub/mcp` 17、`@guandata/guanbi-mcp-server` 1、`narrarium-mcp-server` 82、`@donotdev/mcp-server` 17、`@relay-org/relay-mcp` 43、`@yjzf/mcp-server-yjzf` 61、`@agent-infra/mcp-server-commands` 2、`@r-huijts/strava-mcp-server` 30、`plantuml-mcp-server` 3、`@siemens/ix-mcp-vue` 2、`@openmbee/opensysml-mcp` 91、`@ezmodo/mcp-server` 127、`@ibm/ibmi-mcp-server` 1。打包/启动问题：`@companygraph/mcp-server` 没有可执行入口，`linkup-mcp-server` 与 `mcp-server-sqlite-npx` 需要位置参数。合计：656 个 = 389 clean / 17 findings（8 medium + 9 low）/ 23 按设计 / 227 未测（90 要凭据、83 起不来、54 超时）。
+
+- 第十二轮沿用同一关键词名录再测 36 个 server（账本 656 → 692：13 clean、1 medium + 1 low finding、0 按设计、8 要凭据、7 起不来、6 超时）。新 medium：`@aiondadotcom/mcp-ssh` 1.3.9（470/周，7 工具）对未知工具名的 `tools/call` 返回**成功**结果，文本 `{"error":"Unknown tool: …"}`——没有 `isError`、也不是 JSON-RPC `-32602`（仓库 aiondadotcom/mcp-ssh；与 `terraform-mcp-server` 同类）。新 low：`@regle/mcp-server` 1.31.0（462/周，11 工具）**全部 11 个工具描述为空**（仓库 victorgarciaesgi/regle）。只需 `npx -y` 即通过：`ast-mcp-server` 17 工具、`@remembrance-ai/mcp-server` 48、`@ash_j1997/ffmpeg-mcp-server` 24、`@onlyoffice/docspace-mcp` 25、`@mapcentia/gc2-mcp-server` 172、`@microsoft/m365agentstoolkit-mcp` 4、`jira-qmetry-mcp-server` 93、`polite-crawler-mcp` 9、`@conto_finance/mcp-server` 2、`frontrun-mcp-server` 51、`@authn8/mcp-server` 5、`osint-mcp-server` 37、`reciteme-accessibility-mcp-server` 11。打包/启动问题：`@bit2me/mcp-server`、`@claudexor/mcp-server`、`@viberevert/mcp` 没有可执行入口；`@tarve/mcp` 与 `secondbrainos-mcp-server` 需要位置参数；`@oneuptime/mcp-server` 的 shebang（`npx ts-node`）在 sh 下失败；`@bucketeer/docs-local-mcp-server` 发布包缺内置文档索引。合计：692 个 = 402 clean / 19 findings（9 medium + 10 low）/ 23 按设计 / 248 未测（98 要凭据、90 起不来、60 超时）。
 
 ## 这张表说明了什么
 

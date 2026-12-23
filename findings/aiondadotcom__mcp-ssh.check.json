@@ -1,0 +1,74 @@
+{
+  "name": "aiondadotcom__mcp-ssh",
+  "cmd": "npx -y @aiondadotcom/mcp-ssh",
+  "started": "2026-12-23T05:18:52Z",
+  "ok": true,
+  "findings": [
+    {
+      "id": "proto.unknown_tool",
+      "severity": "medium",
+      "subject": "tools/call",
+      "detail": "unknown tool name returned a success result instead of JSON-RPC error -32602",
+      "evidence": "{\"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"error\\\":\\\"Unknown tool: mcpsmelt_tool_that_does_not_exist\\\"}\"}]}, \"jsonrpc\": \"2.0\", \"id\": 3}"
+    }
+  ],
+  "tools": [
+    {
+      "name": "listKnownHosts",
+      "description": "Returns a consolidated list of all known SSH hosts, prioritizing ~/.ssh/config entries first, then additional hosts from ~/.ssh/known_hosts"
+    },
+    {
+      "name": "runRemoteCommand",
+      "description": "Executes a shell command on an SSH host. For long-running commands, increase the timeout parameter."
+    },
+    {
+      "name": "getHostInfo",
+      "description": "Returns all configuration details for an SSH host"
+    },
+    {
+      "name": "checkConnectivity",
+      "description": "Checks if an SSH connection to the host is possible"
+    },
+    {
+      "name": "uploadFile",
+      "description": "Uploads a local file to an SSH host"
+    },
+    {
+      "name": "downloadFile",
+      "description": "Downloads a file from an SSH host"
+    },
+    {
+      "name": "runCommandBatch",
+      "description": "Executes multiple shell commands sequentially on an SSH host"
+    }
+  ],
+  "server": {
+    "name": "mcp-ssh",
+    "version": "1.0.0"
+  },
+  "protocol_version": "2025-06-18",
+  "alive_at_end": true,
+  "stderr_tail": [
+    "Received callTool request for tool: uploadFile",
+    "Error executing tool uploadFile: Cannot read properties of undefined (reading 'lastIndexOf')",
+    "Received callTool request for tool: uploadFile",
+    "Error executing tool uploadFile: Cannot read properties of undefined (reading 'lastIndexOf')",
+    "Received callTool request for tool: downloadFile",
+    "Error executing tool downloadFile: Cannot read properties of undefined (reading 'lastIndexOf')",
+    "Received callTool request for tool: downloadFile",
+    "Error executing tool downloadFile: Cannot read properties of undefined (reading 'lastIndexOf')",
+    "Received callTool request for tool: downloadFile",
+    "Error executing tool downloadFile: Cannot read properties of undefined (reading 'lastIndexOf')"
+  ],
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": [
+    {
+      "id": "proto.unknown_tool",
+      "severity": "medium",
+      "subject": "tools/call",
+      "detail": "unknown tool name returned a success result instead of JSON-RPC error -32602",
+      "evidence": "{\"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"error\\\":\\\"Unknown tool: mcpsmelt_tool_that_does_not_exist\\\"}\"}]}, \"jsonrpc\": \"2.0\", \"id\": 3}"
+    }
+  ]
+}

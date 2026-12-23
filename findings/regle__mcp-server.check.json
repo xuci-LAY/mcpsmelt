@@ -1,0 +1,204 @@
+{
+  "name": "regle__mcp-server",
+  "cmd": "npx -y @regle/mcp-server",
+  "started": "2026-12-23T05:19:04Z",
+  "ok": true,
+  "findings": [
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "regle-list-documentation",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "regle-get-documentation",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "regle-get-usage-guide",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "regle-get-vuelidate-migration-guide",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "regle-search-documentation",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "regle-list-rules",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "regle-get-rule-reference",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "regle-list-validation-properties",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "regle-list-helpers",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "regle-get-helper-reference",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "regle-get-api-reference",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    }
+  ],
+  "tools": [
+    {
+      "name": "regle-list-documentation",
+      "description": ""
+    },
+    {
+      "name": "regle-get-documentation",
+      "description": ""
+    },
+    {
+      "name": "regle-get-usage-guide",
+      "description": ""
+    },
+    {
+      "name": "regle-get-vuelidate-migration-guide",
+      "description": ""
+    },
+    {
+      "name": "regle-search-documentation",
+      "description": ""
+    },
+    {
+      "name": "regle-list-rules",
+      "description": ""
+    },
+    {
+      "name": "regle-get-rule-reference",
+      "description": ""
+    },
+    {
+      "name": "regle-list-validation-properties",
+      "description": ""
+    },
+    {
+      "name": "regle-list-helpers",
+      "description": ""
+    },
+    {
+      "name": "regle-get-helper-reference",
+      "description": ""
+    },
+    {
+      "name": "regle-get-api-reference",
+      "description": ""
+    }
+  ],
+  "server": {
+    "name": "regle-mcp-server",
+    "version": "1.31.0",
+    "icons": [
+      {
+        "src": "https://reglejs.dev/logo_main.png"
+      }
+    ],
+    "title": "Regle MCP Server",
+    "websiteUrl": "https://reglejs.dev"
+  },
+  "protocol_version": "2025-06-18",
+  "alive_at_end": true,
+  "stderr_tail": [],
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": [
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "regle-list-documentation",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "regle-get-documentation",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "regle-get-usage-guide",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "regle-get-vuelidate-migration-guide",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "regle-search-documentation",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "regle-list-rules",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "regle-get-rule-reference",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "regle-list-validation-properties",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "regle-list-helpers",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "regle-get-helper-reference",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    },
+    {
+      "id": "schema.description",
+      "severity": "low",
+      "subject": "regle-get-api-reference",
+      "detail": "tool has empty description (model has nothing to decide on)"
+    }
+  ]
+}

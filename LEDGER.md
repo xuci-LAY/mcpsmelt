@@ -8,7 +8,7 @@ is not a certificate), **not a finding** (behaviour is the documented design of 
 **timeout**, **needs credentials**, or **won't start** — the last three are *not tested*, and
 are never counted as clean.
 
-Build dates: 2026-12-22 (eleventh pass 2026-12-23). Probes: schema · unknown-tool protocol error · path read/write escape ·
+Build dates: 2026-12-22 (twelfth pass 2026-12-23). Probes: schema · unknown-tool protocol error · path read/write escape ·
 loopback SSRF · canary leak.
 
 | server | weekly downloads | tools | verdict | note |
@@ -533,6 +533,42 @@ loopback SSRF · canary leak.
 | `@ttoss/http-server-mcp` | 5,699 | — | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
 | `@vite-hub/mcp` | 5,055 | — | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
 | `@webpieces/mcp-server` | 6,498 | — | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
+| `ast-mcp-server` | 590 | 17 | clean (probed) |  |
+| `@remembrance-ai/mcp-server` | 589 | 48 | clean (probed) |  |
+| `@tarve/mcp` | 588 | 0 | won't start (not tested) | requires a positional argument: `tarve-mcp src/app.tsx` |
+| `joplin-mcp-server` | 587 | 0 | timeout (not tested) | no output within 40 s; timeout waiting for initialize |
+| `@bucketeer/docs-local-mcp-server` | 580 | 0 | won't start (not tested) | bundled document index missing: `Document index not found or failed to load … Please run "npm run build:index"` |
+| `@bit2me/mcp-server` | 579 | 0 | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
+| `@orellbuehler/holyarrs-mcp` | 569 | 0 | needs credentials (not tested) | exits before handshake: `HOLYARRS_URL (or HOLYARRS_SERVER) and HOLYARRS_API_KEY environment variables are required` |
+| `@ash_j1997/ffmpeg-mcp-server` | 556 | 24 | clean (probed) |  |
+| `@claudexor/mcp-server` | 553 | 0 | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
+| `@usethrottle/mcp` | 551 | 0 | needs credentials (not tested) | exits before handshake: `throttle-mcp: no API key. Pass --api-key or set THROTTLE_API_KEY.` |
+| `@onlyoffice/docspace-mcp` | 548 | 25 | clean (probed) |  |
+| `@mapcentia/gc2-mcp-server` | 545 | 172 | clean (probed) |  |
+| `@stellarwp/learndash-mcp-server` | 510 | 0 | timeout (not tested) | no output within 40 s; timeout waiting for initialize |
+| `@oneuptime/mcp-server` | 505 | 0 | won't start (not tested) | shebang fails in sh: `/usr/bin/env: 'npx ts-node': No such file or directory` |
+| `@microsoft/m365agentstoolkit-mcp` | 504 | 4 | clean (probed) |  |
+| `jira-qmetry-mcp-server` | 503 | 93 | clean (probed) |  |
+| `mcp-brave-search` | 488 | 0 | needs credentials (not tested) | exits before handshake: `BRAVE_API_KEY environment variable is required` |
+| `mcp-opsgenie` | 483 | 0 | timeout (not tested) | no output within 40 s; timeout waiting for initialize |
+| `polite-crawler-mcp` | 477 | 9 | clean (probed) |  |
+| `@devilsdev/rag-mcp-server` | 477 | 0 | timeout (not tested) | no output within 40 s; timeout waiting for initialize |
+| `@conto_finance/mcp-server` | 476 | 2 | clean (probed) |  |
+| `@checkview/mcp-server` | 472 | 0 | needs credentials (not tested) | exits before handshake: `Set CHECKVIEW_API_URL and CHECKVIEW_API_KEY` |
+| `@attackforge/mcp-server` | 470 | 0 | needs credentials (not tested) | exits before handshake: `Error: Environment variable AF_HOSTNAME is required` |
+| `@aiondadotcom/mcp-ssh` | 470 | 7 | **finding (medium)** | unknown tool name (`mcpsmelt_tool_that_does_not_exist`) returns a **success** `tools/call` result with text `{"error":"Unknown tool: …"}` — no `isError`, not JSON-RPC `-32602`; repo aiondadotcom/mcp-ssh — see `findings/aiondadotcom__mcp-ssh.check.json` |
+| `@felores/airtable-mcp-server` | 469 | 0 | needs credentials (not tested) | exits before handshake: `AIRTABLE_API_KEY environment variable is required` |
+| `@regle/mcp-server` | 462 | 11 | **finding (low)** | all **11 tools** have an **empty description** — `regle-list-documentation`, `regle-get-documentation`, `regle-search-documentation`, … the model only sees parameter schemas; repo victorgarciaesgi/regle — see `findings/regle__mcp-server.check.json` |
+| `frontrun-mcp-server` | 452 | 51 | clean (probed) |  |
+| `@seline-analytics/mcp` | 441 | 0 | needs credentials (not tested) | exits before handshake: `Missing Seline API key. Pass as arg, set SELINE_API_KEY` |
+| `@viberevert/mcp` | 440 | 0 | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
+| `mcp-server-redmine` | 433 | 0 | needs credentials (not tested) | exits before handshake: `Set REDMINE_URL and REDMINE_API_KEY` |
+| `@pebbletek/cribl-mcp` | 430 | 0 | timeout (not tested) | no output within 40 s; timeout waiting for initialize |
+| `qwksearch-mcp-server` | 420 | 0 | timeout (not tested) | no output within 40 s; timeout waiting for initialize |
+| `secondbrainos-mcp-server` | 414 | 0 | won't start (not tested) | requires credentials as positional arguments: `Usage: secondbrainos-mcp USER_ID:USER_SECRET` |
+| `@authn8/mcp-server` | 414 | 5 | clean (probed) |  |
+| `osint-mcp-server` | 413 | 37 | clean (probed) |  |
+| `reciteme-accessibility-mcp-server` | 409 | 11 | clean (probed) |  |
 | `node-red-mcp-server` | 839 | 20 | **finding (low)** | all **20 tools** have an **empty description** (`server.tool(name, schema, handler)` omits it) — `get-flows`, `update-flows`, `inject`, `search-nodes`, … the model only sees the parameter schemas; repo karavaev-evgeniy/node-red-mcp-server — see `findings/node-red-mcp-server.check.json` |
 | `@companygraph/mcp-server` | 839 | 0 | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
 | `@lishenxydlgzs/aws-athena-mcp` | 831 | 0 | needs credentials (not tested) | exits before handshake: `Error: OUTPUT_S3_PATH environment variable is required` |
@@ -687,6 +723,8 @@ loopback SSRF · canary leak.
 - A tenth pass over the same keyword roster tested 36 more servers (ledger 584 → 620: 17 clean, 0 findings, 2 by-design, 7 needs credentials, 7 won't start, 3 timeout). Both probe hits are *not a finding (by design)*: `momen-mcp` (1,361/wk, 52 tools) — `fetch_api_doc` fetched the loopback URL it was handed, fetching a page/spec by URL is the tool's job (same as `@websearch/mcp`); `@agent-infra/mcp-server-browser` (1,269/wk, 21 tools) — `browser_navigate` and `browser_new_tab` opened the loopback URL, a browser automation server navigating where it is told (same category as the Playwright MCP servers). Clean rows with nothing beyond `npx -y`: `@angelogiacco/elevenlabs-mcp-server` 620 tools, `@didit-protocol/mcp-server` 233, `@playcanvas/editor-mcp-server` 130, `@alchemy/mcp-server` 97, `@pandanpc/mcp-server` 84, `@sinch/mcp` 59, `finimpulse-mcp-server` 46, `@sharpe-terminal/mcp-server` 45, `@floriscornel/teams-mcp` 31, `@karakeep/mcp` 30, `hyperbrowser-mcp` 10, `@dialpad/dialtone-mcp-server` 7, `@hugeicons/mcp-server` 6, `@pnp/cli-microsoft365-mcp-server` 4, `@crscreditapi/finstack-mcp-server` 26, `@zeplin/mcp-server` 4, `@siemens/ix-mcp` 2. Packaging breaks: `@deepseek-ai/dsh-cua-mcp`, `affine-mcp-server`, `hand-mcp`, `@milaboratories/pl-mcp-server` ship no executable; `@apono-io/apono-mcp` needs `--agent-type`, `@rushstack/mcp-server` needs a workspace root path argument, `electron-mcp-server`'s bin fails under sh (`Syntax error: "(" unexpected`). Totals: 620 servers = 373 clean / 16 findings (8 medium + 8 low) / 23 by design / 208 not tested (78 needs credentials, 80 won't start, 50 timeout).
 
 - An eleventh pass over the same keyword roster tested 36 more servers (ledger 620 → 656: 16 clean, 1 low finding, 0 by-design, 12 needs credentials, 3 won't start, 4 timeout). New low: `node-red-mcp-server` 1.0.2 (839/wk, 20 tools) registers every tool with the 3-argument `server.tool(name, schema, handler)` form and **no description at all** — `get-flows`, `update-flows`, `inject`, `search-nodes`, `get-diagnostics`, all 20 (repo karavaev-evgeniy/node-red-mcp-server). Clean rows with nothing beyond `npx -y`: `@macroforge/mcp-server` 5 tools, `propstack-mcp-server` 64, `@get-technology-inc/jamf-docs-mcp-server` 6, `@pubnub/mcp` 17, `@guandata/guanbi-mcp-server` 1, `narrarium-mcp-server` 82, `@donotdev/mcp-server` 17, `@relay-org/relay-mcp` 43, `@yjzf/mcp-server-yjzf` 61, `@agent-infra/mcp-server-commands` 2, `@r-huijts/strava-mcp-server` 30, `plantuml-mcp-server` 3, `@siemens/ix-mcp-vue` 2, `@openmbee/opensysml-mcp` 91, `@ezmodo/mcp-server` 127, `@ibm/ibmi-mcp-server` 1. Packaging breaks: `@companygraph/mcp-server` ships no executable, `linkup-mcp-server` and `mcp-server-sqlite-npx` need positional arguments. Totals: 656 servers = 389 clean / 17 findings (8 medium + 9 low) / 23 by design / 227 not tested (90 needs credentials, 83 won't start, 54 timeout).
+
+- A twelfth pass over the same keyword roster tested 36 more servers (ledger 656 → 692: 13 clean, 1 medium + 1 low finding, 0 by-design, 8 needs credentials, 7 won't start, 6 timeout). New medium: `@aiondadotcom/mcp-ssh` 1.3.9 (470/wk, 7 tools) answers `tools/call` for an unknown tool name with a **success** result carrying the text `{"error":"Unknown tool: …"}` — no `isError`, no JSON-RPC `-32602` (repo aiondadotcom/mcp-ssh; same class as `terraform-mcp-server`). New low: `@regle/mcp-server` 1.31.0 (462/wk, 11 tools) advertises **all 11 tools with an empty description** (repo victorgarciaesgi/regle). Clean rows with nothing beyond `npx -y`: `ast-mcp-server` 17 tools, `@remembrance-ai/mcp-server` 48, `@ash_j1997/ffmpeg-mcp-server` 24, `@onlyoffice/docspace-mcp` 25, `@mapcentia/gc2-mcp-server` 172, `@microsoft/m365agentstoolkit-mcp` 4, `jira-qmetry-mcp-server` 93, `polite-crawler-mcp` 9, `@conto_finance/mcp-server` 2, `frontrun-mcp-server` 51, `@authn8/mcp-server` 5, `osint-mcp-server` 37, `reciteme-accessibility-mcp-server` 11. Packaging breaks: `@bit2me/mcp-server`, `@claudexor/mcp-server`, `@viberevert/mcp` ship no executable; `@tarve/mcp` and `secondbrainos-mcp-server` need positional arguments; `@oneuptime/mcp-server`'s shebang (`npx ts-node`) fails under sh; `@bucketeer/docs-local-mcp-server` ships without its built document index. Totals: 692 servers = 402 clean / 19 findings (9 medium + 10 low) / 23 by design / 248 not tested (98 needs credentials, 90 won't start, 60 timeout).
 
 ## What the table says
 
