@@ -231,6 +231,18 @@ server 只有 51 个，所以很难凭整个 server 推断"可以自动放行"�
 的 server 的整份工具列表翻倍以上。报文字节数取决于 server 的 JSON 序列化与是否压缩空白；
 这里量的是保存下来的回包，不是基准测试。
 
+## 开了端口的 server：17 份传输面
+
+有些 MCP server 不止跑 stdio：它们会顺带起 HTTP、SSE、WebSocket 或 metrics 监听。探针观察到开过端口的 17 个 server，它们的绑定地址与实际接受行为都记在 [`data/transport_surface.json`](data/transport_surface.json)（`python3 transport_surface.py`）。判定对照的是 server 自己说明的行为：写明 `--host 0.0.0.0` 的代理算 by_design；只绑回环却对陌生 `Host` 头正常应答的，算 finding。
+
+- 17 个 server 开过端口：**finding 5、by_design 8、clean 4**。
+- **17 个里有 15 个不要求任何入站凭据。** 仅有的两个要求凭据的（`firecrawl-mcp`、`@launchdarkly/mcp-server`，都只在回环）均为 clean。
+- 观察到 Host/Origin 守卫的 6 个；没有（或未记录）的 10 个；不适用 1 个。
+- 5 个 finding 都没有 Host/Origin 守卫，合计 **275 万周下载**——其中 270 万来自 `@modelcontextprotocol/server-pdf`。
+- by_design 一组多是本就对外监听的网关/适配器（`mcp-proxy` npm 与 PyPI、`mcpo`、`supergateway`、`markitdown-mcp`、`@llmindset/hf-mcp-server`、`agentation-mcp`、`@letoribo/mcp-graphql-enhanced`）。其中两个仍值得再看一眼：`mcpo` 会带着 `Allow-Credentials: true` 反射任意 Origin；`@letoribo/mcp-graphql-enhanced` 在回环上有 Host/Origin 守卫，但 `PORT` 把它挪到 `0.0.0.0` 后守卫就没了。
+
+为什么重要：监听地址不是全部。这里有两个 server 只绑回环，却照样应答陌生 `Host`；有一个网关绑 `*`，但非回环请求一律 403。要看守卫，不只看地址。
+
 ## 给上游发了什么、结果如何
 
 一共提交过 10 条，结果也是记录的一部分：
