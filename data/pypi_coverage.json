@@ -75,48 +75,258 @@
     }
   },
   "unprobed": [
-    {"server": "mcp", "weekly_downloads": 98231161, "verdict": "not_in_ledger", "gap_kind": "sdk_or_types"},
-    {"server": "mcp-types", "weekly_downloads": 41061366, "verdict": "not_in_ledger", "gap_kind": "sdk_or_types"},
-    {"server": "fastmcp", "weekly_downloads": 38542377, "verdict": "not_in_ledger", "gap_kind": "sdk_or_types"},
-    {"server": "fastmcp-slim", "weekly_downloads": 38078605, "verdict": "not_in_ledger", "gap_kind": "sdk_or_types"},
-    {"server": "langchain-mcp-adapters", "weekly_downloads": 1775831, "verdict": "not_in_ledger", "gap_kind": "framework_or_library"},
-    {"server": "opentelemetry-instrumentation-mcp", "weekly_downloads": 495887, "verdict": "not_in_ledger", "gap_kind": "framework_or_library"},
-    {"server": "fastapi-mcp", "weekly_downloads": 283705, "verdict": "not_in_ledger", "gap_kind": "framework_or_library"},
-    {"server": "fastmcp-tasks", "weekly_downloads": 242767, "verdict": "not_in_ledger", "gap_kind": "framework_or_library"},
-    {"server": "postgres-mcp", "weekly_downloads": 166631, "verdict": "wont_start", "gap_kind": "wont_start"},
-    {"server": "databricks-mcp", "weekly_downloads": 116203, "verdict": "not_in_ledger", "gap_kind": "timeout"},
-    {"server": "ha-mcp", "weekly_downloads": 103366, "verdict": "needs_credentials", "gap_kind": "needs_credentials"},
-    {"server": "mcp-testing", "weekly_downloads": 91676, "verdict": "not_in_ledger", "gap_kind": "framework_or_library"},
-    {"server": "django-mcp-server", "weekly_downloads": 84775, "verdict": "not_in_ledger", "gap_kind": "timeout"},
-    {"server": "mcp-proxy-for-aws-cli", "weekly_downloads": 70406, "verdict": "not_in_ledger", "gap_kind": "framework_or_library"},
-    {"server": "fastmcp-extensions", "weekly_downloads": 56177, "verdict": "not_in_ledger", "gap_kind": "framework_or_library"},
-    {"server": "openinference-instrumentation-mcp", "weekly_downloads": 48040, "verdict": "not_in_ledger", "gap_kind": "framework_or_library"},
-    {"server": "mcpadapt", "weekly_downloads": 47733, "verdict": "not_in_ledger", "gap_kind": "framework_or_library"},
-    {"server": "pagerduty-mcp", "weekly_downloads": 41816, "verdict": "needs_credentials", "gap_kind": "needs_credentials"},
-    {"server": "logfire-mcp", "weekly_downloads": 41415, "verdict": "not_in_ledger", "gap_kind": "timeout"},
-    {"server": "elevenlabs-mcp", "weekly_downloads": 35527, "verdict": "needs_credentials", "gap_kind": "needs_credentials"},
-    {"server": "cisco-ai-mcp-scanner", "weekly_downloads": 34133, "verdict": "not_in_ledger", "gap_kind": "untested_server_like"},
-    {"server": "windows-mcp", "weekly_downloads": 30128, "verdict": "wont_start", "gap_kind": "wont_start"},
-    {"server": "serper-mcp-server", "weekly_downloads": 30022, "verdict": "wont_start", "gap_kind": "wont_start"},
-    {"server": "langchain-mcp-tools", "weekly_downloads": 22516, "verdict": "not_in_ledger", "gap_kind": "framework_or_library"},
-    {"server": "llama-index-tools-mcp", "weekly_downloads": 21897, "verdict": "not_in_ledger", "gap_kind": "framework_or_library"},
-    {"server": "mcp-google-sheets", "weekly_downloads": 20720, "verdict": "wont_start", "gap_kind": "wont_start"},
-    {"server": "chroma-mcp", "weekly_downloads": 19676, "verdict": "wont_start", "gap_kind": "wont_start"},
-    {"server": "mcp-server", "weekly_downloads": 17635, "verdict": "not_in_ledger", "gap_kind": "timeout"},
-    {"server": "mcp-use", "weekly_downloads": 16940, "verdict": "not_in_ledger", "gap_kind": "framework_or_library"},
-    {"server": "arcade-mcp-server", "weekly_downloads": 16906, "verdict": "wont_start", "gap_kind": "wont_start"},
-    {"server": "fast-agent-mcp", "weekly_downloads": 14835, "verdict": "not_in_ledger", "gap_kind": "untested_server_like"},
-    {"server": "falcon-mcp", "weekly_downloads": 14405, "verdict": "needs_credentials", "gap_kind": "needs_credentials"},
-    {"server": "awslabs-mcp-lambda-handler", "weekly_downloads": 14094, "verdict": "wont_start", "gap_kind": "wont_start"},
-    {"server": "mcp-agent", "weekly_downloads": 14002, "verdict": "not_in_ledger", "gap_kind": "framework_or_library"},
-    {"server": "uipath-mcp", "weekly_downloads": 10681, "verdict": "not_in_ledger", "gap_kind": "sdk_or_types"},
-    {"server": "office-powerpoint-mcp-server", "weekly_downloads": 9530, "verdict": "wont_start", "gap_kind": "wont_start"},
-    {"server": "unifi-mcp-shared", "weekly_downloads": 9051, "verdict": "not_in_ledger", "gap_kind": "timeout"},
-    {"server": "mcp-gee-sweet", "weekly_downloads": 5200, "verdict": "needs_credentials", "gap_kind": "needs_credentials"},
-    {"server": "ha-mcp-dev", "weekly_downloads": 4799, "verdict": "wont_start", "gap_kind": "wont_start"},
-    {"server": "github-mcp-extensions", "weekly_downloads": 3559, "verdict": "wont_start", "gap_kind": "wont_start"},
-    {"server": "ose-knowledge-mcp", "weekly_downloads": 1453, "verdict": "timeout", "gap_kind": "timeout"},
-    {"server": "mcpylib", "weekly_downloads": 79, "verdict": "not_in_ledger", "gap_kind": "framework_or_library"}
+    {
+      "server": "mcp",
+      "weekly_downloads": 98231161,
+      "verdict": "not_in_ledger",
+      "gap_kind": "sdk_or_types"
+    },
+    {
+      "server": "mcp-types",
+      "weekly_downloads": 41061366,
+      "verdict": "not_in_ledger",
+      "gap_kind": "sdk_or_types"
+    },
+    {
+      "server": "fastmcp",
+      "weekly_downloads": 38542377,
+      "verdict": "not_in_ledger",
+      "gap_kind": "sdk_or_types"
+    },
+    {
+      "server": "fastmcp-slim",
+      "weekly_downloads": 38078605,
+      "verdict": "not_in_ledger",
+      "gap_kind": "sdk_or_types"
+    },
+    {
+      "server": "langchain-mcp-adapters",
+      "weekly_downloads": 1775831,
+      "verdict": "not_in_ledger",
+      "gap_kind": "framework_or_library"
+    },
+    {
+      "server": "opentelemetry-instrumentation-mcp",
+      "weekly_downloads": 495887,
+      "verdict": "not_in_ledger",
+      "gap_kind": "framework_or_library"
+    },
+    {
+      "server": "fastapi-mcp",
+      "weekly_downloads": 283705,
+      "verdict": "not_in_ledger",
+      "gap_kind": "framework_or_library"
+    },
+    {
+      "server": "fastmcp-tasks",
+      "weekly_downloads": 242767,
+      "verdict": "not_in_ledger",
+      "gap_kind": "framework_or_library"
+    },
+    {
+      "server": "postgres-mcp",
+      "weekly_downloads": 166631,
+      "verdict": "wont_start",
+      "gap_kind": "wont_start"
+    },
+    {
+      "server": "databricks-mcp",
+      "weekly_downloads": 116203,
+      "verdict": "not_in_ledger",
+      "gap_kind": "timeout"
+    },
+    {
+      "server": "ha-mcp",
+      "weekly_downloads": 103366,
+      "verdict": "needs_credentials",
+      "gap_kind": "needs_credentials"
+    },
+    {
+      "server": "mcp-testing",
+      "weekly_downloads": 91676,
+      "verdict": "not_in_ledger",
+      "gap_kind": "framework_or_library"
+    },
+    {
+      "server": "django-mcp-server",
+      "weekly_downloads": 84775,
+      "verdict": "not_in_ledger",
+      "gap_kind": "timeout"
+    },
+    {
+      "server": "mcp-proxy-for-aws-cli",
+      "weekly_downloads": 70406,
+      "verdict": "not_in_ledger",
+      "gap_kind": "framework_or_library"
+    },
+    {
+      "server": "fastmcp-extensions",
+      "weekly_downloads": 56177,
+      "verdict": "not_in_ledger",
+      "gap_kind": "framework_or_library"
+    },
+    {
+      "server": "openinference-instrumentation-mcp",
+      "weekly_downloads": 48040,
+      "verdict": "not_in_ledger",
+      "gap_kind": "framework_or_library"
+    },
+    {
+      "server": "mcpadapt",
+      "weekly_downloads": 47733,
+      "verdict": "not_in_ledger",
+      "gap_kind": "framework_or_library"
+    },
+    {
+      "server": "pagerduty-mcp",
+      "weekly_downloads": 41816,
+      "verdict": "needs_credentials",
+      "gap_kind": "needs_credentials"
+    },
+    {
+      "server": "logfire-mcp",
+      "weekly_downloads": 41415,
+      "verdict": "not_in_ledger",
+      "gap_kind": "timeout"
+    },
+    {
+      "server": "elevenlabs-mcp",
+      "weekly_downloads": 35527,
+      "verdict": "needs_credentials",
+      "gap_kind": "needs_credentials"
+    },
+    {
+      "server": "cisco-ai-mcp-scanner",
+      "weekly_downloads": 34133,
+      "verdict": "not_in_ledger",
+      "gap_kind": "untested_server_like"
+    },
+    {
+      "server": "windows-mcp",
+      "weekly_downloads": 30128,
+      "verdict": "wont_start",
+      "gap_kind": "wont_start"
+    },
+    {
+      "server": "serper-mcp-server",
+      "weekly_downloads": 30022,
+      "verdict": "wont_start",
+      "gap_kind": "wont_start"
+    },
+    {
+      "server": "langchain-mcp-tools",
+      "weekly_downloads": 22516,
+      "verdict": "not_in_ledger",
+      "gap_kind": "framework_or_library"
+    },
+    {
+      "server": "llama-index-tools-mcp",
+      "weekly_downloads": 21897,
+      "verdict": "not_in_ledger",
+      "gap_kind": "framework_or_library"
+    },
+    {
+      "server": "mcp-google-sheets",
+      "weekly_downloads": 20720,
+      "verdict": "wont_start",
+      "gap_kind": "wont_start"
+    },
+    {
+      "server": "chroma-mcp",
+      "weekly_downloads": 19676,
+      "verdict": "wont_start",
+      "gap_kind": "wont_start"
+    },
+    {
+      "server": "mcp-server",
+      "weekly_downloads": 17635,
+      "verdict": "not_in_ledger",
+      "gap_kind": "timeout"
+    },
+    {
+      "server": "mcp-use",
+      "weekly_downloads": 16940,
+      "verdict": "not_in_ledger",
+      "gap_kind": "framework_or_library"
+    },
+    {
+      "server": "arcade-mcp-server",
+      "weekly_downloads": 16906,
+      "verdict": "wont_start",
+      "gap_kind": "wont_start"
+    },
+    {
+      "server": "fast-agent-mcp",
+      "weekly_downloads": 14835,
+      "verdict": "not_in_ledger",
+      "gap_kind": "untested_server_like"
+    },
+    {
+      "server": "falcon-mcp",
+      "weekly_downloads": 14405,
+      "verdict": "needs_credentials",
+      "gap_kind": "needs_credentials"
+    },
+    {
+      "server": "awslabs-mcp-lambda-handler",
+      "weekly_downloads": 14094,
+      "verdict": "wont_start",
+      "gap_kind": "wont_start"
+    },
+    {
+      "server": "mcp-agent",
+      "weekly_downloads": 14002,
+      "verdict": "not_in_ledger",
+      "gap_kind": "framework_or_library"
+    },
+    {
+      "server": "uipath-mcp",
+      "weekly_downloads": 10681,
+      "verdict": "not_in_ledger",
+      "gap_kind": "sdk_or_types"
+    },
+    {
+      "server": "office-powerpoint-mcp-server",
+      "weekly_downloads": 9530,
+      "verdict": "wont_start",
+      "gap_kind": "wont_start"
+    },
+    {
+      "server": "unifi-mcp-shared",
+      "weekly_downloads": 9051,
+      "verdict": "not_in_ledger",
+      "gap_kind": "timeout"
+    },
+    {
+      "server": "mcp-gee-sweet",
+      "weekly_downloads": 5200,
+      "verdict": "needs_credentials",
+      "gap_kind": "needs_credentials"
+    },
+    {
+      "server": "ha-mcp-dev",
+      "weekly_downloads": 4799,
+      "verdict": "wont_start",
+      "gap_kind": "wont_start"
+    },
+    {
+      "server": "github-mcp-extensions",
+      "weekly_downloads": 3559,
+      "verdict": "wont_start",
+      "gap_kind": "wont_start"
+    },
+    {
+      "server": "ose-knowledge-mcp",
+      "weekly_downloads": 1453,
+      "verdict": "timeout",
+      "gap_kind": "timeout"
+    },
+    {
+      "server": "mcpylib",
+      "weekly_downloads": 79,
+      "verdict": "not_in_ledger",
+      "gap_kind": "framework_or_library"
+    }
   ],
   "findings": [
     {
