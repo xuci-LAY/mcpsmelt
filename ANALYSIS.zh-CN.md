@@ -161,6 +161,30 @@ server 只有 51 个，所以很难凭整个 server 推断"可以自动放行"�
   `volcengine-kickart` 377,961（12）、`next-devtools-mcp` 257,099（4）、`agentation-mcp`
   146,500（9）、`launchdarkly-mcp` 128,874（30）。
 
+### 名字和提示对得上吗？
+
+把 `readOnlyHint` 与每个工具名的第一个动词交叉统计
+（[`data/annotation_plausibility.json`](data/annotation_plausibility.json)，
+`python3 annotation_plausibility.py`；纯启发式，没有调用任何工具）：
+
+- 6,577 个标了 `readOnlyHint: true` 的工具里：3,116 个（47.4%）以读动词开头（`get`、`list`、
+  `search`……），21 个（0.3%）以写动词开头（`create`、`set`、`apply`……），65 个（1.0%）以
+  产出型动词开头（`generate`、`render`、`draw`……），3,375 个（51.3%）的名字开头根本不是
+  可识别的英文动词。
+- 21 个写动词开头的基本都能在描述里解释成非变更：`login-status` 只是显示登录状态，
+  `merge_queue_info` 读取队列，`deployPlan` 是 dry-run，`apply_edits` 返回编辑后的文档，
+  `alert_center_list` 列通知。写动词名字 + `readOnlyHint: true` 值得人去读一眼描述，
+  本身不算缺陷。
+- 反方向少得多：5,201 个标 `readOnlyHint: false` 的工具里只有 249 个（4.8%）是读动词名字。
+  提示偏保守，不算错。
+- 这个样本里没出现显式自相矛盾：6,577 个 `readOnlyHint: true` 工具里 **0 个同时标了
+  `destructiveHint: true`**（4,798 个显式 false，1,779 个省略；而按规范 `destructiveHint`
+  只在 `readOnlyHint` 为 false 时才有意义，省略不构成矛盾）。
+
+这意味着什么：`readOnlyHint` 是 server 自述。声称只读的工具里有一半名字根本不是动词，
+个别读起来像写操作的，恰恰是信任提示的宿主会默默放行的那批。名字和提示都是自述，
+都不是检查。
+
 ## 给上游发了什么、结果如何
 
 一共提交过 10 条，结果也是记录的一部分：

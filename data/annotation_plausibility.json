@@ -1,0 +1,689 @@
+{
+ "generated_from": "findings/*.check.json + *.raw.jsonl for the 541 tool-listing transcripts",
+ "servers_listing_tools": 541,
+ "tools_total": 20334,
+ "name_heuristic": {
+  "method": "first word of the tool name, split on _ - . and camelCase; matched against fixed verb lists",
+  "read_verbs": [
+   "analyze",
+   "browse",
+   "calculate",
+   "check",
+   "compare",
+   "convert",
+   "count",
+   "describe",
+   "diff",
+   "download",
+   "dump",
+   "enumerate",
+   "estimate",
+   "explain",
+   "extract",
+   "fetch",
+   "find",
+   "get",
+   "grep",
+   "health",
+   "info",
+   "inspect",
+   "list",
+   "lookup",
+   "ls",
+   "parse",
+   "ping",
+   "preview",
+   "query",
+   "rank",
+   "read",
+   "recommend",
+   "resolve",
+   "retrieve",
+   "scan",
+   "search",
+   "show",
+   "stats",
+   "status",
+   "suggest",
+   "summarize",
+   "test",
+   "validate",
+   "verify",
+   "view",
+   "whoami"
+  ],
+  "write_verbs": [
+   "add",
+   "alert",
+   "append",
+   "apply",
+   "approve",
+   "archive",
+   "assign",
+   "attach",
+   "authenticate",
+   "authorize",
+   "backup",
+   "book",
+   "buy",
+   "cancel",
+   "charge",
+   "clear",
+   "close",
+   "commit",
+   "create",
+   "delete",
+   "deploy",
+   "detach",
+   "disable",
+   "drop",
+   "edit",
+   "emit",
+   "enable",
+   "fix",
+   "grant",
+   "import",
+   "init",
+   "initialize",
+   "insert",
+   "install",
+   "invite",
+   "kill",
+   "login",
+   "logout",
+   "merge",
+   "migrate",
+   "modify",
+   "move",
+   "notify",
+   "order",
+   "patch",
+   "pause",
+   "pay",
+   "play",
+   "post",
+   "publish",
+   "push",
+   "put",
+   "refund",
+   "register",
+   "reject",
+   "remove",
+   "rename",
+   "replace",
+   "reply",
+   "reserve",
+   "reset",
+   "restart",
+   "restore",
+   "resume",
+   "revoke",
+   "save",
+   "schedule",
+   "send",
+   "set",
+   "share",
+   "start",
+   "stop",
+   "submit",
+   "terminate",
+   "track",
+   "trigger",
+   "uninstall",
+   "update",
+   "upload",
+   "upsert",
+   "write"
+  ],
+  "produce_verbs": [
+   "build",
+   "compile",
+   "draw",
+   "format",
+   "generate",
+   "make",
+   "plot",
+   "record",
+   "render",
+   "synthesize",
+   "transcribe",
+   "translate"
+  ]
+ },
+ "contradictory_annotations": {
+  "readOnlyHint_true_and_destructiveHint_true": {
+   "tools": 0,
+   "servers": 0,
+   "server_slugs": []
+  },
+  "destructiveHint_when_readOnlyHint_true": {
+   "true": 0,
+   "false": 4798,
+   "omitted": 1779
+  }
+ },
+ "by_readOnlyHint": {
+  "true": {
+   "tools": 6577,
+   "percent_of_tools": 32.3,
+   "name_read": 3116,
+   "name_write": 21,
+   "name_produce": 65,
+   "name_other": 3375,
+   "first_verbs_top": {
+    "get": 1510,
+    "list": 1082,
+    "boond": 166,
+    "search": 131,
+    "didit": 112,
+    "linear": 81,
+    "temporal": 75,
+    "pipedrive": 69,
+    "senado": 67,
+    "biz": 50,
+    "read": 48,
+    "komodo": 47
+   }
+  },
+  "false": {
+   "tools": 5201,
+   "percent_of_tools": 25.6,
+   "name_read": 249,
+   "name_write": 1837,
+   "name_produce": 63,
+   "name_other": 3052,
+   "first_verbs_top": {
+    "create": 384,
+    "update": 334,
+    "delete": 270,
+    "get": 162,
+    "req": 147,
+    "set": 138,
+    "manage": 127,
+    "didit": 121,
+    "linear": 117,
+    "boond": 74,
+    "crm": 74,
+    "temporal": 68
+   }
+  },
+  "absent": {
+   "tools": 8556,
+   "percent_of_tools": 42.1,
+   "name_read": 2126,
+   "name_write": 1801,
+   "name_produce": 67,
+   "name_other": 4562,
+   "first_verbs_top": {
+    "get": 1202,
+    "list": 464,
+    "create": 382,
+    "update": 316,
+    "delete": 262,
+    "archon": 186,
+    "add": 137,
+    "search": 129,
+    "tiendanube": 123,
+    "agentistics": 106,
+    "platform": 96,
+    "set": 93
+   }
+  }
+ },
+ "readOnlyHint_true_with_write_or_produce_verb": {
+  "tools": 86,
+  "servers": 32,
+  "by_verb_class": {
+   "write": 21,
+   "produce": 65
+  },
+  "by_first_verb": {
+   "generate": 44,
+   "render": 10,
+   "create": 3,
+   "draw": 3,
+   "record": 3,
+   "import": 3,
+   "build": 3,
+   "apply": 2,
+   "compile": 1,
+   "set": 1,
+   "add": 1,
+   "deploy": 1,
+   "clear": 1,
+   "merge": 1,
+   "login": 1,
+   "share": 1,
+   "migrate": 1,
+   "trigger": 1,
+   "init": 1,
+   "submit": 1,
+   "make": 1,
+   "alert": 1,
+   "enable": 1
+  },
+  "examples_write_verbs": [
+   {
+    "server": "agentinspect-mcp",
+    "tool": "create_share_checked_evidence",
+    "first_verb": "create",
+    "verb_class": "write",
+    "description": "Create in-memory share-checked evidence (artifact-gated)."
+   },
+   {
+    "server": "agentinspect-mcp",
+    "tool": "create_share_safe_bundle",
+    "first_verb": "create",
+    "verb_class": "write",
+    "description": "Create an in-memory share-safe bundle manifest and redacted exports."
+   },
+   {
+    "server": "agentinspect-mcp",
+    "tool": "create_share_safe_report",
+    "first_verb": "create",
+    "verb_class": "write",
+    "description": "Create a share-profile markdown report for one run."
+   },
+   {
+    "server": "apick-mcp",
+    "tool": "set_watermark",
+    "first_verb": "set",
+    "verb_class": "write",
+    "description": "Embed an invisible watermark code into an image. 원본 이미지에 보이지 않는 워터마크 코드를 삽입한 PNG 이미지를 반환합니다. 이미지가 일부 변형되어도 높은 확률로 워터마크를 확인할 수 있습니다. PNG, JPEG 등 일반 이미지 포맷을 지원합니다"
+   },
+   {
+    "server": "browserstack__mcp-server",
+    "tool": "addPercySnapshotCommands",
+    "first_verb": "add",
+    "verb_class": "write",
+    "description": "Adds Percy snapshot commands to the specified test files."
+   },
+   {
+    "server": "cloudbase__cloudbase-mcp",
+    "tool": "deployPlan",
+    "first_verb": "deploy",
+    "verb_class": "write",
+    "description": "解析 cloudbaserc 并计算声明式部署计划（dry-run，不产生任何变更）。这是 deployApply 的预演对仗工具：plan 计算、deployApply 执行同一份 cloudbaserc。返回每个资源的动作分类：create=新建，update=覆盖更新，skip=无变更/不会执行，conflict"
+   },
+   {
+    "server": "e-arveldaja-mcp",
+    "tool": "clear_cache",
+    "first_verb": "clear",
+    "verb_class": "write",
+    "description": "Clear cached e-arveldaja API and reference data. Use after changing data directly in the e-arveldaja web UI, or before reports that must reflect the latest upst"
+   },
+   {
+    "server": "groundbox__mcp",
+    "tool": "merge_queue_info",
+    "first_verb": "merge",
+    "verb_class": "write",
+    "description": "A repo's merge queue: each pull request is tested on top of main and the ones ahead of it, and merged only if that passes. Needs ci:read. States: queued, testin"
+   },
+   {
+    "server": "microsoft__clarity-mcp-server",
+    "tool": "login-status",
+    "first_verb": "login",
+    "verb_class": "write",
+    "description": "Show whether the user is signed in to Microsoft Clarity, accessible projects, the selected project, and the active credentials. While browser sign-in is pending"
+   },
+   {
+    "server": "nowline__mcp",
+    "tool": "share_roadmap",
+    "first_verb": "share",
+    "verb_class": "write",
+    "description": "Generate a shareable link for a roadmap. The roadmap source is encoded into the URL fragment (client-side; no upload, no account, no network call) and opens in "
+   },
+   {
+    "server": "openmbee__opensysml-mcp",
+    "tool": "apply_edits",
+    "first_verb": "apply",
+    "verb_class": "write",
+    "description": "Apply source-preserving edits to a parsed model and return the edited notation (the ApplyEdits RPC): set a value, rename with every reference, add a member, imp"
+   },
+   {
+    "server": "openmbee__opensysml-mcp",
+    "tool": "import_data",
+    "first_verb": "import",
+    "verb_class": "write",
+    "description": "Set the feature values a CSV, TSV, JSON or JSON Lines file assigns, one row per element (the ImportData RPC, the CLI's -import with -import-as, -import-map, -im"
+   },
+   {
+    "server": "openmbee__opensysml-mcp",
+    "tool": "import_model_diagram",
+    "first_verb": "import",
+    "verb_class": "write",
+    "description": "Import a draw.io file into a model given by modelHash, paths or sources (the ImportDiagram RPC, the CLI's -import-diagram with -view, -import-structure and -dry"
+   },
+   {
+    "server": "openmbee__opensysml-mcp",
+    "tool": "migrate",
+    "first_verb": "migrate",
+    "verb_class": "write",
+    "description": "Migrate a SysML v1 model — UML XMI with the SysML profile, an Eclipse UML2 .uml file or a Cameo/MagicDraw .mdzip archive — to SysML v2 in one of the representat"
+   },
+   {
+    "server": "posterly-mcp-server",
+    "tool": "trigger_platform_helper",
+    "first_verb": "trigger",
+    "verb_class": "write",
+    "description": "Run account-specific platform helper discovery. Available helpers: instagram.audio, linkedin.company_lookup, linkedin.recent_mentions, pinterest.boards, tiktok."
+   },
+   {
+    "server": "primer__mcp",
+    "tool": "init",
+    "first_verb": "init",
+    "verb_class": "write",
+    "description": "Setup or create a project that includes Primer React"
+   },
+   {
+    "server": "publisher-revenue-audit-mcp",
+    "tool": "submit_sulvo_signup_documents",
+    "first_verb": "submit",
+    "verb_class": "write",
+    "description": "Explain how to complete Sulvo signup document review."
+   },
+   {
+    "server": "sample-aws-pricing-calculator-mcp",
+    "tool": "import_estimate",
+    "first_verb": "import",
+    "verb_class": "write",
+    "description": "Download an existing AWS Pricing Calculator estimate by URL or ID. Returns the estimate in JSON (raw, for modifications like region swaps) or Markdown (for LLM "
+   },
+   {
+    "server": "statelyai-mcp",
+    "tool": "apply_machine_patches",
+    "first_verb": "apply",
+    "verb_class": "write",
+    "description": "Create a non-mutating behavioral proposal by applying semantic machine patches in memory through the Stately API. Returns the updated document, the structured p"
+   },
+   {
+    "server": "velaro-mcp-server",
+    "tool": "alert_center_list",
+    "first_verb": "alert",
+    "verb_class": "write",
+    "description": "List this site's notifications center: active issues (integration failures, dashboard alerts such as coverage gaps, one-time notices like \"Gmail integration del"
+   },
+   {
+    "server": "wdio__mcp",
+    "tool": "enable_tools",
+    "first_verb": "enable",
+    "verb_class": "write",
+    "description": "Adds more tools: mocks (mock network requests or Electron APIs); cookies (read, set and delete cookies); device (emulate a phone or tablet, fake the location); "
+   }
+  ],
+  "examples_produce_verbs_top": [
+   {
+    "server": "agifyai__leadify-mcp",
+    "tool": "compile_context_pack",
+    "first_verb": "compile",
+    "verb_class": "produce",
+    "description": "Compile the canonical, tenant-scoped Context Pack for one explicitly selected target. Use `target_kind` + `target_id` for organization, lead group, campaign, ac"
+   },
+   {
+    "server": "antv-mcp-server-chart",
+    "tool": "generate_area_chart",
+    "first_verb": "generate",
+    "verb_class": "produce",
+    "description": "Generate a area chart to show data trends under continuous independent variables and observe the overall data trend, such as, displacement = velocity (average o"
+   },
+   {
+    "server": "antv-mcp-server-chart",
+    "tool": "generate_bar_chart",
+    "first_verb": "generate",
+    "verb_class": "produce",
+    "description": "Generate a horizontal bar chart to show data for numerical comparisons among different categories, such as, comparing categorical data and for horizontal compar"
+   },
+   {
+    "server": "antv-mcp-server-chart",
+    "tool": "generate_boxplot_chart",
+    "first_verb": "generate",
+    "verb_class": "produce",
+    "description": "Generate a boxplot chart to show data for statistical summaries among different categories, such as, comparing the distribution of data points across categories"
+   },
+   {
+    "server": "antv-mcp-server-chart",
+    "tool": "generate_column_chart",
+    "first_verb": "generate",
+    "verb_class": "produce",
+    "description": "Generate a column chart, which are best for comparing categorical data, such as, when values are close, column charts are preferable because our eyes are better"
+   },
+   {
+    "server": "antv-mcp-server-chart",
+    "tool": "generate_district_map",
+    "first_verb": "generate",
+    "verb_class": "produce",
+    "description": "Generates regional distribution maps, which are usually used to show the administrative divisions and coverage of a dataset. It is not suitable for showing the "
+   },
+   {
+    "server": "antv-mcp-server-chart",
+    "tool": "generate_dual_axes_chart",
+    "first_verb": "generate",
+    "verb_class": "produce",
+    "description": "Generate a dual axes chart which is a combination chart that integrates two different chart types, typically combining a bar chart with a line chart to display "
+   },
+   {
+    "server": "antv-mcp-server-chart",
+    "tool": "generate_fishbone_diagram",
+    "first_verb": "generate",
+    "verb_class": "produce",
+    "description": "Generate a fishbone diagram chart to uses a fish skeleton, like structure to display the causes or effects of a core problem, with the problem as the fish head "
+   },
+   {
+    "server": "antv-mcp-server-chart",
+    "tool": "generate_flow_diagram",
+    "first_verb": "generate",
+    "verb_class": "produce",
+    "description": "Generate a flow diagram chart to show the steps and decision points of a process or system, such as, scenarios requiring linear process presentation."
+   },
+   {
+    "server": "antv-mcp-server-chart",
+    "tool": "generate_funnel_chart",
+    "first_verb": "generate",
+    "verb_class": "produce",
+    "description": "Generate a funnel chart to visualize the progressive reduction of data as it passes through stages, such as, the conversion rates of users from visiting a websi"
+   },
+   {
+    "server": "antv-mcp-server-chart",
+    "tool": "generate_histogram_chart",
+    "first_verb": "generate",
+    "verb_class": "produce",
+    "description": "Generate a histogram chart to show the frequency of data points within a certain range. It can observe data distribution, such as, normal and skewed distributio"
+   },
+   {
+    "server": "antv-mcp-server-chart",
+    "tool": "generate_line_chart",
+    "first_verb": "generate",
+    "verb_class": "produce",
+    "description": "Generate a line chart to show trends over time, such as, the ratio of Apple computer sales to Apple's profits changed from 2000 to 2016."
+   },
+   {
+    "server": "antv-mcp-server-chart",
+    "tool": "generate_liquid_chart",
+    "first_verb": "generate",
+    "verb_class": "produce",
+    "description": "Generate a liquid chart to visualize a single value as a percentage, such as, the current occupancy rate of a reservoir or the completion percentage of a projec"
+   },
+   {
+    "server": "antv-mcp-server-chart",
+    "tool": "generate_mind_map",
+    "first_verb": "generate",
+    "verb_class": "produce",
+    "description": "Generate a mind map chart to organizes and presents information in a hierarchical structure with branches radiating from a central topic, such as, a diagram sho"
+   },
+   {
+    "server": "antv-mcp-server-chart",
+    "tool": "generate_network_graph",
+    "first_verb": "generate",
+    "verb_class": "produce",
+    "description": "Generate a network graph chart to show relationships (edges) between entities (nodes), such as, relationships between people in social networks."
+   },
+   {
+    "server": "antv-mcp-server-chart",
+    "tool": "generate_organization_chart",
+    "first_verb": "generate",
+    "verb_class": "produce",
+    "description": "Generate an organization chart to visualize the hierarchical structure of an organization, such as, a diagram showing the relationship between a CEO and their d"
+   },
+   {
+    "server": "antv-mcp-server-chart",
+    "tool": "generate_path_map",
+    "first_verb": "generate",
+    "verb_class": "produce",
+    "description": "Generate a route map to display the user's planned route, such as travel guide routes."
+   },
+   {
+    "server": "antv-mcp-server-chart",
+    "tool": "generate_pie_chart",
+    "first_verb": "generate",
+    "verb_class": "produce",
+    "description": "Generate a pie chart to show the proportion of parts, such as, market share and budget allocation."
+   },
+   {
+    "server": "antv-mcp-server-chart",
+    "tool": "generate_pin_map",
+    "first_verb": "generate",
+    "verb_class": "produce",
+    "description": "Generate a point map to display the location and distribution of point data on the map, such as the location distribution of attractions, hospitals, supermarket"
+   },
+   {
+    "server": "antv-mcp-server-chart",
+    "tool": "generate_radar_chart",
+    "first_verb": "generate",
+    "verb_class": "produce",
+    "description": "Generate a radar chart to display multidimensional data (four dimensions or more), such as, evaluate Huawei and Apple phones in terms of five dimensions: ease o"
+   }
+  ]
+ },
+ "readOnlyHint_false_with_read_verb": {
+  "tools": 249,
+  "servers": 44,
+  "examples": [
+   {
+    "server": "agifyai__leadify-mcp",
+    "tool": "resolve_claim_contradiction",
+    "first_verb": "resolve"
+   },
+   {
+    "server": "agifyai__leadify-mcp",
+    "tool": "resolve_claim_contradictions_batch",
+    "first_verb": "resolve"
+   },
+   {
+    "server": "anychat-ai__mcp",
+    "tool": "describe_media",
+    "first_verb": "describe"
+   },
+   {
+    "server": "anychat-ai__mcp",
+    "tool": "suggest_fact_paraphrases",
+    "first_verb": "suggest"
+   },
+   {
+    "server": "anychat-ai__mcp",
+    "tool": "suggest_fact_validity",
+    "first_verb": "suggest"
+   },
+   {
+    "server": "anychat-ai__mcp",
+    "tool": "convert_knowledge_source_to_facts",
+    "first_verb": "convert"
+   },
+   {
+    "server": "anychat-ai__mcp",
+    "tool": "test_channel_connection",
+    "first_verb": "test"
+   },
+   {
+    "server": "anychat-ai__mcp",
+    "tool": "resolve_hotlist_item",
+    "first_verb": "resolve"
+   },
+   {
+    "server": "anychat-ai__mcp",
+    "tool": "find_business_website",
+    "first_verb": "find"
+   },
+   {
+    "server": "apick-mcp",
+    "tool": "get_pccc",
+    "first_verb": "get"
+   },
+   {
+    "server": "apick-mcp",
+    "tool": "get_cash_receipt_deduction",
+    "first_verb": "get"
+   },
+   {
+    "server": "apick-mcp",
+    "tool": "get_tax_return_history",
+    "first_verb": "get"
+   },
+   {
+    "server": "apick-mcp",
+    "tool": "get_employment",
+    "first_verb": "get"
+   },
+   {
+    "server": "apick-mcp",
+    "tool": "get_personal_income",
+    "first_verb": "get"
+   },
+   {
+    "server": "apick-mcp",
+    "tool": "get_nps_join_history",
+    "first_verb": "get"
+   },
+   {
+    "server": "apick-mcp",
+    "tool": "get_nps_deduction_cert",
+    "first_verb": "get"
+   },
+   {
+    "server": "apick-mcp",
+    "tool": "get_nps_career_history",
+    "first_verb": "get"
+   },
+   {
+    "server": "apick-mcp",
+    "tool": "get_nps_join_cert",
+    "first_verb": "get"
+   },
+   {
+    "server": "apick-mcp",
+    "tool": "get_nps_career_cert",
+    "first_verb": "get"
+   },
+   {
+    "server": "apick-mcp",
+    "tool": "get_nps_lump_sum_cert",
+    "first_verb": "get"
+   },
+   {
+    "server": "apick-mcp",
+    "tool": "get_nps_rehabilitation_cert",
+    "first_verb": "get"
+   },
+   {
+    "server": "apick-mcp",
+    "tool": "get_nps_pension_tax_cert",
+    "first_verb": "get"
+   },
+   {
+    "server": "apick-mcp",
+    "tool": "get_nps_pension_payment_cert",
+    "first_verb": "get"
+   },
+   {
+    "server": "apick-mcp",
+    "tool": "get_nps_member_cert",
+    "first_verb": "get"
+   },
+   {
+    "server": "apick-mcp",
+    "tool": "get_nps_paid_cert",
+    "first_verb": "get"
+   }
+  ]
+ },
+ "note": "Tool names are not a specification and the first word is not proof of behaviour: many generate_*/render_* tools are pure, and mutating tools can have noun names. Nothing in the flagged list was called to confirm what it does. A hint that disagrees with a name is not a defect; a hint is a server self-report. Snapshot, not a quality score."
+}

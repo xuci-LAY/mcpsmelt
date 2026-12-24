@@ -173,6 +173,32 @@ annotate at least one tool and 23 annotate none):
   `volcengine-kickart` 377,961 (12), `next-devtools-mcp` 257,099 (4), `agentation-mcp` 146,500
   (9), `launchdarkly-mcp` 128,874 (30).
 
+### Do the names agree with the hints?
+
+Cross-tabulating `readOnlyHint` against the first verb in each tool name
+([`data/annotation_plausibility.json`](data/annotation_plausibility.json),
+`python3 annotation_plausibility.py`; heuristic only, nothing was called):
+
+- Of the 6,577 tools with `readOnlyHint: true`: 3,116 (47.4%) start with a read verb (`get`,
+  `list`, `search`, …), 21 (0.3%) with a mutating verb (`create`, `set`, `apply`, …), 65 (1.0%)
+  with an artifact-producing verb (`generate`, `render`, `draw`, …), and 3,375 (51.3%) with
+  something that is not a recognisable English verb.
+- The 21 mutating-verb names are mostly explained by their own descriptions as non-mutating:
+  `login-status` shows sign-in state, `merge_queue_info` reads a queue, `deployPlan` is a
+  dry-run, `apply_edits` returns an edited document, `alert_center_list` lists notifications.
+  A name that starts with a write verb and a `readOnlyHint: true` is a prompt for a human to
+  read the description — not a defect by itself.
+- The other direction is rarer: 249 of 5,201 tools marked `readOnlyHint: false` (4.8%) have a
+  read-verb name. The hint is thereby conservative, not wrong.
+- Explicitly contradictory annotations do not occur in this sample: of the 6,577
+  `readOnlyHint: true` tools, **0 also set `destructiveHint: true`** (4,798 set it false,
+  1,779 omit it — and per the spec `destructiveHint` is meaningful only when `readOnlyHint` is
+  false, so omission is not a contradiction).
+
+Why it matters: `readOnlyHint` is a self-report. Half of the tools that claim read-only have
+names that don't read as verbs at all, and the handful that read like writes are the ones a
+host trusting the hint would auto-approve. Name and hint are both claims; neither is a check.
+
 ## What went upstream
 
 Ten reports were filed in total, and the outcomes are part of the record:
