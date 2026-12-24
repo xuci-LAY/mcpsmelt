@@ -31,12 +31,17 @@ all** — the ranking measures the SDK's dependency fan-out.
 |---|---:|---:|---:|
 | SDK / wire types | 5 | 215,924,190 | 96.2% |
 | frameworks, adapters, instrumentation, libs (summary keywords) | 14 | 3,187,656 | 1.4% |
-| probe-able servers we have not probed: `wont_start` 10, `timeout` 6, `needs_credentials` 5, other 2 | 23 | 835,879 | 0.37% |
+| probe-able servers we have not probed: `wont_start` 10, `timeout` 6, `needs_credentials` 5 | 21 | 786,911 | 0.35% |
+| not stdio MCP servers (`not_a_server` 2: a scanner CLI and an agent framework CLI) | 2 | 48,968 | 0.02% |
 | probed standalone servers (`clean` 36, `by_design` 3, `finding` 2) | 41 | 4,513,475 | 2.0% |
 
 Classification is keyword-based on `info.summary` fetched from PyPI (`data/pypi_summaries.json`, the 28 top packages that have no ledger row),
-not hand-sorted; the raw strings are in that file so the buckets can be checked. Two server-like leftovers are not servers either: `cisco-ai-mcp-scanner` (34,133/wk,
-a scanner) and `fast-agent-mcp` (14,835/wk, an agent framework).
+not hand-sorted; the raw strings are in that file so the buckets can be checked. The two packages that looked like servers were checked by hand (wheel `entry_points.txt` +
+`uvx <entry> --help`) and are not stdio MCP servers: `cisco-ai-mcp-scanner` (34,133/wk, a
+scanner CLI plus a local FastAPI that defaults to 127.0.0.1:8000) and `fast-agent-mcp`
+(14,835/wk, an agent framework whose CLI is the bare entry; its `serve` subcommand is opt-in
+and defaults to 127.0.0.1). With that, no untested package in the top 83 is a probe-able
+server that is merely waiting for a probe.
 
 ## Two findings in the top list
 
@@ -54,7 +59,9 @@ a scanner) and `fast-agent-mcp` (14,835/wk, an agent framework).
 
 ## Takeaway
 
-If you are picking MCP servers by PyPI downloads, you are ranking the SDK. The honest PyPI
-signal is the bottom slice: roughly **0.4% of the list's weekly downloads** sits in standalone
-servers that are not yet probed, and each one is small (the largest is 34k/week). The npm top
-100 is still the better ranking source, with the caveat in `NOTES/download-rank-gap.md`.
+If you are picking MCP servers by PyPI downloads, you are ranking the SDK. What is left after
+the SDK and frameworks is 64 packages and roughly **2.4% of the list's weekly downloads**:
+41 standalone servers we probed (2.0%) and 21 packages that look like probe-able servers but
+did not get a handshake (`wont_start` 10, `timeout` 6, `needs_credentials` 5; together 0.35%,
+largest `postgres-mcp` at 166,631/wk). The npm top 100 is still the better ranking source,
+with the caveat in `NOTES/download-rank-gap.md`.

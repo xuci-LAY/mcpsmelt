@@ -28,12 +28,15 @@ PyPI 上带 MCP 标签的下载量前 83 个包，周下载合计 **224,461,200*
 |---|---:|---:|---:|
 | SDK / wire types | 5 | 215,924,190 | 96.2% |
 | 框架、适配器、埋点、库（按 `info.summary` 关键词） | 14 | 3,187,656 | 1.4% |
-| 能探针但未测的 server：`wont_start` 10、`timeout` 6、`needs_credentials` 5、其他 2 | 23 | 835,879 | 0.37% |
+| 能探针但未测的 server：`wont_start` 10、`timeout` 6、`needs_credentials` 5 | 21 | 786,911 | 0.35% |
+| 不是 stdio MCP server（`not_a_server` 2：一个扫描器 CLI、一个 agent 框架 CLI） | 2 | 48,968 | 0.02% |
 | 已测独立 server（`clean` 36、`by_design` 3、`finding` 2） | 41 | 4,513,475 | 2.0% |
 
 分类是用 PyPI 的 `info.summary`（`data/pypi_summaries.json`，即榜单里没有账本记录的 28 个包）做关键词匹配得到的，不是手工分桶；
-原始 summary 都在该文件里，可逐条核对。剩下的两个“像 server”的其实也不是：
-`cisco-ai-mcp-scanner`（34,133/周，扫描器）与 `fast-agent-mcp`（14,835/周，agent 框架）。
+原始 summary 都在该文件里，可逐条核对。剩下两个“像 server”的逐个人工核查（wheel `entry_points.txt` + `uvx <entry> --help`）后也不是 stdio MCP server：
+`cisco-ai-mcp-scanner`（34,133/周，扫描器 CLI + 默认绑 127.0.0.1:8000 的本地 FastAPI）与
+`fast-agent-mcp`（14,835/周，agent 框架，裸入口是 CLI；`serve` 子命令 opt-in、默认 127.0.0.1）。
+至此前 83 名里没有任何“能探针却只是还没测”的包。
 
 ## 榜单里的两条 finding
 
@@ -51,6 +54,7 @@ PyPI 上带 MCP 标签的下载量前 83 个包，周下载合计 **224,461,200*
 
 ## 结论
 
-按 PyPI 下载量挑 MCP server，排的其实是 SDK。PyPI 上唯一诚实的信号是最底那一小撮：榜单
-总下载里约 **0.4%** 属于尚未探针的独立 server，而且每个都很小（最大的 34k/周）。要做下载量
+按 PyPI 下载量挑 MCP server，排的其实是 SDK。去掉 SDK 与框架之后只剩 64 个包、约占榜单周下载
+的 **2.4%**：已探针的独立 server 41 个（2.0%），以及 21 个看着能探针却没握上手（`wont_start` 10、
+`timeout` 6、`needs_credentials` 5，合计 0.35%，最大是 `postgres-mcp` 166,631/周）。要做下载量
 排名，npm 前 100 仍是更好的来源，但请连同 `NOTES/download-rank-gap.zh-CN.md` 的提醒一起看。
