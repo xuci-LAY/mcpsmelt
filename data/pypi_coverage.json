@@ -67,7 +67,7 @@
       "share_of_unprobed_downloads": 0.1,
       "share_of_total_downloads": 0.1
     },
-    "untested_server_like": {
+    "not_a_server": {
       "servers": 2,
       "weekly_downloads": 48968,
       "share_of_unprobed_downloads": 0.0,
@@ -199,7 +199,7 @@
       "server": "cisco-ai-mcp-scanner",
       "weekly_downloads": 34133,
       "verdict": "not_in_ledger",
-      "gap_kind": "untested_server_like"
+      "gap_kind": "not_a_server"
     },
     {
       "server": "windows-mcp",
@@ -259,7 +259,7 @@
       "server": "fast-agent-mcp",
       "weekly_downloads": 14835,
       "verdict": "not_in_ledger",
-      "gap_kind": "untested_server_like"
+      "gap_kind": "not_a_server"
     },
     {
       "server": "falcon-mcp",
