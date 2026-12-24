@@ -130,6 +130,13 @@ if addr.is_private or addr.is_loopback or addr.is_link_local or addr.is_reserved
 `Origin: https://evil.example` 各 POST 一次 `/mcp` 的 `initialize`——记录状态码，别写形容词。
 证据：`LEDGER.md` 对应行与 `findings/agentation-mcp.transport.json`。
 
+把 `data/transport_surface.json` 里 17 个开过端口的 server 各摊成一行（监听地址、入站鉴权、
+Host/Origin 守卫、CORS、判定）之后，有两个数字值得记：**17 个里 15 个不要求任何入站凭据**，
+真正带 Host/Origin 守卫的只有 **6 个**（10 个没有或未记录）。两种失效反复出现：回环上守得住的
+护栏，换到宽绑定就没了——`@letoribo/mcp-graphql-enhanced` 在 `127.0.0.1` 上对外来 `Host` 回
+`403`，`PORT` 一改绑 `0.0.0.0` 就放行；以及通配 CORS 还带凭据——`mcpo` 对任意 `Origin` 反射
+`Allow-Credentials: true`。所以同一个检查做两遍：默认绑定一遍，你真正要部署的地址一遍。
+
 ## 和现成的 MCP 安全扫描器有什么不同？
 
 动态 MCP 扫描器已经有了。比如 Corvus 会按 MCP Security Top 10 对 MCP server 做静态 + 动态测试，

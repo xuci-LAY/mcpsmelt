@@ -150,6 +150,16 @@ start the server, run `ss -ltnp`, then POST `/mcp` with an `initialize` both fro
 and with `Origin: https://evil.example` — and record status codes, not adjectives. Evidence:
 `LEDGER.md` rows and `findings/agentation-mcp.transport.json`.
 
+Across the ledger, 17 servers open a port at all (`data/transport_surface.json`: one row
+each for listen address, inbound auth, Host/Origin guard, CORS and verdict). Two numbers are
+worth remembering: **15 of the 17 require no inbound credential**, and only **6 carry a
+Host/Origin guard** (10 have none or nothing recorded). Two failure modes recur. A guard
+that holds on loopback can vanish on the wider bind: `@letoribo/mcp-graphql-enhanced`
+answers a foreign `Host` with `403` on `127.0.0.1`, then accepts it once `PORT` moves the
+server to `0.0.0.0`. And wildcard CORS can arrive with credentials attached: `mcpo`
+reflects any `Origin` with `Allow-Credentials: true`. So run the same check twice — once on
+the default bind, once on the address you would actually deploy.
+
 ## Why not just use a scanner?
 
 Dynamic MCP scanners already exist. Corvus, for example, tests MCP servers (static and live)
