@@ -12,10 +12,24 @@
   },
   "size_buckets": {
     "<=5KB": 143,
+    "<=8KiB": 187,
     "<=9.6KB": 207,
+    "<=16KiB": 248,
     "<=25KB": 307,
+    "<=32KiB": 343,
+    "<=64KiB": 417,
     ">100KB": 82,
     ">1MB": 5
+  },
+  "tools_in_small_catalogs": {
+    "<=8KiB": {
+      "servers": 187,
+      "tools": 1004
+    },
+    "<=32KiB": {
+      "servers": 343,
+      "tools": 4044
+    }
   },
   "tools_per_server": {
     "p25": 6,

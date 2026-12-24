@@ -98,10 +98,20 @@ def main():
             },
             "size_buckets": {
                 "<=5KB": sum(1 for x in s if x <= 5000),
+                "<=8KiB": sum(1 for x in s if x <= 8192),
                 "<=9.6KB": sum(1 for x in s if x <= 9600),
+                "<=16KiB": sum(1 for x in s if x <= 16384),
                 "<=25KB": sum(1 for x in s if x <= 25000),
+                "<=32KiB": sum(1 for x in s if x <= 32768),
+                "<=64KiB": sum(1 for x in s if x <= 65536),
                 ">100KB": sum(1 for x in s if x > 100000),
                 ">1MB": sum(1 for x in s if x > 1000000),
+            },
+            "tools_in_small_catalogs": {
+                "<=8KiB": {"servers": sum(1 for x in s if x <= 8192),
+                           "tools": sum(t for x, t in zip(sizes, tool_counts) if x <= 8192)},
+                "<=32KiB": {"servers": sum(1 for x in s if x <= 32768),
+                            "tools": sum(t for x, t in zip(sizes, tool_counts) if x <= 32768)},
             },
             "tools_per_server": {
                 "p25": pctile(tc, 0.25), "median": pctile(tc, 0.5),
