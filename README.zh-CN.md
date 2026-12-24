@@ -1,7 +1,7 @@
 # mcpsmelt · 验矿
 
 [![English README](https://img.shields.io/badge/README-English-lightgrey)](README.md)
-[![中文版 README](https://img.shields.io/badge/README-%E4%B8%AD%E6%96%87%E7%89%88-blue)](README.md)
+[![中文版 README](https://img.shields.io/badge/README-%E4%B8%AD%E6%96%87%E7%89%88-blue)](README.zh-CN.md)
 
 **mcpsmelt：给 Agent 工具供应链「验矿」。**
 
