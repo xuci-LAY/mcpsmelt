@@ -249,6 +249,18 @@ of parameter descriptions to one server would more than double the whole list fo
 servers in this sample. Payload bytes depend on the server's JSON encoder and on compact vs
 pretty printing; this measures the saved replies, not a benchmark.
 
+## When a server opens a port: 17 transport surfaces
+
+Some MCP servers do not stop at stdio: they start an HTTP, SSE, WebSocket or metrics listener on the side. For the 17 servers where probing saw a port open, [`data/transport_surface.json`](data/transport_surface.json) (`python3 transport_surface.py`) records what was bound and what it accepted. The verdict is judged against what the server documents: a proxy that advertises `--host 0.0.0.0` is by_design, a loopback tool that answers a foreign `Host` header is a finding.
+
+- 17 servers opened a port: **5 finding, 8 by_design, 4 clean**.
+- **15 of 17 required no inbound credential.** The only two that did (`firecrawl-mcp`, `@launchdarkly/mcp-server`, both loopback) are clean.
+- A Host/Origin guard was observed on 6 servers; 10 had none (or it was not recorded); 1 not applicable.
+- None of the 5 findings had a Host/Origin guard, and together they carry **2.75M weekly downloads** — 2.70M of that is `@modelcontextprotocol/server-pdf`.
+- The by_design group is mostly gateways and adapters (`mcp-proxy` npm and PyPI, `mcpo`, `supergateway`, `markitdown-mcp`, `@llmindset/hf-mcp-server`, `agentation-mcp`, `@letoribo/mcp-graphql-enhanced`) that bind all interfaces on purpose. Two of them still deserve a second look: `mcpo` reflects any Origin with `Allow-Credentials: true`, and `@letoribo/mcp-graphql-enhanced` has a Host/Origin guard on loopback but drops it when `PORT` moves it to `0.0.0.0`.
+
+Why it matters: the bind address is not the whole check. Two servers here bind only loopback and still answer a foreign `Host`; one gateway binds `*` but returns 403 for non-loopback. Check the guard, not just the address.
+
 ## What went upstream
 
 Ten reports were filed in total, and the outcomes are part of the record:
