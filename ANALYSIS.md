@@ -199,6 +199,38 @@ Why it matters: `readOnlyHint` is a self-report. Half of the tools that claim re
 names that don't read as verbs at all, and the handful that read like writes are the ones a
 host trusting the hint would auto-approve. Name and hint are both claims; neither is a check.
 
+### What the input schemas say about their own parameters
+
+The top-level `inputSchema` of the same 541 servers (20,334 tools;
+[`data/schema_surface.json`](data/schema_surface.json), `python3 schema_surface.py`; declared
+surface only, nothing was called):
+
+- 20,303 schemas are `type: object`; 31 omit `type` entirely. 1,584 tools (7.8%) declare no
+  parameters at all (and 143 have no `properties` key).
+- 81,041 top-level parameters: 49,485 `string`, 7,143 `boolean`, 6,798 `number`, 5,131
+  `integer`, 4,732 `array`, 3,581 `object`; 2,639 are written as `anyOf`/`oneOf` and 869 as
+  `["string","null"]`. 7,507 (9.3%) declare a `default`, 6,815 (8.4%) an `enum`.
+- **13,201 parameters (16.3%) have no description**, and another 7,896 (9.7%) have one
+  shorter than 20 characters. That is 26.0% of all parameters whose meaning the caller has to
+  infer from the name.
+- `additionalProperties` is absent on 12,676 schemas (62.3%) versus `false` on 7,273 (35.8%);
+  328 set it `true` and 57 pass a schema. Absent does not mean extra keys are accepted by the
+  server's own validation — it means the schema does not say.
+- `required` is absent on 4,816 tools and an empty list on another 513. 3,745 tools (20.0% of
+  the 18,750 that declare parameters) declare parameters but mark every one optional, so `{}`
+  is a valid call.
+- The classic schema bug is absent: no tool lists a `required` name that is not in
+  `properties` (0 of 15,005 tools with a non-empty `required`).
+- The biggest schemas are single tools doing too much: `insert_sequence_step` (104 properties,
+  sequenzy__mcp), `happywan_jobs_create` (80), `create_property` / `update_property` (78
+  each); 142 tools (0.7%) exceed 25 top-level properties.
+
+Why it matters: the schema is the contract the model actually reads before choosing arguments.
+A quarter of the parameters are unnamed beyond their key, and almost two thirds of schemas
+leave the open/closed question unanswered. None of this is a security verdict — a free-form
+pass-through schema can be deliberate — but it is what a host has to work with when it checks
+a call before sending it.
+
 ## What went upstream
 
 Ten reports were filed in total, and the outcomes are part of the record:

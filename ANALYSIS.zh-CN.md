@@ -185,6 +185,34 @@ server 只有 51 个，所以很难凭整个 server 推断"可以自动放行"�
 个别读起来像写操作的，恰恰是信任提示的宿主会默默放行的那批。名字和提示都是自述，
 都不是检查。
 
+### 输入参数 schema 到底说了什么
+
+同样 541 个 server 的顶层 `inputSchema`（20,334 个工具；
+[`data/schema_surface.json`](data/schema_surface.json)，`python3 schema_surface.py`；只看声明，
+没有调用任何工具）：
+
+- 20,303 个 schema 是 `type: object`，31 个根本没有 `type`。1,584 个工具（7.8%）不声明任何
+  参数（另有 143 个连 `properties` 键都没有）。
+- 81,041 个顶层参数：`string` 49,485、`boolean` 7,143、`number` 6,798、`integer` 5,131、
+  `array` 4,732、`object` 3,581；2,639 个写成 `anyOf`/`oneOf`，869 个写成
+  `["string","null"]`。7,507 个（9.3%）带 `default`，6,815 个（8.4%）带 `enum`。
+- **13,201 个参数（16.3%）没有描述**，另有 7,896 个（9.7%）描述不足 20 个字符；也就是
+  26.0% 的参数只能靠名字猜含义。
+- `additionalProperties` 在 12,676 个 schema 上缺省（62.3%），只有 7,273 个（35.8%）写成
+  `false`；328 个为 `true`，57 个是子 schema。缺省不等于 server 的校验接受多余字段，
+  只是 schema 没说。
+- `required` 在 4,816 个工具上缺省，513 个是空列表。3,745 个工具（占声明参数的 18,750 个
+  工具中的 20.0%）声明了参数但全部可选，`{}` 就是合法调用。
+- 经典的 schema bug 没有出现：没有任何工具把不在 `properties` 里的字段写进 `required`
+  （15,005 个带非空 `required` 的工具里 0 个）。
+- 最大的 schema 是单个工具干了太多事：`insert_sequence_step`（104 个参数，sequenzy__mcp）、
+  `happywan_jobs_create`（80）、`create_property` / `update_property`（各 78）；142 个工具
+  （0.7%）顶层参数超过 25 个。
+
+为什么重要：schema 是模型选参数之前真正读到的契约。四分之一的参数除了键名没有说明，
+近三分之二的 schema 没回答“能不能多传字段”。这些都不是安全判决——自由透传的 schema
+可能是刻意设计——但它就是宿主在发调用前做检查时能拿到的东西。
+
 ## 给上游发了什么、结果如何
 
 一共提交过 10 条，结果也是记录的一部分：

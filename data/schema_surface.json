@@ -1,0 +1,283 @@
+{
+ "generated_from": "findings/*.check.json + *.raw.jsonl for the 541 tool-listing transcripts",
+ "servers_listing_tools": 541,
+ "tools_total": 20334,
+ "schema_type": {
+  "object": 20303,
+  "missing": 31
+ },
+ "properties": {
+  "tools_without_properties_key": 143,
+  "tools_with_zero_properties": 1584,
+  "percent_zero_properties": 7.8,
+  "buckets": {
+   "0": {
+    "tools": 1584,
+    "percent": 7.8
+   },
+   "1-2": {
+    "tools": 7975,
+    "percent": 39.2
+   },
+   "3-5": {
+    "tools": 6351,
+    "percent": 31.2
+   },
+   "6-10": {
+    "tools": 3073,
+    "percent": 15.1
+   },
+   "11-25": {
+    "tools": 1209,
+    "percent": 5.9
+   },
+   "26+": {
+    "tools": 142,
+    "percent": 0.7
+   }
+  },
+  "properties_total": 81041,
+  "max_properties_in_one_tool": 104,
+  "tools_with_more_than_25_properties": 142,
+  "largest_examples": [
+   {
+    "server": "sequenzy__mcp",
+    "tool": "insert_sequence_step",
+    "properties": 104
+   },
+   {
+    "server": "apick-mcp",
+    "tool": "happywan_jobs_create",
+    "properties": 80
+   },
+   {
+    "server": "propstack-mcp-server",
+    "tool": "create_property",
+    "properties": 78
+   },
+   {
+    "server": "propstack-mcp-server",
+    "tool": "update_property",
+    "properties": 78
+   },
+   {
+    "server": "ezmodo__mcp-server",
+    "tool": "manage_task",
+    "properties": 70
+   },
+   {
+    "server": "apick-mcp",
+    "tool": "seedance_jobs_create",
+    "properties": 62
+   },
+   {
+    "server": "sequenzy__mcp",
+    "tool": "update_sequence",
+    "properties": 62
+   },
+   {
+    "server": "asana-mcp-env",
+    "tool": "asana_search_tasks",
+    "properties": 55
+   },
+   {
+    "server": "asana-mcp",
+    "tool": "asana_search_tasks",
+    "properties": 55
+   },
+   {
+    "server": "mokoenterprises__mokowindows-mcp",
+    "tool": "windows_chrome_control",
+    "properties": 54
+   }
+  ]
+ },
+ "additionalProperties": {
+  "counts": {
+   "absent": 12676,
+   "false": 7273,
+   "true": 328,
+   "schema": 57
+  },
+  "percent_strict_false": 35.8,
+  "percent_absent": 62.3
+ },
+ "required": {
+  "state_counts": {
+   "nonempty": 15005,
+   "absent": 4816,
+   "empty": 513
+  },
+  "tools_with_required": 15005,
+  "tools_with_properties_but_all_optional": 3745,
+  "percent_tools_with_properties_but_all_optional": 20.0,
+  "required_names_total": 25691,
+  "tools_with_undeclared_required": 0,
+  "servers_with_undeclared_required": 0,
+  "examples_undeclared_required": []
+ },
+ "property_details": {
+  "total": 81041,
+  "without_description": 13201,
+  "percent_without_description": 16.3,
+  "description_shorter_than_20_chars": 7896,
+  "percent_description_shorter_than_20_chars": 9.7,
+  "types": {
+   "string": 49485,
+   "boolean": 7143,
+   "number": 6798,
+   "integer": 5131,
+   "array": 4732,
+   "object": 3581,
+   "anyOf/oneOf": 2639,
+   "multi:null+string": 869,
+   "$ref": 136,
+   "multi:array+null": 122,
+   "multi:null+number": 112,
+   "multi:boolean+null": 67,
+   "untyped": 67,
+   "multi:number+string": 58,
+   "multi:integer+null": 47,
+   "multi:null+object": 24,
+   "multi:boolean+object": 9,
+   "multi:boolean+string": 8,
+   "multi:array+string": 4,
+   "multi:object+string": 3,
+   "multi:boolean+number+string": 3,
+   "multi:number+object": 1,
+   "multi:array+object": 1,
+   "multi:null+number+string": 1
+  },
+  "with_enum": 6815,
+  "with_default": 7507,
+  "listed_in_required": 25691
+ },
+ "non_object_schema_examples": [
+  {
+   "server": "lockon0927__playwright-mcp-with-chunk",
+   "tool": "browser_close",
+   "schema": "{\"$schema\": \"http://json-schema.org/draft-07/schema#\"}"
+  },
+  {
+   "server": "lockon0927__playwright-mcp-with-chunk",
+   "tool": "browser_resize",
+   "schema": "{\"$schema\": \"http://json-schema.org/draft-07/schema#\"}"
+  },
+  {
+   "server": "lockon0927__playwright-mcp-with-chunk",
+   "tool": "browser_console_messages",
+   "schema": "{\"$schema\": \"http://json-schema.org/draft-07/schema#\"}"
+  },
+  {
+   "server": "lockon0927__playwright-mcp-with-chunk",
+   "tool": "browser_handle_dialog",
+   "schema": "{\"$schema\": \"http://json-schema.org/draft-07/schema#\"}"
+  },
+  {
+   "server": "lockon0927__playwright-mcp-with-chunk",
+   "tool": "browser_evaluate",
+   "schema": "{\"$schema\": \"http://json-schema.org/draft-07/schema#\"}"
+  },
+  {
+   "server": "lockon0927__playwright-mcp-with-chunk",
+   "tool": "browser_file_upload",
+   "schema": "{\"$schema\": \"http://json-schema.org/draft-07/schema#\"}"
+  },
+  {
+   "server": "lockon0927__playwright-mcp-with-chunk",
+   "tool": "browser_install",
+   "schema": "{\"$schema\": \"http://json-schema.org/draft-07/schema#\"}"
+  },
+  {
+   "server": "lockon0927__playwright-mcp-with-chunk",
+   "tool": "browser_press_key",
+   "schema": "{\"$schema\": \"http://json-schema.org/draft-07/schema#\"}"
+  },
+  {
+   "server": "lockon0927__playwright-mcp-with-chunk",
+   "tool": "browser_type",
+   "schema": "{\"$schema\": \"http://json-schema.org/draft-07/schema#\"}"
+  },
+  {
+   "server": "lockon0927__playwright-mcp-with-chunk",
+   "tool": "browser_navigate",
+   "schema": "{\"$schema\": \"http://json-schema.org/draft-07/schema#\"}"
+  },
+  {
+   "server": "lockon0927__playwright-mcp-with-chunk",
+   "tool": "browser_navigate_back",
+   "schema": "{\"$schema\": \"http://json-schema.org/draft-07/schema#\"}"
+  },
+  {
+   "server": "lockon0927__playwright-mcp-with-chunk",
+   "tool": "browser_navigate_forward",
+   "schema": "{\"$schema\": \"http://json-schema.org/draft-07/schema#\"}"
+  },
+  {
+   "server": "lockon0927__playwright-mcp-with-chunk",
+   "tool": "browser_network_requests",
+   "schema": "{\"$schema\": \"http://json-schema.org/draft-07/schema#\"}"
+  },
+  {
+   "server": "lockon0927__playwright-mcp-with-chunk",
+   "tool": "browser_take_screenshot",
+   "schema": "{\"$schema\": \"http://json-schema.org/draft-07/schema#\"}"
+  },
+  {
+   "server": "lockon0927__playwright-mcp-with-chunk",
+   "tool": "browser_snapshot",
+   "schema": "{\"$schema\": \"http://json-schema.org/draft-07/schema#\"}"
+  },
+  {
+   "server": "lockon0927__playwright-mcp-with-chunk",
+   "tool": "browser_click",
+   "schema": "{\"$schema\": \"http://json-schema.org/draft-07/schema#\"}"
+  },
+  {
+   "server": "lockon0927__playwright-mcp-with-chunk",
+   "tool": "browser_drag",
+   "schema": "{\"$schema\": \"http://json-schema.org/draft-07/schema#\"}"
+  },
+  {
+   "server": "lockon0927__playwright-mcp-with-chunk",
+   "tool": "browser_hover",
+   "schema": "{\"$schema\": \"http://json-schema.org/draft-07/schema#\"}"
+  },
+  {
+   "server": "lockon0927__playwright-mcp-with-chunk",
+   "tool": "browser_select_option",
+   "schema": "{\"$schema\": \"http://json-schema.org/draft-07/schema#\"}"
+  },
+  {
+   "server": "lockon0927__playwright-mcp-with-chunk",
+   "tool": "browser_snapshot_navigate_to_span",
+   "schema": "{\"$schema\": \"http://json-schema.org/draft-07/schema#\"}"
+  },
+  {
+   "server": "lockon0927__playwright-mcp-with-chunk",
+   "tool": "browser_snapshot_navigate_to_first_span",
+   "schema": "{\"$schema\": \"http://json-schema.org/draft-07/schema#\"}"
+  },
+  {
+   "server": "lockon0927__playwright-mcp-with-chunk",
+   "tool": "browser_snapshot_navigate_to_last_span",
+   "schema": "{\"$schema\": \"http://json-schema.org/draft-07/schema#\"}"
+  },
+  {
+   "server": "lockon0927__playwright-mcp-with-chunk",
+   "tool": "browser_snapshot_navigate_to_next_span",
+   "schema": "{\"$schema\": \"http://json-schema.org/draft-07/schema#\"}"
+  },
+  {
+   "server": "lockon0927__playwright-mcp-with-chunk",
+   "tool": "browser_snapshot_navigate_to_prev_span",
+   "schema": "{\"$schema\": \"http://json-schema.org/draft-07/schema#\"}"
+  },
+  {
+   "server": "lockon0927__playwright-mcp-with-chunk",
+   "tool": "browser_snapshot_navigate_to_line",
+   "schema": "{\"$schema\": \"http://json-schema.org/draft-07/schema#\"}"
+  }
+ ],
+ "note": "Declared surface only: no tool was called. additionalProperties absent does not mean extra keys are accepted by the server's own validation; it means the schema does not say. A permissive or strict schema is not a safety verdict."
+}
