@@ -1,0 +1,168 @@
+{
+  "source": "data/top-mcp-npm.csv (npm weekly downloads) x data/ledger.csv",
+  "top_n": 100,
+  "total_weekly_downloads": 21308037,
+  "probed_servers": 77,
+  "probed_weekly_downloads": 17115630,
+  "probed_share_of_servers": 77.0,
+  "probed_share_of_downloads": 80.3,
+  "by_verdict": {
+    "clean": {
+      "servers": 73,
+      "weekly_downloads": 13132296
+    },
+    "wont_start": {
+      "servers": 7,
+      "weekly_downloads": 3602289
+    },
+    "finding": {
+      "servers": 2,
+      "weekly_downloads": 2710068
+    },
+    "by_design": {
+      "servers": 2,
+      "weekly_downloads": 1273266
+    },
+    "needs_credentials": {
+      "servers": 6,
+      "weekly_downloads": 459431
+    },
+    "timeout": {
+      "servers": 9,
+      "weekly_downloads": 108133
+    },
+    "not_in_ledger": {
+      "servers": 1,
+      "weekly_downloads": 22554
+    }
+  },
+  "unprobed": [
+    {
+      "server": "@storybook/mcp",
+      "weekly_downloads": 3338872,
+      "verdict": "wont_start"
+    },
+    {
+      "server": "@sentry/mcp-server",
+      "weekly_downloads": 239649,
+      "verdict": "needs_credentials"
+    },
+    {
+      "server": "mcps-logger",
+      "weekly_downloads": 102313,
+      "verdict": "wont_start"
+    },
+    {
+      "server": "@vouchington/mcp-server",
+      "weekly_downloads": 102110,
+      "verdict": "wont_start"
+    },
+    {
+      "server": "slack-mcp-server",
+      "weekly_downloads": 68649,
+      "verdict": "needs_credentials"
+    },
+    {
+      "server": "kubernetes-mcp-server",
+      "weekly_downloads": 59559,
+      "verdict": "needs_credentials"
+    },
+    {
+      "server": "@anyproto/anytype-mcp",
+      "weekly_downloads": 42419,
+      "verdict": "needs_credentials"
+    },
+    {
+      "server": "axe-mcp-server",
+      "weekly_downloads": 32209,
+      "verdict": "needs_credentials"
+    },
+    {
+      "server": "@smartbear/mcp",
+      "weekly_downloads": 25820,
+      "verdict": "timeout"
+    },
+    {
+      "server": "@benborla29/mcp-server-mysql",
+      "weekly_downloads": 24133,
+      "verdict": "timeout"
+    },
+    {
+      "server": "@transcend-io/mcp-server-base",
+      "weekly_downloads": 22554,
+      "verdict": "not_in_ledger"
+    },
+    {
+      "server": "@voltagent/mcp-server",
+      "weekly_downloads": 22256,
+      "verdict": "wont_start"
+    },
+    {
+      "server": "@aventurevc/mcp-server",
+      "weekly_downloads": 16946,
+      "verdict": "needs_credentials"
+    },
+    {
+      "server": "tiny-stdio-mcp-server",
+      "weekly_downloads": 13812,
+      "verdict": "wont_start"
+    },
+    {
+      "server": "@iobroker/mcp-server",
+      "weekly_downloads": 12729,
+      "verdict": "wont_start"
+    },
+    {
+      "server": "@phantom/mcp-server",
+      "weekly_downloads": 12456,
+      "verdict": "timeout"
+    },
+    {
+      "server": "argocd-mcp",
+      "weekly_downloads": 10197,
+      "verdict": "wont_start"
+    },
+    {
+      "server": "bailian-mcp-server",
+      "weekly_downloads": 9987,
+      "verdict": "timeout"
+    },
+    {
+      "server": "@transcend-io/mcp-server-dsr",
+      "weekly_downloads": 7943,
+      "verdict": "timeout"
+    },
+    {
+      "server": "@contextstream/mcp-server",
+      "weekly_downloads": 7187,
+      "verdict": "timeout"
+    },
+    {
+      "server": "@sap/mdk-mcp-server",
+      "weekly_downloads": 7138,
+      "verdict": "timeout"
+    },
+    {
+      "server": "@sigmacomputing/slack-mcp-server",
+      "weekly_downloads": 6737,
+      "verdict": "timeout"
+    },
+    {
+      "server": "podman-mcp-server",
+      "weekly_downloads": 6732,
+      "verdict": "timeout"
+    }
+  ],
+  "findings": [
+    {
+      "server": "@modelcontextprotocol/server-pdf",
+      "weekly_downloads": 2703943,
+      "severity": "medium"
+    },
+    {
+      "server": "@roychri/mcp-server-asana",
+      "weekly_downloads": 6125,
+      "severity": "medium"
+    }
+  ]
+}
