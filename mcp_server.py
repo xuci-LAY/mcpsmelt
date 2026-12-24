@@ -5,7 +5,8 @@ A zero-dependency Model Context Protocol server (stdio, newline-delimited JSON-R
 that answers questions from the 980-server mcpsmelt ledger: what was found, what the
 evidence file is, and what the repro command looks like. It also serves the transport
 surface table (data/transport_surface.json): which servers opened a port, on what address,
-with what auth, Host/Origin guard and CORS.
+with what auth, Host/Origin guard and CORS. A seventh tool, download_rank_gap, summarises how much
+of the npm / PyPI "MCP top" download lists was actually probed and what the unprobed remainder is.
 
 Run:  python3 mcp_server.py
 Data: data/ledger.json (generated from LEDGER.md by export_ledger.py), findings/
@@ -29,7 +30,8 @@ INSTRUCTIONS = (
     "through the same local read-only probe harness. 'clean' means no probe fired, NOT that "
     "the server is certified safe. Findings carry a repro and a raw JSON-RPC transcript in "
     "findings/. Use lookup_server first; get_evidence for the raw transcript. "
-    "transport_surface returns listen address, auth, Host/Origin guard and CORS for the 17 servers that opened a port."
+    "transport_surface returns listen address, auth, Host/Origin guard and CORS for the 17 servers that opened a port. "
+    "download_rank_gap summarises the npm and PyPI top-download lists: how many servers were probed, how much download share they carry, and what kind of packages the unprobed remainder is."
 )
 
 # Evidence files whose path is not written in the ledger note.
@@ -50,7 +52,7 @@ VERDICT_HELP = {
     "does_not_exist": "npm/PyPI name did not resolve",
 }
 
-STATE = {"ledger": None, "error": None, "transport": None, "transport_error": None}
+STATE = {"ledger": None, "error": None, "transport": None, "transport_error": None, "coverage": {}, "coverage_error": {}}
 
 
 def load_ledger():
@@ -93,6 +95,78 @@ def load_transport():
                 return None
     STATE["transport_error"] = "data/transport_surface.json not found (set MCPSMELT_TRANSPORT or run from the repo root)"
     return None
+
+
+COVERAGE_FILES = {"npm": "top_coverage.json", "pypi": "pypi_coverage.json"}
+
+
+def load_coverage(registry):
+    if registry in STATE["coverage"] or registry in STATE["coverage_error"]:
+        return STATE["coverage"].get(registry)
+    fname = COVERAGE_FILES[registry]
+    candidates = [
+        os.path.join(os.environ.get("MCPSMELT_COVERAGE_DIR") or "", fname),
+        os.path.join(ROOT, "data", fname),
+        os.path.join(os.getcwd(), "data", fname),
+    ]
+    for p in candidates:
+        if p and os.path.isfile(p):
+            try:
+                with open(p, encoding="utf-8") as fh:
+                    STATE["coverage"][registry] = json.load(fh)
+                return STATE["coverage"][registry]
+            except Exception as exc:  # noqa: BLE001
+                STATE["coverage_error"][registry] = f"could not parse {p}: {exc}"
+                return None
+    STATE["coverage_error"][registry] = f"data/{fname} not found (set MCPSMELT_COVERAGE_DIR or run from the repo root)"
+    return None
+
+
+def tool_download_rank_gap(args):
+    args = args or {}
+    registry = args.get("registry")
+    top = args.get("top", 10)
+    if not isinstance(top, int) or isinstance(top, bool) or top < 1 or top > 50:
+        raise ToolError("'top' must be an integer between 1 and 50")
+    if registry is not None and registry not in COVERAGE_FILES:
+        raise ToolError("'registry' must be one of: npm, pypi")
+    regs = [registry] if registry else ["npm", "pypi"]
+    lines = []
+    structured = {}
+    for reg in regs:
+        data = load_coverage(reg)
+        if not data:
+            raise ToolError(STATE["coverage_error"].get(reg) or f"{reg} coverage not loaded")
+        unprobed = data.get("unprobed", [])
+        summary = {
+            "top_n": data.get("top_n"),
+            "total_weekly_downloads": data.get("total_weekly_downloads"),
+            "probed_servers": data.get("probed_servers"),
+            "probed_weekly_downloads": data.get("probed_weekly_downloads"),
+            "probed_share_of_servers": data.get("probed_share_of_servers"),
+            "probed_share_of_downloads": data.get("probed_share_of_downloads"),
+            "by_verdict": data.get("by_verdict"),
+            "unprobed_breakdown": data.get("unprobed_breakdown"),
+            "top_unprobed": unprobed[:top],
+        }
+        structured[reg] = summary
+        lines.append(f"## {reg} — top {data.get('top_n')} packages by weekly downloads, {data.get('total_weekly_downloads'):,}/week in total")
+        lines.append("")
+        lines.append(f"- probed: {data.get('probed_servers')} server(s) ({data.get('probed_share_of_servers')}%), carrying {data.get('probed_weekly_downloads'):,}/week ({data.get('probed_share_of_downloads')}% of downloads)")
+        bd = data.get("unprobed_breakdown", {})
+        lines.append("- unprobed remainder, by kind:")
+        for kind, v in bd.items():
+            share = v.get("share_of_unprobed_downloads")
+            share_total = v.get("share_of_total_downloads")
+            extra = f", {share_total}% of all downloads in the list" if share_total is not None else ""
+            lines.append(f"  - {kind}: {v.get('servers')} package(s), {v.get('weekly_downloads'):,}/week ({share}% of the unprobed downloads{extra})")
+        if unprobed:
+            lines.append(f"- largest unprobed packages (top {min(top, len(unprobed))} of {len(unprobed)}):")
+            for u in unprobed[:top]:
+                lines.append(f"  - `{u.get('server')}` — {u.get('weekly_downloads'):,}/week, {u.get('gap_kind')} (ledger: {u.get('verdict')})")
+        lines.append("")
+    lines.append("Source: data/top_coverage.json (npm, python3 top_coverage.py) and data/pypi_coverage.json (PyPI, python3 pypi_coverage.py). npm download counts are a better proxy for server usage than PyPI's, which mostly counts SDK dependencies. See ANALYSIS.md, sections 'The top 100 by downloads' and 'The PyPI \'MCP top list\' is 96% SDK, not servers'.")
+    return "\n".join(lines), structured
 
 
 def ledger_rows():
@@ -473,6 +547,20 @@ TOOLS = [
         },
         "annotations": {"readOnlyHint": True, "openWorldHint": False},
     },
+    {
+        "name": "download_rank_gap",
+        "title": "How much of the npm / PyPI top-download lists was actually probed",
+        "description": "Coverage of the npm (top 100) and PyPI (top 83) MCP download lists against the ledger: probed servers and their download share, the unprobed remainder by kind (SDK/library vs testable server), and the largest unprobed packages. Read this before quoting a download-ranked 'most popular MCP servers' list.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "registry": {"type": "string", "enum": ["npm", "pypi"], "description": "Omit for both registries."},
+                "top": {"type": "integer", "minimum": 1, "maximum": 50, "description": "How many of the largest unprobed packages to list per registry (default 10)."},
+            },
+            "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": True, "openWorldHint": False},
+    },
 ]
 
 HANDLERS = {
@@ -482,6 +570,7 @@ HANDLERS = {
     "list_findings": tool_list_findings,
     "get_evidence": tool_get_evidence,
     "transport_surface": tool_transport_surface,
+    "download_rank_gap": tool_download_rank_gap,
 }
 
 
@@ -581,6 +670,8 @@ def main():
             {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "no_such_tool", "arguments": {}}},
             {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "search_servers", "arguments": {"verdict": "bogus"}}},
             {"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": {"name": "transport_surface", "arguments": {"verdict": "finding"}}},
+            {"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": "download_rank_gap", "arguments": {"registry": "pypi", "top": 3}}},
+            {"jsonrpc": "2.0", "id": 8, "method": "tools/call", "params": {"name": "download_rank_gap", "arguments": {"registry": "bogus"}}},
         ]:
             r = handle(m)
             if r is not None:
