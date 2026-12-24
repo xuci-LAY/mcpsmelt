@@ -255,6 +255,23 @@ server、4,192,407 次周下载（19.7%）从未被测过**——不是因为它
 （2,703,943/周）和 `@roychri/mcp-server-asana`（6,125/周）。老实说：账本里的 clean 只覆盖我们能启动的
 那 80%，而剩下的最大缺口在打包和启动，不在探针深度。
 
+## PyPI 的“MCP 热门榜”里 96% 是 SDK，不是 server
+
+同一套对表放到 PyPI（`data/top-mcp-pypi.csv`，83 个包；脚本 `pypi_coverage.py`，输出
+`data/pypi_coverage.json`，短文 `NOTES/pypi-top-list.zh-CN.md`），结论换了一种坏法。83 个包合计
+**224,461,200 次周下载**，其中 4 个 SDK / 传输类型包就占了 **215,924,190 次（96.2%）**：`mcp`
+98,231,161、`mcp-types` 41,061,366、`fastmcp` 38,542,377、`fastmcp-slim` 38,078,605。它们是
+import 期依赖——`pip install` 任何人的 server 都会把 `mcp` 拉下来，所以下载量不是用户数。测过的独立
+server 有 41 个，4,513,475/周（2.0%）：36 个 clean、3 个 by_design、2 个 finding
+（`mysql-mcp-server`、`nextcloud-mcp-server`）。未测的 42 个里：SDK/类型 5 个（215,924,190）、框架与库
+14 个（3,187,656）、起不来 10 个（316,065）、超时 6 个（270,532）、要凭据 5 个（200,314）、疑似
+server 2 个（48,968——一个扫描器、一个 agent 框架）。换句话说，榜单里真正“可测而未测”的只有下载量的
+**0.37%**。本轮补测：`mcp-for-blender`（1,877,574/周，14 个工具）与 `deep-agentic-core-mcp`（56 个工具）
+均为 clean。
+
+为什么重要：按 PyPI 下载量挑 MCP server，排的是 SDK 的依赖扇出，不是 server 使用量。上面的 npm
+前 100 仍然是更好的排名来源。
+
 ## 给上游发了什么、结果如何
 
 一共提交过 10 条，结果也是记录的一部分：
