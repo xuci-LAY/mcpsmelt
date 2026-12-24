@@ -19,7 +19,7 @@ PyPI 上带 MCP 标签的下载量前 83 个包，周下载合计 **224,461,200*
 | `fastmcp-slim` | 38,078,605 | 去掉重依赖的 FastMCP |
 
 再加 `uipath-mcp`（10,681，“UiPath MCP SDK”）。这些是被客户端、框架、其他包在安装时拉进来的
-deps：`pip install` 某个 server 就会把 `mcp` 装一遍，这一次下载不是有一个人在用 MCP server。
+依赖：`pip install` 某个 server 就会把 `mcp` 装一遍，这一次下载不是有一个人在用 MCP server。
 **PyPI 下载量根本排不出 MCP server**——它量的是 SDK 的依赖扇出。
 
 ## 去掉底层依赖之后还剩什么
