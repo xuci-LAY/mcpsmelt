@@ -72,7 +72,7 @@
    "evidence": "findings/infy-mcp-playwright.transport.txt",
    "ledger_verdict": "finding",
    "ledger_severity": "medium",
-   "weekly_downloads": 0
+   "weekly_downloads": 121
   },
   {
    "server": "mcp-proxy",
@@ -192,7 +192,7 @@
    "evidence": "findings/playwright-mcp.transport.txt",
    "ledger_verdict": "clean",
    "ledger_severity": null,
-   "weekly_downloads": 0
+   "weekly_downloads": 13624236
   },
   {
    "server": "@bytebase/dbhub",
@@ -218,7 +218,7 @@
    "evidence": "findings/firecrawl-mcp.transport.txt",
    "ledger_verdict": "clean",
    "ledger_severity": null,
-   "weekly_downloads": 0
+   "weekly_downloads": 176613
   },
   {
    "server": "@launchdarkly/mcp-server",
@@ -231,7 +231,7 @@
    "evidence": "findings/launchdarkly-mcp.transport.txt",
    "ledger_verdict": "clean",
    "ledger_severity": null,
-   "weekly_downloads": 0
+   "weekly_downloads": 128874
   }
  ]
 }
