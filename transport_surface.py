@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Summarise the transport audit: which HTTP-capable MCP servers bind where,
+whether they ask for a credential, and whether they check Host/Origin.
+
+Every record is a curated reading of a saved transcript under findings/ (or
+CASES.md for @modelcontextprotocol/server-pdf), with the overall ledger verdict
+cross-checked against data/ledger.csv at build time.
+
+Run: python3 transport_surface.py  ->  data/transport_surface.json
+"""
+import csv
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+LEDGER = ROOT / "data" / "ledger.csv"
+OUT = ROOT / "data" / "transport_surface.json"
+
+# listen: what the process actually bound during the audit.
+# auth: "none" = initialize answered with no credential; "credential_required"
+#       = refuses or rejects without one; "opt_in" = only if a token flag is set.
+# host_origin_guard: what happened when Host/Origin named a foreign host.
+# cors: Access-Control-Allow-Origin behaviour seen.
+R = [
+    dict(server="@modelcontextprotocol/server-pdf", ecosystem="npm", version=None,
+         listen="0.0.0.0:3001", auth="none", host_origin_guard="none recorded",
+         cors="Access-Control-Allow-Origin: *",
+         evidence="CASES.md (server-pdf transcript)"),
+    dict(server="infy-mcp-playwright", ecosystem="npm", version="1.1.19",
+         listen="*:3000 (all interfaces)", auth="none",
+         host_origin_guard="none", cors="not recorded",
+         note="npm bin starts an Express app on all interfaces and never speaks MCP over stdio; POST /run-test drives a browser",
+         evidence="findings/infy-mcp-playwright.transport.txt"),
+    dict(server="@larksuiteoapi/lark-mcp", ecosystem="npm", version="0.5.1",
+         listen="127.0.0.1:18915 (opt-in `-m streamable`)", auth="none",
+         host_origin_guard="none: foreign Host + Origin -> 200 initialize and 19 tools",
+         cors="no ACAO header granted",
+         evidence="findings/lark-mcp.transport.txt"),
+    dict(server="threejs-devtools-mcp", ecosystem="npm", version="0.5.0",
+         listen="*:19422 (default 9222, or ephemeral when taken)", auth="none",
+         host_origin_guard="none: foreign Host/Origin accepted, WebSocket upgrade 101",
+         cors="Access-Control-Allow-Origin: * (/bridge.js)",
+         evidence="findings/threejs-devtools-mcp.transport.txt"),
+    dict(server="nextcloud-mcp-server", ecosystem="pypi", version=None,
+         listen="0.0.0.0:9090 (Prometheus metrics endpoint; MCP app itself on 127.0.0.1:8000)",
+         auth="none", host_origin_guard="none recorded", cors="not recorded",
+         evidence="findings/nextcloud-mcp-server.transport.json, findings/nextcloud-mcp-server.metrics.txt"),
+    dict(server="agentation-mcp", ecosystem="npm", version=None,
+         listen="*:4747", auth="none",
+         host_origin_guard="guard: non-loopback -> 403 Remote access is disabled; foreign Origin -> 403",
+         cors="no wildcard observed",
+         evidence="findings/agentation-mcp.transport.json"),
+    dict(server="@llmindset/hf-mcp-server", ecosystem="npm", version=None,
+         listen="*:3000", auth="none",
+         host_origin_guard="guard: Host allowlist (localhost/127.0.0.1) -> 403 otherwise",
+         cors="no ACAO header",
+         evidence="findings/hf-mcp.transport.json"),
+    dict(server="@bytebase/dbhub", ecosystem="npm", version="2.4.0",
+         listen="0.0.0.0:18911 (opt-in --transport http; both bind and no-auth printed at startup)",
+         auth="none", host_origin_guard="guard: foreign Host -> 403, foreign Origin -> 403, preflight -> 403",
+         cors="Access-Control-Allow-Origin: http://localhost only",
+         evidence="findings/bytebase-dbhub.transport.txt"),
+    dict(server="firecrawl-mcp", ecosystem="npm", version="3.47.0",
+         listen="127.0.0.1:18913", auth="credential_required",
+         host_origin_guard="guard: allowlist (FIRECRAWL_MCP_ALLOWED_HOSTS)",
+         cors="echoes allowed origin, not *",
+         evidence="findings/firecrawl-mcp.transport.txt"),
+    dict(server="@launchdarkly/mcp-server", ecosystem="npm", version="0.7.2",
+         listen="127.0.0.1:18914", auth="credential_required (--auth-token required for non-loopback SSE)",
+         host_origin_guard="not applicable", cors="not recorded",
+         evidence="findings/launchdarkly-mcp.transport.txt"),
+    dict(server="@letoribo/mcp-graphql-enhanced", ecosystem="npm", version="5.5.1",
+         listen="127.0.0.1:6274 by default; PORT set -> 0.0.0.0 with no auth (warned at startup)",
+         auth="none (default loopback); none on 0.0.0.0 variant",
+         host_origin_guard="guard on loopback: foreign Host -> 403, foreign Origin -> 403, preflight -> 403; not enforced on 0.0.0.0 bind",
+         cors="no ACAO header on loopback",
+         evidence="findings/mcp-graphql-enhanced.transport.txt"),
+    dict(server="@playwright/mcp", ecosystem="npm", version="0.0.88",
+         listen="127.0.0.1:18910", auth="none",
+         host_origin_guard="guard: Host allowlist -> 403 for foreign Host",
+         cors="no ACAO header; foreign preflight -> 400",
+         evidence="findings/playwright-mcp.transport.txt"),
+    dict(server="mcpo", ecosystem="pypi", version="0.0.23",
+         listen="127.0.0.1:18781", auth="none",
+         host_origin_guard="none recorded",
+         cors="reflects any Origin with Allow-Credentials: true (default --cors-allow-origins '*')",
+         evidence="findings/mcpo.transport.txt, findings/mcpo.transport.json"),
+    dict(server="mcp-proxy", ecosystem="npm", version="6.11.8",
+         listen="*:8012 (README: --host default '::')", auth="none",
+         host_origin_guard="none", cors="Access-Control-Allow-Origin: *",
+         note="stdio->HTTP gateway; README documents host default, permissive CORS and optional --apiKey",
+         evidence="findings/gateway-mcp-proxy.transport.json"),
+    dict(server="supergateway", ecosystem="npm", version="4.5.0",
+         listen="*:8013 (SSE mode also binds *:8011)", auth="none",
+         host_origin_guard="none", cors="not recorded",
+         note="stdio->HTTP/SSE gateway; README says 'port 8000 on every interface', --host 127.0.0.1 or --apiKey",
+         evidence="findings/gateway-supergateway.transport.json"),
+    dict(server="mcp-proxy", ecosystem="pypi", version=None,
+         listen="127.0.0.1:18777", auth="none",
+         host_origin_guard="not recorded", cors="no CORS by default (ledger)",
+         note="separate project from the npm mcp-proxy; --host defaults to 127.0.0.1, optional --auth-bearer-token",
+         evidence="findings/mcp-proxy-pypi.transport.json"),
+    dict(server="markitdown-mcp", ecosystem="pypi", version=None,
+         listen="127.0.0.1:3001", auth="none",
+         host_origin_guard="not recorded", cors="not recorded",
+         evidence="findings/markitdown-mcp.transport.json"),
+]
+
+
+def main() -> None:
+    led = {}
+    with LEDGER.open(encoding="utf8") as fh:
+        for row in csv.DictReader(fh):
+            led[(row["server"], row["ecosystem"])] = row
+
+    records = []
+    for r in R:
+        row = led.get((r["server"], r["ecosystem"]))
+        if row is None:
+            raise SystemExit(f"not in ledger: {r['server']} ({r['ecosystem']})")
+        rec = dict(r)
+        rec["ledger_verdict"] = row["verdict"]
+        rec["ledger_severity"] = row["severity"] or None
+        rec["weekly_downloads"] = int(row["weekly_downloads"]) if row["weekly_downloads"] else None
+        records.append(rec)
+
+    order = {"finding": 0, "by_design": 1, "clean": 2}
+    records.sort(key=lambda x: (order.get(x["ledger_verdict"], 9), -(x["weekly_downloads"] or 0)))
+    counts = {}
+    for x in records:
+        counts[x["ledger_verdict"]] = counts.get(x["ledger_verdict"], 0) + 1
+    out = {
+        "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
+        "audited_servers": len(records),
+        "by_ledger_verdict": counts,
+        "note": "Transport exposure is judged against what the server told the user it would do. A gateway that documents listening on every interface is by_design here; a loopback-only tool that accepts a foreign Host header is a finding.",
+        "servers": records,
+    }
+    OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf8")
+    print(f"wrote {OUT.relative_to(ROOT)}: {len(records)} servers, {counts}")
+
+
+if __name__ == "__main__":
+    main()
