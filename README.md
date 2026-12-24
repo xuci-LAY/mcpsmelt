@@ -180,9 +180,9 @@ harness 没人敢信。如果真有烂的地方，那它就在没人拿 CI 跑�
 
 ## Use the ledger from your agent · 让 agent 先查账本
 
-**EN** — `mcp_server.py` is a zero-dependency MCP server (stdio) over the same ledger, so an agent can check a server **before** installing it or handing over keys. Five read-only tools: `ledger_summary`, `lookup_server`, `search_servers`, `list_findings`, `get_evidence` (findings detail + raw JSON-RPC transcript). It lists no credentials, launches nothing, and only reads `data/ledger.json` and `findings/`.
+**EN** — `mcp_server.py` is a zero-dependency MCP server (stdio) over the same ledger, so an agent can check a server **before** installing it or handing over keys. Six read-only tools: `ledger_summary`, `lookup_server`, `search_servers`, `list_findings`, `get_evidence` (findings detail + raw JSON-RPC transcript), and `transport_surface` (listen address, auth, Host/Origin guard and CORS for the 17 servers that opened a port). It lists no credentials, launches nothing, and only reads `data/ledger.json`, `data/transport_surface.json` and `findings/`.
 
-**中文** — `mcp_server.py` 是一个零依赖的 MCP server（stdio），直接读同一本账：让 agent 在**安装或交钥匙之前**先查一下。五个只读工具：`ledger_summary`、`lookup_server`、`search_servers`、`list_findings`、`get_evidence`（发现详情 + 原始 JSON-RPC 报文）。不需要任何凭据，不拉起别的进程，只读 `data/ledger.json` 和 `findings/`。
+**中文** — `mcp_server.py` 是一个零依赖的 MCP server（stdio），直接读同一本账：让 agent 在**安装或交钥匙之前**先查一下。六个只读工具：`ledger_summary`、`lookup_server`、`search_servers`、`list_findings`、`get_evidence`（发现详情 + 原始 JSON-RPC 报文）、`transport_surface`（17 个开过端口的 server 的监听地址、鉴权、Host/Origin 守卫与 CORS）。不需要任何凭据，不拉起别的进程，只读 `data/ledger.json`、`data/transport_surface.json` 和 `findings/`。
 
 ```json
 {
@@ -224,7 +224,7 @@ copy a Markdown report or a GitHub issue template. It never calls a real tool.
 - [`POST.md`](POST.md) · [`POST.zh-CN.md`](POST.zh-CN.md) — the full write-up: 980 servers, what we found, what we got wrong
 - [`CASES.md`](CASES.md) · [`CASES.zh-CN.md`](CASES.zh-CN.md) — Case 001–008, each with a one-command repro
 - [`LEDGER.md`](LEDGER.md) · [`LEDGER.zh-CN.md`](LEDGER.zh-CN.md) — every audited server, verdict and note; machine-readable copies in [`data/ledger.csv`](data/ledger.csv) / [`data/ledger.json`](data/ledger.json)
-- [`mcp_server.py`](mcp_server.py) — the ledger as an MCP server: `ledger_summary`, `lookup_server`, `search_servers`, `list_findings`, `get_evidence`
+- [`mcp_server.py`](mcp_server.py) — the ledger as an MCP server: `ledger_summary`, `lookup_server`, `search_servers`, `list_findings`, `get_evidence`, `transport_surface`
 - [`ANALYSIS.md`](ANALYSIS.md) · [`ANALYSIS.zh-CN.md`](ANALYSIS.zh-CN.md) — the 24 findings grouped into four patterns (12 unknown-tool-as-result, 5 network exposure, 6 empty descriptions, 1 malformed schema)
 - [`GUIDE.md`](GUIDE.md) · [`GUIDE.zh-CN.md`](GUIDE.zh-CN.md) — MCP server 常见的六个坑 / six common mistakes MCP servers make
 - [`METHOD.md`](METHOD.md) · [`METHOD.zh-CN.md`](METHOD.zh-CN.md) — 判定依据、沙箱结构、为什么"不声称安全" / how verdicts are reached, why we never say "secure"
