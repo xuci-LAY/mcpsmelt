@@ -2,7 +2,7 @@
 
 English: [`ANALYSIS.md`](ANALYSIS.md)
 
-**快照时间：2026-12-25。** 这是 20 轮探测后对当前 [`LEDGER.zh-CN.md`](LEDGER.zh-CN.md) 的模式归纳，
+**快照时间：2026-12-23。** 这是 20 轮探测后对当前 [`LEDGER.zh-CN.md`](LEDGER.zh-CN.md) 的模式归纳，
 不是排行榜，也不是评分。下面每一行都对应仓库里的一个判定、一份原始 JSON-RPC 报文和一条复现命令。
 
 ## 现状
