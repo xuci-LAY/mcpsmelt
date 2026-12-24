@@ -231,6 +231,24 @@ leave the open/closed question unanswered. None of this is a security verdict â€
 pass-through schema can be deliberate â€” but it is what a host has to work with when it checks
 a call before sending it.
 
+### How big a `tools/list` payload is
+
+From the same 541 servers' saved replies ([`data/list_payload.json`](data/list_payload.json),
+`python3 list_payload.py`; compact JSON bytes of the `tools` array, declared surface only):
+
+- Median payload: **18.9 KB** per server (p25 4.8 KB, p75 59.5 KB, p90 146.0 KB, max 2.26 MB).
+- 143 servers (26.4%) ship their whole tool list in <= 5 KB; 207 (38.3%) in <= 9.6 KB.
+  At the other end, 82 servers (15.2%) exceed 100 KB and 5 exceed 1 MB.
+- The median server declares 15 tools (p25 6, p75 37, p90 75, max 966).
+- Of the 67,845 non-empty parameter descriptions, the median is 52 characters
+  (p25 30, p75 91); 25,914 (38.2%) are 40 characters or shorter.
+
+Why it matters: tool definitions are re-sent to the model on every request, so list size is a
+recurring cost for hosts. It also puts description restorations in perspective: adding ~9.6 KB
+of parameter descriptions to one server would more than double the whole list for 38% of the
+servers in this sample. Payload bytes depend on the server's JSON encoder and on compact vs
+pretty printing; this measures the saved replies, not a benchmark.
+
 ## What went upstream
 
 Ten reports were filed in total, and the outcomes are part of the record:

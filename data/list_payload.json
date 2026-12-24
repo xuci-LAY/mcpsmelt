@@ -1,0 +1,36 @@
+{
+  "generated_from": "findings/*.check.json + *.raw.jsonl for the 541 tool-listing transcripts",
+  "method": "compact JSON bytes of the tools/list result `tools` array (ensure_ascii=False, separators=(',',':'))",
+  "servers": 541,
+  "bytes": {
+    "p25": 4780,
+    "median": 18882,
+    "p75": 59505,
+    "p90": 145984,
+    "max": 2264974,
+    "mean": 67681
+  },
+  "size_buckets": {
+    "<=5KB": 143,
+    "<=9.6KB": 207,
+    "<=25KB": 307,
+    ">100KB": 82,
+    ">1MB": 5
+  },
+  "tools_per_server": {
+    "p25": 6,
+    "median": 15,
+    "p75": 37,
+    "p90": 75,
+    "max": 966
+  },
+  "param_description_chars": {
+    "non_empty": 67845,
+    "p25": 30,
+    "median": 52,
+    "p75": 91,
+    "p90": 160,
+    "<=40": 25914
+  },
+  "note": "Declared surface only: no tool was called. Payload bytes are compact JSON of the saved tools array; servers may serialize with different whitespace. Size is a cost proxy, not a quality or safety score."
+}
