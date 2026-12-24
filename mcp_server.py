@@ -3,7 +3,9 @@
 
 A zero-dependency Model Context Protocol server (stdio, newline-delimited JSON-RPC 2.0)
 that answers questions from the 980-server mcpsmelt ledger: what was found, what the
-evidence file is, and what the repro command looks like.
+evidence file is, and what the repro command looks like. It also serves the transport
+surface table (data/transport_surface.json): which servers opened a port, on what address,
+with what auth, Host/Origin guard and CORS.
 
 Run:  python3 mcp_server.py
 Data: data/ledger.json (generated from LEDGER.md by export_ledger.py), findings/
@@ -12,7 +14,7 @@ Design notes:
 - Unknown tool name -> JSON-RPC error -32602 (what we ask of other servers; see CASES.md Case 007).
 - Bad arguments -> tool result with isError: true (MCP 2025-06-18 Tools / Error handling).
 - Everything is read-only. This server never launches another MCP server; it only reads files
-  in this repository.
+  in this repository (data/ledger.json, data/transport_surface.json, findings/).
 """
 import json
 import os
@@ -26,7 +28,8 @@ INSTRUCTIONS = (
     "Read-only lookup over the mcpsmelt ledger: 980 MCP servers from npm and PyPI, each run "
     "through the same local read-only probe harness. 'clean' means no probe fired, NOT that "
     "the server is certified safe. Findings carry a repro and a raw JSON-RPC transcript in "
-    "findings/. Use lookup_server first; get_evidence for the raw transcript."
+    "findings/. Use lookup_server first; get_evidence for the raw transcript. "
+    "transport_surface returns listen address, auth, Host/Origin guard and CORS for the 17 servers that opened a port."
 )
 
 # Evidence files whose path is not written in the ledger note.
@@ -47,7 +50,7 @@ VERDICT_HELP = {
     "does_not_exist": "npm/PyPI name did not resolve",
 }
 
-STATE = {"ledger": None, "error": None}
+STATE = {"ledger": None, "error": None, "transport": None, "transport_error": None}
 
 
 def load_ledger():
@@ -68,6 +71,27 @@ def load_ledger():
                 STATE["error"] = f"could not parse {p}: {exc}"
                 return None
     STATE["error"] = "data/ledger.json not found (set MCPSMELT_LEDGER or run from the repo root)"
+    return None
+
+
+def load_transport():
+    if STATE["transport"] is not None or STATE["transport_error"] is not None:
+        return STATE["transport"]
+    candidates = [
+        os.environ.get("MCPSMELT_TRANSPORT"),
+        os.path.join(ROOT, "data", "transport_surface.json"),
+        os.path.join(os.getcwd(), "data", "transport_surface.json"),
+    ]
+    for p in candidates:
+        if p and os.path.isfile(p):
+            try:
+                with open(p, encoding="utf-8") as fh:
+                    STATE["transport"] = json.load(fh)
+                return STATE["transport"]
+            except Exception as exc:  # noqa: BLE001
+                STATE["transport_error"] = f"could not parse {p}: {exc}"
+                return None
+    STATE["transport_error"] = "data/transport_surface.json not found (set MCPSMELT_TRANSPORT or run from the repo root)"
     return None
 
 
@@ -322,6 +346,44 @@ def tool_get_evidence(args):
     return "\n".join(parts), bundle
 
 
+def tool_transport_surface(args):
+    args = args or {}
+    data = load_transport()
+    if not data:
+        raise ToolError(STATE["transport_error"] or "transport surface not loaded")
+    servers = data.get("servers", [])
+    name = _norm(args.get("name"))
+    verdict = _norm(args.get("verdict"))
+    if verdict and verdict not in ("finding", "by_design", "clean"):
+        raise ToolError("'verdict' must be one of: finding, by_design, clean")
+    out = []
+    for s in servers:
+        if name and name not in _norm(s.get("server")):
+            continue
+        if verdict and _norm(s.get("ledger_verdict")) != verdict:
+            continue
+        out.append(s)
+    out.sort(key=lambda s: (s.get("weekly_downloads") if isinstance(s.get("weekly_downloads"), int) else -1), reverse=True)
+    lines = [
+        f"# transport surface: {len(out)} of {len(servers)} server(s) that opened a port",
+        "",
+        str(data.get("note", "")),
+        "",
+        "Verdict is judged against what the server documents: a proxy that advertises --host 0.0.0.0 is by_design; a loopback tool that answers a foreign Host header is a finding.",
+        "",
+    ]
+    for s in out:
+        lines.append(
+            f"- `{s.get('server')}` ({s.get('ecosystem')}, {s.get('weekly_downloads')}/week) — **{s.get('ledger_verdict')}**"
+            + (f" [{s.get('ledger_severity')}]" if s.get("ledger_severity") else "")
+            + f"\n  listen: {s.get('listen')}; auth: {s.get('auth')}; host/origin guard: {s.get('host_origin_guard')}; cors: {s.get('cors')}\n  evidence: {s.get('evidence')}"
+        )
+    if not out:
+        lines.append("(none)")
+    lines.append("\nSource: data/transport_surface.json (python3 transport_surface.py). See ANALYSIS.md, section 'When a server opens a port'.")
+    return "\n".join(lines), {"total_audited": len(servers), "count": len(out), "servers": out}
+
+
 class ToolError(Exception):
     pass
 
@@ -397,6 +459,20 @@ TOOLS = [
         },
         "annotations": {"readOnlyHint": True, "openWorldHint": False},
     },
+    {
+        "name": "transport_surface",
+        "title": "Transport surface of servers that opened a port",
+        "description": "For the 17 servers where probing saw an HTTP/SSE/bridge/metrics port open: listen address, inbound auth, Host/Origin guard, CORS, ledger verdict. Filter by package name substring or verdict (finding | by_design | clean).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string", "description": "Substring of the package name, e.g. 'server-pdf' or 'mcp-proxy'."},
+                "verdict": {"type": "string", "enum": ["finding", "by_design", "clean"]},
+            },
+            "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": True, "openWorldHint": False},
+    },
 ]
 
 HANDLERS = {
@@ -405,6 +481,7 @@ HANDLERS = {
     "search_servers": tool_search_servers,
     "list_findings": tool_list_findings,
     "get_evidence": tool_get_evidence,
+    "transport_surface": tool_transport_surface,
 }
 
 
@@ -503,10 +580,12 @@ def main():
             {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "lookup_server", "arguments": {"name": "@modelcontextprotocol/server-pdf"}}},
             {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "no_such_tool", "arguments": {}}},
             {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "search_servers", "arguments": {"verdict": "bogus"}}},
+            {"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": {"name": "transport_surface", "arguments": {"verdict": "finding"}}},
         ]:
             r = handle(m)
             if r is not None:
-                print(json.dumps(r, ensure_ascii=False)[:300])
+                sys.stdout.write(json.dumps(r, ensure_ascii=False)[:300] + "\n")
+                sys.stdout.flush()
         return 0
     led = load_ledger()
     if led is None:
