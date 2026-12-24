@@ -34,6 +34,15 @@ PROBED_OVERRIDES = {
     "mcp-for-blender": {"verdict": "clean", "tools": 14},
     "deep-agentic-core-mcp": {"verdict": "clean", "tools": 56},
 }
+# The two "server-like" leftovers were inspected on 2026-12-25 (wheel entry_points.txt +
+# `uvx <entry> --help`): neither is a stdio MCP server. cisco-ai-mcp-scanner ships a scanner CLI
+# (`mcp-scanner`) plus a local FastAPI (`mcp-scanner-api`, default host 127.0.0.1:8000);
+# fast-agent-mcp is an agent framework whose bare entry is the CLI (its `serve` subcommand is
+# opt-in). Both default to loopback when they open a port; no probe needle to run.
+NOT_A_SERVER_OVERRIDES = {
+    "cisco-ai-mcp-scanner": "scanner CLI + local API 127.0.0.1:8000 (default)",
+    "fast-agent-mcp": "agent framework CLI; `serve` is opt-in, default host 127.0.0.1",
+}
 # Server-like but did not finish initialize within 45 s (need Blender/creds/API): recorded as timeout.
 TIMEOUT_OVERRIDES = {"logfire-mcp", "mcp-server", "django-mcp-server", "databricks-mcp", "unifi-mcp-shared"}
 
@@ -43,6 +52,8 @@ def classify(summary, pkg, row):
         return "probed_clean"
     if pkg in TIMEOUT_OVERRIDES:
         return "timeout"
+    if pkg in NOT_A_SERVER_OVERRIDES:
+        return "not_a_server"
     if row is not None:
         # already in the ledger and still unprobed: keep the ledger's own verdict
         return row["verdict"]
