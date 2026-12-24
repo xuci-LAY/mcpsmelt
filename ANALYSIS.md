@@ -276,6 +276,26 @@ the *won't start* bucket. Of the 77 probed: 73 clean, 2 by_design, and 2 finding
 (6,125/week). The honest reading: a clean ledger row is a statement about the 80% we could
 launch, and the largest remaining gap is packaging/startup, not probe depth.
 
+## The PyPI "MCP top list" is 96% SDK, not servers
+
+The same join for PyPI (`data/top-mcp-pypi.csv`, 83 packages; script `pypi_coverage.py`,
+output `data/pypi_coverage.json`, note `NOTES/pypi-top-list.md`) fails in a different way.
+The 83 packages total **224,461,200 weekly downloads**, and four SDK / wire-type packages
+account for **215,924,190 (96.2%)**: `mcp` 98,231,161, `mcp-types` 41,061,366, `fastmcp`
+38,542,377, `fastmcp-slim` 38,078,605. These are import-time dependencies — a plain
+`pip install` of someone's server pulls `mcp` in, so the download count is not a user count.
+Probed standalone servers are 41 packages, 4,513,475/week (2.0%): 36 clean, 3 by_design,
+2 findings (`mysql-mcp-server`, `nextcloud-mcp-server`). The 42 unprobed packages split into
+SDK/types 5 (215,924,190), frameworks and libraries 14 (3,187,656), won't start 10 (316,065),
+timeout 6 (270,532), need credentials 5 (200,314), and server-like 2 (48,968 — a scanner and
+an agent framework). In other words, only **0.37% of the list's downloads** sits in
+unprobed server-like packages. Probed this round: `mcp-for-blender` (1,877,574/week, 14
+tools) and `deep-agentic-core-mcp` (56 tools) came back clean.
+
+Why it matters: if you pick MCP servers by PyPI download counts, you are ranking the SDK's
+dependency fan-out, not server usage. The npm top 100 above is still the better ranking
+source.
+
 ## What went upstream
 
 Ten reports were filed in total, and the outcomes are part of the record:
