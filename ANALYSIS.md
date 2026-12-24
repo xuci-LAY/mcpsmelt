@@ -287,10 +287,14 @@ account for **215,924,190 (96.2%)**: `mcp` 98,231,161, `mcp-types` 41,061,366, `
 Probed standalone servers are 41 packages, 4,513,475/week (2.0%): 36 clean, 3 by_design,
 2 findings (`mysql-mcp-server`, `nextcloud-mcp-server`). The 42 unprobed packages split into
 SDK/types 5 (215,924,190), frameworks and libraries 14 (3,187,656), won't start 10 (316,065),
-timeout 6 (270,532), need credentials 5 (200,314), and server-like 2 (48,968 — a scanner and
-an agent framework). In other words, only **0.37% of the list's downloads** sits in
-unprobed server-like packages. Probed this round: `mcp-for-blender` (1,877,574/week, 14
-tools) and `deep-agentic-core-mcp` (56 tools) came back clean.
+timeout 6 (270,532), need credentials 5 (200,314), and 2 packages (48,968) that turned out
+not to be stdio MCP servers at all: `cisco-ai-mcp-scanner` is a scanner CLI (plus a local
+FastAPI bound to 127.0.0.1:8000) and `fast-agent-mcp` is an agent-framework CLI whose
+`serve` subcommand is opt-in and defaults to 127.0.0.1. In other words, only **0.35% of the
+list's downloads** (21 packages, 786,911/week) is a probe-able server we have not tested
+yet; strip the SDK and framework fan-out and 64 packages remain, about 2.4% of the list's
+downloads. Probed this round: `mcp-for-blender` (1,877,574/week, 14 tools) and
+`deep-agentic-core-mcp` (56 tools) came back clean.
 
 Why it matters: if you pick MCP servers by PyPI download counts, you are ranking the SDK's
 dependency fan-out, not server usage. The npm top 100 above is still the better ranking
