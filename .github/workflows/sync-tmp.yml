@@ -1,0 +1,26 @@
+name: sync-tmp
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-tmp.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch files and commit
+        run: |
+          set -e
+          curl -fsSL "https://aka.doubaocdn.com/s/zHYUoIqZI9" -o list_payload.py
+          curl -fsSL "https://aka.doubaocdn.com/s/tphC8PdQnF" -o data/list_payload.json
+          curl -fsSL "https://aka.doubaocdn.com/s/tGEmfNbyrR" -o ANALYSIS.md
+          curl -fsSL "https://aka.doubaocdn.com/s/6vigLVMhjy" -o ANALYSIS.zh-CN.md
+          curl -fsSL "https://aka.doubaocdn.com/s/39d1lHX8fQ" -o README.md
+          curl -fsSL "https://aka.doubaocdn.com/s/SvTzOpHFAo" -o README.zh-CN.md
+          git config user.name mcpsmelt-sync
+          git config user.email sync@users.noreply.github.com
+          git add list_payload.py data/list_payload.json ANALYSIS.md ANALYSIS.zh-CN.md README.md README.zh-CN.md
+          git commit -m "data: tools/list payload size snapshot (541 servers); ANALYSIS/README bilingual in/size sections"
+          git push
