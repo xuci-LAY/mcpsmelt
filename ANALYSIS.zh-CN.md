@@ -2,7 +2,7 @@
 
 English: [`ANALYSIS.md`](ANALYSIS.md)
 
-**快照时间：2026-12-23。** 这是 20 轮探测后对当前 [`LEDGER.zh-CN.md`](LEDGER.zh-CN.md) 的模式归纳，
+**快照时间：2026-12-25。** 这是 20 轮探测后对当前 [`LEDGER.zh-CN.md`](LEDGER.zh-CN.md) 的模式归纳，
 不是排行榜，也不是评分。下面每一行都对应仓库里的一个判定、一份原始 JSON-RPC 报文和一条复现命令。
 
 ## 现状
@@ -242,6 +242,18 @@ server 只有 51 个，所以很难凭整个 server 推断"可以自动放行"�
 - by_design 一组多是本就对外监听的网关/适配器（`mcp-proxy` npm 与 PyPI、`mcpo`、`supergateway`、`markitdown-mcp`、`@llmindset/hf-mcp-server`、`agentation-mcp`、`@letoribo/mcp-graphql-enhanced`）。其中两个仍值得再看一眼：`mcpo` 会带着 `Allow-Credentials: true` 反射任意 Origin；`@letoribo/mcp-graphql-enhanced` 在回环上有 Host/Origin 守卫，但 `PORT` 把它挪到 `0.0.0.0` 后守卫就没了。
 
 为什么重要：监听地址不是全部。这里有两个 server 只绑回环，却照样应答陌生 `Host`；有一个网关绑 `*`，但非回环请求一律 403。要看守卫，不只看地址。
+
+## 下载量前 100：每五个里有一个没测到
+
+把 npm MCP server 按周下载量排序（`data/top-mcp-npm.csv`）再与账本（`data/ledger.csv`）对表
+（脚本 `top_coverage.py`，输出 `data/top_coverage.json`），得到一个不留情面的覆盖数字。前 100 名合计
+**21,308,037 次周下载**；我们测了其中 **77 个（77.0%）**，按下载量算是 **80.3%**；剩下 **23 个
+server、4,192,407 次周下载（19.7%）从未被测过**——不是因为它们干净，而是探针够不着：7 个起不来
+（3,602,289/周）、9 个超时（108,133）、6 个要凭据（459,431）、1 个不在账本里（22,554）。
+单是 `@storybook/mcp` 一个包就有 3,338,872 次周下载，占前 100 流量的 15.7%，落在“起不来”那一格。
+测过的 77 个里：73 个 clean、2 个 by_design、2 个 finding——`@modelcontextprotocol/server-pdf`
+（2,703,943/周）和 `@roychri/mcp-server-asana`（6,125/周）。老实说：账本里的 clean 只覆盖我们能启动的
+那 80%，而剩下的最大缺口在打包和启动，不在探针深度。
 
 ## 给上游发了什么、结果如何
 

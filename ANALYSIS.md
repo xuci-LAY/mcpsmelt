@@ -261,6 +261,21 @@ Some MCP servers do not stop at stdio: they start an HTTP, SSE, WebSocket or met
 
 Why it matters: the bind address is not the whole check. Two servers here bind only loopback and still answer a foreign `Host`; one gateway binds `*` but returns 403 for non-loopback. Check the guard, not just the address.
 
+## The top 100 by downloads: one in five is untested
+
+Ranking npm MCP servers by weekly downloads (`data/top-mcp-npm.csv`) and joining them to
+the ledger (`data/ledger.csv`, script: `top_coverage.py`, output: `data/top_coverage.json`)
+gives a blunt coverage number. The top 100 account for **21,308,037 weekly downloads**.
+We probed **77 of them (77.0%)**, which is **80.3% of that traffic**; the remaining **23
+servers — 4,192,407 weekly downloads (19.7%) — were never tested**. Not because they were
+clean, but because the harness could not get at them: 7 would not start (3,602,289/week),
+9 timed out (108,133), 6 need credentials (459,431), 1 is not in the ledger (22,554). A
+single package, `@storybook/mcp` at 3,338,872/week, is 15.7% of top-100 traffic and sits in
+the *won't start* bucket. Of the 77 probed: 73 clean, 2 by_design, and 2 findings —
+`@modelcontextprotocol/server-pdf` (2,703,943/week) and `@roychri/mcp-server-asana`
+(6,125/week). The honest reading: a clean ledger row is a statement about the 80% we could
+launch, and the largest remaining gap is packaging/startup, not probe depth.
+
 ## What went upstream
 
 Ten reports were filed in total, and the outcomes are part of the record:
