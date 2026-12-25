@@ -102,7 +102,7 @@ if addr.is_private or addr.is_loopback or addr.is_link_local or addr.is_reserved
 **症状。** `run_cmd({"command": "rm -rf ~"})`。这一条没有恢复余地，也没有任何"模型不会这么干"的辩解
 能在提示注入面前站得住。
 
-**修法。** `shell=False` + argv 白名单，`cwd` 钉死在根目录，加超时，绝不把模型给的文本插进命令字符串。
+**修法。** `shell=False` + argv 白名单，`cwd` 钉死在根目录，加超时，绝不把模型给的文本插进命名字符串。
 
 **自测。** 拿 `echo $(id -u)` 调你的命令工具——输出里出现数字，说明被 shell 展开了。
 `shell=False` + 白名单下，这一调用应当被拒绝，而不是被执行。
@@ -150,7 +150,7 @@ python3 mcp_server.py                   # stdio MCP server
 
 ## 数据短文：每个数字都能重算
 
-这份清单里的数字背后有十一篇双语短文，索引在 [`NOTES/README.md`](NOTES/README.md)：多少 server 发 `instructions` 或给工具加注解（[annotations-and-instructions.zh-CN.md](NOTES/annotations-and-instructions.zh-CN.md)）、为什么绑定地址就是 DNS 重绑策略（[bind-address-is-the-policy.zh-CN.md](NOTES/bind-address-is-the-policy.zh-CN.md)）、一个 Node CLI 如何静默退出 0 却没启动（[cli-bin-symlink-exits-zero.zh-CN.md](NOTES/cli-bin-symlink-exits-zero.zh-CN.md)）、未测的下载量在哪里（[download-rank-gap.zh-CN.md](NOTES/download-rank-gap.zh-CN.md)、[pypi-top-list.zh-CN.md](NOTES/pypi-top-list.zh-CN.md)）、`readOnlyHint` 与工具名对不对得上（[readonly-hint-is-a-self-report.zh-CN.md](NOTES/readonly-hint-is-a-self-report.zh-CN.md)）、`inputSchema` 到底说了什么（[schema-is-what-the-model-reads.zh-CN.md](NOTES/schema-is-what-the-model-reads.zh-CN.md)）、一份 `tools/list` 载荷有多重（[tools-list-is-the-first-bill.zh-CN.md](NOTES/tools-list-is-the-first-bill.zh-CN.md)）、还有多少没测（[untested-majority.zh-CN.md](NOTES/untested-majority.zh-CN.md)）、`initialize` 声明了什么（[what-initialize-declares.zh-CN.md](NOTES/what-initialize-declares.zh-CN.md)）、以及为什么零认证示例只是演示（[zero-auth-is-a-demo.zh-CN.md](NOTES/zero-auth-is-a-demo.zh-CN.md)）。每篇都写了数字、读的 JSON 和重算脚本；不打分。
+这份清单里的数字背后有十二篇双语短文，索引在 [`NOTES/README.md`](NOTES/README.md)：多少 server 发 `instructions` 或给工具加注解（[annotations-and-instructions.zh-CN.md](NOTES/annotations-and-instructions.zh-CN.md)）、为什么绑定地址就是 DNS 重绑策略（[bind-address-is-the-policy.zh-CN.md](NOTES/bind-address-is-the-policy.zh-CN.md)）、一个 Node CLI 如何静默退出 0 却没启动（[cli-bin-symlink-exits-zero.zh-CN.md](NOTES/cli-bin-symlink-exits-zero.zh-CN.md)）、未测的下载量在哪里（[download-rank-gap.zh-CN.md](NOTES/download-rank-gap.zh-CN.md)、[pypi-top-list.zh-CN.md](NOTES/pypi-top-list.zh-CN.md)）、一个 `^` 范围如何让 `npx` 在 server 启动前就装不上（[npx-install-fails-etarget.zh-CN.md](NOTES/npx-install-fails-etarget.zh-CN.md)）、`readOnlyHint` 与工具名对不对得上（[readonly-hint-is-a-self-report.zh-CN.md](NOTES/readonly-hint-is-a-self-report.zh-CN.md)）、`inputSchema` 到底说了什么（[schema-is-what-the-model-reads.zh-CN.md](NOTES/schema-is-what-the-model-reads.zh-CN.md)）、一份 `tools/list` 载荷有多重（[tools-list-is-the-first-bill.zh-CN.md](NOTES/tools-list-is-the-first-bill.zh-CN.md)）、还有多少没测（[untested-majority.zh-CN.md](NOTES/untested-majority.zh-CN.md)）、`initialize` 声明了什么（[what-initialize-declares.zh-CN.md](NOTES/what-initialize-declares.zh-CN.md)）、以及为什么零认证示例只是演示（[zero-auth-is-a-demo.zh-CN.md](NOTES/zero-auth-is-a-demo.zh-CN.md)）。每篇都写了数字、读的 JSON 和重算脚本；不打分。
 
 ## 和现成的 MCP 安全扫描器有什么不同？
 
