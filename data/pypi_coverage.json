@@ -132,7 +132,7 @@
     {
       "server": "databricks-mcp",
       "weekly_downloads": 116203,
-      "verdict": "not_in_ledger",
+      "verdict": "timeout",
       "gap_kind": "timeout"
     },
     {
@@ -150,7 +150,7 @@
     {
       "server": "django-mcp-server",
       "weekly_downloads": 84775,
-      "verdict": "not_in_ledger",
+      "verdict": "timeout",
       "gap_kind": "timeout"
     },
     {
@@ -186,7 +186,7 @@
     {
       "server": "logfire-mcp",
       "weekly_downloads": 41415,
-      "verdict": "not_in_ledger",
+      "verdict": "timeout",
       "gap_kind": "timeout"
     },
     {
@@ -198,7 +198,7 @@
     {
       "server": "cisco-ai-mcp-scanner",
       "weekly_downloads": 34133,
-      "verdict": "not_in_ledger",
+      "verdict": "not_a_server",
       "gap_kind": "not_a_server"
     },
     {
@@ -240,7 +240,7 @@
     {
       "server": "mcp-server",
       "weekly_downloads": 17635,
-      "verdict": "not_in_ledger",
+      "verdict": "timeout",
       "gap_kind": "timeout"
     },
     {
@@ -258,7 +258,7 @@
     {
       "server": "fast-agent-mcp",
       "weekly_downloads": 14835,
-      "verdict": "not_in_ledger",
+      "verdict": "not_a_server",
       "gap_kind": "not_a_server"
     },
     {
@@ -294,7 +294,7 @@
     {
       "server": "unifi-mcp-shared",
       "weekly_downloads": 9051,
-      "verdict": "not_in_ledger",
+      "verdict": "timeout",
       "gap_kind": "timeout"
     },
     {
