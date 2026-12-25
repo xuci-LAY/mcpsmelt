@@ -1,0 +1,37 @@
+# Five of six PyPI "timeout" gaps never started a server — they exited in about a second
+
+*A short note from the Mcpsmelt coverage gap. Six packages are the case; the numbers come from `data/pypi_coverage.json` and a live re-run on 2026-12-26. No grades.*
+
+In the top-83 PyPI list, six packages are still unprobed with the reason `timeout` — 270,532 downloads/week between them (1,453 to 116,203 each). A `timeout` row only says "no handshake in the probe window". Re-run these six by hand on 2026-12-26, and five of them exit within about a second; only one is still running when the window closes.
+
+## The six packages
+
+| package | downloads/week | what `uvx <pkg>` did (40 s cap) | exit |
+|---|---|---|---|
+| `databricks-mcp` | 116,203 | `Package databricks-mcp does not provide any executables.` | 1 |
+| `django-mcp-server` | 84,775 | `Package django-mcp-server does not provide any executables.` | 1 |
+| `logfire-mcp` | 41,415 | `ModuleNotFoundError: No module named 'logfire.experimental.query_client'` | 1 |
+| `mcp-server` (PyPI) | 17,635 | `ModuleNotFoundError: No module named 'mcp.server.fastmcp'` | 1 |
+| `unifi-mcp-shared` | 9,051 | `Package unifi-mcp-shared does not provide any executables.` | 1 |
+| `ose-knowledge-mcp` | 1,453 | still running at 40 s (`pymilvus`, a `milvus-lite` extra warning) | — |
+
+Three of the six are libraries (uvx: "does not provide any executables") — a Django app, a Databricks integration, a shared UniFi helper — with no CLI to launch. Two crash during import, before any MCP code runs. Only `ose-knowledge-mcp` (0.5% of the bucket's downloads) is a slow start in the literal sense.
+
+## Why two of them crash
+
+- **`logfire-mcp` 0.9.0** imports `logfire.experimental.query_client`. Its dependency is `logfire>=3.7.1` with no upper bound; the resolution on 2026-12-26 is `logfire 6.3.0`, which has `logfire.query_client` but nothing named `logfire.experimental.query_client`. The import fails on line 8 of `logfire_mcp/main.py`. Pinning `logfire` below the breaking release or importing from the new path would fix it.
+- **`mcp-server`** imports `mcp.server.fastmcp`. With `mcp` 2.x that path is gone — FastMCP was renamed to MCPServer — and the error message says so and points to the migration guide. The package needs an upper bound (`mcp<2`) or the new import.
+
+## Why the ledger said "timeout"
+
+Until 2026-12-26 our stdio client waited in `queue.Queue.get()` for the whole probe window and then raised `timeout waiting for initialize` without asking whether the child process was still alive. So a process that exited with rc=1 in the first second was recorded as a timeout after 30–90 s. The fix in `client.py` polls in 0.25 s slices, drains any reply the reader thread had already queued, and raises `server exited while waiting for initialize (rc=1)` as soon as the process is gone. `uvx django-mcp-server` now comes back in 0.5 s instead of 38 s.
+
+The ledger still has 94 `timeout` rows (9.6% of 981, 717,784 downloads/week). The same caution applies to them: a timeout is a probe result, not a diagnosis. The heaviest ones are re-run when time allows; `@smartbear/mcp` (an install failure) and `@phantom/mcp-server` (a slow cold install) were two that changed on re-run.
+
+## What to take from this
+
+- If a probe says "timeout", read the process's exit code and the last lines of stderr first — `uvx` says "does not provide any executables" in one line.
+- A library is not a server. If `uvx <name>` has no executable, check the README for the supported entry point before writing a timeout row.
+- If your package imports from `mcp.server.fastmcp` or `logfire.experimental.*` and its dependency has no upper bound, the next major release on the other side breaks it for every fresh install.
+
+Data: `data/pypi_coverage.json` (`unprobed` rows with `gap_kind: timeout`, 6 / 270,532; `by_verdict.timeout` stays 6 / 270,532 — this re-run changes the diagnosis, not the published numbers). Re-run: `uvx <package> </dev/null` with a 40 s cap, system uv, Python 3.12, Linux x64, 2026-12-26; `logfire-mcp 0.9.0` + `logfire 6.3.0` in a fresh venv.
