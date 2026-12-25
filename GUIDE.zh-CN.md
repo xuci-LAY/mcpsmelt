@@ -137,6 +137,17 @@ Host/Origin 守卫、CORS、判定）之后，有两个数字值得记：**17 �
 `403`，`PORT` 一改绑 `0.0.0.0` 就放行；以及通配 CORS 还带凭据——`mcpo` 对任意 `Origin` 反射
 `Allow-Credentials: true`。所以同一个检查做两遍：默认绑定一遍，你真正要部署的地址一遍。
 
+## 装之前，先问问账本
+
+`mcp_server.py` 把账本本身做成了一个零依赖的 stdio MCP server，七个只读工具：`ledger_summary`、`lookup_server`、`search_servers`、`list_findings`、`get_evidence`、`transport_surface`、`download_rank_gap`（npm 前 100 与 PyPI 前 83 下载榜里实际测过多少、未测的剩下什么）。客户端在安装或交钥匙之前就能问一句："这个 server 测过吗、发现了什么、原始报文在哪？"它只读本地 JSON——不联网、不要凭据、不拉起别的进程。
+
+```bash
+python3 mcp_server.py --selftest        # 检查账本查询
+python3 mcp_server.py                   # stdio MCP server
+```
+
+上面引用的数字来自它旁边的几份数据，每份都由同名脚本重生成：`data/annotation_weight.json`（有下载量的 504 个 server 里，46.8% 零标注）、`data/schema_surface.json`（20,334 个工具、81,041 个顶层参数）、`data/list_payload.json`（`tools/list` 载荷中位数 18.9 KB）和 `data/transport_surface.json`（17 个开过端口的 server）。
+
 ## 和现成的 MCP 安全扫描器有什么不同？
 
 动态 MCP 扫描器已经有了。比如 Corvus 会按 MCP Security Top 10 对 MCP server 做静态 + 动态测试，
