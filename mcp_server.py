@@ -52,7 +52,7 @@ VERDICT_HELP = {
     "does_not_exist": "npm/PyPI name did not resolve",
 }
 
-STATE = {"ledger": None, "error": None, "transport": None, "transport_error": None, "coverage": {}, "coverage_error": {}}
+STATE = {"ledger": None, "error": None, "transport": None, "transport_error": None, "coverage": {}, "coverage_error": {}, "pack": None, "pack_bytes": None, "pack_error": None}
 
 
 def load_ledger():
@@ -94,6 +94,31 @@ def load_transport():
                 STATE["transport_error"] = f"could not parse {p}: {exc}"
                 return None
     STATE["transport_error"] = "data/transport_surface.json not found (set MCPSMELT_TRANSPORT or run from the repo root)"
+    return None
+
+
+def load_pack():
+    """Condensed evidence for finding rows (data/evidence_pack.json); used when the
+    per-server findings/*.check.json is not shipped in the installed wheel."""
+    if STATE["pack"] is not None or STATE["pack_error"] is not None:
+        return STATE["pack"]
+    candidates = [
+        os.environ.get("MCPSMELT_EVIDENCE_PACK"),
+        os.path.join(ROOT, "data", "evidence_pack.json"),
+        os.path.join(os.getcwd(), "data", "evidence_pack.json"),
+    ]
+    for p in candidates:
+        if p and os.path.isfile(p):
+            try:
+                with open(p, encoding="utf-8") as fh:
+                    raw = fh.read()
+                STATE["pack"] = json.loads(raw).get("servers", {})
+                STATE["pack_bytes"] = len(raw.encode("utf-8"))
+                return STATE["pack"]
+            except Exception as exc:  # noqa: BLE001
+                STATE["pack_error"] = f"could not parse {p}: {exc}"
+                return None
+    STATE["pack_error"] = "data/evidence_pack.json not found"
     return None
 
 
@@ -183,7 +208,7 @@ def ledger_summary():
     return led.get("summary", {})
 
 
-def evidence_files(row):
+def evidence_files(row, shipped_only=True):
     note = row.get("note") or ""
     files = re.findall(r"findings/[A-Za-z0-9_.\-]+", note)
     for f in EVIDENCE_FALLBACK.get(row.get("server", ""), []):
@@ -192,8 +217,10 @@ def evidence_files(row):
     if not files and row.get("verdict") == "finding":
         slug = row["server"].lstrip("@").replace("/", "__")
         for cand in (f"findings/{slug}.check.json", f"findings/{slug}.raw.jsonl"):
-            if os.path.isfile(os.path.join(ROOT, cand)):
+            if (not shipped_only) or os.path.isfile(os.path.join(ROOT, cand)):
                 files.append(cand)
+    if not shipped_only:
+        return files
     return [f for f in files if os.path.isfile(os.path.join(ROOT, f))]
 
 
@@ -360,11 +387,26 @@ def tool_get_evidence(args):
         return f"No server matching `{name}` in the ledger.", {"found": False}
     row = hits[0]
     files = evidence_files(row)
-    if not files:
+    pack = load_pack() or {}
+    pack_entry = pack.get(row["server"])
+    if pack_entry and not any(f.endswith(".check.json") for f in files):
+        # the per-server check.json is not shipped in this install: serve the condensed pack
+        pass
+    else:
+        pack_entry = None
+    if not files and not pack_entry:
+        linked = evidence_files(row, shipped_only=False)
+        if linked:
+            return (
+                f"`{row['server']}` ({row['verdict']}) has evidence file(s) linked in the ledger ({', '.join(linked)}), "
+                f"but they are not shipped in this install and not covered by data/evidence_pack.json — "
+                f"see LEDGER.md / CASES.md for the write-up.",
+                {"found": True, "server": row["server"], "verdict": row.get("verdict"), "evidence_files": [], "files": [], "linked_but_not_shipped": linked},
+            )
         return (
             f"`{row['server']}` ({row['verdict']}) has no evidence file linked in the ledger note — "
             f"see LEDGER.md / CASES.md for the write-up.",
-            {"found": True, "server": row["server"], "verdict": row.get("verdict"), "evidence_files": []},
+            {"found": True, "server": row["server"], "verdict": row.get("verdict"), "evidence_files": [], "files": []},
         )
     parts = [f"# Evidence for `{row['server']}` — {row.get('verdict_raw')}", "", f"note: {row.get('note') or ''}", ""]
     bundle = {"found": True, "server": row["server"], "verdict": row.get("verdict"), "files": []}
@@ -428,6 +470,23 @@ def tool_get_evidence(args):
             parts.append(f"## {rel} — see file ({size} bytes)")
             parts.append("")
         bundle["files"].append(entry)
+    if pack_entry is not None:
+        pf = [
+            {"id": f.get("id"), "severity": f.get("severity"), "subject": f.get("subject"),
+             "detail": f.get("detail"), "evidence": (f.get("evidence") or "")[:1500]}
+            for f in (pack_entry.get("findings") or [])
+        ]
+        parts.append(f"## {pack_entry.get('source') or 'findings/<slug>.check.json'} (condensed from data/evidence_pack.json)")
+        parts.append(f"cmd: `{pack_entry.get('cmd')}` · ok: {pack_entry.get('ok')} · error: {pack_entry.get('error')}")
+        for f in pf:
+            parts.append(f"- **{f.get('id')}** ({f.get('severity')}) — {f.get('subject')}: {f.get('detail')}")
+            if f.get("evidence"):
+                parts.append("  evidence: `" + f["evidence"][:600].replace("\n", " ") + "`")
+        parts.append("")
+        bundle["files"].append({"path": "data/evidence_pack.json", "source": pack_entry.get("source"),
+                                "bytes": STATE.get("pack_bytes"), "ok": pack_entry.get("ok"),
+                                "cmd": pack_entry.get("cmd"), "error": pack_entry.get("error"),
+                                "findings": pf})
     parts.append("Reproduce locally: `python3 check.py --name <slug> --cmd \"<cmd>\"` (see ANALYSIS.md).")
     return "\n".join(parts), bundle
 
@@ -533,7 +592,7 @@ TOOLS = [
     {
         "name": "get_evidence",
         "title": "Get raw evidence for one server",
-        "description": "Read the probe evidence for an MCP server: findings detail + evidence string from findings/<slug>.check.json, the raw transport transcript for servers that opened a port (findings/*.transport.txt), and (optionally) an excerpt of the raw JSON-RPC transcript.",
+        "description": "Read the probe evidence for an MCP server: findings detail + evidence string from findings/<slug>.check.json, the raw transport transcript for servers that opened a port (findings/*.transport.txt), and (optionally) an excerpt of the raw JSON-RPC transcript. When the per-server check.json is not shipped in this install, a condensed copy from data/evidence_pack.json is returned instead.",
         "inputSchema": {
             "type": "object",
             "properties": {

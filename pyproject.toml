@@ -14,5 +14,5 @@ license = "MIT"
 mcpsmelt-mcp = "mcp_server:main"
 
 [tool.hatch.build.targets.wheel]
-only-include = ["mcp_server.py", "data/ledger.json", "data/transport_surface.json", "data/top_coverage.json", "data/pypi_coverage.json", "findings"]
+only-include = ["mcp_server.py", "data/ledger.json", "data/transport_surface.json", "data/top_coverage.json", "data/pypi_coverage.json", "data/evidence_pack.json", "findings"]
 exclude = ["*.raw.jsonl"]
