@@ -16,6 +16,9 @@ UNPROBED = ("needs_credentials", "wont_start", "timeout", "does_not_exist", "not
 # "Shared infrastructure for Transcend MCP Server packages", it ships no `bin`, and `npx -y`
 # with a dummy TRANSCEND_API_KEY timed out before `initialize` (see NOTES/download-rank-gap.md).
 OVERRIDES = {"@transcend-io/mcp-server-base": "library_no_bin"}
+# Same package, same shift: it ships no `bin` and is a shared library, so its verdict is
+# not_a_server, not "not_in_ledger" (it was looked at; there is just no server to handshake).
+VERDICT_OVERRIDES = {"@transcend-io/mcp-server-base": "not_a_server"}
 
 
 def gap_kind(row, verdict):
@@ -43,7 +46,7 @@ def main():
         dl = int(t["weekly_downloads"] or 0)
         total_dl += dl
         row = ledger.get(t["package"])
-        v = row["verdict"] if row else "not_in_ledger"
+        v = row["verdict"] if row else VERDICT_OVERRIDES.get(t["package"], "not_in_ledger")
         b = by_verdict.setdefault(v, {"servers": 0, "weekly_downloads": 0})
         b["servers"] += 1
         b["weekly_downloads"] += dl
@@ -52,7 +55,7 @@ def main():
     probed_dl = sum(by_verdict.get(v, {}).get("weekly_downloads", 0) for v in PROBED)
     unprobed = [
         {"server": t["package"], "weekly_downloads": int(t["weekly_downloads"] or 0),
-         "verdict": (ledger.get(t["package"]) or {}).get("verdict", "not_in_ledger")}
+         "verdict": (ledger.get(t["package"]) or {}).get("verdict") or VERDICT_OVERRIDES.get(t["package"], "not_in_ledger")}
         for t in top
         if (ledger.get(t["package"]) or {}).get("verdict", "not_in_ledger") not in PROBED
     ]
