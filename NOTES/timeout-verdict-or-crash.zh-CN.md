@@ -2,7 +2,7 @@
 
 *Mcpsmelt 覆盖缺口里的一篇短文。六个包是案例；数字来自 `data/pypi_coverage.json`，加上 2026-12-26 的现场复跑。不打分。*
 
-在 PyPI 前 83 名里，还有六个包未测且原因是 `timeout`，合计 270,532 次周下载（各自 1,453 到 116,203）。一行 `timeout` 只说明“探测窗口内没握手”。2026-12-26 手工重跑这六个包，五个都在大概一秒内退出；窗口关闭时还在跑的只有一个。
+在 PyPI 前 83 名里，还有六个包未测且原因是 `timeout`，合计 270,532 次周下载（各自 1,453 到 116,203）。一行 `timeout` 只说明"探测窗口内没握手"。2026-12-26 手工重跑这六个包，五个都在大概一秒内退出；窗口关闭时还在跑的只有一个。
 
 ## 这六个包
 
@@ -15,7 +15,7 @@
 | `unifi-mcp-shared` | 9,051 | `Package unifi-mcp-shared does not provide any executables.` | 1 |
 | `ose-knowledge-mcp` | 1,453 | 40 秒时仍在运行（`pymilvus`，另有 `milvus-lite` extra 的警告） | — |
 
-六个里有三个是库（uvx 说“does not provide any executables”）——一个 Django 应用、一个 Databricks 集成、一个 UniFi 公共助手——没有可启动的命令行。两个在 import 阶段就崩，MCP 代码一行都没跑到。只有 `ose-knowledge-mcp`（占该桶下载的 0.5%）是字面意义上的“启动慢”。
+六个里有三个是库（uvx 说"does not provide any executables"）——一个 Django 应用、一个 Databricks 集成、一个 UniFi 公共助手——没有可启动的命令行。两个在 import 阶段就崩，MCP 代码一行都没跑到。只有 `ose-knowledge-mcp`（占该桶下载的 0.5%）是字面意义上的"启动慢"。
 
 ## 两个崩溃的原因
 
@@ -30,7 +30,7 @@
 
 ## 该拿走什么
 
-- 探针说“超时”，先看进程的退出码和 stderr 最后几行——`uvx` 一行就告诉你“does not provide any executables”。
+- 探针说"超时"，先看进程的退出码和 stderr 最后几行——`uvx` 一行就告诉你"does not provide any executables"。
 - 库不是 server。`uvx <名字>` 没有可执行文件时，先翻 README 找它支持的入口，再决定要不要写 timeout。
 - 如果你的包从 `mcp.server.fastmcp` 或 `logfire.experimental.*` 导入，且依赖没有上限，对侧下一个大版本就会让每个全新安装都坏掉。
 
