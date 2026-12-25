@@ -1,0 +1,37 @@
+# Zero-auth is a demo, not a default
+
+On 2026-12-20 two projects opened the same docs request within hours of each other:
+
+- `pydantic/pydantic-ai#18856` — "docs(mcp): add public zero-auth Streamable HTTP server example in MCP Client / Capability docs"
+- `openclaw/openclaw#228854` — "[Feature]: Add live zero-auth Remote MCP example to docs/tools/mcp.md"
+
+Both asks are reasonable: a reader wants the smallest working streamable-HTTP server in the docs. The risk is what the reader copies. A zero-auth example is fine when it is bound to loopback and guarded; pasted as a deployment recipe, it is exactly the shape of the servers our ledger records as findings.
+
+## What the 17 servers that open a port look like
+
+`data/transport_surface.json` has one row for every server in the ledger that opened a port during probing, with listen address, inbound auth, Host/Origin guard and CORS. Counts from that file:
+
+| property | servers |
+|---|---|
+| require no inbound credential | 15 of 17 |
+| enforce a Host/Origin guard | 6 of 17 |
+| guard absent or not recorded | 10 of 17 |
+
+Three rows show what a zero-auth example becomes in the wild:
+
+- `@modelcontextprotocol/server-pdf` 2.2.0: default `0.0.0.0:3001`, `Access-Control-Allow-Origin: *`, unauthenticated `initialize` answers 200. 2,703,943 weekly downloads on npm. Issue: `modelcontextprotocol/ext-apps#912`.
+- `@larksuiteoapi/lark-mcp`: binds `127.0.0.1` but accepts a foreign `Host` + `Origin` — 200, 19 tools. Issue: `larksuite/lark-openapi-mcp#115`.
+- `@letoribo/mcp-graphql-enhanced`: returns 403 for a foreign `Host` or `Origin` on `127.0.0.1`; the guard is gone once `PORT` moves the bind to `0.0.0.0` (the server warns at startup).
+
+## If you write that example
+
+Keep the example safe without changing what it demonstrates:
+
+1. Bind `127.0.0.1`, never `0.0.0.0`, in the snippet.
+2. Turn on the SDK's DNS-rebinding protection with an explicit allowed-hosts and allowed-origins list (in the Python SDK, `TransportSecuritySettings` passed through the transport-security setting; our `NOTES/bind-address-is-the-policy.md` has the code paths).
+3. If a non-loopback bind is required, require an inbound bearer token first — two of the 17 servers do, and both are `clean` in the ledger.
+4. If the point is a *remote* live example with no auth, label it: anyone with the URL can call every tool, and it is for reading, not deploying.
+
+The same rule applies to READMEs that advertise `--host 0.0.0.0` as the convenient way to reach the server from another machine: that flag is a policy change, not a networking detail.
+
+Data: `data/transport_surface.json` (regenerate with `python3 transport_surface.py`); evidence paths in the per-server rows and in `NOTES/bind-address-is-the-policy.md`.
