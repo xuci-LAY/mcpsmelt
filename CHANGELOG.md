@@ -42,5 +42,5 @@ by the scripts next to it; nothing here is hand-edited.
   `lookup_server`, `search_servers`, `list_findings`, `get_evidence`, `transport_surface`,
   `download_rank_gap`.
 - Wheel ships `data/ledger.json`, `data/transport_surface.json`, `data/top_coverage.json`,
-  `data/pypi_coverage.json`, `data/evidence_pack.json` and a copy of `findings/`; `--selftest` covers
+  `data/pypi_coverage.json`, `data/evidence_pack.json` and `findings/`; `--selftest` covers
   the JSON-RPC handshake without a client.
