@@ -148,6 +148,10 @@ python3 mcp_server.py                   # stdio MCP server
 
 上面引用的数字来自它旁边的几份数据，每份都由同名脚本重生成：`data/annotation_weight.json`（有下载量的 504 个 server 里，46.8% 零标注）、`data/schema_surface.json`（20,334 个工具、81,041 个顶层参数）、`data/list_payload.json`（`tools/list` 载荷中位数 18.9 KB）和 `data/transport_surface.json`（17 个开过端口的 server）。
 
+## 数据短文：每个数字都能重算
+
+这份清单里的数字背后有十篇双语短文，索引在 [`NOTES/README.md`](NOTES/README.md)：多少 server 发 `instructions` 或给工具加注解（[annotations-and-instructions.zh-CN.md](NOTES/annotations-and-instructions.zh-CN.md)）、为什么绑定地址就是 DNS 重绑策略（[bind-address-is-the-policy.zh-CN.md](NOTES/bind-address-is-the-policy.zh-CN.md)）、未测的下载量在哪里（[download-rank-gap.zh-CN.md](NOTES/download-rank-gap.zh-CN.md)、[pypi-top-list.zh-CN.md](NOTES/pypi-top-list.zh-CN.md)）、`readOnlyHint` 与工具名对不对得上（[readonly-hint-is-a-self-report.zh-CN.md](NOTES/readonly-hint-is-a-self-report.zh-CN.md)）、`inputSchema` 到底说了什么（[schema-is-what-the-model-reads.zh-CN.md](NOTES/schema-is-what-the-model-reads.zh-CN.md)）、一份 `tools/list` 载荷有多重（[tools-list-is-the-first-bill.zh-CN.md](NOTES/tools-list-is-the-first-bill.zh-CN.md)）、还有多少没测（[untested-majority.zh-CN.md](NOTES/untested-majority.zh-CN.md)）、`initialize` 声明了什么（[what-initialize-declares.zh-CN.md](NOTES/what-initialize-declares.zh-CN.md)）、以及为什么零认证示例只是演示（[zero-auth-is-a-demo.zh-CN.md](NOTES/zero-auth-is-a-demo.zh-CN.md)）。每篇都写了数字、读的 JSON 和重算脚本；不打分。
+
 ## 和现成的 MCP 安全扫描器有什么不同？
 
 动态 MCP 扫描器已经有了。比如 Corvus 会按 MCP Security Top 10 对 MCP server 做静态 + 动态测试，
