@@ -269,7 +269,7 @@ gives a blunt coverage number. The top 100 account for **21,308,037 weekly downl
 We probed **77 of them (77.0%)**, which is **80.3% of that traffic**; the remaining **23
 servers — 4,192,407 weekly downloads (19.7%) — were never tested**. Not because they were
 clean, but because the harness could not get at them: 7 would not start (3,602,289/week),
-9 timed out (108,133), 6 need credentials (459,431), 1 is not in the ledger (22,554). A
+9 timed out (108,133), 6 need credentials (459,431), 1 is a library, not a server (22,554). A
 single package, `@storybook/mcp` at 3,338,872/week, is 15.7% of top-100 traffic and sits in
 the *won't start* bucket. Of the 77 probed: 73 clean, 2 by_design, and 2 findings —
 `@modelcontextprotocol/server-pdf` (2,703,943/week) and `@roychri/mcp-server-asana`
