@@ -23,7 +23,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-SERVER_INFO = {"name": "mcpsmelt", "title": "mcpsmelt — ledger lookup", "version": "0.1.0"}
+SERVER_INFO = {"name": "mcpsmelt", "title": "mcpsmelt — ledger lookup", "version": "0.1.1"}
 PROTOCOLS = ("2025-06-18", "2025-03-26", "2024-11-05")
 INSTRUCTIONS = (
     "Read-only lookup over the mcpsmelt ledger: 980 MCP servers from npm and PyPI, each run "
@@ -188,7 +188,7 @@ def tool_download_rank_gap(args):
         if unprobed:
             lines.append(f"- largest unprobed packages (top {min(top, len(unprobed))} of {len(unprobed)}):")
             for u in unprobed[:top]:
-                lines.append(f"  - `{u.get('server')}` — {u.get('weekly_downloads'):,}/week, {u.get('gap_kind')} (ledger: {u.get('verdict')})")
+                lines.append(f"  - `{u.get('server')}` — {u.get('weekly_downloads'):,}/week, {u.get('gap_kind')} (verdict: {u.get('verdict')})")
         lines.append("")
     lines.append("Source: data/top_coverage.json (npm, python3 top_coverage.py) and data/pypi_coverage.json (PyPI, python3 pypi_coverage.py). npm download counts are a better proxy for server usage than PyPI's, which mostly counts SDK dependencies. See ANALYSIS.md, sections 'The top 100 by downloads' and 'The PyPI \'MCP top list\' is 96% SDK, not servers'.")
     return "\n".join(lines), structured
@@ -368,7 +368,7 @@ def tool_list_findings(args):
     if ecosystem:
         rows = [r for r in rows if _norm(r.get("ecosystem")) == ecosystem]
     rows.sort(key=lambda r: (r.get("weekly_downloads") if isinstance(r.get("weekly_downloads"), int) else -1), reverse=True)
-    total_dl = sum(r["weekly_downloads"] for r in rows if isinstance(r["weekly_downloads"], int))
+    total_dl = sum(r["weekly_downloads"] for r in rows if isinstance(r.get("weekly_downloads"), int))
     lines = [f"# {len(rows)} finding(s) · {total_dl:,} combined weekly downloads", ""]
     lines += [row_line(r) for r in rows] or ["(none)"]
     return "\n".join(lines), {"count": len(rows), "combined_weekly_downloads": total_dl, "findings": [row_public(r) for r in rows]}
