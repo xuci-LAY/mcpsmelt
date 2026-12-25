@@ -52,13 +52,13 @@ $ python3 check.py --cmd "node dist/index.js"    # 探针 + 传输，一条结�
 
 每条确认的缺陷先给维护者，一个仓库只报一次，附请求、响应和最小复现。不打分，不顺手提 PR。
 
-- 已发 **7 条**上游报告：6 个 issue + 1 个修法 PR，目前都还开着、0 回复；
+- 已发 **7 条**上游报告：5 个 issue + 1 个修法 PR 仍开着、0 回复；ext-apps#912 与 PR #913 已被维护者于 2026-12-25 关闭（`main` 与 npm 2.2.0 未改）；
 - **1 条被维护者真正修掉**并关闭（poe-code#805，`tiny-http-mcp-server` 0.1.141 复测干净）；
 - 另有 3 条早期报告**由我们自己公开撤回**：根因是探测机的 npm 镜像过期，不是人家的包，每条下面都留了更正说明。
 
 | 上游 | 内容 | 状态 |
 |---|---|---|
-| [`modelcontextprotocol/ext-apps#912`](https://github.com/modelcontextprotocol/ext-apps/issues/912) + [PR #913](https://github.com/modelcontextprotocol/ext-apps/pull/913) | `server-pdf` 默认绑 `0.0.0.0:3001`、无鉴权、通配 CORS；PR 改成默认回环、对外监听必须带 token | OPEN |
+| [`modelcontextprotocol/ext-apps#912`](https://github.com/modelcontextprotocol/ext-apps/issues/912) + [PR #913](https://github.com/modelcontextprotocol/ext-apps/pull/913) | `server-pdf` 默认绑 `0.0.0.0:3001`、无鉴权、通配 CORS；PR 改成默认回环、对外监听必须带 token | **2026-12-25 被维护者关闭**，PR 未合并；`main` 与 npm 2.2.0 未改 |
 | [`roychri/mcp-server-asana#69`](https://github.com/roychri/mcp-server-asana/issues/69) | 未知工具返回正常结果 | OPEN |
 | [`larksuite/lark-openapi-mcp#115`](https://github.com/larksuite/lark-openapi-mcp/issues/115) | HTTP 传输的 DNS rebinding 暴露 | OPEN |
 | [`DmitriyGolub/threejs-devtools-mcp#11`](https://github.com/DmitriyGolub/threejs-devtools-mcp/issues/11) | bridge 监听所有网卡、不校验 Origin | OPEN |
