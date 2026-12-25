@@ -160,7 +160,7 @@ trust. The rot, if there is rot, is in the long tail that nobody runs in CI.
 harness 没人敢信。如果真有烂的地方，那它就在没人拿 CI 跑的长尾里。
 
 | server | tools 工具数 | findings 发现数 |
-|---|---|---|
+|---|---:|---:|
 | `@modelcontextprotocol/server-filesystem` | 14 | 0 |
 | `@modelcontextprotocol/server-memory` | 9 | 0 |
 | `@modelcontextprotocol/server-everything` | 13 | 0 |
@@ -230,6 +230,7 @@ copy a Markdown report or a GitHub issue template. It never calls a real tool.
 - [`GUIDE.md`](GUIDE.md) · [`GUIDE.zh-CN.md`](GUIDE.zh-CN.md) — MCP server 常见的六个坑 / six common mistakes MCP servers make
 - [`METHOD.md`](METHOD.md) · [`METHOD.zh-CN.md`](METHOD.zh-CN.md) — 判定依据、沙箱结构、为什么"不声称安全" / how verdicts are reached, why we never say "secure"
 - [`README.zh-CN.md`](README.zh-CN.md) — 完整中文版
+- [`llms.txt`](llms.txt) — one-page index for LLM crawlers and agents: docs, the seven MCP tools, data files
 
 ## 披露 · Disclosure
 
