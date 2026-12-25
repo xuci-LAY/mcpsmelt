@@ -104,16 +104,19 @@ $ python3 check.py --cmd "node dist/index.js"    # probes + transport, one verdi
 
 ## 为什么做这个 · Why this exists
 
-**EN** — The measurement layer is already crowded: 26,548 hosts surveyed (Spellwarden,
-2026-11), 69,104 servers statically analysed (Politecnico di Milano), 11,524 servers graded
-with 830 D/F (canopii), 414 dynamically audited with 68 vulnerabilities (Corvus). Every one
+**EN** — The measurement layer is already crowded: 26,548 hosts surveyed
+([Spellwarden, 2026-11](https://spellwarden.ai/research/mcp-server-security-2026-11)), 69,104
+servers statically analysed ([Politecnico di Milano](https://www.politesi.polimi.it/bitstream/10589/260118/8/How__In_secure_Are_MCP_Servers__A_Large_Scale_Security_Analysis_of_the_MCP_Ecosystem.pdf)),
+11,524 servers graded with 830 D/F ([canopii](https://www.canopii.dev/State%20of%20MCP%20Security%202026.pdf)),
+414 dynamically audited with 68 vulnerabilities ([Corvus](https://arxiv.org/html/2608.00150v1)). Every one
 of those numbers ends the same way: *the code didn't change*. So the question is no longer
 "how bad is it" — it's "what happens when someone fixes it". That's the gap this repo works
 in, and the ledger it keeps.
 
-**中文** — 测量层已经很挤了：26,548 台主机被扫过（Spellwarden, 2026-11）、69,104 个 server
-被静态分析过（米兰理工）、11,524 个被打了分其中 830 个是 D/F（canopii）、414 个被动态审计出
-68 个漏洞（Corvus）。这些数字最后都落在同一句话上：**代码没变。** 所以有意思的问题不再是
+**中文** — 测量层已经很挤了：26,548 台主机被扫过（[Spellwarden, 2026-11](https://spellwarden.ai/research/mcp-server-security-2026-11)）、
+69,104 个 server 被静态分析过（[米兰理工](https://www.politesi.polimi.it/bitstream/10589/260118/8/How__In_secure_Are_MCP_Servers__A_Large_Scale_Security_Analysis_of_the_MCP_Ecosystem.pdf)）、
+11,524 个被打了分其中 830 个是 D/F（[canopii](https://www.canopii.dev/State%20of%20MCP%20Security%202026.pdf)）、
+414 个被动态审计出 68 个漏洞（[Corvus](https://arxiv.org/html/2608.00150v1)）。这些数字最后都落在同一句话上：**代码没变。** 所以有意思的问题不再是
 "它有多烂"，而是"有人修它的时候会发生什么"。这就是本仓库干活的那道缝，也是它记的那本账。
 
 ---
