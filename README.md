@@ -62,18 +62,19 @@ Machine-readable: [`data/ledger.csv`](data/ledger.csv) · [`data/ledger.json`](d
 Every confirmed defect goes to the maintainer first, one report per repo, with the request,
 the response and the smallest repro. No grades, no drive-by PRs.
 
-**EN** — 7 upstream reports: 6 issues + 1 patch PR still open with zero replies so far;
-1 was fixed and closed by the maintainer; 3 early reports were **retracted by us** after
+**EN** — 7 upstream reports: 5 issues + 1 patch PR still open with zero replies so far;
+1 issue (ext-apps#912, with its patch PR #913) was closed by a maintainer on 2026-12-25
+with `main` and npm 2.2.0 unchanged; 1 was fixed and closed by the maintainer; 3 early reports were **retracted by us** after
 finding the cause was a stale npm mirror on our probe machine, not the package (we left a
 public correction on each).
 
-**中文** — 给上游发了 7 条：6 个 issue + 1 个修法 PR，目前都还开着、0 回复；1 条被维护者
-修掉并关闭；另有 3 条早期报告**由我们自己公开撤回**——根因是我们探测机的 npm 镜像过期，
-不是人家的包，每条下面都留了更正说明。
+**中文** — 给上游发了 7 条：5 个 issue + 1 个修法 PR 仍开着、0 回复；ext-apps#912（连同 PR #913）
+被维护者于 2026-12-25 关闭，但 `main` 与 npm 2.2.0 未见改动；1 条被维护者修掉并关闭；
+另有 3 条早期报告**由我们自己公开撤回**——根因是我们探测机的 npm 镜像过期，不是人家的包，每条下面都留了更正说明。
 
 | upstream | what | status |
 |---|---|---|
-| [`modelcontextprotocol/ext-apps#912`](https://github.com/modelcontextprotocol/ext-apps/issues/912) + [PR #913](https://github.com/modelcontextprotocol/ext-apps/pull/913) | `server-pdf` default bind `0.0.0.0:3001`, no auth, wildcard CORS; patch makes loopback the default and requires a token to go public | OPEN |
+| [`modelcontextprotocol/ext-apps#912`](https://github.com/modelcontextprotocol/ext-apps/issues/912) + [PR #913](https://github.com/modelcontextprotocol/ext-apps/pull/913) | `server-pdf` default bind `0.0.0.0:3001`, no auth, wildcard CORS; patch makes loopback the default and requires a token to go public | **closed 2026-12-25** by a maintainer, PR closed unmerged; `main` and npm 2.2.0 unchanged |
 | [`roychri/mcp-server-asana#69`](https://github.com/roychri/mcp-server-asana/issues/69) | unknown tool returns a normal result | OPEN |
 | [`larksuite/lark-openapi-mcp#115`](https://github.com/larksuite/lark-openapi-mcp/issues/115) | DNS-rebinding exposure on HTTP transport | OPEN |
 | [`DmitriyGolub/threejs-devtools-mcp#11`](https://github.com/DmitriyGolub/threejs-devtools-mcp/issues/11) | bridge listens on all interfaces, no Origin check | OPEN |
