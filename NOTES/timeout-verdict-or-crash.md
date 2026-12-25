@@ -35,3 +35,26 @@ The ledger still has 94 `timeout` rows (9.6% of 981, 717,784 downloads/week). Th
 - If your package imports from `mcp.server.fastmcp` or `logfire.experimental.*` and its dependency has no upper bound, the next major release on the other side breaks it for every fresh install.
 
 Data: `data/pypi_coverage.json` (`unprobed` rows with `gap_kind: timeout`, 6 / 270,532; `by_verdict.timeout` stays 6 / 270,532 — this re-run changes the diagnosis, not the published numbers). Re-run: `uvx <package> </dev/null` with a 40 s cap, system uv, Python 3.12, Linux x64, 2026-12-26; `logfire-mcp 0.9.0` + `logfire 6.3.0` in a fresh venv.
+
+## Update (07:25 UTC) — the 12 heaviest npm `timeout` rows, re-run
+
+With the fixed client in place, the 12 heaviest npm rows in the same 94-row `timeout` bucket (565,113 downloads/week) were re-run: 25 s window, 70 s wrapper cap. Five exited with rc=1 before any handshake, six still had no `initialize` reply at 25 s, and one hit the wrapper cap.
+
+| package | downloads/week | new result | what it says |
+|---|---|---|---|
+| `@pandacss/mcp` 2.7.0 | 284,314 | exited rc=1 | `ERR_PANDA_CONFIG_NOT_FOUND`: needs a `panda.config.{ts,js,mjs,mts}` in the working directory |
+| `@flightradar24/fr24api-mcp` | 103,544 | exited rc=1 | stderr empty |
+| `@transcend-io/mcp-server-dsr` | 16,320 | exited rc=1 | `resolveStdioStartupAuth` in `@transcend-io/mcp-server-base` |
+| `bailian-mcp-server` | 12,031 | exited rc=1 | `DASHSCOPE_API_KEY environment variable is required` |
+| `obsidian-mcp-server` | 9,289 | exited rc=1 | `OBSIDIAN_API_KEY`: `Invalid input: expected string, received undefined` |
+| `@reaatech/media-pipeline-mcp-server` | 32,982 | timeout (25 s) | StreamableHTTP launcher; the bin symlink makes it exit 0 (see [cli-bin-symlink-exits-zero](cli-bin-symlink-exits-zero.md)) |
+| `@smartbear/mcp` | 25,820 | timeout (25 s) | install fails with ETARGET (see [npx-install-fails-etarget](npx-install-fails-etarget.md)) |
+| `@benborla29/mcp-server-mysql` | 24,133 | timeout (25 s) | answered `initialize` earlier, not `tools/list` |
+| `@lumeo_hq/openbooks-mcp` | 20,144 | timeout (25 s) | — |
+| `mcp-qwen-cli` | 12,836 | timeout (25 s) | spawns the Qwen CLI |
+| `@phantom/mcp-server` | 11,844 | timeout (25 s) | slow cold start; wraps the Phantom CLI |
+| `@kolbo/mcp` | 11,856 | wrapper cap (70 s) | install + start too slow here |
+
+Five of the twelve (425,498 downloads/week, 75% of the sample) are in fact one-second exits. Four of them say on stderr what is missing — a config file or an API key; one says nothing. Caveat: this sandbox's npx cache was warm from earlier probes, so part of the old 35–55 s windows may have gone to a cold install; on a fresh machine a `timeout` can still be just a slow download.
+
+The ledger rows are not edited here; the re-run is recorded in `data/timeout_reprobe.json` (12 rows, 565,113 downloads/week: exited 5 / 425,498, timeout 6 / 127,759, wrapper cap 1 / 11,856).
