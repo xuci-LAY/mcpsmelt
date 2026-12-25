@@ -68,8 +68,10 @@ $ python3 check.py --cmd "node dist/index.js"    # 探针 + 传输，一条结�
 
 ## 为什么做这个
 
-测量层已经很挤了：26,548 台主机被扫过（Spellwarden, 2026-11）、69,104 个 server 被静态分析过
-（米兰理工）、11,524 个被打了分其中 830 个是 D/F（canopii）、414 个被动态审计出 68 个漏洞（Corvus）。
+测量层已经很挤了：26,548 台主机被扫过（[Spellwarden, 2026-11](https://spellwarden.ai/research/mcp-server-security-2026-11)）、
+69,104 个 server 被静态分析过（[米兰理工](https://www.politesi.polimi.it/bitstream/10589/260118/8/How__In_secure_Are_MCP_Servers__A_Large_Scale_Security_Analysis_of_the_MCP_Ecosystem.pdf)）、
+11,524 个被打了分其中 830 个是 D/F（[canopii](https://www.canopii.dev/State%20of%20MCP%20Security%202026.pdf)）、
+414 个被动态审计出 68 个漏洞（[Corvus](https://arxiv.org/html/2608.00150v1)）。
 这些数字最后都落在同一句话上：**代码没变。**
 
 所以有意思的问题不再是"它有多烂"，而是"有人修它的时候会发生什么"。这就是本仓库干活的那道缝，
