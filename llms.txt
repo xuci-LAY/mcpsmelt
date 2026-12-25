@@ -29,6 +29,11 @@ python3 mcp_server.py --selftest
 
 - [data/ledger.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/ledger.json) · [data/ledger.csv](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/ledger.csv): all rows.
 - [data/tool_surface.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/tool_surface.json): 541 servers, 20,334 tools.
+- [data/capability_surface.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/capability_surface.json): what 544 servers declare in `initialize` (protocol version, capability groups, extensions).
+- [data/instructions_surface.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/instructions_surface.json): 198 of 544 servers send `instructions` (36.4%) — lengths, keywords, download weight.
+- [data/annotation_weight.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/annotation_weight.json): tool-annotation coverage weighted by weekly downloads (46.8% of the 504 servers with a download count annotate nothing).
+- [data/annotation_plausibility.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/annotation_plausibility.json): does a tool name agree with `readOnlyHint`? 86 tools marked read-only carry a write-like name.
+- [data/serverinfo_surface.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/serverinfo_surface.json): what servers call themselves in `serverInfo` — 535 of 544 name a version, 9 leave it empty.
 - [data/schema_surface.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/schema_surface.json): 81,041 top-level parameters.
 - [data/list_payload.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/list_payload.json): `tools/list` payload sizes (median 18.9 KB).
 - [data/transport_surface.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/transport_surface.json): the 17 servers that open a port.
