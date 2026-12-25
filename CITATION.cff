@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use the mcpsmelt ledger, its data notes, or the MCP server, please cite it as below."
+type: software
+title: "mcpsmelt: a read-only, evidence-first ledger of MCP server behaviour"
+abstract: "A read-only probe ledger of 980 MCP servers (verdict, evidence and repro per server), ten bilingual data notes, and an MCP server that serves the ledger."
+authors:
+  - name: "xuci-LAY"
+repository-code: "https://github.com/xuci-LAY/mcpsmelt"
+url: "https://github.com/xuci-LAY/mcpsmelt"
+license: MIT
+version: 0.1.1
+date-released: "2026-12-25"
+keywords:
+  - mcp
+  - model-context-protocol
+  - mcp-server
+  - agent-tools
+  - security
+  - dataset
