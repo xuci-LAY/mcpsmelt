@@ -16,7 +16,7 @@
    "auth": "none",
    "host_origin_guard": "none recorded",
    "cors": "Access-Control-Allow-Origin: *",
-   "evidence": "CASES.md (server-pdf transcript)",
+   "evidence": "findings/server-pdf.transport.txt",
    "ledger_verdict": "finding",
    "ledger_severity": "medium",
    "weekly_downloads": 2703943

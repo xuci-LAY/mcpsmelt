@@ -2,9 +2,8 @@
 """Summarise the transport audit: which HTTP-capable MCP servers bind where,
 whether they ask for a credential, and whether they check Host/Origin.
 
-Every record is a curated reading of a saved transcript under findings/ (or
-CASES.md for @modelcontextprotocol/server-pdf), with the overall ledger verdict
-cross-checked against data/ledger.csv at build time.
+Every record is a curated reading of a saved transcript under findings/,
+with the overall ledger verdict cross-checked against data/ledger.csv at build time.
 
 Run: python3 transport_surface.py  ->  data/transport_surface.json
 """
@@ -25,7 +24,7 @@ R = [
     dict(server="@modelcontextprotocol/server-pdf", ecosystem="npm", version=None,
          listen="0.0.0.0:3001", auth="none", host_origin_guard="none recorded",
          cors="Access-Control-Allow-Origin: *",
-         evidence="CASES.md (server-pdf transcript)"),
+         evidence="findings/server-pdf.transport.txt"),
     dict(server="infy-mcp-playwright", ecosystem="npm", version="1.1.19",
          listen="*:3000 (all interfaces)", auth="none",
          host_origin_guard="none", cors="not recorded",
