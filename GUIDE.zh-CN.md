@@ -102,7 +102,7 @@ if addr.is_private or addr.is_loopback or addr.is_link_local or addr.is_reserved
 **症状。** `run_cmd({"command": "rm -rf ~"})`。这一条没有恢复余地，也没有任何"模型不会这么干"的辩解
 能在提示注入面前站得住。
 
-**修法。** `shell=False` + argv 白名单，`cwd` 钉死在根目录，加超时，绝不把模型给的文本插进命名字符串。
+**修法。** `shell=False` + argv 白名单，`cwd` 钉死在根目录，加超时，绝不把模型给的文本插进命令字符串。
 
 **自测。** 拿 `echo $(id -u)` 调你的命令工具——输出里出现数字，说明被 shell 展开了。
 `shell=False` + 白名单下，这一调用应当被拒绝，而不是被执行。
