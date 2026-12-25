@@ -36,7 +36,7 @@ INSTRUCTIONS = (
 
 # Evidence files whose path is not written in the ledger note.
 EVIDENCE_FALLBACK = {
-    "@modelcontextprotocol/server-pdf": ["findings/pdf-check.check.json", "findings/pdf-check.raw.jsonl"],
+    "@modelcontextprotocol/server-pdf": ["findings/server-pdf.transport.txt", "findings/pdf-check.check.json", "findings/pdf-check.raw.jsonl"],
     "@fanyangmeng/ghost-mcp": ["findings/ghost-mcp.check.json"],
     "@noves/noves-mcp-server": ["findings/noves__noves-mcp-server.check.json"],
     "@popstas/planfix-mcp-server": ["findings/popstas__planfix-mcp-server.check.json"],
@@ -341,7 +341,7 @@ def tool_list_findings(args):
     if ecosystem:
         rows = [r for r in rows if _norm(r.get("ecosystem")) == ecosystem]
     rows.sort(key=lambda r: (r.get("weekly_downloads") if isinstance(r.get("weekly_downloads"), int) else -1), reverse=True)
-    total_dl = sum(r["weekly_downloads"] for r in rows if isinstance(r.get("weekly_downloads"), int))
+    total_dl = sum(r["weekly_downloads"] for r in rows if isinstance(r["weekly_downloads"], int))
     lines = [f"# {len(rows)} finding(s) · {total_dl:,} combined weekly downloads", ""]
     lines += [row_line(r) for r in rows] or ["(none)"]
     return "\n".join(lines), {"count": len(rows), "combined_weekly_downloads": total_dl, "findings": [row_public(r) for r in rows]}
@@ -412,6 +412,18 @@ def tool_get_evidence(args):
                 parts += excerpt
                 parts.append("```")
                 parts.append("")
+        elif rel.endswith((".txt", ".md")):
+            try:
+                with open(path, encoding="utf-8", errors="replace") as fh:
+                    text = fh.read(4000)
+            except OSError:
+                text = ""
+            entry["excerpt_chars"] = min(len(text), 2000)
+            parts.append(f"## {rel} — {size} bytes")
+            parts.append("```")
+            parts.append(text[:2000].rstrip())
+            parts.append("```")
+            parts.append("")
         else:
             parts.append(f"## {rel} — see file ({size} bytes)")
             parts.append("")
@@ -521,7 +533,7 @@ TOOLS = [
     {
         "name": "get_evidence",
         "title": "Get raw evidence for one server",
-        "description": "Read the probe evidence for an MCP server: findings detail + evidence string from findings/<slug>.check.json, and (optionally) an excerpt of the raw JSON-RPC transcript.",
+        "description": "Read the probe evidence for an MCP server: findings detail + evidence string from findings/<slug>.check.json, the raw transport transcript for servers that opened a port (findings/*.transport.txt), and (optionally) an excerpt of the raw JSON-RPC transcript.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -672,6 +684,7 @@ def main():
             {"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": {"name": "transport_surface", "arguments": {"verdict": "finding"}}},
             {"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": "download_rank_gap", "arguments": {"registry": "pypi", "top": 3}}},
             {"jsonrpc": "2.0", "id": 8, "method": "tools/call", "params": {"name": "download_rank_gap", "arguments": {"registry": "bogus"}}},
+            {"jsonrpc": "2.0", "id": 9, "method": "tools/call", "params": {"name": "get_evidence", "arguments": {"name": "@modelcontextprotocol/server-pdf"}}},
         ]:
             r = handle(m)
             if r is not None:

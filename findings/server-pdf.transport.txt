@@ -1,0 +1,40 @@
+@modelcontextprotocol/server-pdf 2.2.0 — npx -y @modelcontextprotocol/server-pdf
+npm, 2,703,943 weekly downloads; ledger verdict: finding (medium)
+date: 2026-12-25T00:45Z (Asia/Shanghai 08:45) on the probe box (2 vCPU / 3 GiB, Linux)
+
+command:
+  python3 probe_transport.py --cmd "npx -y @modelcontextprotocol/server-pdf"
+
+server log (stderr):
+  [pdf-server] Ready (1 URL(s) configured)
+  Warning: Server is binding to 0.0.0.0 without DNS rebinding protection. Consider using the allowedHosts option to restrict allowed hosts, or use authentication to protect your server.
+
+ss -ltn:
+  LISTEN 0 511 *:3001 *:*
+
+probe_transport.py output (verbatim, exit 0):
+{
+  "port": 3001,
+  "addr": "*",
+  "findings": [
+    {
+      "id": "transport.bind_all",
+      "severity": "medium",
+      "subject": "tcp/3001",
+      "detail": "listening on *:3001 — reachable from every interface, not just localhost"
+    },
+    {
+      "id": "transport.no_auth",
+      "severity": "medium",
+      "subject": "http://127.0.0.1:3001/mcp",
+      "detail": "answered initialize with no credential of any kind",
+      "evidence": "event: message\ndata: {\"result\":{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{\"tools\":{\"listChanged\":true},\"resources\":{\"listChanged\":true}},\"serverInfo\":{\"name\":\"PDF Server\",\"version\":\"2.0.0\"}},\"jsonrpc\":\"2.0\",\"id\":1}\n\n"
+    },
+    {
+      "id": "transport.cors_wildcard",
+      "severity": "medium",
+      "subject": "http://127.0.0.1:3001/mcp",
+      "detail": "Access-Control-Allow-Origin: * on an unauthenticated MCP endpoint — any page in a browser can drive it"
+    }
+  ]
+}
