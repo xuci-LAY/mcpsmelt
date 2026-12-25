@@ -1,0 +1,27 @@
+name: ci
+# 公开 CI：每次改动都真跑一遍自检、编译和数据判别测试，证明仓库里的数字/工具可被第三方复现。
+# Public CI: every change really runs the self-test, a compile pass, and the differential test,
+# so the ledger and the MCP server are verifiably reproducible by a third party.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile all Python scripts
+        run: python3 -m py_compile *.py tests/differential.py
+      - name: MCP server self-test
+        run: python3 mcp_server.py --selftest
+      - name: Differential test (vuln vs safe demo server)
+        run: python3 tests/differential.py
