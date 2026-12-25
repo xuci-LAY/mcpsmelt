@@ -80,16 +80,25 @@ class StdioClient:
         rid = self._next_id
         self.send({"jsonrpc": "2.0", "id": rid, "method": method, "params": params or {}})
         deadline = time.time() + (timeout or self.timeout)
+        def exited():
+            return f"server exited while waiting for {method} (rc={self.proc.returncode})"
         while time.time() < deadline:
-            if not self.alive():
-                raise McpError(f"server exited while waiting for {method} "
-                               f"(rc={self.proc.returncode})")
+            # Poll in short slices so a dead process is reported as such instead
+            # of being labelled a timeout. If the process is gone, drain any
+            # lines the reader thread already queued before concluding it died.
             try:
-                msg = self._q.get(timeout=max(0.05, deadline - time.time()))
+                msg = self._q.get(timeout=min(0.25, max(0.05, deadline - time.time())))
             except queue.Empty:
-                break
+                if self.alive():
+                    continue
+                try:
+                    msg = self._q.get(timeout=0.2)
+                except queue.Empty:
+                    raise McpError(exited())
             if msg.get("id") == rid and ("result" in msg or "error" in msg):
                 return msg
+        if not self.alive():
+            raise McpError(exited())
         raise McpError(f"timeout waiting for {method}")
 
     def notify(self, method, params=None):

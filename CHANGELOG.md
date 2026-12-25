@@ -4,6 +4,18 @@ Only changes that touch published numbers or what `mcpsmelt-mcp` returns are lis
 row says what changed and why the totals did not move when they did not. Data is regenerated
 by the scripts next to it; nothing here is hand-edited.
 
+## Unreleased — 2026-12-26
+
+- **`client.py` — a dead server is now reported as `server exited while waiting for <method> (rc=N)`
+  instead of `timeout waiting for <method>`.** `StdioClient.request()` used to block in
+  `queue.Queue.get()` until the whole deadline and then raise a timeout without re-checking the
+  process. A package that never starts a server (`uvx django-mcp-server` → `Package
+  django-mcp-server does not provide any executables.`, rc=1) was therefore recorded as
+  `timeout` after the full wait. The wait now polls in 0.25 s slices, drains any already-queued
+  reply, and raises as soon as the process is gone. Same command now returns in 0.5 s with
+  `rc=1`; a server that answers `initialize` and then exits still answers correctly. No
+  published number changes here.
+
 ## 0.1.1 — 2026-12-25
 
 - **`data/pypi_coverage.json` — verdict for 7 override packages, in `unprobed` and `by_verdict`.**
@@ -30,5 +42,5 @@ by the scripts next to it; nothing here is hand-edited.
   `lookup_server`, `search_servers`, `list_findings`, `get_evidence`, `transport_surface`,
   `download_rank_gap`.
 - Wheel ships `data/ledger.json`, `data/transport_surface.json`, `data/top_coverage.json`,
-  `data/pypi_coverage.json`, `data/evidence_pack.json` and `findings/`; `--selftest` covers
+  `data/pypi_coverage.json`, `data/evidence_pack.json` and a copy of `findings/`; `--selftest` covers
   the JSON-RPC handshake without a client.
