@@ -160,7 +160,7 @@ trust. The rot, if there is rot, is in the long tail that nobody runs in CI.
 harness 没人敢信。如果真有烂的地方，那它就在没人拿 CI 跑的长尾里。
 
 | server | tools 工具数 | findings 发现数 |
-|---|---:|---:|
+|---|---|---|
 | `@modelcontextprotocol/server-filesystem` | 14 | 0 |
 | `@modelcontextprotocol/server-memory` | 9 | 0 |
 | `@modelcontextprotocol/server-everything` | 13 | 0 |

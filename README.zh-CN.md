@@ -102,7 +102,7 @@ $ python3 check.py --cmd "node dist/index.js"    # 探针 + 传输，一条结�
 参考实现是干净的——我们报它和报一个漏洞时一样大声，因为一个只会"总能找出东西"的 harness 没人敢信。
 
 | server | 工具数 | 发现数 |
-|---|---|---|
+|---|---|
 | `@modelcontextprotocol/server-filesystem` | 14 | 0 |
 | `@modelcontextprotocol/server-memory` | 9 | 0 |
 | `@modelcontextprotocol/server-everything` | 13 | 0 |
@@ -163,6 +163,7 @@ $ python3 check.py --cmd "node dist/index.js"    # 探针 + 传输，一条结�
 - [`ANALYSIS.md`](ANALYSIS.md) · [`ANALYSIS.zh-CN.md`](ANALYSIS.zh-CN.md) — 24 个问题归纳成四种模式（12 个未知工具返回成功、5 个网络暴露、6 个描述为空、1 个 schema 不合法）
 - [`GUIDE.md`](GUIDE.md) · [`GUIDE.zh-CN.md`](GUIDE.zh-CN.md) — MCP server 常见的六个坑（30 秒自查）
 - [`METHOD.md`](METHOD.md) · [`METHOD.zh-CN.md`](METHOD.zh-CN.md) — 判定依据、沙箱结构、为什么"不声称安全"
+- [`llms.txt`](llms.txt) — 给 LLM 爬虫和 agent 的一页索引：文档、七个 MCP 工具、数据文件
 
 ## 披露政策
 
