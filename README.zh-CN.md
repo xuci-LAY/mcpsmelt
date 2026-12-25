@@ -156,7 +156,7 @@ $ python3 check.py --cmd "node dist/index.js"    # 探针 + 传输，一条结�
 
 ## 配套文档
 
-- [`POST.md`](POST.md) · [`POST.md`](POST.zh-CN.md) — 完整长文：980 个 server、发现了什么、我们错在哪
+- [`POST.md`](POST.md) · [`POST.zh-CN.md`](POST.zh-CN.md) — 完整长文：980 个 server、发现了什么、我们错在哪
 - [`CASES.md`](CASES.md) · [`CASES.zh-CN.md`](CASES.zh-CN.md) — 案例 001–008，每条都有一条命令复现
 - [`LEDGER.md`](LEDGER.md) · [`LEDGER.zh-CN.md`](LEDGER.zh-CN.md) — 已审计 server 的完整账本；机器可读副本在 [`data/ledger.csv`](data/ledger.csv) / [`data/ledger.json`](data/ledger.json)
 - [`mcp_server.py`](mcp_server.py) — 把账本做成 MCP server：`ledger_summary`、`lookup_server`、`search_servers`、`list_findings`、`get_evidence`、`transport_surface`、`download_rank_gap`
