@@ -40,7 +40,7 @@ $ python3 check.py --cmd "node dist/index.js"    # 探针 + 传输，一条结�
 
 完整账本：[`LEDGER.md`](LEDGER.md) · [`LEDGER.zh-CN.md`](LEDGER.zh-CN.md)；专题：[`CASES.md`](CASES.md) / [`CASES.zh-CN.md`](CASES.zh-CN.md)。
 
-机器可读版：[`data/ledger.csv`](data/ledger.csv) · [`data/ledger.json`](data/ledger.json)（`python3 export_ledger.py` 重新生成）。模式分析：[`ANALYSIS.md`](ANALYSIS.md) / [`ANALYSIS.zh-CN.md`](ANALYSIS.zh-CN.md)。工具面统计（541 个 server、20,334 个工具）：[`data/tool_surface.json`](data/tool_surface.json)（`python3 tool_surface.py`）。协议、能力与工具注解统计：[`data/capability_surface.json`](data/capability_surface.json)（`python3 capability_surface.py`）；按下载量加权的注解覆盖率：[`data/annotation_weight.json`](data/annotation_weight.json)（`python3 annotation_weight.py`）。 server 自带的 `instructions` 字段统计：[`data/instructions_surface.json`](data/instructions_surface.json)（`python3 instructions_surface.py`）。 工具名与 `readOnlyHint` 是否一致：[`data/annotation_plausibility.json`](data/annotation_plausibility.json)（`python3 annotation_plausibility.py`）。 输入参数 schema 统计（81,041 个参数）：[`data/schema_surface.json`](data/schema_surface.json)（`python3 schema_surface.py`）。 `tools/list` 报文大小：[`data/list_payload.json`](data/list_payload.json)（`python3 list_payload.py`）。短文：[`NOTES/annotations-and-instructions.zh-CN.md`](NOTES/annotations-and-instructions.zh-CN.md) · [English](NOTES/annotations-and-instructions.md)。 更多数据短文（索引：[`NOTES/README.md`](NOTES/README.md)）：下载量排名缺口 [`data/top_coverage.json`](data/top_coverage.json)（`python3 top_coverage.py`）· PyPI 热门榜 [`data/pypi_coverage.json`](data/pypi_coverage.json)（`python3 pypi_coverage.py`）· 传输面 [`data/transport_surface.json`](data/transport_surface.json)（`python3 transport_surface.py`）。
+机器可读版：[`data/ledger.csv`](data/ledger.csv) · [`data/ledger.json`](data/ledger.json)（`python3 export_ledger.py` 重新生成）。模式分析：[`ANALYSIS.md`](ANALYSIS.md) / [`ANALYSIS.zh-CN.md`](ANALYSIS.zh-CN.md)。工具面统计（541 个 server、20,334 个工具）：[`data/tool_surface.json`](data/tool_surface.json)（`python3 tool_surface.py`）。协议、能力与工具注解统计：[`data/capability_surface.json`](data/capability_surface.json)（`python3 capability_surface.py`）；按下载量加权的注解覆盖率：[`data/annotation_weight.json`](data/annotation_weight.json)（`python3 annotation_weight.py`）。 server 自带的 `instructions` 字段统计：[`data/instructions_surface.json`](data/instructions_surface.json)（`python3 instructions_surface.py`）。 server 在 `initialize` 里自报的家门（`serverInfo`，544 份答复）：[`data/serverinfo_surface.json`](data/serverinfo_surface.json)（`python3 serverinfo_surface.py`）。 工具名与 `readOnlyHint` 是否一致：[`data/annotation_plausibility.json`](data/annotation_plausibility.json)（`python3 annotation_plausibility.py`）。 输入参数 schema 统计（81,041 个参数）：[`data/schema_surface.json`](data/schema_surface.json)（`python3 schema_surface.py`）。 `tools/list` 报文大小：[`data/list_payload.json`](data/list_payload.json)（`python3 list_payload.py`）。短文：[`NOTES/annotations-and-instructions.zh-CN.md`](NOTES/annotations-and-instructions.zh-CN.md) · [English](NOTES/annotations-and-instructions.md)。 更多数据短文（索引：[`NOTES/README.md`](NOTES/README.md)）：下载量排名缺口 [`data/top_coverage.json`](data/top_coverage.json)（`python3 top_coverage.py`）· PyPI 热门榜 [`data/pypi_coverage.json`](data/pypi_coverage.json)（`python3 pypi_coverage.py`）· 传输面 [`data/transport_surface.json`](data/transport_surface.json)（`python3 transport_surface.py`）。
 
 **24 个问题长什么样**
 
@@ -172,6 +172,21 @@ $ python3 check.py --cmd "node dist/index.js"    # 探针 + 传输，一条结�
 早期 3 条报告因本机 npm 镜像过期而误判，均已在对应 issue 下公开撤回，不计入上面的统计。
 
 MIT。
+
+## 引用
+
+如果论文、报告或其他工具用到了这本账或数据短文，请引用本仓库——[`CITATION.cff`](CITATION.cff) 里有引用元数据（GitHub 页面会显示 "Cite this repository" 按钮）。BibTeX：
+
+```bibtex
+@software{mcpsmelt,
+  author = {xuci-LAY},
+  title = {mcpsmelt: a read-only, evidence-first ledger of MCP server behaviour},
+  year = {2026},
+  version = {0.1.1},
+  url = {https://github.com/xuci-LAY/mcpsmelt},
+  license = {MIT}
+}
+```
 
 ## 名字
 
