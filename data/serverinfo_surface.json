@@ -1,0 +1,319 @@
+{
+ "generated_from": "findings/*.raw.jsonl for the servers counted in data/capability_surface.json (544 that answered initialize; excludes mcp-for-blender and deep-agentic-core-mcp)",
+ "servers": 544,
+ "servers_with_serverInfo_dict": 544,
+ "non_empty_name": {
+  "servers": 544,
+  "percent": 100.0
+ },
+ "non_empty_version": {
+  "servers": 535,
+  "percent": 98.3
+ },
+ "empty_version": {
+  "servers": 9,
+  "percent": 1.7
+ },
+ "optional_fields": {
+  "description": {
+   "servers": 52,
+   "percent": 9.6
+  },
+  "title": {
+   "servers": 44,
+   "percent": 8.1
+  },
+  "websiteUrl": {
+   "servers": 32,
+   "percent": 5.9
+  },
+  "icons": {
+   "servers": 29,
+   "percent": 5.3
+  }
+ },
+ "keys_outside_serverInfo": {
+  "servers": 12,
+  "key_uses": {
+   "capabilities": 8,
+   "instructions": 1,
+   "id": 1,
+   "debug": 1,
+   "author": 1,
+   "bin": 1,
+   "dependencies": 1,
+   "devDependencies": 1,
+   "engineStrict": 1,
+   "engines": 1,
+   "license": 1,
+   "repository": 1,
+   "scripts": 1,
+   "type": 1
+  },
+  "servers_list": [
+   {
+    "server": "alchemy__mcp-server",
+    "name": "alchemy-mcp-server",
+    "extra_keys": [
+     "instructions"
+    ]
+   },
+   {
+    "server": "bitrix24-tasks-mcp",
+    "name": "bitrix24-mcp-server",
+    "extra_keys": [
+     "capabilities"
+    ]
+   },
+   {
+    "server": "chakra-ui-react-mcp",
+    "name": "chakra-ui",
+    "extra_keys": [
+     "capabilities"
+    ]
+   },
+   {
+    "server": "coinbase__cds-mcp-server",
+    "name": "cds",
+    "extra_keys": [
+     "capabilities"
+    ]
+   },
+   {
+    "server": "echo-mcp",
+    "name": "mcp-echo-server",
+    "extra_keys": [
+     "capabilities"
+    ]
+   },
+   {
+    "server": "ghost-mcp",
+    "name": "ghost-mcp-ts",
+    "extra_keys": [
+     "capabilities"
+    ]
+   },
+   {
+    "server": "larksuiteoapi__lark-mcp",
+    "name": "Feishu/Lark MCP Server",
+    "extra_keys": [
+     "id"
+    ]
+   },
+   {
+    "server": "makeplane__plane-mcp-server",
+    "name": "plane-mcp-server",
+    "extra_keys": [
+     "capabilities"
+    ]
+   },
+   {
+    "server": "mcp-hello-world",
+    "name": "hello-world",
+    "extra_keys": [
+     "debug"
+    ]
+   },
+   {
+    "server": "pup-recorder-mcp",
+    "name": "pup-recorder-mcp",
+    "extra_keys": [
+     "author",
+     "bin",
+     "dependencies",
+     "devDependencies",
+     "engineStrict",
+     "engines",
+     "license",
+     "repository",
+     "scripts",
+     "type"
+    ]
+   },
+   {
+    "server": "vibe__mcp",
+    "name": "@vibe/mcp",
+    "extra_keys": [
+     "capabilities"
+    ]
+   },
+   {
+    "server": "webdav-mcp-server",
+    "name": "WebDAV Server",
+    "extra_keys": [
+     "capabilities"
+    ]
+   }
+  ]
+ },
+ "top_versions": [
+  {
+   "version": "1.0.0",
+   "servers": 72,
+   "percent": 13.2
+  },
+  {
+   "version": "0.1.0",
+   "servers": 41,
+   "percent": 7.5
+  },
+  {
+   "version": "1.1.0",
+   "servers": 11,
+   "percent": 2.0
+  },
+  {
+   "version": "0.0.1",
+   "servers": 8,
+   "percent": 1.5
+  },
+  {
+   "version": "1.2.0",
+   "servers": 5,
+   "percent": 0.9
+  },
+  {
+   "version": "1.8.0",
+   "servers": 5,
+   "percent": 0.9
+  },
+  {
+   "version": "3.4.17",
+   "servers": 5,
+   "percent": 0.9
+  },
+  {
+   "version": "0.4.0",
+   "servers": 5,
+   "percent": 0.9
+  },
+  {
+   "version": "0.2.0",
+   "servers": 5,
+   "percent": 0.9
+  },
+  {
+   "version": "0.3.0",
+   "servers": 4,
+   "percent": 0.7
+  }
+ ],
+ "placeholder_versions": {
+  "empty_string": 9,
+  "unknown": 2,
+  "0.0.0": 1
+ },
+ "non_plain_versions": {
+  "servers": 13,
+  "list": [
+   {
+    "server": "antv-mcp-server-chart",
+    "version": "0.8.x"
+   },
+   {
+    "server": "azure__mcp",
+    "version": "4.0.0-beta.14"
+   },
+   {
+    "server": "codescene__codehealth-mcp",
+    "version": "MCP-1.5.28"
+   },
+   {
+    "server": "mcp-grafana",
+    "version": "v2.10.0"
+   },
+   {
+    "server": "musea-mcp",
+    "version": "0.0.1-alpha.11"
+   },
+   {
+    "server": "nurvus__mcp",
+    "version": "0.1.0-alpha.58"
+   },
+   {
+    "server": "openmbee__opensysml-mcp",
+    "version": "v0.14.1"
+   },
+   {
+    "server": "playwright-mcp",
+    "version": "1.67.0-alpha-2026-12-17"
+   },
+   {
+    "server": "real-a11y-dev__mcp",
+    "version": "0.1.0-beta.17"
+   },
+   {
+    "server": "runpod-mcp-env",
+    "version": "6.4.0 [specgen]"
+   },
+   {
+    "server": "sinch__mcp",
+    "version": "0.0.1-beta.7"
+   },
+   {
+    "server": "structured-world-gitlab-mcp",
+    "version": "unknown"
+   },
+   {
+    "server": "structured-world__gitlab-mcp",
+    "version": "unknown"
+   }
+  ]
+ },
+ "duplicate_names": {
+  "names": 8,
+  "servers": 17,
+  "list": [
+   {
+    "name": "Playwright",
+    "servers": 3
+   },
+   {
+    "name": "Asana MCP Server",
+    "servers": 2
+   },
+   {
+    "name": "bitbucket-mcp-server",
+    "servers": 2
+   },
+   {
+    "name": "excalidraw-mcp-server",
+    "servers": 2
+   },
+   {
+    "name": "teams-mcp",
+    "servers": 2
+   },
+   {
+    "name": "hyperbrowser",
+    "servers": 2
+   },
+   {
+    "name": "gitlab-mcp",
+    "servers": 2
+   },
+   {
+    "name": "salesforce-mcp-server",
+    "servers": 2
+   }
+  ]
+ },
+ "longest_names": [
+  {
+   "server": "awslabs-bedrock-kb-retrieval-mcp-server",
+   "name": "awslabs.bedrock-kb-retrieval-mcp-server",
+   "length": 39
+  },
+  {
+   "server": "awslabs-aws-documentation-mcp-server",
+   "name": "awslabs.aws-documentation-mcp-server",
+   "length": 36
+  },
+  {
+   "server": "reciteme-accessibility-mcp-server",
+   "name": "reciteme-accessibility-mcp-server",
+   "length": 33
+  }
+ ],
+ "note": "Declared metadata only. serverInfo is free text chosen by the server author; a placeholder version or a duplicate name is not a defect, just a fact a client shows."
+}
