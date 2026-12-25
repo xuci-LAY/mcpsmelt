@@ -1,0 +1,85 @@
+# 监听地址就是安全策略
+
+*数据：`data/transport_surface.json`（17 个 server，记录在 `findings/`）；2026-12-25 对
+`mcp==2.4.1` 的实测（`uvx duckduckgo-mcp-server`，0.8.0）。账本侧用 `python3 transport_surface.py` 复算。*
+
+在 Python MCP SDK 里，DNS-rebinding 防护**只在 host 为回环地址时**默认打开。同一个 SDK、同一个
+函数，换成 `--host 0.0.0.0` 启动，Host/Origin 检查就完全关闭；SDK 维护者已把"改这个默认"的请求
+以 not planned 关闭。对一个通过 HTTP 跑的 MCP server 来说，监听地址就是安全决策。
+
+## 1. SDK 到底做了什么（mcp 2.4.1）
+
+- `mcp/server/lowlevel/server.py`，`streamable_http_app(host="127.0.0.1")`：
+
+  ```python
+  if transport_security is None and host in ("127.0.0.1", "localhost", "::1"):
+      transport_security = TransportSecuritySettings(
+          enable_dns_rebinding_protection=True,
+          allowed_hosts=["127.0.0.1:*", "localhost:*", "[::1]:*"],
+          allowed_origins=["http://127.0.0.1:*", "http://localhost:*", "http://[::1]:*"],
+      )
+  ```
+
+  FastMCP 的 `streamable_http_app()` 与 `sse_app()` 在 `mcpserver/server.py` 里是同一段。
+- `mcp/server/transport_security.py` 第 87 行：
+  `self.settings = settings or TransportSecuritySettings(enable_dns_rebinding_protection=False)`。
+  host 不是回环、又没人传 settings，就没有任何检查。（`TransportSecuritySettings` 自己的
+  `enable_dns_rebinding_protection` 默认是 `True`，是中间件兜底把它关掉的。）
+
+所以这不是 SDK 的 bug：`modelcontextprotocol/python-sdk#3562` 要求非回环绑定时更安全，被以
+not planned 关闭（关闭评论 2026-10-06）。维护者的理由：回环默认受保护、带真实域名的请求会拿
+`421`，而 `0.0.0.0` "没有可以拿来建 allowlist 的域名"；文档说传非 localhost 的 `host=` 时要自己传
+`transport_security=`。
+
+漏洞在上一层：server 包加了个 `--host` 参数或 README 里的 `0.0.0.0` 配方，把值透传下去但不传
+settings。于是"不带参数"看着受保护，实际没有。
+
+## 2. 实测：duckduckgo-mcp-server 0.8.0
+
+2026-12-25，`uvx duckduckgo-mcp-server`（0.8.0，解析到 `mcp==2.4.1`），对 `/mcp` POST `initialize`，
+不传任何 transport-security 参数：
+
+| 启动参数 | Host | Origin | 结果 |
+|---|---|---|---|
+| `--host 127.0.0.1 --port 7071` | `127.0.0.1:7071` | 无 | 200，JSON-RPC initialize |
+| `--host 127.0.0.1 --port 7071` | `evil.example:7071` | 无 | **421** Invalid Host header |
+| `--host 127.0.0.1 --port 7071` | `127.0.0.1:7071` | `http://evil.example` | **403** Invalid Origin header |
+| `--host 127.0.0.1 --port 7071` | `192.168.1.5:7071` | 无 | **421** |
+| `--host 0.0.0.0 --port 7072` | `evil.example` | 无 | **200**，initialize 成功 |
+| `--host 0.0.0.0 --port 7072` | `evil.example` | `http://evil.example` | **200**，initialize 成功 |
+| `--host 0.0.0.0 --port 7072` | 局域网地址 `:7072` | 无 | **200** |
+
+`--host 0.0.0.0` 正是该包自己文档里暴露 HTTP 传输的方式。`_build_transport_security()` 在无参数时返回
+`None`，回环自动启用那段根本不触发。代码位置与两张表见
+[nickclyde/duckduckgo-mcp-server#89](https://github.com/nickclyde/duckduckgo-mcp-server/issues/89#issuecomment-8057268247)；
+原报告看的是 lockfile 里的 `mcp==2.1.1`，那时回环默认也没保护——在 2.4.1 上回环那一半成立，
+`0.0.0.0` 这一半不成立。
+
+## 3. `transport_surface` 里 17 个 server 的同一形状
+
+来自 `data/transport_surface.json`（每行都有落盘的记录，不是读 README）：
+
+| 项目 | server 数 | 是哪些 |
+|---|---:|---|
+| 某种模式下监听所有网卡 | 9 / 17 | 8 个默认如此；`@bytebase/dbhub` 用 `--transport http` 显式开 |
+| 设了 `PORT` 就切到 `0.0.0.0` | 另 1 个 | `@letoribo/mcp-graphql-enhanced`（默认 `127.0.0.1`） |
+| 在这些绑定上自己做了 Host/Origin 白名单 | 9 个里只有 3 个 | `agentation-mcp`（非回环→403）、`@llmindset/hf-mcp-server`（Host 白名单→403）、`@bytebase/dbhub`（外来 Host/Origin→403） |
+| 全网卡且无防护记录 | 6 个 | `@modelcontextprotocol/server-pdf`、`nextcloud-mcp-server`（metrics 端口）、`threejs-devtools-mcp`、`infy-mcp-playwright` → 账本 **finding**；`mcp-proxy`（npm）、`supergateway` → `by_design` 网关 |
+| 在我们跑的模式里要求入站凭据 | 2 / 17 | `firecrawl-mcp`、`@launchdarkly/mcp-server`（其余 15 个不要求） |
+
+两行数据把开关演示在同一个包里：
+
+- `@letoribo/mcp-graphql-enhanced`：默认 `127.0.0.1` 时外来 Host/Origin → 403；设了 `PORT` 就绑
+  `0.0.0.0`，防护不再生效（启动时有警告）。
+- `@playwright/mcp`、`firecrawl-mcp`、`@launchdarkly/mcp-server`：默认回环；外来 Host → 403
+  （playwright）、白名单环境变量 `FIRECRAWL_MCP_ALLOWED_HOSTS`（firecrawl）、非回环 SSE 必须
+  `--auth-token`（launchdarkly）。`larksuiteoapi/lark-mcp` 只绑回环却仍接受外来 Host/Origin
+  （它不是 Python SDK 的 server）。
+
+## 4. 如果你要发布 HTTP 传输
+
+1. 默认 `127.0.0.1`，不要把 `0.0.0.0` 的命令当快速开始贴出来。
+2. 接受 `--host` 的话，值不是回环时显式构造 `TransportSecuritySettings`，或者没有
+   `--allowed-hosts` 就拒绝启动。别把"没传参数"当成"SDK 默认会保护我"。
+3. 启动日志里打出绑定地址和 Host/Origin 防护开没开。
+4. 前面有检查 `Host` 的代理，就显式关掉检查并写清楚。

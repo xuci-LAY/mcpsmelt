@@ -1,0 +1,93 @@
+# The bind address is the security policy
+
+*Data: `data/transport_surface.json` (17 servers, transcripts under `findings/`), a live check on
+2026-12-25 against `mcp==2.4.1` (`uvx duckduckgo-mcp-server`, 0.8.0). Reproduce the ledger side
+with `python3 transport_surface.py`.*
+
+In the Python MCP SDK, DNS-rebinding protection is on by default **only when the host is
+loopback**. The same SDK, same function, started with `--host 0.0.0.0` runs with the Host and
+Origin checks fully off, and the SDK maintainers have closed a request to change that as not
+planned. For a server you run over HTTP, the bind address is the security decision.
+
+## 1. What the SDK does (mcp 2.4.1)
+
+- `mcp/server/lowlevel/server.py`, `streamable_http_app(host="127.0.0.1")`:
+
+  ```python
+  if transport_security is None and host in ("127.0.0.1", "localhost", "::1"):
+      transport_security = TransportSecuritySettings(
+          enable_dns_rebinding_protection=True,
+          allowed_hosts=["127.0.0.1:*", "localhost:*", "[::1]:*"],
+          allowed_origins=["http://127.0.0.1:*", "http://localhost:*", "http://[::1]:*"],
+      )
+  ```
+
+  The same block is in `mcpserver/server.py` for FastMCP's `streamable_http_app()` and
+  `sse_app()`.
+- `mcp/server/transport_security.py` line 87:
+  `self.settings = settings or TransportSecuritySettings(enable_dns_rebinding_protection=False)`.
+  If the host is anything other than loopback and nobody passed settings, there is no check.
+  (`TransportSecuritySettings` itself defaults `enable_dns_rebinding_protection` to `True`;
+  it is the middleware fallback that turns it off.)
+
+So this is not a bug in the SDK: `modelcontextprotocol/python-sdk#3562` asked for a safer
+default on non-loopback binds and was closed as not planned (closing comment 2026-10-06). The
+maintainer's reasons: the loopback default is protected, a request for a real hostname gets a
+`421`, and for `0.0.0.0` "there's no hostname we could build an allowlist from". The docs say
+to pass `transport_security=` when you pass a non-localhost `host=`.
+
+The gap opens one layer up: a server package adds a `--host` flag or a README recipe for
+`0.0.0.0` and passes the value through with no settings. Then "no flag" looks protected and is
+not.
+
+## 2. Measured: duckduckgo-mcp-server 0.8.0
+
+Live check on 2026-12-25, `uvx duckduckgo-mcp-server` (0.8.0, which resolves `mcp==2.4.1`),
+`POST /mcp` with an `initialize` body, no transport-security flags set:
+
+| started with | Host sent | Origin sent | result |
+|---|---|---|---|
+| `--host 127.0.0.1 --port 7071` | `127.0.0.1:7071` | (none) | 200, JSON-RPC initialize |
+| `--host 127.0.0.1 --port 7071` | `evil.example:7071` | (none) | **421** Invalid Host header |
+| `--host 127.0.0.1 --port 7071` | `127.0.0.1:7071` | `http://evil.example` | **403** Invalid Origin header |
+| `--host 127.0.0.1 --port 7071` | `192.168.1.5:7071` | (none) | **421** |
+| `--host 0.0.0.0 --port 7072` | `evil.example` | (none) | **200**, initialize succeeds |
+| `--host 0.0.0.0 --port 7072` | `evil.example` | `http://evil.example` | **200**, initialize succeeds |
+| `--host 0.0.0.0 --port 7072` | LAN address `:7072` | (none) | **200** |
+
+`--host 0.0.0.0` is the package's own documented way to expose the HTTP transport.
+`_build_transport_security()` returns `None` when no flags are set, so the loopback
+auto-enable never fires. Source and both tables are in
+[nickclyde/duckduckgo-mcp-server#89](https://github.com/nickclyde/duckduckgo-mcp-server/issues/89#issuecomment-8057268247);
+the original report read `mcp==2.1.1` from the lockfile, where the loopback default was not
+protected either — on 2.4.1 the loopback half holds, the `0.0.0.0` half does not.
+
+## 3. The same shape across the 17 servers in `transport_surface`
+
+From `data/transport_surface.json` (each row is backed by a saved transcript, not a README):
+
+| what | servers | which |
+|---|---:|---|
+| listen on all interfaces in some mode | 9 / 17 | 8 by default; `@bytebase/dbhub` opt-in via `--transport http` |
+| switch to `0.0.0.0` when `PORT` is set | 1 more | `@letoribo/mcp-graphql-enhanced` (default `127.0.0.1`) |
+| enforce their own Host/Origin allowlist on those binds | 3 of 9 | `agentation-mcp` (non-loopback → 403), `@llmindset/hf-mcp-server` (Host allowlist → 403), `@bytebase/dbhub` (foreign Host/Origin → 403) |
+| all-interface, no guard recorded | 6 | `@modelcontextprotocol/server-pdf`, `nextcloud-mcp-server` (metrics port), `threejs-devtools-mcp`, `infy-mcp-playwright` → ledger **findings**; `mcp-proxy` (npm), `supergateway` → `by_design` gateways |
+| require an inbound credential in the mode we ran | 2 / 17 | `firecrawl-mcp`, `@launchdarkly/mcp-server` (15 do not) |
+
+Two rows show the switch in the same package:
+
+- `@letoribo/mcp-graphql-enhanced`: foreign Host/Origin → 403 on its default `127.0.0.1`
+  bind; with `PORT` set it binds `0.0.0.0` and the guard is not enforced (it warns at start).
+- `@playwright/mcp`, `firecrawl-mcp`, `@launchdarkly/mcp-server`: loopback defaults; foreign
+  Host → 403 (playwright), allowlist env `FIRECRAWL_MCP_ALLOWED_HOSTS` (firecrawl), or a
+  required `--auth-token` for non-loopback SSE (launchdarkly). `larksuiteoapi/lark-mcp` is
+  loopback-only and still accepts a foreign Host/Origin (it is not a Python-SDK server).
+
+## 4. If you ship an HTTP transport
+
+1. Default to `127.0.0.1` and do not print a `0.0.0.0` command as the quick start.
+2. If you accept `--host`, build `TransportSecuritySettings` explicitly whenever the value is
+   not loopback, or refuse to start without `--allowed-hosts`. Do not read "no flag" as "the
+   SDK default protects me".
+3. Log the bound address and whether the Host/Origin guard is on, at startup.
+4. If a proxy in front already checks `Host`, turn the check off explicitly and say so.
