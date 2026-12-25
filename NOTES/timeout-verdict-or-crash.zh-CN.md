@@ -2,7 +2,7 @@
 
 *Mcpsmelt 覆盖缺口里的一篇短文。六个包是案例；数字来自 `data/pypi_coverage.json`，加上 2026-12-26 的现场复跑。不打分。*
 
-在 PyPI 前 83 名里，还有六个包未测且原因是 `timeout`，合计 270,532 次周下载（各自 1,453 到 116,203）。一行 `timeout` 只说明"探测窗口内没握手"。2026-12-26 手工重跑这六个包，五个都在大概一秒内退出；窗口关闭时还在跑的只有一个。
+在 PyPI 前 83 名里，还有六个包未测且原因是 `timeout`，合计 270,532 次周下载（各自 1,453 到 116,203）。一行 `timeout` 只说明“探测窗口内没握手”。2026-12-26 手工重跑这六个包，五个都在大概一秒内退出；窗口关闭时还在跑的只有一个。
 
 ## 这六个包
 
@@ -15,7 +15,7 @@
 | `unifi-mcp-shared` | 9,051 | `Package unifi-mcp-shared does not provide any executables.` | 1 |
 | `ose-knowledge-mcp` | 1,453 | 40 秒时仍在运行（`pymilvus`，另有 `milvus-lite` extra 的警告） | — |
 
-六个里有三个是库（uvx 说"does not provide any executables"）——一个 Django 应用、一个 Databricks 集成、一个 UniFi 公共助手——没有可启动的命令行。两个在 import 阶段就崩，MCP 代码一行都没跑到。只有 `ose-knowledge-mcp`（占该桶下载的 0.5%）是字面意义上的"启动慢"。
+六个里有三个是库（uvx 说“does not provide any executables”）——一个 Django 应用、一个 Databricks 集成、一个 UniFi 公共助手——没有可启动的命令行。两个在 import 阶段就崩，MCP 代码一行都没跑到。只有 `ose-knowledge-mcp`（占该桶下载的 0.5%）是字面意义上的“启动慢”。
 
 ## 两个崩溃的原因
 
@@ -30,8 +30,31 @@
 
 ## 该拿走什么
 
-- 探针说"超时"，先看进程的退出码和 stderr 最后几行——`uvx` 一行就告诉你"does not provide any executables"。
+- 探针说“超时”，先看进程的退出码和 stderr 最后几行——`uvx` 一行就告诉你“does not provide any executables”。
 - 库不是 server。`uvx <名字>` 没有可执行文件时，先翻 README 找它支持的入口，再决定要不要写 timeout。
 - 如果你的包从 `mcp.server.fastmcp` 或 `logfire.experimental.*` 导入，且依赖没有上限，对侧下一个大版本就会让每个全新安装都坏掉。
 
 数据：`data/pypi_coverage.json`（`unprobed` 里 `gap_kind: timeout` 的 6 行 / 270,532；`by_verdict.timeout` 仍是 6 / 270,532——这次复跑改的是诊断，不是已发布的数字）。复跑：`uvx <package> </dev/null`，40 秒上限，系统 uv，Python 3.12，Linux x64，2026-12-26；`logfire-mcp 0.9.0` + `logfire 6.3.0` 在全新 venv 里。
+
+## 更新（07:25 UTC）——复跑 npm 里最重的 12 行 `timeout`
+
+换上新 client 之后，把同一个 94 行 `timeout` 桶里最重的 12 个 npm 包（合计 565,113 次周下载）复跑了一遍：窗口 25 秒，外层封顶 70 秒。五个在握手前就以 rc=1 退出，六个到 25 秒仍没有 `initialize` 回复，一个撞到外层封顶。
+
+| 包 | 周下载 | 新结果 | 它说了什么 |
+|---|---|---|---|
+| `@pandacss/mcp` 2.7.0 | 284,314 | 退出 rc=1 | `ERR_PANDA_CONFIG_NOT_FOUND`：要在工作目录里有 `panda.config.{ts,js,mjs,mts}` |
+| `@flightradar24/fr24api-mcp` | 103,544 | 退出 rc=1 | stderr 为空 |
+| `@transcend-io/mcp-server-dsr` | 16,320 | 退出 rc=1 | `@transcend-io/mcp-server-base` 里的 `resolveStdioStartupAuth` |
+| `bailian-mcp-server` | 12,031 | 退出 rc=1 | `DASHSCOPE_API_KEY environment variable is required` |
+| `obsidian-mcp-server` | 9,289 | 退出 rc=1 | `OBSIDIAN_API_KEY`：`Invalid input: expected string, received undefined` |
+| `@reaatech/media-pipeline-mcp-server` | 32,982 | 超时（25 秒） | StreamableHTTP 启动器；bin 符号链接让它 exit 0（见 [cli-bin-symlink-exits-zero](cli-bin-symlink-exits-zero.zh-CN.md)） |
+| `@smartbear/mcp` | 25,820 | 超时（25 秒） | 安装失败 ETARGET（见 [npx-install-fails-etarget](npx-install-fails-etarget.zh-CN.md)） |
+| `@benborla29/mcp-server-mysql` | 24,133 | 超时（25 秒） | 早前答了 `initialize`，但没答 `tools/list` |
+| `@lumeo_hq/openbooks-mcp` | 20,144 | 超时（25 秒） | — |
+| `mcp-qwen-cli` | 12,836 | 超时（25 秒） | 会拉起 Qwen CLI |
+| `@phantom/mcp-server` | 11,844 | 超时（25 秒） | 冷启动慢；包装 Phantom CLI |
+| `@kolbo/mcp` | 11,856 | 外层封顶（70 秒） | 这里安装加启动太慢 |
+
+十二个里有五个（425,498 次周下载，占样本 75%）其实是一秒内退出。其中四个在 stderr 上直接说了缺什么——配置文件或 API key；一个什么都没说。注意：本沙箱的 npx 缓存经过前面几轮探测已经热了，所以旧的 35–55 秒窗口里可能有一部分时间耗在冷安装上；在全新机器上，`timeout` 仍可能只是下载慢。
+
+账本行这里没有改；复跑记录在 `data/timeout_reprobe.json`（12 行，565,113 次周下载：exit 5 / 425,498，timeout 6 / 127,759，外层封顶 1 / 11,856）。
