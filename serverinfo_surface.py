@@ -154,6 +154,7 @@ def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
+        f.write("\n")
     print("wrote", OUT)
     print(json.dumps(out, ensure_ascii=False, indent=1))
 

@@ -12,7 +12,7 @@
 - [ANALYSIS](https://github.com/xuci-LAY/mcpsmelt/blob/main/ANALYSIS.md): the 24 findings grouped into four patterns (unknown-tool-as-result, network exposure, empty descriptions, malformed schema) and the declared-surface counts.
 - [METHOD](https://github.com/xuci-LAY/mcpsmelt/blob/main/METHOD.md): how verdicts are reached and what they do not claim.
 - [CASES](https://github.com/xuci-LAY/mcpsmelt/blob/main/CASES.md): deep dives with one-command repros.
-- [NOTES](https://github.com/xuci-LAY/mcpsmelt/blob/main/NOTES/README.md): short data notes on the ledger's untested majority, tool annotations (is readOnlyHint a self-report?), the download-rank gap, the PyPI top list, why the bind address (not the SDK) is the DNS-rebinding policy, why a zero-auth example is a demo, not a default, and what a tool's own inputSchema does (and does not) say about its parameters; also, what a tools/list payload weighs (median 18.9 KB; five exceed 1 MB), and what initialize declares (289 of 544 servers advertise tools only).
+- [NOTES](https://github.com/xuci-LAY/mcpsmelt/blob/main/NOTES/README.md): short data notes on the ledger's untested majority, tool annotations (is readOnlyHint a self-report?), the download-rank gap, the PyPI top list, why the bind address (not the SDK) is the DNS-rebinding policy, why a zero-auth example is a demo, not a default, and what a tool's own inputSchema does (and does not) say about its parameters; also, what a tools/list payload weighs (median 18.9 KB; five exceed 1 MB), what initialize declares (289 of 544 servers advertise tools only), and what servers call themselves (535 of 544 name a version).
 
 ## Use the ledger from an agent
 
