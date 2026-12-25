@@ -12,7 +12,7 @@
 - [ANALYSIS](https://github.com/xuci-LAY/mcpsmelt/blob/main/ANALYSIS.md): the 24 findings grouped into four patterns (unknown-tool-as-result, network exposure, empty descriptions, malformed schema) and the declared-surface counts.
 - [METHOD](https://github.com/xuci-LAY/mcpsmelt/blob/main/METHOD.md): how verdicts are reached and what they do not claim.
 - [CASES](https://github.com/xuci-LAY/mcpsmelt/blob/main/CASES.md): deep dives with one-command repros.
-- [NOTES](https://github.com/xuci-LAY/mcpsmelt/blob/main/NOTES/README.md): short data notes on tool annotations, the download-rank gap, the PyPI top list, and why the bind address (not the SDK) is the DNS-rebinding policy.
+- [NOTES](https://github.com/xuci-LAY/mcpsmelt/blob/main/NOTES/README.md): short data notes on the ledger's untested majority, tool annotations, the download-rank gap, the PyPI top list, and why the bind address (not the SDK) is the DNS-rebinding policy.
 
 ## Use the ledger from an agent
 
