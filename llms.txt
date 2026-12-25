@@ -1,0 +1,41 @@
+# mcpsmelt
+
+> Evidence-first ledger of MCP servers: 980 servers pulled from npm and PyPI by real weekly
+> downloads and run through a local, read-only probe harness. Verdicts are `clean (probed)`,
+> `finding`, `by design`, or `untested` — never a score, never "secure". Every finding has a
+> replayable transcript, a smallest fix, and an upstream report where one was accepted.
+> Formerly named assay. A guide for MCP server authors, not a scanner.
+
+- [README](https://github.com/xuci-LAY/mcpsmelt/blob/main/README.md) · [中文](https://github.com/xuci-LAY/mcpsmelt/blob/main/README.zh-CN.md): what the ledger is, how to read a verdict, how to run it.
+- [GUIDE](https://github.com/xuci-LAY/mcpsmelt/blob/main/GUIDE.md): six common mistakes MCP servers make, each with a symptom, a repro and the smallest fix.
+- [LEDGER](https://github.com/xuci-LAY/mcpsmelt/blob/main/LEDGER.md) · [中文](https://github.com/xuci-LAY/mcpsmelt/blob/main/LEDGER.zh-CN.md): every audited server with verdict and note.
+- [ANALYSIS](https://github.com/xuci-LAY/mcpsmelt/blob/main/ANALYSIS.md): the 24 findings grouped into four patterns (unknown-tool-as-result, network exposure, empty descriptions, malformed schema) and the declared-surface counts.
+- [METHOD](https://github.com/xuci-LAY/mcpsmelt/blob/main/METHOD.md): how verdicts are reached and what they do not claim.
+- [CASES](https://github.com/xuci-LAY/mcpsmelt/blob/main/CASES.md): deep dives with one-command repros.
+- [NOTES](https://github.com/xuci-LAY/mcpsmelt/blob/main/NOTES/README.md): short data notes on tool annotations, the download-rank gap, and the PyPI top list.
+
+## Use the ledger from an agent
+
+`mcpsmelt-mcp` is a read-only stdio MCP server (zero dependencies) over the same ledger, with
+seven tools: `ledger_summary`, `lookup_server`, `search_servers`, `list_findings`,
+`get_evidence`, `transport_surface`, `download_rank_gap`. Run it with:
+
+```bash
+uvx --from git+https://github.com/xuci-LAY/mcpsmelt mcpsmelt-mcp
+python3 mcp_server.py --selftest
+```
+
+## Data (machine-readable)
+
+- [data/ledger.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/ledger.json) · [data/ledger.csv](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/ledger.csv): all rows.
+- [data/tool_surface.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/tool_surface.json): 541 servers, 20,334 tools.
+- [data/schema_surface.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/schema_surface.json): 81,041 top-level parameters.
+- [data/list_payload.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/list_payload.json): `tools/list` payload sizes (median 18.9 KB).
+- [data/transport_surface.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/transport_surface.json): the 17 servers that open a port.
+- [data/top_coverage.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/top_coverage.json) · [data/pypi_coverage.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/pypi_coverage.json): download-rank coverage.
+- [data/evidence_pack.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/evidence_pack.json): findings with their transcripts.
+
+## Optional
+
+- [CHANGELOG](https://github.com/xuci-LAY/mcpsmelt/blob/main/CHANGELOG.md): changes to published numbers and to what `mcpsmelt-mcp` returns.
+- Issues and corrections: https://github.com/xuci-LAY/mcpsmelt/issues
