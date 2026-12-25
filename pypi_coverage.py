@@ -84,11 +84,18 @@ def main():
         b["weekly_downloads"] += dl
         if v not in PROBED:
             kind = classify(summaries.get(pkg, ""), pkg, row)
-            # The unprobed row's verdict says what happened to *this package*: for the
-            # timeout / not-a-server overrides it was actually tried (or inspected), so do
-            # not label those rows "not_in_ledger" (by_verdict above stays ledger-based).
-            uv = kind if kind in ("timeout", "not_a_server") else v
-            unprobed.append({"server": pkg, "weekly_downloads": dl, "verdict": uv, "gap_kind": kind})
+            # The verdict says what happened to *this package*: for the timeout / not-a-server
+            # overrides it was actually tried (or inspected), so neither by_verdict nor the
+            # unprobed row labels it "not_in_ledger". Both places now use this same value.
+            if v == "not_in_ledger" and kind in ("timeout", "not_a_server"):
+                v = kind
+                old = by_verdict.get("not_in_ledger")
+                old["servers"] -= 1
+                old["weekly_downloads"] -= dl
+                nb = by_verdict.setdefault(v, {"servers": 0, "weekly_downloads": 0})
+                nb["servers"] += 1
+                nb["weekly_downloads"] += dl
+            unprobed.append({"server": pkg, "weekly_downloads": dl, "verdict": v, "gap_kind": kind})
 
     probed_n = sum(b["servers"] for v, b in by_verdict.items() if v in PROBED)
     probed_dl = sum(b["weekly_downloads"] for v, b in by_verdict.items() if v in PROBED)
