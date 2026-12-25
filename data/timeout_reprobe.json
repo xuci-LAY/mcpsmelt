@@ -1,0 +1,137 @@
+{
+  "generated_at": "2026-12-26T07:25Z",
+  "method": "mcpsmelt check.py --timeout 25, 70 s wrapper cap, fixed stdio client (0.25 s poll, exits reported as rc)",
+  "scope": "top 12 of 94 ledger timeout rows by weekly_downloads",
+  "summary": {
+    "rows": 12,
+    "downloads": 565113,
+    "exited": 5,
+    "exited_downloads": 425498,
+    "timeout": 6,
+    "timeout_downloads": 127759,
+    "wrapper_timeout": 1,
+    "wrapper_timeout_downloads": 11856
+  },
+  "rows": [
+    {
+      "server": "@pandacss/mcp@2.7.0",
+      "cmd": "npx -y @pandacss/mcp",
+      "weekly_downloads": 284314,
+      "outcome": "exited",
+      "error": "server exited while waiting for initialize (rc=1)",
+      "seconds": 30.9,
+      "cause": "ERR_PANDA_CONFIG_NOT_FOUND: Cannot find config file `panda.config.{ts,js,mjs,mts}`",
+      "rechecked_at": "2026-12-26T07:22Z"
+    },
+    {
+      "server": "@flightradar24/fr24api-mcp",
+      "cmd": "npx -y @flightradar24/fr24api-mcp",
+      "weekly_downloads": 103544,
+      "outcome": "exited",
+      "error": "server exited while waiting for initialize (rc=1)",
+      "seconds": 27.1,
+      "cause": "exited silently, stderr empty",
+      "rechecked_at": "2026-12-26T07:22Z"
+    },
+    {
+      "server": "@reaatech/media-pipeline-mcp-server",
+      "cmd": "npx -y @reaatech/media-pipeline-mcp-server",
+      "weekly_downloads": 32982,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "seconds": 33.7,
+      "cause": "",
+      "rechecked_at": "2026-12-26T07:22Z"
+    },
+    {
+      "server": "@smartbear/mcp",
+      "cmd": "npx -y @smartbear/mcp",
+      "weekly_downloads": 25820,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "seconds": 33.6,
+      "cause": "",
+      "rechecked_at": "2026-12-26T07:22Z"
+    },
+    {
+      "server": "@benborla29/mcp-server-mysql",
+      "cmd": "npx -y @benborla29/mcp-server-mysql",
+      "weekly_downloads": 24133,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "seconds": 37.1,
+      "cause": "",
+      "rechecked_at": "2026-12-26T07:22Z"
+    },
+    {
+      "server": "@lumeo_hq/openbooks-mcp",
+      "cmd": "npx -y @lumeo_hq/openbooks-mcp",
+      "weekly_downloads": 20144,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "seconds": 33.9,
+      "cause": "",
+      "rechecked_at": "2026-12-26T07:22Z"
+    },
+    {
+      "server": "@transcend-io/mcp-server-dsr",
+      "cmd": "npx -y @transcend-io/mcp-server-dsr",
+      "weekly_downloads": 16320,
+      "outcome": "exited",
+      "error": "server exited while waiting for initialize (rc=1)",
+      "seconds": 30.5,
+      "cause": "resolveStdioStartupAuth (mcp-server-base): missing TRANSCEND_API_KEY",
+      "rechecked_at": "2026-12-26T07:22Z"
+    },
+    {
+      "server": "mcp-qwen-cli",
+      "cmd": "npx -y mcp-qwen-cli",
+      "weekly_downloads": 12836,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "seconds": 33.5,
+      "cause": "",
+      "rechecked_at": "2026-12-26T07:22Z"
+    },
+    {
+      "server": "bailian-mcp-server",
+      "cmd": "npx -y bailian-mcp-server",
+      "weekly_downloads": 12031,
+      "outcome": "exited",
+      "error": "server exited while waiting for initialize (rc=1)",
+      "seconds": 15.8,
+      "cause": "Error: DASHSCOPE_API_KEY environment variable is required",
+      "rechecked_at": "2026-12-26T07:22Z"
+    },
+    {
+      "server": "@kolbo/mcp",
+      "cmd": "npx -y @kolbo/mcp",
+      "weekly_downloads": 11856,
+      "outcome": "wrapper_timeout",
+      "error": "wrapper timeout (70 s cap) before check.json was written",
+      "seconds": 70.0,
+      "cause": "",
+      "rechecked_at": "2026-12-26T07:22Z"
+    },
+    {
+      "server": "@phantom/mcp-server",
+      "cmd": "npx -y @phantom/mcp-server",
+      "weekly_downloads": 11844,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "seconds": 33.4,
+      "cause": "",
+      "rechecked_at": "2026-12-26T07:22Z"
+    },
+    {
+      "server": "obsidian-mcp-server",
+      "cmd": "npx -y obsidian-mcp-server",
+      "weekly_downloads": 9289,
+      "outcome": "exited",
+      "error": "server exited while waiting for initialize (rc=1)",
+      "seconds": 27.2,
+      "cause": "OBSIDIAN_API_KEY required (Invalid input: expected string, received undefined)",
+      "rechecked_at": "2026-12-26T07:22Z"
+    }
+  ]
+}
