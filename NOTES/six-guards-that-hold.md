@@ -1,0 +1,74 @@
+# Six guards that hold
+
+Across the 31 servers in `data/transport_surface.json` that opened a port during probing, 12 enforce a `Host`/`Origin` guard and 7 require an inbound credential. Most do neither: 23 of the 31 ask for no inbound credential, and 18 have no guard or none recorded.
+
+Six of the clean rows are worth reading as a set, because each one closes a door the failures leave open. Together they carry 683,073 weekly downloads. Copy the pattern; each entry says what the probe actually saw and what the server still does not do.
+
+| # | pattern | server (version) | weekly downloads | evidence |
+|---|---|---|---|---|
+| 1 | loopback bind + the SDK's DNS-rebinding guard | `dbt-mcp` 2.10.4 (PyPI) | 21,215 | `findings/dbt-mcp.transport.txt`, `.guard.py` |
+| 2 | refuse a non-loopback bind unless an explicit dangerous flag is passed | `mongodb-mcp-server` 3.6.0 (npm) | 457,477 | `findings/mongodb-mcp-server.transport.txt`, `.guard.py` |
+| 3 | auth on by default, and it stays on when the bind widens | `@azure/mcp` 4.0.0-beta.14 (npm) | 185,061 | `findings/azure-mcp.transport.txt`, `.guard.py` |
+| 4 | loopback default + required bearer + loopback-only browser `Origin` allowlist | `@aventurevc/mcp-server` 0.8.690 (npm) | 16,946 | `findings/aventurevc-mcp-server.transport.txt` |
+| 5 | `Origin` allowlist that survives `--host 0.0.0.0` + a required header once bound wide | `@trycompai/mcp-server` 0.7.25 (npm) | 625 | `findings/trycompai-mcp-server.transport.txt`, `.guard.py` |
+| 6 | a loopback bridge with its own pairing token and browser-origin allowlist | `mcp-teams` 0.4.0 (npm) | 1,749 | `findings/mcp-teams.transport.txt`, `.guard.py` |
+
+## 1. `dbt-mcp` — loopback plus the SDK guard
+
+`MCP_TRANSPORT=streamable-http` is opt-in (stdio is the default). The listener is `127.0.0.1:8000`; a request to the non-loopback interface gets connection refused. A foreign `Origin` gets `403 Invalid Origin header` (OPTIONS preflight included), a rebound `Host` gets `421 Misdirected Request`, and no `Access-Control-Allow-Origin` is sent. `initialize` and `tools/list` (39 tools) answer without a credential — the loopback bind is the boundary.
+
+What to copy: when you take the SDK's HTTP transport, do not disable its DNS-rebinding protection, and leave the host on loopback. Note the host and port are hard-coded FastMCP defaults (`FASTMCP_HOST` / `FASTMCP_PORT` are ignored), so "bind wider" is a code change, not an env var.
+
+## 2. `mongodb-mcp-server` — the bind is the policy
+
+`--transport http` is opt-in; the listener is `127.0.0.1:3000`. `--httpHost 0.0.0.0` without `--dangerousHostBinding` exits 1 and explains the risk. It does not check `Host`/`Origin` (foreign `Origin`, rebound `Host`, OPTIONS preflight all `200`) and sends no CORS header; `initialize` + `tools/list` (27 tools) answer without a credential.
+
+What to copy: a refusal is cheaper than a check nobody writes. Pair it with a header guard (see 5), since the flag alone leaves the wide bind open.
+
+## 3. `@azure/mcp` — auth that follows the bind
+
+`server start --transport http` is opt-in and listens on `127.0.0.1:5000` + `[::1]:5000`. A POST with no token gets `401` + `WWW-Authenticate: Bearer resource_metadata=...`; a fake Bearer also `401`; the protected-resource metadata document is served `200` without a token. Setting `ASPNETCORE_URLS=http://0.0.0.0:5099` widens the bind to all interfaces with no refusal — and a non-loopback POST still gets `401`. The only zero-auth path is the explicitly named `--dangerously-disable-http-incoming-auth` flag.
+
+What to copy: put the credential check on every request, not behind a "is this remote?" branch, so widening the bind cannot turn it off. What it still lacks: no `Host`/`Origin` check, and `Access-Control-Allow-Origin: *` on responses that carry an `Origin`.
+
+## 4. `@aventurevc/mcp-server` — token and Origin allowlist on loopback
+
+Default `127.0.0.1:3333`. No credential (or an `X-API-Key`) gets `401` with `WWW-Authenticate: Bearer`; a dummy key passes the server's gate and fails at upstream validation (`503`). A foreign `Origin` gets `403` ("accepts loopback browser origins only"); a foreign `Host` alone gets `401` before any MCP handling; no CORS header is sent and `OPTIONS` is `405`. `--host 0.0.0.0` is a documented opt-in flag, and the server deletes its own credential environment variable after reading it.
+
+What to copy: the browser `Origin` allowlist limits which loopback pages can reach the port. It is the only one of the six that combines a required credential with an Origin list on a loopback default (ledger verdict `needs_credentials`, because the tool surface needed a real key).
+
+## 5. `@trycompai/mcp-server` — the guard that survives `--host 0.0.0.0`
+
+`mcp-server serve` is opt-in (the default subcommand is stdio) and listens on `127.0.0.1:2718`. On loopback the SDK's Host check answers a rebound `Host` with `403 Invalid Host`, and a foreign `Origin` gets `403 Origin not allowed` on every bind; a loopback browser origin (`http://localhost:5173`) is echoed in `Access-Control-Allow-Origin`, preflight `204`. `--host 0.0.0.0` binds all interfaces, keeps the Origin guard, turns off the SDK Host check (the server logs a warning), and then every POST without an `apikey` header gets `401 An apikey request header is required`. `--disable-static-auth` forces the same header requirement on loopback. The CLI `--apikey` is only leant to loopback clients; the header is a presence check and the CompAi API rejects a dummy key with `401 Invalid or expired API key` on `tools/call`.
+
+What to copy: the Origin allowlist is enforced in your own middleware, so it does not depend on the bind address. What it still lacks: the request header is presence-only (the upstream validates the value), and on `0.0.0.0` there is no Host check.
+
+## 6. `mcp-teams` — a bridge that is not a web endpoint
+
+A stdio server that also opens a loopback WebSocket bridge at `ws://127.0.0.1:47393`, printed at startup. Any web `Origin` (loopback or not) gets `401 Unauthorized` at the upgrade; a rebound `Host` + `Origin` gets `401`. Only a no-`Origin` local process or a `chrome-extension://<id>` origin gets the `101` + challenge nonce, and a hello without the pairing token is closed with `bad token`. Plain `GET /` gets `426 Upgrade Required`; the non-loopback interface is refused.
+
+What to copy: a browser extension talking to your server is still a browser. Allowlist the extension origins you support, and require a pairing token with an HMAC proof, not just a port on loopback.
+
+## What none of the six get for free
+
+Every one has a gap the next author should close:
+
+- 1 and 2 have no inbound credential on loopback, and 2 has no `Host`/`Origin` check at all.
+- 3 has no `Host`/`Origin` check and sends a wildcard `Access-Control-Allow-Origin` on responses that carry an `Origin`.
+- 4 validates the key upstream, not locally.
+- 5 checks the `apikey` header for presence only and drops the Host check when bound wide.
+- 6 guards the bridge; over stdio it asks for nothing.
+
+The smallest combination that covers all of it: loopback by default, the SDK's Host/Origin guard on, refuse a wide bind unless an explicit flag is passed, require a real token on every request once the bind is wide, and allowlist browser `Origin`s in your own code. `@trycompai/mcp-server` is the closest single server to that today.
+
+## Five requests to run against your own server
+
+Point the port at your HTTP transport and check each answer:
+
+1. From the non-loopback interface, POST to the MCP path → connection refused, or `401`.
+2. `curl -H "Host: rebind.evil.example:PORT"` → `403` or `421`.
+3. `curl -H "Origin: http://evil.example"` → `403`; `curl -X OPTIONS -H "Origin: http://evil.example"` → `403` or no `Access-Control-Allow-Origin`.
+4. POST without a credential → `401` with `WWW-Authenticate: Bearer ...` (if your bind is wider than loopback).
+5. POST with no credential and inspect what `tools/list` returns — that is what a local web page would reach.
+
+Data: `data/transport_surface.json` (regenerate with `python3 transport_surface.py`); per-server transcripts and replay scripts in `findings/`. Longer read: [`zero-auth-is-a-demo.md`](zero-auth-is-a-demo.md), [`bind-address-is-the-policy.md`](bind-address-is-the-policy.md).

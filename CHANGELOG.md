@@ -6,6 +6,13 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
+- **New note `NOTES/six-guards-that-hold.md` (+ `.zh-CN.md`), no data change.** Six clean rows
+  of `data/transport_surface.json` read as one set — `dbt-mcp`, `mongodb-mcp-server`,
+  `@azure/mcp`, `@aventurevc/mcp-server`, `@trycompai/mcp-server`, `mcp-teams` (683,073
+  weekly downloads combined) — each with what the probe saw, what it still does not do,
+  and five requests to run against your own server. `NOTES/README.md`, `GUIDE.md` /
+  `GUIDE.zh-CN.md` (fourteen notes; the transport figure that read "23 servers" is corrected
+  to 31), `llms.txt`. Totals unchanged: 31 transport rows, clean 538, findings 29.
 - **Transport audit 30 → 31 servers — `@trycompai/mcp-server` 0.7.25 added as the
   strongest-guard sample (no ledger verdict change: already `clean (probed)`; ledger note
   extended).** `data/transport_surface.json`, `transport_surface.py`; evidence
