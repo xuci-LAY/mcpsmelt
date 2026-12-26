@@ -1,0 +1,12 @@
+{
+  "port": 3176,
+  "addr": "*",
+  "findings": [
+    {
+      "id": "transport.bind_all",
+      "severity": "medium",
+      "subject": "tcp/3176",
+      "detail": "listening on *:3176 — reachable from every interface, not just localhost"
+    }
+  ]
+}
