@@ -1,0 +1,25 @@
+{
+  "name": "mcp-google-sheets",
+  "cmd": "uvx --with 'mcp<2' mcp-google-sheets",
+  "started": "2026-12-26T07:05:21Z",
+  "ok": false,
+  "findings": [],
+  "tools": [],
+  "error": "server exited while waiting for initialize (rc=1)",
+  "stderr_tail": [
+    "    |   File \"/runtime/cache/uv/archive-v0/BNec6_Y7yVpNF3w6rH_hl/lib/python3.12/site-packages/mcp/server/fastmcp/server.py\", line 150, in wrap",
+    "    |     async with lifespan(app) as context:",
+    "    |                ^^^^^^^^^^^^^",
+    "    |   File \"/opt/python3.12/lib/python3.12/contextlib.py\", line 210, in __aenter__",
+    "    |     return await anext(self.gen)",
+    "    |            ^^^^^^^^^^^^^^^^^^^^^",
+    "    |   File \"/runtime/cache/uv/archive-v0/BNec6_Y7yVpNF3w6rH_hl/lib/python3.12/site-packages/mcp_google_sheets/server.py\", line 155, in spreadsheet_lifespan",
+    "    |     raise Exception(\"All authentication methods failed. Please configure credentials.\")",
+    "    | Exception: All authentication methods failed. Please configure credentials.",
+    "    +------------------------------------"
+  ],
+  "alive_at_end": false,
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": []
+}

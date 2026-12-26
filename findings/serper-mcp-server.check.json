@@ -1,0 +1,89 @@
+{
+  "name": "serper-mcp-server",
+  "cmd": "uvx --with 'mcp<2' serper-mcp-server",
+  "started": "2026-12-26T07:05:21Z",
+  "ok": true,
+  "findings": [
+    {
+      "id": "proto.unknown_tool",
+      "severity": "medium",
+      "subject": "tools/call",
+      "detail": "unknown tool name returned a success result instead of JSON-RPC error -32602",
+      "evidence": "{\"jsonrpc\": \"2.0\", \"id\": 3, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"SERPER_API_KEY is empty!\"}], \"isError\": false}}"
+    }
+  ],
+  "tools": [
+    {
+      "name": "google_search",
+      "description": "Search Google for results"
+    },
+    {
+      "name": "google_search_images",
+      "description": "Search Google for results"
+    },
+    {
+      "name": "google_search_videos",
+      "description": "Search Google for results"
+    },
+    {
+      "name": "google_search_places",
+      "description": "Search Google for results"
+    },
+    {
+      "name": "google_search_maps",
+      "description": "Search Google for results"
+    },
+    {
+      "name": "google_search_reviews",
+      "description": "Search Google for results"
+    },
+    {
+      "name": "google_search_news",
+      "description": "Search Google for results"
+    },
+    {
+      "name": "google_search_shopping",
+      "description": "Search Google for results"
+    },
+    {
+      "name": "google_search_lens",
+      "description": "Search Google for results"
+    },
+    {
+      "name": "google_search_scholar",
+      "description": "Search Google for results"
+    },
+    {
+      "name": "google_search_patents",
+      "description": "Search Google for results"
+    },
+    {
+      "name": "google_search_autocomplete",
+      "description": "Search Google for results"
+    },
+    {
+      "name": "webpage_scrape",
+      "description": "Scrape webpage by url"
+    }
+  ],
+  "server": {
+    "name": "Serper",
+    "version": "1.30.0"
+  },
+  "protocol_version": "2025-06-18",
+  "alive_at_end": true,
+  "stderr_tail": [
+    "Tool 'mcpsmelt_tool_that_does_not_exist' not listed, no validation will be performed"
+  ],
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": [
+    {
+      "id": "proto.unknown_tool",
+      "severity": "medium",
+      "subject": "tools/call",
+      "detail": "unknown tool name returned a success result instead of JSON-RPC error -32602",
+      "evidence": "{\"jsonrpc\": \"2.0\", \"id\": 3, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"SERPER_API_KEY is empty!\"}], \"isError\": false}}"
+    }
+  ]
+}

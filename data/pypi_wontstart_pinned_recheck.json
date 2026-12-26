@@ -1,0 +1,42 @@
+{
+ "generated_at": "2026-12-26T07:05:00Z",
+ "source": "two of the 'unprobed' wont_start packages in data/pypi_coverage.json (serper-mcp-server 30,022; mcp-google-sheets 20,720) re-run with mcp pinned to v1",
+ "method": "timeout 85 python3 check.py --name <pkg> --cmd \"uvx --with 'mcp<2' <pkg>\" --timeout 30 (fresh uvx, no env vars set)",
+ "summary": {
+  "rows": 2,
+  "weekly_downloads": 50742,
+  "note": "verdicts in data/ledger.json and data/pypi_coverage.json are unchanged; this file records what the pinned re-run found",
+  "outcomes": {
+   "finding_when_pinned": 1,
+   "needs_credentials_when_pinned": 1
+  }
+ },
+ "rows": [
+  {
+   "server": "serper-mcp-server",
+   "weekly_downloads": 30022,
+   "gap_kind": "wont_start",
+   "ledger_verdict": "wont_start",
+   "cmd": "uvx --with 'mcp<2' serper-mcp-server",
+   "started": "2026-12-26T07:05:21Z",
+   "outcome": "initialized",
+   "rc": 1,
+   "error": null,
+   "reason": "with mcp<2 the server starts and lists 13 tools (server Serper 1.30.0, protocol 2025-06-18); finding proto.unknown_tool medium: tools/call for an unknown tool name returns a success result with text 'SERPER_API_KEY is empty!' and isError false instead of JSON-RPC error -32602",
+   "evidence": "findings/serper-mcp-server.check.json"
+  },
+  {
+   "server": "mcp-google-sheets",
+   "weekly_downloads": 20720,
+   "gap_kind": "wont_start",
+   "ledger_verdict": "wont_start",
+   "cmd": "uvx --with 'mcp<2' mcp-google-sheets",
+   "started": "2026-12-26T07:05:21Z",
+   "outcome": "exited",
+   "rc": 1,
+   "error": "server exited while waiting for initialize (rc=1)",
+   "reason": "Exception: All authentication methods failed. Please configure credentials. (raised from mcp_google_sheets/server.py:155 spreadsheet_lifespan)",
+   "evidence": "findings/mcp-google-sheets.check.json"
+  }
+ ]
+}
