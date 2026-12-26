@@ -1,0 +1,114 @@
+{
+  "generated_at": "2026-12-26T10:00Z",
+  "method": "mcpsmelt check.py --timeout 20, 66 s wrapper cap, 10 packages in 5 parallel workers, fixed stdio client (0.25 s poll, exits reported as rc)",
+  "scope": "heaviest 10 remaining npm rows in the 94-row timeout bucket (excluding @contextstream/mcp-server 7,187 and @sigmacomputing/slack-mcp-server 6,558 whose ledger notes already name a cause)",
+  "summary": {
+    "rows": 10,
+    "downloads": 30462,
+    "clean": 1,
+    "clean_downloads": 1992,
+    "exited": 3,
+    "exited_downloads": 10087,
+    "timeout": 5,
+    "timeout_downloads": 14553,
+    "wrapper_timeout": 1,
+    "wrapper_timeout_downloads": 3830
+  },
+  "rows": [
+    {
+      "server": "polarion-mcp",
+      "cmd": "npx -y polarion-mcp",
+      "weekly_downloads": 1992,
+      "outcome": "clean",
+      "tools": 2,
+      "server_info": {
+        "name": "polarion-rest-api",
+        "version": "1.12.3"
+      },
+      "error": "",
+      "cause": "initialize + tools/list answered within a 20 s handshake wait; stderr warns API_BASE_URL is unset (placeholder https://polarion.example.com/polarion/rest/v1) and BEARER_TOKEN is unset (every tool call refused until set)",
+      "rechecked_at": "2026-12-26T09:56Z"
+    },
+    {
+      "server": "podman-mcp-server",
+      "cmd": "npx -y podman-mcp-server",
+      "weekly_downloads": 6732,
+      "outcome": "exited",
+      "error": "server exited while waiting for initialize (rc=2)",
+      "cause": "Go panic: `no podman implementation available: api (not available), cli (not available)` — needs a Podman runtime (CLI binary or socket)",
+      "rechecked_at": "2026-12-26T09:56Z"
+    },
+    {
+      "server": "@mindstone/mcp-server-office",
+      "cmd": "npx -y @mindstone/mcp-server-office",
+      "weekly_downloads": 1621,
+      "outcome": "exited",
+      "error": "server exited while waiting for initialize (rc=0)",
+      "cause": "exits rc=0 with stderr empty",
+      "rechecked_at": "2026-12-26T09:56Z"
+    },
+    {
+      "server": "@octanejs/mcp-server",
+      "cmd": "npx -y @octanejs/mcp-server",
+      "weekly_downloads": 1734,
+      "outcome": "exited",
+      "error": "server exited while waiting for initialize (rc=0)",
+      "cause": "exits rc=0 with stderr empty",
+      "rechecked_at": "2026-12-26T09:56Z"
+    },
+    {
+      "server": "@sap/mdk-mcp-server",
+      "cmd": "npx -y @sap/mdk-mcp-server",
+      "weekly_downloads": 7138,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "cause": "no initialize within 20 s",
+      "rechecked_at": "2026-12-26T09:56Z"
+    },
+    {
+      "server": "@superblocksteam/mcp-server",
+      "cmd": "npx -y @superblocksteam/mcp-server",
+      "weekly_downloads": 2165,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "cause": "no initialize within 20 s",
+      "rechecked_at": "2026-12-26T09:56Z"
+    },
+    {
+      "server": "renovate-mcp",
+      "cmd": "npx -y renovate-mcp",
+      "weekly_downloads": 1819,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "cause": "no initialize within 20 s",
+      "rechecked_at": "2026-12-26T09:56Z"
+    },
+    {
+      "server": "@memberjunction/ai-mcp-server",
+      "cmd": "npx -y @memberjunction/ai-mcp-server",
+      "weekly_downloads": 1757,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "cause": "no initialize within 20 s",
+      "rechecked_at": "2026-12-26T09:56Z"
+    },
+    {
+      "server": "@procedures/mcp-dev-tools",
+      "cmd": "npx -y @procedures/mcp-dev-tools",
+      "weekly_downloads": 1674,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "cause": "no initialize within 20 s",
+      "rechecked_at": "2026-12-26T09:56Z"
+    },
+    {
+      "server": "@workday/canvas-kit-mcp",
+      "cmd": "npx -y @workday/canvas-kit-mcp",
+      "weekly_downloads": 3830,
+      "outcome": "wrapper_timeout",
+      "error": "killed by the 66 s wrapper cap",
+      "cause": "did not exit or answer within the 66 s outer cap (install + start too slow here)",
+      "rechecked_at": "2026-12-26T09:56Z"
+    }
+  ]
+}
