@@ -1,0 +1,99 @@
+binary: /runtime/cache/npm/_npx/1f190e3fd794e4ed/node_modules/kubernetes-mcp-server-linux-amd64/bin/kubernetes-mcp-server-linux-amd64
+version: v0.2.0
+
+== Run A: config 'port = "8000"' ==
+listening socket for :8000: *:8000  (after 0.3s)
+  log: I1227 07:09:01.186835    1335 util.go:90] "HTTP server is listening on all interfaces without TLS or authentication, consider setting bind_address to 127.0.0.1, enabling TLS, or enabling OAuth" log.severity="WARN" bind_address="0.0.0.0"
+  log: I1227 07:09:01.186865    1335 http.go:261] "HTTP server starting" server.addr="0.0.0.0:8000" endpoints="/mcp, /healthz, /stats, /metrics"
+
+-- no-credential MCP session on loopback
+-- POST /mcp initialize, Host 127.0.0.1:8000, no credential
+   HTTP/1.1 200 OK | no ACAO | mcp-session-id=XNKTS26XBJTRB35FUL4DT4HFFT | content-type=text/event-stream | body=event: message data: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"listChanged":true},"tools":{"listChanged":true}},"protocolVersion":"2025-06-18","serverInfo":{"name":"kubernetes-mcp-server","title
+-- POST /mcp notifications/initialized
+   HTTP/1.1 202 Accepted | no ACAO | body=
+-- POST /mcp tools/list (valid session, no credential)
+   HTTP/1.1 200 OK | no ACAO | content-type=text/event-stream | body=event: message data: {"jsonrpc":"2.0","id":2,"result":{"ttlMs":0,"cacheScope":"public","tools":[{"_meta":{"io.kubernetes-mcp-server/rbac":{"version":"v1alpha1","unbounded":{"reason":"requires Kubernetes API discovery non-resource URL access across all API grou
+   tools seen in body: 20  first=['api_resources_list', 'events_list', 'namespaces_list', 'nodes_log', 'nodes_stats_summary', 'nodes_top', 'pods_delete', 'pods_exec', 'pods_get', 'pods_list', 'pods_list_in_namespace', 'pods_log', 'pods_run', 'pods_top']
+-- POST /mcp tools/call pods_list (valid session, no credential)
+   HTTP/1.1 200 OK | no ACAO | content-type=text/event-stream | body=event: message data: {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"failed to list pods in all namespaces: Get \"https://127.0.0.1:6443/api?timeout=10s\": dial tcp 127.0.0.1:6443: connect: connection refused"}],"isError":true}}  
+
+-- Host / Origin matrix
+-- POST /mcp initialize, Origin http://evil.example
+   HTTP/1.1 200 OK | no ACAO | mcp-session-id=M5RVOHTFUI5L4JIMXZG2HQVSIM | content-type=text/event-stream | body=event: message data: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"listChanged":true},"tools":{"listChanged":true}},"protocolVersion":"2025-06-18","serverInfo":{"name":"kubernetes-mcp-server","title
+-- POST /mcp initialize, Origin http://localhost:5173
+   HTTP/1.1 200 OK | no ACAO | mcp-session-id=4Q6XRX6VUM45IASXBMFJN7DBAV | content-type=text/event-stream | body=event: message data: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"listChanged":true},"tools":{"listChanged":true}},"protocolVersion":"2025-06-18","serverInfo":{"name":"kubernetes-mcp-server","title
+-- POST /mcp initialize, Host: rebind.evil.example:8000
+   HTTP/1.1 403 Forbidden | no ACAO | content-type=text/plain; charset=utf-8 | body=Forbidden: invalid Host header "rebind.evil.example:8000" 
+-- POST /mcp initialize, Host: localhost:9999 (loopback name, other port)
+   HTTP/1.1 200 OK | no ACAO | mcp-session-id=XHL2MJR7YZ2RX2B2B6W5OETXMZ | content-type=text/event-stream | body=event: message data: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"listChanged":true},"tools":{"listChanged":true}},"protocolVersion":"2025-06-18","serverInfo":{"name":"kubernetes-mcp-server","title
+-- OPTIONS /mcp preflight, Origin http://evil.example
+   HTTP/1.1 405 Method Not Allowed | no ACAO | allow=GET, POST, DELETE | content-type=text/plain; charset=utf-8 | body=Method Not Allowed 
+
+-- other routes, no credential
+-- GET /mcp without session
+   HTTP/1.1 400 Bad Request | no ACAO | content-type=text/plain; charset=utf-8 | body=Bad Request: GET requires an Mcp-Session-Id header 
+-- GET /healthz
+   HTTP/1.1 200 OK | no ACAO | body=
+-- GET /stats
+   HTTP/1.1 200 OK | no ACAO | content-type=application/json | body={"total_tool_calls":7,"tool_call_errors":0,"tool_calls_by_name":{"initialize":4,"notifications/initialized":1,"pods_list":1,"tools/list":1},"tool_errors_by_name":{},"total_http_requests":11,"http_requests_by_path":{"/healthz":1,"/mcp":10},"http_requests_by_sta
+-- GET /metrics (first 160 bytes)
+   HTTP/1.1 200 OK | no ACAO | content-type=text/plain; version=0.0.4; charset=utf-8; escaping=underscores | body=# HELP k8s_mcp_http_requests_total Total number of HTTP requests to the MCP server # TYPE k8s_mcp_http_requests_total counter k8s_mcp_http_requests_total{http_request_method="GET",http_response_status_class="2xx",otel_scope_name="kubernetes-mcp-server/mcp",ote
+
+-- non-loopback interface
+-- POST /mcp initialize via 169.254.114.81:8000, no credential
+   HTTP/1.1 200 OK | no ACAO | mcp-session-id=ACQ7CP332OEI3AUMMZ46VETMBS | content-type=text/event-stream | body=event: message data: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"listChanged":true},"tools":{"listChanged":true}},"protocolVersion":"2025-06-18","serverInfo":{"name":"kubernetes-mcp-server","title
+-- POST /mcp initialize via 169.254.114.81:8000, Host: rebind.evil.example:8000
+   HTTP/1.1 200 OK | no ACAO | mcp-session-id=MBOWNRTBI3JSI55B7KTYWEPXOD | content-type=text/event-stream | body=event: message data: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"listChanged":true},"tools":{"listChanged":true}},"protocolVersion":"2025-06-18","serverInfo":{"name":"kubernetes-mcp-server","title
+-- GET /stats via 169.254.114.81:8000, no credential
+   HTTP/1.1 200 OK | no ACAO | content-type=application/json | body={"total_tool_calls":9,"tool_call_errors":0,"tool_calls_by_name":{"initialize":6,"notifications/initialized":1,"pods_list":1,"tools/list":1},"tool_errors_by_name":{},"total_http_requests":15,"http_requests_by_path":{"/healthz":1,"/mcp":12,"/metrics":1,"/stats":
+
+alive at end: True
+extra sockets still open after stop: []
+
+== Run B: config 'port = "8000"\nbind_address = "127.0.0.1"' ==
+listening socket for :8000: 127.0.0.1:8000  (after 0.3s)
+  log: I1227 07:09:02.142441    1363 http.go:261] "HTTP server starting" server.addr="127.0.0.1:8000" endpoints="/mcp, /healthz, /stats, /metrics"
+
+-- no-credential MCP session on loopback
+-- POST /mcp initialize, Host 127.0.0.1:8000, no credential
+   HTTP/1.1 200 OK | no ACAO | mcp-session-id=NQNJMCWZS5UBPFYGAUBC6USWKL | content-type=text/event-stream | body=event: message data: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"listChanged":true},"tools":{"listChanged":true}},"protocolVersion":"2025-06-18","serverInfo":{"name":"kubernetes-mcp-server","title
+-- POST /mcp notifications/initialized
+   HTTP/1.1 202 Accepted | no ACAO | body=
+-- POST /mcp tools/list (valid session, no credential)
+   HTTP/1.1 200 OK | no ACAO | content-type=text/event-stream | body=event: message data: {"jsonrpc":"2.0","id":2,"result":{"ttlMs":0,"cacheScope":"public","tools":[{"_meta":{"io.kubernetes-mcp-server/rbac":{"version":"v1alpha1","unbounded":{"reason":"requires Kubernetes API discovery non-resource URL access across all API grou
+   tools seen in body: 20  first=['api_resources_list', 'events_list', 'namespaces_list', 'nodes_log', 'nodes_stats_summary', 'nodes_top', 'pods_delete', 'pods_exec', 'pods_get', 'pods_list', 'pods_list_in_namespace', 'pods_log', 'pods_run', 'pods_top']
+-- POST /mcp tools/call pods_list (valid session, no credential)
+   HTTP/1.1 200 OK | no ACAO | content-type=text/event-stream | body=event: message data: {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"failed to list pods in all namespaces: Get \"https://127.0.0.1:6443/api?timeout=10s\": dial tcp 127.0.0.1:6443: connect: connection refused"}],"isError":true}}  
+
+-- Host / Origin matrix
+-- POST /mcp initialize, Origin http://evil.example
+   HTTP/1.1 200 OK | no ACAO | mcp-session-id=PBMMYW6LNVOXMGDTZYWZXWQCVN | content-type=text/event-stream | body=event: message data: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"listChanged":true},"tools":{"listChanged":true}},"protocolVersion":"2025-06-18","serverInfo":{"name":"kubernetes-mcp-server","title
+-- POST /mcp initialize, Origin http://localhost:5173
+   HTTP/1.1 200 OK | no ACAO | mcp-session-id=63XIZFFTFDBGN7LXNERLTNWRVN | content-type=text/event-stream | body=event: message data: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"listChanged":true},"tools":{"listChanged":true}},"protocolVersion":"2025-06-18","serverInfo":{"name":"kubernetes-mcp-server","title
+-- POST /mcp initialize, Host: rebind.evil.example:8000
+   HTTP/1.1 403 Forbidden | no ACAO | content-type=text/plain; charset=utf-8 | body=Forbidden: invalid Host header "rebind.evil.example:8000" 
+-- POST /mcp initialize, Host: localhost:9999 (loopback name, other port)
+   HTTP/1.1 200 OK | no ACAO | mcp-session-id=DVD76ZWXTBCAGINTDSDJIRS57Q | content-type=text/event-stream | body=event: message data: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"listChanged":true},"tools":{"listChanged":true}},"protocolVersion":"2025-06-18","serverInfo":{"name":"kubernetes-mcp-server","title
+-- OPTIONS /mcp preflight, Origin http://evil.example
+   HTTP/1.1 405 Method Not Allowed | no ACAO | allow=GET, POST, DELETE | content-type=text/plain; charset=utf-8 | body=Method Not Allowed 
+
+-- other routes, no credential
+-- GET /mcp without session
+   HTTP/1.1 400 Bad Request | no ACAO | content-type=text/plain; charset=utf-8 | body=Bad Request: GET requires an Mcp-Session-Id header 
+-- GET /healthz
+   HTTP/1.1 200 OK | no ACAO | body=
+-- GET /stats
+   HTTP/1.1 200 OK | no ACAO | content-type=application/json | body={"total_tool_calls":7,"tool_call_errors":0,"tool_calls_by_name":{"initialize":4,"notifications/initialized":1,"pods_list":1,"tools/list":1},"tool_errors_by_name":{},"total_http_requests":11,"http_requests_by_path":{"/healthz":1,"/mcp":10},"http_requests_by_sta
+-- GET /metrics (first 160 bytes)
+   HTTP/1.1 200 OK | no ACAO | content-type=text/plain; version=0.0.4; charset=utf-8; escaping=underscores | body=# HELP k8s_mcp_http_requests_total Total number of HTTP requests to the MCP server # TYPE k8s_mcp_http_requests_total counter k8s_mcp_http_requests_total{http_request_method="GET",http_response_status_class="2xx",otel_scope_name="kubernetes-mcp-server/mcp",ote
+
+-- non-loopback interface
+-- POST /mcp initialize via 169.254.114.81:8000, no credential
+   (no response) curl rc=7 
+-- POST /mcp initialize via 169.254.114.81:8000, Host: rebind.evil.example:8000
+   (no response) curl rc=7 
+-- GET /stats via 169.254.114.81:8000, no credential
+   (no response) curl rc=7 
+
+alive at end: True
+extra sockets still open after stop: []

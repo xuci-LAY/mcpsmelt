@@ -208,6 +208,13 @@ R = [
          cors="Access-Control-Allow-Origin: * on every response including errors; OPTIONS preflight -> 204 with ACAM=GET,POST,DELETE and ACAH=content-type,mcp-protocol-version; source comment: origin: \"*\", // use \"*\" with caution in production",
          note="by design for a test server, recorded because it is the official reference server (300,865/week) and the code readers copy: HTTP is opt-in, but once chosen it binds all interfaces with no auth, answers any Origin and any Host, and sends ACAO * — the code itself says use '*' with caution in production. In sse mode a POST /message with an unknown sessionId gets no response at all (the request hangs until the client times out)",
          evidence="findings/server-everything.transport.txt, findings/server-everything.guard.py"),
+    dict(server="kubernetes-mcp-server", ecosystem="npm", version="0.2.0",
+         listen="0.0.0.0:8000 by default when HTTP mode is on (`port = \"8000\"` in the TOML config; docs/configuration.md gives default `bind_address` of `0.0.0.0`), non-loopback interface 169.254.114.81:8000 reachable; with `bind_address = \"127.0.0.1\"` the socket is 127.0.0.1:8000 and the non-loopback IP gets connection refused",
+         auth="none (initialize answered and tools/list returns 20 tools with no credential on loopback and via the non-loopback IP; HTTP mode starts with a dummy kubeconfig that has any current-context — tool calls then fail with isError:true `connection refused`; OAuth is opt-in via `require_oauth`)",
+         host_origin_guard="none over non-loopback: on a loopback accept a rebound Host rebind.evil.example:8000 -> 403 `Forbidden: invalid Host header`, but via the non-loopback IP the same Host -> 200 (the go-sdk DNS-rebinding check runs only when the accept address is loopback; docs/configuration.md says so); foreign Origin http://evil.example -> 200 in both runs",
+         cors="no ACAO header on any response; OPTIONS /mcp -> 405 Allow=GET, POST, DELETE",
+         note="by design for an in-cluster server: HTTP mode is opt-in (`port` in TOML) and the default `bind_address` is `0.0.0.0` (issues #1276/#1280 added the field and the warning it logs: `HTTP server is listening on all interfaces without TLS or authentication, consider setting bind_address to 127.0.0.1, enabling TLS, or enabling OAuth`); `/healthz`, `/stats` (tool-call counters) and `/metrics` answer with no credential; unknown tool -> JSON-RPC -32602 `unknown tool ...` and tool errors -> isError:true (protocol clean). A laptop user who sets `port = \"8000\"` gets an unauthenticated listener on every interface with only that log warning",
+         evidence="findings/kubernetes-mcp-server.transport.txt, findings/kubernetes-mcp-server.guard.py"),
 ]
 
 

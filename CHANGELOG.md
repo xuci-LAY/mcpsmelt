@@ -6,6 +6,19 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
+- **Transport audit 33 → 34 servers — `kubernetes-mcp-server` v0.2.0 (npm wrapper, 59,559/week)
+  added.** HTTP mode is opt-in (`port` in the TOML config) and the default `bind_address` is
+  `0.0.0.0` by design (issues #1276/#1280); the server logs a WARN about listening on all
+  interfaces without TLS or auth. Probed with a dummy kubeconfig: `initialize` and `tools/list`
+  (20 tools) answer with no credential on loopback and via the non-loopback IP; `/healthz`,
+  `/stats` and `/metrics` are unauthenticated; a foreign `Origin` → 200; a rebound `Host` → 403 on
+  a loopback accept but → 200 over the non-loopback interface (the go-sdk DNS-rebinding check is
+  loopback-only); no ACAO header, OPTIONS → 405. Unknown tool → `-32602`, tool errors →
+  `isError:true`. Ledger verdict unchanged (`needs_credentials`), so ledger totals do not move.
+  Transport totals: 34 servers — finding 9, by_design 8, clean 13, needs_credentials 3,
+  timeout 1; no inbound credential 26 of 34, Host/Origin guard 13 of 34. Evidence:
+  `findings/kubernetes-mcp-server.transport.txt`, `findings/kubernetes-mcp-server.guard.py`.
+
 - **Transport audit 32 → 33 servers — `@modelcontextprotocol/server-everything` 2026.8.31 (npm,
   300,865/week) added.** The official reference server is already `clean (probed)` in the
   ledger (13 tools, stdio). Its explicit `streamableHttp` and `sse` subcommands were probed:
