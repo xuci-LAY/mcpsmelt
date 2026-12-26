@@ -165,3 +165,26 @@
 "默认命令不是 server"这一句现在在已复跑的 62 行里占了四个：`prometheus-mcp stdio`、`@flexprice/mcp-server start`、第三批的 `--serve-mcp` 参数，以及 `@trycompai/mcp-server start --transport stdio`。最后一个最响亮：491 个工具、个个有描述，在没配任何 API key 的情况下就列出来了——而裸命令只打印一段用法然后 rc=0 退出。`obs-mcp` 则提醒：自动标出的东西只是线索不是判决。那次列出 125 个工具、随后在未知工具探针处死掉，本会被记成 `proto.crash_unknown_tool`；但另外两次运行显示，同样的 `Disconnected from OBS WebSocket server` 退出根本没调用任何工具。有两个退出在一行里点了缺什么变量（`porkbun-mcp`、`mcp-opsgenie`）；`jaeger-mcp-server` 在设 `JAEGER_URL` 之前一声不响地 rc=1 退出。四个到 20 秒仍没有 `initialize` 回复。
 
 复跑记录在 `data/timeout_reprobe6.json`（10 行，6,711 次周下载：clean 2 / 1,383，exit 4 / 2,360，timeout 4 / 2,968）。账本行这里没有改。
+
+## 更新（11:35 UTC）——两个 `timeout` 其实是监听所有网卡的 HTTP server；`mulesoft-mcp-server` 只差一个 `start`
+
+第 6 批之后，94 行 `timeout` 桶里接下来 10 行 npm（3,760 次周下载；跳过 `@contextstream/mcp-server`、`@sigmacomputing/slack-mcp-server` 与 PyPI 行 `ose-knowledge-mcp`），同一套修好的客户端、20 秒握手窗口、66 秒外层封顶、5 并发；补测用 README 写明的子命令或运行时：
+
+| 包 | 周下载 | 新结果 | 说明 |
+|---|---|---|---|
+| `@devilsdev/rag-mcp-server` | 477 | 退出 rc=1 | npm 安装失败：`notarget @devilsdev/rag-core@4.3.4`——包把 `rag-core`、`rag-eval`、`rag-connectors` 钉在 4.3.4，而 registry 上 `rag-core` 最新只有 4.3.3 |
+| `@pebbletek/cribl-mcp` | 430 | 退出 rc=1 | `FATAL: Required environment variable CRIBL_AUTH_TYPE is not set`（README 还要 `CRIBL_BASE_URL` 和 cloud 凭据） |
+| `qwksearch-mcp-server` | 420 | `bunx` 下退出 rc=1 | README 要求用 Bun；Bun 1.3.3 装完后崩在 `Cannot find module 'extract-webpage/url-to-content/url-to-content' from .../src/tools/extract-page.ts`；`npx`（node 22.24.0）下 20 秒无 `initialize` |
+| `mcp-server` | 392 | stdio 超时——**HTTP 监听 0.0.0.0:4333，无鉴权，CORS `*`** | 根本不是 stdio server：Express 对 `POST /` 无凭据应答 `initialize`（serverInfo `Pluggable MCP Server` 1.0.0，插件 `echo` 与 `helloworld`），带 `Access-Control-Allow-Origin: *`，`tools/list` 回 `-32601 Method not found` |
+| `shadcn-mcp` | 381 | stdio 超时——**HTTP 监听 `*`:3176** | README 写明端口 3176 的 Express；只有 `/health` 回 200（`{"status":"healthy","version":"1.2.0"}`，`Access-Control-Allow-Origin: *`），`/`、`/mcp`、`/sse`、`/api`、`/messages`、`/tools` 全 404——没有 MCP 端点 |
+| `real-browser-mcp-server` | 376 | 退出 rc=1 | 直接跑也是 rc=1 零输出；包声明 `engines` node >=24.0.0，本机 22.24.0——原因未确认 |
+| `@hashicorp/design-system-mcp` | 349 | 超时（20 秒） | stderr 为空，进程活着；README 与 `engines` 都要求 Node.js 24 以上（本机 22.24.0） |
+| `@noresponse/mcp` | 337 | 退出 rc=0 | 裸二进制打印 USAGE（`mcp start --transport stdio` ...）后 rc=0；README 写法是 `NORESPONSE_API_KEY=nrk_... npx -y @noresponse/mcp start`，没配 key 时 `start --transport stdio` 一声不响 rc=0 退出 |
+| `mulesoft-mcp-server` | 327 | 加 `start` 后 **clean**：21 个工具 | 裸命令打印帮助并 rc=1 退出；`npx -y mulesoft-mcp-server start` 在无凭据下应答 `initialize` + 21 个工具（`mule-mcp` 1.0.0，协议 2025-06-18）：`create_mule_project`、`generate_mule_flow`、`create_mcp_server`、`deploy_mule_application` 等 |
+| `@xyd-js/mcp-server` | 271 | 超时（20 秒） | 无 `initialize`，也没开端口；`--help` 同样挂起（30 秒杀掉，rc=124）；README 要求 `<source>` 参数指向 OpenAPI 文件，默认起 HTTP 在 localhost:3000 |
+
+这十个里有两个压根不是 stdio server。`mcp-server`（392 次周下载）起一个 Express 监听 `0.0.0.0:4333`，无凭据应答 `initialize` 且带 `Access-Control-Allow-Origin: *`——和 pdf-server 案同一组三个 transport 标记，而它的 README 自己写着 "CORS enabled" 和 "Will run the server on port 4333"。它是 JSON-RPC 演示而不是 MCP 工具服务器：`tools/list` 回 `-32601`。`shadcn-mcp` 开的是 `*:3176`，只服务 `/health`（里面写 version 1.2.0，而 npm 上版本是 1.0.0）；所有像 MCP 的路径都是 404，所以检查只能报监听地址。两者都不是字面意义上的 `timeout`——stdio 客户端在等，是因为这些服务器根本不读 stdin——它们该进 transport 探针的行，而不是握手失败。
+
+"默认命令不是 server"又添两行：`mulesoft-mcp-server start`（21 个工具），以及 README 给 `@noresponse/mcp` 写的 `start`（随后要 `NORESPONSE_API_KEY`）。已复跑的 72 行里这已占六行。npm 上还冒出新的失败模式：`@devilsdev/rag-mcp-server` 把自己家的 `@devilsdev/rag-*` 钉在 4.3.4，而 registry 只有 4.3.3，`npx` 根本装不上；`qwksearch-mcp-server` 发的是 TypeScript，在它自己要求的 Bun 下崩掉。四行到 20 秒仍无 `initialize`：`mcp-server`、`shadcn-mcp`（都是 HTTP）、`@hashicorp/design-system-mcp`（要 Node 24）、`@xyd-js/mcp-server`（要 source 路径）。
+
+复跑记录在 `data/timeout_reprobe7.json`（10 行，3,760 次周下载：clean 1 / 327，exit 5 / 2,040，timeout 4 / 1,393）。账本行这里没有改。
