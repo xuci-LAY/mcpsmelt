@@ -144,3 +144,24 @@ The next 10 npm rows in the 94-row `timeout` bucket after batch 4 (12,277 downlo
 "The default command is not the server" now covers three of the 52 rows re-run so far — `prometheus-mcp stdio`, `@flexprice/mcp-server start` and `--serve-mcp` in batch 3. `@flexprice/mcp-server start` answers with 146 tools and no credentials, the largest tool list in this re-run series so far; `prometheus-mcp stdio` with 10. `playwright-mcp-server` is a different animal: it speaks JSON-RPC on stdio but rejects `initialize` with `Method not found`, so it never completes an MCP handshake. `@dynatrace-oss/dynatrace-managed-mcp-server` is a silent rc=1 even though `--help` works. Four still had no `initialize` reply at 20 s.
 
 The re-run is recorded in `data/timeout_reprobe5.json` (10 rows, 12,277 downloads/week: clean 4 / 5,408, exited 1 / 1,029, non-MCP 1 / 1,540, timeout 4 / 4,300). The ledger rows are not edited here.
+
+## Update (11:05 UTC) — `@trycompai/mcp-server` returns 491 tools after `start --transport stdio`; `jaeger-mcp-server` handshakes once `JAEGER_URL` is set
+
+The next 10 npm rows in the 94-row `timeout` bucket after batch 5 (6,711 downloads/week; `@contextstream/mcp-server`, `@sigmacomputing/slack-mcp-server` and the PyPI row `ose-knowledge-mcp` skipped), same fixed client, 20 s handshake window, 66 s wrapper cap, five workers:
+
+| package | downloads/week | new result | what it says |
+|---|---|---|---|
+| `mssql-mcp-node` | 820 | timeout (20 s) | stderr empty, process alive |
+| `graphlit-mcp-server` | 799 | timeout (20 s) | stderr empty, process alive |
+| `obs-mcp` | 785 | exits rc=1 after `tools/list` (flaky) | answers `initialize` and, in 2 of 3 runs, `tools/list` (125 tools, `obs-mcp` 1.0.0, protocol 2025-06-18), then exits rc=1 with `Disconnected from OBS WebSocket server` — it dials an OBS WebSocket at startup and no OBS is running here; the first run's auto-flagged `proto.crash_unknown_tool` is discarded, because the exit lines up with the OBS WebSocket failure and one run died before any tool was called |
+| `@tirdad/mcp-server` | 762 | timeout (20 s) | stderr empty, process alive |
+| `jaeger-mcp-server` | 758 | **clean** with `JAEGER_URL`: 4 tools | bare run and `--help` both exit rc=1 with no output; with `JAEGER_URL=http://127.0.0.1:16686` (nothing listening there) it answers `initialize` + 4 tools (`get-operations`, `get-services`, `get-trace`, `find-traces`), `jaeger-mcp-server` 0.1.0 |
+| `@trycompai/mcp-server` | 625 | **clean** with `start --transport stdio`: 491 tools | bare run prints USAGE (`mcp start [--transport stdio]` ...) and exits rc=0; `mcp start --transport stdio` answers "No command registered for mcp" (rc=251); `npx -y @trycompai/mcp-server start --transport stdio` gives serverInfo `CompAi` 0.7.25, protocol 2025-06-18 and **491 tools** with no API key set — the largest tool list in this re-run series (previous: 146), and all 491 tools carry a description |
+| `joplin-mcp-server` | 587 | timeout (20 s) | stderr empty, process alive |
+| `porkbun-mcp` | 582 | exited rc=1 | stderr: `porkbun-mcp startup failed: Missing PORKBUN_API_KEY or PORKBUN_SECRET_KEY environment variable.` |
+| `@stellarwp/learndash-mcp-server` | 510 | exited rc=1 | prints `Launching LearnDash MCP server...` then exits; npm warns EBADENGINE (`@elementor/angie-logger@0.3.2` wants node >=24.0.0, this host runs v22.24.0) — cause not confirmed |
+| `mcp-opsgenie` | 483 | exited rc=1 | stderr: `ERROR: OPSGENIE_API_KEY environment variable is required` |
+
+"The default command is not the server" now covers four of the 62 rows re-run: `prometheus-mcp stdio`, `@flexprice/mcp-server start`, the `--serve-mcp` flag in batch 3, and `@trycompai/mcp-server start --transport stdio`. The last one is the loudest so far: 491 tools, every one described, listed with no API key set — while the bare command prints a usage block and exits rc=0. `obs-mcp` is the reminder that an auto-flag is a lead, not a verdict: the run that listed 125 tools and then died at the unknown-tool probe would have been filed as `proto.crash_unknown_tool`, but two more runs showed the same `Disconnected from OBS WebSocket server` exit with no tool call involved. Two exits name the missing variable on one line (`porkbun-mcp`, `mcp-opsgenie`); `jaeger-mcp-server` exits rc=1 in silence until `JAEGER_URL` is set. Four still had no `initialize` reply at 20 s.
+
+The re-run is recorded in `data/timeout_reprobe6.json` (10 rows, 6,711 downloads/week: clean 2 / 1,383, exited 4 / 2,360, timeout 4 / 2,968). The ledger rows are not edited here.
