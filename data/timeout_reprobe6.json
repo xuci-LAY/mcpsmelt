@@ -1,0 +1,129 @@
+{
+  "generated_at": "2026-12-26T11:07Z",
+  "method": "mcpsmelt check.py --timeout 20, 66 s wrapper cap, 10 packages in 5 parallel workers, fixed stdio client (0.25 s poll, exits reported as rc)",
+  "scope": "next 10 npm rows in the 94-row timeout bucket after batch 5 (skipping @contextstream/mcp-server 7,187, @sigmacomputing/slack-mcp-server 6,558, and the PyPI row ose-knowledge-mcp 1,453)",
+  "summary": {
+    "rows": 10,
+    "downloads": 6711,
+    "clean": 2,
+    "clean_downloads": 1383,
+    "exited": 4,
+    "exited_downloads": 2360,
+    "timeout": 4,
+    "timeout_downloads": 2968
+  },
+  "rows": [
+    {
+      "server": "mssql-mcp-node",
+      "cmd": "npx -y mssql-mcp-node",
+      "weekly_downloads": 820,
+      "outcome": "timeout",
+      "tools": 0,
+      "error": "timeout waiting for initialize",
+      "cause": "no initialize within 20 s, stderr empty, process alive",
+      "rechecked_at": "2026-12-26T11:04Z"
+    },
+    {
+      "server": "graphlit-mcp-server",
+      "cmd": "npx -y graphlit-mcp-server",
+      "weekly_downloads": 799,
+      "outcome": "timeout",
+      "tools": 0,
+      "error": "timeout waiting for initialize",
+      "cause": "no initialize within 20 s, stderr empty, process alive",
+      "rechecked_at": "2026-12-26T11:04Z"
+    },
+    {
+      "server": "obs-mcp",
+      "cmd": "npx -y obs-mcp",
+      "weekly_downloads": 785,
+      "outcome": "exited",
+      "tools": 125,
+      "server_info": {
+        "name": "obs-mcp",
+        "version": "1.0.0"
+      },
+      "error": "server exited while waiting for tools/list (rc=1)",
+      "cause": "connects to an OBS WebSocket at startup; with no OBS running it answered initialize and, in 2 of 3 runs, tools/list (125 tools, obs-mcp 1.0.0, protocol 2025-06-18), then exited rc=1 with stderr `WebSocket error: / Disconnected from OBS WebSocket server / Error starting server:`; in the third run it exited rc=1 before tools/list. The first run's auto-flagged finding proto.crash_unknown_tool is discarded: the exit coincides with the failed OBS WebSocket connection, not with the unknown-tool call",
+      "rechecked_at": "2026-12-26T11:05Z"
+    },
+    {
+      "server": "@tirdad/mcp-server",
+      "cmd": "npx -y @tirdad/mcp-server",
+      "weekly_downloads": 762,
+      "outcome": "timeout",
+      "tools": 0,
+      "error": "timeout waiting for initialize",
+      "cause": "no initialize within 20 s, stderr empty, process alive",
+      "rechecked_at": "2026-12-26T11:04Z"
+    },
+    {
+      "server": "jaeger-mcp-server",
+      "cmd": "env JAEGER_URL=http://127.0.0.1:16686 npx -y jaeger-mcp-server",
+      "weekly_downloads": 758,
+      "outcome": "clean",
+      "tools": 4,
+      "server_info": {
+        "name": "jaeger-mcp-server",
+        "version": "0.1.0"
+      },
+      "error": "",
+      "cause": "bare run and --help both exit rc=1 with no output; the README documents JAEGER_URL; with JAEGER_URL set (pointing at nothing) initialize + 4 tools (get-operations, get-services, get-trace, find-traces), protocol 2025-06-18",
+      "rechecked_at": "2026-12-26T11:06Z"
+    },
+    {
+      "server": "@trycompai/mcp-server",
+      "cmd": "npx -y @trycompai/mcp-server start --transport stdio",
+      "weekly_downloads": 625,
+      "outcome": "clean",
+      "tools": 491,
+      "server_info": {
+        "name": "CompAi",
+        "version": "0.7.25"
+      },
+      "error": "",
+      "cause": "bare run prints USAGE (`mcp start [--transport stdio]` ...) and exits rc=0; `mcp start --transport stdio` answers 'No command registered for mcp' rc=251; `start --transport stdio` answers initialize + 491 tools with no API key set, serverInfo CompAi 0.7.25, protocol 2025-06-18 — the largest tool list in this re-run series (previous: 146), all 491 tools carry a description",
+      "rechecked_at": "2026-12-26T11:06Z"
+    },
+    {
+      "server": "joplin-mcp-server",
+      "cmd": "npx -y joplin-mcp-server",
+      "weekly_downloads": 587,
+      "outcome": "timeout",
+      "tools": 0,
+      "error": "timeout waiting for initialize",
+      "cause": "no initialize within 20 s, stderr empty, process alive",
+      "rechecked_at": "2026-12-26T11:04Z"
+    },
+    {
+      "server": "porkbun-mcp",
+      "cmd": "npx -y porkbun-mcp",
+      "weekly_downloads": 582,
+      "outcome": "exited",
+      "tools": 0,
+      "error": "server exited while waiting for initialize (rc=1)",
+      "cause": "stderr: `porkbun-mcp startup failed: Missing PORKBUN_API_KEY or PORKBUN_SECRET_KEY environment variable.`",
+      "rechecked_at": "2026-12-26T11:04Z"
+    },
+    {
+      "server": "@stellarwp/learndash-mcp-server",
+      "cmd": "npx -y @stellarwp/learndash-mcp-server",
+      "weekly_downloads": 510,
+      "outcome": "exited",
+      "tools": 0,
+      "error": "server exited while waiting for initialize (rc=1)",
+      "cause": "last stderr line is `Launching LearnDash MCP server...` then rc=1; npm warns EBADENGINE: @elementor/angie-logger@0.3.2 requires node >=24.0.0, this host runs node v22.24.0 — cause not confirmed",
+      "rechecked_at": "2026-12-26T11:04Z"
+    },
+    {
+      "server": "mcp-opsgenie",
+      "cmd": "npx -y mcp-opsgenie",
+      "weekly_downloads": 483,
+      "outcome": "exited",
+      "tools": 0,
+      "error": "server exited while waiting for initialize (rc=1)",
+      "cause": "stderr: `ERROR: OPSGENIE_API_KEY environment variable is required`",
+      "rechecked_at": "2026-12-26T11:04Z"
+    }
+  ]
+}
