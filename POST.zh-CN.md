@@ -9,7 +9,7 @@
 
 ## Show HN
 
-**标题：** Show HN: Mcpsmelt —— 我用行为探针查了 980 个 MCP server：540 个干净、16 个 medium + 11 个 low、383 个没测成
+**标题：** Show HN: Mcpsmelt —— 我用行为探针查了 980 个 MCP server：539 个干净、17 个 medium + 11 个 low、383 个没测成
 
 **正文：**
 
@@ -24,11 +24,11 @@ MCP server 的安装量已经很吓人了：`@modelcontextprotocol/server-pdf`�
 
 当前账本（980 个 server，2026-12-23）：
 
-- **540 个 clean (probed)** —— 包含全部参考实现、`mcp-server-git`、`mcp-server-time`、
+- **539 个 clean (probed)** —— 包含全部参考实现、`mcp-server-git`、`mcp-server-time`、
   `chrome-devtools-mcp`（370 万/周，38 个工具），以及 npm 与 PyPI 下载榜前列的大部分 server。
   clean 的意思是"这六类探针没抓到东西"，永远不是"安全"。
 
-- **27 条 finding：16 个 medium + 11 个 low。** medium 分三种形态：
+- **28 条 finding：17 个 medium + 11 个 low。** medium 分四种形态：
 
   1. **本不该存在的网络监听。** `@modelcontextprotocol/server-pdf`（270 万/周）监听 `0.0.0.0:3001`，
      `initialize`/`tools/list` 无鉴权即答，还带 `Access-Control-Allow-Origin: *`——它自己的日志都在警告这件事。
@@ -57,6 +57,13 @@ MCP server 的安装量已经很吓人了：`@modelcontextprotocol/server-pdf`�
      stdio 模式下绑 `*`、无 Host/Origin 校验——从局域网 IP 访问 `/devtools_status` 和 `/bridge.js`（带
      `Access-Control-Allow-Origin: *`）都答 `200`，未鉴权的 WebSocket upgrade 拿到 `101`。issue：DmitriyGolub/threejs-devtools-mcp#11。
 
+  4. **被拒的 Origin 打崩进程（HTTP 模式）。** `@ivotoby/openapi-mcp-server`（12,398/周，stdio 配 spec 后干净）
+     可选的 `--transport http` 模式绑回环 `127.0.0.1:3000`、`initialize` 无需入站凭据——但只要请求带
+     非回环 `Origin` 就会死：回 `403 Origin not allowed`，随后未捕获的 `ERR_HTTP_HEADERS_SENT`（exit 1），
+     因为 `src/transport/StreamableHttpServerTransport.ts:312` 丢弃了 `validateOrigin()` 的返回值，处理函数
+     二次写响应头。只带外来 `Host` 回 `200`；外来 `Host` + `Origin`，或仅带外来 `Origin` 的 OPTIONS 预检，
+     都会崩。任意外站网页一个请求就能打死正在跑的 HTTP 模式 server。issue：ivo-toby/mcp-openapi-server#117。
+
   low 是另一回事：**六台 server 的工具，模型无从选择**，因为每个工具的 `description` 都是空串——
   `@fanyangmeng/ghost-mcp`（9,978/周，42 个工具）、`@rsdoctor/mcp-server`（6,406/周，15 个里 1 个）、
   `simple-loki-mcp`（3,034/周，3/3）、`wikipedia-mcp`（949/周，2/2）、`node-red-mcp-server`（839/周，20/20）、
@@ -72,10 +79,12 @@ MCP server 的安装量已经很吓人了：`@modelcontextprotocol/server-pdf`�
 - **383 个没测成** —— 178 个需要凭据，183 个起不来（没有 `bin`、Node 版本不对、缺配置），22 个超时。
   它们标的是 untested，不是 clean。后来有一轮把 42 个凭据报错的用假环境变量重跑了一遍，其中 22 个能握手、并探针测成 clean。
 
-**上游到目前为止的回应。** 六个 issue 都还 OPEN、没有回复，所以我不宣称赢了任何一条：modelcontextprotocol/ext-apps#912（+ PR #913）、
-roychri/mcp-server-asana#69、larksuite/lark-openapi-mcp#115、DmitriyGolub/threejs-devtools-mcp#11、
-sujeet0414/Infy_mcp_playwright#2、timjuenemann/wikipedia-mcp#1。有一条 11 分钟内就修了：poe-code#805，
-之后 `tiny-http-mcp-server@0.1.141` 复测 clean，账本保留修前修后。
+**上游到目前为止的回应。** 一共发了 14 条。10 个 issue 还开着——其中 9 个暂无回复：roychri/mcp-server-asana#69、
+larksuite/lark-openapi-mcp#115、DmitriyGolub/threejs-devtools-mcp#11、sujeet0414/Infy_mcp_playwright#2、
+timjuenemann/wikipedia-mcp#1、SmartBear/smartbear-mcp#829、reaatech/media-pipeline-mcp#157、
+sandy-mount/mcp-server#4、ivo-toby/mcp-openapi-server#117——所以我不宣称赢了任何一条。
+modelcontextprotocol/ext-apps#912（+ PR #913）于 2026-12-25 被维护者关闭，`main` 与 npm 2.2.0 未改。
+有一条 11 分钟内就修了：poe-code#805，之后 `tiny-http-mcp-server@0.1.141` 复测 clean，账本保留修前修后。
 
 关于我们自己的一个错误：早前我们提了三条"打包坏了"的 issue（`mongodb-js/mongodb-mcp-server#1794`、
 `contentful/contentful-mcp-server#675`、`chakra-ui/panda#4186`）。三条全是我们探针机器的 **npm 镜像过期**。
@@ -93,7 +102,7 @@ sujeet0414/Infy_mcp_playwright#2、timjuenemann/wikipedia-mcp#1。有一条 11 �
 
 ## r/mcp
 
-**标题：** 我用六类行为探针查了 980 个 MCP server —— 540 个干净、16 个 medium + 11 个 low、383 个没测成
+**标题：** 我用六类行为探针查了 980 个 MCP server —— 539 个干净、17 个 medium + 11 个 low、383 个没测成
 
 正文同上，末尾加一句："如果你是某个 server 的维护者、想让它在账本里，回仓库地址和启动命令就行；
 我会跑一遍并公开结果，clean 也照发。"

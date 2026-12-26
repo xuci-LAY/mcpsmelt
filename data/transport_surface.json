@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 21,
+ "audited_servers": 22,
  "by_ledger_verdict": {
-  "finding": 7,
+  "finding": 8,
   "by_design": 8,
   "clean": 4,
   "needs_credentials": 1,
@@ -48,6 +48,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 14337
+  },
+  {
+   "server": "@ivotoby/openapi-mcp-server",
+   "ecosystem": "npm",
+   "version": "1.18.0",
+   "listen": "127.0.0.1:3457 (opt-in --transport http; default port 3000)",
+   "auth": "none (initialize answered)",
+   "host_origin_guard": "guard broken: Origin allowlist (localhost/127.0.0.1) -> 403, but missing return crashes the process (ERR_HTTP_HEADERS_SENT, exit 1); foreign Host alone -> 200",
+   "cors": "no ACAO header; OPTIONS -> 405 (loopback Origin)",
+   "note": "finding: any request with a non-loopback Origin (POST or OPTIONS preflight) kills the local HTTP-mode server; upstream ivo-toby/mcp-openapi-server#117",
+   "evidence": "findings/ivotoby-openapi-mcp-server.transport.txt, findings/ivotoby-openapi-mcp-server.guard.py",
+   "ledger_verdict": "finding",
+   "ledger_severity": "medium",
+   "weekly_downloads": 12398
   },
   {
    "server": "threejs-devtools-mcp",

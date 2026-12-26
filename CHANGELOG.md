@@ -6,6 +6,30 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-26
 
+- **Re-verdict + transport audit 21 → 22 servers — `@ivotoby/openapi-mcp-server` 1.18.0 moved
+  from `clean (probed)` to `finding (medium)` (`LEDGER.md`, `LEDGER.zh-CN.md`, `data/ledger.csv`,
+  `data/ledger.json`, `data/transport_surface.json`, `transport_surface.py`; evidence
+  `findings/ivotoby-openapi-mcp-server.transport.txt` (9-row matrix),
+  `findings/ivotoby-openapi-mcp-server.guard.py`; upstream issue
+  ivo-toby/mcp-openapi-server#117).** `npx -y @ivotoby/openapi-mcp-server@1.18.0 --transport http`
+  listens on loopback (`127.0.0.1`, default port 3000) and answers `initialize` with no inbound
+  credential and no CORS header. A foreign `Host` alone → `200`. A non-loopback `Origin` (POST, or
+  just an OPTIONS preflight) → `403 Origin not allowed` and then the process **exits 1** with an
+  uncaught `ERR_HTTP_HEADERS_SENT`: `src/transport/StreamableHttpServerTransport.ts:312` discards
+  the return value of `this.validateOrigin(req, res)`, the handler falls through and writes headers
+  a second time (`dist/cli.js:26668`). No data exposure; stdio probing stays clean (needs a spec);
+  but one cross-origin request from any web page kills a running HTTP-mode server. Fix:
+  `if (!this.validateOrigin(req, res)) return`. Totals: `clean` 540 → **539** (33,247,272 →
+  33,234,874/week, 71.4%), `finding` 27 → **28** (medium 16 → **17**, low 11; 2,833,012 →
+  2,845,410/week, 6.1%, 2.9% of rows); `by_design` 30, `needs_credentials` 178, `won't start` 183,
+  `timeout` 22 and untested 383 (39.0%) do not move. Transport audit: 22 servers — 8 finding,
+  8 by_design, 4 clean, 1 needs_credentials, 1 timeout; 17/22 need no inbound credential, 3/22
+  require one, 8/22 carry a Host/Origin guard (one of them crashes on the rejection), 13 none or
+  unrecorded. Docs regenerated to match: README ×2, ANALYSIS ×2 (now five patterns), GUIDE ×2,
+  NOTES (zero-auth, bind-address, untested-majority, index), POST ×2, llms.txt, `mcp_server.py`
+  (21 → 22 servers), plus the upstream-reports table (10 → 14 reports, contentful#675 retraction
+  and ivo-toby#117 added).
+
 - **Transport audit 20 → 21 servers — `@aventurevc/mcp-server` added as the guardrail sample
   (`LEDGER.md`, `LEDGER.zh-CN.md`, `data/ledger.csv`, `data/ledger.json`,
   `data/transport_surface.json`, `transport_surface.py`; evidence

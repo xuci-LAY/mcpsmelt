@@ -1,4 +1,4 @@
-# 980 MCP servers, 27 findings, four patterns
+# 980 MCP servers, 28 findings, five patterns
 
 中文版：[`ANALYSIS.zh-CN.md`](ANALYSIS.zh-CN.md)
 
@@ -10,8 +10,8 @@ verdict, a raw JSON-RPC transcript and a one-command repro in this repository.
 
 | verdict | servers |
 |---|---:|
-| clean (probed) | 540 |
-| **finding — medium** | **16** |
+| clean (probed) | 539 |
+| **finding — medium** | **17** |
 | **finding — low** | **11** |
 | not a finding (by design) | 30 |
 | untested (178 needs credentials · 183 won't start · 22 timeout) | 383 |
@@ -20,12 +20,12 @@ verdict, a raw JSON-RPC transcript and a one-command repro in this repository.
 
 - Packages were taken from npm and PyPI by **real weekly downloads** (median 2,731; combined
   listed weekly downloads 46.6M; the top 10 packages account for 66% of that sum).
-- The 27 findings sit on packages totalling **2.83M weekly downloads**. One package
-  (`@modelcontextprotocol/server-pdf`, 2.7M/week) accounts for 96% of that reach.
+- The 28 findings sit on packages totalling **2.85M weekly downloads**. One package
+  (`@modelcontextprotocol/server-pdf`, 2.7M/week) accounts for 95% of that reach.
 - Machine-readable copies: [`data/ledger.csv`](data/ledger.csv) and
   [`data/ledger.json`](data/ledger.json); regenerate with `python3 export_ledger.py`.
 
-## The 27 findings by pattern
+## The 28 findings by pattern
 
 | pattern | findings | severity | combined weekly downloads |
 |---|---:|---|---:|
@@ -33,6 +33,7 @@ verdict, a raw JSON-RPC transcript and a one-command repro in this repository.
 | 2. Network exposure on the default setup | 7 | 3 medium, 4 low | 2,753,893 |
 | 3. Empty tool descriptions | 6 | 6 low (79 tools affected) | 21,668 |
 | 4. Malformed input schema | 1 | 1 low (31 tools affected) | 3,906 |
+| 5. A rejected Origin crashes the server (HTTP mode) | 1 | 1 medium | 12,398 |
 
 ### 1. Unknown tool answered as a normal result — 13 servers
 
@@ -102,6 +103,22 @@ model with a name and a parameter schema, and nothing about when or why to call 
 `@lockon0927/playwright-mcp-with-chunk` (3,906/week): all 31 tools return
 `inputSchema.type: null`; the spec requires `"object"`. It is a repackaged fork of
 playwright-mcp.
+
+### 5. A rejected Origin crashes the server (HTTP mode) — 1 server
+
+`@ivotoby/openapi-mcp-server` 1.18.0 (12,398/week, 2 tools with a spec configured): the optional
+`--transport http` mode listens on `127.0.0.1:3000` (loopback, opt-in), answers `initialize`
+with no inbound credential and sends no CORS header — but any request that carries a
+non-loopback `Origin` (a POST, or just an OPTIONS preflight) gets `403 Origin not allowed` and
+then the process **exits with an uncaught `ERR_HTTP_HEADERS_SENT`**. In
+`src/transport/StreamableHttpServerTransport.ts:312` the result of `this.validateOrigin(req, res)`
+is discarded, so the handler falls through to `handlePostRequest()` / the 405 branch and calls
+`writeHead` a second time. A foreign `Host` alone (no `Origin`) is answered `200`; a foreign
+`Host` + `Origin` crashes the same way; `GET /health` answers any Origin. No data is exposed,
+and the stdio mode probed clean (it needs a spec), but any web page on the user's machine can
+kill a running HTTP-mode server with a single cross-origin request. One-line fix:
+`if (!this.validateOrigin(req, res)) return`. Reported: ivo-toby/mcp-openapi-server#117, with
+`findings/ivotoby-openapi-mcp-server.transport.txt` (9-row matrix) and `.guard.py`.
 
 ## The tool surface in numbers
 
@@ -252,14 +269,14 @@ of parameter descriptions to one server would more than double the whole list fo
 servers in this sample. Payload bytes depend on the server's JSON encoder and on compact vs
 pretty printing; this measures the saved replies, not a benchmark.
 
-## When a server opens a port: 21 transport surfaces
+## When a server opens a port: 22 transport surfaces
 
-Some MCP servers do not stop at stdio: they start an HTTP, SSE, WebSocket or metrics listener on the side. For the 21 servers where probing saw a port open, [`data/transport_surface.json`](data/transport_surface.json) (`python3 transport_surface.py`) records what was bound and what it accepted. The verdict is judged against what the server documents: a proxy that advertises `--host 0.0.0.0` is by_design, a loopback tool that answers a foreign `Host` header is a finding.
+Some MCP servers do not stop at stdio: they start an HTTP, SSE, WebSocket or metrics listener on the side. For the 22 servers where probing saw a port open, [`data/transport_surface.json`](data/transport_surface.json) (`python3 transport_surface.py`) records what was bound and what it accepted. The verdict is judged against what the server documents: a proxy that advertises `--host 0.0.0.0` is by_design, a loopback tool that answers a foreign `Host` header is a finding.
 
-- 21 servers opened a port: **7 finding, 8 by_design, 4 clean, 1 needs_credentials, 1 timeout** (`shadcn-mcp` opens `*:3176` but that port answers 404 to JSON-RPC).
-- **17 of 21 required no inbound credential.** Three did: `firecrawl-mcp` and `@launchdarkly/mcp-server` (both loopback, both clean) and `@aventurevc/mcp-server` (loopback; an API key is required before tools can be probed; foreign `Origin` → 403 — the guardrail sample); `outline-mcp-server` answers with its env key and no inbound credential; the last one, `shadcn-mcp`, never answered an MCP request on its port, so it was not recorded either way.
-- A Host/Origin guard was observed on 7 servers; 13 had none (or it was not recorded); 1 not applicable.
-- None of the 7 findings had a Host/Origin guard, and together they carry **2.75M weekly downloads** — 2.70M of that is `@modelcontextprotocol/server-pdf`.
+- 22 servers opened a port: **8 finding, 8 by_design, 4 clean, 1 needs_credentials, 1 timeout** (`shadcn-mcp` opens `*:3176` but that port answers 404 to JSON-RPC).
+- **17 of 22 required no inbound credential.** Three did: `firecrawl-mcp` and `@launchdarkly/mcp-server` (both loopback, both clean) and `@aventurevc/mcp-server` (loopback; an API key is required before tools can be probed; foreign `Origin` → 403 — the guardrail sample); `outline-mcp-server` answers with its env key and no inbound credential; the last one, `shadcn-mcp`, never answered an MCP request on its port, so it was not recorded either way.
+- A Host/Origin guard was observed on 8 servers (one of them, `@ivotoby/openapi-mcp-server`, rejects the Origin and then crashes); 13 had none (or it was not recorded); 1 not applicable.
+- None of the 7 network-exposure findings had a Host/Origin guard, and together they carry **2.75M weekly downloads** — 2.70M of that is `@modelcontextprotocol/server-pdf`. The eighth transport finding (`@ivotoby/openapi-mcp-server`, 12,398/week) is a different failure: it has an Origin allowlist but no Host check, and the rejected Origin crashes the process.
 - The by_design group is mostly gateways and adapters (`mcp-proxy` npm and PyPI, `mcpo`, `supergateway`, `markitdown-mcp`, `@llmindset/hf-mcp-server`, `agentation-mcp`, `@letoribo/mcp-graphql-enhanced`) that bind all interfaces on purpose. Two of them still deserve a second look: `mcpo` reflects any Origin with `Allow-Credentials: true`, and `@letoribo/mcp-graphql-enhanced` has a Host/Origin guard on loopback but drops it when `PORT` moves it to `0.0.0.0`.
 
 Why it matters: the bind address is not the whole check. Two servers here bind only loopback and still answer a foreign `Host`; one gateway binds `*` but returns 403 for non-loopback. Check the guard, not just the address.

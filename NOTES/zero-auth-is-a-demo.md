@@ -7,15 +7,15 @@ On 2026-12-20 two projects opened the same docs request within hours of each oth
 
 Both asks are reasonable: a reader wants the smallest working streamable-HTTP server in the docs. The risk is what the reader copies. A zero-auth example is fine when it is bound to loopback and guarded; pasted as a deployment recipe, it is exactly the shape of the servers our ledger records as findings.
 
-## What the 21 servers that open a port look like
+## What the 22 servers that open a port look like
 
 `data/transport_surface.json` has one row for every server in the ledger that opened a port during probing, with listen address, inbound auth, Host/Origin guard and CORS. Counts from that file:
 
 | property | servers |
 |---|---|
-| require no inbound credential | 17 of 21 (one port never answered MCP) |
-| enforce a Host/Origin guard | 7 of 21 |
-| guard absent or not recorded | 13 of 21 |
+| require no inbound credential | 17 of 22 (one port never answered MCP) |
+| enforce a Host/Origin guard | 8 of 22 (one of them rejects the Origin and then crashes) |
+| guard absent or not recorded | 13 of 22 |
 
 Four rows show what a zero-auth example becomes in the wild — three failures and one shape to copy:
 
@@ -30,7 +30,7 @@ Keep the example safe without changing what it demonstrates:
 
 1. Bind `127.0.0.1`, never `0.0.0.0`, in the snippet.
 2. Turn on the SDK's DNS-rebinding protection with an explicit allowed-hosts and allowed-origins list (in the Python SDK, `TransportSecuritySettings` passed through the transport-security setting; our `NOTES/bind-address-is-the-policy.md` has the code paths).
-3. If a non-loopback bind is required, require an inbound bearer token first — three of the 21 servers do: `firecrawl-mcp` and `@launchdarkly/mcp-server` are `clean` in the ledger, and `@aventurevc/mcp-server` also rejects a foreign `Origin` with 403.
+3. If a non-loopback bind is required, require an inbound bearer token first — three of the 22 servers do: `firecrawl-mcp` and `@launchdarkly/mcp-server` are `clean` in the ledger, and `@aventurevc/mcp-server` also rejects a foreign `Origin` with 403.
 4. If the point is a *remote* live example with no auth, label it: anyone with the URL can call every tool, and it is for reading, not deploying.
 
 The same rule applies to READMEs that advertise `--host 0.0.0.0` as the convenient way to reach the server from another machine: that flag is a policy change, not a networking detail.

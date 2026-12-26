@@ -1,0 +1,9 @@
+[plain] resp: HTTP/1.1 200 OK | body: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"list":true,"execute":true}},"serverInfo":{"name":"mc | server_exited: None | crash: False 
+[local_origin] resp: HTTP/1.1 200 OK | body: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"list":true,"execute":true}},"serverInfo":{"name":"mc | server_exited: None | crash: False 
+[local127_origin] resp: HTTP/1.1 200 OK | body: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"list":true,"execute":true}},"serverInfo":{"name":"mc | server_exited: None | crash: False 
+[foreign_origin] resp: HTTP/1.1 403 Forbidden | body: {"jsonrpc":"2.0","error":{"code":-32000,"message":"Origin not allowed"},"id":null} | server_exited: 1 | crash: True Error [ERR_HTTP_HEADERS_SENT]: Cannot write headers after they are sent to the client
+[foreign_host] resp: HTTP/1.1 200 OK | body: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"list":true,"execute":true}},"serverInfo":{"name":"mc | server_exited: None | crash: False 
+[foreign_host_origin] resp: HTTP/1.1 403 Forbidden | body: {"jsonrpc":"2.0","error":{"code":-32000,"message":"Origin not allowed"},"id":null} | server_exited: 1 | crash: True Error [ERR_HTTP_HEADERS_SENT]: Cannot write headers after they are sent to the client
+[preflight_foreign] resp: HTTP/1.1 403 Forbidden | body: {"jsonrpc":"2.0","error":{"code":-32000,"message":"Origin not allowed"},"id":null} | server_exited: 1 | crash: True Error [ERR_HTTP_HEADERS_SENT]: Cannot write headers after they are sent to the client
+[preflight_local] resp: HTTP/1.1 405 Method Not Allowed | body: {"jsonrpc":"2.0","error":{"code":-32000,"message":"Method not allowed"},"id":null} | server_exited: None | crash: False 
+[get_health_foreign] resp: HTTP/1.1 200 OK | body: {"status":"healthy","activeSessions":0,"uptime":5} | server_exited: None | crash: False 

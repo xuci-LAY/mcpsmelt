@@ -35,7 +35,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `dataforseo-mcp-server` | 10,658 | 4 | clean（已探针） | 无 API 凭据也能启动 |
 | `mcp-hello-world` | 32,601 | 3 | clean（已探针） | 中小样本 |
 | `mcp-searxng` | 20,065 | 5 | clean（已探针） | 无 SearXNG 实例也能启动 |
-| `@ivotoby/openapi-mcp-server` | 12,398 | 2 | clean（已探针） | 需要 spec：把 `OPENAPI_SPEC_PATH` 指向本地 OpenAPI 文件即可握手；可选的 `--transport http` 只绑 `127.0.0.1`，`initialize` 无需鉴权（仅回环可达），不返回通配 CORS 头 |
+| `@ivotoby/openapi-mcp-server` | 12,398 | 2 | **finding (medium)** | *实测 1.18.0 `--transport http`（回环 `127.0.0.1:3000`）：`initialize` 无需入站凭据、无 CORS 头，但任何带非回环 `Origin` 的请求（POST 或 OPTIONS 预检）在返回 `403 Origin not allowed` 后进程崩溃退出（未捕获 `ERR_HTTP_HEADERS_SENT`，exit 1）：`src/transport/StreamableHttpServerTransport.ts:312` 丢弃了 `validateOrigin()` 的返回值，处理函数继续二次写响应头；只带外来 `Host`（无 Origin）→ 200；回环 Origin → 200；GET /health 对任何 Origin 均 200；任意网页一个请求即可打死本地 HTTP 模式 server（无数据泄露；stdio 探针仍干净，需要 spec）* —— 见 `findings/ivotoby-openapi-mcp-server.transport.txt`、上游 issue ivo-toby/mcp-openapi-server#117 |
 | `tiny-http-mcp-server` | 12,088 | — | clean（已探针，HTTP） | **已被上游修好**：0.1.138 装不上（依赖别名指向 404 的 npm scope，[poe-code#805](https://github.com/poe-platform/poe-code/issues/805) 立案 11 分钟后已关闭）。2026-12-22 17:05 复测 0.1.141：仅 HTTP，`LISTEN 127.0.0.1:3000/mcp`，POST initialize → 200 SSE，外来 `Origin` → 403，非回环连接被拒 |
 | `kubernetes-mcp-server` | 59,559 | — | needs credentials（未测） | 裸 `npx -y` 握手不成功；启动即退出：`unable to create kubernetes target provider: no current-context is set and no contexts are defined in kubeconfig`——真测试需要 kubeconfig |
 | `podman-mcp-server` | 6,732 | — | won't start（未测） | 复测 2026-12-26：Go panic —— 没有可用的 Podman CLI 或 socket（`no podman implementation available`） |

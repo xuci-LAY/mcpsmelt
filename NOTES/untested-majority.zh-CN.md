@@ -8,8 +8,8 @@
 
 | 结论 | 包数 | 占行数 | 周下载量 | 占已有下载量 |
 |---|---:|---:|---:|---:|
-| `clean (probed)` | 540 | 55.0% | 33,247,272 | 71.4% |
-| `finding` | 27 | 2.8% | 2,833,012 | 6.1% |
+| `clean (probed)` | 539 | 54.9% | 33,234,874 | 71.4% |
+| `finding` | 28 | 2.9% | 2,845,410 | 6.1% |
 | `by design` | 30 | 3.1% | 2,690,751 | 5.8% |
 | 未测 — `needs_credentials` | 178 | 18.1% | 1,512,030 | 3.2% |
 | 未测 — `wont_start` | 183 | 18.7% | 6,189,019 | 13.3% |
@@ -34,7 +34,7 @@
 | `@flightradar24/fr24api-mcp` | npm | 103,544 | needs_credentials | 静默 rc=1 退出 —— 需要 API key |
 | `ha-mcp` | pypi | 103,366 | needs_credentials | 握手前退出：需要 `HOMEASSISTANT_TOKEN` |
 
-一个包决定了三分之一的画面：`@storybook/mcp` 一家的 3,338,872 周下载就占了 7,780,544 未测下载的 42.9%。把它去掉，未测权重变成每周 4,446,705——占账本总量的 9.6%，而不是 16.7%。这和 [download-rank-gap 笔记](download-rank-gap.zh-CN.md) 是同一个启示：下载量是安装次数，不是调用次数，一个库就能坐在顶上。
+一个包决定了三分之一的画面：`@storybook/mcp` 一家的 3,338,872 周下载就占了 7,780,544 未测下载的 42.9%。把它去掉，未测权重变成每周 4,441,672——占账本总量的 9.5%，而不是 16.7%。这和 [download-rank-gap 笔记](download-rank-gap.zh-CN.md) 是同一个启示：下载量是安装次数，不是调用次数，一个库就能坐在顶上。
 
 ## 三个未测标签分别意味着什么
 
@@ -46,6 +46,6 @@
 
 1. **未测这一桶大多数并不是未知的攻击面。** 和 npm top 100 一样，权重集中在“从来就没作为 server 启动起来”的包上。真正“能测但没测”的部分是 `needs_credentials` 加 `timeout`：201 个包、每周 1,596,558 下载（占总量 3.4%）。
 2. **十个最重的未测包里有六个是启动问题，不是安全问题。** 它们连工具调用都到不了，所以这里没有可报的 finding，也没有可扣的分——账本记下它们，然后继续。
-3. **下一步有用的探针不是另一个包，而是一份凭据或一种传输方式。** HTTP-only 的 server 用 stdio 探针重试多少次都够不着。这也是为什么 21 个开放端口的 server 会被单独审计，见 [bind-address-is-the-policy](bind-address-is-the-policy.zh-CN.md)。
+3. **下一步有用的探针不是另一个包，而是一份凭据或一种传输方式。** HTTP-only 的 server 用 stdio 探针重试多少次都够不着。这也是为什么 22 个开放端口的 server 会被单独审计，见 [bind-address-is-the-policy](bind-address-is-the-policy.zh-CN.md)。
 
 如果这里列出的某个包应该按特定方式测（某条命令、假的环境变量、mock），请在 [xuci-LAY/mcpsmelt](https://github.com/xuci-LAY/mcpsmelt/issues) 开 issue 给复现配方，我们会跑。

@@ -126,6 +126,12 @@ R = [
          cors="no ACAO header on any response; OPTIONS -> 405; Vary: Origin, only Access-Control-Expose-Headers present",
          note="positive sample: loopback default with --host flag documented as opt-in, inbound Bearer auth required, loopback-only browser Origin allowlist, and the server deletes its own credential env var after reading it",
          evidence="findings/aventurevc-mcp-server.transport.txt, findings/aventurevc-mcp-server.transport.json"),
+    dict(server="@ivotoby/openapi-mcp-server", ecosystem="npm", version="1.18.0",
+         listen="127.0.0.1:3457 (opt-in --transport http; default port 3000)", auth="none (initialize answered)",
+         host_origin_guard="guard broken: Origin allowlist (localhost/127.0.0.1) -> 403, but missing return crashes the process (ERR_HTTP_HEADERS_SENT, exit 1); foreign Host alone -> 200",
+         cors="no ACAO header; OPTIONS -> 405 (loopback Origin)",
+         note="finding: any request with a non-loopback Origin (POST or OPTIONS preflight) kills the local HTTP-mode server; upstream ivo-toby/mcp-openapi-server#117",
+         evidence="findings/ivotoby-openapi-mcp-server.transport.txt, findings/ivotoby-openapi-mcp-server.guard.py"),
 ]
 
 

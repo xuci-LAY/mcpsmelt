@@ -32,8 +32,8 @@ $ python3 check.py --cmd "node dist/index.js"    # 探针 + 传输，一条结�
 
 | 判定 | 数量 | 说明 |
 |---|---:|---|
-| **干净（已探测）** | **540** | 探针全过，不等于"安全" |
-| **发现问题 — medium** | **16** | 可复现、有实际影响 |
+| **干净（已探测）** | **539** | 探针全过，不等于"安全" |
+| **发现问题 — medium** | **17** | 可复现、有实际影响 |
 | **发现问题 — low** | **11** | 规范或描述问题 |
 | **不算问题（按设计）** | **30** | 行为与它的 schema 声明一致 |
 | **没测成** | **383** | 178 缺凭据 · 183 起不来 · 22 超时 |
@@ -42,17 +42,17 @@ $ python3 check.py --cmd "node dist/index.js"    # 探针 + 传输，一条结�
 
 机器可读版：[`data/ledger.csv`](data/ledger.csv) · [`data/ledger.json`](data/ledger.json)（`python3 export_ledger.py` 重新生成）。模式分析：[`ANALYSIS.md`](ANALYSIS.md) / [`ANALYSIS.zh-CN.md`](ANALYSIS.zh-CN.md)。工具面统计（541 个 server、20,334 个工具）：[`data/tool_surface.json`](data/tool_surface.json)（`python3 tool_surface.py`）。协议、能力与工具注解统计：[`data/capability_surface.json`](data/capability_surface.json)（`python3 capability_surface.py`）；按下载量加权的注解覆盖率：[`data/annotation_weight.json`](data/annotation_weight.json)（`python3 annotation_weight.py`）。 server 自带的 `instructions` 字段统计：[`data/instructions_surface.json`](data/instructions_surface.json)（`python3 instructions_surface.py`）。 server 在 `initialize` 里自报的家门（`serverInfo`，544 份答复）：[`data/serverinfo_surface.json`](data/serverinfo_surface.json)（`python3 serverinfo_surface.py`）。 工具名与 `readOnlyHint` 是否一致：[`data/annotation_plausibility.json`](data/annotation_plausibility.json)（`python3 annotation_plausibility.py`）。 输入参数 schema 统计（81,041 个参数）：[`data/schema_surface.json`](data/schema_surface.json)（`python3 schema_surface.py`）。 `tools/list` 报文大小：[`data/list_payload.json`](data/list_payload.json)（`python3 list_payload.py`）。短文：[`NOTES/annotations-and-instructions.zh-CN.md`](NOTES/annotations-and-instructions.zh-CN.md) · [English](NOTES/annotations-and-instructions.md)。 更多数据短文（索引：[`NOTES/README.md`](NOTES/README.md)）：下载量排名缺口 [`data/top_coverage.json`](data/top_coverage.json)（`python3 top_coverage.py`）· PyPI 热门榜 [`data/pypi_coverage.json`](data/pypi_coverage.json)（`python3 pypi_coverage.py`）· 传输面 [`data/transport_surface.json`](data/transport_surface.json)（`python3 transport_surface.py`）。
 
-**27 个问题长什么样**
+**28 个问题长什么样**
 
 - **案例 007 —— 十三台 server，同一个坏掉的约定**（合计约 5.35 万下载/周）：未知工具名被当成**成功**的 `tools/call` 返回，而不是 JSON-RPC 错误。agent 分不清"工具不存在"和"工具真跑完了"。
 - **案例 008 —— 六台 server，79 个工具，21,668 下载/周**：工具描述为空，模型只看到一个名字和参数，不知道什么时候该调用。
-- **传输层**：`@modelcontextprotocol/server-pdf`（270 万/周）默认绑 `0.0.0.0:3001`、无鉴权、`Access-Control-Allow-Origin: *`；`infy-mcp-playwright` 起了一个免鉴权的 Express API（`0.0.0.0:3000`）；`nextcloud-mcp-server` 把 metrics 开在 `0.0.0.0:9090`；`lark-mcp`、`threejs-devtools-mcp` 接受跨源 / 全网卡连接；`outline-mcp-server` 只绑 `127.0.0.1:6060` 但外来 `Host` + `Origin` 照样应答（5,033/周）；`mcp-server`（npm 0.0.9）默认绑 `0.0.0.0:4333`、无鉴权、`Access-Control-Allow-Origin: *`，且接受外来 `Host`（上游：sandy-mount/mcp-server#4）。
+- **传输层**：`@modelcontextprotocol/server-pdf`（270 万/周）默认绑 `0.0.0.0:3001`、无鉴权、`Access-Control-Allow-Origin: *`；`infy-mcp-playwright` 起了一个免鉴权的 Express API（`0.0.0.0:3000`）；`nextcloud-mcp-server` 把 metrics 开在 `0.0.0.0:9090`；`lark-mcp`、`threejs-devtools-mcp` 接受跨源 / 全网卡连接；`outline-mcp-server` 只绑 `127.0.0.1:6060` 但外来 `Host` + `Origin` 照样应答（5,033/周）；`mcp-server`（npm 0.0.9）默认绑 `0.0.0.0:4333`、无鉴权、`Access-Control-Allow-Origin: *`，且接受外来 `Host`（上游：sandy-mount/mcp-server#4）；`@ivotoby/openapi-mcp-server`（12,398/周）在可选的 `--transport http` 模式下，对外来 `Origin` 回 `403` 后**进程崩溃**（`ERR_HTTP_HEADERS_SENT`：`validateOrigin()` 的返回值被丢弃 → 二次 `writeHead`），任意外站网页一个请求就能打死进程（上游：ivo-toby/mcp-openapi-server#117）。
 
 ## 我们对上游做了什么
 
 每条确认的缺陷先给维护者，一个仓库只报一次，附请求、响应和最小复现。不打分，不顺手提 PR。
 
-- 已发 **10 条**上游报告：8 个 issue 仍开着、暂无回复；ext-apps#912 与 PR #913 已被维护者于 2026-12-25 关闭（`main` 与 npm 2.2.0 未改）；
+- 已发 **14 条**上游报告：10 个 issue 仍开着（9 个暂无回复；contentful#675 下面只有我们自己的撤回说明）；ext-apps#912 与 PR #913 已被维护者于 2026-12-25 关闭（`main` 与 npm 2.2.0 未改）；
 - **1 条（poe-code#805）被维护者真正修掉**并关闭（`tiny-http-mcp-server` 0.1.141 复测干净）；
 - 另有 3 条早期报告**由我们自己公开撤回**：根因是探测机的 npm 镜像过期，不是人家的包，每条下面都留了更正说明。
 
@@ -68,6 +68,8 @@ $ python3 check.py --cmd "node dist/index.js"    # 探针 + 传输，一条结�
 | [`reaatech/media-pipeline-mcp#157`](https://github.com/reaatech/media-pipeline-mcp/issues/157) | npm bin 直接退出 0、不说 MCP（`isMainModule` 比错了 argv 项） | OPEN |
 | [`sandy-mount/mcp-server#4`](https://github.com/sandy-mount/mcp-server/issues/4) | `mcp-server` 0.0.9 默认绑 `0.0.0.0:4333`、无鉴权、`Access-Control-Allow-Origin: *` | OPEN |
 | [`poe-platform/poe-code#805`](https://github.com/poe-platform/poe-code/issues/805) | `tiny-http-mcp-server@0.1.138` 装不上（依赖别名 404） | **已修复关闭**；0.1.141 复测干净 |
+| [`ivo-toby/mcp-openapi-server#117`](https://github.com/ivo-toby/mcp-openapi-server/issues/117) | `--transport http`：外来 `Origin` 回 403 后进程崩溃（丢了 `validateOrigin` 的返回值 → `ERR_HTTP_HEADERS_SENT`） | OPEN |
+| [`contentful/contentful-mcp-server#675`](https://github.com/contentful/contentful-mcp-server/issues/675) | 装不上——**已由我们撤回**（npm 镜像滞后），留了更正说明 | 已撤回，仍开着 |
 
 ## 为什么做这个
 
@@ -126,9 +128,9 @@ $ python3 check.py --cmd "node dist/index.js"    # 探针 + 传输，一条结�
 
 ## 让 agent 自己查账本 · Use the ledger from your agent
 
-**中文** — `mcp_server.py` 是一个零依赖的 MCP server（stdio），直接读同一本账：让 agent 在**安装或交钥匙之前**先查一下。七个只读工具：`ledger_summary`、`lookup_server`、`search_servers`、`list_findings`、`get_evidence`（发现详情 + 原始 JSON-RPC 报文）、`transport_surface`（21 个开过端口的 server 的监听地址、鉴权、Host/Origin 守卫与 CORS）、`download_rank_gap`（npm 前 100 与 PyPI 前 83 下载榜里实际测过多少、未测的剩下什么）。不需要任何凭据，不拉起别的进程，只读 `data/ledger.json`、`data/transport_surface.json`、`data/top_coverage.json`、`data/pypi_coverage.json`、`data/evidence_pack.json` 和 `findings/`。
+**中文** — `mcp_server.py` 是一个零依赖的 MCP server（stdio），直接读同一本账：让 agent 在**安装或交钥匙之前**先查一下。七个只读工具：`ledger_summary`、`lookup_server`、`search_servers`、`list_findings`、`get_evidence`（发现详情 + 原始 JSON-RPC 报文）、`transport_surface`（22 个开过端口的 server 的监听地址、鉴权、Host/Origin 守卫与 CORS）、`download_rank_gap`（npm 前 100 与 PyPI 前 83 下载榜里实际测过多少、未测的剩下什么）。不需要任何凭据，不拉起别的进程，只读 `data/ledger.json`、`data/transport_surface.json`、`data/top_coverage.json`、`data/pypi_coverage.json`、`data/evidence_pack.json` 和 `findings/`。
 
-**EN** — `mcp_server.py` is a zero-dependency MCP server (stdio) over the same ledger, so an agent can check a server **before** installing it or handing over keys. Seven read-only tools: `ledger_summary`, `lookup_server`, `search_servers`, `list_findings`, `get_evidence` (findings detail + raw JSON-RPC transcript), `transport_surface` (listen address, auth, Host/Origin guard and CORS for the 21 servers that opened a port), and `download_rank_gap` (how much of the npm top 100 and PyPI top 83 download lists was actually probed, and what the unprobed remainder is). It lists no credentials, launches nothing, and only reads `data/ledger.json`, `data/transport_surface.json`, `data/top_coverage.json`, `data/pypi_coverage.json`, `data/evidence_pack.json` and `findings/`.
+**EN** — `mcp_server.py` is a zero-dependency MCP server (stdio) over the same ledger, so an agent can check a server **before** installing it or handing over keys. Seven read-only tools: `ledger_summary`, `lookup_server`, `search_servers`, `list_findings`, `get_evidence` (findings detail + raw JSON-RPC transcript), `transport_surface` (listen address, auth, Host/Origin guard and CORS for the 22 servers that opened a port), and `download_rank_gap` (how much of the npm top 100 and PyPI top 83 download lists was actually probed, and what the unprobed remainder is). It lists no credentials, launches nothing, and only reads `data/ledger.json`, `data/transport_surface.json`, `data/top_coverage.json`, `data/pypi_coverage.json`, `data/evidence_pack.json` and `findings/`.
 
 ```json
 {
@@ -165,7 +167,7 @@ $ python3 check.py --cmd "node dist/index.js"    # 探针 + 传输，一条结�
 - [`CASES.md`](CASES.md) · [`CASES.zh-CN.md`](CASES.zh-CN.md) — 案例 001–008，每条都有一条命令复现
 - [`LEDGER.md`](LEDGER.md) · [`LEDGER.zh-CN.md`](LEDGER.zh-CN.md) — 已审计 server 的完整账本；机器可读副本在 [`data/ledger.csv`](data/ledger.csv) / [`data/ledger.json`](data/ledger.json)
 - [`mcp_server.py`](mcp_server.py) — 把账本做成 MCP server：`ledger_summary`、`lookup_server`、`search_servers`、`list_findings`、`get_evidence`、`transport_surface`、`download_rank_gap`
-- [`ANALYSIS.md`](ANALYSIS.md) · [`ANALYSIS.zh-CN.md`](ANALYSIS.zh-CN.md) — 27 个问题归纳成四种模式（13 个未知工具返回成功、7 个网络暴露、6 个描述为空、1 个 schema 不合法）
+- [`ANALYSIS.md`](ANALYSIS.md) · [`ANALYSIS.zh-CN.md`](ANALYSIS.zh-CN.md) — 28 个问题归纳成五种模式（13 个未知工具返回成功、7 个网络暴露、6 个描述为空、1 个 schema 不合法、1 个被拒 Origin 打崩进程）
 - [`GUIDE.md`](GUIDE.md) · [`GUIDE.zh-CN.md`](GUIDE.zh-CN.md) — MCP server 常见的六个坑（30 秒自查）
 - [`METHOD.md`](METHOD.md) · [`METHOD.zh-CN.md`](METHOD.zh-CN.md) — 判定依据、沙箱结构、为什么"不声称安全"
 - [`llms.txt`](llms.txt) — 给 LLM 爬虫和 agent 的一页索引：文档、七个 MCP 工具、数据文件

@@ -130,9 +130,9 @@ if addr.is_private or addr.is_loopback or addr.is_link_local or addr.is_reserved
 `Origin: https://evil.example` 各 POST 一次 `/mcp` 的 `initialize`——记录状态码，别写形容词。
 证据：`LEDGER.md` 对应行与 `findings/agentation-mcp.transport.json`。
 
-把 `data/transport_surface.json` 里 21 个开过端口的 server 各摊成一行（监听地址、入站鉴权、
-Host/Origin 守卫、CORS、判定）之后，有两个数字值得记：**21 个里 17 个不要求任何入站凭据**，
-真正带 Host/Origin 守卫的只有 **7 个**（13 个没有或未记录）。两种失效反复出现：回环上守得住的
+把 `data/transport_surface.json` 里 22 个开过端口的 server 各摊成一行（监听地址、入站鉴权、
+Host/Origin 守卫、CORS、判定）之后，有两个数字值得记：**22 个里 17 个不要求任何入站凭据**，
+真正带 Host/Origin 守卫的只有 **8 个**（13 个没有或未记录；其中一个拒了 Origin 后直接崩溃——`@ivotoby/openapi-mcp-server` 的 `--transport http` 模式，ivo-toby/mcp-openapi-server#117）。两种失效反复出现：回环上守得住的
 护栏，换到宽绑定就没了——`@letoribo/mcp-graphql-enhanced` 在 `127.0.0.1` 上对外来 `Host` 回
 `403`，`PORT` 一改绑 `0.0.0.0` 就放行；以及通配 CORS 还带凭据——`mcpo` 对任意 `Origin` 反射
 `Allow-Credentials: true`。所以同一个检查做两遍：默认绑定一遍，你真正要部署的地址一遍。
@@ -146,7 +146,7 @@ python3 mcp_server.py --selftest        # 检查账本查询
 python3 mcp_server.py                   # stdio MCP server
 ```
 
-上面引用的数字来自它旁边的几份数据，每份都由同名脚本重生成：`data/annotation_weight.json`（有下载量的 504 个 server 里，46.8% 零标注）、`data/schema_surface.json`（20,334 个工具、81,041 个顶层参数）、`data/list_payload.json`（`tools/list` 载荷中位数 18.9 KB）和 `data/transport_surface.json`（21 个开过端口的 server）。
+上面引用的数字来自它旁边的几份数据，每份都由同名脚本重生成：`data/annotation_weight.json`（有下载量的 504 个 server 里，46.8% 零标注）、`data/schema_surface.json`（20,334 个工具、81,041 个顶层参数）、`data/list_payload.json`（`tools/list` 载荷中位数 18.9 KB）和 `data/transport_surface.json`（22 个开过端口的 server）。
 
 ## 数据短文：每个数字都能重算
 

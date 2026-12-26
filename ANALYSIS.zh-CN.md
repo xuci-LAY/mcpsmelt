@@ -1,4 +1,4 @@
-# 980 个 MCP server、27 个问题、四种模式
+# 980 个 MCP server、28 个问题、五种模式
 
 English: [`ANALYSIS.md`](ANALYSIS.md)
 
@@ -9,8 +9,8 @@ English: [`ANALYSIS.md`](ANALYSIS.md)
 
 | 判定 | server 数 |
 |---|---:|
-| clean（已探测） | 540 |
-| **finding — medium** | **16** |
+| clean（已探测） | 539 |
+| **finding — medium** | **17** |
 | **finding — low** | **11** |
 | not a finding（按设计） | 30 |
 | 未测成（178 需凭据 · 183 起不来 · 22 超时） | 383 |
@@ -19,12 +19,12 @@ English: [`ANALYSIS.md`](ANALYSIS.md)
 
 - 包按**真实周下载量**从 npm 和 PyPI 拉取（中位数 2,731；账本中有下载量数据的行合计 4,660 万/周；
   前 10 个包占了其中的 66%）。
-- 27 个问题所在的包合计 **283 万周下载**；其中 `@modelcontextprotocol/server-pdf`（270 万/周）
-  一个就占了 96%。
+- 28 个问题所在的包合计 **285 万周下载**；其中 `@modelcontextprotocol/server-pdf`（270 万/周）
+  一个就占了 95%。
 - 机器可读版本：[`data/ledger.csv`](data/ledger.csv)、[`data/ledger.json`](data/ledger.json)，
   运行 `python3 export_ledger.py` 可重新生成。
 
-## 27 个问题按模式分类
+## 28 个问题按模式分类
 
 | 模式 | 数量 | 严重级别 | 合计周下载 |
 |---|---:|---|---:|
@@ -32,6 +32,7 @@ English: [`ANALYSIS.md`](ANALYSIS.md)
 | 2. 默认配置下的网络暴露 | 7 | 3 medium、4 low | 2,753,893 |
 | 3. 工具描述为空 | 6 | 6 个 low（涉及 79 个工具） | 21,668 |
 | 4. inputSchema 不合法 | 1 | 1 个 low（涉及 31 个工具） | 3,906 |
+| 5. 被拒的 Origin 直接打崩 server（HTTP 模式） | 1 | 1 个 medium | 12,398 |
 
 ### 1. 未知工具返回正常结果 —— 13 个 server
 
@@ -98,6 +99,19 @@ MCP 规范 Tools 一章把**未知工具**归为协议错误（Protocol Errors�
 
 `@lockon0927/playwright-mcp-with-chunk`（3,906/周）：全部 31 个工具返回的
 `inputSchema.type` 都是 `null`，而规范要求 `"object"`。它是 playwright-mcp 的二次打包 fork。
+
+### 5. 被拒的 Origin 打崩进程（HTTP 模式）—— 1 个 server
+
+`@ivotoby/openapi-mcp-server` 1.18.0（12,398/周，配好 spec 后 2 个工具）：可选的 `--transport http`
+模式监听 `127.0.0.1:3000`（回环、opt-in），`initialize` 无需入站凭据、不返回 CORS 头——但任何带
+非回环 `Origin` 的请求（POST，或者只是一个 OPTIONS 预检）在返回 `403 Origin not allowed` 之后，
+进程**因未捕获的 `ERR_HTTP_HEADERS_SENT` 退出**。`src/transport/StreamableHttpServerTransport.ts:312`
+丢弃了 `this.validateOrigin(req, res)` 的返回值，处理函数继续走 `handlePostRequest()` / 405 分支，
+第二次调用 `writeHead`。只带外来 `Host`（无 `Origin`）回 `200`；外来 `Host` + `Origin` 同样崩；
+`GET /health` 对任何 Origin 都回 200。没有数据泄露，stdio 模式探针干净（需要 spec），但用户本机
+任意网页一个跨源请求就能打死正在跑的 HTTP 模式 server。一行修复：
+`if (!this.validateOrigin(req, res)) return`。已报：ivo-toby/mcp-openapi-server#117，证据
+`findings/ivotoby-openapi-mcp-server.transport.txt`（9 行矩阵）与 `.guard.py`。
 
 ## 工具面的数字
 
@@ -234,14 +248,14 @@ server 只有 51 个，所以很难凭整个 server 推断"可以自动放行"�
 的 server 的整份工具列表翻倍以上。报文字节数取决于 server 的 JSON 序列化与是否压缩空白；
 这里量的是保存下来的回包，不是基准测试。
 
-## 开了端口的 server：21 份传输面
+## 开了端口的 server：22 份传输面
 
-有些 MCP server 不止跑 stdio：它们会顺带起 HTTP、SSE、WebSocket 或 metrics 监听。探针观察到开过端口的 21 个 server，它们的绑定地址与实际接受行为都记在 [`data/transport_surface.json`](data/transport_surface.json)（`python3 transport_surface.py`）。判定对照的是 server 自己说明的行为：写明 `--host 0.0.0.0` 的代理算 by_design；只绑回环却对陌生 `Host` 头正常应答的，算 finding。
+有些 MCP server 不止跑 stdio：它们会顺带起 HTTP、SSE、WebSocket 或 metrics 监听。探针观察到开过端口的 22 个 server，它们的绑定地址与实际接受行为都记在 [`data/transport_surface.json`](data/transport_surface.json)（`python3 transport_surface.py`）。判定对照的是 server 自己说明的行为：写明 `--host 0.0.0.0` 的代理算 by_design；只绑回环却对陌生 `Host` 头正常应答的，算 finding。
 
-- 21 个 server 开过端口：**finding 7、by_design 8、clean 4、needs_credentials 1、timeout 1**（`shadcn-mcp` 开了 `*:3176`，但该端口对 JSON-RPC 一律 404）。
-- **21 个里有 17 个不要求任何入站凭据。** 三个要求凭据：`firecrawl-mcp`、`@launchdarkly/mcp-server`（都只在回环，均 clean）与 `@aventurevc/mcp-server`（回环；要 API key 才能探到工具；外来 `Origin` → 403，是正面样例）；`outline-mcp-server` 以 env key 应答、无入站凭据；最后一个 `shadcn-mcp` 的端口从未回应过 MCP 请求，因此两边都没记。
-- 观察到 Host/Origin 守卫的 7 个；没有（或未记录）的 13 个；不适用 1 个。
-- 7 个 finding 都没有 Host/Origin 守卫，合计 **275 万周下载**——其中 270 万来自 `@modelcontextprotocol/server-pdf`。
+- 22 个 server 开过端口：**finding 8、by_design 8、clean 4、needs_credentials 1、timeout 1**（`shadcn-mcp` 开了 `*:3176`，但该端口对 JSON-RPC 一律 404）。
+- **22 个里有 17 个不要求任何入站凭据。** 三个要求凭据：`firecrawl-mcp`、`@launchdarkly/mcp-server`（都只在回环，均 clean）与 `@aventurevc/mcp-server`（回环；要 API key 才能探到工具；外来 `Origin` → 403，是正面样例）；`outline-mcp-server` 以 env key 应答、无入站凭据；最后一个 `shadcn-mcp` 的端口从未回应过 MCP 请求，因此两边都没记。
+- 观察到 Host/Origin 守卫的 8 个（其中 `@ivotoby/openapi-mcp-server` 拒绝 Origin 后直接崩溃）；没有（或未记录）的 13 个；不适用 1 个。
+- 7 个网络暴露类 finding 都没有 Host/Origin 守卫，合计 **275 万周下载**——其中 270 万来自 `@modelcontextprotocol/server-pdf`。第 8 个传输面 finding（`@ivotoby/openapi-mcp-server`，12,398/周）是另一种失效：有 Origin 白名单但不校验 Host，而且被拒的 Origin 会打崩进程。
 - by_design 一组多是本就对外监听的网关/适配器（`mcp-proxy` npm 与 PyPI、`mcpo`、`supergateway`、`markitdown-mcp`、`@llmindset/hf-mcp-server`、`agentation-mcp`、`@letoribo/mcp-graphql-enhanced`）。其中两个仍值得再看一眼：`mcpo` 会带着 `Allow-Credentials: true` 反射任意 Origin；`@letoribo/mcp-graphql-enhanced` 在回环上有 Host/Origin 守卫，但 `PORT` 把它挪到 `0.0.0.0` 后守卫就没了。
 
 为什么重要：监听地址不是全部。这里有两个 server 只绑回环，却照样应答陌生 `Host`；有一个网关绑 `*`，但非回环请求一律 403。要看守卫，不只看地址。

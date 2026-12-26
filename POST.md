@@ -12,7 +12,7 @@ Chinese version: [`POST.zh-CN.md`](POST.zh-CN.md)
 
 ## Show HN
 
-**Title:** Show HN: Mcpsmelt – I probed 980 MCP servers; 540 clean, 16 medium + 11 low, 383 untested
+**Title:** Show HN: Mcpsmelt – I probed 980 MCP servers; 539 clean, 17 medium + 11 low, 383 untested
 
 **Body:**
 
@@ -32,11 +32,11 @@ JSON-RPC transcript and a minimal repro.
 
 Current ledger (980 servers, 2026-12-23):
 
-- **540 clean (probed)** — including the reference implementations, `mcp-server-git`,
+- **539 clean (probed)** — including the reference implementations, `mcp-server-git`,
   `mcp-server-time`, `chrome-devtools-mcp` (3.7M/wk, 38 tools) and the top of the npm and PyPI
   download rosters. Clean means "nothing from these six probes", never "secure".
 
-- **27 findings: 16 medium + 11 low.** The medium ones fall into three shapes:
+- **28 findings: 17 medium + 11 low.** The medium ones fall into four shapes:
 
   1. **A network listener that should not be there.** `@modelcontextprotocol/server-pdf`
      (2.7M/wk) listens on `0.0.0.0:3001`, answers `initialize`/`tools/list` without auth, and
@@ -78,6 +78,16 @@ Current ledger (980 servers, 2026-12-23):
      `Access-Control-Allow-Origin: *`) answer `200` and an unauthenticated WebSocket upgrade
      gets `101`. Issue: DmitriyGolub/threejs-devtools-mcp#11.
 
+  4. **One rejected Origin crashes the server (HTTP mode).** `@ivotoby/openapi-mcp-server`
+     (12,398/wk, clean on stdio with a spec) in its opt-in `--transport http` mode binds loopback
+     `127.0.0.1:3000`, answers `initialize` with no inbound credential — and dies when a request
+     carries a non-loopback `Origin`: `403 Origin not allowed`, then an uncaught
+     `ERR_HTTP_HEADERS_SENT` (exit 1), because `src/transport/StreamableHttpServerTransport.ts:312`
+     discards the return value of `validateOrigin()` and the handler writes headers a second time.
+     A foreign `Host` alone is answered `200`; a foreign `Host` + `Origin`, or just an OPTIONS
+     preflight with a foreign `Origin`, crashes it. One request from any web page kills a running
+     HTTP-mode server. Issue: ivo-toby/mcp-openapi-server#117.
+
   The lows are a different story: **six servers ship tools the model cannot choose between**
   because every tool's `description` is an empty string — `@fanyangmeng/ghost-mcp` (9,978/wk,
   42 tools), `@rsdoctor/mcp-server` (6,406/wk, 1 of 15), `simple-loki-mcp` (3,034/wk, 3/3),
@@ -100,11 +110,13 @@ Current ledger (980 servers, 2026-12-23):
   42 credential-gated ones were re-run with dummy environment values and 22 of them
   handshook fine and were probed clean.
 
-**What came back from upstream so far.** Six issues are open and unanswered, so I am not
-claiming victory on any of them: modelcontextprotocol/ext-apps#912 (+ PR #913),
-roychri/mcp-server-asana#69, larksuite/lark-openapi-mcp#115,
+**What came back from upstream so far.** Fourteen reports are filed. Ten issues are open —
+nine with no reply so far: roychri/mcp-server-asana#69, larksuite/lark-openapi-mcp#115,
 DmitriyGolub/threejs-devtools-mcp#11, sujeet0414/Infy_mcp_playwright#2,
-timjuenemann/wikipedia-mcp#1. One was fixed inside 11 minutes: poe-code#805, after which
+timjuenemann/wikipedia-mcp#1, SmartBear/smartbear-mcp#829, reaatech/media-pipeline-mcp#157,
+sandy-mount/mcp-server#4, ivo-toby/mcp-openapi-server#117 — so I am not claiming victory on any
+of them. modelcontextprotocol/ext-apps#912 (+ PR #913) was closed by a maintainer on 2026-12-25
+with `main` and npm 2.2.0 unchanged. One was fixed inside 11 minutes: poe-code#805, after which
 `tiny-http-mcp-server@0.1.141` re-tests clean and the ledger keeps the before/after.
 
 A note on our own error: earlier we filed three "packaging break" issues
@@ -126,7 +138,7 @@ flawed reference server plus a fixed twin, so you can check that the probes dist
 
 ## r/mcp
 
-**Title:** I ran six behavioural probes against 980 MCP servers — 540 clean, 16 medium and 11 low, 383 untested
+**Title:** I ran six behavioural probes against 980 MCP servers — 539 clean, 17 medium and 11 low, 383 untested
 
 Same body as above, plus: "If you maintain a server and want it in the ledger, reply with the
 repo and the start command; I'll run it and publish the result either way, including clean."

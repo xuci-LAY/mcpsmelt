@@ -4,9 +4,9 @@
   "total_rows": 981,
   "servers": 980,
   "counts": {
-   "clean": 540,
-   "findings": 27,
-   "findings_medium": 16,
+   "clean": 539,
+   "findings": 28,
+   "findings_medium": 17,
    "findings_low": 11,
    "by_design": 30,
    "untested": 383,
@@ -265,10 +265,10 @@
    "ecosystem": "npm",
    "weekly_downloads": 12398,
    "tools": 2,
-   "verdict": "clean",
-   "severity": "",
-   "verdict_raw": "clean (probed)",
-   "note": "needs a spec: with `OPENAPI_SPEC_PATH` pointed at a local OpenAPI file it handshakes; its optional `--transport http` binds `127.0.0.1` only, answers `initialize` without auth (loopback-scoped) and sends no wildcard CORS header"
+   "verdict": "finding",
+   "severity": "medium",
+   "verdict_raw": "**finding (medium)**",
+   "note": "*with `--transport http` (1.18.0, loopback `127.0.0.1:3000`) the endpoint answers `initialize` with no inbound credential and sends no CORS header, but any request carrying a non-loopback `Origin` (POST or OPTIONS preflight) gets `403 Origin not allowed` and then crashes the process with an uncaught `ERR_HTTP_HEADERS_SENT` (exit 1): `validateOrigin()`'s return value is dropped at `src/transport/StreamableHttpServerTransport.ts:312`, so the handler goes on to write headers a second time; a foreign `Host` alone (no Origin) → 200; loopback Origin → 200; GET /health answers any Origin; any web page can kill a local HTTP-mode server with one request (no data exposure; stdio probing still clean, needs a spec)* — see `findings/ivotoby-openapi-mcp-server.transport.txt`, upstream issue ivo-toby/mcp-openapi-server#117"
   },
   {
    "server": "tiny-http-mcp-server",
