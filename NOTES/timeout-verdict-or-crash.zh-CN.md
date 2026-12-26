@@ -102,3 +102,24 @@
 又一行标成 `timeout` 的其实是入口写错了：`@sontoriyama/mcp-code-mode` 加上 `--serve-mcp` 才是 MCP server。这是这个桶里一直藏着的第三类“超时”：默认命令根本不是那个 server。另一个（`@sshadows/zendesk-mcp-server`）是缺凭据退出、还在 stderr 说了出来；`@lark-project/mcp` 和 `fetcher-mcp` 退出时没给有用信息。六个到 20 秒仍没有 `initialize` 回复。
 
 复跑记录在 `data/timeout_reprobe3.json`（10 行，29,885 次周下载：clean 1 / 6,109，exit 3 / 7,817，timeout 6 / 15,959）。账本行这里没有改。
+
+## 更新（10:00 UTC）——没有 Polarion 服务器 `polarion-mcp` 照样握手，没有 Podman `podman-mcp-server` 直接 panic
+
+前三批复跑之后，94 行 `timeout` 桶里剩下最重的 10 个 npm 包（合计 30,462 次周下载；`@contextstream/mcp-server` 和 `@sigmacomputing/slack-mcp-server` 跳过，因为账本备注已经写明原因），用同一个修好的 client：握手窗口 20 秒、外层封顶 66 秒、5 个并发。
+
+| 包 | 周下载 | 新结果 | 它说了什么 |
+|---|---|---|---|
+| `@sap/mdk-mcp-server` | 7,138 | 超时（20 秒） | — |
+| `podman-mcp-server` | 6,732 | 退出 rc=2 | Go panic：`no podman implementation available: api (not available), cli (not available)` |
+| `@workday/canvas-kit-mcp` | 3,830 | 外层封顶（66 秒） | 这里安装加启动太慢 |
+| `@superblocksteam/mcp-server` | 2,165 | 超时（20 秒） | — |
+| `polarion-mcp` | 1,992 | **clean**：握手 + 2 个工具 | `polarion-rest-api` 1.12.3；stderr 警告 `API_BASE_URL` 未设（占位地址 `https://polarion.example.com/polarion/rest/v1`）、`BEARER_TOKEN` 未设（不设的话每次工具调用都被拒） |
+| `renovate-mcp` | 1,819 | 超时（20 秒） | — |
+| `@memberjunction/ai-mcp-server` | 1,757 | 超时（20 秒） | — |
+| `@octanejs/mcp-server` | 1,734 | 退出 rc=0 | stderr 为空 |
+| `@procedures/mcp-dev-tools` | 1,674 | 超时（20 秒） | — |
+| `@mindstone/mcp-server-office` | 1,621 | 退出 rc=0 | stderr 为空 |
+
+`polarion-mcp` 在完全没配环境变量的情况下就完成了握手——工具要到调用时才失败，而 stderr 也明说了。`podman-mcp-server` 是运行时依赖这一类里最干净的样本：一个包着 Go 二进制的 npm 包装，panic 的第一行就写了原因。两个包一声不响地以 rc=0 退出。五个到 20 秒仍没有 `initialize` 回复，一个始终没越过外层封顶。
+
+复跑记录在 `data/timeout_reprobe4.json`（10 行，30,462 次周下载：clean 1 / 1,992，exit 3 / 10,087，timeout 5 / 14,553，外层封顶 1 / 3,830）。账本行这里没有改。
