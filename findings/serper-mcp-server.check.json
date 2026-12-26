@@ -1,7 +1,7 @@
 {
   "name": "serper-mcp-server",
   "cmd": "uvx --with 'mcp<2' serper-mcp-server",
-  "started": "2026-12-26T07:05:21Z",
+  "started": "2026-12-26T22:39:07Z",
   "ok": true,
   "findings": [
     {
@@ -9,7 +9,7 @@
       "severity": "medium",
       "subject": "tools/call",
       "detail": "unknown tool name returned a success result instead of JSON-RPC error -32602",
-      "evidence": "{\"jsonrpc\": \"2.0\", \"id\": 3, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"SERPER_API_KEY is empty!\"}], \"isError\": false}}"
+      "evidence": "{\"jsonrpc\": \"2.0\", \"id\": 3, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"Error: Tool mcpsmelt_tool_that_does_not_exist not found\"}], \"isError\": false}}"
     }
   ],
   "tools": [
@@ -73,6 +73,11 @@
   "protocol_version": "2025-06-18",
   "alive_at_end": true,
   "stderr_tail": [
+    "Downloading pydantic-core (2.2MiB)",
+    "Downloading aiohttp (1.8MiB)",
+    " Downloading pydantic-core",
+    " Downloading aiohttp",
+    "Installed 44 packages in 19ms",
     "Tool 'mcpsmelt_tool_that_does_not_exist' not listed, no validation will be performed"
   ],
   "transport_findings": [],
@@ -83,7 +88,7 @@
       "severity": "medium",
       "subject": "tools/call",
       "detail": "unknown tool name returned a success result instead of JSON-RPC error -32602",
-      "evidence": "{\"jsonrpc\": \"2.0\", \"id\": 3, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"SERPER_API_KEY is empty!\"}], \"isError\": false}}"
+      "evidence": "{\"jsonrpc\": \"2.0\", \"id\": 3, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"Error: Tool mcpsmelt_tool_that_does_not_exist not found\"}], \"isError\": false}}"
     }
   ]
 }
