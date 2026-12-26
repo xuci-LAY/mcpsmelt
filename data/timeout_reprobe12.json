@@ -1,0 +1,152 @@
+{
+  "generated_at": "2026-12-26T11:03:51Z",
+  "method": "npx -y <pkg>, initialize handshake timeout 90 s (round 1 used 35-55 s), check.py --timeout 90, 6 in parallel",
+  "scope": "the 12 heaviest npm rows still marked timeout after the third re-probe round (data/timeout_reprobe11.json); skipped already-retried rows and known dead-ends",
+  "rows": [
+    {
+      "server": "@procedures/mcp-dev-tools",
+      "cmd": "npx -y @procedures/mcp-dev-tools",
+      "weekly_downloads": 1674,
+      "outcome": "clean",
+      "error": "",
+      "tools": 154,
+      "seconds": 52.4,
+      "rc": 0,
+      "rechecked_at": "2026-12-26T11:01:52Z",
+      "cause": "clean: handshake ok"
+    },
+    {
+      "server": "jira-mcp-server",
+      "cmd": "npx -y jira-mcp-server",
+      "weekly_downloads": 1198,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "tools": null,
+      "seconds": 98.4,
+      "rc": 2,
+      "rechecked_at": "2026-12-26T11:02:38Z",
+      "cause": "still timeout: 90 s window + 60 s warm retry, stderr empty"
+    },
+    {
+      "server": "mssql-mcp-node",
+      "cmd": "npx -y mssql-mcp-node",
+      "weekly_downloads": 820,
+      "outcome": "clean",
+      "error": "",
+      "tools": 11,
+      "seconds": 34.0,
+      "rc": 0,
+      "rechecked_at": "2026-12-26T11:01:33Z",
+      "cause": "clean: handshake ok"
+    },
+    {
+      "server": "graphlit-mcp-server",
+      "cmd": "npx -y graphlit-mcp-server",
+      "weekly_downloads": 799,
+      "outcome": "clean",
+      "error": "",
+      "tools": 71,
+      "seconds": 71.3,
+      "rc": 0,
+      "rechecked_at": "2026-12-26T11:02:11Z",
+      "cause": "clean: handshake ok"
+    },
+    {
+      "server": "@tirdad/mcp-server",
+      "cmd": "npx -y @tirdad/mcp-server",
+      "weekly_downloads": 762,
+      "outcome": "exited",
+      "error": "server exited while waiting for initialize (rc=0)",
+      "tools": null,
+      "seconds": 28.6,
+      "rc": 2,
+      "rechecked_at": "2026-12-26T11:01:28Z",
+      "cause": "won't start: rc=0, stderr empty, exits before initialize"
+    },
+    {
+      "server": "joplin-mcp-server",
+      "cmd": "npx -y joplin-mcp-server",
+      "weekly_downloads": 587,
+      "outcome": "exited",
+      "error": "server exited while waiting for initialize (rc=1)",
+      "tools": null,
+      "seconds": 68.4,
+      "rc": 2,
+      "rechecked_at": "2026-12-26T11:02:08Z",
+      "cause": "won't start: npm install fails — notarget somamcp@^2.21.0 (ETARGET)"
+    },
+    {
+      "server": "mcp-server",
+      "cmd": "npx -y mcp-server",
+      "weekly_downloads": 392,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "tools": null,
+      "seconds": 100.4,
+      "rc": 2,
+      "rechecked_at": "2026-12-26T11:03:08Z",
+      "cause": "still timeout on stdio; while waiting it listened on 0.0.0.0:4333 and answered HTTP initialize without auth, ACAO * (transport medium) — see findings/mcp-server.check.json"
+    },
+    {
+      "server": "shadcn-mcp",
+      "cmd": "npx -y shadcn-mcp",
+      "weekly_downloads": 381,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "tools": null,
+      "seconds": 116.6,
+      "rc": 2,
+      "rechecked_at": "2026-12-26T11:03:30Z",
+      "cause": "still timeout on stdio; while waiting it listened on *:3176 (transport.bind_all medium) — see findings/shadcn-mcp.check.json"
+    },
+    {
+      "server": "@hashicorp/design-system-mcp",
+      "cmd": "npx -y @hashicorp/design-system-mcp",
+      "weekly_downloads": 349,
+      "outcome": "clean",
+      "error": "",
+      "tools": 6,
+      "seconds": 68.2,
+      "rc": 0,
+      "rechecked_at": "2026-12-26T11:03:00Z",
+      "cause": "clean: handshake ok"
+    },
+    {
+      "server": "@xyd-js/mcp-server",
+      "cmd": "npx -y @xyd-js/mcp-server",
+      "weekly_downloads": 271,
+      "outcome": "exited",
+      "error": "server exited while waiting for initialize (rc=2)",
+      "tools": null,
+      "seconds": 90.8,
+      "rc": 2,
+      "rechecked_at": "2026-12-26T11:03:39Z",
+      "cause": "won't start: rc=2 printing CLI usage (needs an API-definition argument)"
+    },
+    {
+      "server": "zan-mcp-server",
+      "cmd": "npx -y zan-mcp-server",
+      "weekly_downloads": 212,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "tools": null,
+      "seconds": 98.2,
+      "rc": 2,
+      "rechecked_at": "2026-12-26T11:03:49Z",
+      "cause": "still timeout: 90 s window + 60 s warm retry, stderr empty"
+    },
+    {
+      "server": "@oraichain/mcp-server",
+      "cmd": "npx -y @oraichain/mcp-server",
+      "weekly_downloads": 136,
+      "outcome": "exited",
+      "error": "server exited while waiting for initialize (rc=1)",
+      "tools": null,
+      "seconds": 73.0,
+      "rc": 2,
+      "rechecked_at": "2026-12-26T11:03:51Z",
+      "cause": "needs credentials: crashes at startup in cosmjs connectComet (RPC_URL undefined); README requires RPC_URL and MISTRAL_API_KEY"
+    }
+  ],
+  "note": "outcome is the handshake result from check.py; cause is the manual verdict after reading findings/<slug>.check.json (and a warm-cache 60 s stdio retry for the four rows left at timeout)."
+}

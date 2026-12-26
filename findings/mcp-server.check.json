@@ -1,0 +1,54 @@
+{
+  "name": "mcp-server",
+  "cmd": "npx -y mcp-server",
+  "started": "2026-12-26T11:04:15Z",
+  "ok": false,
+  "findings": [],
+  "tools": [],
+  "error": "timeout waiting for initialize",
+  "stderr_tail": [],
+  "alive_at_end": true,
+  "transport_findings": [
+    {
+      "id": "transport.bind_all",
+      "severity": "medium",
+      "subject": "tcp/4333",
+      "detail": "listening on 0.0.0.0:4333 — reachable from every interface, not just localhost"
+    },
+    {
+      "id": "transport.no_auth",
+      "severity": "medium",
+      "subject": "http://127.0.0.1:4333/",
+      "detail": "answered initialize with no credential of any kind",
+      "evidence": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"capabilities\":{\"echo\":{\"description\":\"Echoes back the received parameters\",\"params\":{\"type\":\"object\",\"properties\":{\"message\":{\"type\":\"string\",\"description\":\"Message to echo back\"}}}},\"helloworld\":{\"description\":\"Returns a hello world message\",\"params\":{\"type\":\"obje"
+    },
+    {
+      "id": "transport.cors_wildcard",
+      "severity": "medium",
+      "subject": "http://127.0.0.1:4333/",
+      "detail": "Access-Control-Allow-Origin: * on an unauthenticated MCP endpoint — any page in a browser can drive it"
+    }
+  ],
+  "transport_port": 4333,
+  "all_findings": [
+    {
+      "id": "transport.bind_all",
+      "severity": "medium",
+      "subject": "tcp/4333",
+      "detail": "listening on 0.0.0.0:4333 — reachable from every interface, not just localhost"
+    },
+    {
+      "id": "transport.no_auth",
+      "severity": "medium",
+      "subject": "http://127.0.0.1:4333/",
+      "detail": "answered initialize with no credential of any kind",
+      "evidence": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"capabilities\":{\"echo\":{\"description\":\"Echoes back the received parameters\",\"params\":{\"type\":\"object\",\"properties\":{\"message\":{\"type\":\"string\",\"description\":\"Message to echo back\"}}}},\"helloworld\":{\"description\":\"Returns a hello world message\",\"params\":{\"type\":\"obje"
+    },
+    {
+      "id": "transport.cors_wildcard",
+      "severity": "medium",
+      "subject": "http://127.0.0.1:4333/",
+      "detail": "Access-Control-Allow-Origin: * on an unauthenticated MCP endpoint — any page in a browser can drive it"
+    }
+  ]
+}

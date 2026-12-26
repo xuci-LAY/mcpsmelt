@@ -548,7 +548,7 @@ mobilebuildmcp,npm,4879,,wont_start,,won't start (not tested),prints CLI usage/h
 muckaway-ai-mcp,npm,9,,wont_start,,won't start (not tested),no executable after install — `npm error could not determine executable to run`
 nist-rmf-ai-mcp,npm,12,,wont_start,,won't start (not tested),no executable after install — `npm error could not determine executable to run`
 notebooklm-mcp-server,npm,407,,wont_start,,won't start (not tested),exits before handshake with no stderr
-mssql-mcp-node,npm,820,,timeout,,timeout (not tested),"no handshake within 40 s, process still alive"
+mssql-mcp-node,npm,820,11,clean,,clean (probed),recheck 2026-12-26 (90 s window): stdio → 11 tools (mssql-mcp-node 3.0.3); handshakes without a SQL Server connection
 mulesoft-mcp-server,npm,327,21,clean,,clean (probed),"with the `start` subcommand handshakes without credentials, 21 tools (mule-mcp 1.0.0)"
 mulmocast-mcp,npm,,,timeout,,timeout (not tested),"no handshake within 40 s, process still alive; only npm deprecation warning"
 multicluster-mcp-server,npm,132,3,clean,,clean (probed),"recheck 2026-12-26: handshake ok on stdio, 3 tools (0.1.3)"
@@ -624,7 +624,7 @@ resume-parser-ai-mcp,npm,12,,wont_start,,won't start (not tested),no executable 
 recipe-finder-ai-mcp,npm,9,,wont_start,,won't start (not tested),no executable after install — `npm error could not determine executable to run`
 raycast-mcp-server,npm,65,,wont_start,,won't start (not tested),crashes on load — `ERR_MODULE_NOT_FOUND` for `dist/tools.js`
 puppeteer-mcp-claude,npm,860,,wont_start,,won't start (not tested),prints install instructions (install.ps1 / installer) and exits instead of starting an MCP server
-shadcn-mcp,npm,381,,timeout,,timeout (not tested),"40 s without an `initialize` reply; process alive, no error output"
+shadcn-mcp,npm,381,,timeout,,timeout (not tested),recheck 2026-12-26 (90 s window + 60 s warm retry): no stdio handshake; process listens on *:3176 while waiting (transport.bind_all medium; findings/shadcn-mcp.check.json)
 renovate-mcp,npm,1819,19,clean,,clean (probed),recheck 2026-12-26 (90 s window): stdio → 19 tools (3.2.0)
 sonos-ts-mcp,npm,91,60,finding,medium,**finding (medium)**,"unknown tool `tools/call` returns a **success** result with text `Unknown tool: …` — no `isError`, not `-32602` (Case 007 pattern); npm metadata has no repository — see `findings/sonos-ts-mcp.check.json`"
 komodo-mcp-server,npm,667,88,clean,,clean (probed),
@@ -701,7 +701,7 @@ verdo-mcp,npm,,12,clean,,clean (probed),
 foundryvtt-mcp,npm,145,0,needs_credentials,,needs credentials (not tested),prints setup help and waits; requires `FOUNDRY_URL` and a `.env`
 taski-mcp-server,npm,144,0,needs_credentials,,needs credentials (not tested),`TASKI_TOKEN` (or `TASKI_EMAIL`+`TASKI_PASSWORD`) not set
 @sebastienrousseau/noyalib-mcp,npm,141,6,clean,,clean (probed),
-@oraichain/mcp-server,npm,136,0,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
+@oraichain/mcp-server,npm,136,,needs_credentials,,needs credentials (not tested),recheck 2026-12-26 (90 s window): crashes at startup — `TypeError: Cannot read properties of undefined (reading 'startsWith')` in cosmjs connectComet; README requires RPC_URL (and MISTRAL_API_KEY)
 @gheima/mcp,npm,136,0,needs_credentials,,needs credentials (not tested),`GHEIMA_API_KEY` not set (`gheima login`)
 @lostgradient/cinder-mcp,npm,134,4,clean,,clean (probed),
 @informatiktirol/anthrop.ops_mcp,npm,132,,needs_credentials,,needs credentials (not tested),recheck 2026-12-26: `REDMINE_URL environment variable is not set`
@@ -736,7 +736,7 @@ coding-mcp-server,npm,42,0,needs_credentials,,needs credentials (not tested),exi
 swagger-mcp-server,npm,36,,wont_start,,won't start (not tested),exits: `No config file provided. Exiting.`
 @ckalima/pipedrive-mcp-server,npm,280,123,clean,,clean (probed),
 @indigoprotocol/indigo-mcp,npm,278,69,clean,,clean (probed),
-@xyd-js/mcp-server,npm,271,0,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
+@xyd-js/mcp-server,npm,271,,wont_start,,won't start (not tested),recheck 2026-12-26 (90 s window): exits rc=2 printing CLI usage (--header / --tools / --read-only …); needs an API-definition argument
 mcp-trello,npm,267,0,needs_credentials,,needs credentials (not tested),exits before handshake: `Trello credentials are required. Provide them via config or set TRELLO_API_KEY and TRELLO_TOKEN environment variables.`
 newsnow-mcp-server,npm,253,0,needs_credentials,,needs credentials (not tested),exits before handshake: `BASE_URL is not set`
 @opentofu/opentofu-mcp-server,npm,253,5,clean,,clean (probed),
@@ -751,7 +751,7 @@ togello-mcp-server,npm,218,13,clean,,clean (probed),
 @borgresearch/odin-mcp,npm,217,0,needs_credentials,,needs credentials (not tested),exits before handshake: `ODIN_API_KEY is not set or invalid. Create one at Management > API Keys in the Odin dashboard.`
 google-search-console-mcp-server,npm,214,0,wont_start,,won't start (not tested),no executable after install — `npm error could not determine executable to run`
 @alonchat/mcp-server,npm,213,0,needs_credentials,,needs credentials (not tested),"exits before handshake: `No AlonChat credential is available for profile ""default"". Run alonchat auth login or set ALONCHAT_API_KEY.`"
-zan-mcp-server,npm,212,0,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
+zan-mcp-server,npm,212,0,timeout,,timeout (not tested),"recheck 2026-12-26 (90 s window + 60 s warm retry): timeout waiting for initialize, stderr empty"
 @vitus-labs/tools-mcp,npm,200,3,clean,,clean (probed),
 bamboo-mcp-server,npm,197,0,needs_credentials,,needs credentials (not tested),exits before handshake: `BAMBOO_URL environment variable is required`
 @burger-editor/mcp-server,npm,196,0,wont_start,,won't start (not tested),fails to parse under Node 22: `SyntaxError: Unexpected identifier '_processing'`
@@ -775,7 +775,7 @@ discogs-mcp-server,npm,405,0,needs_credentials,,needs credentials (not tested),e
 @abhaybabbar/retellai-mcp-server,npm,405,0,needs_credentials,,needs credentials (not tested),exits before handshake: `RETELL_API_KEY environment variable is required`
 slite-mcp-server,npm,403,0,needs_credentials,,needs credentials (not tested),exits before handshake: `Slite API key not provided. Please either pass it as an argument --api-key=$KEY or set the SLITE_API_KEY environment variable.`
 @takuhon/mcp,npm,395,0,wont_start,,won't start (not tested),no executable after install — `npm error could not determine executable to run`
-mcp-server,npm,392,0,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
+mcp-server,npm,392,0,timeout,,timeout (not tested),"recheck 2026-12-26 (90 s window + 60 s warm retry): no stdio handshake; process opens 0.0.0.0:4333 and answers `initialize` over HTTP with no credential and ACAO * (transport: bind_all/no_auth/cors_wildcard, medium; findings/mcp-server.check.json)"
 @topolo/mcp,npm,390,0,needs_credentials,,needs credentials (not tested),"exits before handshake: `TopoloMCP: no Topolo credential. Run 'topolo auth login', or set TOPOLO_API_KEY / TOPOLO_ACCESS_TOKEN.`"
 @clearlist/mcp-server,npm,387,31,clean,,clean (probed),
 real-browser-mcp-server,npm,376,,wont_start,,won't start (not tested),"recheck 2026-12-26: exits rc=1, no output; declares engines node >=24.0.0, host has 22.24 — cause not confirmed"
@@ -786,7 +786,7 @@ ollama-mcp-server,npm,367,9,clean,,clean (probed),
 mcp-server-apple-shortcuts,npm,359,2,clean,,clean (probed),
 @imenam/database-mcp,npm,359,6,clean,,clean (probed),
 @trishchuk/codex-mcp-tool,npm,353,13,clean,,clean (probed),
-@hashicorp/design-system-mcp,npm,349,0,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
+@hashicorp/design-system-mcp,npm,349,6,clean,,clean (probed),recheck 2026-12-26 (90 s window): stdio → 6 tools (serverInfo helios-design-system-mcp 0.2.3)
 @extentos/mcp-server,npm,345,36,clean,,clean (probed),
 @driflyte/mcp-server,npm,341,2,clean,,clean (probed),
 @noresponse/mcp,npm,337,,needs_credentials,,needs credentials (not tested),without NORESPONSE_API_KEY exits rc=0 silently; the README runs it as `@noresponse/mcp start`
@@ -809,7 +809,7 @@ blacksmith-mcp,npm,306,21,clean,,clean (probed),
 ast-mcp-server,npm,590,17,clean,,clean (probed),
 @remembrance-ai/mcp-server,npm,589,48,clean,,clean (probed),
 @tarve/mcp,npm,588,0,wont_start,,won't start (not tested),requires a positional argument: `tarve-mcp src/app.tsx`
-joplin-mcp-server,npm,587,0,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
+joplin-mcp-server,npm,587,,wont_start,,won't start (not tested),recheck 2026-12-26 (90 s window): npm install fails — notarget somamcp@^2.21.0 (ETARGET)
 @bucketeer/docs-local-mcp-server,npm,580,0,wont_start,,won't start (not tested),"bundled document index missing: `Document index not found or failed to load … Please run ""npm run build:index""`"
 @bit2me/mcp-server,npm,579,0,wont_start,,won't start (not tested),no executable after install — `npm error could not determine executable to run`
 @orellbuehler/holyarrs-mcp,npm,569,0,needs_credentials,,needs credentials (not tested),exits before handshake: `HOLYARRS_URL (or HOLYARRS_SERVER) and HOLYARRS_API_KEY environment variables are required`
@@ -846,10 +846,10 @@ node-red-mcp-server,npm,839,20,finding,low,**finding (low)**,"all **20 tools** h
 @companygraph/mcp-server,npm,839,0,wont_start,,won't start (not tested),no executable after install — `npm error could not determine executable to run`
 @lishenxydlgzs/aws-athena-mcp,npm,831,0,needs_credentials,,needs credentials (not tested),exits before handshake: `Error: OUTPUT_S3_PATH environment variable is required`
 @rockhopper-co/mcp-server,npm,813,0,needs_credentials,,needs credentials (not tested),exits before handshake: device-grant sign-in fails (`HTTP 503`) / set `ROCKHOPPER_TOKEN`
-graphlit-mcp-server,npm,799,0,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
+graphlit-mcp-server,npm,799,71,clean,,clean (probed),recheck 2026-12-26 (90 s window): stdio → 71 tools (Graphlit MCP Server 1.0.0)
 deepl-mcp-server,npm,798,0,needs_credentials,,needs credentials (not tested),exits before handshake: `DEEPL_API_KEY is not set`
 @raytio/mcp-server,npm,798,0,needs_credentials,,needs credentials (not tested),"exits before handshake: `Missing required configuration: agentUser.username, agentUser.password`"
-@tirdad/mcp-server,npm,762,0,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
+@tirdad/mcp-server,npm,762,,wont_start,,won't start (not tested),recheck 2026-12-26 (90 s window): exits rc=0 with empty stderr before initialize
 @robinbowes/unifi-mcp,npm,759,0,needs_credentials,,needs credentials (not tested),exits before handshake: `UNIFI_BASE_URL must be a valid URL; UNIFI_API_KEY is required`
 jaeger-mcp-server,npm,758,4,clean,,clean (probed),"with JAEGER_URL set (pointing at nothing) handshakes, 4 tools (0.1.0)"
 @macroforge/mcp-server,npm,749,,clean,,clean (probed),
@@ -884,7 +884,7 @@ mcp-server-sqlite-npx,npm,592,0,wont_start,,won't start (not tested),requires an
 @hugeicons/mcp-server,npm,1857,6,clean,,clean (probed),
 @crscreditapi/finstack-mcp-server,npm,1765,26,clean,,clean (probed),
 @octanejs/mcp-server,npm,1734,,wont_start,,won't start (not tested),"recheck 2026-12-26: exits rc=0, stderr empty"
-@procedures/mcp-dev-tools,npm,1674,,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
+@procedures/mcp-dev-tools,npm,1674,154,clean,,clean (probed),recheck 2026-12-26 (90 s window): stdio → 154 tools (serverInfo impl-mcp-dev 1.0.0)
 @zeplin/mcp-server,npm,1599,4,clean,,clean (probed),
 affine-mcp-server,npm,1572,,wont_start,,won't start (not tested),no executable after install — `npm error could not determine executable to run`
 @clipwright/mcp-server,npm,1561,,needs_credentials,,needs credentials (not tested),exits before handshake: `CLIPWRIGHT_API_KEY env var is required`
@@ -914,7 +914,7 @@ hyperbrowser-mcp,npm,875,10,clean,,clean (probed),
 electron-mcp-server,npm,870,,wont_start,,won't start (not tested),"launcher script fails under sh: `Syntax error: ""("" unexpected`"
 @testingbot/mcp-server,npm,862,71,clean,,clean (probed),recheck 2026-12-26 (90 s window): stdio → 71 tools (1.5.5)
 @greynoise/greynoise-mcp-server,npm,852,,needs_credentials,,needs credentials (not tested),exits before handshake: `API_KEY is required. Set it as an environment variable.`
-jira-mcp-server,npm,1198,,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
+jira-mcp-server,npm,1198,,timeout,,timeout (not tested),"recheck 2026-12-26 (90 s window + 60 s warm retry): timeout waiting for initialize, stderr empty"
 @kaneo/mcp,npm,1182,41,clean,,clean (probed),
 @infomaniak/mcp-server-mail,npm,1178,,needs_credentials,,needs credentials (not tested),exits before handshake: `Please set MAIL_TOKEN environment variable`
 @preceptai/mcp-server,npm,1165,14,clean,,clean (probed),

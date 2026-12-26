@@ -6,6 +6,21 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-26
 
+- **Fourth timeout re-verdict — 8 more `timeout` rows written back (`LEDGER.md`, `LEDGER.zh-CN.md`,
+  `data/ledger.csv`, `data/ledger.json`; evidence `data/timeout_reprobe12.json`).** Twelve more npm
+  `timeout` rows that had not been re-run were given a 90-second window. Four became `clean`:
+  `@procedures/mcp-dev-tools` (154 tools), `mssql-mcp-node` (11), `graphlit-mcp-server` (71),
+  `@hashicorp/design-system-mcp` (6), +3,642 downloads/week. Three became `won't start`:
+  `@tirdad/mcp-server` (exits rc=0, stderr empty), `joplin-mcp-server` (npm install fails —
+  notarget `somamcp@^2.21.0`), `@xyd-js/mcp-server` (exits rc=2 printing CLI usage), +1,620/week.
+  One became `needs_credentials`: `@oraichain/mcp-server` (crashes at startup in cosmjs
+  `connectComet`; README requires `RPC_URL` and `MISTRAL_API_KEY`), +136/week. `clean` 536 →
+  **540**, `won't start` 180 → **183**, `needs_credentials` 178 → **179**, `timeout` 31 → **23**
+  (79,887/week), untested 389 → **385** (39.2%; 7,785,969/week, 16.7%). `finding` 25, `by_design`
+  30 and `does not exist` 1 unchanged. Four stayed `timeout` at 90 s and a 60 s warm retry:
+  `jira-mcp-server`, `zan-mcp-server`, and two that listen on HTTP while the stdio client waits
+  (`mcp-server` on `0.0.0.0:4333` with no auth and ACAO `*`; `shadcn-mcp` on `*:3176`; both
+  already described in `NOTES/timeout-verdict-or-crash.md`).
 - **Third timeout re-verdict — 9 more `timeout` rows written back (`LEDGER.md`, `LEDGER.zh-CN.md`,
   `data/ledger.csv`, `data/ledger.json`; evidence `data/timeout_reprobe11.json`).** The 12 heaviest
   remaining npm `timeout` rows were re-run with a 90-second window (`@sap/mdk-mcp-server`,

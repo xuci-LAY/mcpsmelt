@@ -26,7 +26,7 @@
 
 直到 2026-12-26，我们的 stdio client 都会在 `queue.Queue.get()` 里等到整个探测窗口结束，然后抛 `timeout waiting for initialize`，期间不再看子进程是否还活着。于是第一秒就以 rc=1 退出的进程，被记成了 30–90 秒后的超时。`client.py` 的修法是按 0.25 秒切片轮询，先排空读线程已经入队的回复，进程一没立刻抛 `server exited while waiting for initialize (rc=1)`。`uvx django-mcp-server` 现在 0.5 秒返回，而不是 38 秒。
 
-写这篇笔记时账本里有 94 行 `timeout`（981 行的 9.6%，717,784 次周下载）；2026-12-26 三轮写回之后是 31 行（3.2%，85,285/周）。同样的提醒适用于它们：timeout 是探测结果，不是诊断。有空时会复跑最重的那些；`@smartbear/mcp`（装不上）和 `@phantom/mcp-server`（冷安装慢）就是复跑后结论改变的两个。
+写这篇笔记时账本里有 94 行 `timeout`（981 行的 9.6%，717,784 次周下载）；2026-12-26 四轮写回之后是 23 行（2.3%，79,887/周）。同样的提醒适用于它们：timeout 是探测结果，不是诊断。有空时会复跑最重的那些；`@smartbear/mcp`（装不上）和 `@phantom/mcp-server`（冷安装慢）就是复跑后结论改变的两个。
 
 ## 该拿走什么
 
@@ -291,3 +291,24 @@
 | `@memberjunction/ai-mcp-server` | 1,757 | 90 秒仍 timeout | stderr 为空 |
 
 九行改了判定（合计 117,635 周下载：`clean` +3 / 17,760，`won't start` +5 / 75,742，`needs_credentials` +1 / 24,133）。记录在 `data/timeout_reprobe11.json`。写回后账本剩 31 行 `timeout`（3.2%，85,285/周）、389 行未测（39.7%，7,789,611/周）。
+
+## 更新 —— 第四轮：再跑 12 行（90 秒窗口：4 clean、3 won't start、1 needs credentials、4 仍 timeout）
+
+第三轮写回后账本有 31 行 `timeout`。对其中尚未复跑过、下载量最高的 12 个 npm 包用同样的 90 秒握手窗口再跑一遍（6 路并行）；四个仍然沉默的用热缓存再跑了一次 60 秒。
+
+| 包 | 周下载 | 90 秒结果 | 说明 |
+|---|---:|---|---|
+| `@procedures/mcp-dev-tools` | 1,674 | **clean**：154 个工具 | serverInfo `impl-mcp-dev` 1.0.0 |
+| `mssql-mcp-node` | 820 | **clean**：11 个工具 | `mssql-mcp-node` 3.0.3，没有 SQL Server 连接也能列出工具 |
+| `graphlit-mcp-server` | 799 | **clean**：71 个工具 | `Graphlit MCP Server` 1.0.0 |
+| `@hashicorp/design-system-mcp` | 349 | **clean**：6 个工具 | serverInfo `helios-design-system-mcp` 0.2.3 |
+| `@tirdad/mcp-server` | 762 | rc=0 退出 | stderr 空，在 `initialize` 之前 → won't start |
+| `joplin-mcp-server` | 587 | npm 安装失败 | `notarget somamcp@^2.21.0`（ETARGET）→ won't start |
+| `@xyd-js/mcp-server` | 271 | rc=2 退出 | 打印 CLI 用法（`--header`、`--tools`、`--read-only` …），需要传入 API 定义参数 → won't start |
+| `@oraichain/mcp-server` | 136 | 启动即崩 | cosmjs `connectComet` 报 `TypeError: Cannot read properties of undefined (reading 'startsWith')`；README 要求 `RPC_URL`（及 `MISTRAL_API_KEY`）→ needs credentials |
+| `jira-mcp-server` | 1,198 | 90 秒 + 60 秒热缓存复跑仍 timeout | stderr 空 |
+| `mcp-server` | 392 | stdio 90 秒 + 60 秒均 timeout | 进程监听 `0.0.0.0:4333`，HTTP 上无需任何凭据即可答 `initialize` 且 `Access-Control-Allow-Origin: *`（transport medium：bind_all、no_auth、cors_wildcard）—— `findings/mcp-server.check.json` |
+| `shadcn-mcp` | 381 | stdio 90 秒 + 60 秒均 timeout | 等待期间监听 `*:3176`（transport medium：bind_all）—— `findings/shadcn-mcp.check.json` |
+| `zan-mcp-server` | 212 | 90 秒 + 60 秒均 timeout | stderr 空 |
+
+八行改了判定（合计 5,262 周下载：`clean` +4 / 3,642，`won't start` +3 / 1,620，`needs_credentials` +1 / 136）。记录在 `data/timeout_reprobe12.json`。写回后账本剩 23 行 `timeout`（2.3%，79,887/周）、385 行未测（39.2%，7,785,969/周）。这两个开了 HTTP 端口的暂不计入 finding：stdio 探针没完成握手，transport 审计单独放在 `data/transport_surface.json`。

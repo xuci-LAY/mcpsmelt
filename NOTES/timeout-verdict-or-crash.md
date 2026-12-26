@@ -26,7 +26,7 @@ Three of the six are libraries (uvx: "does not provide any executables") — a D
 
 Until 2026-12-26 our stdio client waited in `queue.Queue.get()` for the whole probe window and then raised `timeout waiting for initialize` without asking whether the child process was still alive. So a process that exited with rc=1 in the first second was recorded as a timeout after 30–90 s. The fix in `client.py` polls in 0.25 s slices, drains any reply the reader thread had already queued, and raises `server exited while waiting for initialize (rc=1)` as soon as the process is gone. `uvx django-mcp-server` now comes back in 0.5 s instead of 38 s.
 
-When this note was written the ledger had 94 `timeout` rows (9.6% of 981, 717,784 downloads/week); after the three 2026-12-26 write-backs it has 31 (3.2%, 85,285/week). The same caution applies to them: a timeout is a probe result, not a diagnosis. The heaviest ones are re-run when time allows; `@smartbear/mcp` (an install failure) and `@phantom/mcp-server` (a slow cold install) were two that changed on re-run.
+When this note was written the ledger had 94 `timeout` rows (9.6% of 981, 717,784 downloads/week); after the four 2026-12-26 write-backs it has 23 (2.3%, 79,887/week). The same caution applies to them: a timeout is a probe result, not a diagnosis. The heaviest ones are re-run when time allows; `@smartbear/mcp` (an install failure) and `@phantom/mcp-server` (a slow cold install) were two that changed on re-run.
 
 ## What to take from this
 
@@ -291,3 +291,24 @@ After the second write-back the ledger had 40 `timeout` rows. The 12 heaviest np
 | `@memberjunction/ai-mcp-server` | 1,757 | timeout at 90 s | stderr empty |
 
 Nine rows changed verdict (117,635 downloads/week: `clean` +3 / 17,760, `won't start` +5 / 75,742, `needs_credentials` +1 / 24,133). Recorded in `data/timeout_reprobe11.json`. After the write-back the ledger has 31 `timeout` rows (3.2%, 85,285/week) and 389 untested rows (39.7%, 7,789,611/week).
+
+## Update — fourth pass: 12 more rows with a 90 s window (4 clean, 3 won't start, 1 needs credentials, 4 still timeout)
+
+After the third write-back the ledger had 31 `timeout` rows. The 12 heaviest npm rows in the bucket that had not already been re-run were given the same 90 s handshake window (6 workers); the four still silent were retried once more for 60 s with a warm npx cache.
+
+| package | weekly downloads | 90 s result | what it says |
+|---|---:|---|---|
+| `@procedures/mcp-dev-tools` | 1,674 | **clean**: 154 tools | serverInfo `impl-mcp-dev` 1.0.0 |
+| `mssql-mcp-node` | 820 | **clean**: 11 tools | `mssql-mcp-node` 3.0.3, lists without a SQL Server connection |
+| `graphlit-mcp-server` | 799 | **clean**: 71 tools | `Graphlit MCP Server` 1.0.0 |
+| `@hashicorp/design-system-mcp` | 349 | **clean**: 6 tools | serverInfo `helios-design-system-mcp` 0.2.3 |
+| `@tirdad/mcp-server` | 762 | exits rc=0 | stderr empty, before `initialize` → won't start |
+| `joplin-mcp-server` | 587 | npm install fails | `notarget somamcp@^2.21.0` (ETARGET) → won't start |
+| `@xyd-js/mcp-server` | 271 | exits rc=2 | prints CLI usage (`--header`, `--tools`, `--read-only` …); needs an API-definition argument → won't start |
+| `@oraichain/mcp-server` | 136 | crashes at startup | `TypeError: Cannot read properties of undefined (reading 'startsWith')` in cosmjs `connectComet`; README requires `RPC_URL` (and `MISTRAL_API_KEY`) → needs credentials |
+| `jira-mcp-server` | 1,198 | timeout at 90 s + 60 s warm retry | stderr empty |
+| `mcp-server` | 392 | timeout on stdio at 90 s + 60 s | opens `0.0.0.0:4333` and answers `initialize` over HTTP with no credential and `Access-Control-Allow-Origin: *` (transport medium: bind_all, no_auth, cors_wildcard) — `findings/mcp-server.check.json` |
+| `shadcn-mcp` | 381 | timeout on stdio at 90 s + 60 s | listens on `*:3176` while waiting (transport medium: bind_all) — `findings/shadcn-mcp.check.json` |
+| `zan-mcp-server` | 212 | timeout at 90 s + 60 s | stderr empty |
+
+Eight rows changed verdict (5,262 downloads/week: `clean` +4 / 3,642, `won't start` +3 / 1,620, `needs_credentials` +1 / 136). Recorded in `data/timeout_reprobe12.json`. After the write-back the ledger has 23 `timeout` rows (2.3%, 79,887/week) and 385 untested rows (39.2%, 7,785,969/week). The two HTTP listeners are not counted as findings here: the stdio probe never completed a handshake, and the transport audit is kept separately in `data/transport_surface.json`.

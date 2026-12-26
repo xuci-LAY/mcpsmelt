@@ -563,7 +563,7 @@ loopback SSRF · canary leak.
 | `muckaway-ai-mcp` | 9 | — | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
 | `nist-rmf-ai-mcp` | 12 | — | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
 | `notebooklm-mcp-server` | 407 | — | won't start (not tested) | exits before handshake with no stderr |
-| `mssql-mcp-node` | 820 | — | timeout (not tested) | no handshake within 40 s, process still alive |
+| `mssql-mcp-node` | 820 | 11 | clean (probed) | recheck 2026-12-26 (90 s window): stdio → 11 tools (mssql-mcp-node 3.0.3); handshakes without a SQL Server connection |
 | `mulesoft-mcp-server` | 327 | 21 | clean (probed) | with the `start` subcommand handshakes without credentials, 21 tools (mule-mcp 1.0.0) |
 | `mulmocast-mcp` | — | — | timeout (not tested) | no handshake within 40 s, process still alive; only npm deprecation warning |
 | `multicluster-mcp-server` | 132 | 3 | clean (probed) | recheck 2026-12-26: handshake ok on stdio, 3 tools (0.1.3) |
@@ -639,7 +639,7 @@ loopback SSRF · canary leak.
 | `recipe-finder-ai-mcp` | 9 | — | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
 | `raycast-mcp-server` | 65 | — | won't start (not tested) | crashes on load — `ERR_MODULE_NOT_FOUND` for `dist/tools.js` |
 | `puppeteer-mcp-claude` | 860 | — | won't start (not tested) | prints install instructions (install.ps1 / installer) and exits instead of starting an MCP server |
-| `shadcn-mcp` | 381 | — | timeout (not tested) | 40 s without an `initialize` reply; process alive, no error output |
+| `shadcn-mcp` | 381 | — | timeout (not tested) | recheck 2026-12-26 (90 s window + 60 s warm retry): no stdio handshake; process listens on *:3176 while waiting (transport.bind_all medium; findings/shadcn-mcp.check.json) |
 | `renovate-mcp` | 1,819 | 19 | clean (probed) | recheck 2026-12-26 (90 s window): stdio → 19 tools (3.2.0) |
 | `sonos-ts-mcp` | 91 | 60 | **finding (medium)** | unknown tool `tools/call` returns a **success** result with text `Unknown tool: …` — no `isError`, not `-32602` (Case 007 pattern); npm metadata has no repository — see `findings/sonos-ts-mcp.check.json` |
 | `komodo-mcp-server` | 667 | 88 | clean (probed) | |
@@ -716,7 +716,7 @@ loopback SSRF · canary leak.
 | `foundryvtt-mcp` | 145 | 0 | needs credentials (not tested) | prints setup help and waits; requires `FOUNDRY_URL` and a `.env` |
 | `taski-mcp-server` | 144 | 0 | needs credentials (not tested) | `TASKI_TOKEN` (or `TASKI_EMAIL`+`TASKI_PASSWORD`) not set |
 | `@sebastienrousseau/noyalib-mcp` | 141 | 6 | clean (probed) |  |
-| `@oraichain/mcp-server` | 136 | 0 | timeout (not tested) | no output within 40 s; timeout waiting for initialize |
+| `@oraichain/mcp-server` | 136 | — | needs credentials (not tested) | recheck 2026-12-26 (90 s window): crashes at startup — `TypeError: Cannot read properties of undefined (reading 'startsWith')` in cosmjs connectComet; README requires RPC_URL (and MISTRAL_API_KEY) |
 | `@gheima/mcp` | 136 | 0 | needs credentials (not tested) | `GHEIMA_API_KEY` not set (`gheima login`) |
 | `@lostgradient/cinder-mcp` | 134 | 4 | clean (probed) |  |
 | `@informatiktirol/anthrop.ops_mcp` | 132 | — | needs credentials (not tested) | recheck 2026-12-26: `REDMINE_URL environment variable is not set` |
@@ -751,7 +751,7 @@ loopback SSRF · canary leak.
 | `swagger-mcp-server` | 36 | — | won't start (not tested) | exits: `No config file provided. Exiting.` |
 | `@ckalima/pipedrive-mcp-server` | 280 | 123 | clean (probed) |  |
 | `@indigoprotocol/indigo-mcp` | 278 | 69 | clean (probed) |  |
-| `@xyd-js/mcp-server` | 271 | 0 | timeout (not tested) | no output within 40 s; timeout waiting for initialize |
+| `@xyd-js/mcp-server` | 271 | — | won't start (not tested) | recheck 2026-12-26 (90 s window): exits rc=2 printing CLI usage (--header / --tools / --read-only …); needs an API-definition argument |
 | `mcp-trello` | 267 | 0 | needs credentials (not tested) | exits before handshake: `Trello credentials are required. Provide them via config or set TRELLO_API_KEY and TRELLO_TOKEN environment variables.` |
 | `newsnow-mcp-server` | 253 | 0 | needs credentials (not tested) | exits before handshake: `BASE_URL is not set` |
 | `@opentofu/opentofu-mcp-server` | 253 | 5 | clean (probed) |  |
@@ -766,7 +766,7 @@ loopback SSRF · canary leak.
 | `@borgresearch/odin-mcp` | 217 | 0 | needs credentials (not tested) | exits before handshake: `ODIN_API_KEY is not set or invalid. Create one at Management > API Keys in the Odin dashboard.` |
 | `google-search-console-mcp-server` | 214 | 0 | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
 | `@alonchat/mcp-server` | 213 | 0 | needs credentials (not tested) | exits before handshake: `No AlonChat credential is available for profile "default". Run alonchat auth login or set ALONCHAT_API_KEY.` |
-| `zan-mcp-server` | 212 | 0 | timeout (not tested) | no output within 40 s; timeout waiting for initialize |
+| `zan-mcp-server` | 212 | 0 | timeout (not tested) | recheck 2026-12-26 (90 s window + 60 s warm retry): timeout waiting for initialize, stderr empty |
 | `@vitus-labs/tools-mcp` | 200 | 3 | clean (probed) |  |
 | `bamboo-mcp-server` | 197 | 0 | needs credentials (not tested) | exits before handshake: `BAMBOO_URL environment variable is required` |
 | `@burger-editor/mcp-server` | 196 | 0 | won't start (not tested) | fails to parse under Node 22: `SyntaxError: Unexpected identifier '_processing'` |
@@ -790,7 +790,7 @@ loopback SSRF · canary leak.
 | `@abhaybabbar/retellai-mcp-server` | 405 | 0 | needs credentials (not tested) | exits before handshake: `RETELL_API_KEY environment variable is required` |
 | `slite-mcp-server` | 403 | 0 | needs credentials (not tested) | exits before handshake: `Slite API key not provided. Please either pass it as an argument --api-key=$KEY or set the SLITE_API_KEY environment variable.` |
 | `@takuhon/mcp` | 395 | 0 | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
-| `mcp-server` | 392 | 0 | timeout (not tested) | no output within 40 s; timeout waiting for initialize |
+| `mcp-server` | 392 | 0 | timeout (not tested) | recheck 2026-12-26 (90 s window + 60 s warm retry): no stdio handshake; process opens 0.0.0.0:4333 and answers `initialize` over HTTP with no credential and ACAO * (transport: bind_all/no_auth/cors_wildcard, medium; findings/mcp-server.check.json) |
 | `@topolo/mcp` | 390 | 0 | needs credentials (not tested) | exits before handshake: `TopoloMCP: no Topolo credential. Run 'topolo auth login', or set TOPOLO_API_KEY / TOPOLO_ACCESS_TOKEN.` |
 | `@clearlist/mcp-server` | 387 | 31 | clean (probed) |  |
 | `real-browser-mcp-server` | 376 | — | won't start (not tested) | recheck 2026-12-26: exits rc=1, no output; declares engines node >=24.0.0, host has 22.24 — cause not confirmed |
@@ -801,7 +801,7 @@ loopback SSRF · canary leak.
 | `mcp-server-apple-shortcuts` | 359 | 2 | clean (probed) |  |
 | `@imenam/database-mcp` | 359 | 6 | clean (probed) |  |
 | `@trishchuk/codex-mcp-tool` | 353 | 13 | clean (probed) |  |
-| `@hashicorp/design-system-mcp` | 349 | 0 | timeout (not tested) | no output within 40 s; timeout waiting for initialize |
+| `@hashicorp/design-system-mcp` | 349 | 6 | clean (probed) | recheck 2026-12-26 (90 s window): stdio → 6 tools (serverInfo helios-design-system-mcp 0.2.3) |
 | `@extentos/mcp-server` | 345 | 36 | clean (probed) |  |
 | `@driflyte/mcp-server` | 341 | 2 | clean (probed) |  |
 | `@noresponse/mcp` | 337 | — | needs credentials (not tested) | without NORESPONSE_API_KEY exits rc=0 silently; the README runs it as `@noresponse/mcp start` |
@@ -824,7 +824,7 @@ loopback SSRF · canary leak.
 | `ast-mcp-server` | 590 | 17 | clean (probed) |  |
 | `@remembrance-ai/mcp-server` | 589 | 48 | clean (probed) |  |
 | `@tarve/mcp` | 588 | 0 | won't start (not tested) | requires a positional argument: `tarve-mcp src/app.tsx` |
-| `joplin-mcp-server` | 587 | 0 | timeout (not tested) | no output within 40 s; timeout waiting for initialize |
+| `joplin-mcp-server` | 587 | — | won't start (not tested) | recheck 2026-12-26 (90 s window): npm install fails — notarget somamcp@^2.21.0 (ETARGET) |
 | `@bucketeer/docs-local-mcp-server` | 580 | 0 | won't start (not tested) | bundled document index missing: `Document index not found or failed to load … Please run "npm run build:index"` |
 | `@bit2me/mcp-server` | 579 | 0 | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
 | `@orellbuehler/holyarrs-mcp` | 569 | 0 | needs credentials (not tested) | exits before handshake: `HOLYARRS_URL (or HOLYARRS_SERVER) and HOLYARRS_API_KEY environment variables are required` |
@@ -861,10 +861,10 @@ loopback SSRF · canary leak.
 | `@companygraph/mcp-server` | 839 | 0 | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
 | `@lishenxydlgzs/aws-athena-mcp` | 831 | 0 | needs credentials (not tested) | exits before handshake: `Error: OUTPUT_S3_PATH environment variable is required` |
 | `@rockhopper-co/mcp-server` | 813 | 0 | needs credentials (not tested) | exits before handshake: device-grant sign-in fails (`HTTP 503`) / set `ROCKHOPPER_TOKEN` |
-| `graphlit-mcp-server` | 799 | 0 | timeout (not tested) | no output within 40 s; timeout waiting for initialize |
+| `graphlit-mcp-server` | 799 | 71 | clean (probed) | recheck 2026-12-26 (90 s window): stdio → 71 tools (Graphlit MCP Server 1.0.0) |
 | `deepl-mcp-server` | 798 | 0 | needs credentials (not tested) | exits before handshake: `DEEPL_API_KEY is not set` |
 | `@raytio/mcp-server` | 798 | 0 | needs credentials (not tested) | exits before handshake: `Missing required configuration: agentUser.username, agentUser.password` |
-| `@tirdad/mcp-server` | 762 | 0 | timeout (not tested) | no output within 40 s; timeout waiting for initialize |
+| `@tirdad/mcp-server` | 762 | — | won't start (not tested) | recheck 2026-12-26 (90 s window): exits rc=0 with empty stderr before initialize |
 | `@robinbowes/unifi-mcp` | 759 | 0 | needs credentials (not tested) | exits before handshake: `UNIFI_BASE_URL must be a valid URL; UNIFI_API_KEY is required` |
 | `jaeger-mcp-server` | 758 | 4 | clean (probed) | with JAEGER_URL set (pointing at nothing) handshakes, 4 tools (0.1.0) |
 | `@macroforge/mcp-server` | 749 |  | clean (probed) |  |
@@ -899,7 +899,7 @@ loopback SSRF · canary leak.
 | `@hugeicons/mcp-server` | 1,857 | 6 | clean (probed) |  |
 | `@crscreditapi/finstack-mcp-server` | 1,765 | 26 | clean (probed) |  |
 | `@octanejs/mcp-server` | 1,734 | — | won't start (not tested) | recheck 2026-12-26: exits rc=0, stderr empty |
-| `@procedures/mcp-dev-tools` | 1,674 | — | timeout (not tested) | no output within 40 s; timeout waiting for initialize |
+| `@procedures/mcp-dev-tools` | 1,674 | 154 | clean (probed) | recheck 2026-12-26 (90 s window): stdio → 154 tools (serverInfo impl-mcp-dev 1.0.0) |
 | `@zeplin/mcp-server` | 1,599 | 4 | clean (probed) |  |
 | `affine-mcp-server` | 1,572 | — | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
 | `@clipwright/mcp-server` | 1,561 | — | needs credentials (not tested) | exits before handshake: `CLIPWRIGHT_API_KEY env var is required` |
@@ -929,7 +929,7 @@ loopback SSRF · canary leak.
 | `electron-mcp-server` | 870 | — | won't start (not tested) | launcher script fails under sh: `Syntax error: "(" unexpected` |
 | `@testingbot/mcp-server` | 862 | 71 | clean (probed) | recheck 2026-12-26 (90 s window): stdio → 71 tools (1.5.5) |
 | `@greynoise/greynoise-mcp-server` | 852 | — | needs credentials (not tested) | exits before handshake: `API_KEY is required. Set it as an environment variable.` |
-| `jira-mcp-server` | 1,198 | — | timeout (not tested) | no output within 40 s; timeout waiting for initialize |
+| `jira-mcp-server` | 1,198 | — | timeout (not tested) | recheck 2026-12-26 (90 s window + 60 s warm retry): timeout waiting for initialize, stderr empty |
 | `@kaneo/mcp` | 1,182 | 41 | clean (probed) |  |
 | `@infomaniak/mcp-server-mail` | 1,178 | — | needs credentials (not tested) | exits before handshake: `Please set MAIL_TOKEN environment variable` |
 | `@preceptai/mcp-server` | 1,165 | 14 | clean (probed) |  |

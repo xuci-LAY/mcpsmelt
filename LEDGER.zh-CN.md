@@ -561,7 +561,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `muckaway-ai-mcp` | 9 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `nist-rmf-ai-mcp` | 12 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `notebooklm-mcp-server` | 407 | — | won't start（未测） | 握手前退出，无 stderr |
-| `mssql-mcp-node` | 820 | — | timeout（未测） | 40 秒内无握手，进程仍存活 |
+| `mssql-mcp-node` | 820 | 11 | clean（已探针） | 2026-12-26 复跑（90 秒窗口）：stdio → 11 个工具（mssql-mcp-node 3.0.3），无 SQL Server 连接也能握手 |
 | `mulesoft-mcp-server` | 327 | 21 | clean（已探针） | 用 `start` 子命令可不带凭据握手，21 工具（mule-mcp 1.0.0） |
 | `mulmocast-mcp` | — | — | timeout（未测） | 40 秒内无握手，进程仍存活；stderr 只有 npm 弃用警告 |
 | `multicluster-mcp-server` | 132 | 3 | clean（已探针） | 复测 2026-12-26：stdio 握手成功，3 工具（0.1.3） |
@@ -637,7 +637,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `recipe-finder-ai-mcp` | 9 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `raycast-mcp-server` | 65 | — | won't start（未测） | 加载即崩——`ERR_MODULE_NOT_FOUND`（缺 `dist/tools.js`） |
 | `puppeteer-mcp-claude` | 860 | — | won't start（未测） | 打印安装指引（install.ps1 / installer）后退出，未启动 MCP server |
-| `shadcn-mcp` | 381 | — | timeout（未测） | 40 秒无 `initialize` 回复；进程存活、无报错输出 |
+| `shadcn-mcp` | 381 | — | timeout（未测） | 2026-12-26 复跑（90 秒窗口 + 缓存热后 60 秒）：stdio 无握手；等待期间进程监听 *:3176（transport.bind_all medium；findings/shadcn-mcp.check.json） |
 | `renovate-mcp` | 1,819 | 19 | clean（已探针） | 2026-12-26 复跑（90 秒窗口）：stdio → 19 个工具（3.2.0） |
 | `sonos-ts-mcp` | 91 | 60 | **finding (medium)** | 未知工具 `tools/call` 返回**成功**结果，文本 `Unknown tool: …`——无 `isError`、非 `-32602`（Case 007 模式）；npm 元数据无仓库地址——见 `findings/sonos-ts-mcp.check.json` |
 | `komodo-mcp-server` | 667 | 88 | clean（已探测） | |
@@ -714,7 +714,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `foundryvtt-mcp` | 145 | 0 | needs credentials（未测） | 打印配置帮助并等待；需要 `FOUNDRY_URL` 与 `.env` |
 | `taski-mcp-server` | 144 | 0 | needs credentials（未测） | 未设置 `TASKI_TOKEN`（或 `TASKI_EMAIL`+`TASKI_PASSWORD`） |
 | `@sebastienrousseau/noyalib-mcp` | 141 | 6 | clean（已探测） |  |
-| `@oraichain/mcp-server` | 136 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `@oraichain/mcp-server` | 136 | — | needs credentials（未测） | 2026-12-26 复跑（90 秒窗口）：启动崩溃 —— cosmjs connectComet 报 `TypeError: Cannot read properties of undefined (reading 'startsWith')`；README 要求设置 RPC_URL（及 MISTRAL_API_KEY） |
 | `@gheima/mcp` | 136 | 0 | needs credentials（未测） | 未设置 `GHEIMA_API_KEY`（`gheima login`） |
 | `@lostgradient/cinder-mcp` | 134 | 4 | clean（已探测） |  |
 | `@informatiktirol/anthrop.ops_mcp` | 132 | — | needs credentials（未测） | 复测 2026-12-26：`REDMINE_URL environment variable is not set` |
@@ -749,7 +749,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `swagger-mcp-server` | 36 | — | won't start（未测） | 退出：`No config file provided. Exiting.` |
 | `@ckalima/pipedrive-mcp-server` | 280 | 123 | clean（已探测） |  |
 | `@indigoprotocol/indigo-mcp` | 278 | 69 | clean（已探测） |  |
-| `@xyd-js/mcp-server` | 271 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `@xyd-js/mcp-server` | 271 | — | won't start（未测） | 2026-12-26 复跑（90 秒窗口）：rc=2 退出并打印 CLI 用法（--header / --tools / --read-only …），需要传入 API 定义参数 |
 | `mcp-trello` | 267 | 0 | needs credentials（未测） | 握手前退出：`Trello credentials are required. Provide them via config or set TRELLO_API_KEY and TRELLO_TOKEN environment variables.` |
 | `newsnow-mcp-server` | 253 | 0 | needs credentials（未测） | 握手前退出：`BASE_URL is not set` |
 | `@opentofu/opentofu-mcp-server` | 253 | 5 | clean（已探测） |  |
@@ -764,7 +764,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@borgresearch/odin-mcp` | 217 | 0 | needs credentials（未测） | 握手前退出：`ODIN_API_KEY is not set or invalid. Create one at Management > API Keys in the Odin dashboard.` |
 | `google-search-console-mcp-server` | 214 | 0 | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `@alonchat/mcp-server` | 213 | 0 | needs credentials（未测） | 握手前退出：`No AlonChat credential is available for profile "default". Run alonchat auth login or set ALONCHAT_API_KEY.` |
-| `zan-mcp-server` | 212 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `zan-mcp-server` | 212 | 0 | timeout（未测） | 2026-12-26 复跑（90 秒窗口 + 缓存热后 60 秒）：initialize 超时，stderr 空 |
 | `@vitus-labs/tools-mcp` | 200 | 3 | clean（已探测） |  |
 | `bamboo-mcp-server` | 197 | 0 | needs credentials（未测） | 握手前退出：`BAMBOO_URL environment variable is required` |
 | `@burger-editor/mcp-server` | 196 | 0 | won't start（未测） | Node 22 下解析失败：`SyntaxError: Unexpected identifier '_processing'` |
@@ -788,7 +788,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@abhaybabbar/retellai-mcp-server` | 405 | 0 | needs credentials（未测） | 握手前退出：`RETELL_API_KEY environment variable is required` |
 | `slite-mcp-server` | 403 | 0 | needs credentials（未测） | 握手前退出：`Slite API key not provided. Please either pass it as an argument --api-key=$KEY or set the SLITE_API_KEY environment variable.` |
 | `@takuhon/mcp` | 395 | 0 | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
-| `mcp-server` | 392 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `mcp-server` | 392 | 0 | timeout（未测） | 2026-12-26 复跑（90 秒窗口 + 缓存热后 60 秒）：stdio 无握手；进程监听 0.0.0.0:4333，HTTP 上无需任何凭据即可答 initialize 且 ACAO *（transport：bind_all/no_auth/cors_wildcard，medium；findings/mcp-server.check.json） |
 | `@topolo/mcp` | 390 | 0 | needs credentials（未测） | 握手前退出：`TopoloMCP: no Topolo credential. Run 'topolo auth login', or set TOPOLO_API_KEY / TOPOLO_ACCESS_TOKEN.` |
 | `@clearlist/mcp-server` | 387 | 31 | clean（已探测） |  |
 | `real-browser-mcp-server` | 376 | — | won't start（未测） | 复测 2026-12-26：rc=1 无输出；声明 engines node >=24.0.0，宿主是 22.24 —— 原因未确认 |
@@ -799,7 +799,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `mcp-server-apple-shortcuts` | 359 | 2 | clean（已探测） |  |
 | `@imenam/database-mcp` | 359 | 6 | clean（已探测） |  |
 | `@trishchuk/codex-mcp-tool` | 353 | 13 | clean（已探测） |  |
-| `@hashicorp/design-system-mcp` | 349 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `@hashicorp/design-system-mcp` | 349 | 6 | clean（已探针） | 2026-12-26 复跑（90 秒窗口）：stdio → 6 个工具（serverInfo helios-design-system-mcp 0.2.3） |
 | `@extentos/mcp-server` | 345 | 36 | clean（已探测） |  |
 | `@driflyte/mcp-server` | 341 | 2 | clean（已探测） |  |
 | `@noresponse/mcp` | 337 | — | needs credentials（未测） | 不设 NORESPONSE_API_KEY 时静默 rc=0；README 里的用法是 `@noresponse/mcp start` |
@@ -822,7 +822,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `ast-mcp-server` | 590 | 17 | clean（已探测） |  |
 | `@remembrance-ai/mcp-server` | 589 | 48 | clean（已探测） |  |
 | `@tarve/mcp` | 588 | 0 | won't start（未测） | 需要位置参数：`tarve-mcp src/app.tsx` |
-| `joplin-mcp-server` | 587 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `joplin-mcp-server` | 587 | — | won't start（未测） | 2026-12-26 复跑（90 秒窗口）：npm 安装失败 —— notarget somamcp@^2.21.0（ETARGET） |
 | `@bucketeer/docs-local-mcp-server` | 580 | 0 | won't start（未测） | 缺内置文档索引：`Document index not found or failed to load … Please run "npm run build:index"` |
 | `@bit2me/mcp-server` | 579 | 0 | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `@orellbuehler/holyarrs-mcp` | 569 | 0 | needs credentials（未测） | 握手前退出：`HOLYARRS_URL (or HOLYARRS_SERVER) and HOLYARRS_API_KEY environment variables are required` |
@@ -859,10 +859,10 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@companygraph/mcp-server` | 839 | 0 | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `@lishenxydlgzs/aws-athena-mcp` | 831 | 0 | needs credentials（未测） | 握手前退出：`Error: OUTPUT_S3_PATH environment variable is required` |
 | `@rockhopper-co/mcp-server` | 813 | 0 | needs credentials（未测） | 握手前退出：device-grant 登录失败（`HTTP 503`）/ 需设置 `ROCKHOPPER_TOKEN` |
-| `graphlit-mcp-server` | 799 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `graphlit-mcp-server` | 799 | 71 | clean（已探针） | 2026-12-26 复跑（90 秒窗口）：stdio → 71 个工具（Graphlit MCP Server 1.0.0） |
 | `deepl-mcp-server` | 798 | 0 | needs credentials（未测） | 握手前退出：`DEEPL_API_KEY is not set` |
 | `@raytio/mcp-server` | 798 | 0 | needs credentials（未测） | 握手前退出：`Missing required configuration: agentUser.username, agentUser.password` |
-| `@tirdad/mcp-server` | 762 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `@tirdad/mcp-server` | 762 | — | won't start（未测） | 2026-12-26 复跑（90 秒窗口）：initialize 之前 rc=0 退出，stderr 空 |
 | `@robinbowes/unifi-mcp` | 759 | 0 | needs credentials（未测） | 握手前退出：`UNIFI_BASE_URL must be a valid URL; UNIFI_API_KEY is required` |
 | `jaeger-mcp-server` | 758 | 4 | clean（已探针） | 设了 JAEGER_URL（指向空处）后可握手，4 工具（0.1.0） |
 | `@macroforge/mcp-server` | 749 |  | clean（已探测） |  |
@@ -897,7 +897,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@hugeicons/mcp-server` | 1,857 | 6 | clean（已探测） |  |
 | `@crscreditapi/finstack-mcp-server` | 1,765 | 26 | clean（已探测） |  |
 | `@octanejs/mcp-server` | 1,734 | — | won't start（未测） | 复测 2026-12-26：rc=0 退出，stderr 无输出 |
-| `@procedures/mcp-dev-tools` | 1,674 | — | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `@procedures/mcp-dev-tools` | 1,674 | 154 | clean（已探针） | 2026-12-26 复跑（90 秒窗口）：stdio → 154 个工具（serverInfo impl-mcp-dev 1.0.0） |
 | `@zeplin/mcp-server` | 1,599 | 4 | clean（已探测） |  |
 | `affine-mcp-server` | 1,572 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `@clipwright/mcp-server` | 1,561 | — | needs credentials（未测） | 握手前退出：`CLIPWRIGHT_API_KEY env var is required` |
@@ -927,7 +927,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `electron-mcp-server` | 870 | — | won't start（未测） | 启动脚本在 sh 下报错：`Syntax error: "(" unexpected` |
 | `@testingbot/mcp-server` | 862 | 71 | clean（已探针） | 2026-12-26 复跑（90 秒窗口）：stdio → 71 个工具（1.5.5） |
 | `@greynoise/greynoise-mcp-server` | 852 | — | needs credentials（未测） | 握手前退出：`API_KEY is required. Set it as an environment variable.` |
-| `jira-mcp-server` | 1,198 | — | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `jira-mcp-server` | 1,198 | — | timeout（未测） | 2026-12-26 复跑（90 秒窗口 + 缓存热后 60 秒）：initialize 超时，stderr 空 |
 | `@kaneo/mcp` | 1,182 | 41 | clean（已探测） |  |
 | `@infomaniak/mcp-server-mail` | 1,178 | — | needs credentials（未测） | 握手前退出：`Please set MAIL_TOKEN environment variable` |
 | `@preceptai/mcp-server` | 1,165 | 14 | clean（已探测） |  |

@@ -4,15 +4,15 @@
   "total_rows": 981,
   "servers": 980,
   "counts": {
-   "clean": 536,
+   "clean": 540,
    "findings": 25,
    "findings_medium": 15,
    "findings_low": 10,
    "by_design": 30,
-   "untested": 389,
-   "needs_credentials": 178,
-   "wont_start": 180,
-   "timeout": 31,
+   "untested": 385,
+   "needs_credentials": 179,
+   "wont_start": 183,
+   "timeout": 23,
    "does_not_exist": 1
   },
   "weekly_downloads_sum_of_listed_rows": 46551579,
@@ -5514,11 +5514,11 @@
    "server": "mssql-mcp-node",
    "ecosystem": "npm",
    "weekly_downloads": 820,
-   "tools": null,
-   "verdict": "timeout",
+   "tools": 11,
+   "verdict": "clean",
    "severity": "",
-   "verdict_raw": "timeout (not tested)",
-   "note": "no handshake within 40 s, process still alive"
+   "verdict_raw": "clean (probed)",
+   "note": "recheck 2026-12-26 (90 s window): stdio → 11 tools (mssql-mcp-node 3.0.3); handshakes without a SQL Server connection"
   },
   {
    "server": "mulesoft-mcp-server",
@@ -6278,7 +6278,7 @@
    "verdict": "timeout",
    "severity": "",
    "verdict_raw": "timeout (not tested)",
-   "note": "40 s without an `initialize` reply; process alive, no error output"
+   "note": "recheck 2026-12-26 (90 s window + 60 s warm retry): no stdio handshake; process listens on *:3176 while waiting (transport.bind_all medium; findings/shadcn-mcp.check.json)"
   },
   {
    "server": "renovate-mcp",
@@ -7044,11 +7044,11 @@
    "server": "@oraichain/mcp-server",
    "ecosystem": "npm",
    "weekly_downloads": 136,
-   "tools": 0,
-   "verdict": "timeout",
+   "tools": null,
+   "verdict": "needs_credentials",
    "severity": "",
-   "verdict_raw": "timeout (not tested)",
-   "note": "no output within 40 s; timeout waiting for initialize"
+   "verdict_raw": "needs credentials (not tested)",
+   "note": "recheck 2026-12-26 (90 s window): crashes at startup — `TypeError: Cannot read properties of undefined (reading 'startsWith')` in cosmjs connectComet; README requires RPC_URL (and MISTRAL_API_KEY)"
   },
   {
    "server": "@gheima/mcp",
@@ -7394,11 +7394,11 @@
    "server": "@xyd-js/mcp-server",
    "ecosystem": "npm",
    "weekly_downloads": 271,
-   "tools": 0,
-   "verdict": "timeout",
+   "tools": null,
+   "verdict": "wont_start",
    "severity": "",
-   "verdict_raw": "timeout (not tested)",
-   "note": "no output within 40 s; timeout waiting for initialize"
+   "verdict_raw": "won't start (not tested)",
+   "note": "recheck 2026-12-26 (90 s window): exits rc=2 printing CLI usage (--header / --tools / --read-only …); needs an API-definition argument"
   },
   {
    "server": "mcp-trello",
@@ -7548,7 +7548,7 @@
    "verdict": "timeout",
    "severity": "",
    "verdict_raw": "timeout (not tested)",
-   "note": "no output within 40 s; timeout waiting for initialize"
+   "note": "recheck 2026-12-26 (90 s window + 60 s warm retry): timeout waiting for initialize, stderr empty"
   },
   {
    "server": "@vitus-labs/tools-mcp",
@@ -7788,7 +7788,7 @@
    "verdict": "timeout",
    "severity": "",
    "verdict_raw": "timeout (not tested)",
-   "note": "no output within 40 s; timeout waiting for initialize"
+   "note": "recheck 2026-12-26 (90 s window + 60 s warm retry): no stdio handshake; process opens 0.0.0.0:4333 and answers `initialize` over HTTP with no credential and ACAO * (transport: bind_all/no_auth/cors_wildcard, medium; findings/mcp-server.check.json)"
   },
   {
    "server": "@topolo/mcp",
@@ -7894,11 +7894,11 @@
    "server": "@hashicorp/design-system-mcp",
    "ecosystem": "npm",
    "weekly_downloads": 349,
-   "tools": 0,
-   "verdict": "timeout",
+   "tools": 6,
+   "verdict": "clean",
    "severity": "",
-   "verdict_raw": "timeout (not tested)",
-   "note": "no output within 40 s; timeout waiting for initialize"
+   "verdict_raw": "clean (probed)",
+   "note": "recheck 2026-12-26 (90 s window): stdio → 6 tools (serverInfo helios-design-system-mcp 0.2.3)"
   },
   {
    "server": "@extentos/mcp-server",
@@ -8124,11 +8124,11 @@
    "server": "joplin-mcp-server",
    "ecosystem": "npm",
    "weekly_downloads": 587,
-   "tools": 0,
-   "verdict": "timeout",
+   "tools": null,
+   "verdict": "wont_start",
    "severity": "",
-   "verdict_raw": "timeout (not tested)",
-   "note": "no output within 40 s; timeout waiting for initialize"
+   "verdict_raw": "won't start (not tested)",
+   "note": "recheck 2026-12-26 (90 s window): npm install fails — notarget somamcp@^2.21.0 (ETARGET)"
   },
   {
    "server": "@bucketeer/docs-local-mcp-server",
@@ -8494,11 +8494,11 @@
    "server": "graphlit-mcp-server",
    "ecosystem": "npm",
    "weekly_downloads": 799,
-   "tools": 0,
-   "verdict": "timeout",
+   "tools": 71,
+   "verdict": "clean",
    "severity": "",
-   "verdict_raw": "timeout (not tested)",
-   "note": "no output within 40 s; timeout waiting for initialize"
+   "verdict_raw": "clean (probed)",
+   "note": "recheck 2026-12-26 (90 s window): stdio → 71 tools (Graphlit MCP Server 1.0.0)"
   },
   {
    "server": "deepl-mcp-server",
@@ -8524,11 +8524,11 @@
    "server": "@tirdad/mcp-server",
    "ecosystem": "npm",
    "weekly_downloads": 762,
-   "tools": 0,
-   "verdict": "timeout",
+   "tools": null,
+   "verdict": "wont_start",
    "severity": "",
-   "verdict_raw": "timeout (not tested)",
-   "note": "no output within 40 s; timeout waiting for initialize"
+   "verdict_raw": "won't start (not tested)",
+   "note": "recheck 2026-12-26 (90 s window): exits rc=0 with empty stderr before initialize"
   },
   {
    "server": "@robinbowes/unifi-mcp",
@@ -8874,11 +8874,11 @@
    "server": "@procedures/mcp-dev-tools",
    "ecosystem": "npm",
    "weekly_downloads": 1674,
-   "tools": null,
-   "verdict": "timeout",
+   "tools": 154,
+   "verdict": "clean",
    "severity": "",
-   "verdict_raw": "timeout (not tested)",
-   "note": "no output within 40 s; timeout waiting for initialize"
+   "verdict_raw": "clean (probed)",
+   "note": "recheck 2026-12-26 (90 s window): stdio → 154 tools (serverInfo impl-mcp-dev 1.0.0)"
   },
   {
    "server": "@zeplin/mcp-server",
@@ -9178,7 +9178,7 @@
    "verdict": "timeout",
    "severity": "",
    "verdict_raw": "timeout (not tested)",
-   "note": "no output within 40 s; timeout waiting for initialize"
+   "note": "recheck 2026-12-26 (90 s window + 60 s warm retry): timeout waiting for initialize, stderr empty"
   },
   {
    "server": "@kaneo/mcp",

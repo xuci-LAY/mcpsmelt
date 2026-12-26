@@ -1,0 +1,28 @@
+{
+  "name": "shadcn-mcp",
+  "cmd": "npx -y shadcn-mcp",
+  "started": "2026-12-26T11:04:15Z",
+  "ok": false,
+  "findings": [],
+  "tools": [],
+  "error": "timeout waiting for initialize",
+  "stderr_tail": [],
+  "alive_at_end": true,
+  "transport_findings": [
+    {
+      "id": "transport.bind_all",
+      "severity": "medium",
+      "subject": "tcp/3176",
+      "detail": "listening on *:3176 — reachable from every interface, not just localhost"
+    }
+  ],
+  "transport_port": 3176,
+  "all_findings": [
+    {
+      "id": "transport.bind_all",
+      "severity": "medium",
+      "subject": "tcp/3176",
+      "detail": "listening on *:3176 — reachable from every interface, not just localhost"
+    }
+  ]
+}
