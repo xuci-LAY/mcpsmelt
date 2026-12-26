@@ -138,7 +138,7 @@ The next 10 npm rows in the 94-row `timeout` bucket after batch 4 (12,277 downlo
 | `jira-mcp-server` | 1,198 | timeout (20 s) | stderr empty, process alive |
 | `@dynatrace-oss/dynatrace-managed-mcp-server` | 1,029 | exited rc=1 | stderr empty; `--help` works and `--version` prints 1.0.0 while npm latest is 2.0.0 |
 | `appium-mcp-server` | 993 | timeout (20 s) | stderr empty, process alive |
-| `prometheus-mcp` | 968 | **clean** with `stdio`: 10 tools | bare run prints usage (`stdio` | `http`) and exits rc=1; `npx -y prometheus-mcp stdio` answers with serverInfo `prometheus-mcp` 1.1.3 and 10 tools with no Prometheus URL set |
+| `prometheus-mcp` | 968 | **clean** with `stdio`: 10 tools | bare run prints usage (`stdio` \| `http`) and exits rc=1; `npx -y prometheus-mcp stdio` answers with serverInfo `prometheus-mcp` 1.1.3 and 10 tools with no Prometheus URL set |
 | `@testingbot/mcp-server` | 862 | timeout (20 s) | stderr empty, process alive |
 
 "The default command is not the server" now covers three of the 52 rows re-run so far — `prometheus-mcp stdio`, `@flexprice/mcp-server start` and `--serve-mcp` in batch 3. `@flexprice/mcp-server start` answers with 146 tools and no credentials, the largest tool list in this re-run series so far; `prometheus-mcp stdio` with 10. `playwright-mcp-server` is a different animal: it speaks JSON-RPC on stdio but rejects `initialize` with `Method not found`, so it never completes an MCP handshake. `@dynatrace-oss/dynatrace-managed-mcp-server` is a silent rc=1 even though `--help` works. Four still had no `initialize` reply at 20 s.
