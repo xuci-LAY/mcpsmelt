@@ -232,3 +232,20 @@
 四行 clean 里有三行只差包里本来就写明的参数：`tradeblocks-mcp` 的文件夹参数、`typesense-mcp-server` 的 `--api-key`、`ose-knowledge-mcp` 的多等一会儿。另两行是另一种毛病：`typesense-mcp-server` 和 `tradeblocks-mcp` 裸跑都是 rc=1 退出、stderr 全空——用法只在 `--help` 里打印，缺参数时一个字也不说。`siyuan-mcp` 仍是谜：README 白纸黑字写着 `npx -y siyuan-mcp@latest` 是启动命令，可它连设了两个环境变量也一声不吭 rc=0 退出。`toolgate-mcp` 则根本不是 server：它的 `--help` 是给中间件库用的 CLI。
 
 至此账本 94 行 `timeout` 已全部至少复跑过一次（94 行，717,784 次周下载）：clean 19 / 34,341，退出 26 / 464,583，仍超时 44 / 201,541，wrapper 超时 2 / 15,686，非 MCP 2 / 1,540，finding 1 / 93。记录在 `data/timeout_reprobe9.json`（12 行，1,515 次周下载：clean 4 / 1,515，退出 1，超时 6，非 MCP 1）。账本行这里没有改。
+
+## 更新（13:05 UTC）——两行 PyPI import 崩溃挖到底：一个加上 `mcp<2` 就活，一个走到底是一纸弃用声明
+
+本文开头那张表列了 PyPI 的 6 行 `timeout`。`ose-knowledge-mcp`（1,453）用 60 秒窗口跑出来是 clean（见 12:40 UTC 更新）。其余五个一秒内 rc=1 退出：三个没有命令行（`uvx` 说 "does not provide any executables"），两个在 import 阶段就崩。这一轮把这两个一档一档往回钉依赖，看看到底坏在哪。
+
+| 包（PyPI 最新） | 周下载 | 裸跑 `uvx` | 钉住旧主版本后 | 结论 |
+|---|---:|---|---|---|
+| `mcp-server` 0.1.4 | 17,635 | rc=1：`ModuleNotFoundError: No module named 'mcp.server.fastmcp'` | `uvx --with 'mcp<2' mcp-server` 完成 `initialize`，4 个工具 | **钉住后 clean** |
+| `logfire-mcp` 0.9.0 | 41,415 | rc=1：`No module named 'logfire.experimental.query_client'` | `logfire<4` → 缺 `httpx`；再加 `httpx` → `No module named 'mcp.server.fastmcp'`；再加 `mcp<2` → rc=1 打弃用声明 | **已按设计弃用** |
+| `databricks-mcp` 0.9.2 | 116,203 | "does not provide any executables" | — | 无命令行 |
+| `django-mcp-server` 0.5.7 | 84,775 | "does not provide any executables" | — | 无命令行（Django 应用） |
+| `unifi-mcp-shared` 0.7.4 | 9,051 | "does not provide any executables" | — | 无命令行（公共库） |
+
+- `mcp-server` 0.1.4（2025-04-11）只声明了 `mcp>=1.6.0`。在 mcp 2.4.1（2026-12-23）下它死在 import 行："This is mcp 2.x, where FastMCP was renamed to MCPServer"。加上 `mcp<2` 后完成 `initialize`（`Basic Math Calculator` 1.30.0，协议 2025-06-18），列出 4 个工具：`add`、`subtract`、`multiply`、`divide`。没有监听端口。
+- `logfire-mcp` 0.9.0（2026-07-13）声明 `logfire>=3.7.1` 和 `mcp[cli]>=1.10.0`，两个都没有上界，两头的主版本更新都打到它：logfire 6.3.0（2026-12-19）删掉了 `logfire.experimental.query_client`；钉到 `logfire<4` 又露出下一个（logfire 3.7.1 在缺 httpx 时报 `httpx is required to use the Logfire query clients`），补上 httpx 又撞上 `mcp.server.fastmcp`。把 `logfire<4`、`httpx`、`mcp<2` 都补齐后，它 rc=1 退出并打印："The logfire-mcp package (the local stdio MCP server) is deprecated and no longer maintained. Use the remote Logfire MCP server instead"。钉依赖这条链的终点是一纸弃用声明，不是 server：这个包是 `by_design`（已弃用），不是缺凭据。
+- 另外三行 "no executable" 是库，不是能启动的 server：一个 Databricks 集成、一个 Django 扩展、一个 UniFi 公共库。
+- 记录在 `data/pypi_timeout_gaps.json`（6 行，270,532 次周下载：clean 1 / 1,453，钉住后 clean 1 / 17,635，已弃用 1 / 41,415，无命令行 3 / 210,029）。探针日志：`findings/tmp-pin-mcp1.check.json`、`findings/tmp-pin-logfireALL.check.json`。账本和 `data/pypi_coverage.json` 的行这里没有改。
