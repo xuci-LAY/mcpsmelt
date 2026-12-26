@@ -6,6 +6,21 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
+- **Transport audit 35 → 36 servers — `backlog-mcp-server` 0.26.1 (npm, 18,172/week) added.** The
+  ledger row says `needs_credentials` (stdio exits without `BACKLOG_DOMAIN`/`BACKLOG_API_KEY`),
+  but `--transport http` starts with any dummy values: binds `127.0.0.1:3333` only (non-loopback:
+  connection refused), `initialize` 200 text/event-stream (serverInfo backlog 0.26.1, protocol
+  2025-06-18), `tools/list` 69 tools / 0 empty descriptions. Host + Origin guard via
+  `@modelcontextprotocol/hono`: foreign `Origin` → 403 `Invalid Origin: evil.example`, rebound
+  `Host` → 403 `Invalid Host: rebind.evil.example` (OPTIONS preflight → 403 too), no ACAO on any
+  response; unknown tool → `-32602`, bad JSON → 400 `-32700`, tool failure → `isError:true`.
+  Gap: opt-in `--http-host 0.0.0.0` without `--http-allowed-hosts` only logs a warning, then
+  foreign `Origin`, rebound `Host` and non-loopback IP all → 200. Recorded as a clean default,
+  not reported. Ledger verdict unchanged; transport totals: 36 servers — finding 9, by_design 8,
+  clean 13, needs_credentials 5, timeout 1; no inbound credential 27 of 36, Host/Origin guard
+  14 of 36. Evidence: `findings/backlog-mcp-server.transport.txt`,
+  `findings/backlog-mcp-server.guard.py`.
+
 - **Transport audit 34 → 35 servers — `freee-mcp` 0.43.0 (npm, 37,750/week) added.** Its second
   bin `freee-remote-mcp` is a deployment server: refuses to start without a 32+ char `JWT_SECRET`,
   freee OAuth client id/secret and Redis; binds plain HTTP on all interfaces (`PORT` only, no

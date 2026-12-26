@@ -1,0 +1,58 @@
+# backlog-mcp-server 0.26.1 (npm) — `--transport http` mode
+# date: 2026-12-27 07:31:24 +08
+# utc:  2026-12-26T23:31:24Z
+# host: non-loopback IP 169.254.114.81
+# note: without BACKLOG_DOMAIN/BACKLOG_API_KEY the bin exits at startup: 'Configure either BACKLOG_ORG_<NAME>_DOMAIN ... or both BACKLOG_DOMAIN and BACKLOG_API_KEY.'
+
+## default mode: `backlog-mcp-server --transport http` (no --http-host)
+env: BACKLOG_DOMAIN=example.backlog.com BACKLOG_API_KEY=dummykey
+
+## listening sockets (ss -ltnp | grep :3333)
+LISTEN 0      511        127.0.0.1:3333       0.0.0.0:*    users:(("node",pid=3858,fd=21))        
+
+## POST /mcp initialize
+  HTTP 200  content-type=None  mcp-session-id=None
+  serverInfo name=backlog version=0.26.1  protocol=2025-06-18
+
+## POST /mcp tools/list
+  HTTP 200  tools=69  empty_descriptions=0
+
+## POST /mcp tools/call unknown tool `nope_tool_xyz`
+  HTTP 200  error.code=-32602  message=Tool nope_tool_xyz not found
+
+## POST /mcp tools/call get_space (dummy BACKLOG_API_KEY)
+  HTTP 200  isError=True  text=Unexpected error (HTTP 500) while accessing https://example.backlog.com/api/v2/space.
+
+## Host / Origin / bind checks (default 127.0.0.1 bind)
+  rebound Host: rebind.evil.example:3333 -> HTTP 403  error: Invalid Host: rebind.evil.example  body={"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host: rebind.evil.example"},"id":null}
+  foreign Origin: http://evil.example -> HTTP 403  error: Invalid Origin: evil.example  body={"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Origin: evil.example"},"id":null}
+  same-origin Host: 127.0.0.1:3333 -> HTTP 200  initialize ok (backlog)  body=(sse)
+  localhost Origin: http://localhost:3333 -> HTTP 200  initialize ok (backlog)  body=(sse)
+  OPTIONS /mcp with Origin http://evil.example -> HTTP 403  ACAO=None  body={"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Origin: evil.example"},"id":null}
+  POST /mcp body `notjson` -> HTTP 400  body={"jsonrpc":"2.0","error":{"code":-32700,"message":"Parse error: Invalid JSON"},"id":null}
+  GET/POST / -> HTTP 404
+  POST /mcp2 -> HTTP 404
+  POST http://169.254.114.81:3333/mcp (non-loopback IP) -> no answer  ConnectionRefusedError: [Errno 111] Connection refused
+
+## source: build/httpMcpServer.js (npm tarball) — guard selection
+  L2: import { hostHeaderValidation, localhostHostValidation, localhostOriginValidation, originValidation, } from '@modelcontextprotocol/hono';
+  L9: if ((host === '0.0.0.0' || host === '::') && !allowedHosts?.length) {
+  L10: logger.warn('Binding to all interfaces without --http-allowed-hosts. ' +
+  L14: const isLocalhostBind = LOCALHOST_BINDS.includes(host);
+  L22: if (allowedHosts?.length) {
+  L23: app.use('*', hostHeaderValidation(allowedHosts));
+  L25: else if (isLocalhostBind) {
+  L26: app.use('*', localhostHostValidation());
+  L32: app.use('*', originValidation(allowedOrigins));
+  L34: else if (isLocalhostBind && !allowedHosts?.length) {
+  L35: app.use('*', localhostOriginValidation());
+
+## opt-in mode: `--transport http --http-host 0.0.0.0` (no --http-allowed-hosts)
+## listening sockets (ss -ltnp | grep :3334)
+LISTEN 0      511          0.0.0.0:3334       0.0.0.0:*    users:(("node",pid=3871,fd=21))        
+  plain POST /mcp initialize -> HTTP 200  initialize ok name=backlog
+  rebound Host: rebind.evil.example:3334 -> HTTP 200  initialize ok name=backlog
+  foreign Origin: http://evil.example -> HTTP 200  initialize ok name=backlog
+  POST http://169.254.114.81:3334/mcp (non-loopback IP) -> HTTP 200  initialize ok name=backlog
+  tools/list via non-loopback IP 169.254.114.81:3334 -> HTTP 200  tools=69
+  source warn (httpMcpServer.js L9-12): 'Binding to all interfaces without --http-allowed-hosts. Set allowed Host values to prevent DNS rebinding attacks.'
