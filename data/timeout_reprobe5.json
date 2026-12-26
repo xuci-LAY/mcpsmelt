@@ -1,0 +1,130 @@
+{
+  "generated_at": "2026-12-26T10:40Z",
+  "method": "mcpsmelt check.py --timeout 20, 66 s wrapper cap, 10 packages in 5 parallel workers, fixed stdio client (0.25 s poll, exits reported as rc)",
+  "scope": "next 10 npm rows in the 94-row timeout bucket after batch 4 (skipping @contextstream/mcp-server 7,187, @sigmacomputing/slack-mcp-server 6,558 whose ledger notes already name a cause, and the PyPI row ose-knowledge-mcp 1,453)",
+  "summary": {
+    "rows": 10,
+    "downloads": 12277,
+    "clean": 4,
+    "clean_downloads": 5408,
+    "exited": 1,
+    "exited_downloads": 1029,
+    "non_mcp": 1,
+    "non_mcp_downloads": 1540,
+    "timeout": 4,
+    "timeout_downloads": 4300
+  },
+  "rows": [
+    {
+      "server": "mcp-image",
+      "cmd": "npx -y mcp-image",
+      "weekly_downloads": 1614,
+      "outcome": "clean",
+      "tools": 1,
+      "server_info": {
+        "name": "mcp-image-server",
+        "version": "0.21.0"
+      },
+      "error": "",
+      "cause": "initialize + tools/list answered (1 tool: generate_image, protocol 2025-06-18); an unknown-tool call comes back as a JSON-RPC error and is logged to stderr, not returned as a result",
+      "rechecked_at": "2026-12-26T10:31Z"
+    },
+    {
+      "server": "@siemens/ix-mcp-react",
+      "cmd": "npx -y @siemens/ix-mcp-react",
+      "weekly_downloads": 1598,
+      "outcome": "clean",
+      "tools": 2,
+      "server_info": {
+        "name": "@siemens/ix-mcp-react",
+        "version": "1.0.0"
+      },
+      "error": "",
+      "cause": "initialize + tools/list answered (ix-search, ix-icon-search; protocol 2025-06-18)",
+      "rechecked_at": "2026-12-26T10:31Z"
+    },
+    {
+      "server": "playwright-mcp-server",
+      "cmd": "npx -y playwright-mcp-server",
+      "weekly_downloads": 1540,
+      "outcome": "non_mcp",
+      "tools": 0,
+      "error": "timeout waiting for tools/list",
+      "cause": "stdout prints `MCP server ready to accept requests` and {\"jsonrpc\":\"2.0\",\"id\":null,\"result\":{\"status\":\"ready\"}}, then answers `initialize` with error -32601 \"Method not found: The method 'initialize' does not exist\"; process stays alive, no tools/list reply within 45 s — a JSON-RPC service that does not speak the MCP handshake",
+      "rechecked_at": "2026-12-26T10:33Z"
+    },
+    {
+      "server": "@flexprice/mcp-server",
+      "cmd": "npx -y @flexprice/mcp-server start",
+      "weekly_downloads": 1228,
+      "outcome": "clean",
+      "tools": 146,
+      "server_info": {
+        "name": "Flexprice",
+        "version": "2.1.61"
+      },
+      "error": "",
+      "cause": "bare `npx -y @flexprice/mcp-server` exits rc=0 with stderr empty; `--help` shows `mcp start` / `mcp serve` commands; `npx -y @flexprice/mcp-server start` answers initialize + 146 tools with no environment set",
+      "rechecked_at": "2026-12-26T10:34Z"
+    },
+    {
+      "server": "@dynatrace-oss/dynatrace-managed-mcp-server",
+      "cmd": "npx -y @dynatrace-oss/dynatrace-managed-mcp-server",
+      "weekly_downloads": 1029,
+      "outcome": "exited",
+      "error": "server exited while waiting for initialize (rc=1)",
+      "cause": "exits rc=1 with stderr empty; `--help` prints usage (--http/--server/--port/--host) and `--version` prints 1.0.0 while npm latest is 2.0.0 — options work, the bare stdio start is silent",
+      "rechecked_at": "2026-12-26T10:33Z"
+    },
+    {
+      "server": "prometheus-mcp",
+      "cmd": "npx -y prometheus-mcp stdio",
+      "weekly_downloads": 968,
+      "outcome": "clean",
+      "tools": 10,
+      "server_info": {
+        "name": "prometheus-mcp",
+        "version": "1.1.3"
+      },
+      "error": "",
+      "cause": "bare `npx -y prometheus-mcp` prints usage (Commands: stdio | http) and exits rc=1; `npx -y prometheus-mcp stdio` answers initialize + 10 tools (protocol 2025-06-18) with no Prometheus URL set",
+      "rechecked_at": "2026-12-26T10:32Z"
+    },
+    {
+      "server": "mcp-mermaid",
+      "cmd": "npx -y mcp-mermaid",
+      "weekly_downloads": 1247,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "cause": "no initialize within 20 s, stderr empty, process alive",
+      "rechecked_at": "2026-12-26T10:31Z"
+    },
+    {
+      "server": "jira-mcp-server",
+      "cmd": "npx -y jira-mcp-server",
+      "weekly_downloads": 1198,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "cause": "no initialize within 20 s, stderr empty, process alive",
+      "rechecked_at": "2026-12-26T10:31Z"
+    },
+    {
+      "server": "appium-mcp-server",
+      "cmd": "npx -y appium-mcp-server",
+      "weekly_downloads": 993,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "cause": "no initialize within 20 s, stderr empty, process alive",
+      "rechecked_at": "2026-12-26T10:31Z"
+    },
+    {
+      "server": "@testingbot/mcp-server",
+      "cmd": "npx -y @testingbot/mcp-server",
+      "weekly_downloads": 862,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "cause": "no initialize within 20 s, stderr empty, process alive",
+      "rechecked_at": "2026-12-26T10:31Z"
+    }
+  ]
+}
