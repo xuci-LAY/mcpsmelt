@@ -1,0 +1,44 @@
+== Run A: streamableHttp (PORT=8000), no inbound credential ==
+$ PORT=8000 node /tmp/evinst/node_modules/@modelcontextprotocol/server-everything/dist/index.js streamableHttp   -> listening socket for :8000: *:8000  (after 0.3s)
+-- POST /mcp initialize, loopback Host, no credential
+   HTTP/1.1 200 OK | ACAO=* | session-id=yes | body=event: message id: 01ae78ab-b701-4de6-9832-302674d2ecd3 data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"prompts":{"listChanged":true},"resources":{"subscribe":true,"listChanged":true},"logging":{},"tasks":{"list":{
+-- POST /mcp notifications/initialized
+   HTTP/1.1 202 Accepted | ACAO=* | body=
+-- POST /mcp tools/list (valid session, no credential)
+   HTTP/1.1 200 OK | ACAO=* | session-id=yes | body=event: message id: bf898d30-14ee-4af5-98af-6d412ade6dfa data: {"result":{"tools":[{"name":"echo","title":"Echo Tool","description":"Echoes back the input string","inputSchema":{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","properties":{"
+   tools seen in body: 13  first=['echo', 'get-annotated-message', 'get-env', 'get-resource-links', 'get-resource-reference', 'get-structured-content', 'get-sum', 'get-tiny-image', 'gzip-file-as-resource', 'toggle-simulated-logging', 'toggle-subscriber-updates', 'trigger-long-running-operation', 'simulate-research-query']
+-- POST /mcp initialize, Origin http://evil.example
+   HTTP/1.1 200 OK | ACAO=* | session-id=yes | body=event: message id: c1137210-d65c-4258-8523-4b850e6f1dd9 data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"prompts":{"listChanged":true},"resources":{"subscribe":true,"listChanged":true},"logging":{},"tasks":{"list":{
+-- POST /mcp initialize, Host: rebind.evil.example:8000
+   HTTP/1.1 200 OK | ACAO=* | session-id=yes | body=event: message id: b2cf2df5-0317-445e-b1c6-c518ad0f288c data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"prompts":{"listChanged":true},"resources":{"subscribe":true,"listChanged":true},"logging":{},"tasks":{"list":{
+-- OPTIONS /mcp preflight, Origin http://evil.example
+   HTTP/1.1 204 No Content | ACAO=* | ACAM=GET,POST,DELETE | ACAH=content-type,mcp-protocol-version | body=
+-- GET /mcp without session
+   HTTP/1.1 400 Bad Request | ACAO=* | body={"jsonrpc":"2.0","error":{"code":-32000,"message":"Bad Request: No valid session ID provided"}}
+-- GET / (no route)
+   HTTP/1.1 404 Not Found | ACAO=* | body=<!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <title>Error</title> </head> <body> <pre>Cannot GET /</pre> </body> </html> 
+-- POST /mcp initialize via non-loopback 169.254.117.216:8000, no credential
+   HTTP/1.1 200 OK | ACAO=* | session-id=yes | body=event: message id: 615fd760-4468-489d-bfc5-245698926a95 data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"prompts":{"listChanged":true},"resources":{"subscribe":true,"listChanged":true},"logging":{},"tasks":{"list":{
+alive at end: True
+extra sockets still open after stop: []
+log head: Starting Streamable HTTP server... // MCP Streamable HTTP Server listening on port 8000 // Received MCP POST request
+
+== Run B: sse (PORT=8000), no inbound credential ==
+$ PORT=8000 node /tmp/evinst/node_modules/@modelcontextprotocol/server-everything/dist/index.js sse   -> listening socket for :8000: *:8000  (after 0.3s)
+-- GET /sse?sessionId= (stream open, Origin http://evil.example)
+   HTTP/1.1 200 OK | ACAO=* | body=event: endpoint data: /message?sessionId=9998dad0-33bd-48a5-809b-f1e5966e7002  
+-- POST /message?sessionId=bogus (Origin http://evil.example)
+   (no response) curl rc=28 
+-- POST /message?sessionId=bogus (Host: rebind.evil.example:8000)
+   (no response) curl rc=28 
+-- GET /sse via non-loopback 169.254.117.216:8000
+   HTTP/1.1 200 OK | ACAO=* | body=event: endpoint data: /message?sessionId=52589a88-8907-4b16-8213-fb101f1f1895  
+alive at end: True
+extra sockets still open after stop: []
+log head: Starting SSE server... // Server is running on port 8000 // Client Connected:  9998dad0-33bd-48a5-809b-f1e5966e7002 // Client Disconnected:  9998dad0-33bd-48a5-809b-f1e5966e7002
+
+== source check (dist/transports/streamableHttp.js, sse.js) ==
+  streamableHttp.js:32: origin: "*", // use "*" with caution in production
+  streamableHttp.js:173: const server = app.listen(PORT, () => {
+  sse.js:9: origin: "*", // use "*" with caution in production
+  sse.js:59: app.listen(PORT, () => {
