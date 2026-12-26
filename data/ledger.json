@@ -618,7 +618,7 @@
    "verdict": "clean",
    "severity": "",
    "verdict_raw": "clean (probed)",
-   "note": "needs a subcommand: run `npx -y @azure/mcp server start`; started without Azure credentials"
+   "note": "needs a subcommand: run `npx -y @azure/mcp server start`; started without Azure credentials; opt-in `server start --transport http` binds `127.0.0.1:5000` + `[::1]:5000` and demands a bearer token on every request (no token -> 401 + `WWW-Authenticate: Bearer resource_metadata=...`, fake Bearer -> 401), the `ASPNETCORE_URLS` env override still answers 401 to a non-loopback caller, and only `--dangerously-disable-http-incoming-auth` turns auth off (then `tools/list` = 70 tools) (`findings/azure-mcp.transport.txt`)"
   },
   {
    "server": "@supabase/mcp-server-supabase",

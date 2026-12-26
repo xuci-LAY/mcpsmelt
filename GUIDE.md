@@ -150,10 +150,10 @@ start the server, run `ss -ltnp`, then POST `/mcp` with an `initialize` both fro
 and with `Origin: https://evil.example` — and record status codes, not adjectives. Evidence:
 `LEDGER.md` rows and `findings/agentation-mcp.transport.json`.
 
-Across the ledger, 28 servers open a port at all (`data/transport_surface.json`: one row
+Across the ledger, 29 servers open a port at all (`data/transport_surface.json`: one row
 each for listen address, inbound auth, Host/Origin guard, CORS and verdict). Two numbers are
-worth remembering: **22 of the 28 require no inbound credential**, and only **11 carry a
-Host/Origin guard** (16 have none or nothing recorded; one of the 11 rejects the Origin and then
+worth remembering: **21 of the 29 require no inbound credential**, and only **11 carry a
+Host/Origin guard** (17 have none or nothing recorded; one of the 11 rejects the Origin and then
 crashes — `@ivotoby/openapi-mcp-server` in `--transport http` mode, ivo-toby/mcp-openapi-server#117). Two failure modes recur. A guard
 that holds on loopback can vanish on the wider bind: `@letoribo/mcp-graphql-enhanced`
 answers a foreign `Host` with `403` on `127.0.0.1`, then accepts it once `PORT` moves the

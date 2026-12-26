@@ -1,6 +1,6 @@
 # 监听地址就是安全策略
 
-*数据：`data/transport_surface.json`（28 个 server，记录在 `findings/`）；2026-12-25 对
+*数据：`data/transport_surface.json`（29 个 server，记录在 `findings/`）；2026-12-25 对
 `mcp==2.4.1` 的实测（`uvx duckduckgo-mcp-server`，0.8.0）。账本侧用 `python3 transport_surface.py` 复算。*
 
 在 Python MCP SDK 里，DNS-rebinding 防护**只在 host 为回环地址时**默认打开。同一个 SDK、同一个
@@ -55,17 +55,17 @@ settings。于是"不带参数"看着受保护，实际没有。
 原报告看的是 lockfile 里的 `mcp==2.1.1`，那时回环默认也没保护——在 2.4.1 上回环那一半成立，
 `0.0.0.0` 这一半不成立。
 
-## 3. `transport_surface` 里 28 个 server 的同一形状
+## 3. `transport_surface` 里 29 个 server 的同一形状
 
 来自 `data/transport_surface.json`（每行都有落盘的记录，不是读 README）：
 
 | 项目 | server 数 | 是哪些 |
 |---|---:|---|
-| 某种模式下监听所有网卡 | 13 / 28 | 10 个默认如此（含 `mcp-server` `0.0.0.0:4333`、`shadcn-mcp` `*:3176`）；`@bytebase/dbhub` 与 `@upstash/context7-mcp` 用 `--transport http`，`netsapiens-mcp` 用 `MCP_TRANSPORT=http` 显式开 |
+| 某种模式下监听所有网卡 | 14 / 29 | 10 个默认如此（含 `mcp-server` `0.0.0.0:4333`、`shadcn-mcp` `*:3176`）；`@bytebase/dbhub` 与 `@upstash/context7-mcp` 用 `--transport http`，`netsapiens-mcp` 用 `MCP_TRANSPORT=http` 显式开，`@azure/mcp` 用标准 Kestrel 环境变量 `ASPNETCORE_URLS` 覆盖掉回环默认值 |
 | 设了 `PORT` 就切到 `0.0.0.0` | 另 1 个 | `@letoribo/mcp-graphql-enhanced`（默认 `127.0.0.1`） |
-| 在这些绑定上自己做了 Host/Origin 白名单 | 13 个里只有 3 个 | `agentation-mcp`（非回环→403）、`@llmindset/hf-mcp-server`（Host 白名单→403）、`@bytebase/dbhub`（外来 Host/Origin→403） |
-| 全网卡且无防护记录 | 10 个 | `@modelcontextprotocol/server-pdf`、`nextcloud-mcp-server`（metrics 端口）、`threejs-devtools-mcp`、`infy-mcp-playwright`、`mcp-server` → 账本 **finding**；`mcp-proxy`（npm）、`supergateway` → `by_design` 网关；`shadcn-mcp` → `timeout`（端口对 JSON-RPC 一律 404）；`@upstash/context7-mcp` → `clean`（要求带凭据头，只查有没有，`ACAO: *`）、`netsapiens-mcp` → `needs_credentials`（每个 `/mcp` 调用都校验真 token，`ACAO: *`） |
-| 在我们跑的模式里要求入站凭据 | 6 / 28 | `firecrawl-mcp`、`@launchdarkly/mcp-server`、`@aventurevc/mcp-server`、`mcp-teams`（旁开的回环 WebSocket 桥要配对 token，stdio 侧不要求）、`@upstash/context7-mcp`（只查有没有的 Bearer / `X-API-Key`）、`netsapiens-mcp`（每个 `/mcp` 调用校验真 token）（其余 22 个不要求；最后一个端口 `shadcn-mcp` 从未回应 MCP 请求） |
+| 在这些绑定上自己做了 Host/Origin 白名单 | 14 个里只有 3 个 | `agentation-mcp`（非回环→403）、`@llmindset/hf-mcp-server`（Host 白名单→403）、`@bytebase/dbhub`（外来 Host/Origin→403） |
+| 全网卡且无防护记录 | 11 个 | `@modelcontextprotocol/server-pdf`、`nextcloud-mcp-server`（metrics 端口）、`threejs-devtools-mcp`、`infy-mcp-playwright`、`mcp-server` → 账本 **finding**；`mcp-proxy`（npm）、`supergateway` → `by_design` 网关；`shadcn-mcp` → `timeout`（端口对 JSON-RPC 一律 404）；`@upstash/context7-mcp` → `clean`（要求带凭据头，只查有没有，`ACAO: *`）、`netsapiens-mcp` → `needs_credentials`（每个 `/mcp` 调用都校验真 token，`ACAO: *`）、`@azure/mcp` → `clean`（默认只绑回环；`ASPNETCORE_URLS` 放大到全网卡后每个请求仍要求真 Entra bearer token → `401`，`ACAO: *`） |
+| 在我们跑的模式里要求入站凭据 | 7 / 29 | `firecrawl-mcp`、`@launchdarkly/mcp-server`、`@aventurevc/mcp-server`、`mcp-teams`（旁开的回环 WebSocket 桥要配对 token，stdio 侧不要求）、`@upstash/context7-mcp`（只查有没有的 Bearer / `X-API-Key`）、`netsapiens-mcp`（每个 `/mcp` 调用校验真 token）、`@azure/mcp`（每个请求校验真 bearer token；`--dangerously-disable-http-incoming-auth` 可关）（其余 21 个不要求；最后一个端口 `shadcn-mcp` 从未回应 MCP 请求） |
 
 两行数据把开关演示在同一个包里：
 
@@ -80,6 +80,7 @@ settings。于是"不带参数"看着受保护，实际没有。
   重绑定 `Host` → 421，无 CORS 头，无入站鉴权。
 - `mongodb-mcp-server` 3.6.0（npm，457,477/周）：显式 `--transport http` 只绑 `127.0.0.1:3000`（非回环：连接被拒），`--httpHost 0.0.0.0` 未加 `--dangerousHostBinding` 直接拒绝启动（exit 1）；
   没有 Host/Origin 校验（外来 `Origin` 与重绑定 `Host` 均 `200`）、无 CORS 头、无入站鉴权（`tools/list` 27 个工具）。
+- `@azure/mcp` 4.0.0-beta.14（npm，185,061/周）：显式 `server start --transport http` 只绑 `127.0.0.1:5000` + `[::1]:5000`，不带 Microsoft Entra token 的请求一律 `401` + `WWW-Authenticate: Bearer resource_metadata=...`（假 Bearer → `401`；不校验 Host/Origin，带 `Origin` 的响应有 `Access-Control-Allow-Origin: *`）；标准 Kestrel 环境变量 `ASPNETCORE_URLS=http://0.0.0.0:5099` 能覆盖回环绑定且不做拒绝，非回环调用仍然 `401`；`--dangerously-disable-http-incoming-auth` 才关掉鉴权（随后 `initialize` `200`、`tools/list` 70 个工具）。
 
 ## 4. 如果你要发布 HTTP 传输
 

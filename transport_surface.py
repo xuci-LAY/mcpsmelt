@@ -173,6 +173,13 @@ R = [
          cors="no ACAO header on any response",
          note="positive guardrail sample #4: HTTP is opt-in (stdio is the default), the listener defaults to 127.0.0.1:3000, and the process refuses a non-loopback bind unless `--dangerousHostBinding` is passed. No Host/Origin check and no CORS headers; optional `--httpHeaders` adds a custom request-header check",
          evidence="findings/mongodb-mcp-server.transport.txt, findings/mongodb-mcp-server.guard.py"),
+    dict(server="@azure/mcp", ecosystem="npm", version="4.0.0-beta.14",
+         listen="127.0.0.1:5000 + [::1]:5000 (opt-in `server start --transport http`; setting the standard Kestrel env var ASPNETCORE_URLS=http://0.0.0.0:5099 overrides the loopback default and binds all interfaces, with no refusal)",
+         auth="credential_required (real bearer check: POST / with no token -> 401 + WWW-Authenticate: Bearer resource_metadata=...; fake Bearer -> 401; the OAuth protected-resource metadata document is served 200 without a token; auth is only turned off by the explicit `--dangerously-disable-http-incoming-auth` flag, after which initialize -> 200 and tools/list -> 70 tools)",
+         host_origin_guard="none: foreign Origin -> 401 (the token check, not an Origin guard), rebound Host -> 401 and the challenge echoes the attacker Host in resource_metadata; OPTIONS preflight -> 204. The guard is the bearer check on every request, and it stays on when the env override binds 0.0.0.0 (non-loopback POST -> 401)",
+         cors="Access-Control-Allow-Origin: * on responses that carry an Origin (401 and preflight 204 with Allow-Methods: POST); header-only bearer, no cookies",
+         note="positive sample #5: HTTP is opt-in (stdio is the default), defaults to loopback:5000, and demands a Microsoft Entra bearer token on every request (401 + OAuth protected-resource metadata); binding all interfaces via ASPNETCORE_URLS still answers 401 to a non-loopback caller. No Host/Origin validation, and wildcard CORS is harmless for a header-only bearer, but the standard Kestrel env var is all it takes to leave loopback",
+         evidence="findings/azure-mcp.transport.txt, findings/azure-mcp.guard.py"),
 ]
 
 

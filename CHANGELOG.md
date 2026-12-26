@@ -6,6 +6,25 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
+- **Transport audit 28 → 29 servers — `@azure/mcp` 4.0.0-beta.14 added as an auth-by-default
+  sample (no ledger verdict change: already `clean (probed)`).** `data/transport_surface.json`,
+  `transport_surface.py`; evidence `findings/azure-mcp.transport.txt` (matrix),
+  `findings/azure-mcp.guard.py`; ledger note extended in `LEDGER.md`,
+  `LEDGER.zh-CN.md`, `data/ledger.csv`, `data/ledger.json` (counts unchanged).
+  `server start --transport http` is opt-in (stdio is the default) and listens on
+  `127.0.0.1:5000` + `[::1]:5000` only. Every request without a Microsoft Entra bearer token
+  gets `401` + `WWW-Authenticate: Bearer resource_metadata=...`; a fake Bearer also gets
+  `401`; the OAuth protected-resource metadata document is served `200` without a token. No
+  Host/Origin check (`401` comes from the token check and echoes the caller's Host), wildcard
+  `Access-Control-Allow-Origin: *` on responses that carry an `Origin`. The standard Kestrel
+  env var `ASPNETCORE_URLS=http://0.0.0.0:5099` overrides the loopback bind without refusal,
+  and a non-loopback caller still gets `401`; `--dangerously-disable-http-incoming-auth` is
+  the only switch that turns auth off (then `initialize` `200`, `tools/list` 70 tools). Not a
+  finding; no upstream issue. Totals now 29 servers: finding 8, by_design 8, clean 10,
+  needs_credentials 2, timeout 1. Of the 29, 21 require no inbound credential, 7 do, 11 carry
+  a Host/Origin guard, 17 have none or nothing recorded, 1 is not applicable; 14 of 29 listen
+  on all interfaces in some mode (azure only via the standard Kestrel env var).
+
 - **Transport audit 27 → 28 servers — `mongodb-mcp-server` 3.6.0 added as a bind-refusal sample
   (no ledger verdict change: already `clean (probed)`).** `data/transport_surface.json`,
   `transport_surface.py`; evidence `findings/mongodb-mcp-server.transport.txt` (matrix),

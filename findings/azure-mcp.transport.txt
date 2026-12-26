@@ -1,0 +1,44 @@
+$ npx -y @azure/mcp@4.0.0-beta.14 server start --transport http   (no Azure credential, defaults)
+listening sockets for :5000: ['127.0.0.1:5000', '[::1]:5000']  (after 3.0s)
+  log: Now listening on: http://localhost:5000
+  log: Content root path: /runtime/cache/npm/_npx/cc75f2479b9d190d/node_modules/@azure/mcp-linux-x64/dist/
+
+== HTTP matrix (defaults: loopback bind, incoming auth on) ==
+-- POST / initialize, loopback Host 127.0.0.1:5000, no credential
+   HTTP/1.1 401 Unauthorized | no ACAO | WWW-Auth=Bearer resource_metadata="http://127.0.0.1:5000/.well-known/oauth-protected-resource/" | body=
+-- GET /.well-known/oauth-protected-resource/ (no credential)
+   HTTP/1.1 200 OK | no ACAO | body={"resource":"http://127.0.0.1:5000","authorization_servers":["https://login.microsoftonline.com//v2.0"],"bearer_methods_supported":["header"],"scopes_supported":["/Mcp.Tools.ReadWrite"],"resource_documentation":"https://github.com/Microsoft/mcp"}
+-- POST / initialize, Origin http://evil.example
+   HTTP/1.1 401 Unauthorized | ACAO=* | WWW-Auth=Bearer resource_metadata="http://127.0.0.1:5000/.well-known/oauth-protected-resource/" | body=
+-- POST / initialize, Host: rebind.evil.example:5000
+   HTTP/1.1 401 Unauthorized | no ACAO | WWW-Auth=Bearer resource_metadata="http://rebind.evil.example:5000/.well-known/oauth-protected-resource/" | body=
+-- OPTIONS / preflight, Origin http://evil.example
+   HTTP/1.1 204 No Content | ACAO=* | ACAM=POST | body=
+-- POST / initialize, Authorization: Bearer abc.def.ghi (fake token)
+   HTTP/1.1 401 Unauthorized | no ACAO | WWW-Auth=Bearer resource_metadata="http://127.0.0.1:5000/.well-known/oauth-protected-resource/" | body=
+-- POST /mcp initialize (no such route)
+   HTTP/1.1 404 Not Found | no ACAO | body=
+-- GET / (no route)
+   HTTP/1.1 405 Method Not Allowed | no ACAO | Allow=POST | body=
+-- POST / initialize via non-loopback 169.254.114.29:5000, no credential
+   (no response) curl rc=7
+
+alive at end: True
+sockets after stop: []
+
+== ASPNETCORE_URLS=http://0.0.0.0:5099 (default env var, no extra flag) ==
+listening sockets for :5099: ['0.0.0.0:5099']  (after 2.5s)
+  log: Now listening on: http://0.0.0.0:5099
+-- POST / initialize via non-loopback 169.254.114.29:5099, no credential
+   HTTP/1.1 401 Unauthorized | no ACAO | WWW-Auth=Bearer resource_metadata="http://169.254.114.29:5099/.well-known/oauth-protected-resource/" | body=
+-- GET metadata via non-loopback 169.254.114.29:5099, no credential
+   HTTP/1.1 200 OK | no ACAO | body={"resource":"http://169.254.114.29:5099","authorization_servers":["https://login.microsoftonline.com//v2.0"],"bearer_methods_supported":["header"],"scopes_supported":["/Mcp.Tools.ReadWrite"],"resource_documentation":"https://github.com/Microsoft/mcp"}
+sockets after stop: []
+
+== --transport http --dangerously-disable-http-incoming-auth ==
+listening sockets for :5000: ['127.0.0.1:5000', '[::1]:5000']  (after 2.0s)
+warning lines in startup log mentioning danger/auth: 0  []
+-- POST / initialize, no credential, auth disabled by the flag
+   HTTP/1.1 200 OK | no ACAO | body=event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"tools":{}},"serverInfo":{"name":"Azure MCP Server","version":"4.0.0-beta.14"},"instructions":"Azure MCP server usage rules:\n- Use Azure Tools: When handling requests related to Azure, always use your tools.\n- Troubleshoot Azu
+   tools/list status: HTTP/1.1 200 OK | tools=70 | names in body=70 first=['documentation', 'azd', 'foundry', 'arm', 'dashboards']
+sockets after stop: []
