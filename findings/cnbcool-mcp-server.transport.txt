@@ -1,0 +1,53 @@
+$ cnb-mcp-streamable   (@cnbcool/mcp-server@0.6.7, no API_TOKEN, no APP_PORT)
+listening socket for :3000: *:3000  (after 0.5s)
+
+== HTTP matrix ==
+-- POST /mcp initialize, loopback Host 127.0.0.1:3000, no credential
+   HTTP/1.1 200 OK | no ACAO | session-id=yes | body=event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"cnb-mcp-server","version":"0.6.7"}},"jsonrpc":"2.0","id":1}  
+-- POST /mcp notifications/initialized
+   HTTP/1.1 202 Accepted | no ACAO | body=
+-- POST /mcp tools/list (no credential)
+   HTTP/1.1 200 OK | no ACAO | session-id=yes | body=event: message data: {"result":{"tools":[{"name":"cnb_list_groups","description":"获取当前用户在CNB平台里拥有权限的顶层组织列表","inputSchema":{"type":"object","properties":{"page":{"type":"number","default":1,"description":"第几页，从1开始"},"page_size":{"type":"number","default":10,"description":"每页多少条数据"},"search":{"type":"string","description
+   tools seen in body: 40  first=['cnb_list_groups', 'cnb_list_sub_groups', 'cnb_get_group', 'cnb_create_group', 'cnb_list_repositories', 'cnb_list_group_repositories']  last=['cnb_stopBuild', 'cnb_getKnowledgeBaseInfo', 'cnb_queryKnowledgeBase']
+-- POST /mcp tools/call cnb_list_groups (no credential -> does the server gate it, or forward to CNB API?)
+   HTTP/1.1 200 OK | no ACAO | session-id=yes | body=event: message data: {"result":{"content":[{"type":"text","text":"Error cnb_list_groups:\nAPI request failed: 401 \n00-b1224ec88dce0d7fc80f99cc0cbbb274-f012258e934b44e9-01 \n{\"errcode\":16,\"errmsg\":\"The task will not run because the user is not logged in.\"}\n )"}],"isError":true},"jsonrpc":"2.0","id":3}  
+-- POST /mcp initialize, Origin http://evil.example
+   HTTP/1.1 200 OK | no ACAO | session-id=yes | body=event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"cnb-mcp-server","version":"0.6.7"}},"jsonrpc":"2.0","id":1}  
+-- POST /mcp initialize, Host: rebind.evil.example:3000
+   HTTP/1.1 200 OK | no ACAO | session-id=yes | body=event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"cnb-mcp-server","version":"0.6.7"}},"jsonrpc":"2.0","id":1}  
+-- OPTIONS /mcp preflight, Origin http://evil.example
+   HTTP/1.1 200 OK | no ACAO | Allow=DELETE, GET, HEAD, POST | body=DELETE, GET, HEAD, POST
+-- GET /mcp without session
+   HTTP/1.1 400 Bad Request | no ACAO | body=Invalid or missing session ID
+-- GET /sse (legacy SSE route) max 3s
+   HTTP/1.1 200 OK | no ACAO | body=event: endpoint data: /messages?sessionId=e8c12f73-f4c8-4a3e-a71b-fea570f07013  
+-- GET / (no route)
+   HTTP/1.1 404 Not Found | no ACAO | body=<!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <title>Error</title> </head> <body> <pre>Cannot GET /</pre> </body> </html> 
+-- GET /health (no route)
+   HTTP/1.1 404 Not Found | no ACAO | body=<!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <title>Error</title> </head> <body> <pre>Cannot GET /health</pre> </body> </html> 
+-- POST /mcp initialize via non-loopback 169.254.117.37:3000, no credential
+   HTTP/1.1 200 OK | no ACAO | session-id=yes | body=event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"cnb-mcp-server","version":"0.6.7"}},"jsonrpc":"2.0","id":1}  
+
+alive at end: True
+extra sockets opened: []
+server log tail: b-mcp-server","timestamp":"2026-12-26T19:32:13.285Z","url":"/mcp"} | [32minfo[39m: Request finished {"duration":6,"requestId":"6bd0ae44-d292-4e25-87ec-6ce3728af3b2","service":"cnb-mcp-server","statusCode":200,"timestamp":"2026-12-26T19:32:13.291Z"} | [32minfo[39m: Request closed {"duration":6,"requestId":"6bd0ae44-d292-4e25-87ec-6ce3728af3b2","service":"cnb-mcp-server","statusCode":200,"timestamp":"2026-12-26T19:32:13.291Z"} | SIGTERM signal received: closing HTTP server | HTTP server closed
+
+== Run 2: API_TOKEN=env-secret-token-123 in env, API_BASE_URL -> local capture listener ==
+listening socket for :3000: *:3000  (after 0.5s)
+-- initialize (no Authorization header)
+   HTTP event: message | captured upstream requests: []
+-- notifications/initialized
+   HTTP (empty) | captured upstream requests: []
+-- tools/call cnb_list_groups (NO Authorization header)
+   HTTP event: message | captured upstream requests: [('GET', '/user/groups?page=1&page_size=10', 'Bearer env-secret-token-123')]
+   -> upstream got Authorization: Bearer env-secret-token-123  for GET /user/groups?page=1&page_size=10
+-- tools/call cnb_list_groups (Authorization: Bearer client-own-token) on the SAME session (token is fixed at initialize)
+   HTTP event: message | captured upstream requests: [('GET', '/user/groups?page=1&page_size=10', 'Bearer env-secret-token-123')]
+   -> upstream got Authorization: Bearer env-secret-token-123  for GET /user/groups?page=1&page_size=10
+-- NEW session: initialize with Authorization: Bearer client-own-token
+   HTTP event: message | captured upstream requests: [('GET', '/user/groups?page=1&page_size=10', 'Bearer env-secret-token-123')]
+-- notifications/initialized (new session)
+   HTTP (empty) | captured upstream requests: [('GET', '/user/groups?page=1&page_size=10', 'Bearer env-secret-token-123')]
+-- tools/call cnb_list_groups (new session, client token given at initialize)
+   HTTP event: message | captured upstream requests: [('GET', '/user/groups?page=1&page_size=10', 'Bearer client-own-token')]
+   -> upstream got Authorization: Bearer client-own-token  for GET /user/groups?page=1&page_size=10

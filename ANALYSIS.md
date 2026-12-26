@@ -1,4 +1,4 @@
-# 980 MCP servers, 28 findings, five patterns
+# 980 MCP servers, 29 findings, five patterns
 
 中文版：[`ANALYSIS.zh-CN.md`](ANALYSIS.zh-CN.md)
 
@@ -10,8 +10,8 @@ verdict, a raw JSON-RPC transcript and a one-command repro in this repository.
 
 | verdict | servers |
 |---|---:|
-| clean (probed) | 539 |
-| **finding — medium** | **17** |
+| clean (probed) | 538 |
+| **finding — medium** | **18** |
 | **finding — low** | **11** |
 | not a finding (by design) | 30 |
 | untested (178 needs credentials · 183 won't start · 22 timeout) | 383 |
@@ -20,17 +20,17 @@ verdict, a raw JSON-RPC transcript and a one-command repro in this repository.
 
 - Packages were taken from npm and PyPI by **real weekly downloads** (median 2,731; combined
   listed weekly downloads 46.6M; the top 10 packages account for 66% of that sum).
-- The 28 findings sit on packages totalling **2.85M weekly downloads**. One package
-  (`@modelcontextprotocol/server-pdf`, 2.7M/week) accounts for 95% of that reach.
+- The 29 findings sit on packages totalling **3.31M weekly downloads**. One package
+  (`@modelcontextprotocol/server-pdf`, 2.7M/week) accounts for 82% of that reach.
 - Machine-readable copies: [`data/ledger.csv`](data/ledger.csv) and
   [`data/ledger.json`](data/ledger.json); regenerate with `python3 export_ledger.py`.
 
-## The 28 findings by pattern
+## The 29 findings by pattern
 
 | pattern | findings | severity | combined weekly downloads |
 |---|---:|---|---:|
 | 1. Unknown tool answered without a protocol error | 13 | 13 medium | 53,545 |
-| 2. Network exposure on the default setup | 7 | 3 medium, 4 low | 2,753,893 |
+| 2. Network exposure on the default setup | 8 | 4 medium, 4 low | 3,217,409 |
 | 3. Empty tool descriptions | 6 | 6 low (79 tools affected) | 21,668 |
 | 4. Malformed input schema | 1 | 1 low (31 tools affected) | 3,906 |
 | 5. A rejected Origin crashes the server (HTTP mode) | 1 | 1 medium | 12,398 |
@@ -70,13 +70,14 @@ Four of these thirteen publish no usable source repository (bitrix24-tasks-mcp-s
 `@edgescaleai/cube-mcp` (404), `@noves/noves-mcp-server`, `sonos-ts-mcp`), so there is no
 upstream issue to open — the evidence is in `findings/<slug>.check.json`.
 
-### 2. Network exposure on the default setup — 7 servers
+### 2. Network exposure on the default setup — 8 servers
 
-This group matters disproportionately because its reach is 2.75M weekly downloads.
+This group matters disproportionately because its reach is 3.22M weekly downloads.
 
 | server | weekly downloads | default behaviour |
 |---|---:|---|
 | `@modelcontextprotocol/server-pdf` | 2,703,943 | npm bin starts an HTTP server on **`0.0.0.0:3001`** with no auth and `Access-Control-Allow-Origin: *`; `initialize`, `tools/list`, `tools/call` answer without credentials. Reported with a loopback-by-default + token patch: ext-apps#912 / PR #913. |
+| `@cnbcool/mcp-server` | 463,516 | the documented bin is stdio, but a second bin `cnb-mcp-streamable` (undocumented in the README) is an Express app that binds **`*:3000`** (all interfaces) with no inbound credential, no Host/Origin check and no CORS header: `initialize` → 200 and `tools/list` → 40 tools from any interface, `tools/call` is forwarded to the CNB API (401 there without a token). With `API_TOKEN` in the environment (what the README's stdio config sets), a request carrying no `Authorization` header is forwarded upstream with **that** token — verified with a local capture listener. Upstream lives on cnb.cool, not GitHub; not reported yet. |
 | `@larksuiteoapi/lark-mcp` | 20,812 | HTTP mode (`-m streamable`) has no Host/Origin check and no inbound credential; loopback-bound but accepts DNS-rebinding requests. Reported: lark-openapi-mcp#115. |
 | `nextcloud-mcp-server` (PyPI) | 14,337 | the MCP app binds `127.0.0.1:8000`, but the `run` command also opens a Prometheus metrics server on **`0.0.0.0:9090`** with no auth (19 KB, per-tool call counts). |
 | `threejs-devtools-mcp` | 9,255 | stdio mode starts a devtools bridge with `httpServer.listen(port)` (no host → binds all interfaces) and no Host/Origin check or token. Reported: threejs-devtools-mcp#11. |
@@ -269,14 +270,14 @@ of parameter descriptions to one server would more than double the whole list fo
 servers in this sample. Payload bytes depend on the server's JSON encoder and on compact vs
 pretty printing; this measures the saved replies, not a benchmark.
 
-## When a server opens a port: 29 transport surfaces
+## When a server opens a port: 30 transport surfaces
 
-Some MCP servers do not stop at stdio: they start an HTTP, SSE, WebSocket or metrics listener on the side. For the 29 servers where probing saw a port open, [`data/transport_surface.json`](data/transport_surface.json) (`python3 transport_surface.py`) records what was bound and what it accepted. The verdict is judged against what the server documents: a proxy that advertises `--host 0.0.0.0` is by_design, a loopback tool that answers a foreign `Host` header is a finding.
+Some MCP servers do not stop at stdio: they start an HTTP, SSE, WebSocket or metrics listener on the side. For the 30 servers where probing saw a port open, [`data/transport_surface.json`](data/transport_surface.json) (`python3 transport_surface.py`) records what was bound and what it accepted. The verdict is judged against what the server documents: a proxy that advertises `--host 0.0.0.0` is by_design, a loopback tool that answers a foreign `Host` header is a finding.
 
-- 29 servers opened a port: **8 finding, 8 by_design, 10 clean, 2 needs_credentials, 1 timeout** (`shadcn-mcp` opens `*:3176` but that port answers 404 to JSON-RPC).
-- **21 of 29 required no inbound credential.** Seven did: `firecrawl-mcp` and `@launchdarkly/mcp-server` (both loopback, both clean), `mcp-teams` (a stdio server whose loopback WebSocket bridge requires a pairing token — hello without it is closed with `bad token`) and `@aventurevc/mcp-server` (loopback; an API key is required before tools can be probed; foreign `Origin` → 403 — the guardrail sample) and `@upstash/context7-mcp` (its opt-in `--transport http` binds all interfaces and sends `Access-Control-Allow-Origin: *`, but a request with no credential gets `401` + `WWW-Authenticate: Bearer`; the gate is a presence check — any non-empty Bearer passes `initialize` and `tools/list` (2 tools), and the key is validated by the Context7 API on data calls); `netsapiens-mcp` (its opt-in `MCP_TRANSPORT=http` mode binds `0.0.0.0` with `Access-Control-Allow-Origin: *` and no Host/Origin check, but every `/mcp` method without a valid token gets `401` and a dummy Bearer is rejected as `Invalid access token`; only `/health` and the OAuth discovery document are unauthenticated); `@azure/mcp` 4.0.0-beta.14 (npm, 185,061/week) is opt-in too — `server start --transport http` binds `127.0.0.1:5000` + `[::1]:5000` and every request without a Microsoft Entra bearer token gets `401` + `WWW-Authenticate: Bearer resource_metadata=...` (a fake Bearer also gets `401`, and the standard Kestrel env var `ASPNETCORE_URLS=http://0.0.0.0:5099` moves the bind to all interfaces where a non-loopback caller still gets `401`; only the explicitly named `--dangerously-disable-http-incoming-auth` flag turns auth off, after which `initialize` → `200` and `tools/list` → 70 tools); `outline-mcp-server` answers with its env key and no inbound credential; the last one, `shadcn-mcp`, never answered an MCP request on its port, so it was not recorded either way.
-- A Host/Origin guard was observed on 11 servers (one of them, `@ivotoby/openapi-mcp-server`, rejects the Origin and then crashes; `tiny-http-mcp-server` 0.1.142 is loopback-only with a Host allowlist and an Origin allowlist that 403s every Origin not added, preflight included; `mcp-teams` 0.4.0 opens a loopback WebSocket bridge that answers any web `Origin` with `401` and any non-extension hello with `bad token`; the newest, `dbt-mcp` 2.10.4 (PyPI, 21,215/week), is loopback-only in its opt-in `MCP_TRANSPORT=streamable-http` mode and the SDK's DNS-rebinding protection answers a foreign `Origin` with `403` and a rebind `Host` with `421`); 17 had none (or it was not recorded); 1 not applicable. One more clean server, `mongodb-mcp-server` 3.6.0 (npm, 457,477/week), guards at the bind step instead of the header: opt-in `--transport http` listens on `127.0.0.1:3000` only and refuses `--httpHost 0.0.0.0` without `--dangerousHostBinding` (exit 1), but a foreign `Origin` and a rebind `Host` both get `200`. `@azure/mcp` 4.0.0-beta.14 (npm, 185,061/week) guards with auth instead of headers: no Host/Origin check (foreign `Origin` and rebound `Host` are answered by the token check, `401`, and the challenge echoes the caller's Host in `resource_metadata`), wildcard `Access-Control-Allow-Origin: *` on responses that carry an `Origin`, and a required bearer token on every request in its loopback default.
-- None of the 7 network-exposure findings had a Host/Origin guard, and together they carry **2.75M weekly downloads** — 2.70M of that is `@modelcontextprotocol/server-pdf`. The eighth transport finding (`@ivotoby/openapi-mcp-server`, 12,398/week) is a different failure: it has an Origin allowlist but no Host check, and the rejected Origin crashes the process.
+- 30 servers opened a port: **9 finding, 8 by_design, 10 clean, 2 needs_credentials, 1 timeout** (`shadcn-mcp` opens `*:3176` but that port answers 404 to JSON-RPC).
+- **22 of 30 required no inbound credential.** Seven did: `firecrawl-mcp` and `@launchdarkly/mcp-server` (both loopback, both clean), `mcp-teams` (a stdio server whose loopback WebSocket bridge requires a pairing token — hello without it is closed with `bad token`) and `@aventurevc/mcp-server` (loopback; an API key is required before tools can be probed; foreign `Origin` → 403 — the guardrail sample) and `@upstash/context7-mcp` (its opt-in `--transport http` binds all interfaces and sends `Access-Control-Allow-Origin: *`, but a request with no credential gets `401` + `WWW-Authenticate: Bearer`; the gate is a presence check — any non-empty Bearer passes `initialize` and `tools/list` (2 tools), and the key is validated by the Context7 API on data calls); `netsapiens-mcp` (its opt-in `MCP_TRANSPORT=http` mode binds `0.0.0.0` with `Access-Control-Allow-Origin: *` and no Host/Origin check, but every `/mcp` method without a valid token gets `401` and a dummy Bearer is rejected as `Invalid access token`; only `/health` and the OAuth discovery document are unauthenticated); `@azure/mcp` 4.0.0-beta.14 (npm, 185,061/week) is opt-in too — `server start --transport http` binds `127.0.0.1:5000` + `[::1]:5000` and every request without a Microsoft Entra bearer token gets `401` + `WWW-Authenticate: Bearer resource_metadata=...` (a fake Bearer also gets `401`, and the standard Kestrel env var `ASPNETCORE_URLS=http://0.0.0.0:5099` moves the bind to all interfaces where a non-loopback caller still gets `401`; only the explicitly named `--dangerously-disable-http-incoming-auth` flag turns auth off, after which `initialize` → `200` and `tools/list` → 70 tools); `outline-mcp-server` answers with its env key and no inbound credential; the last one, `shadcn-mcp`, never answered an MCP request on its port, so it was not recorded either way. The newest finding, `@cnbcool/mcp-server` 0.6.7 (npm, 463,516/week), asks for no inbound credential either: its second bin `cnb-mcp-streamable` binds `*:3000`, answers `initialize` and 40 tools, and forwards each caller's bearer token (or its own `API_TOKEN` env when the caller sends none) to the CNB API.
+- A Host/Origin guard was observed on 11 servers (one of them, `@ivotoby/openapi-mcp-server`, rejects the Origin and then crashes; `tiny-http-mcp-server` 0.1.142 is loopback-only with a Host allowlist and an Origin allowlist that 403s every Origin not added, preflight included; `mcp-teams` 0.4.0 opens a loopback WebSocket bridge that answers any web `Origin` with `401` and any non-extension hello with `bad token`; the newest, `dbt-mcp` 2.10.4 (PyPI, 21,215/week), is loopback-only in its opt-in `MCP_TRANSPORT=streamable-http` mode and the SDK's DNS-rebinding protection answers a foreign `Origin` with `403` and a rebind `Host` with `421`); 18 had none (or it was not recorded); 1 not applicable. One more clean server, `mongodb-mcp-server` 3.6.0 (npm, 457,477/week), guards at the bind step instead of the header: opt-in `--transport http` listens on `127.0.0.1:3000` only and refuses `--httpHost 0.0.0.0` without `--dangerousHostBinding` (exit 1), but a foreign `Origin` and a rebind `Host` both get `200`. `@azure/mcp` 4.0.0-beta.14 (npm, 185,061/week) guards with auth instead of headers: no Host/Origin check (foreign `Origin` and rebound `Host` are answered by the token check, `401`, and the challenge echoes the caller's Host in `resource_metadata`), wildcard `Access-Control-Allow-Origin: *` on responses that carry an `Origin`, and a required bearer token on every request in its loopback default.
+- None of the 8 network-exposure findings had a Host/Origin guard, and together they carry **3.22M weekly downloads** — 2.70M of that is `@modelcontextprotocol/server-pdf`. The ninth transport finding (`@ivotoby/openapi-mcp-server`, 12,398/week) is a different failure: it has an Origin allowlist but no Host check, and the rejected Origin crashes the process.
 - The by_design group is mostly gateways and adapters (`mcp-proxy` npm and PyPI, `mcpo`, `supergateway`, `markitdown-mcp`, `@llmindset/hf-mcp-server`, `agentation-mcp`, `@letoribo/mcp-graphql-enhanced`) that bind all interfaces on purpose. Two of them still deserve a second look: `mcpo` reflects any Origin with `Allow-Credentials: true`, and `@letoribo/mcp-graphql-enhanced` has a Host/Origin guard on loopback but drops it when `PORT` moves it to `0.0.0.0`.
 
 Why it matters: the bind address is not the whole check. Two servers here bind only loopback and still answer a foreign `Host`; one gateway binds `*` but returns 403 for non-loopback. Check the guard, not just the address.

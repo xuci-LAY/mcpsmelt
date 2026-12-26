@@ -4,9 +4,9 @@
   "total_rows": 981,
   "servers": 980,
   "counts": {
-   "clean": 539,
-   "findings": 28,
-   "findings_medium": 17,
+   "clean": 538,
+   "findings": 29,
+   "findings_medium": 18,
    "findings_low": 11,
    "by_design": 30,
    "untested": 383,
@@ -425,10 +425,10 @@
    "ecosystem": "npm",
    "weekly_downloads": 463516,
    "tools": 40,
-   "verdict": "clean",
-   "severity": "",
-   "verdict_raw": "clean (probed)",
-   "note": "ships two bins — run it as `npx -y -p @cnbcool/mcp-server cnb-mcp-stdio`; bare `npx -y @cnbcool/mcp-server` finds no executable"
+   "verdict": "finding",
+   "severity": "medium",
+   "verdict_raw": "**finding (medium)**",
+   "note": "*the second bin `cnb-mcp-streamable` (0.6.7, undocumented in the README) is an Express app whose `app.listen(3000)` names no host, so it binds `*:3000` (all interfaces) with no inbound credential and no Host/Origin check: `initialize` -> 200 and `tools/list` -> 40 tools from any interface (incl. foreign `Origin`, rebound `Host`, and the non-loopback address); `tools/call` is forwarded to the CNB API and fails there with `401 The task will not run because the user is not logged in.` when no token is given. If the operator sets `API_TOKEN` (the env var the README's stdio config uses), any request without an `Authorization` header is forwarded upstream with **that** token — verified against a local capture listener (`API_BASE_URL` pointed at it): an unauthenticated `tools/call` produced `Authorization: Bearer <env token>`; a token sent at `initialize` takes precedence for that session. The documented stdio bin (`cnb-mcp-stdio`) probing is still clean* — see `findings/cnbcool-mcp-server.transport.txt`, `findings/cnbcool-mcp-server.guard.py`; upstream is on cnb.cool, not GitHub (no report filed yet)"
   },
   {
    "server": "@coinbase/cds-mcp-server",

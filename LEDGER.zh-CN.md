@@ -51,7 +51,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `slack-mcp-server` | 68,649 | — | needs credentials（未测） | 启动即退出：`Authentication required: Either SLACK_MCP_XOXP_TOKEN, SLACK_MCP_XOXB_TOKEN, or both …` |
 | `mcps-logger` | 102,313 | — | won't start（未测） | 不是 MCP server：打印 `Receiving logs` 后从不回 `initialize`，是 stdio 日志接收器（npm 描述 "console.log for your stdio MCP server"） |
 | `next-devtools-mcp` | 257,099 | 4 | clean（已探针） | Next.js 开发工具 server；握手不需要 Next 应用 |
-| `@cnbcool/mcp-server` | 463,516 | 40 | clean（已探针） | 带两个 bin —— 要 `npx -y -p @cnbcool/mcp-server cnb-mcp-stdio`；裸 `npx -y @cnbcool/mcp-server` 找不到可执行文件 |
+| `@cnbcool/mcp-server` | 463,516 | 40 | **finding (medium)** | *第二个 bin `cnb-mcp-streamable`（0.6.7，README 未提及）是 Express 应用，`app.listen(3000)` 不指名 host → 绑 `*:3000`（全网卡），无入站凭据校验、无 Host/Origin 校验：任意网卡（含外来 `Origin`、重绑定 `Host`、非回环地址）`initialize` → 200、`tools/list` → 40 个工具；`tools/call` 转发到 CNB API，不带 token 时上游返回 `401 The task will not run because the user is not logged in.`。若运维设置了 `API_TOKEN`（README 的 stdio 配置要求的环境变量），任何不带 `Authorization` 头的请求都会用**这个** token 转发上游——用本地抓包监听（把 `API_BASE_URL` 指过去）实测：无凭据 `tools/call` 捕获到 `Authorization: Bearer <env token>`；在 `initialize` 带自己的 token 则按会话优先。README 写明的 stdio bin（`cnb-mcp-stdio`）探针仍为 clean* —— 见 `findings/cnbcool-mcp-server.transport.txt`、`findings/cnbcool-mcp-server.guard.py`；上游在 cnb.cool 不在 GitHub（尚未报告） |
 | `@coinbase/cds-mcp-server` | 21,705 | 2 | clean（已探针） | 无 Coinbase 凭据也能启动 |
 | `@microsoft/clarity-mcp-server` | 20,918 | 30 | clean（已探针） | 无 Clarity token 也能启动 |
 | `@siemens/element-mcp` | 8,069 | 2 | clean（已探针） | 无西门子凭据也能启动 |

@@ -30,8 +30,8 @@ the same local, read-only probe harness. Every verdict has a replayable transcri
 
 | verdict 判定 | servers | 说明 |
 |---|---:|---|
-| **clean (probed)** · 干净 | **539** | probes ran, nothing fired · 探针全过（不等于"安全"） |
-| **finding — medium** | **17** | reproducible defect with real impact · 可复现、有实际影响 |
+| **clean (probed)** · 干净 | **538** | probes ran, nothing fired · 探针全过（不等于"安全"） |
+| **finding — medium** | **18** | reproducible defect with real impact · 可复现、有实际影响 |
 | **finding — low** | **11** | hygiene / contract issues · 规范或描述问题 |
 | **not a finding (by design)** | **30** | behaves as its schema says · 按设计行事 |
 | **untested** · 未测成 | **383** | 178 needs credentials · 183 won't start · 22 timeout |
@@ -41,7 +41,7 @@ Raw evidence: [`findings/`](findings/). Two deep dives: [`CASES.md`](CASES.md).
 
 Machine-readable: [`data/ledger.csv`](data/ledger.csv) · [`data/ledger.json`](data/ledger.json) (regenerate with `python3 export_ledger.py`). Pattern write-up: [`ANALYSIS.md`](ANALYSIS.md) · [`ANALYSIS.zh-CN.md`](ANALYSIS.zh-CN.md). Tool-surface counts (541 servers, 20,334 tools): [`data/tool_surface.json`](data/tool_surface.json) (`python3 tool_surface.py`). Protocol, capabilities and tool-hint counts: [`data/capability_surface.json`](data/capability_surface.json) (`python3 capability_surface.py`); download-weighted annotation coverage: [`data/annotation_weight.json`](data/annotation_weight.json) (`python3 annotation_weight.py`). Server-provided `instructions` counts: [`data/instructions_surface.json`](data/instructions_surface.json) (`python3 instructions_surface.py`). What servers call themselves in `initialize` (`serverInfo`, 544 replies): [`data/serverinfo_surface.json`](data/serverinfo_surface.json) (`python3 serverinfo_surface.py`). Do tool names agree with `readOnlyHint`? [`data/annotation_plausibility.json`](data/annotation_plausibility.json) (`python3 annotation_plausibility.py`). Input-schema counts (81,041 parameters): [`data/schema_surface.json`](data/schema_surface.json) (`python3 schema_surface.py`). `tools/list` payload size: [`data/list_payload.json`](data/list_payload.json) (`python3 list_payload.py`). Note: [`NOTES/annotations-and-instructions.md`](NOTES/annotations-and-instructions.md) · [中文](NOTES/annotations-and-instructions.zh-CN.md). More data notes (index: [`NOTES/README.md`](NOTES/README.md)): download-rank gap [`data/top_coverage.json`](data/top_coverage.json) (`python3 top_coverage.py`) · PyPI top list [`data/pypi_coverage.json`](data/pypi_coverage.json) (`python3 pypi_coverage.py`) · transport surfaces [`data/transport_surface.json`](data/transport_surface.json) (`python3 transport_surface.py`).
 
-**What the 28 findings look like · 28 个问题长什么样**
+**What the 29 findings look like · 29 个问题长什么样**
 
 - **Case 007 — thirteen servers, one broken contract** (~53.5k downloads/week combined): an
   unknown tool name is answered with a *successful* `tools/call` instead of a JSON-RPC error.
@@ -238,7 +238,7 @@ copy a Markdown report or a GitHub issue template. It never calls a real tool.
 - [`CASES.md`](CASES.md) · [`CASES.zh-CN.md`](CASES.zh-CN.md) — Case 001–008, each with a one-command repro
 - [`LEDGER.md`](LEDGER.md) · [`LEDGER.zh-CN.md`](LEDGER.zh-CN.md) — every audited server, verdict and note; machine-readable copies in [`data/ledger.csv`](data/ledger.csv) / [`data/ledger.json`](data/ledger.json)
 - [`mcp_server.py`](mcp_server.py) — the ledger as an MCP server: `ledger_summary`, `lookup_server`, `search_servers`, `list_findings`, `get_evidence`, `transport_surface`, `download_rank_gap`
-- [`ANALYSIS.md`](ANALYSIS.md) · [`ANALYSIS.zh-CN.md`](ANALYSIS.zh-CN.md) — the 28 findings grouped into five patterns (13 unknown-tool-as-result, 7 network exposure, 6 empty descriptions, 1 malformed schema, 1 rejected-Origin crash)
+- [`ANALYSIS.md`](ANALYSIS.md) · [`ANALYSIS.zh-CN.md`](ANALYSIS.zh-CN.md) — the 29 findings grouped into five patterns (13 unknown-tool-as-result, 8 network exposure, 6 empty descriptions, 1 malformed schema, 1 rejected-Origin crash)
 - [`GUIDE.md`](GUIDE.md) · [`GUIDE.zh-CN.md`](GUIDE.zh-CN.md) — MCP server 常见的六个坑 / six common mistakes MCP servers make
 - [`METHOD.md`](METHOD.md) · [`METHOD.zh-CN.md`](METHOD.zh-CN.md) — 判定依据、沙箱结构、为什么"不声称安全" / how verdicts are reached, why we never say "secure"
 - [`README.zh-CN.md`](README.zh-CN.md) — 完整中文版

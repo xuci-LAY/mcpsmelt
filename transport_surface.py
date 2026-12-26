@@ -180,6 +180,13 @@ R = [
          cors="Access-Control-Allow-Origin: * on responses that carry an Origin (401 and preflight 204 with Allow-Methods: POST); header-only bearer, no cookies",
          note="positive sample #5: HTTP is opt-in (stdio is the default), defaults to loopback:5000, and demands a Microsoft Entra bearer token on every request (401 + OAuth protected-resource metadata); binding all interfaces via ASPNETCORE_URLS still answers 401 to a non-loopback caller. No Host/Origin validation, and wildcard CORS is harmless for a header-only bearer, but the standard Kestrel env var is all it takes to leave loopback",
          evidence="findings/azure-mcp.transport.txt, findings/azure-mcp.guard.py"),
+    dict(server="@cnbcool/mcp-server", ecosystem="npm", version="0.6.7",
+         listen="*:3000 (second bin `cnb-mcp-streamable`; `app.listen(3000)` names no host, APP_PORT changes only the port); non-loopback interface: reachable",
+         auth="none (initialize answered and tools/list returns 40 tools with no credential; tools/call is forwarded to the CNB API and fails there 401; a token sent at initialize is forwarded per session; with none sent, the server falls back to its own API_TOKEN/CNB_TOKEN env for every request — see note)",
+         host_origin_guard="none: foreign Origin http://evil.example -> 200 initialize; rebound Host -> 200; OPTIONS preflight -> 200 (Allow: DELETE, GET, HEAD, POST, no ACAO)",
+         cors="no ACAO header on any response",
+         note="all-interface default with no inbound auth. Two bins ship: the documented `cnb-mcp-stdio` (stdio probing clean) and `cnb-mcp-streamable`, an Express app that gates nothing. If the process is started with API_TOKEN in the environment (what the README's stdio config tells you to set), every request that arrives without an Authorization header gets that token forwarded to the CNB API — an open relay to the operator's CNB account (verified with a local capture listener on API_BASE_URL). Upstream is on cnb.cool, not GitHub; no report filed yet.",
+         evidence="findings/cnbcool-mcp-server.transport.txt, findings/cnbcool-mcp-server.guard.py"),
 ]
 
 

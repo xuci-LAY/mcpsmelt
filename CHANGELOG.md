@@ -6,6 +6,24 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
+- **Transport audit 29 → 30 servers, and `@cnbcool/mcp-server` 0.6.7 re-classed `clean (probed)`
+  → finding (medium) — its second bin `cnb-mcp-streamable` binds `*:3000` with no inbound
+  auth.** `data/transport_surface.json`, `transport_surface.py`; evidence
+  `findings/cnbcool-mcp-server.transport.txt` (matrix), `findings/cnbcool-mcp-server.guard.py`
+  (adds a capture listener on `API_BASE_URL`); ledger row + `data/ledger.csv`,
+  `data/ledger.json` regenerated: clean 539 → 538, findings 28 → 29 (medium 17 → 18), all
+  other buckets unchanged, 981 rows. The documented bin is stdio; the second bin is an
+  Express app whose `app.listen(3000)` names no host and checks nothing inbound —
+  `initialize` → 200, `tools/list` → 40 tools, foreign `Origin` / rebound `Host` → 200, no
+  CORS header, `tools/call` forwarded to the CNB API (401 there without a token). With
+  `API_TOKEN` in the environment (the README's stdio config) an unauthenticated request is
+  forwarded upstream with that token (capture listener saw `Authorization: Bearer
+  env-secret-token-123`). Upstream is on cnb.cool, not GitHub; no issue filed. Totals now 30
+  servers: finding 9, by_design 8, clean 10, needs_credentials 2, timeout 1; 22 of 30
+  require no inbound credential, 11 carry a Host/Origin guard, 18 have none or nothing
+  recorded, 15 of 30 listen on all interfaces in some mode. Five-pattern table: network
+  exposure 7 → 8 (4 medium, 4 low; 3,217,409/week); findings total 3.31M/week.
+
 - **Transport audit 28 → 29 servers — `@azure/mcp` 4.0.0-beta.14 added as an auth-by-default
   sample (no ledger verdict change: already `clean (probed)`).** `data/transport_surface.json`,
   `transport_surface.py`; evidence `findings/azure-mcp.transport.txt` (matrix),
