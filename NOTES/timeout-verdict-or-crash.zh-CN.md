@@ -209,3 +209,26 @@
 这一批多出三行 clean，还有一行完成了握手却没过探针。四行指向同一个教训：默认命令常常不是服务器真正开始跑的地方。`@contextstream/mcp-server`（7,187 次周下载，桶里剩下最大的一行）账本备注说它启动时会下载 Rust 二进制；现版本直接应答 `initialize`，只是跑在受限模式。`@push-based/angular-toolkit-mcp` 要 README 里的两个参数：只给一个，它抛出解构 TypeError 而不是用法提示；两个都给，它交出 14 个工具——紧接着就对不存在的工具名回了成功包。
 
 第八批之后，账本 94 行 `timeout` 已复跑 82 行；剩 12 行（1,515 次周下载）：`ose-knowledge-mcp`（PyPI，1,453，40 秒时仍在运行）、`nushell-mcp`（62）以及十个没有周下载数的 npm 行。记录在 `data/timeout_reprobe8.json`（10 行，14,871 次周下载：clean 3 / 7,569，退出 3 / 6,789，超时 3 / 420，finding 1 / 93）。账本行这里没有改。
+
+## 更新（12:40 UTC）——最后 12 行：整个 timeout 桶跑完了，三个 server 只差 README 写明的参数
+
+第九批收尾：最后 11 个 npm 包一次跑完（20 秒窗口、66 秒外层、4 个并发），再加 1 行 PyPI 用长窗口跑（110 秒；之前 40 秒时它还在运行）。
+
+| server | 周下载 | 20 秒判定 | 实际发生了什么 |
+|---|---|---|---|
+| `ose-knowledge-mcp` | 1,453 | **clean**：6 个工具（长窗口） | PyPI，走 `uvx`；握手要约 60 秒，40 秒窗口不够；`serverInfo` 报的名字是 `opencrane` 1.28.1，协议 2025-06-18；工具 `search_docs`、`health`、`get_list_members`、`get_table_members`、`get_section`、`get_metadata_schema`；对不存在的工具名回的是带 `isError: true` 的结果，而不是 JSON-RPC 错误 |
+| `nushell-mcp` | 62 | **clean**：12 个工具 | `nushell-mcp` 0.2.6，协议 2025-06-18；stderr "nushell-mcp running on stdio (nu unknown at nu)"——没有 `nu` 二进制也照样列出文档与 REPL 工具；工具 `nu_exec`、`nu_doc_search`、`nu_doc_help`、`nu_repl_spawn`、`nu_repl_list`、`nu_repl_kill`、`nu_repl_write`、`nu_repl_read`、`nu_repl_clear`、`nu_repl_status`、`nu_repl_nuke`、`nu_exec_abort` |
+| `tradeblocks-mcp` | 无 | **clean**：76 个工具 | 裸跑 rc=1 退出，stderr 空；`--help` 要求一个位置参数（回测文件夹）；`npx -y tradeblocks-mcp /tmp/tb` 完成 `initialize`（`tradeblocks-mcp` 4.8.0，协议 2025-06-18）并列出 76 个工具；stderr "TradeBlocks MCP ready (stdio). Watching: /tmp/tb" |
+| `typesense-mcp-server` | 无 | **clean**：4 个工具 | 裸跑 rc=1 退出，stderr 空；它的 `stdio` 脚本跑的是 `node dist/index.js --api-key`；给 `--api-key demo` 后完成 `initialize`（`typesense-mcp-server` 1.0.0，协议 2025-06-18）并列出 4 个工具，stderr 同时在重试 `ECONNREFUSED 127.0.0.1:8108`——列工具不需要真有 Typesense 实例 |
+| `siyuan-mcp` | 无 | 退出 rc=0 | 立刻 rc=0 退出，stderr 空，设了 `SIYUAN_URL=http://127.0.0.1:6806 SIYUAN_TOKEN=test` 也一样；README 说 `npx -y siyuan-mcp@latest` 就是启动命令，并列出 `SIYUAN_URL` / `SIYUAN_TOKEN` |
+| `toolgate-mcp` | 无 | 不是 MCP server | 退出 rc=0；`--help` 打出来的是一个 CLI（`manifest`、`validate-config`、`validate-manifest`、`audit`），属于把工具处理器包在其他 MCP server 里的中间件库 |
+| `mulmocast-mcp` | 无 | 超时（20 秒） | stderr 空，结束时进程还活着；README 配置里列了 `OPENAI_API_KEY`、`ANTHROPIC_API_KEY`、`REPLICATE_API_TOKEN` |
+| `ux-axioms-mcp` | 无 | 超时（20 秒） | stderr 空；README 提供 stdio 与 Streamable HTTP 两种模式 |
+| `tenex-mcp` | 无 | 超时（20 秒） | stderr 空；README（二进制名还写着旧的 `mcp-code`）说不带参数运行即 stdio MCP 模式，并指向 `~/.mcp-nostr.json` 配置 |
+| `zotero-mcp` | 无 | 超时（20 秒） | stderr 空；README 要求 Zotero 桌面程序在运行并开着本地 HTTP 服务 |
+| `zola-mcp` | 无 | 超时（20 秒） | stderr 空；README 需要 Zola 婚礼礼物清单账号的 `ZOLA_REFRESH_TOKEN` / `ZOLA_ACCOUNT_ID` / `ZOLA_REGISTRY_ID`，或一个 Chrome 桥接扩展 |
+| `video-context-mcp-server` | 无 | 超时（20 秒） | stderr 只有 npm 弃用警告（`node-domexception`、`fluent-ffmpeg`）；README 列了 `GEMINI_API_KEY`、AWS、`ASSEMBLYAI_API_KEY`、`DEEPGRAM_API_KEY`、`GROQ_API_KEY`、`DASHSCOPE_API_KEY` |
+
+四行 clean 里有三行只差包里本来就写明的参数：`tradeblocks-mcp` 的文件夹参数、`typesense-mcp-server` 的 `--api-key`、`ose-knowledge-mcp` 的多等一会儿。另两行是另一种毛病：`typesense-mcp-server` 和 `tradeblocks-mcp` 裸跑都是 rc=1 退出、stderr 全空——用法只在 `--help` 里打印，缺参数时一个字也不说。`siyuan-mcp` 仍是谜：README 白纸黑字写着 `npx -y siyuan-mcp@latest` 是启动命令，可它连设了两个环境变量也一声不吭 rc=0 退出。`toolgate-mcp` 则根本不是 server：它的 `--help` 是给中间件库用的 CLI。
+
+至此账本 94 行 `timeout` 已全部至少复跑过一次（94 行，717,784 次周下载）：clean 19 / 34,341，退出 26 / 464,583，仍超时 44 / 201,541，wrapper 超时 2 / 15,686，非 MCP 2 / 1,540，finding 1 / 93。记录在 `data/timeout_reprobe9.json`（12 行，1,515 次周下载：clean 4 / 1,515，退出 1，超时 6，非 MCP 1）。账本行这里没有改。
