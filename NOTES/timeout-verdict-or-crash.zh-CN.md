@@ -144,3 +144,24 @@
 "默认命令不是 server"这一句现在在已复跑的 52 行里占了三个：`prometheus-mcp stdio`、`@flexprice/mcp-server start`，以及第三批的 `--serve-mcp`。`@flexprice/mcp-server start` 在没有任何凭据的情况下回了 146 个工具——目前这轮复跑里最长的工具清单；`prometheus-mcp stdio` 回了 10 个。`playwright-mcp-server` 是另一种：它在 stdio 上说 JSON-RPC，却拒绝 `initialize`（`Method not found`），所以永远完不成 MCP 握手。`@dynatrace-oss/dynatrace-managed-mcp-server` 是安静的 rc=1，尽管 `--help` 正常。四个到 20 秒仍没有 `initialize` 回复。
 
 复跑记录在 `data/timeout_reprobe5.json`（10 行，12,277 次周下载：clean 4 / 5,408，exit 1 / 1,029，非 MCP 1 / 1,540，timeout 4 / 4,300）。账本行这里没有改。
+
+## 更新（11:05 UTC）——`@trycompai/mcp-server` 加 `start --transport stdio` 后吐出 491 个工具，`jaeger-mcp-server` 配上 `JAEGER_URL` 就能握手
+
+第五批复跑之后 94 行 `timeout` 桶里接下来的 10 个 npm 包（合计 6,711 次周下载；跳过 `@contextstream/mcp-server`、`@sigmacomputing/slack-mcp-server` 和 PyPI 的 `ose-knowledge-mcp`），用同一个修好的 client：握手窗口 20 秒、外层封顶 66 秒、5 个并发。
+
+| 包 | 周下载 | 新结果 | 它说了什么 |
+|---|---|---|---|
+| `mssql-mcp-node` | 820 | 超时（20 秒） | stderr 为空，进程活着 |
+| `graphlit-mcp-server` | 799 | 超时（20 秒） | stderr 为空，进程活着 |
+| `obs-mcp` | 785 | 回完 `tools/list` 后 rc=1 退出（不稳定） | 能回 `initialize`，三次里两次还回了 `tools/list`（125 个工具，`obs-mcp` 1.0.0，协议 2025-06-18），随后以 rc=1 退出并打印 `Disconnected from OBS WebSocket server`——它启动时就去连 OBS WebSocket，这里没有 OBS 在跑；第一次运行自动标出的 `proto.crash_unknown_tool` 作废：退出和 OBS WebSocket 连接失败同时发生，而且有一次在还没调用任何工具前就退出了 |
+| `@tirdad/mcp-server` | 762 | 超时（20 秒） | stderr 为空，进程活着 |
+| `jaeger-mcp-server` | 758 | 配上 `JAEGER_URL` 后 **clean**：4 个工具 | 裸跑和 `--help` 都是 rc=1 退出、零输出；设 `JAEGER_URL=http://127.0.0.1:16686`（那里什么也没监听）后回 `initialize` + 4 个工具（`get-operations`、`get-services`、`get-trace`、`find-traces`），`jaeger-mcp-server` 0.1.0 |
+| `@trycompai/mcp-server` | 625 | 加 `start --transport stdio` 后 **clean**：491 个工具 | 裸跑打印 USAGE（`mcp start [--transport stdio]` ...）并 rc=0 退出；`mcp start --transport stdio` 回 "No command registered for mcp"、rc=251；`npx -y @trycompai/mcp-server start --transport stdio` 在没配任何 API key 的情况下给出 serverInfo `CompAi` 0.7.25、协议 2025-06-18 和 **491 个工具**——这轮复跑里最长的工具清单（此前是 146），而且 491 个工具全都有描述 |
+| `joplin-mcp-server` | 587 | 超时（20 秒） | stderr 为空，进程活着 |
+| `porkbun-mcp` | 582 | 退出 rc=1 | stderr：`porkbun-mcp startup failed: Missing PORKBUN_API_KEY or PORKBUN_SECRET_KEY environment variable.` |
+| `@stellarwp/learndash-mcp-server` | 510 | 退出 rc=1 | 打印 `Launching LearnDash MCP server...` 后退出；npm 警告 EBADENGINE（`@elementor/angie-logger@0.3.2` 要 node >=24.0.0，本机是 v22.24.0）——原因未确认 |
+| `mcp-opsgenie` | 483 | 退出 rc=1 | stderr：`ERROR: OPSGENIE_API_KEY environment variable is required` |
+
+"默认命令不是 server"这一句现在在已复跑的 62 行里占了四个：`prometheus-mcp stdio`、`@flexprice/mcp-server start`、第三批的 `--serve-mcp` 参数，以及 `@trycompai/mcp-server start --transport stdio`。最后一个最响亮：491 个工具、个个有描述，在没配任何 API key 的情况下就列出来了——而裸命令只打印一段用法然后 rc=0 退出。`obs-mcp` 则提醒：自动标出的东西只是线索不是判决。那次列出 125 个工具、随后在未知工具探针处死掉，本会被记成 `proto.crash_unknown_tool`；但另外两次运行显示，同样的 `Disconnected from OBS WebSocket server` 退出根本没调用任何工具。有两个退出在一行里点了缺什么变量（`porkbun-mcp`、`mcp-opsgenie`）；`jaeger-mcp-server` 在设 `JAEGER_URL` 之前一声不响地 rc=1 退出。四个到 20 秒仍没有 `initialize` 回复。
+
+复跑记录在 `data/timeout_reprobe6.json`（10 行，6,711 次周下载：clean 2 / 1,383，exit 4 / 2,360，timeout 4 / 2,968）。账本行这里没有改。
