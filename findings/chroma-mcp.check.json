@@ -1,0 +1,82 @@
+{
+  "name": "chroma-mcp",
+  "cmd": "uvx --with 'mcp<2' --with 'pydantic<2.10' chroma-mcp",
+  "started": "2026-12-26T07:31:26Z",
+  "ok": true,
+  "findings": [],
+  "tools": [
+    {
+      "name": "chroma_list_collections",
+      "description": "List all collection names in the Chroma database with pagination support.\n    \n    Args:\n        limit: Optional maximum number of collections to return\n        offset: Optional number of collections to skip before returning results\n    \n    Returns:\n        List of collection names or [\"__NO_COLLECTIONS_FOUND__\"] if database is empty\n    "
+    },
+    {
+      "name": "chroma_create_collection",
+      "description": "Create a new Chroma collection with configurable HNSW parameters.\n    \n    Args:\n        collection_name: Name of the collection to create\n        embedding_function_name: Name of the embedding function to use. Options: 'default', 'cohere', 'openai', 'jina', 'voyageai', 'ollama', 'roboflow'\n        metadata: Optional metadata dict to add to the collection\n    "
+    },
+    {
+      "name": "chroma_peek_collection",
+      "description": "Peek at documents in a Chroma collection.\n    \n    Args:\n        collection_name: Name of the collection to peek into\n        limit: Number of documents to peek at\n    "
+    },
+    {
+      "name": "chroma_get_collection_info",
+      "description": "Get information about a Chroma collection.\n    \n    Args:\n        collection_name: Name of the collection to get info about\n    "
+    },
+    {
+      "name": "chroma_get_collection_count",
+      "description": "Get the number of documents in a Chroma collection.\n    \n    Args:\n        collection_name: Name of the collection to count\n    "
+    },
+    {
+      "name": "chroma_modify_collection",
+      "description": "Modify a Chroma collection's name or metadata.\n    \n    Args:\n        collection_name: Name of the collection to modify\n        new_name: Optional new name for the collection\n        new_metadata: Optional new metadata for the collection\n    "
+    },
+    {
+      "name": "chroma_fork_collection",
+      "description": "Fork a Chroma collection.\n    \n    Args:\n        collection_name: Name of the collection to fork\n        new_collection_name: Name of the new collection to create\n        metadata: Optional metadata dict to add to the new collection\n    "
+    },
+    {
+      "name": "chroma_delete_collection",
+      "description": "Delete a Chroma collection.\n    \n    Args:\n        collection_name: Name of the collection to delete\n    "
+    },
+    {
+      "name": "chroma_add_documents",
+      "description": "Add documents to a Chroma collection.\n    \n    Args:\n        collection_name: Name of the collection to add documents to\n        documents: List of text documents to add\n        ids: List of IDs for the documents (required)\n        metadatas: Optional list of metadata dictionaries for each document\n    "
+    },
+    {
+      "name": "chroma_query_documents",
+      "description": "Query documents from a Chroma collection with advanced filtering.\n    \n    Args:\n        collection_name: Name of the collection to query\n        query_texts: List of query texts to search for\n        n_results: Number of results to return per query\n        where: Optional metadata filters using Chroma's query operators\n               Examples:\n               - Simple equality: {\"metadata_field\": "
+    },
+    {
+      "name": "chroma_get_documents",
+      "description": "Get documents from a Chroma collection with optional filtering.\n    \n    Args:\n        collection_name: Name of the collection to get documents from\n        ids: Optional list of document IDs to retrieve\n        where: Optional metadata filters using Chroma's query operators\n               Examples:\n               - Simple equality: {\"metadata_field\": \"value\"}\n               - Comparison: {\"metada"
+    },
+    {
+      "name": "chroma_update_documents",
+      "description": "Update documents in a Chroma collection.\n\n    Args:\n        collection_name: Name of the collection to update documents in\n        ids: List of document IDs to update (required)\n        embeddings: Optional list of new embeddings for the documents.\n                    Must match length of ids if provided.\n        metadatas: Optional list of new metadata dictionaries for the documents.\n            "
+    },
+    {
+      "name": "chroma_delete_documents",
+      "description": "Delete documents from a Chroma collection.\n\n    Args:\n        collection_name: Name of the collection to delete documents from\n        ids: List of document IDs to delete\n\n    Returns:\n        A confirmation message indicating the number of documents deleted.\n\n    Raises:\n        ValueError: If 'ids' is empty\n        Exception: If the collection does not exist or if the delete operation fails.\n   "
+    }
+  ],
+  "server": {
+    "name": "chroma",
+    "version": "1.6.0"
+  },
+  "protocol_version": "2024-11-05",
+  "alive_at_end": true,
+  "stderr_tail": [
+    " Downloading chromadb",
+    " Downloading onnxruntime",
+    " Downloading numpy",
+    " Downloading kubernetes",
+    " Downloading openai",
+    "Installed 110 packages in 224ms",
+    "[12/26/26 15:31:39] INFO     Processing request of type            server.py:534",
+    "                             ListToolsRequest",
+    "                    INFO     Processing request of type            server.py:534",
+    "                             CallToolRequest"
+  ],
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": []
+}
