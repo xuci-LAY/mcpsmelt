@@ -6,6 +6,23 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
+- **Transport audit 25 → 26 servers — `netsapiens-mcp` 3.5.0 added as a token-validated
+  sample (no ledger verdict change: still `needs_credentials`).** `data/transport_surface.json`,
+  `transport_surface.py`; evidence `findings/netsapiens-mcp.transport.txt` (matrix),
+  `findings/netsapiens-mcp.guard.py`; ledger note extended in `LEDGER.md`,
+  `LEDGER.zh-CN.md`, `data/ledger.csv`, `data/ledger.json` (counts unchanged). stdio needs
+  `NETSAPIENS_API_URL` + a token; HTTP mode is opt-in (`MCP_TRANSPORT=http`,
+  `NETSAPIENS_AUTH_MODE=token`). With no `MCP_HOST` it binds `0.0.0.0:port` (reachable on
+  the non-loopback IP), sends `Access-Control-Allow-Origin: *` on every response, has no
+  Host/Origin check, and answers `OPTIONS` preflight with `204`. Every `/mcp` method
+  (POST/GET/DELETE) without a valid token gets `401` + `WWW-Authenticate: Bearer`, and a
+  dummy Bearer is rejected as `Invalid access token` (a real token check, unlike the
+  presence-only gate of `@upstash/context7-mcp`). Unauthenticated: `/health` (mode,
+  version, authMode, store) and `/.well-known/oauth-protected-resource/mcp` → `200`. Not a
+  finding (recorded as `credential_required`); no upstream issue. Totals now 26 servers:
+  finding 8, by_design 8, clean 7, needs_credentials 2, timeout 1; 20/26 ask for no inbound
+  credential, 6/26 require one, 10/26 carry a Host/Origin guard, 13/26 bind all interfaces.
+
 - **Transport audit 24 → 25 servers — `@upstash/context7-mcp` 4.9.20 added as a
   clean, credential-gated sample (no ledger verdict change).** `data/transport_surface.json`,
   `transport_surface.py`; evidence `findings/context7-mcp.transport.txt` (matrix),

@@ -307,7 +307,7 @@ loopback SSRF · canary leak.
 | `@transcend-io/mcp-server-inventory` | 116,510 | — | clean (probed) | handshakes with a dummy `TRANSCEND_API_KEY` → 24 tools
 | `@transcend-io/mcp-server-dsr` | 16,320 | — | needs credentials (not tested) | recheck 2026-12-26: exits rc=1 — missing TRANSCEND_API_KEY |
 | `expo-mcp` | 285,619 | — | won't start (not tested) | `Error: required option '--dev-server-url <devServerUrl>' not specified` |
-| `netsapiens-mcp` | 87,563 | — | needs credentials (not tested) | `ConfigError: NETSAPIENS_API_URL is required (your NetSapiens host, …)` |
+| `netsapiens-mcp` | 87,563 | — | needs credentials (not tested) | needs `NETSAPIENS_API_URL` (plus a token) for stdio; HTTP mode is opt-in (`MCP_TRANSPORT=http`, `NETSAPIENS_AUTH_MODE=token`): with no `MCP_HOST` it binds `0.0.0.0:18926` (reachable on the non-loopback interface), sends `Access-Control-Allow-Origin: *` on every response, has no Host/Origin check and answers preflight with 204; every `/mcp` method (POST/GET/DELETE) without a valid token gets 401 + `WWW-Authenticate: Bearer`, and a dummy Bearer is rejected as `Invalid access token`; unauthenticated `/health` (mode, version, authMode, store) and `/.well-known/oauth-protected-resource/mcp` answer 200 (`findings/netsapiens-mcp.transport.txt`) |
 | `@imgly/codesign-mcp` | 85,980 | — | needs credentials (not tested) | prints its config/env reference and exits; needs sign-in (`login` tool) or `IMGLY_GATEWAY_API_KEY` |
 | `chatcut-desktop-mcp` | 464,314 | — | won't start (not tested) | npm `EBADPLATFORM`: `wanted {"os":"darwin,win32"}` |
 | `@flightradar24/fr24api-mcp` | 103,544 | — | needs credentials (not tested) | recheck 2026-12-26: exits rc=1 silently — expects an API key |

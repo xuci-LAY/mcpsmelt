@@ -152,6 +152,13 @@ R = [
          cors="Access-Control-Allow-Origin: * on every response (including 401); ACA-Headers allow Authorization and MCP-*; preflight 200",
          note="HTTP is opt-in (stdio is the default). The gate rejects an empty credential but accepts any string at the boundary; data calls need a valid Context7 key, so a web page reaches only initialize / tools/list (2 static tools). No Host/Origin check",
          evidence="findings/context7-mcp.transport.txt, findings/context7-mcp.guard.py"),
+    dict(server="netsapiens-mcp", ecosystem="npm", version="3.5.0",
+         listen="0.0.0.0:18926 (opt-in `MCP_TRANSPORT=http`; default host in code `env.MCP_HOST || '0.0.0.0'`); non-loopback interface 169.254.116.229:18926 reachable",
+         auth="credential_required (real token check: `/mcp` POST/GET/DELETE with no credential -> 401 + WWW-Authenticate Bearer; a dummy Bearer is rejected too -> 401 `Invalid access token`); `/health` (mode, version, authMode, store) and `/.well-known/oauth-protected-resource/mcp` are unauthenticated 200",
+         host_origin_guard="none: no Host/Origin check; OPTIONS preflight from Origin http://evil.example -> 204; requests with a foreign Origin or a rebind Host still hit the 401 token gate",
+         cors="Access-Control-Allow-Origin: * on every response (incl. 401 and /health); ACA-Headers allow Authorization and mcp-*; preflight 204",
+         note="HTTP mode is opt-in (stdio is the default; stdio needs NETSAPIENS_API_URL + a token). In HTTP token mode the MCP endpoint validates a real token on every method; the only unauthenticated surfaces are /health (deployment metadata) and the OAuth discovery document. No Host/Origin check and wildcard CORS by default (MCP_CORS_ORIGIN overrides)",
+         evidence="findings/netsapiens-mcp.transport.txt, findings/netsapiens-mcp.guard.py"),
 ]
 
 

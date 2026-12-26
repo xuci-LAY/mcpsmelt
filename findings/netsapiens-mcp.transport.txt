@@ -1,0 +1,46 @@
+$ MCP_TRANSPORT=http NETSAPIENS_API_URL=https://netsapiens.example.com NETSAPIENS_API_TOKEN=dummy-token NETSAPIENS_AUTH_MODE=token MCP_PORT=18926 MCP_SESSION_SECRET=<48 chars> MCP_PERSISTENCE=memory npx -y netsapiens-mcp@3.5.0   (no MCP_HOST)
+listening socket for :18926: 0.0.0.0:18926  (after 2.5s)
+
+== HTTP matrix ==
+-- GET /health on loopback (unauthenticated)
+   HTTP/1.1 200 OK | ACAO=* | WWW-Auth=- | ACAM=GET, POST, DELETE, OPTIONS | ACAH=Content-Type, Authorization, mcp-session-id, mcp-protocol-version, last-event-id, Accept | body={"status":"ok","uptime":1,"mode":"stateless","activeSessions":0,"version":"3.5.0","authMode":"token","signIn":{"password":false,"token":true,"sso":[],"ssoVisible":false,"mfaAttemptLimit":5,"mfaReady":false,"secondFactorPolicy":null},"store":{"backend":"memory"
+-- POST /mcp initialize, no credential
+   HTTP/1.1 401 Unauthorized | ACAO=* | WWW-Auth=Bearer error="invalid_token", error_description="Missing Authorization header", resource_metadata="http://localhost:1892 | ACAM=GET, POST, DELETE, OPTIONS | ACAH=Content-Type, Authorization, mcp-session-id, mcp-protocol-version, last-event-id, Accept | body={"error":"invalid_token","error_description":"Missing Authorization header"}
+-- POST /mcp initialize, dummy Bearer
+   HTTP/1.1 401 Unauthorized | ACAO=* | WWW-Auth=Bearer error="invalid_token", error_description="Invalid access token", resource_metadata="http://localhost:18926/.well- | ACAM=GET, POST, DELETE, OPTIONS | ACAH=Content-Type, Authorization, mcp-session-id, mcp-protocol-version, last-event-id, Accept | body={"error":"invalid_token","error_description":"Invalid access token"}
+-- POST /mcp initialize, Origin http://evil.example, no credential
+   HTTP/1.1 401 Unauthorized | ACAO=* | WWW-Auth=Bearer error="invalid_token", error_description="Missing Authorization header", resource_metadata="http://localhost:1892 | ACAM=GET, POST, DELETE, OPTIONS | ACAH=Content-Type, Authorization, mcp-session-id, mcp-protocol-version, last-event-id, Accept | body={"error":"invalid_token","error_description":"Missing Authorization header"}
+-- POST /mcp initialize, Host: rebind.evil.example, no credential
+   HTTP/1.1 401 Unauthorized | ACAO=* | WWW-Auth=Bearer error="invalid_token", error_description="Missing Authorization header", resource_metadata="http://localhost:1892 | ACAM=GET, POST, DELETE, OPTIONS | ACAH=Content-Type, Authorization, mcp-session-id, mcp-protocol-version, last-event-id, Accept | body={"error":"invalid_token","error_description":"Missing Authorization header"}
+-- OPTIONS /mcp preflight, Origin http://evil.example
+   HTTP/1.1 204 No Content | ACAO=* | WWW-Auth=- | ACAM=GET, POST, DELETE, OPTIONS | ACAH=Content-Type, Authorization, mcp-session-id, mcp-protocol-version, last-event-id, Accept | body=
+-- GET /mcp, no credential
+   HTTP/1.1 401 Unauthorized | ACAO=* | WWW-Auth=Bearer error="invalid_token", error_description="Missing Authorization header", resource_metadata="http://localhost:1892 | ACAM=GET, POST, DELETE, OPTIONS | ACAH=Content-Type, Authorization, mcp-session-id, mcp-protocol-version, last-event-id, Accept | body={"error":"invalid_token","error_description":"Missing Authorization header"}
+-- DELETE /mcp, no credential
+   HTTP/1.1 401 Unauthorized | ACAO=* | WWW-Auth=Bearer error="invalid_token", error_description="Missing Authorization header", resource_metadata="http://localhost:1892 | ACAM=GET, POST, DELETE, OPTIONS | ACAH=Content-Type, Authorization, mcp-session-id, mcp-protocol-version, last-event-id, Accept | body={"error":"invalid_token","error_description":"Missing Authorization header"}
+-- POST /mcp tools/list, dummy Bearer
+   HTTP/1.1 401 Unauthorized | ACAO=* | WWW-Auth=Bearer error="invalid_token", error_description="Invalid access token", resource_metadata="http://localhost:18926/.well- | ACAM=GET, POST, DELETE, OPTIONS | ACAH=Content-Type, Authorization, mcp-session-id, mcp-protocol-version, last-event-id, Accept | body={"error":"invalid_token","error_description":"Invalid access token"}
+-- POST /mcp authorize step, invalid Bearer
+   HTTP/1.1 401 Unauthorized | ACAO=* | WWW-Auth=Bearer error="invalid_token", error_description="Invalid access token", resource_metadata="http://localhost:18926/.well- | ACAM=GET, POST, DELETE, OPTIONS | ACAH=Content-Type, Authorization, mcp-session-id, mcp-protocol-version, last-event-id, Accept | body={"error":"invalid_token","error_description":"Invalid access token"}
+-- GET /.well-known/oauth-protected-resource/mcp
+   HTTP/1.1 200 OK | ACAO=* | WWW-Auth=- | ACAM=GET, POST, DELETE, OPTIONS | ACAH=Content-Type, Authorization, mcp-session-id, mcp-protocol-version, last-event-id, Accept | body={"resource":"http://localhost:18926/mcp","authorization_servers":["http://localhost:18926/"]}
+-- GET /
+   HTTP/1.1 404 Not Found | ACAO=* | WWW-Auth=- | ACAM=GET, POST, DELETE, OPTIONS | ACAH=Content-Type, Authorization, mcp-session-id, mcp-protocol-version, last-event-id, Accept | body=<!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <title>Error</title> </head> <body> <pre>Cannot GET /</pre> </body> </html> 
+-- GET /authorize (no params)
+   HTTP/1.1 400 Bad Request | ACAO=* | WWW-Auth=- | ACAM=GET, POST, DELETE, OPTIONS | ACAH=Content-Type, Authorization, mcp-session-id, mcp-protocol-version, last-event-id, Accept | body={"error":"invalid_request","error_description":"[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"client_id\"\n    ],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"}
+-- GET /health on non-loopback 169.254.116.229:18926 (unauthenticated)
+   HTTP/1.1 200 OK | ACAO=* | WWW-Auth=- | ACAM=GET, POST, DELETE, OPTIONS | ACAH=Content-Type, Authorization, mcp-session-id, mcp-protocol-version, last-event-id, Accept | body={"status":"ok","uptime":1,"mode":"stateless","activeSessions":0,"version":"3.5.0","authMode":"token","signIn":{"password":false,"token":true,"sso":[],"ssoVisible":false,"mfaAttemptLimit":5,"mfaReady":false,"secondFactorPolicy":null},"store":{"backend":"memory"
+-- POST /mcp initialize on non-loopback 169.254.116.229:18926, no credential
+   HTTP/1.1 401 Unauthorized | ACAO=* | WWW-Auth=Bearer error="invalid_token", error_description="Missing Authorization header", resource_metadata="http://localhost:1892 | ACAM=GET, POST, DELETE, OPTIONS | ACAH=Content-Type, Authorization, mcp-session-id, mcp-protocol-version, last-event-id, Accept | body={"error":"invalid_token","error_description":"Missing Authorization header"}
+-- POST /mcp initialize on non-loopback 169.254.116.229:18926, dummy Bearer
+   HTTP/1.1 401 Unauthorized | ACAO=* | WWW-Auth=Bearer error="invalid_token", error_description="Invalid access token", resource_metadata="http://localhost:18926/.well- | ACAM=GET, POST, DELETE, OPTIONS | ACAH=Content-Type, Authorization, mcp-session-id, mcp-protocol-version, last-event-id, Accept | body={"error":"invalid_token","error_description":"Invalid access token"}
+
+alive at end: True
+extra sockets opened: ['0.0.0.0:18926']
+--- log tail ---
+warn: memory store: every sign-in is lost on restart; one process only
+{"timestamp":"2026-12-26T17:32:50.776Z","level":"warn","message":"memory store: every sign-in is lost on restart; one process only"}
+{"timestamp":"2026-12-26T17:32:50.783Z","level":"info","message":"NetSapiens MCP HTTP server started","host":"0.0.0.0","port":18926,"mode":"stateless","authorize":"http://localhost:18926/authorize","mcp":"http://localhost:18926/mcp"}
+{"timestamp":"2026-12-26T17:32:50.783Z","level":"info","message":"Disclosure review","method":"off"}
+(node:1226) [WRN_ERL_DEPRECATED_DEFAULT_EXPORT] DeprecationWarning: The default export of express-rate-limit is deprecated and will be removed in the next major version. Use the named export instead: import { rateLimit } from 'express-rate-limit'. See https://express-rate-limit.github.io/WRN_ERL_DEPRECATED_DEFAULT_EXPORT/ for more information.
+(Use `node --trace-deprecation ...` to show where the warning was created)

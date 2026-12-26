@@ -7,15 +7,15 @@
 
 这两个要求都合理：读者想在文档里看到最小的、能跑起来的 streamable HTTP server。风险在于读者抄走的是什么。无鉴权示例绑在回环地址上并设了防护时没问题；一旦被当成部署配方粘贴，它就和账本里记为 finding 的那些 server 长得一模一样。
 
-## 开出端口的 25 个 server 是什么样
+## 开出端口的 26 个 server 是什么样
 
 `data/transport_surface.json` 为账本里每个在探测中开出端口的 server 记一行，含监听地址、入站鉴权、Host/Origin 防护与 CORS。按该文件计数：
 
 | 属性 | server 数 |
 |---|---|
-| 不要求入站凭据 | 20 / 25（有一个端口从未回应 MCP） |
-| 设有 Host/Origin 防护 | 10 / 25（其中一个拒了 Origin 后直接崩溃） |
-| 无防护或未记录 | 14 / 25 |
+| 不要求入站凭据 | 20 / 26（有一个端口从未回应 MCP） |
+| 设有 Host/Origin 防护 | 10 / 26（其中一个拒了 Origin 后直接崩溃） |
+| 无防护或未记录 | 15 / 26 |
 
 四行数据能看出无鉴权示例在真实世界里会变成什么——三个失败的，一个值得抄的：
 
@@ -33,7 +33,7 @@
 
 1. 片段里绑 `127.0.0.1`，不要写 `0.0.0.0`。
 2. 打开 SDK 的 DNS 重绑定防护，并显式给允许的 hosts 与 origins 列表（Python SDK 里是 `TransportSecuritySettings`，经 transport security 设置传入；代码路径见 `NOTES/bind-address-is-the-policy.md`）。
-3. 如果确实需要绑非回环地址，先要求入站 bearer token —— 25 个里只有 5 个这么做（把 `mcp-teams` 的桥 token 也算上）：`firecrawl-mcp` 与 `@launchdarkly/mcp-server` 在账本里是 `clean`，`@aventurevc/mcp-server` 还对外来 `Origin` 回 403，`@upstash/context7-mcp` 要求带凭据头（只查有没有），但仍然绑所有网卡并带 `Access-Control-Allow-Origin: *`。
+3. 如果确实需要绑非回环地址，先要求入站 bearer token —— 26 个里只有 6 个这么做（把 `mcp-teams` 的桥 token 也算上）：`firecrawl-mcp` 与 `@launchdarkly/mcp-server` 在账本里是 `clean`，`@aventurevc/mcp-server` 还对外来 `Origin` 回 403，`@upstash/context7-mcp` 要求带凭据头（只查有没有），但仍然绑所有网卡并带 `Access-Control-Allow-Origin: *`，`netsapiens-mcp` 则在其显式 `MCP_TRANSPORT=http` 模式下对每个 `/mcp` 调用校验真 token，同时绑 `0.0.0.0` 并带通配 CORS。
 4. 如果就是要做**远程**的、无鉴权的在线示例，请标明：拿到 URL 的任何人都能调用每个工具，仅供阅读，不要照此部署。
 
 同一条规则也适用于把 `--host 0.0.0.0` 写成“让另一台机器连上来的便捷方式”的 README：这个参数改的是策略，不是网络细节。

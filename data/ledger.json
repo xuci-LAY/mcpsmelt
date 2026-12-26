@@ -2958,7 +2958,7 @@
    "verdict": "needs_credentials",
    "severity": "",
    "verdict_raw": "needs credentials (not tested)",
-   "note": "`ConfigError: NETSAPIENS_API_URL is required (your NetSapiens host, …)`"
+   "note": "needs `NETSAPIENS_API_URL` (plus a token) for stdio; HTTP mode is opt-in (`MCP_TRANSPORT=http`, `NETSAPIENS_AUTH_MODE=token`): with no `MCP_HOST` it binds `0.0.0.0:18926` (reachable on the non-loopback interface), sends `Access-Control-Allow-Origin: *` on every response, has no Host/Origin check and answers preflight with 204; every `/mcp` method (POST/GET/DELETE) without a valid token gets 401 + `WWW-Authenticate: Bearer`, and a dummy Bearer is rejected as `Invalid access token`; unauthenticated `/health` (mode, version, authMode, store) and `/.well-known/oauth-protected-resource/mcp` answer 200 (`findings/netsapiens-mcp.transport.txt`)"
   },
   {
    "server": "@imgly/codesign-mcp",

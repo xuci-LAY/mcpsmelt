@@ -305,7 +305,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@transcend-io/mcp-server-inventory` | 116,510 | — | clean（已探针） | 仅需占位凭据 `TRANSCEND_API_KEY`（dummy）即可握手 → 24 工具
 | `@transcend-io/mcp-server-dsr` | 16,320 | — | needs credentials（未测） | 复测 2026-12-26：rc=1 —— 缺 TRANSCEND_API_KEY |
 | `expo-mcp` | 285,619 | — | won't start（未测） | `Error: required option '--dev-server-url <devServerUrl>' not specified` |
-| `netsapiens-mcp` | 87,563 | — | needs credentials（未测） | `ConfigError: NETSAPIENS_API_URL is required (your NetSapiens host, …)` |
+| `netsapiens-mcp` | 87,563 | — | needs credentials（未测） | stdio 需要 `NETSAPIENS_API_URL`（和 token）；HTTP 模式显式开启（`MCP_TRANSPORT=http`，`NETSAPIENS_AUTH_MODE=token`）：不设 `MCP_HOST` 时绑 `0.0.0.0:18926`（非回环网卡可达），所有响应带 `Access-Control-Allow-Origin: *`，无 Host/Origin 校验，预检返回 204；`/mcp` 的 POST/GET/DELETE 无有效 token 一律 401 + `WWW-Authenticate: Bearer`，假 Bearer 被拒（`Invalid access token`）；未鉴权的 `/health`（模式、版本、authMode、store）与 `/.well-known/oauth-protected-resource/mcp` 返回 200（`findings/netsapiens-mcp.transport.txt`） |
 | `@imgly/codesign-mcp` | 85,980 | — | needs credentials（未测） | 打印配置/环境变量说明后退出；需要登录（`login` 工具）或 `IMGLY_GATEWAY_API_KEY` |
 | `chatcut-desktop-mcp` | 464,314 | — | won't start（未测） | npm `EBADPLATFORM`：`wanted {"os":"darwin,win32"}` |
 | `@flightradar24/fr24api-mcp` | 103,544 | — | needs credentials（未测） | 复测 2026-12-26：静默 rc=1 —— 需要 API key |
