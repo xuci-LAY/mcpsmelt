@@ -81,3 +81,24 @@ Three of the ten (10,038 downloads/week) are not timeouts at all: once installed
 So the longer we look the same way: a `timeout` verdict mixes at least three kinds of rows — packages that exit at once (some saying why on stderr), packages whose launcher is a different bin or needs a runtime, and packages that are just slower than the probe window on a cold cache.
 
 The re-run is recorded in `data/timeout_reprobe2.json` (10 rows, 53,190 downloads/week: clean 3 / 10,038, exited 1 / 8,963, timeout 6 / 34,189). The ledger rows are not edited here.
+
+## Update (09:30 UTC) — one package needs `--serve-mcp`, one wants Zendesk credentials, and eight just do not answer
+
+Next 10 npm rows by weekly downloads (ranks 23–32 of the 94-row bucket, 29,885 downloads/week; three rows in between were skipped because the ledger note already names their cause), same fixed client, 20 s handshake window, 66 s wrapper cap, five workers:
+
+| package | downloads/week | new result | what it says |
+|---|---|---|---|
+| `@sontoriyama/mcp-code-mode` | 6,109 | **clean** with `--serve-mcp`: initialize + 2 tools | `mcp-code-mode` 2.15.0; bare `npx -y @sontoriyama/mcp-code-mode` prints usage and exits rc=2 — the stdio proxy only starts when `--serve-mcp` is passed, and then answers in about 10 s |
+| `@lark-project/mcp` | 2,956 | exited rc=0 | stderr empty |
+| `@codacy/codacy-mcp` | 2,765 | timeout (20 s) | — |
+| `converse-mcp-server` | 2,759 | timeout (20 s) | — |
+| `@ankimcp/anki-mcp-server` | 2,731 | timeout (20 s) | — |
+| `@arabold/docs-mcp-server` | 2,673 | timeout (20 s) | — |
+| `@confluentinc/mcp-confluent` | 2,540 | timeout (20 s) | — |
+| `fetcher-mcp` | 2,534 | exited rc=1 | stderr only a deprecation warning (`whatwg-encoding@3.1.1`) |
+| `puppeteer-mcp-server` | 2,491 | timeout (20 s) | — |
+| `@sshadows/zendesk-mcp-server` | 2,327 | exited rc=1 | stderr prints the Zendesk env-var instructions (`ZENDESK_SUBDOMAIN`, `ZENDESK_API_TOKEN`, or OAuth 2.1 vars) |
+
+One more row that was filed as `timeout` turns out to be a wrong entry point: `@sontoriyama/mcp-code-mode` is an MCP server only behind `--serve-mcp`. That is the third kind of "timeout" this bucket keeps hiding: the default command is not the server. Another (`@sshadows/zendesk-mcp-server`) is a missing-credentials exit that says so; `@lark-project/mcp` and `fetcher-mcp` exit with nothing useful on stderr. Six still had no `initialize` reply at 20 s.
+
+The re-run is recorded in `data/timeout_reprobe3.json` (10 rows, 29,885 downloads/week: clean 1 / 6,109, exited 3 / 7,817, timeout 6 / 15,959). The ledger rows are not edited here.
