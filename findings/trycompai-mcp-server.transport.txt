@@ -1,0 +1,67 @@
+@trycompai/mcp-server@0.7.25  `mcp-server serve`  host eth0=['169.254.116.197']
+== Run A: `mcp-server serve` (no flags besides --port) -> loopback default, no --apikey ==
+listening socket for :2718: 127.0.0.1:2718  (after 0.5s)
+-- POST /mcp initialize, Host 127.0.0.1:2718, no credential
+   HTTP/1.1 200 OK | no ACAO | body=event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"CompAi","version":"0.7.25"}},"jsonrpc":"2.0","id":1}  
+-- POST /mcp tools/list (no credential)
+   HTTP/1.1 200 OK | no ACAO | body=event: message data: {"result":{"tools":[{"name":"get-organization","description":"Get organization profile\n\nRetrieve organization profile data used to personalize compliance workflows, Trust Center branding, API automation, and audit readiness reporting.","inputSchema":{"$schema":"http://json-sch
+   tools seen in body: 491  names=['get-organization', 'update-organization', 'delete-organization', 'get-onboarding', 'transfer-ownership', 'update-role-notifications', 'get-role-notifications', 'list-api-keys', 'create-api-key', 'get-available-scopes', 'get-primary-color', 'upload-logo']
+-- POST /mcp tools/call list_scopes (no credential; local meta-tool)
+   HTTP/1.1 200 OK | no ACAO | body=event: message data: {"result":{"content":[{"type":"text","text":"MCP error -32602: Tool list_scopes not found"}],"isError":true},"jsonrpc":"2.0","id":3}  
+-- POST /mcp initialize, Origin http://evil.example
+   HTTP/1.1 403 Forbidden | no ACAO | body={"error":"Origin not allowed"}
+-- POST /mcp initialize, Origin http://localhost:5173 (loopback browser)
+   HTTP/1.1 200 OK | ACAO=http://localhost:5173 | body=event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"CompAi","version":"0.7.25"}},"jsonrpc":"2.0","id":1}  
+-- POST /mcp initialize, Host: rebind.evil.example:2718
+   HTTP/1.1 403 Forbidden | no ACAO | body={"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host: rebind.evil.example"},"id":null}
+-- OPTIONS /mcp preflight, Origin http://evil.example
+   HTTP/1.1 204 No Content | no ACAO | body=
+-- OPTIONS /mcp preflight, Origin http://localhost:5173
+   HTTP/1.1 204 No Content | ACAO=http://localhost:5173 | body=
+-- GET / (landing page)
+   HTTP/1.1 200 OK | no ACAO | body= <!DOCTYPE html> <html lang="en"> <head>     <meta charset="UTF-8">     <meta name="viewport" content="width=device-width, initial-scale=1.0">     <title>@trycompai/mcp-server MCP</title>     <meta name="description" content="Install @trycompai/mcp-server MCP server.">     <meta property="og:type" c
+-- GET /mcp (no session)
+   HTTP/1.1 404 Not Found | no ACAO | body=<!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <title>Error</title> </head> <body> <pre>Cannot GET /mcp</pre> </body> </html> 
+-- POST /mcp initialize via non-loopback 169.254.116.197:2718, no credential
+   (no response) curl rc=7 
+alive at end: True
+server log tail: msg="MCP Streamable HTTP server started" l=info host=127.0.0.1:2718 | msg="Shutting down HTTP server" l=info | msg="Graceful shutdown complete" l=info
+
+== Run B: `mcp-server serve --host 0.0.0.0 --apikey cli-secret-123` ==
+listening socket for :2718: 0.0.0.0:2718  (after 0.5s)
+-- POST /mcp initialize, 127.0.0.1, no apikey header
+   HTTP/1.1 401 Unauthorized | no ACAO | body={"error":"An apikey request header is required"}
+-- POST /mcp initialize, 127.0.0.1, apikey: dummy-header-key
+   HTTP/1.1 200 OK | no ACAO | body=event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"CompAi","version":"0.7.25"}},"jsonrpc":"2.0","id":1}  
+-- POST /mcp initialize, Origin http://evil.example, no apikey
+   HTTP/1.1 403 Forbidden | no ACAO | body={"error":"Origin not allowed"}
+-- POST /mcp initialize, Origin http://evil.example, apikey: dummy-header-key
+   HTTP/1.1 403 Forbidden | no ACAO | body={"error":"Origin not allowed"}
+-- POST /mcp initialize, Host: rebind.evil.example:2718, apikey: dummy-header-key
+   HTTP/1.1 200 OK | no ACAO | body=event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"CompAi","version":"0.7.25"}},"jsonrpc":"2.0","id":1}  
+-- POST /mcp initialize, apikey: dummy-header-key (session for tools/list)
+   HTTP/1.1 200 OK | no ACAO | body=event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"CompAi","version":"0.7.25"}},"jsonrpc":"2.0","id":1}  
+-- POST /mcp initialize via non-loopback 169.254.116.197:2718, no apikey
+   HTTP/1.1 401 Unauthorized | no ACAO | body={"error":"An apikey request header is required"}
+-- POST /mcp initialize via non-loopback 169.254.116.197:2718, apikey: dummy-header-key
+   HTTP/1.1 200 OK | no ACAO | body=event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"CompAi","version":"0.7.25"}},"jsonrpc":"2.0","id":1}  
+alive at end: True
+server log tail: 0.0 without DNS rebinding protection. Consider using the allowedHosts option to restrict allowed hosts, or use authentication to protect your server. | msg="MCP Streamable HTTP server started" l=info host=0.0.0.0:2718 | msg="Shutting down HTTP server" l=info | msg="Graceful shutdown complete" l=info
+
+== Run C: `mcp-server serve --disable-static-auth` on loopback, no --apikey ==
+listening socket for :2718: 127.0.0.1:2718  (after 0.5s)
+-- POST /mcp initialize, no apikey header
+   HTTP/1.1 401 Unauthorized | no ACAO | body={"error":"An apikey request header is required"}
+-- POST /mcp initialize, apikey: dummy-header-key
+   HTTP/1.1 200 OK | no ACAO | body=event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"CompAi","version":"0.7.25"}},"jsonrpc":"2.0","id":1}  
+
+== Run D: default loopback serve -> what does a tools/call do with / without an apikey header ==
+listening socket for :2718: 127.0.0.1:2718  (after 0.5s)
+-- POST /mcp initialize (no credential)
+   HTTP/1.1 200 OK | no ACAO | body=event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"CompAi","version":"0.7.25"}},"jsonrpc":"2.0","id":1}  
+-- POST /mcp tools/call get-organization, no apikey header, no --apikey
+   HTTP/1.1 200 OK | no ACAO | body=event: message data: {"result":{"content":[{"type":"text","text":"[\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [],\n    \"message\": \"Invalid input: expected string, received undefined\"\n  }\n]"}],"isError":true},"jsonrpc":"2.0","id":3}  
+-- POST /mcp tools/call get-organization, apikey: dummy-header-key (does the CompAi API check it?)
+   HTTP/1.1 200 OK | no ACAO | body=event: message data: {"result":{"content":[{"type":"text","text":"{\"message\":\"Invalid or expired API key\",\"error\":\"Unauthorized\",\"statusCode\":401}"}],"isError":true},"jsonrpc":"2.0","id":4}  
+
+extra sockets left open: []

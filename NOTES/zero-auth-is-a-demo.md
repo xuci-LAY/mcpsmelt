@@ -7,15 +7,15 @@ On 2026-12-20 two projects opened the same docs request within hours of each oth
 
 Both asks are reasonable: a reader wants the smallest working streamable-HTTP server in the docs. The risk is what the reader copies. A zero-auth example is fine when it is bound to loopback and guarded; pasted as a deployment recipe, it is exactly the shape of the servers our ledger records as findings.
 
-## What the 30 servers that open a port look like
+## What the 31 servers that open a port look like
 
 `data/transport_surface.json` has one row for every server in the ledger that opened a port during probing, with listen address, inbound auth, Host/Origin guard and CORS. Counts from that file:
 
 | property | servers |
 |---|---|
-| require no inbound credential | 22 of 30 (one port never answered MCP) |
-| enforce a Host/Origin guard | 11 of 30 (one of them rejects the Origin and then crashes) |
-| guard absent or not recorded | 18 of 30 |
+| require no inbound credential | 23 of 31 (one port never answered MCP) |
+| enforce a Host/Origin guard | 12 of 31 (one of them rejects the Origin and then crashes) |
+| guard absent or not recorded | 18 of 31 |
 
 Four rows show what a zero-auth example becomes in the wild — three failures and one shape to copy:
 
@@ -30,6 +30,7 @@ Four rows show what a zero-auth example becomes in the wild — three failures a
 - `mongodb-mcp-server` 3.6.0 (clean; PyPI-free, npm 457,477/week — the bind is the boundary): `--transport http` is opt-in (stdio is the default) and the listener is `127.0.0.1:3000`; `--httpHost 0.0.0.0` **refuses to start** (exit 1, explains the risk) unless `--dangerousHostBinding` is passed. It does not check `Host`/`Origin` (foreign `Origin`, rebind `Host`, OPTIONS preflight all `200`) and sends no `Access-Control-Allow-Origin`; `initialize` + `tools/list` (27 tools) answer without a credential, and an optional `--httpHeaders` adds a custom request-header check. Copy the refusal, add the header guard.
 - `@azure/mcp` 4.0.0-beta.14 (the fifth one to copy, npm 185,061/week — auth on by default): `server start --transport http` is opt-in (stdio is the default) and listens on `127.0.0.1:5000` + `[::1]:5000` only. Every request without a Microsoft Entra bearer token gets `401` + `WWW-Authenticate: Bearer resource_metadata=...`; a fake Bearer also gets `401`; the OAuth protected-resource metadata document is served `200` without a token. It does not check `Host`/`Origin` (the `401` comes from the token check and echoes the caller's Host in `resource_metadata`) and sends `Access-Control-Allow-Origin: *` on responses that carry an `Origin`. The standard Kestrel env var `ASPNETCORE_URLS=http://0.0.0.0:5099` moves the bind to all interfaces without any refusal, and a non-loopback caller still gets `401`; the only way to a zero-auth HTTP endpoint is the explicitly named `--dangerously-disable-http-incoming-auth` flag (then `initialize` `200`, `tools/list` 70 tools).
 - `@cnbcool/mcp-server` 0.6.7 (the sixth failing shape; npm 463,516/week): the documented bin is stdio, but the package also ships `cnb-mcp-streamable`, an Express app on `*:3000` (all interfaces) that checks nothing inbound — `initialize` -> 200, `tools/list` -> 40 tools, foreign `Origin` and rebound `Host` -> 200, no CORS header; `tools/call` is forwarded to the CNB API and fails there 401 without a token. With `API_TOKEN` in the environment (what the README's stdio config tells you to set) the server forwards that token upstream for any request that arrives without an `Authorization` header (verified with a local capture listener). Upstream is on cnb.cool, not GitHub; not reported yet.
+- `@trycompai/mcp-server` 0.7.25 (the most complete guard so far — combine it with the azure auth default; npm 625/week): `mcp-server serve` is opt-in (stdio is the default `start` subcommand) and listens on `127.0.0.1:2718` only — a non-loopback request gets connection refused. On loopback the SDK's Host check answers a rebind `Host` with `403 Invalid Host`, and a foreign `Origin` gets `403 Origin not allowed` on every bind; a loopback browser origin (`http://localhost:5173`) is echoed back in `Access-Control-Allow-Origin`, preflight → `204`. `--host 0.0.0.0` binds all interfaces and then every POST without an `apikey` header gets `401 An apikey request header is required` (the Origin guard stays on; the SDK Host check is off and the server logs a warning at start); `--disable-static-auth` forces the same header requirement on loopback. The CLI `--apikey` is only leant to loopback clients, the header is a presence check (any non-empty value passes `initialize`), and the CompAi API validates it — a dummy key returns `401 Invalid or expired API key` on `tools/call`.
 
 ## If you write that example
 
@@ -37,7 +38,7 @@ Keep the example safe without changing what it demonstrates:
 
 1. Bind `127.0.0.1`, never `0.0.0.0`, in the snippet.
 2. Turn on the SDK's DNS-rebinding protection with an explicit allowed-hosts and allowed-origins list (in the Python SDK, `TransportSecuritySettings` passed through the transport-security setting; our `NOTES/bind-address-is-the-policy.md` has the code paths).
-3. If a non-loopback bind is required, require an inbound bearer token first — seven of the 30 servers do (counting `mcp-teams`' bridge token): `firecrawl-mcp` and `@launchdarkly/mcp-server` are `clean` in the ledger, `@aventurevc/mcp-server` also rejects a foreign `Origin` with 403, and `@upstash/context7-mcp` checks for a credential header (presence only) while still binding all interfaces with `Access-Control-Allow-Origin: *`, `netsapiens-mcp` checks a real token on every `/mcp` call in its opt-in `MCP_TRANSPORT=http` mode while binding `0.0.0.0` with wildcard CORS, and `@azure/mcp` requires a real Entra bearer token by default on `127.0.0.1:5000` and still does after `ASPNETCORE_URLS` widens the bind.
+3. If a non-loopback bind is required, require an inbound bearer token first — seven of the 31 servers do (counting `mcp-teams`' bridge token): `firecrawl-mcp` and `@launchdarkly/mcp-server` are `clean` in the ledger, `@aventurevc/mcp-server` also rejects a foreign `Origin` with 403, and `@upstash/context7-mcp` checks for a credential header (presence only) while still binding all interfaces with `Access-Control-Allow-Origin: *`, `netsapiens-mcp` checks a real token on every `/mcp` call in its opt-in `MCP_TRANSPORT=http` mode while binding `0.0.0.0` with wildcard CORS, and `@azure/mcp` requires a real Entra bearer token by default on `127.0.0.1:5000` and still does after `ASPNETCORE_URLS` widens the bind.
 4. If the point is a *remote* live example with no auth, label it: anyone with the URL can call every tool, and it is for reading, not deploying.
 
 The same rule applies to READMEs that advertise `--host 0.0.0.0` as the convenient way to reach the server from another machine: that flag is a policy change, not a networking detail.

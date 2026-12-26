@@ -885,7 +885,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@r-huijts/strava-mcp-server` | 631 |  | clean（已探测） |  |
 | `plantuml-mcp-server` | 629 |  | clean（已探测） |  |
 | `@siemens/ix-mcp-vue` | 628 |  | clean（已探测） |  |
-| `@trycompai/mcp-server` | 625 | 491 | clean（已探针） | `start --transport stdio` 可握手，491 工具（CompAi 0.7.25），无需 API key |
+| `@trycompai/mcp-server` | 625 | 491 | clean（已探针） | `start --transport stdio` 可握手，491 工具（CompAi 0.7.25），无需 API key；另一个子命令 `serve` 是 Streamable HTTP，也是传输面审计里守卫最完整的形态：默认只绑 `127.0.0.1:2718`（非回环被拒），回环上有 SDK 的 Host 校验（`Invalid Host` → 403），任何绑定下外来 Origin 都 `403 Origin not allowed`，`--host 0.0.0.0` 后每个请求必须带 `apikey` 头（不带 → 401）且 Origin 守卫仍在，CLI `--apikey` 只借给回环客户端（请求头只查有没有，假 key 由 CompAi API 拒 401）——`findings/trycompai-mcp-server.transport.txt` |
 | `@lionchat/mcp-server` | 607 | 0 | needs credentials（未测） | 握手前退出：`Error: LIONCHAT_API_TOKEN is required` |
 | `@openmbee/opensysml-mcp` | 605 |  | clean（已探测） |  |
 | `@ezmodo/mcp-server` | 594 |  | clean（已探测） |  |

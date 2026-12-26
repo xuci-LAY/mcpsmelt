@@ -887,7 +887,7 @@ loopback SSRF · canary leak.
 | `@r-huijts/strava-mcp-server` | 631 |  | clean (probed) |  |
 | `plantuml-mcp-server` | 629 |  | clean (probed) |  |
 | `@siemens/ix-mcp-vue` | 628 |  | clean (probed) |  |
-| `@trycompai/mcp-server` | 625 | 491 | clean (probed) | `start --transport stdio` handshakes, 491 tools (CompAi 0.7.25) with no API key |
+| `@trycompai/mcp-server` | 625 | 491 | clean (probed) | `start --transport stdio` handshakes, 491 tools (CompAi 0.7.25) with no API key; the other subcommand `serve` is Streamable HTTP and the strongest guard shape in the transport audit: default `127.0.0.1:2718` (non-loopback refused), SDK Host check (`Invalid Host` → 403) and `Origin not allowed` 403 on a foreign Origin on every bind, `--host 0.0.0.0` makes an `apikey` request header mandatory (401 without it) while the Origin guard stays on, and the CLI `--apikey` is only leant to loopback clients (the header is a presence check; the CompAi API rejects a dummy key with 401) — `findings/trycompai-mcp-server.transport.txt` |
 | `@lionchat/mcp-server` | 607 | 0 | needs credentials (not tested) | exits before handshake: `Error: LIONCHAT_API_TOKEN is required` |
 | `@openmbee/opensysml-mcp` | 605 |  | clean (probed) |  |
 | `@ezmodo/mcp-server` | 594 |  | clean (probed) |  |

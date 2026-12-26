@@ -6,6 +6,28 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
+- **Transport audit 30 → 31 servers — `@trycompai/mcp-server` 0.7.25 added as the
+  strongest-guard sample (no ledger verdict change: already `clean (probed)`; ledger note
+  extended).** `data/transport_surface.json`, `transport_surface.py`; evidence
+  `findings/trycompai-mcp-server.transport.txt` (24 curl cases across four runs),
+  `findings/trycompai-mcp-server.guard.py`. The CLI's second subcommand — `mcp-server serve`
+  — is Streamable HTTP on `127.0.0.1:2718` by default (non-loopback: connection refused);
+  no inbound credential is asked on loopback (`initialize` → 200, `tools/list` → 491 tools),
+  a foreign `Origin` gets `403 Origin not allowed` on every bind, and on the loopback bind
+  the SDK answers a rebind `Host` with `403 Invalid Host` (a loopback `Origin`
+  `http://localhost:5173` is echoed in `Access-Control-Allow-Origin`, preflight → 204).
+  `--host 0.0.0.0` binds all interfaces and then every POST without an `apikey` header gets
+  `401 An apikey request header is required` (the Origin guard stays; the SDK Host check is
+  off and a warning is logged); `--disable-static-auth` forces the same on loopback. The CLI
+  `--apikey` is only leant to loopback clients; the request header is a presence check (any
+  non-empty value passes `initialize`) and the CompAi API rejects a dummy key with `401
+  Invalid or expired API key` on `tools/call`. Totals now 31 servers: finding 9, by_design 8,
+  clean 10 → 11, needs_credentials 2, timeout 1; 23 of 31 require no inbound credential
+  (seven do), 12 carry a Host/Origin guard, 18 have none or nothing recorded, 1 n/a;
+  16 of 31 listen on all interfaces in some mode (11 by default; 4 of the 16 keep their own
+  Host/Origin allowlist). Ledger totals unchanged: clean 538, findings 29 (medium 18, low
+  11), 981 rows.
+
 - **Transport audit 29 → 30 servers, and `@cnbcool/mcp-server` 0.6.7 re-classed `clean (probed)`
   → finding (medium) — its second bin `cnb-mcp-streamable` binds `*:3000` with no inbound
   auth.** `data/transport_surface.json`, `transport_surface.py`; evidence
