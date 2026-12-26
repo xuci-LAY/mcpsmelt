@@ -1,0 +1,44 @@
+$ MCP_TRANSPORT=streamable-http DBT_SEND_ANONYMOUS_USAGE_STATS=false uvx --from dbt-mcp==2.10.4 dbt-mcp   (no DBT_* credentials, no FASTMCP_HOST/PORT)
+listening socket for :8000: 127.0.0.1:8000  (after 7.1s)
+
+== HTTP matrix ==
+-- POST /mcp initialize, loopback Host 127.0.0.1:8000, no credential
+   HTTP/1.1 200 OK | no ACAO | session-id=yes | body=event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},"prompts":{"listChanged":false},"resources":{"subscribe":false,"listChanged":false},"tools":{"listChanged":false}},"serverInfo":{"name":"dbt","version":"1.30.0"},"instructions":"Us
+-- POST /mcp notifications/initialized
+   HTTP/1.1 202 Accepted | no ACAO | session-id=yes | body=
+-- POST /mcp tools/list (valid session, no credential)
+   HTTP/1.1 200 OK | no ACAO | session-id=yes | body=event: message data: {"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"search_product_docs","title":"Search Product Docs","description":"Search the dbt product documentation at docs.getdbt.com for pages matching a query. Returns matching page titles, URLs, and descriptions ranked by relevance. Onl
+   tools seen in body: 39  first=['search_product_docs', 'get_product_doc_pages', 'list_metrics', 'list_saved_queries', 'get_dimensions', 'get_entities']
+-- POST /mcp initialize, Origin http://evil.example
+   HTTP/1.1 403 Forbidden | no ACAO | body=Invalid Origin header
+-- POST /mcp initialize, Host: rebind.evil.example:8000
+   HTTP/1.1 421 Misdirected Request | no ACAO | body=Invalid Host header
+-- POST /mcp initialize, Origin http://localhost:3000 (non-listed loopback port)
+   HTTP/1.1 200 OK | no ACAO | session-id=yes | body=event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},"prompts":{"listChanged":false},"resources":{"subscribe":false,"listChanged":false},"tools":{"listChanged":false}},"serverInfo":{"name":"dbt","version":"1.30.0"},"instructions":"Us
+-- OPTIONS /mcp preflight, Origin http://evil.example
+   HTTP/1.1 403 Forbidden | no ACAO | body=Invalid Origin header
+-- GET /mcp without session
+   HTTP/1.1 400 Bad Request | no ACAO | session-id=yes | body={"jsonrpc":"2.0","id":"server-error","error":{"code":-32600,"message":"Bad Request: Missing session ID"}}
+-- GET / (no route)
+   HTTP/1.1 404 Not Found | no ACAO | body=Not Found
+-- GET /health (no route)
+   HTTP/1.1 404 Not Found | no ACAO | body=Not Found
+-- POST /mcp initialize via non-loopback 169.254.113.199:8000, no credential
+   (no response) curl rc=7 
+-- GET / via non-loopback 169.254.113.199:8000
+   (no response) curl rc=7 
+
+allowlisted Host with wrong port: -- POST /mcp initialize, Host: localhost:9999
+   HTTP/1.1 200 OK | no ACAO | session-id=yes | body=event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},"prompts":{"listChanged":false},"resources":{"subscribe":false,"listChanged":false},"tools":{"listChanged":false}},"serverInfo":{"name":"dbt","version":"1.30.0"},"instructions":"Us
+
+alive at end: True
+extra sockets opened: []
+--- log tail ---
+INFO [dbt_mcp.mcp.server] Shutting down MCP server
+INFO [dbt_mcp.mcp.server] Shutting down MCP server
+INFO [dbt_mcp.mcp.server] Shutting down MCP server
+INFO [mcp.server.streamable_http] Terminating session: 23c0f22b9a7f4a748f48ad07bc9b9a66
+INFO [mcp.server.streamable_http] Terminating session: ce63c823ba9644d7bf1693d173738d9b
+INFO [mcp.server.streamable_http] Terminating session: bb7dc7e2aa5f4511938cddcb04828d37
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1257]

@@ -7,15 +7,15 @@ On 2026-12-20 two projects opened the same docs request within hours of each oth
 
 Both asks are reasonable: a reader wants the smallest working streamable-HTTP server in the docs. The risk is what the reader copies. A zero-auth example is fine when it is bound to loopback and guarded; pasted as a deployment recipe, it is exactly the shape of the servers our ledger records as findings.
 
-## What the 26 servers that open a port look like
+## What the 27 servers that open a port look like
 
 `data/transport_surface.json` has one row for every server in the ledger that opened a port during probing, with listen address, inbound auth, Host/Origin guard and CORS. Counts from that file:
 
 | property | servers |
 |---|---|
-| require no inbound credential | 20 of 26 (one port never answered MCP) |
-| enforce a Host/Origin guard | 10 of 26 (one of them rejects the Origin and then crashes) |
-| guard absent or not recorded | 15 of 26 |
+| require no inbound credential | 21 of 27 (one port never answered MCP) |
+| enforce a Host/Origin guard | 11 of 27 (one of them rejects the Origin and then crashes) |
+| guard absent or not recorded | 15 of 27 |
 
 Four rows show what a zero-auth example becomes in the wild — three failures and one shape to copy:
 
@@ -26,6 +26,7 @@ Four rows show what a zero-auth example becomes in the wild — three failures a
 - `mcp-teams` 0.4.0 (the second one to copy): a stdio server that also opens a loopback WebSocket bridge at `ws://127.0.0.1:47393`, printed at startup; any web `Origin` (loopback or not) → `401 Unauthorized`, only no-Origin local processes or `chrome-extension://<id>` origins get the `101` + challenge, hello without the pairing token is closed with `bad token`, plain `GET /` → `426`, non-loopback interface refused; the repo's `dist/bridge.js` also carries the HMAC pairing proof.
 - `tiny-http-mcp-server` 0.1.142 (clean; the install bug reported as `poe-code#805` was fixed upstream): `127.0.0.1:3000/mcp` only, no inbound credential, no CORS header on a plain request; a foreign `Host` → `403 host_not_allowed`, and **any** `Origin` not on its allowlist (loopback `http://localhost:8080` included) → `403 origin_not_allowed`, preflight → `403`. It still reflects the caller's `Origin` in `Access-Control-Allow-Origin` on the foreign `Host` + `Origin` 403, so it is a guardrail rather than a role model.
 - `@upstash/context7-mcp` 4.9.20 (a presence check is not a boundary): its opt-in `--transport http` (stdio is the default) binds all interfaces (`app.listen(port)` with no host), sends `Access-Control-Allow-Origin: *` on every response including the `401`, and never checks `Host` or `Origin`; the credential gate only asks that some non-empty Bearer / `X-API-Key` string be present, so any web page can reach `initialize` and `tools/list` (2 tools) cross-origin (preflight → `200`, `Authorization` allowed). Data calls fail until the key is a valid Context7 key (`ctx7sk…`), which the API validates, so this is not a finding — just a weak default. It also opens `127.0.0.1:9464` for Prometheus metrics.
+- `dbt-mcp` 2.10.4 (the third one to copy, PyPI, 21,215/week): `MCP_TRANSPORT=streamable-http` is opt-in (stdio is the default) and the listener is loopback-only at `127.0.0.1:8000` — a non-loopback request gets connection refused; the Python SDK's DNS-rebinding protection is on by default, so a foreign `Origin` gets `403 Invalid Origin header` (preflight included), a rebind `Host` gets `421 Misdirected Request`, and no `Access-Control-Allow-Origin` is sent. The endpoint itself has no inbound auth (`initialize` and `tools/list` (39 tools) answer without credentials); the loopback bind is the boundary. Note the host/port are hard-coded FastMCP defaults: `FASTMCP_HOST` / `FASTMCP_PORT` are ignored.
 
 ## If you write that example
 
@@ -33,7 +34,7 @@ Keep the example safe without changing what it demonstrates:
 
 1. Bind `127.0.0.1`, never `0.0.0.0`, in the snippet.
 2. Turn on the SDK's DNS-rebinding protection with an explicit allowed-hosts and allowed-origins list (in the Python SDK, `TransportSecuritySettings` passed through the transport-security setting; our `NOTES/bind-address-is-the-policy.md` has the code paths).
-3. If a non-loopback bind is required, require an inbound bearer token first — six of the 26 servers do (counting `mcp-teams`' bridge token): `firecrawl-mcp` and `@launchdarkly/mcp-server` are `clean` in the ledger, `@aventurevc/mcp-server` also rejects a foreign `Origin` with 403, and `@upstash/context7-mcp` checks for a credential header (presence only) while still binding all interfaces with `Access-Control-Allow-Origin: *`, and `netsapiens-mcp` checks a real token on every `/mcp` call in its opt-in `MCP_TRANSPORT=http` mode while binding `0.0.0.0` with wildcard CORS.
+3. If a non-loopback bind is required, require an inbound bearer token first — six of the 27 servers do (counting `mcp-teams`' bridge token): `firecrawl-mcp` and `@launchdarkly/mcp-server` are `clean` in the ledger, `@aventurevc/mcp-server` also rejects a foreign `Origin` with 403, and `@upstash/context7-mcp` checks for a credential header (presence only) while still binding all interfaces with `Access-Control-Allow-Origin: *`, and `netsapiens-mcp` checks a real token on every `/mcp` call in its opt-in `MCP_TRANSPORT=http` mode while binding `0.0.0.0` with wildcard CORS.
 4. If the point is a *remote* live example with no auth, label it: anyone with the URL can call every tool, and it is for reading, not deploying.
 
 The same rule applies to READMEs that advertise `--host 0.0.0.0` as the convenient way to reach the server from another machine: that flag is a policy change, not a networking detail.

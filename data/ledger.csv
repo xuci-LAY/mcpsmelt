@@ -233,7 +233,7 @@ opensearch-mcp-server-py,pypi,22442,9,clean,,clean (probed),
 workspace-mcp,pypi,39115,118,clean,,clean (probed),starts without Google credentials
 unifi-network-mcp,pypi,20170,1,clean,,clean (probed),
 astro-airflow-mcp,pypi,18731,34,clean,,clean (probed),
-dbt-mcp,pypi,21215,39,clean,,clean (probed),tool calls need `DBT_HOST`; handshake and probes clean
+dbt-mcp,pypi,21215,39,clean,,clean (probed),"tool calls need `DBT_HOST`; handshake and probes clean. Opt-in HTTP (`MCP_TRANSPORT=streamable-http`) binds `127.0.0.1:8000` only (FastMCP defaults are hard-coded, `FASTMCP_HOST`/`FASTMCP_PORT` ignored); SDK DNS-rebinding protection rejects a foreign `Origin` with 403 and a rebind `Host` with 421, no CORS header, no inbound auth (`findings/dbt-mcp.transport.txt`)"
 awslabs-aws-documentation-mcp-server,pypi,63466,5,clean,,clean (probed),`uvx --from awslabs-aws-documentation-mcp-server awslabs.aws-documentation-mcp-server`
 awslabs-aws-api-mcp-server,pypi,98078,2,clean,,clean (probed),`uvx --from awslabs-aws-api-mcp-server awslabs.aws-api-mcp-server`
 awslabs-cloudwatch-mcp-server,pypi,45125,19,clean,,clean (probed),`uvx --from awslabs-cloudwatch-mcp-server awslabs.cloudwatch-mcp-server`

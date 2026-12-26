@@ -2368,7 +2368,7 @@
    "verdict": "clean",
    "severity": "",
    "verdict_raw": "clean (probed)",
-   "note": "tool calls need `DBT_HOST`; handshake and probes clean"
+   "note": "tool calls need `DBT_HOST`; handshake and probes clean. Opt-in HTTP (`MCP_TRANSPORT=streamable-http`) binds `127.0.0.1:8000` only (FastMCP defaults are hard-coded, `FASTMCP_HOST`/`FASTMCP_PORT` ignored); SDK DNS-rebinding protection rejects a foreign `Origin` with 403 and a rebind `Host` with 421, no CORS header, no inbound auth (`findings/dbt-mcp.transport.txt`)"
   },
   {
    "server": "awslabs-aws-documentation-mcp-server",

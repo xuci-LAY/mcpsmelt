@@ -7,15 +7,15 @@
 
 这两个要求都合理：读者想在文档里看到最小的、能跑起来的 streamable HTTP server。风险在于读者抄走的是什么。无鉴权示例绑在回环地址上并设了防护时没问题；一旦被当成部署配方粘贴，它就和账本里记为 finding 的那些 server 长得一模一样。
 
-## 开出端口的 26 个 server 是什么样
+## 开出端口的 27 个 server 是什么样
 
 `data/transport_surface.json` 为账本里每个在探测中开出端口的 server 记一行，含监听地址、入站鉴权、Host/Origin 防护与 CORS。按该文件计数：
 
 | 属性 | server 数 |
 |---|---|
-| 不要求入站凭据 | 20 / 26（有一个端口从未回应 MCP） |
-| 设有 Host/Origin 防护 | 10 / 26（其中一个拒了 Origin 后直接崩溃） |
-| 无防护或未记录 | 15 / 26 |
+| 不要求入站凭据 | 21 / 27（有一个端口从未回应 MCP） |
+| 设有 Host/Origin 防护 | 11 / 27（其中一个拒了 Origin 后直接崩溃） |
+| 无防护或未记录 | 15 / 27 |
 
 四行数据能看出无鉴权示例在真实世界里会变成什么——三个失败的，一个值得抄的：
 
@@ -26,6 +26,7 @@
 - `mcp-teams` 0.4.0（第二个值得抄的）：stdio server 旁开一个回环 WebSocket 桥 `ws://127.0.0.1:47393`（启动时自己打印出来）；任何 web `Origin`（回环也好、外网也好）→ `401 Unauthorized`，只有不带 Origin 的本地进程或 `chrome-extension://<id>` 来源能拿到 `101` + challenge，不带配对 token 的 hello 被以 `bad token` 关闭，普通 `GET /` → `426`，非回环网卡拒连；仓库的 `dist/bridge.js` 还带 HMAC 配对证明。
 - `tiny-http-mcp-server` 0.1.142（clean；之前报过的安装缺陷 `poe-code#805` 已被上游修掉）：只绑 `127.0.0.1:3000/mcp`，无入站凭据，普通请求没有 CORS 头；外来 `Host` → `403 host_not_allowed`，**任何**不在白名单里的 `Origin`（连 `http://localhost:8080` 也算）→ `403 origin_not_allowed`，预检 → `403`。不过外来 `Host` + `Origin` 的 403 响应里仍会回显调用方的 `Origin` 到 `Access-Control-Allow-Origin`，所以它是护栏样例，不是标准答案。
 - `@upstash/context7-mcp` 4.9.20（只查有没有，不等于设了边界）：显式 `--transport http`（默认 stdio）时绑所有网卡（`app.listen(port)` 不写 host），包括 `401` 在内的每个响应都带 `Access-Control-Allow-Origin: *`，从不校验 `Host` 与 `Origin`；凭据门只要求某个非空 Bearer / `X-API-Key` 字符串存在，所以任何网页都能跨源拿到 `initialize` 与 `tools/list`（2 个工具；预检 → `200`，允许 `Authorization`）。真正取数据时 key 要由 Context7 API 校验（`ctx7sk…`），否则工具报错，所以不算 finding，只是一个弱默认。它还会在 `127.0.0.1:9464` 开 Prometheus metrics。
+- `dbt-mcp` 2.10.4（第三个值得抄的，PyPI，21,215/周）：`MCP_TRANSPORT=streamable-http` 是显式 opt-in（默认 stdio），只绑回环 `127.0.0.1:8000`——非回环地址直接连接被拒；默认开启 Python SDK 的 DNS 重绑定防护：外来 `Origin` → `403 Invalid Origin header`（预检同样 403），重绑定 `Host` → `421 Misdirected Request`，不返回 `Access-Control-Allow-Origin`。端点本身没有入站鉴权（无凭据即可 `initialize` 和 `tools/list`（39 个工具）），边界就是回环绑定。注意 host/port 是写死的 FastMCP 默认值，`FASTMCP_HOST` / `FASTMCP_PORT` 不生效。
 
 ## 如果你要写那个示例
 
@@ -33,7 +34,7 @@
 
 1. 片段里绑 `127.0.0.1`，不要写 `0.0.0.0`。
 2. 打开 SDK 的 DNS 重绑定防护，并显式给允许的 hosts 与 origins 列表（Python SDK 里是 `TransportSecuritySettings`，经 transport security 设置传入；代码路径见 `NOTES/bind-address-is-the-policy.md`）。
-3. 如果确实需要绑非回环地址，先要求入站 bearer token —— 26 个里只有 6 个这么做（把 `mcp-teams` 的桥 token 也算上）：`firecrawl-mcp` 与 `@launchdarkly/mcp-server` 在账本里是 `clean`，`@aventurevc/mcp-server` 还对外来 `Origin` 回 403，`@upstash/context7-mcp` 要求带凭据头（只查有没有），但仍然绑所有网卡并带 `Access-Control-Allow-Origin: *`，`netsapiens-mcp` 则在其显式 `MCP_TRANSPORT=http` 模式下对每个 `/mcp` 调用校验真 token，同时绑 `0.0.0.0` 并带通配 CORS。
+3. 如果确实需要绑非回环地址，先要求入站 bearer token —— 27 个里只有 6 个这么做（把 `mcp-teams` 的桥 token 也算上）：`firecrawl-mcp` 与 `@launchdarkly/mcp-server` 在账本里是 `clean`，`@aventurevc/mcp-server` 还对外来 `Origin` 回 403，`@upstash/context7-mcp` 要求带凭据头（只查有没有），但仍然绑所有网卡并带 `Access-Control-Allow-Origin: *`，`netsapiens-mcp` 则在其显式 `MCP_TRANSPORT=http` 模式下对每个 `/mcp` 调用校验真 token，同时绑 `0.0.0.0` 并带通配 CORS。
 4. 如果就是要做**远程**的、无鉴权的在线示例，请标明：拿到 URL 的任何人都能调用每个工具，仅供阅读，不要照此部署。
 
 同一条规则也适用于把 `--host 0.0.0.0` 写成“让另一台机器连上来的便捷方式”的 README：这个参数改的是策略，不是网络细节。

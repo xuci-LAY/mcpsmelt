@@ -159,6 +159,13 @@ R = [
          cors="Access-Control-Allow-Origin: * on every response (incl. 401 and /health); ACA-Headers allow Authorization and mcp-*; preflight 204",
          note="HTTP mode is opt-in (stdio is the default; stdio needs NETSAPIENS_API_URL + a token). In HTTP token mode the MCP endpoint validates a real token on every method; the only unauthenticated surfaces are /health (deployment metadata) and the OAuth discovery document. No Host/Origin check and wildcard CORS by default (MCP_CORS_ORIGIN overrides)",
          evidence="findings/netsapiens-mcp.transport.txt, findings/netsapiens-mcp.guard.py"),
+    dict(server="dbt-mcp", ecosystem="pypi", version="2.10.4",
+         listen="127.0.0.1:8000 (opt-in `MCP_TRANSPORT=streamable-http`; FastMCP defaults are hard-coded, FASTMCP_HOST/PORT env are ignored); non-loopback interface: connection refused",
+         auth="none (initialize answered and tools/list returns 39 tools with no credential; cluster tool calls need DBT_HOST)",
+         host_origin_guard="guard: foreign Origin http://evil.example -> 403 `Invalid Origin header` (also on OPTIONS preflight); rebind Host -> 421 `Misdirected Request`; loopback Origin http://localhost:3000 and Host localhost:9999 accepted",
+         cors="no ACAO header on any response",
+         note="positive guardrail sample #3: HTTP is opt-in (stdio is the default), the listener is loopback-only (`127.0.0.1:8000`), and the Python SDK's DNS-rebinding protection is on by default with a loopback Host allowlist (127.0.0.1 / localhost) and loopback-only Origin allowlist. The HTTP endpoint itself has no inbound auth and relies on the loopback bind; no CORS headers are sent",
+         evidence="findings/dbt-mcp.transport.txt, findings/dbt-mcp.guard.py"),
 ]
 
 

@@ -246,7 +246,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `workspace-mcp` (PyPI) | 39,115 | 118 | clean（已探针） | 没 Google 凭据也能起 |
 | `unifi-network-mcp` (PyPI) | 20,170 | 1 | clean（已探针） | |
 | `astro-airflow-mcp` (PyPI) | 18,731 | 34 | clean（已探针） | |
-| `dbt-mcp` (PyPI) | 21,215 | 39 | clean（已探针） | 实际调用要 `DBT_HOST`；握手与探针干净 |
+| `dbt-mcp` (PyPI) | 21,215 | 39 | clean（已探针） | 实际调用要 `DBT_HOST`；握手与探针干净。显式 HTTP（`MCP_TRANSPORT=streamable-http`）只绑 `127.0.0.1:8000`（FastMCP 默认值写死在代码里，`FASTMCP_HOST`/`FASTMCP_PORT` 不生效）；SDK 的 DNS 重绑定防护对外来 `Origin` 回 403、对重绑定 `Host` 回 421，无 CORS 头，无入站鉴权（`findings/dbt-mcp.transport.txt`） |
 | `awslabs-aws-documentation-mcp-server` (PyPI) | 63,466 | 5 | clean（已探针） | `uvx --from awslabs-aws-documentation-mcp-server awslabs.aws-documentation-mcp-server` |
 | `awslabs-aws-api-mcp-server` (PyPI) | 98,078 | 2 | clean（已探针） | `uvx --from awslabs-aws-api-mcp-server awslabs.aws-api-mcp-server` |
 | `awslabs-cloudwatch-mcp-server` (PyPI) | 45,125 | 19 | clean（已探针） | `uvx --from awslabs-cloudwatch-mcp-server awslabs.cloudwatch-mcp-server` |

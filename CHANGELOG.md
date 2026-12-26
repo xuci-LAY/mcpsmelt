@@ -6,6 +6,20 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
+- **Transport audit 26 → 27 servers — `dbt-mcp` 2.10.4 added as a guarded loopback sample
+  (no ledger verdict change: already `clean (probed)`).** `data/transport_surface.json`,
+  `transport_surface.py`; evidence `findings/dbt-mcp.transport.txt` (matrix),
+  `findings/dbt-mcp.guard.py`; ledger note extended in `LEDGER.md`, `LEDGER.zh-CN.md`,
+  `data/ledger.csv`, `data/ledger.json` (counts unchanged). `MCP_TRANSPORT=streamable-http`
+  is opt-in; with no `DBT_*` credentials it still starts and binds `127.0.0.1:8000` only
+  (FastMCP defaults are hard-coded, `FASTMCP_HOST`/`FASTMCP_PORT` are ignored; non-loopback
+  connection refused). The SDK's DNS-rebinding protection is on by default: foreign
+  `Origin` → `403 Invalid Origin header` (also on `OPTIONS` preflight), rebind `Host` →
+  `421 Misdirected Request`, no `Access-Control-Allow-Origin` on any response, and
+  `initialize` + `tools/list` (39 tools) answer without any inbound credential. Not a
+  finding; no upstream issue. Totals now 27 servers: finding 8, by_design 8, clean 8,
+  needs_credentials 2, timeout 1; 21/27 ask for no inbound credential, 6/27 require one,
+  11/27 carry a Host/Origin guard, 13/27 bind all interfaces.
 - **Transport audit 25 → 26 servers — `netsapiens-mcp` 3.5.0 added as a token-validated
   sample (no ledger verdict change: still `needs_credentials`).** `data/transport_surface.json`,
   `transport_surface.py`; evidence `findings/netsapiens-mcp.transport.txt` (matrix),

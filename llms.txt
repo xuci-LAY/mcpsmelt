@@ -36,7 +36,7 @@ python3 mcp_server.py --selftest
 - [data/serverinfo_surface.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/serverinfo_surface.json): what servers call themselves in `serverInfo` — 535 of 544 name a version, 9 leave it empty.
 - [data/schema_surface.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/schema_surface.json): 81,041 top-level parameters.
 - [data/list_payload.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/list_payload.json): `tools/list` payload sizes (median 18.9 KB).
-- [data/transport_surface.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/transport_surface.json): the 26 servers that open a port.
+- [data/transport_surface.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/transport_surface.json): the 27 servers that open a port.
 - [data/pypi_timeout_gaps.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/pypi_timeout_gaps.json): the six PyPI `timeout` gaps re-probed one dependency at a time.
 - [data/timeout_reprobe10.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/timeout_reprobe10.json): second 90-second re-run of 12 `timeout` rows — 5 clean, 1 by design, 6 still timeout.
 - [data/timeout_reprobe11.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/timeout_reprobe11.json): third 90-second re-run of 12 `timeout` rows — 3 clean, 5 won't start, 1 needs credentials, 3 still timeout.

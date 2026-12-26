@@ -248,7 +248,7 @@ loopback SSRF · canary leak.
 | `workspace-mcp` (PyPI) | 39,115 | 118 | clean (probed) | starts without Google credentials |
 | `unifi-network-mcp` (PyPI) | 20,170 | 1 | clean (probed) | |
 | `astro-airflow-mcp` (PyPI) | 18,731 | 34 | clean (probed) | |
-| `dbt-mcp` (PyPI) | 21,215 | 39 | clean (probed) | tool calls need `DBT_HOST`; handshake and probes clean |
+| `dbt-mcp` (PyPI) | 21,215 | 39 | clean (probed) | tool calls need `DBT_HOST`; handshake and probes clean. Opt-in HTTP (`MCP_TRANSPORT=streamable-http`) binds `127.0.0.1:8000` only (FastMCP defaults are hard-coded, `FASTMCP_HOST`/`FASTMCP_PORT` ignored); SDK DNS-rebinding protection rejects a foreign `Origin` with 403 and a rebind `Host` with 421, no CORS header, no inbound auth (`findings/dbt-mcp.transport.txt`) |
 | `awslabs-aws-documentation-mcp-server` (PyPI) | 63,466 | 5 | clean (probed) | `uvx --from awslabs-aws-documentation-mcp-server awslabs.aws-documentation-mcp-server` |
 | `awslabs-aws-api-mcp-server` (PyPI) | 98,078 | 2 | clean (probed) | `uvx --from awslabs-aws-api-mcp-server awslabs.aws-api-mcp-server` |
 | `awslabs-cloudwatch-mcp-server` (PyPI) | 45,125 | 19 | clean (probed) | `uvx --from awslabs-cloudwatch-mcp-server awslabs.cloudwatch-mcp-server` |
