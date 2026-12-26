@@ -1,6 +1,6 @@
 # 监听地址就是安全策略
 
-*数据：`data/transport_surface.json`（22 个 server，记录在 `findings/`）；2026-12-25 对
+*数据：`data/transport_surface.json`（23 个 server，记录在 `findings/`）；2026-12-25 对
 `mcp==2.4.1` 的实测（`uvx duckduckgo-mcp-server`，0.8.0）。账本侧用 `python3 transport_surface.py` 复算。*
 
 在 Python MCP SDK 里，DNS-rebinding 防护**只在 host 为回环地址时**默认打开。同一个 SDK、同一个
@@ -55,17 +55,17 @@ settings。于是"不带参数"看着受保护，实际没有。
 原报告看的是 lockfile 里的 `mcp==2.1.1`，那时回环默认也没保护——在 2.4.1 上回环那一半成立，
 `0.0.0.0` 这一半不成立。
 
-## 3. `transport_surface` 里 22 个 server 的同一形状
+## 3. `transport_surface` 里 23 个 server 的同一形状
 
 来自 `data/transport_surface.json`（每行都有落盘的记录，不是读 README）：
 
 | 项目 | server 数 | 是哪些 |
 |---|---:|---|
-| 某种模式下监听所有网卡 | 11 / 22 | 10 个默认如此（含 `mcp-server` `0.0.0.0:4333`、`shadcn-mcp` `*:3176`）；`@bytebase/dbhub` 用 `--transport http` 显式开 |
+| 某种模式下监听所有网卡 | 11 / 23 | 10 个默认如此（含 `mcp-server` `0.0.0.0:4333`、`shadcn-mcp` `*:3176`）；`@bytebase/dbhub` 用 `--transport http` 显式开 |
 | 设了 `PORT` 就切到 `0.0.0.0` | 另 1 个 | `@letoribo/mcp-graphql-enhanced`（默认 `127.0.0.1`） |
 | 在这些绑定上自己做了 Host/Origin 白名单 | 11 个里只有 3 个 | `agentation-mcp`（非回环→403）、`@llmindset/hf-mcp-server`（Host 白名单→403）、`@bytebase/dbhub`（外来 Host/Origin→403） |
 | 全网卡且无防护记录 | 8 个 | `@modelcontextprotocol/server-pdf`、`nextcloud-mcp-server`（metrics 端口）、`threejs-devtools-mcp`、`infy-mcp-playwright`、`mcp-server` → 账本 **finding**；`mcp-proxy`（npm）、`supergateway` → `by_design` 网关；`shadcn-mcp` → `timeout`（端口对 JSON-RPC 一律 404） |
-| 在我们跑的模式里要求入站凭据 | 3 / 22 | `firecrawl-mcp`、`@launchdarkly/mcp-server`、`@aventurevc/mcp-server`（其余 17 个不要求；最后一个端口 `shadcn-mcp` 从未回应 MCP 请求） |
+| 在我们跑的模式里要求入站凭据 | 3 / 23 | `firecrawl-mcp`、`@launchdarkly/mcp-server`、`@aventurevc/mcp-server`（其余 19 个不要求；最后一个端口 `shadcn-mcp` 从未回应 MCP 请求） |
 
 两行数据把开关演示在同一个包里：
 

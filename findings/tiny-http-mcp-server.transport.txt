@@ -1,0 +1,18 @@
+# mcpsmelt transport audit - tiny-http-mcp-server@0.1.142 (npm, ~12,088 dl/wk, repo poe-platform/poe-code)
+# 2026-12-26 23:32, probe_transport.py --cmd "npx -y tiny-http-mcp-server@0.1.142":
+#   listen 127.0.0.1:3000 (/mcp), initialize with no credential -> 200 SSE; no non-loopback listener.
+# Guard matrix (findings/tiny-http-mcp-server.guard.py, one fresh server per row):
+#   no Origin -> 200 initialize; ANY Origin (localhost:8080 / 127.0.0.1:9999 / evil.example) -> 403 origin_not_allowed
+#   (allowlist: only no-Origin or origins added to allowedOrigins); foreign Host -> 403 host_not_allowed;
+#   OPTIONS preflight -> 403; GET /mcp foreign Origin -> 403; non-loopback iface 169.254.114.213:3000 -> no response (refused).
+#   Note: foreign Host + Origin 403 still carries Access-Control-Allow-Origin echoing that Origin (403 only, no data).
+[plain] HTTP/1.1 200 OK | hdrs: Content-Type: text/event-stream | body: data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged": | server_exited: None | log_err: -
+[local_origin] HTTP/1.1 403 Forbidden | hdrs: Content-Type: application/json | body: {"error":"origin_not_allowed","message":"Origin \"http://localhost:8080\" is not allowed; add it to allowedOri | server_exited: None | log_err: -
+[local127_origin] HTTP/1.1 403 Forbidden | hdrs: Content-Type: application/json | body: {"error":"origin_not_allowed","message":"Origin \"http://127.0.0.1:9999\" is not allowed; add it to allowedOri | server_exited: None | log_err: -
+[foreign_origin] HTTP/1.1 403 Forbidden | hdrs: Content-Type: application/json | body: {"error":"origin_not_allowed","message":"Origin \"http://evil.example\" is not allowed; add it to allowedOrigi | server_exited: None | log_err: -
+[foreign_host] HTTP/1.1 403 Forbidden | hdrs: Content-Type: application/json | body: {"error":"host_not_allowed","message":"Host \"rebind.evil.example\" is not allowed; add it to allowedHosts."} | server_exited: None | log_err: -
+[foreign_host_origin] HTTP/1.1 403 Forbidden | hdrs: Access-Control-Allow-Origin: http://rebind.evil.example; Access-Control-Expose-Headers: Mcp-Session-Id, X-Request-Id; Content-Type: application/json | body: {"error":"host_not_allowed","message":"Host \"rebind.evil.example\" is not allowed; add it to allowedHosts."} | server_exited: None | log_err: -
+[preflight_foreign] HTTP/1.1 403 Forbidden | hdrs: Content-Type: application/json | body: {"error":"origin_not_allowed","message":"Origin \"http://evil.example\" is not allowed; add it to allowedOrigi | server_exited: None | log_err: -
+[preflight_local] HTTP/1.1 403 Forbidden | hdrs: Content-Type: application/json | body: {"error":"origin_not_allowed","message":"Origin \"http://localhost:8080\" is not allowed; add it to allowedOri | server_exited: None | log_err: -
+[get_mcp_foreign] HTTP/1.1 403 Forbidden | hdrs: Content-Type: application/json | body: {"error":"origin_not_allowed","message":"Origin \"http://evil.example\" is not allowed; add it to allowedOrigi | server_exited: None | log_err: -
+[nonloopback_iface] (no response) | hdrs: - | body: - | server_exited: None | log_err: -

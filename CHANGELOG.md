@@ -6,6 +6,25 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-26
 
+- **Transport audit 22 → 23 servers — `tiny-http-mcp-server` 0.1.142 added as a clean guardrail
+  sample (no ledger verdict change).** `data/transport_surface.json`, `transport_surface.py`;
+  evidence `findings/tiny-http-mcp-server.transport.txt` (10-row matrix),
+  `findings/tiny-http-mcp-server.guard.py`. `npx -y tiny-http-mcp-server@0.1.142` listens on
+  `127.0.0.1:3000/mcp` only (non-loopback interface: connection refused) and answers
+  `initialize` with no inbound credential and no CORS header, but guards the socket: a foreign
+  `Host` → `403 host_not_allowed`; **any** `Origin` (`http://evil.example`, but also
+  `http://localhost:8080` and `http://127.0.0.1:9999`) → `403 origin_not_allowed` unless added
+  to its Origin allowlist; OPTIONS preflight → `403`. One quirk, not a finding: the foreign
+  `Host` + `Origin` 403 still echoes that `Origin` in `Access-Control-Allow-Origin` (403 body
+  only, no MCP data). Same repo as the earlier poe-code#805 install report (fixed upstream), so
+  no new upstream issue (one report per repo). Transport totals: 23 servers — 8 finding,
+  8 by_design, **5 clean** (was 4), 1 needs_credentials, 1 timeout; **19/23** need no inbound
+  credential, 3/23 require one, **9/23** carry a Host/Origin guard (one of them crashes on the
+  rejection), 13 none or unrecorded, 1 n/a; 11/23 listen on all interfaces in some mode
+  (unchanged count). Ledger, download totals and every verdict are unchanged (clean 539,
+  findings 28, untested 383). Docs updated to match: README ×2, ANALYSIS ×2, GUIDE ×2, NOTES
+  (zero-auth ×2, bind-address ×2, untested-majority ×2, index), llms.txt, `mcp_server.py`
+  (22 → 23 servers).
 - **Re-verdict + transport audit 21 → 22 servers — `@ivotoby/openapi-mcp-server` 1.18.0 moved
   from `clean (probed)` to `finding (medium)` (`LEDGER.md`, `LEDGER.zh-CN.md`, `data/ledger.csv`,
   `data/ledger.json`, `data/transport_surface.json`, `transport_surface.py`; evidence

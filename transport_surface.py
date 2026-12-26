@@ -132,6 +132,12 @@ R = [
          cors="no ACAO header; OPTIONS -> 405 (loopback Origin)",
          note="finding: any request with a non-loopback Origin (POST or OPTIONS preflight) kills the local HTTP-mode server; upstream ivo-toby/mcp-openapi-server#117",
          evidence="findings/ivotoby-openapi-mcp-server.transport.txt, findings/ivotoby-openapi-mcp-server.guard.py"),
+    dict(server="tiny-http-mcp-server", ecosystem="npm", version="0.1.142",
+         listen="127.0.0.1:3000 (/mcp); non-loopback interface: connection refused", auth="none (initialize answered)",
+         host_origin_guard="guard: Host allowlist -> 403 host_not_allowed; Origin allowlist -> 403 origin_not_allowed for every Origin, loopback localhost origins included; OPTIONS preflight -> 403",
+         cors="no ACAO on an Origin-only 403; a foreign Host + Origin 403 echoes that Origin in Access-Control-Allow-Origin (403 only, no data)",
+         note="positive guardrail sample, HTTP-only server on loopback; was uninstallable at 0.1.138 and fixed upstream (poe-code#805), re-audited at 0.1.142",
+         evidence="findings/tiny-http-mcp-server.transport.txt, findings/tiny-http-mcp-server.guard.py"),
 ]
 
 

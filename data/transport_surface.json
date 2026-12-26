@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 22,
+ "audited_servers": 23,
  "by_ledger_verdict": {
   "finding": 8,
   "by_design": 8,
-  "clean": 4,
+  "clean": 5,
   "needs_credentials": 1,
   "timeout": 1
  },
@@ -276,6 +276,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 128874
+  },
+  {
+   "server": "tiny-http-mcp-server",
+   "ecosystem": "npm",
+   "version": "0.1.142",
+   "listen": "127.0.0.1:3000 (/mcp); non-loopback interface: connection refused",
+   "auth": "none (initialize answered)",
+   "host_origin_guard": "guard: Host allowlist -> 403 host_not_allowed; Origin allowlist -> 403 origin_not_allowed for every Origin, loopback localhost origins included; OPTIONS preflight -> 403",
+   "cors": "no ACAO on an Origin-only 403; a foreign Host + Origin 403 echoes that Origin in Access-Control-Allow-Origin (403 only, no data)",
+   "note": "positive guardrail sample, HTTP-only server on loopback; was uninstallable at 0.1.138 and fixed upstream (poe-code#805), re-audited at 0.1.142",
+   "evidence": "findings/tiny-http-mcp-server.transport.txt, findings/tiny-http-mcp-server.guard.py",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 12088
   },
   {
    "server": "@aventurevc/mcp-server",
