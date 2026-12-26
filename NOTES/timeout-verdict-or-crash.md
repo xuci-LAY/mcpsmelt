@@ -188,3 +188,24 @@ Two of the ten are not stdio servers at all. `mcp-server` (392 downloads/week) s
 "The default command is not the server" adds two more rows: `mulesoft-mcp-server start` (21 tools) and the `start` the README gives for `@noresponse/mcp`, which then asks for `NORESPONSE_API_KEY`. That is now six of the 72 rows re-run. A new failure mode shows up on npm: `@devilsdev/rag-mcp-server` pins its own `@devilsdev/rag-*` siblings to 4.3.4 while the registry has 4.3.3, so `npx` cannot install it at all; `qwksearch-mcp-server` ships TypeScript and breaks under the Bun it asks for. Four rows still have no `initialize` at 20 s: `mcp-server`, `shadcn-mcp` (both HTTP), `@hashicorp/design-system-mcp` (wants Node 24), `@xyd-js/mcp-server` (wants a source path).
 
 The re-run is recorded in `data/timeout_reprobe7.json` (10 rows, 3,760 downloads/week: clean 1 / 327, exited 5 / 2,040, timeout 4 / 1,393). The ledger rows are not edited here.
+
+## Update (12:20 UTC) — a `timeout` that only needs the two README flags: 14 tools, then a success envelope for a tool that does not exist
+
+Batch 8 re-ran the next 10 npm rows in the `timeout` bucket (14,871 downloads/week) with the same 20 s window and 66 s wrapper.
+
+| server | weekly downloads | 20 s verdict | what actually happened |
+|---|---|---|---|
+| `@contextstream/mcp-server` | 7,187 | **clean**: 2 tools | `contextstream-mcp` 1.0.217, protocol 2025-06-18; stderr says "limited mode" — `init` and `account` only until `CONTEXTSTREAM_API_KEY` is set or `contextstream-mcp setup` is run |
+| `npm-search-mcp-server` | 250 | **clean**: 1 tool | `npm-search-server` 0.1.0, protocol 2024-11-05; tool `search_npm_packages`; stderr "Npm Search MCP server running on stdio" |
+| `multicluster-mcp-server` | 132 | **clean**: 3 tools | `multicluster-mcp-server` 0.1.3, protocol 2025-06-18; `clusters`, `connect_cluster`, `kubectl` |
+| `@sigmacomputing/slack-mcp-server` | 6,558 | exited rc=1 | `Please set SLACK_BOT_TOKEN and SLACK_TEAM_ID environment variables` — needs_credentials |
+| `@informatiktirol/anthrop.ops_mcp` | 132 | exited rc=1 | `Error: REDMINE_URL environment variable is not set` — needs_credentials |
+| `mcp-desktop-automation` | 99 | exited rc=1 | stderr shows only npm deprecation warnings (RobotJS desktop automation; no display or native binding on this headless Linux) |
+| `@push-based/angular-toolkit-mcp` | 93 | **finding**: 14 tools after two flags | bare run times out; `--workspaceRoot` alone crashes (`TypeError: Cannot destructure property 'storybookDocsRoot' of 'ds' as it is undefined`); with `--workspaceRoot=/tmp/ws --ds.uiRoot=packages/ui` it answers `initialize` (`Angular MCP` 0.0.0, protocol 2025-06-18) and lists 14 tools; an unknown tool name returns a **success** result whose payload is double-wrapped (`content[0].content[0]`, outer `isError: false`, inner `isError: true`) instead of JSON-RPC error -32602 — `proto.unknown_tool`, medium |
+| `zan-mcp-server` | 212 | timeout (20 s) | stderr empty, alive at the end; ZAN.top blockchain node services |
+| `@oraichain/mcp-server` | 136 | timeout (20 s) | stderr empty, alive at the end; README is a test client/server example run with `tsx` and an `.env` (`MISTRAL_API_KEY`, `RPC_URL`) |
+| `@epicdm/flowstate-mcp` | 72 | timeout (20 s) | stderr empty, alive at the end |
+
+This batch adds three clean rows and one row that completes the handshake and still fails the probe. All four share one lesson: the default command is often not where the server really starts. `@contextstream/mcp-server` (7,187 downloads/week, the largest row left in the bucket) carried a ledger note that its launcher downloads a Rust binary at startup; the current release answers `initialize` directly and just runs in a restricted mode. `@push-based/angular-toolkit-mcp` needs both README flags; with one of them it crashes with a destructuring TypeError rather than a usage message, and with both it hands out 14 tools — then returns a success envelope for a tool name that does not exist.
+
+After batch 8, 82 of the 94 ledger `timeout` rows have been re-run; 12 remain (1,515 downloads/week): `ose-knowledge-mcp` (PyPI, 1,453, still running at 40 s), `nushell-mcp` (62) and ten npm rows with no weekly count. Recorded in `data/timeout_reprobe8.json` (10 rows, 14,871 downloads/week: clean 3 / 7,569, exited 3 / 6,789, timeout 3 / 420, finding 1 / 93). The ledger rows are not edited here.
