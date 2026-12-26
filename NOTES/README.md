@@ -19,5 +19,3 @@ Short, self-contained write-ups from the Mcpsmelt ledger. Each one states its nu
 | [zero-auth-is-a-demo.md](zero-auth-is-a-demo.md) · [中文](zero-auth-is-a-demo.zh-CN.md) | Two docs requests on 2026-12-20 asked for live zero-auth Streamable HTTP examples. In the 17 servers that open a port, 15 ask for no inbound credential and 10 have no Host/Origin guard; a zero-auth example is safe only bound to loopback with the SDK guard or a token. | `data/transport_surface.json`; issues pydantic/pydantic-ai#18856, openclaw/openclaw#228854, modelcontextprotocol/ext-apps#912 |
 
 Related, longer reads in the repo root: [ANALYSIS.md](https://github.com/xuci-LAY/mcpsmelt/blob/main/ANALYSIS.md) (the pattern summary), [GUIDE.md](https://github.com/xuci-LAY/mcpsmelt/blob/main/GUIDE.md) (the pitfalls guide for MCP server authors), [METHOD.md](https://github.com/xuci-LAY/mcpsmelt/blob/main/METHOD.md) (how probes work and what a verdict means).
-
-[End of file.]
