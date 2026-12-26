@@ -1,0 +1,25 @@
+{
+  "name": "pagerduty-mcp",
+  "cmd": "uvx pagerduty-mcp",
+  "started": "2026-12-26T06:32:10Z",
+  "ok": false,
+  "findings": [],
+  "tools": [],
+  "error": "server exited while waiting for initialize (rc=1)",
+  "stderr_tail": [
+    "│   25 │                                                                       │",
+    "│   26 │   pd_client = PagerdutyMCPClient(api_key)                             │",
+    "│   27 │   if api_host:                                                        │",
+    "│                                                                              │",
+    "│ ╭──────────────── locals ────────────────╮                                   │",
+    "│ │ api_host = 'https://api.pagerduty.com' │                                   │",
+    "│ │  api_key = None                        │                                   │",
+    "│ ╰────────────────────────────────────────╯                                   │",
+    "╰──────────────────────────────────────────────────────────────────────────────╯",
+    "RuntimeError: An API key is required to call the PagerDuty API."
+  ],
+  "alive_at_end": false,
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": []
+}

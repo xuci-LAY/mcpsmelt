@@ -1,0 +1,25 @@
+{
+  "name": "postgres-mcp",
+  "cmd": "uvx postgres-mcp",
+  "started": "2026-12-26T06:32:10Z",
+  "ok": false,
+  "findings": [],
+  "tools": [],
+  "error": "server exited while waiting for initialize (rc=1)",
+  "stderr_tail": [
+    "           ^^^^^^^^^^^^^^^^",
+    "  File \"/opt/python3.12/lib/python3.12/asyncio/runners.py\", line 118, in run",
+    "    return self._loop.run_until_complete(task)",
+    "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "  File \"/opt/python3.12/lib/python3.12/asyncio/base_events.py\", line 691, in run_until_complete",
+    "    return future.result()",
+    "           ^^^^^^^^^^^^^^^",
+    "  File \"/runtime/cache/uv/archive-v0/bmpAXl1Za6jbtFUu5R-X3/lib/python3.12/site-packages/postgres_mcp/server.py\", line 648, in main",
+    "    raise ValueError(",
+    "ValueError: Error: No database URL provided. Please specify via 'DATABASE_URI' environment variable or command-line argument."
+  ],
+  "alive_at_end": false,
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": []
+}
