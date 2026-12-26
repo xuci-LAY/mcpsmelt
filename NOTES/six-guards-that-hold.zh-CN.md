@@ -1,6 +1,6 @@
 # 六个站得住的守卫
 
-`data/transport_surface.json` 里在探测期间开过端口的 32 台 server 中，13 台有 `Host`/`Origin` 守卫，7 台要求入站凭据。大多数两样都没有：32 台里 24 台不要求入站凭据，18 台没有守卫或没有记录。
+`data/transport_surface.json` 里在探测期间开过端口的 33 台 server 中，13 台有 `Host`/`Origin` 守卫，7 台要求入站凭据。大多数两样都没有：33 台里 25 台不要求入站凭据，19 台没有守卫或没有记录。
 
 其中六个 clean 行值得放在一起读：每一家都关上了一扇失败样例留着的门。它们合计约 68.3 万下载/周（683,073）。下面按模式逐条写：探针实际看到了什么，以及它仍然没做什么。可以照抄的是模式，不是整个 server。
 
@@ -13,7 +13,7 @@
 | 5 | 在 `--host 0.0.0.0` 之下仍然生效的 `Origin` 白名单 + 绑宽后必带的请求头 | `@trycompai/mcp-server` 0.7.25（npm） | 625 | `findings/trycompai-mcp-server.transport.txt`、`.guard.py` |
 | 6 | 回环桥自带配对令牌和浏览器来源白名单 | `mcp-teams` 0.4.0（npm） | 1,749 | `findings/mcp-teams.transport.txt`、`.guard.py` |
 
-这篇写完之后新增：**`postgres-mcp` 0.4.0**（PyPI，166,631/周）是最新的 clean 行，也是目前最完整的守卫形态——`--transport streamable-http` 是显式 opt-in，只绑 `127.0.0.1:8000`；外来 `Origin` → `403 Invalid Origin header`，重绑定 `Host` → `421 Invalid Host header`，无 CORS 头，无入站凭据（`initialize` + `tools/list` 9 个工具）；而且 `--streamable-http-host 0.0.0.0` 改绑全网卡后**两项守卫仍然生效**（非回环 IP 带自己的 `Host` → `421`；要加名字只能用 `--allowed-hosts`）。这正是下面六家没有合在一处的那一点：绑宽之后 Host 白名单还开着。证据：`findings/postgres-mcp.transport.txt`、`.guard.py`。
+这篇写完之后新增：**`postgres-mcp` 0.4.0**（PyPI，166,631/周）是最新的 clean 行，也是目前最完整的守卫形态——`--transport streamable-http` 是显式 opt-in，只绑 `127.0.0.1:8000`；外来 `Origin` → `403 Invalid Origin header`，重绑定 `Host` → `421 Invalid Host header`，无 CORS 头，无入站凭据（`initialize` + `tools/list` 9 个工具）；而且 `--streamable-http-host 0.0.0.0` 改绑全网卡后**两项守卫仍然生效**（非回环 IP 带自己的 `Host` → `421`；要加名字只能用 `--allowed-hosts`）。这正是下面六家没有合在一处的那一点：绑宽之后 Host 白名单还开着。证据：`findings/postgres-mcp.transport.txt`、`.guard.py`。反例是官方参考 server：`@modelcontextprotocol/server-everything` 2026.8.31（npm，300,865/周）在显式 `streamableHttp`/`sse` 模式下绑 `*:3001`，`Access-Control-Allow-Origin: *`、无鉴权、任意 `Host`（`findings/server-everything.transport.txt`）。
 
 ## 1. `dbt-mcp` —— 回环 + SDK 守卫
 

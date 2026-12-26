@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 32,
+ "audited_servers": 33,
  "by_ledger_verdict": {
   "finding": 9,
   "by_design": 8,
-  "clean": 12,
+  "clean": 13,
   "needs_credentials": 2,
   "timeout": 1
  },
@@ -292,6 +292,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 457477
+  },
+  {
+   "server": "@modelcontextprotocol/server-everything",
+   "ecosystem": "npm",
+   "version": "2026.8.31",
+   "listen": "*:3001 by default (`PORT` overrides; stdio is the default transport, `streamableHttp` and `sse` are explicit subcommands; `app.listen(PORT)` passes no host, so both modes bind every interface)",
+   "auth": "none (initialize answered and tools/list returns 13 tools with no credential in `streamableHttp`; the `sse` mode hands out a session on the first GET with no credential)",
+   "host_origin_guard": "none: foreign Origin http://evil.example -> 200, rebound Host rebind.evil.example:8000 -> 200, non-loopback IP:PORT -> 200 (streamableHttp and sse alike); no Host or Origin validation in the source",
+   "cors": "Access-Control-Allow-Origin: * on every response including errors; OPTIONS preflight -> 204 with ACAM=GET,POST,DELETE and ACAH=content-type,mcp-protocol-version; source comment: origin: \"*\", // use \"*\" with caution in production",
+   "note": "by design for a test server, recorded because it is the official reference server (300,865/week) and the code readers copy: HTTP is opt-in, but once chosen it binds all interfaces with no auth, answers any Origin and any Host, and sends ACAO * — the code itself says use '*' with caution in production. In sse mode a POST /message with an unknown sessionId gets no response at all (the request hangs until the client times out)",
+   "evidence": "findings/server-everything.transport.txt, findings/server-everything.guard.py",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 300865
   },
   {
    "server": "@azure/mcp",

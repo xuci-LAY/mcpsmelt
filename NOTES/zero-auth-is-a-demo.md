@@ -7,15 +7,15 @@ On 2026-12-20 two projects opened the same docs request within hours of each oth
 
 Both asks are reasonable: a reader wants the smallest working streamable-HTTP server in the docs. The risk is what the reader copies. A zero-auth example is fine when it is bound to loopback and guarded; pasted as a deployment recipe, it is exactly the shape of the servers our ledger records as findings.
 
-## What the 32 servers that open a port look like
+## What the 33 servers that open a port look like
 
 `data/transport_surface.json` has one row for every server in the ledger that opened a port during probing, with listen address, inbound auth, Host/Origin guard and CORS. Counts from that file:
 
 | property | servers |
 |---|---|
-| require no inbound credential | 24 of 32 (one port never answered MCP) |
-| enforce a Host/Origin guard | 13 of 32 (one of them rejects the Origin and then crashes) |
-| guard absent or not recorded | 18 of 32 |
+| require no inbound credential | 25 of 33 (one port never answered MCP) |
+| enforce a Host/Origin guard | 13 of 33 (one of them rejects the Origin and then crashes) |
+| guard absent or not recorded | 19 of 33 |
 
 Four rows show what a zero-auth example becomes in the wild — three failures and one shape to copy:
 
@@ -33,13 +33,15 @@ Four rows show what a zero-auth example becomes in the wild — three failures a
 - `@trycompai/mcp-server` 0.7.25 (the most complete guard so far — combine it with the azure auth default; npm 625/week): `mcp-server serve` is opt-in (stdio is the default `start` subcommand) and listens on `127.0.0.1:2718` only — a non-loopback request gets connection refused. On loopback the SDK's Host check answers a rebind `Host` with `403 Invalid Host`, and a foreign `Origin` gets `403 Origin not allowed` on every bind; a loopback browser origin (`http://localhost:5173`) is echoed back in `Access-Control-Allow-Origin`, preflight → `204`. `--host 0.0.0.0` binds all interfaces and then every POST without an `apikey` header gets `401 An apikey request header is required` (the Origin guard stays on; the SDK Host check is off and the server logs a warning at start); `--disable-static-auth` forces the same header requirement on loopback. The CLI `--apikey` is only leant to loopback clients, the header is a presence check (any non-empty value passes `initialize`), and the CompAi API validates it — a dummy key returns `401 Invalid or expired API key` on `tools/call`.
 - `postgres-mcp` 0.4.0 (the most complete guard so far; PyPI, 166,631/week): `--transport streamable-http` is opt-in (stdio is the default) and binds `127.0.0.1:8000` only — a non-loopback request gets connection refused; after a ~31 s DB retry it answers `initialize` and `tools/list` (9 tools) with no inbound credential (data tools fail with an `isError` connection message when no Postgres is running). A foreign `Origin` → `403 Invalid Origin header` (preflight included), a rebound `Host` → `421 Invalid Host header`, no `Access-Control-Allow-Origin`. The difference from the SDK-default rows: `--streamable-http-host 0.0.0.0` widens the bind to all interfaces and **both guards stay on** — a non-loopback IP with its own `Host` still gets `421`, loopback names on any port get `200`; more hostnames enter only through `--allowed-hosts`.
 
+- `@modelcontextprotocol/server-everything` 2026.8.31 (the official reference server; npm, 300,865/week) is the counter-example: stdio is the default, but its explicit `streamableHttp` and `sse` subcommands bind `*:3001` (`app.listen(PORT)`, no host), answer with no inbound credential, send `Access-Control-Allow-Origin: *` on every response and accept a foreign `Origin`, a rebound `Host` and a non-loopback IP (`200`). It is a test server and the source says `use "*" with caution in production` — which is exactly the copy risk this note is about.
+
 ## If you write that example
 
 Keep the example safe without changing what it demonstrates:
 
 1. Bind `127.0.0.1`, never `0.0.0.0`, in the snippet.
 2. Turn on the SDK's DNS-rebinding protection with an explicit allowed-hosts and allowed-origins list (in the Python SDK, `TransportSecuritySettings` passed through the transport-security setting; our `NOTES/bind-address-is-the-policy.md` has the code paths).
-3. If a non-loopback bind is required, require an inbound bearer token first — seven of the 32 servers do (counting `mcp-teams`' bridge token): `firecrawl-mcp` and `@launchdarkly/mcp-server` are `clean` in the ledger, `@aventurevc/mcp-server` also rejects a foreign `Origin` with 403, and `@upstash/context7-mcp` checks for a credential header (presence only) while still binding all interfaces with `Access-Control-Allow-Origin: *`, `netsapiens-mcp` checks a real token on every `/mcp` call in its opt-in `MCP_TRANSPORT=http` mode while binding `0.0.0.0` with wildcard CORS, and `@azure/mcp` requires a real Entra bearer token by default on `127.0.0.1:5000` and still does after `ASPNETCORE_URLS` widens the bind.
+3. If a non-loopback bind is required, require an inbound bearer token first — seven of the 33 servers do (counting `mcp-teams`' bridge token): `firecrawl-mcp` and `@launchdarkly/mcp-server` are `clean` in the ledger, `@aventurevc/mcp-server` also rejects a foreign `Origin` with 403, and `@upstash/context7-mcp` checks for a credential header (presence only) while still binding all interfaces with `Access-Control-Allow-Origin: *`, `netsapiens-mcp` checks a real token on every `/mcp` call in its opt-in `MCP_TRANSPORT=http` mode while binding `0.0.0.0` with wildcard CORS, and `@azure/mcp` requires a real Entra bearer token by default on `127.0.0.1:5000` and still does after `ASPNETCORE_URLS` widens the bind.
 4. If the point is a *remote* live example with no auth, label it: anyone with the URL can call every tool, and it is for reading, not deploying.
 
 The same rule applies to READMEs that advertise `--host 0.0.0.0` as the convenient way to reach the server from another machine: that flag is a policy change, not a networking detail.

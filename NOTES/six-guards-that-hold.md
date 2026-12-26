@@ -1,6 +1,6 @@
 # Six guards that hold
 
-Across the 32 servers in `data/transport_surface.json` that opened a port during probing, 13 enforce a `Host`/`Origin` guard and 7 require an inbound credential. Most do neither: 24 of the 32 ask for no inbound credential, and 18 have no guard or none recorded.
+Across the 33 servers in `data/transport_surface.json` that opened a port during probing, 13 enforce a `Host`/`Origin` guard and 7 require an inbound credential. Most do neither: 25 of the 33 ask for no inbound credential, and 19 have no guard or none recorded.
 
 Six of the clean rows are worth reading as a set, because each one closes a door the failures leave open. Together they carry 683,073 weekly downloads. Copy the pattern; each entry says what the probe actually saw and what the server still does not do.
 
@@ -13,7 +13,7 @@ Six of the clean rows are worth reading as a set, because each one closes a door
 | 5 | `Origin` allowlist that survives `--host 0.0.0.0` + a required header once bound wide | `@trycompai/mcp-server` 0.7.25 (npm) | 625 | `findings/trycompai-mcp-server.transport.txt`, `.guard.py` |
 | 6 | a loopback bridge with its own pairing token and browser-origin allowlist | `mcp-teams` 0.4.0 (npm) | 1,749 | `findings/mcp-teams.transport.txt`, `.guard.py` |
 
-Added after this note was written: **`postgres-mcp` 0.4.0** (PyPI, 166,631/week) is the newest clean row and the strongest guard shape so far — `--transport streamable-http` is opt-in and binds `127.0.0.1:8000` only; foreign `Origin` → `403 Invalid Origin header`, rebound `Host` → `421 Invalid Host header`, no CORS header, no inbound credential (`initialize` + `tools/list` 9 tools); and after `--streamable-http-host 0.0.0.0` moves the bind to all interfaces **both guards still hold** (a non-loopback IP with its own `Host` → `421`; more names only through `--allowed-hosts`). That is the one thing the six below do not combine: a wide bind with the Host allowlist still on. Evidence: `findings/postgres-mcp.transport.txt`, `.guard.py`.
+Added after this note was written: **`postgres-mcp` 0.4.0** (PyPI, 166,631/week) is the newest clean row and the strongest guard shape so far — `--transport streamable-http` is opt-in and binds `127.0.0.1:8000` only; foreign `Origin` → `403 Invalid Origin header`, rebound `Host` → `421 Invalid Host header`, no CORS header, no inbound credential (`initialize` + `tools/list` 9 tools); and after `--streamable-http-host 0.0.0.0` moves the bind to all interfaces **both guards still hold** (a non-loopback IP with its own `Host` → `421`; more names only through `--allowed-hosts`). That is the one thing the six below do not combine: a wide bind with the Host allowlist still on. Evidence: `findings/postgres-mcp.transport.txt`, `.guard.py`. The counter-example is the official reference server: `@modelcontextprotocol/server-everything` 2026.8.31 (npm, 300,865/week) binds `*:3001` with `Access-Control-Allow-Origin: *`, no auth and any `Host` in its opt-in `streamableHttp`/`sse` modes (`findings/server-everything.transport.txt`).
 
 ## 1. `dbt-mcp` — loopback plus the SDK guard
 

@@ -6,6 +6,23 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
+- **Transport audit 32 → 33 servers — `@modelcontextprotocol/server-everything` 2026.8.31 (npm,
+  300,865/week) added.** The official reference server is already `clean (probed)` in the
+  ledger (13 tools, stdio). Its explicit `streamableHttp` and `sse` subcommands were probed:
+  `app.listen(PORT)` passes no host, so both bind `*:3001` (`PORT` overrides; stdio stays the
+  default); `initialize` and `tools/list` (13 tools) answer with no inbound credential;
+  `Access-Control-Allow-Origin: *` is on every response (preflight `204`, methods GET,POST,DELETE,
+  headers content-type,mcp-protocol-version); a foreign `Origin`, a rebound `Host` and a
+  non-loopback IP all get `200`. The source comment reads `origin: "*", // use "*" with caution
+  in production` — by design for a test server, recorded because it is the code readers copy.
+  In `sse` mode a POST `/message` with an unknown sessionId gets no response (the request
+  hangs until timeout). Ledger unchanged (still clean 539, untested 382); transport rows 33:
+  finding 9, by_design 8, clean 13, needs_credentials 2, timeout 1; 25 of 33 require no inbound
+  credential, 13 of 33 carry a Host/Origin guard, 7 require one; 18 of 33 listen on all
+  interfaces in some mode (12 by default, 6 opt-in), 5 of 18 keep their own allowlist.
+  Evidence `findings/server-everything.transport.txt` and `findings/server-everything.guard.py`.
+  `data/transport_surface.json` regenerated; counts synced in ANALYSIS, GUIDE, NOTES (zero-auth,
+  bind-address, six-guards, README), llms.txt, `mcp_server.py`.
 - **Transport audit 31 → 32 servers, ledger clean 538 → 539 — `postgres-mcp` 0.4.0 (PyPI,
   166,631/week) re-probed.** The old `won't start` note (`AttributeError: 'Server' object has
   no attribute 'list_resources'`) was stale: 0.4.0 pins `mcp[cli]<2.0,>=1.25.0`, completes
