@@ -232,3 +232,20 @@ Batch 9 closes the bucket: the last 11 npm packages in one run (20 s window, 66 
 Three of the four clean rows only needed what the package already documents: a folder argument for `tradeblocks-mcp`, `--api-key` for `typesense-mcp-server`, and a longer wait for `ose-knowledge-mcp`. Two rows share a different failure: `typesense-mcp-server` and `tradeblocks-mcp` both exit rc=1 with empty stderr when run bare — the usage is printed on `--help`, never when the argument is missing. `siyuan-mcp` stays a puzzle: the README documents `npx -y siyuan-mcp@latest` as the launch command, yet it exits rc=0 without a word even with the two env vars set. `toolgate-mcp` is not a server at all: its `--help` is a CLI for a middleware library.
 
 With this batch all 94 ledger `timeout` rows have been re-run at least once (94 rows, 717,784 downloads/week): clean 19 / 34,341, exited 26 / 464,583, still timeout 44 / 201,541, wrapper timeout 2 / 15,686, non-MCP 2 / 1,540, finding 1 / 93. Recorded in `data/timeout_reprobe9.json` (12 rows, 1,515 downloads/week: clean 4 / 1,515, exited 1, timeout 6, non-MCP 1). The ledger rows are not edited here.
+
+## Update (13:05 UTC) — the two PyPI import crashes, drilled: one comes back with `mcp<2`, the other ends at a deprecation notice
+
+The top table of this note lists all six PyPI `timeout` rows. `ose-knowledge-mcp` (1,453) turned out to be a clean server with a 60 s window (12:40 UTC update). The other five exit rc=1 in about a second: three are packages with no CLI (`uvx`: "does not provide any executables") and two crash during import. This round pinned those two back, one dependency at a time, to see what is actually broken.
+
+| package (PyPI latest) | weekly downloads | bare `uvx` | with an older major pinned | outcome |
+|---|---:|---|---|---|
+| `mcp-server` 0.1.4 | 17,635 | rc=1: `ModuleNotFoundError: No module named 'mcp.server.fastmcp'` | `uvx --with 'mcp<2' mcp-server` completes `initialize`, 4 tools | **clean when pinned** |
+| `logfire-mcp` 0.9.0 | 41,415 | rc=1: `No module named 'logfire.experimental.query_client'` | `logfire<4` → `httpx is required`; `+ httpx` → `No module named 'mcp.server.fastmcp'`; `+ mcp<2` → rc=1 deprecation notice | **deprecated by design** |
+| `databricks-mcp` 0.9.2 | 116,203 | "does not provide any executables" | — | no CLI |
+| `django-mcp-server` 0.5.7 | 84,775 | "does not provide any executables" | — | no CLI (Django app) |
+| `unifi-mcp-shared` 0.7.4 | 9,051 | "does not provide any executables" | — | no CLI (shared library) |
+
+- `mcp-server` 0.1.4 (2025-04-11) declares only `mcp>=1.6.0`. With mcp 2.4.1 (2026-12-23) it dies on the import line: "This is mcp 2.x, where FastMCP was renamed to MCPServer". With `mcp<2` it completes `initialize` (`Basic Math Calculator` 1.30.0, protocol 2025-06-18) and lists 4 tools: `add`, `subtract`, `multiply`, `divide`. No listening port.
+- `logfire-mcp` 0.9.0 (2026-07-13) declares `logfire>=3.7.1` and `mcp[cli]>=1.10.0`, both without an upper bound, so it is caught by both majors. logfire 6.3.0 (2026-12-19) removed `logfire.experimental.query_client`; pinning `logfire<4` uncovers the next one (logfire 3.7.1 raises `httpx is required to use the Logfire query clients` when httpx is absent), and adding httpx reaches `mcp.server.fastmcp` again. With `logfire<4`, `httpx` and `mcp<2` all provided it exits rc=1 printing: "The logfire-mcp package (the local stdio MCP server) is deprecated and no longer maintained. Use the remote Logfire MCP server instead". The last line of the pin chain is a deprecation notice, not a server: the package is `by_design` (deprecated), not a missing-credential row.
+- The three "no executable" rows are libraries, not servers to launch: a Databricks integration, a Django extension, a shared UniFi helper.
+- Recorded in `data/pypi_timeout_gaps.json` (6 rows, 270,532 downloads/week: clean 1 / 1,453, clean when pinned 1 / 17,635, deprecated 1 / 41,415, no executable 3 / 210,029). Probe logs: `findings/tmp-pin-mcp1.check.json`, `findings/tmp-pin-logfireALL.check.json`. The ledger and `data/pypi_coverage.json` rows are not edited here.
