@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 19,
+ "audited_servers": 20,
  "by_ledger_verdict": {
-  "finding": 6,
+  "finding": 7,
   "by_design": 8,
   "clean": 4,
   "timeout": 1
@@ -60,6 +60,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 9255
+  },
+  {
+   "server": "outline-mcp-server",
+   "ecosystem": "npm",
+   "version": "5.8.5",
+   "listen": "127.0.0.1:6060",
+   "auth": "none (env OUTLINE_API_KEY is the credential; without it -> 500 API key required)",
+   "host_origin_guard": "none: foreign Host + Origin -> 200 initialize",
+   "cors": "no ACAO header; OPTIONS -> 404",
+   "note": "HTTP by default; with OUTLINE_API_KEY set the /mcp endpoint answers initialize without any inbound credential and ignores Host/Origin -> finding (low), same shape as lark-mcp; no CORS header so a browser cannot read the response",
+   "evidence": "findings/outline-mcp-server.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 5033
   },
   {
    "server": "mcp-server",

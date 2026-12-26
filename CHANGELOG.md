@@ -6,6 +6,23 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-26
 
+- **Transport re-verdict — `outline-mcp-server` moved from `needs_credentials` to `finding (low)`; transport
+  audit 19 → 20 servers (`LEDGER.md`, `LEDGER.zh-CN.md`, `data/ledger.csv`, `data/ledger.json`,
+  `data/transport_surface.json`; evidence `findings/outline-mcp-server.transport.json`,
+  `findings/outline-mcp-server.transport.txt`).** `npx -y outline-mcp-server` (npm 5.8.5, 5,033/week)
+  serves HTTP by default on `127.0.0.1:6060`; once `OUTLINE_API_KEY` is set, `POST /mcp` answers
+  `initialize` with no inbound credential, returns no CORS header (OPTIONS → 404), and accepts a
+  foreign `Host: rebind.evil.example` + `Origin: http://evil.example` → 200 result. Without the env
+  key the same request → 500 `API key required …`. Loopback-only but with no Host/Origin guard is the
+  same shape as `@larksuiteoapi/lark-mcp` (finding, low). Not reported upstream yet (npm metadata
+  points at github.com/mmmeff/outline-mcp-server). `finding` 26 → **27** (low 10 → **11**;
+  2,833,012/week, 6.1%), `needs_credentials` 179 → **178** (1,512,030/week),
+  untested 384 → **383** (39.0%; 7,780,544/week, 16.7%); `clean` 540, medium 16, `by_design` 30,
+  `won't start` 183, `timeout` 22 and `does not exist` 1 unchanged. Transport audit
+  (`transport_surface.py`): 20 servers — 7 finding, 8 by_design, 4 clean, 1 timeout; 17/20 need no
+  inbound credential, 6/20 carry a Host/Origin guard. Docs regenerated to match (README, ANALYSIS,
+  GUIDE, NOTES, POST, llms.txt, `mcp_server.py` 19 → 20 servers).
+
 - **Transport re-verdict — `mcp-server` moved from `timeout` to `finding (medium)`; transport
   audit 17 → 19 servers (`LEDGER.md`, `LEDGER.zh-CN.md`, `data/ledger.csv`, `data/ledger.json`,
   `data/transport_surface.json`; evidence `findings/mcp-server.transport.json`,

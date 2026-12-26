@@ -5,12 +5,12 @@
   "servers": 980,
   "counts": {
    "clean": 540,
-   "findings": 26,
+   "findings": 27,
    "findings_medium": 16,
-   "findings_low": 10,
+   "findings_low": 11,
    "by_design": 30,
-   "untested": 384,
-   "needs_credentials": 179,
+   "untested": 383,
+   "needs_credentials": 178,
    "wont_start": 183,
    "timeout": 22,
    "does_not_exist": 1
@@ -905,10 +905,10 @@
    "ecosystem": "npm",
    "weekly_downloads": 5033,
    "tools": null,
-   "verdict": "needs_credentials",
-   "severity": "",
-   "verdict_raw": "needs credentials (not tested)",
-   "note": "HTTP by default: binds `127.0.0.1:6060` `/mcp`, answers a keyless POST with `API key required: Set OUTLINE_API_KEY environment variable or provide x-outline-api-key header`; stdio handshake not answered; loopback only, no CORS header"
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*HTTP by default on `127.0.0.1:6060` `/mcp`: once `OUTLINE_API_KEY` is set the endpoint answers `initialize` with no inbound credential, grants no CORS header (OPTIONS → 404), and accepts a foreign `Host: rebind.evil.example` + `Origin: http://evil.example` → `200` result → a page or a DNS-rebound name on the same machine can drive it with the configured Outline key; without the env key the same request → `500 API key required …`; no Host/Origin guard* — see `findings/outline-mcp-server.transport.txt`"
   },
   {
    "server": "@sap/mdk-mcp-server",

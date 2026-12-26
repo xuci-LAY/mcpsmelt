@@ -103,6 +103,23 @@ R = [
          listen="127.0.0.1:3001", auth="none",
          host_origin_guard="not recorded", cors="not recorded",
          evidence="findings/markitdown-mcp.transport.json"),
+    dict(server="mcp-server", ecosystem="npm", version="0.0.9",
+         listen="0.0.0.0:4333", auth="none",
+         host_origin_guard="none: foreign Host + Origin accepted (initialize answered, tools/list -> -32601)",
+         cors="Access-Control-Allow-Origin: *",
+         note="HTTP-only: never completes a stdio handshake; README says 'Will run the server on port 4333' and 'CORS enabled' but not that it binds all interfaces with no auth; upstream sandy-mount/mcp-server#4",
+         evidence="findings/mcp-server.transport.json"),
+    dict(server="shadcn-mcp", ecosystem="npm", version="1.0.0",
+         listen="*:3176", auth="not an MCP endpoint (POST /, /mcp, /sse, /messages, /health -> 404)",
+         host_origin_guard="not recorded", cors="not recorded",
+         note="prints 'Server is running on port 3176' and a /health URL; only the all-interface bind was observed; ledger verdict stays timeout (stdio never handshakes)",
+         evidence="findings/shadcn-mcp.transport.json"),
+    dict(server="outline-mcp-server", ecosystem="npm", version="5.8.5",
+         listen="127.0.0.1:6060", auth="none (env OUTLINE_API_KEY is the credential; without it -> 500 API key required)",
+         host_origin_guard="none: foreign Host + Origin -> 200 initialize",
+         cors="no ACAO header; OPTIONS -> 404",
+         note="HTTP by default; with OUTLINE_API_KEY set the /mcp endpoint answers initialize without any inbound credential and ignores Host/Origin -> finding (low), same shape as lark-mcp; no CORS header so a browser cannot read the response",
+         evidence="findings/outline-mcp-server.transport.txt"),
 ]
 
 

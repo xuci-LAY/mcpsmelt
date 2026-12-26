@@ -1,23 +1,23 @@
-# 39.1% of the ledger is untested — here is what that bucket is made of
+# 39.0% of the ledger is untested — here is what that bucket is made of
 
 *A short note from the Mcpsmelt ledger. Every number below is a count or sum over `data/ledger.json` (981 rows: 980 packages and one name that does not exist; regenerate with `python3 export_ledger.py`). The `weekly_downloads` column is whatever the registry reports; 66 rows carry no figure and are counted as zero here. No grades.*
 
-`clean` is not the only verdict and it is not the biggest surprise. The second-largest bucket is "we could not test it": 384 of 981 rows (39.1%). That is the honest edge of a local, read-only, stdio probe. What matters is where that edge falls.
+`clean` is not the only verdict and it is not the biggest surprise. The second-largest bucket is "we could not test it": 383 of 981 rows (39.0%). That is the honest edge of a local, read-only, stdio probe. What matters is where that edge falls.
 
 ## Every verdict, with its weight
 
 | verdict | packages | share of rows | weekly downloads | share of listed downloads |
 |---|---:|---:|---:|---:|
 | `clean (probed)` | 540 | 55.0% | 33,247,272 | 71.4% |
-| `finding` | 26 | 2.7% | 2,827,979 | 6.1% |
+| `finding` | 27 | 2.8% | 2,833,012 | 6.1% |
 | `by design` | 30 | 3.1% | 2,690,751 | 5.8% |
-| untested — `needs_credentials` | 179 | 18.2% | 1,517,063 | 3.3% |
+| untested — `needs_credentials` | 178 | 18.1% | 1,512,030 | 3.2% |
 | untested — `wont_start` | 183 | 18.7% | 6,189,019 | 13.3% |
 | untested — `timeout` | 22 | 2.2% | 79,495 | 0.2% |
 | `does not exist` | 1 | 0.1% | 0 | 0.0% |
 | **total** | **981** | | **46,551,579** | |
 
-So 384 untested packages carry 7,785,577 weekly downloads — **16.7%** of the listed weight. The untested bucket is not uniform: its top 10 packages (2.6% of the bucket) hold 5,622,911 of those downloads (72.2%).
+So 383 untested packages carry 7,780,544 weekly downloads — **16.7%** of the listed weight. The untested bucket is not uniform: its top 10 packages (2.6% of the bucket) hold 5,622,911 of those downloads (72.3%).
 
 ## The ten heaviest untested packages
 
@@ -34,12 +34,12 @@ So 384 untested packages carry 7,785,577 weekly downloads — **16.7%** of the l
 | `@flightradar24/fr24api-mcp` | npm | 103,544 | needs_credentials | exits rc=1 silently — expects an API key |
 | `ha-mcp` | pypi | 103,366 | needs_credentials | exits before handshake: `HOMEASSISTANT_TOKEN` required |
 
-One package decides a third of the picture: `@storybook/mcp` alone is 3,338,872 of the 7,785,577 untested downloads (42.9%). Take it out and the untested weight is 4,446,705 a week — 9.6% of the ledger total instead of 16.7%. This is the same lesson as the [download-rank-gap note](download-rank-gap.md): download counts are installs, not invocations, and one library can sit on top of them.
+One package decides a third of the picture: `@storybook/mcp` alone is 3,338,872 of the 7,780,544 untested downloads (42.9%). Take it out and the untested weight is 4,441,672 a week — 9.5% of the ledger total instead of 16.7%. This is the same lesson as the [download-rank-gap note](download-rank-gap.md): download counts are installs, not invocations, and one library can sit on top of them.
 
 ## What the three untested labels actually mean
 
 - **`wont_start` — 183 packages, 6,189,019/week (79.5% of the untested weight).** The command exits before any MCP traffic. It is not a defect in every case: a library with no executable, a macOS/Windows-only package, a CLI that wants arguments, or a build crash. A stdio probe cannot test these without inventing an environment the package never promised.
-- **`needs_credentials` — 179 packages, 1,517,063/week (19.5%).** The server started and told us what it wanted: a Sentry login, a Home Assistant token, a Slack token, a NetSapiens host. These are testable — with the author's own test credential, which we do not have and do not ask for.
+- **`needs_credentials` — 178 packages, 1,512,030/week (19.4%).** The server started and told us what it wanted: a Sentry login, a Home Assistant token, a Slack token, a NetSapiens host. These are testable — with the author's own test credential, which we do not have and do not ask for.
 - **`timeout` — 22 packages, 79,495/week (1.0%).** No `initialize` reply within the probe's timeout, sometimes with dummy environment values. Could be a slow first run, could be a missing service; recorded as unknown, not as clean.
 
 ## What we take from this

@@ -87,7 +87,7 @@ mcp-server-code-runner,npm,2568,1,clean,,clean (probed),started without any conf
 @contextstream/mcp-server,npm,7187,2,clean,,clean (probed),recheck 2026-12-26: handshakes in limited mode without CONTEXTSTREAM_API_KEY — 2 tools (contextstream-mcp 1.0.217)
 @upstash/mcp-server,npm,1117,,needs_credentials,,needs credentials (not tested),prints usage before handshake: needs `--email` + `--api-key` (or `UPSTASH_EMAIL` / `UPSTASH_API_KEY`) or `--box-api-key`
 @unthread-io/mcp-server,npm,2274,,wont_start,,won't start (not tested),"crashes at module load (Node loader stack on stderr), no handshake"
-outline-mcp-server,npm,5033,,needs_credentials,,needs credentials (not tested),"HTTP by default: binds `127.0.0.1:6060` `/mcp`, answers a keyless POST with `API key required: Set OUTLINE_API_KEY environment variable or provide x-outline-api-key header`; stdio handshake not answered; loopback only, no CORS header"
+outline-mcp-server,npm,5033,,finding,low,**finding (low)**,"*HTTP by default on `127.0.0.1:6060` `/mcp`: once `OUTLINE_API_KEY` is set the endpoint answers `initialize` with no inbound credential, grants no CORS header (OPTIONS → 404), and accepts a foreign `Host: rebind.evil.example` + `Origin: http://evil.example` → `200` result → a page or a DNS-rebound name on the same machine can drive it with the configured Outline key; without the env key the same request → `500 API key required …`; no Host/Origin guard* — see `findings/outline-mcp-server.transport.txt`"
 @sap/mdk-mcp-server,npm,7138,,timeout,,timeout (not tested),no handshake within 35 s under bare `npx -y`
 @ory/mcp-server,npm,15168,54,clean,,clean (probed),stdio only
 @jpisnice/shadcn-ui-mcp-server,npm,11033,10,clean,,clean (probed),stdio only

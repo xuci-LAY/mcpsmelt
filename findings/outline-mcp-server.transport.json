@@ -1,0 +1,13 @@
+{
+  "port": 6060,
+  "addr": "127.0.0.1",
+  "findings": [
+    {
+      "id": "transport.no_auth",
+      "severity": "low",
+      "subject": "http://127.0.0.1:6060/mcp",
+      "detail": "answered initialize with no credential of any kind",
+      "evidence": "event: message\ndata: {\"result\":{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{\"tools\":{\"listChanged\":true}},\"serverInfo\":{\"name\":\"outline-mcp-server\",\"version\":\"unknown\",\"description\":\"Outline Model Context Protocol server\"}},\"jsonrpc\":\"2.0\",\"id\":1}\n\n"
+    }
+  ]
+}

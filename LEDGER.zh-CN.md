@@ -99,7 +99,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@contextstream/mcp-server` | 7,187 | 2 | clean（已探针） | 复测 2026-12-26：不设 CONTEXTSTREAM_API_KEY 也能在受限模式下握手 —— 2 工具（contextstream-mcp 1.0.217） |
 | `@upstash/mcp-server` | 1,117 | — | needs credentials（未测） | 握手前先打印用法：要 `--email` + `--api-key`（或 `UPSTASH_EMAIL` / `UPSTASH_API_KEY`）或 `--box-api-key` |
 | `@unthread-io/mcp-server` | 2,274 | — | won't start（未测） | 模块加载即崩（stderr 是 Node loader 堆栈），未握手 |
-| `outline-mcp-server` | 5,033 | — | needs credentials（未测） | 默认就是 HTTP 服务：绑 `127.0.0.1:6060` `/mcp`，无 key 的 POST 回 `API key required: Set OUTLINE_API_KEY environment variable or provide x-outline-api-key header`；stdio 握手不应答；仅回环、无 CORS 头 |
+| `outline-mcp-server` | 5,033 | — | **finding (low)** | *默认就是 HTTP，绑 `127.0.0.1:6060` `/mcp`：配置了 `OUTLINE_API_KEY` 后端点无入站凭据即答 `initialize`，无 CORS 头（OPTIONS → 404），但接受外来 `Host: rebind.evil.example` + `Origin: http://evil.example` → `200` 结果 → 同机网页或 DNS rebinding 可借已配置的 Outline key 驱动它；不配 env key 时同一请求 → `500 API key required …`；无 Host/Origin 校验* —— 见 `findings/outline-mcp-server.transport.txt` |
 | `@sap/mdk-mcp-server` | 7,138 | — | timeout（未测） | 裸 `npx -y` 35 秒内未握手 |
 | `@ory/mcp-server` | 15,168 | 54 | clean（已探针） | 仅 stdio |
 | `@jpisnice/shadcn-ui-mcp-server` | 11,033 | 10 | clean（已探针） | 仅 stdio |

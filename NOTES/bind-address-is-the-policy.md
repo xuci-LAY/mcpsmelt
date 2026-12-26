@@ -1,6 +1,6 @@
 # The bind address is the security policy
 
-*Data: `data/transport_surface.json` (19 servers, transcripts under `findings/`), a live check on
+*Data: `data/transport_surface.json` (20 servers, transcripts under `findings/`), a live check on
 2026-12-25 against `mcp==2.4.1` (`uvx duckduckgo-mcp-server`, 0.8.0). Reproduce the ledger side
 with `python3 transport_surface.py`.*
 
@@ -62,17 +62,17 @@ auto-enable never fires. Source and both tables are in
 the original report read `mcp==2.1.1` from the lockfile, where the loopback default was not
 protected either — on 2.4.1 the loopback half holds, the `0.0.0.0` half does not.
 
-## 3. The same shape across the 19 servers in `transport_surface`
+## 3. The same shape across the 20 servers in `transport_surface`
 
 From `data/transport_surface.json` (each row is backed by a saved transcript, not a README):
 
 | what | servers | which |
 |---|---:|---|
-| listen on all interfaces in some mode | 11 / 19 | 10 by default (incl. `mcp-server` `0.0.0.0:4333` and `shadcn-mcp` `*:3176`); `@bytebase/dbhub` opt-in via `--transport http` |
+| listen on all interfaces in some mode | 11 / 20 | 10 by default (incl. `mcp-server` `0.0.0.0:4333` and `shadcn-mcp` `*:3176`); `@bytebase/dbhub` opt-in via `--transport http` |
 | switch to `0.0.0.0` when `PORT` is set | 1 more | `@letoribo/mcp-graphql-enhanced` (default `127.0.0.1`) |
 | enforce their own Host/Origin allowlist on those binds | 3 of 11 | `agentation-mcp` (non-loopback → 403), `@llmindset/hf-mcp-server` (Host allowlist → 403), `@bytebase/dbhub` (foreign Host/Origin → 403) |
 | all-interface, no guard recorded | 8 | `@modelcontextprotocol/server-pdf`, `nextcloud-mcp-server` (metrics port), `threejs-devtools-mcp`, `infy-mcp-playwright`, `mcp-server` → ledger **findings**; `mcp-proxy` (npm), `supergateway` → `by_design` gateways; `shadcn-mcp` → `timeout` (its port answers 404 to JSON-RPC) |
-| require an inbound credential in the mode we ran | 2 / 19 | `firecrawl-mcp`, `@launchdarkly/mcp-server` (16 do not; the 19th port, `shadcn-mcp`, never answered an MCP request) |
+| require an inbound credential in the mode we ran | 2 / 20 | `firecrawl-mcp`, `@launchdarkly/mcp-server` (17 do not; the last port, `shadcn-mcp`, never answered an MCP request) |
 
 Two rows show the switch in the same package:
 

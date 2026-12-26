@@ -12,7 +12,7 @@ Chinese version: [`POST.zh-CN.md`](POST.zh-CN.md)
 
 ## Show HN
 
-**Title:** Show HN: Mcpsmelt – I probed 980 MCP servers; 540 clean, 16 medium + 10 low, 384 untested
+**Title:** Show HN: Mcpsmelt – I probed 980 MCP servers; 540 clean, 16 medium + 11 low, 383 untested
 
 **Body:**
 
@@ -36,7 +36,7 @@ Current ledger (980 servers, 2026-12-23):
   `mcp-server-time`, `chrome-devtools-mcp` (3.7M/wk, 38 tools) and the top of the npm and PyPI
   download rosters. Clean means "nothing from these six probes", never "secure".
 
-- **26 findings: 16 medium + 10 low.** The medium ones fall into three shapes:
+- **27 findings: 16 medium + 11 low.** The medium ones fall into three shapes:
 
   1. **A network listener that should not be there.** `@modelcontextprotocol/server-pdf`
      (2.7M/wk) listens on `0.0.0.0:3001`, answers `initialize`/`tools/list` without auth, and
@@ -95,7 +95,7 @@ Current ledger (980 servers, 2026-12-23):
   tools that open the URL the caller passed (e.g. `markitdown-mcp`, `zion-mcp`) do what they
   say on the tin.
 
-- **384 not tested** — 179 need credentials, 183 won't start (no `bin`, wrong Node, missing
+- **383 not tested** — 178 need credentials, 183 won't start (no `bin`, wrong Node, missing
   config), 22 time out. They are marked untested, not clean. In a later pass, 42 of the
   42 credential-gated ones were re-run with dummy environment values and 22 of them
   handshook fine and were probed clean.
@@ -126,7 +126,7 @@ flawed reference server plus a fixed twin, so you can check that the probes dist
 
 ## r/mcp
 
-**Title:** I ran six behavioural probes against 980 MCP servers — 540 clean, 16 medium and 10 low, 384 untested
+**Title:** I ran six behavioural probes against 980 MCP servers — 540 clean, 16 medium and 11 low, 383 untested
 
 Same body as above, plus: "If you maintain a server and want it in the ledger, reply with the
 repo and the start command; I'll run it and publish the result either way, including clean."

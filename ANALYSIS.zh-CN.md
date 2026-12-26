@@ -1,4 +1,4 @@
-# 980 个 MCP server、26 个问题、四种模式
+# 980 个 MCP server、27 个问题、四种模式
 
 English: [`ANALYSIS.md`](ANALYSIS.md)
 
@@ -11,25 +11,25 @@ English: [`ANALYSIS.md`](ANALYSIS.md)
 |---|---:|
 | clean（已探测） | 540 |
 | **finding — medium** | **16** |
-| **finding — low** | **10** |
+| **finding — low** | **11** |
 | not a finding（按设计） | 30 |
-| 未测成（179 需凭据 · 183 起不来 · 22 超时） | 384 |
+| 未测成（178 需凭据 · 183 起不来 · 22 超时） | 383 |
 | 不存在的包行 | 1 |
 | **总行数 / 真实 server 数** | **981 / 980** |
 
 - 包按**真实周下载量**从 npm 和 PyPI 拉取（中位数 2,731；账本中有下载量数据的行合计 4,660 万/周；
   前 10 个包占了其中的 66%）。
-- 26 个问题所在的包合计 **283 万周下载**；其中 `@modelcontextprotocol/server-pdf`（270 万/周）
+- 27 个问题所在的包合计 **283 万周下载**；其中 `@modelcontextprotocol/server-pdf`（270 万/周）
   一个就占了 96%。
 - 机器可读版本：[`data/ledger.csv`](data/ledger.csv)、[`data/ledger.json`](data/ledger.json)，
   运行 `python3 export_ledger.py` 可重新生成。
 
-## 26 个问题按模式分类
+## 27 个问题按模式分类
 
 | 模式 | 数量 | 严重级别 | 合计周下载 |
 |---|---:|---|---:|
 | 1. 未知工具没有返回协议错误，而是返回成功结果 | 13 | 13 个 medium | 53,545 |
-| 2. 默认配置下的网络暴露 | 6 | 3 medium、3 low | 2,748,860 |
+| 2. 默认配置下的网络暴露 | 7 | 3 medium、4 low | 2,753,893 |
 | 3. 工具描述为空 | 6 | 6 个 low（涉及 79 个工具） | 21,668 |
 | 4. inputSchema 不合法 | 1 | 1 个 low（涉及 31 个工具） | 3,906 |
 
@@ -66,7 +66,7 @@ MCP 规范 Tools 一章把**未知工具**归为协议错误（Protocol Errors�
 （仓库 404）、`@noves/noves-mcp-server`、`sonos-ts-mcp`），所以没有可提 issue 的上游——
 证据保留在 `findings/<slug>.check.json`。
 
-### 2. 默认配置下的网络暴露 —— 6 个 server
+### 2. 默认配置下的网络暴露 —— 7 个 server
 
 这一组的权重最大，因为它的覆盖面是 275 万周下载。
 
@@ -78,6 +78,7 @@ MCP 规范 Tools 一章把**未知工具**归为协议错误（Protocol Errors�
 | `threejs-devtools-mcp` | 9,255 | stdio 模式启动的 devtools bridge 用 `httpServer.listen(port)`（不写 host → 绑所有网卡），无 Host/Origin 校验或 token。已报：threejs-devtools-mcp#11。 |
 | `infy-mcp-playwright` | 121 | npm bin 根本不是 stdio MCP server：它跑一个 **`0.0.0.0:3000`** 的无鉴权 Express 应用，`POST /run-test` 会驱动真实浏览器。已报：Infy_mcp_playwright#2。 |
 | `mcp-server`（npm，纯 HTTP） | 392 | `npx -y mcp-server` 起一个 **`0.0.0.0:4333`** 的 Express 应用：无鉴权、`Access-Control-Allow-Origin: *`、不校验 Host（外来 `Host` + `Origin` 照样应答）；无凭据 `initialize` 返回 200，`tools/list` → -32601。已报：sandy-mount/mcp-server#4。 |
+| `outline-mcp-server` | 5,033 | 默认 HTTP，绑 `127.0.0.1:6060`；配置了 `OUTLINE_API_KEY` 后 `/mcp` 无入站凭据即答 `initialize`，并接受外来 `Host` + `Origin`（无 CORS 头，浏览器读不到回包）；不配 env key 时同一请求 → 500 `API key required`。尚未上报。 |
 
 ### 3. 工具描述为空 —— 6 个 server、79 个工具
 
@@ -233,14 +234,14 @@ server 只有 51 个，所以很难凭整个 server 推断"可以自动放行"�
 的 server 的整份工具列表翻倍以上。报文字节数取决于 server 的 JSON 序列化与是否压缩空白；
 这里量的是保存下来的回包，不是基准测试。
 
-## 开了端口的 server：17 份传输面
+## 开了端口的 server：20 份传输面
 
-有些 MCP server 不止跑 stdio：它们会顺带起 HTTP、SSE、WebSocket 或 metrics 监听。探针观察到开过端口的 19 个 server，它们的绑定地址与实际接受行为都记在 [`data/transport_surface.json`](data/transport_surface.json)（`python3 transport_surface.py`）。判定对照的是 server 自己说明的行为：写明 `--host 0.0.0.0` 的代理算 by_design；只绑回环却对陌生 `Host` 头正常应答的，算 finding。
+有些 MCP server 不止跑 stdio：它们会顺带起 HTTP、SSE、WebSocket 或 metrics 监听。探针观察到开过端口的 20 个 server，它们的绑定地址与实际接受行为都记在 [`data/transport_surface.json`](data/transport_surface.json)（`python3 transport_surface.py`）。判定对照的是 server 自己说明的行为：写明 `--host 0.0.0.0` 的代理算 by_design；只绑回环却对陌生 `Host` 头正常应答的，算 finding。
 
-- 19 个 server 开过端口：**finding 6、by_design 8、clean 4、timeout 1**（`shadcn-mcp` 开了 `*:3176`，但该端口对 JSON-RPC 一律 404）。
-- **19 个里有 16 个不要求任何入站凭据。** 两个要求凭据的（`firecrawl-mcp`、`@launchdarkly/mcp-server`，都只在回环）均为 clean；最后一个 `shadcn-mcp` 的端口从未回应过 MCP 请求，因此两边都不计入。
-- 观察到 Host/Origin 守卫的 6 个；没有（或未记录）的 12 个；不适用 1 个。
-- 5 个 finding 都没有 Host/Origin 守卫，合计 **275 万周下载**——其中 270 万来自 `@modelcontextprotocol/server-pdf`。
+- 20 个 server 开过端口：**finding 7、by_design 8、clean 4、timeout 1**（`shadcn-mcp` 开了 `*:3176`，但该端口对 JSON-RPC 一律 404）。
+- **20 个里有 17 个不要求任何入站凭据。** 两个要求凭据的（`firecrawl-mcp`、`@launchdarkly/mcp-server`，都只在回环）均为 clean；`outline-mcp-server` 以 env key 应答、无入站凭据；最后一个 `shadcn-mcp` 的端口从未回应过 MCP 请求，因此两边都没记。
+- 观察到 Host/Origin 守卫的 6 个；没有（或未记录）的 13 个；不适用 1 个。
+- 7 个 finding 都没有 Host/Origin 守卫，合计 **275 万周下载**——其中 270 万来自 `@modelcontextprotocol/server-pdf`。
 - by_design 一组多是本就对外监听的网关/适配器（`mcp-proxy` npm 与 PyPI、`mcpo`、`supergateway`、`markitdown-mcp`、`@llmindset/hf-mcp-server`、`agentation-mcp`、`@letoribo/mcp-graphql-enhanced`）。其中两个仍值得再看一眼：`mcpo` 会带着 `Allow-Credentials: true` 反射任意 Origin；`@letoribo/mcp-graphql-enhanced` 在回环上有 Host/Origin 守卫，但 `PORT` 把它挪到 `0.0.0.0` 后守卫就没了。
 
 为什么重要：监听地址不是全部。这里有两个 server 只绑回环，却照样应答陌生 `Host`；有一个网关绑 `*`，但非回环请求一律 403。要看守卫，不只看地址。

@@ -1,0 +1,28 @@
+{
+ "plain": [
+  "200",
+  "RESULT",
+  []
+ ],
+ "foreign_host": [
+  "200",
+  "RESULT",
+  []
+ ],
+ "foreign_origin": [
+  "200",
+  "RESULT",
+  []
+ ],
+ "foreign_host_origin": [
+  "200",
+  "RESULT",
+  []
+ ],
+ "preflight": "HTTP/1.1 404 Not Found\nContent-Type: application/json; charset=utf-8\nDate: Sat, 26 Dec 2026 13:06:33 GMT\nContent-Length: 79",
+ "nokey_plain": [
+  "500",
+  "{\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32603,\"message\":\"API key required: Set OUTLINE_API_KEY environment variable or provide",
+  []
+ ]
+}
