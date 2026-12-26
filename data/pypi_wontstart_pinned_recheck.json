@@ -3,10 +3,11 @@
  "source": "two of the 'unprobed' wont_start packages in data/pypi_coverage.json (serper-mcp-server 30,022; mcp-google-sheets 20,720) re-run with mcp pinned to v1",
  "method": "timeout 85 python3 check.py --name <pkg> --cmd \"uvx --with 'mcp<2' <pkg>\" --timeout 30 (fresh uvx, no env vars set)",
  "summary": {
-  "rows": 2,
-  "weekly_downloads": 50742,
+  "rows": 5,
+  "weekly_downloads": 83507,
   "note": "verdicts in data/ledger.json and data/pypi_coverage.json are unchanged; this file records what the pinned re-run found",
   "outcomes": {
+   "clean_when_pinned": 3,
    "finding_when_pinned": 1,
    "needs_credentials_when_pinned": 1
   }
@@ -37,6 +38,46 @@
    "error": "server exited while waiting for initialize (rc=1)",
    "reason": "Exception: All authentication methods failed. Please configure credentials. (raised from mcp_google_sheets/server.py:155 spreadsheet_lifespan)",
    "evidence": "findings/mcp-google-sheets.check.json"
+  },
+  {
+   "server": "chroma-mcp",
+   "weekly_downloads": 19676,
+   "gap_kind": "wont_start",
+   "ledger_verdict": "wont_start",
+   "cmd": "uvx --with 'mcp<2' --with 'pydantic<2.10' chroma-mcp",
+   "started": "2026-12-26T07:31:26Z",
+   "outcome": "clean",
+   "rc": 0,
+   "error": null,
+   "reason": "pinned to mcp<2 and pydantic<2.10 the server initializes (13 tools, server chroma 1.6.0, protocol 2024-11-05) with no findings; plain uvx failed with ImportError: cannot import name 'eval_type_backport' from 'pydantic._internal._typing_extra'",
+   "evidence": "findings/chroma-mcp.check.json"
+  },
+  {
+   "server": "office-powerpoint-mcp-server",
+   "weekly_downloads": 9530,
+   "gap_kind": "wont_start",
+   "ledger_verdict": "wont_start",
+   "cmd": "uvx --with 'mcp<2' --from office-powerpoint-mcp-server ppt_mcp_server",
+   "started": "2026-12-26T07:31:26Z",
+   "outcome": "clean",
+   "rc": 0,
+   "error": null,
+   "reason": "pinned to mcp<2 and invoked via its real console script name ppt_mcp_server (the package name and the executable name differ), it initializes with 37 tools, server ppt-mcp-server 1.30.0, protocol 2025-06-18, no findings",
+   "evidence": "findings/office-powerpoint-mcp-server.check.json"
+  },
+  {
+   "server": "github-mcp-extensions",
+   "weekly_downloads": 3559,
+   "gap_kind": "wont_start",
+   "ledger_verdict": "wont_start",
+   "cmd": "uvx --with 'mcp<2' github-mcp-extensions",
+   "started": "2026-12-26T07:31:05Z",
+   "outcome": "clean",
+   "rc": 0,
+   "error": null,
+   "reason": "pinned to mcp<2 it initializes with 9 tools, server github_extensions 1.30.0, protocol 2025-06-18, no findings",
+   "evidence": "findings/github-mcp-extensions.check.json"
   }
- ]
+ ],
+ "updated_at": "2026-12-26T07:35:00Z"
 }

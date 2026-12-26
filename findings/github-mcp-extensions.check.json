@@ -1,0 +1,66 @@
+{
+  "name": "github-mcp-extensions",
+  "cmd": "uvx --with 'mcp<2' github-mcp-extensions",
+  "started": "2026-12-26T07:31:05Z",
+  "ok": true,
+  "findings": [],
+  "tools": [
+    {
+      "name": "get_review_comments",
+      "description": "Get review threads on a pull request with full IDs.\n\n    Returns thread node_id (PRRT_… for resolve_review_thread), comment numeric\n    id (for add_reply / apply_suggestion), and parsed suggestion metadata.\n    Superset of the standard GitHub MCP's get_review_comments.\n    "
+    },
+    {
+      "name": "apply_suggestion",
+      "description": "Apply a single code suggestion from a PR review comment.\n\n    Reads the ```suggestion block, modifies the file, and creates a commit\n    on the PR branch.\n    "
+    },
+    {
+      "name": "apply_suggestions_batch",
+      "description": "Apply multiple code suggestions from PR review comments in a single commit.\n\n    Reads each ```suggestion block, modifies the affected files, and creates\n    one atomic commit on the PR branch via the Git Data API.\n    "
+    },
+    {
+      "name": "dismiss_review",
+      "description": "Dismiss a pull request review.\n\n    Use after addressing feedback to clear a 'changes requested' review.\n    Requires write access to the repository.\n    "
+    },
+    {
+      "name": "add_reaction",
+      "description": "Add an emoji reaction to a pull request review comment.\n\n    Use for lightweight acknowledgment (thumbs up, etc.) without posting a full reply.\n    "
+    },
+    {
+      "name": "edit_review_comment",
+      "description": "Edit the body of an existing pull request review comment.\n\n    Useful for updating a reply after fixing the issue it referenced.\n    "
+    },
+    {
+      "name": "request_reviewers",
+      "description": "Add or remove reviewers (users and/or teams) on a pull request."
+    },
+    {
+      "name": "resolve_review_thread",
+      "description": "Mark a pull request review thread as resolved.\n\n    Use after addressing the feedback in a thread. The thread_id (PRRT_…)\n    is returned by get_review_comments as thread_node_id.\n    "
+    },
+    {
+      "name": "unresolve_review_thread",
+      "description": "Mark a previously resolved pull request review thread as unresolved.\n\n    Use to reopen a thread if follow-up is needed after it was resolved.\n    The thread_id (PRRT_…) is returned by get_review_comments as thread_node_id.\n    "
+    }
+  ],
+  "server": {
+    "name": "github_extensions",
+    "version": "1.30.0"
+  },
+  "protocol_version": "2025-06-18",
+  "alive_at_end": true,
+  "stderr_tail": [
+    " Downloading cryptography",
+    "Installed 37 packages in 88ms",
+    "[12/26/26 15:31:12] INFO     Processing request of type            server.py:733",
+    "                             ListToolsRequest",
+    "                    INFO     Processing request of type            server.py:733",
+    "                             CallToolRequest",
+    "                    WARNING  Tool                                  server.py:494",
+    "                             'mcpsmelt_tool_that_does_not_exist'",
+    "                             not listed, no validation will be",
+    "                             performed"
+  ],
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": []
+}
