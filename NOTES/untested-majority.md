@@ -46,6 +46,6 @@ One package decides a third of the picture: `@storybook/mcp` alone is 3,338,872 
 
 1. **The untested bucket is mostly not unknown surface.** As with the npm top 100, the weight is concentrated in packages that were never launched as servers. The genuinely testable-but-untested part is `needs_credentials` plus `timeout: 201 packages, 1,596,558 downloads a week (3.4% of the total).
 2. **Six of the ten heaviest untested packages are a starter problem, not a security question.** They never reach a tool call, so there is no finding here to report and no score to subtract — the ledger records them and moves on.
-3. **The next useful probe is not another package; it is a credential or a transport.** An HTTP-only server is unreachable from a stdio probe regardless of how many times it is retried. That is why the 19 servers that open a port were audited separately in [bind-address-is-the-policy](bind-address-is-the-policy.md).
+3. **The next useful probe is not another package; it is a credential or a transport.** An HTTP-only server is unreachable from a stdio probe regardless of how many times it is retried. That is why the 21 servers that open a port were audited separately in [bind-address-is-the-policy](bind-address-is-the-policy.md).
 
 If a package listed here should be tested a specific way (a command, a dummy env, a mock), open an issue at [xuci-LAY/mcpsmelt](https://github.com/xuci-LAY/mcpsmelt/issues) with the recipe and we will run it.

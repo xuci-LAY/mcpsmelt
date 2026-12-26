@@ -252,13 +252,13 @@ of parameter descriptions to one server would more than double the whole list fo
 servers in this sample. Payload bytes depend on the server's JSON encoder and on compact vs
 pretty printing; this measures the saved replies, not a benchmark.
 
-## When a server opens a port: 20 transport surfaces
+## When a server opens a port: 21 transport surfaces
 
-Some MCP servers do not stop at stdio: they start an HTTP, SSE, WebSocket or metrics listener on the side. For the 20 servers where probing saw a port open, [`data/transport_surface.json`](data/transport_surface.json) (`python3 transport_surface.py`) records what was bound and what it accepted. The verdict is judged against what the server documents: a proxy that advertises `--host 0.0.0.0` is by_design, a loopback tool that answers a foreign `Host` header is a finding.
+Some MCP servers do not stop at stdio: they start an HTTP, SSE, WebSocket or metrics listener on the side. For the 21 servers where probing saw a port open, [`data/transport_surface.json`](data/transport_surface.json) (`python3 transport_surface.py`) records what was bound and what it accepted. The verdict is judged against what the server documents: a proxy that advertises `--host 0.0.0.0` is by_design, a loopback tool that answers a foreign `Host` header is a finding.
 
-- 20 servers opened a port: **7 finding, 8 by_design, 4 clean, 1 timeout** (`shadcn-mcp` opens `*:3176` but that port answers 404 to JSON-RPC).
-- **17 of 20 required no inbound credential.** Two did (`firecrawl-mcp`, `@launchdarkly/mcp-server`, both loopback) and are clean; `outline-mcp-server` answers with its env key and no inbound credential; the last one, `shadcn-mcp`, never answered an MCP request on its port, so it was not recorded either way.
-- A Host/Origin guard was observed on 6 servers; 13 had none (or it was not recorded); 1 not applicable.
+- 21 servers opened a port: **7 finding, 8 by_design, 4 clean, 1 needs_credentials, 1 timeout** (`shadcn-mcp` opens `*:3176` but that port answers 404 to JSON-RPC).
+- **17 of 21 required no inbound credential.** Three did: `firecrawl-mcp` and `@launchdarkly/mcp-server` (both loopback, both clean) and `@aventurevc/mcp-server` (loopback; an API key is required before tools can be probed; foreign `Origin` → 403 — the guardrail sample); `outline-mcp-server` answers with its env key and no inbound credential; the last one, `shadcn-mcp`, never answered an MCP request on its port, so it was not recorded either way.
+- A Host/Origin guard was observed on 7 servers; 13 had none (or it was not recorded); 1 not applicable.
 - None of the 7 findings had a Host/Origin guard, and together they carry **2.75M weekly downloads** — 2.70M of that is `@modelcontextprotocol/server-pdf`.
 - The by_design group is mostly gateways and adapters (`mcp-proxy` npm and PyPI, `mcpo`, `supergateway`, `markitdown-mcp`, `@llmindset/hf-mcp-server`, `agentation-mcp`, `@letoribo/mcp-graphql-enhanced`) that bind all interfaces on purpose. Two of them still deserve a second look: `mcpo` reflects any Origin with `Allow-Credentials: true`, and `@letoribo/mcp-graphql-enhanced` has a Host/Origin guard on loopback but drops it when `PORT` moves it to `0.0.0.0`.
 

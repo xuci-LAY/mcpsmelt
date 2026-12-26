@@ -6,6 +6,24 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-26
 
+- **Transport audit 20 → 21 servers — `@aventurevc/mcp-server` added as the guardrail sample
+  (`LEDGER.md`, `LEDGER.zh-CN.md`, `data/ledger.csv`, `data/ledger.json`,
+  `data/transport_surface.json`, `transport_surface.py`; evidence
+  `findings/aventurevc-mcp-server.transport.json`, `findings/aventurevc-mcp-server.transport.txt`).**
+  `npx -y @aventurevc/mcp-server@0.8.690` (npm 16,946/week) listens on `127.0.0.1:3333` by default
+  (`--host 0.0.0.0` is an explicit opt-in flag) and requires `Authorization: Bearer <API key>`:
+  no credential or `X-API-Key` → `401` + `WWW-Authenticate: Bearer`; a dummy Bearer → `503` from
+  upstream validation; a foreign `Host` alone → `401`; a foreign `Origin` → `403` (`A self-hosted
+  MCP transport accepts loopback browser origins only.`); no `Access-Control-Allow-Origin`,
+  preflight → `405`. Ledger verdict stays `needs_credentials` (tools need a real key) and totals do
+  not move: `clean` 540, `finding` 27 (16 medium, 11 low), `by_design` 30, `needs_credentials` 178,
+  `won't start` 183, `timeout` 22, untested 383 (39.0%). Transport audit: 21 servers — 7 finding,
+  8 by_design, 4 clean, 1 needs_credentials, 1 timeout; 17/21 need no inbound credential, 3/21
+  require one, 7/21 carry a Host/Origin guard, 13 none or unrecorded. Docs regenerated to match
+  (README, ANALYSIS, GUIDE, NOTES, llms.txt, `mcp_server.py` 20 → 21 servers). `outline-mcp-server`
+  was not reported upstream: its repository (github.com/mmmeff/outline-mcp-server) is archived and
+  read-only, with no issues open.
+
 - **Transport re-verdict — `outline-mcp-server` moved from `needs_credentials` to `finding (low)`; transport
   audit 19 → 20 servers (`LEDGER.md`, `LEDGER.zh-CN.md`, `data/ledger.csv`, `data/ledger.json`,
   `data/transport_surface.json`; evidence `findings/outline-mcp-server.transport.json`,

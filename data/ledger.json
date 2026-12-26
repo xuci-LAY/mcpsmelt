@@ -798,7 +798,7 @@
    "verdict": "needs_credentials",
    "severity": "",
    "verdict_raw": "needs credentials (not tested)",
-   "note": "HTTP server by default: binds `127.0.0.1:3333` `/mcp`, requires `Authorization: Bearer <api key>` (401 otherwise), foreign `Origin` → 403; stdio handshake not answered"
+   "note": "HTTP server by default: binds `127.0.0.1:3333` `/mcp`, requires `Authorization: Bearer <api key>` (401 otherwise), foreign `Origin` → 403; stdio handshake not answered. Transport re-probe 0.8.690 (guardrail sample): `npx -y @aventurevc/mcp-server` → `127.0.0.1:3333`, no credential or `X-API-Key` → `401` + `WWW-Authenticate: Bearer`, dummy Bearer → `503`, foreign `Host` → `401`, foreign `Origin` (+ valid-looking Host) → `403` `A self-hosted MCP transport accepts loopback browser origins only.`, no `Access-Control-Allow-Origin`, preflight → `405`; `--host 0.0.0.0` is an explicit opt-in flag (`findings/aventurevc-mcp-server.transport.txt`)"
   },
   {
    "server": "@bitwarden/mcp-server",

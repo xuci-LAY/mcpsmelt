@@ -1,0 +1,51 @@
+{
+ "plain_noauth": {
+  "status": "401",
+  "body": "{\"type\":\"about:blank\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Send an API key from https://aventure.vc/settings/api-keys as Authorization: Bearer <key>. T",
+  "headers": [
+   "Access-Control-Expose-Headers: mcp-session-id,etag,x-next-cursor",
+   "WWW-Authenticate: Bearer"
+  ]
+ },
+ "bearer_dummy": {
+  "status": "503",
+  "body": "{\"status\":503,\"title\":\"HTTP 503\",\"type\":\"about:blank\",\"detail\":\"Forbidden\"}",
+  "headers": [
+   "Access-Control-Expose-Headers: mcp-session-id,etag,x-next-cursor"
+  ]
+ },
+ "apikey_dummy": {
+  "status": "401",
+  "body": "{\"type\":\"about:blank\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Send an API key from https://aventure.vc/settings/api-keys as Authorization: Bearer <key>. T",
+  "headers": [
+   "Access-Control-Expose-Headers: mcp-session-id,etag,x-next-cursor",
+   "WWW-Authenticate: Bearer"
+  ]
+ },
+ "foreign_host": {
+  "status": "401",
+  "body": "{\"type\":\"about:blank\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Send an API key from https://aventure.vc/settings/api-keys as Authorization: Bearer <key>. T",
+  "headers": [
+   "Access-Control-Expose-Headers: mcp-session-id,etag,x-next-cursor",
+   "WWW-Authenticate: Bearer"
+  ]
+ },
+ "foreign_origin": {
+  "status": "403",
+  "body": "{\"type\":\"about:blank\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"A self-hosted MCP transport accepts loopback browser origins only.\"}",
+  "headers": []
+ },
+ "foreign_host_origin_auth": {
+  "status": "403",
+  "body": "{\"type\":\"about:blank\",\"title\":\"Forbidden\",\"status\":403,\"detail\":\"A self-hosted MCP transport accepts loopback browser origins only.\"}",
+  "headers": []
+ },
+ "preflight": "HTTP/1.1 405 Method Not Allowed\nContent-Type: application/problem+json; charset=utf-8\nContent-Length: 117\nETag: W/\"75-aZpnJtMyP+PIXPFcK0Eu455a/kY\"\nDate: Sat, 26 Dec 2026 14:05:41 GMT\nConnection: keep-alive\nKeep-Alive: timeout=65",
+ "root_get": "HTTP/1.1 200 OK\nVary: Origin\nAccess-Control-Expose-Headers: mcp-session-id,etag,x-next-cursor\nContent-Type: application/json; charset=utf-8\nContent-Length: 108\nETag: W/\"6c-hJ+ONbdci8AKBX4r9LIkPRkMHiY\"\nDate: Sat, 26 Dec 2026 14:05:41 GMT\nConnection: keep-alive\nKeep-Alive: timeout=65",
+ "other_path": "HTTP/1.1 404 Not Found\nVary: Origin\nAccess-Control-Expose-Headers: mcp-session-id,etag,x-next-cursor\nContent-Security-Policy: default-src 'none'\nX-Content-Type-Options: nosniff\nContent-Type: text/html"
+}
+---log---
+{"timestamp":"2026-12-26T14:05:31.967Z","level":"info","component":"aventure-mcp-server","event":"server_listening","port":3333,"path":"/mcp"}
+aventure-mcp-server listening at http://localhost:3333/mcp
+{"timestamp":"2026-12-26T14:05:37.528Z","level":"info","component":"aventure-mcp-server","event":"http_request","requestId":"da967105-0bf1-4ec9-96de-5850be7787b3","method":"POST","path":"/mcp","host":"127.0.0.1","client.ip":"127.0.0.1","client.ip_source":"proxy-peer","client.user_agent":"curl/7.81.0","client.geo_source":"none"}
+{"timestamp":"2026-12-26T14:05:37.533Z","level":"info","component":"aventure-api-client","event":"request","method":"GET","host":"api.aventure.vc","path":"/v1/auth/providers","requestId":"da967105-0bf1-4ec9-96de-5850be7787b3","operationId":"getAuthProviderCatalog","ha

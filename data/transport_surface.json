@@ -1,10 +1,11 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 20,
+ "audited_servers": 21,
  "by_ledger_verdict": {
   "finding": 7,
   "by_design": 8,
   "clean": 4,
+  "needs_credentials": 1,
   "timeout": 1
  },
  "note": "Transport exposure is judged against what the server told the user it would do. A gateway that documents listening on every interface is by_design here; a loopback-only tool that accepts a foreign Host header is a finding.",
@@ -261,6 +262,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 128874
+  },
+  {
+   "server": "@aventurevc/mcp-server",
+   "ecosystem": "npm",
+   "version": "0.8.690",
+   "listen": "127.0.0.1:3333",
+   "auth": "required (Authorization: Bearer API key; no credential or X-API-Key -> 401 with WWW-Authenticate: Bearer; dummy key -> 503 from upstream validation)",
+   "host_origin_guard": "guard: foreign Origin -> 403 (\"accepts loopback browser origins only\"), foreign Host alone -> 401 before any MCP handling",
+   "cors": "no ACAO header on any response; OPTIONS -> 405; Vary: Origin, only Access-Control-Expose-Headers present",
+   "note": "positive sample: loopback default with --host flag documented as opt-in, inbound Bearer auth required, loopback-only browser Origin allowlist, and the server deletes its own credential env var after reading it",
+   "evidence": "findings/aventurevc-mcp-server.transport.txt, findings/aventurevc-mcp-server.transport.json",
+   "ledger_verdict": "needs_credentials",
+   "ledger_severity": null,
+   "weekly_downloads": 16946
   },
   {
    "server": "shadcn-mcp",

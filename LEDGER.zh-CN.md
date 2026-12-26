@@ -88,7 +88,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@benborla29/mcp-server-mysql` | 24,133 | — | needs credentials（未测） | 2026-12-26 复跑（90 秒窗口）：答了 initialize（MySQL MCP Server 1.0.0），随后在等 tools/list 时 rc=1 退出；裸跑或给假的 `MYSQL_*` 一样，stderr 为空 —— 多半需要能连上的 MySQL 数据库 |
 | `@qase/mcp-server` | 11,614 | 59 | clean（已探针） | 无 Qase 凭据也能启动 |
 | `@tsmztech/mcp-server-salesforce` | 8,678 | 15 | clean（已探针） | 无 Salesforce 凭据也能启动 |
-| `@aventurevc/mcp-server` | 16,946 | — | needs credentials（未测） | 默认就是 HTTP 服务：绑 `127.0.0.1:3333` `/mcp`，无 `Authorization: Bearer <api key>` 回 401，外来 `Origin` 回 403；stdio 握手不应答 |
+| `@aventurevc/mcp-server` | 16,946 | — | needs credentials（未测） | 默认就是 HTTP 服务：绑 `127.0.0.1:3333` `/mcp`，无 `Authorization: Bearer <api key>` 回 401，外来 `Origin` 回 403；stdio 握手不应答。transport 复测 0.8.690（正面样例）：`npx -y @aventurevc/mcp-server` → `127.0.0.1:3333`；无凭据或仅 `X-API-Key` → `401` + `WWW-Authenticate: Bearer`，假 Bearer → `503`，外来 `Host` → `401`，外来 `Origin`（配正常 Host）→ `403` `A self-hosted MCP transport accepts loopback browser origins only.`；响应无 `Access-Control-Allow-Origin`，preflight → `405`；`--host 0.0.0.0` 是显式 opt-in 参数（`findings/aventurevc-mcp-server.transport.txt`） |
 | `@bitwarden/mcp-server` | 1,526 | 59 | clean（已探针） | 无 Bitwarden 凭据也能启动 |
 | `touchdesigner-mcp-server` | 3,535 | 14 | clean（已探针） | 没开 TouchDesigner 也能启动 |
 | `@doitintl/doit-mcp-server` | 3,500 | 311 | clean（已探针） | 无 DoiT 凭据也能启动 |

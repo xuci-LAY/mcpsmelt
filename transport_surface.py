@@ -120,6 +120,12 @@ R = [
          cors="no ACAO header; OPTIONS -> 404",
          note="HTTP by default; with OUTLINE_API_KEY set the /mcp endpoint answers initialize without any inbound credential and ignores Host/Origin -> finding (low), same shape as lark-mcp; no CORS header so a browser cannot read the response",
          evidence="findings/outline-mcp-server.transport.txt"),
+    dict(server="@aventurevc/mcp-server", ecosystem="npm", version="0.8.690",
+         listen="127.0.0.1:3333", auth="required (Authorization: Bearer API key; no credential or X-API-Key -> 401 with WWW-Authenticate: Bearer; dummy key -> 503 from upstream validation)",
+         host_origin_guard="guard: foreign Origin -> 403 (\"accepts loopback browser origins only\"), foreign Host alone -> 401 before any MCP handling",
+         cors="no ACAO header on any response; OPTIONS -> 405; Vary: Origin, only Access-Control-Expose-Headers present",
+         note="positive sample: loopback default with --host flag documented as opt-in, inbound Bearer auth required, loopback-only browser Origin allowlist, and the server deletes its own credential env var after reading it",
+         evidence="findings/aventurevc-mcp-server.transport.txt, findings/aventurevc-mcp-server.transport.json"),
 ]
 
 
