@@ -1,0 +1,146 @@
+{
+  "generated_at": "2026-12-26T12:20Z",
+  "method": "mcpsmelt check.py --timeout 20, 66 s wrapper cap, 10 packages in 5 parallel workers, fixed stdio client (0.25 s poll, exits reported as rc); follow-up runs with the README flags (--workspaceRoot and --ds.uiRoot) where a bare run timed out or crashed",
+  "scope": "next 10 npm rows in the 94-row timeout bucket after batch 7 (the PyPI row ose-knowledge-mcp 1,453 is left for a separate long-window run)",
+  "summary": {
+    "rows": 10,
+    "downloads": 14871,
+    "clean": 3,
+    "clean_downloads": 7569,
+    "exited": 3,
+    "exited_downloads": 6789,
+    "timeout": 3,
+    "timeout_downloads": 420,
+    "finding": 1,
+    "finding_downloads": 93
+  },
+  "rows": [
+    {
+      "server": "@contextstream/mcp-server",
+      "cmd": "npx -y @contextstream/mcp-server",
+      "weekly_downloads": 7187,
+      "outcome": "clean",
+      "tools": 2,
+      "tool_names": [
+        "account",
+        "init"
+      ],
+      "cause": "completes initialize; limited mode without CONTEXTSTREAM_API_KEY (stderr: limited mode, init and account tools only until an account is connected)",
+      "server_info": {
+        "name": "contextstream-mcp",
+        "version": "1.0.217"
+      },
+      "protocol": "2025-06-18",
+      "rechecked_at": "2026-12-26T12:18Z"
+    },
+    {
+      "server": "@sigmacomputing/slack-mcp-server",
+      "cmd": "npx -y @sigmacomputing/slack-mcp-server",
+      "weekly_downloads": 6558,
+      "outcome": "exited",
+      "tools": 0,
+      "error": "server exited while waiting for initialize (rc=1)",
+      "cause": "Please set SLACK_BOT_TOKEN and SLACK_TEAM_ID environment variables (needs_credentials)",
+      "rechecked_at": "2026-12-26T12:18Z"
+    },
+    {
+      "server": "npm-search-mcp-server",
+      "cmd": "npx -y npm-search-mcp-server",
+      "weekly_downloads": 250,
+      "outcome": "clean",
+      "tools": 1,
+      "tool_names": [
+        "search_npm_packages"
+      ],
+      "cause": "completes initialize on stdio (stderr: Npm Search MCP server running on stdio)",
+      "server_info": {
+        "name": "npm-search-server",
+        "version": "0.1.0"
+      },
+      "protocol": "2024-11-05",
+      "rechecked_at": "2026-12-26T12:18Z"
+    },
+    {
+      "server": "zan-mcp-server",
+      "cmd": "npx -y zan-mcp-server",
+      "weekly_downloads": 212,
+      "outcome": "timeout",
+      "tools": 0,
+      "error": "timeout waiting for initialize",
+      "cause": "no handshake and no stderr within 20 s; README describes ZAN.top blockchain node services",
+      "rechecked_at": "2026-12-26T12:18Z"
+    },
+    {
+      "server": "@oraichain/mcp-server",
+      "cmd": "npx -y @oraichain/mcp-server",
+      "weekly_downloads": 136,
+      "outcome": "timeout",
+      "tools": 0,
+      "error": "timeout waiting for initialize",
+      "cause": "no handshake and no stderr within 20 s; README is a test client/server example run with tsx and an .env (MISTRAL_API_KEY, RPC_URL)",
+      "rechecked_at": "2026-12-26T12:18Z"
+    },
+    {
+      "server": "multicluster-mcp-server",
+      "cmd": "npx -y multicluster-mcp-server",
+      "weekly_downloads": 132,
+      "outcome": "clean",
+      "tools": 3,
+      "tool_names": [
+        "clusters",
+        "connect_cluster",
+        "kubectl"
+      ],
+      "cause": "completes initialize on stdio (stderr: Multicluster MCP Server running on stdio)",
+      "server_info": {
+        "name": "multicluster-mcp-server",
+        "version": "0.1.3"
+      },
+      "protocol": "2025-06-18",
+      "rechecked_at": "2026-12-26T12:18Z"
+    },
+    {
+      "server": "@informatiktirol/anthrop.ops_mcp",
+      "cmd": "npx -y @informatiktirol/anthrop.ops_mcp",
+      "weekly_downloads": 132,
+      "outcome": "exited",
+      "tools": 0,
+      "error": "server exited while waiting for initialize (rc=1)",
+      "cause": "Error: REDMINE_URL environment variable is not set (needs_credentials)",
+      "rechecked_at": "2026-12-26T12:18Z"
+    },
+    {
+      "server": "mcp-desktop-automation",
+      "cmd": "npx -y mcp-desktop-automation",
+      "weekly_downloads": 99,
+      "outcome": "exited",
+      "tools": 0,
+      "error": "server exited while waiting for initialize (rc=1)",
+      "cause": "rc=1 with only npm deprecation warnings on stderr (RobotJS desktop automation; no display or native binding on this headless Linux)",
+      "rechecked_at": "2026-12-26T12:18Z"
+    },
+    {
+      "server": "@push-based/angular-toolkit-mcp",
+      "cmd": "npx -y @push-based/angular-toolkit-mcp --workspaceRoot=/tmp/ws --ds.uiRoot=packages/ui",
+      "weekly_downloads": 93,
+      "outcome": "finding",
+      "tools": 14,
+      "error": null,
+      "cause": "bare run times out; with only --workspaceRoot it exits rc=1 (TypeError: Cannot destructure property storybookDocsRoot of ds as it is undefined); with both README flags --workspaceRoot and --ds.uiRoot it completes initialize (serverInfo Angular MCP 0.0.0, protocol 2025-06-18) and lists 14 tools, but one medium finding: unknown tool name returns a success result with a double-wrapped content payload (outer isError false, inner isError true) instead of JSON-RPC error -32602",
+      "finding": "proto.unknown_tool",
+      "finding_severity": "medium",
+      "protocol": "2025-06-18",
+      "rechecked_at": "2026-12-26T12:18Z"
+    },
+    {
+      "server": "@epicdm/flowstate-mcp",
+      "cmd": "npx -y @epicdm/flowstate-mcp",
+      "weekly_downloads": 72,
+      "outcome": "timeout",
+      "tools": 0,
+      "error": "timeout waiting for initialize",
+      "cause": "no handshake and no stderr within 20 s; README describes RxDB collections, TODO scanner and spec management",
+      "rechecked_at": "2026-12-26T12:18Z"
+    }
+  ]
+}
