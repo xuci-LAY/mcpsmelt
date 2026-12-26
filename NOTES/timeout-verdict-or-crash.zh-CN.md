@@ -188,3 +188,24 @@
 "默认命令不是 server"又添两行：`mulesoft-mcp-server start`（21 个工具），以及 README 给 `@noresponse/mcp` 写的 `start`（随后要 `NORESPONSE_API_KEY`）。已复跑的 72 行里这已占六行。npm 上还冒出新的失败模式：`@devilsdev/rag-mcp-server` 把自己家的 `@devilsdev/rag-*` 钉在 4.3.4，而 registry 只有 4.3.3，`npx` 根本装不上；`qwksearch-mcp-server` 发的是 TypeScript，在它自己要求的 Bun 下崩掉。四行到 20 秒仍无 `initialize`：`mcp-server`、`shadcn-mcp`（都是 HTTP）、`@hashicorp/design-system-mcp`（要 Node 24）、`@xyd-js/mcp-server`（要 source 路径）。
 
 复跑记录在 `data/timeout_reprobe7.json`（10 行，3,760 次周下载：clean 1 / 327，exit 5 / 2,040，timeout 4 / 1,393）。账本行这里没有改。
+
+## 更新（12:20 UTC）——只差 README 里两个参数的 `timeout`：14 个工具，接着对不存在的工具回成功包
+
+第八批用同样的 20 秒窗口、66 秒外层，复跑了 `timeout` 桶里接下来的 10 行 npm（14,871 次周下载）。
+
+| server | 周下载 | 20 秒判定 | 实际发生了什么 |
+|---|---|---|---|
+| `@contextstream/mcp-server` | 7,187 | **clean**：2 个工具 | `contextstream-mcp` 1.0.217，协议 2025-06-18；stderr 说处于 "limited mode"——设 `CONTEXTSTREAM_API_KEY` 或跑 `contextstream-mcp setup` 之前只有 `init` 和 `account` |
+| `npm-search-mcp-server` | 250 | **clean**：1 个工具 | `npm-search-server` 0.1.0，协议 2024-11-05；工具 `search_npm_packages`；stderr "Npm Search MCP server running on stdio" |
+| `multicluster-mcp-server` | 132 | **clean**：3 个工具 | `multicluster-mcp-server` 0.1.3，协议 2025-06-18；`clusters`、`connect_cluster`、`kubectl` |
+| `@sigmacomputing/slack-mcp-server` | 6,558 | 退出 rc=1 | `Please set SLACK_BOT_TOKEN and SLACK_TEAM_ID environment variables`——needs_credentials |
+| `@informatiktirol/anthrop.ops_mcp` | 132 | 退出 rc=1 | `Error: REDMINE_URL environment variable is not set`——needs_credentials |
+| `mcp-desktop-automation` | 99 | 退出 rc=1 | stderr 只有 npm 弃用警告（RobotJS 桌面自动化；这台无显示的 Linux 上没有原生绑定） |
+| `@push-based/angular-toolkit-mcp` | 93 | **finding**：加齐两个参数后 14 个工具 | 裸跑超时；只给 `--workspaceRoot` 直接崩（`TypeError: Cannot destructure property 'storybookDocsRoot' of 'ds' as it is undefined`）；给 `--workspaceRoot=/tmp/ws --ds.uiRoot=packages/ui` 后应答 `initialize`（`Angular MCP` 0.0.0，协议 2025-06-18）并列出 14 个工具；对不存在的工具名返回的是**成功**结果，内容还套了两层（`content[0].content[0]`，外层 `isError: false`、内层 `isError: true`），而不是 JSON-RPC 错误 -32602——`proto.unknown_tool`，medium |
+| `zan-mcp-server` | 212 | 超时（20 秒） | stderr 空，结束时进程还活着；ZAN.top 区块链节点服务 |
+| `@oraichain/mcp-server` | 136 | 超时（20 秒） | stderr 空，结束时进程还活着；README 是配合 `tsx` 和 `.env`（`MISTRAL_API_KEY`、`RPC_URL`）跑的测试客户端/服务端示例 |
+| `@epicdm/flowstate-mcp` | 72 | 超时（20 秒） | stderr 空，结束时进程还活着 |
+
+这一批多出三行 clean，还有一行完成了握手却没过探针。四行指向同一个教训：默认命令常常不是服务器真正开始跑的地方。`@contextstream/mcp-server`（7,187 次周下载，桶里剩下最大的一行）账本备注说它启动时会下载 Rust 二进制；现版本直接应答 `initialize`，只是跑在受限模式。`@push-based/angular-toolkit-mcp` 要 README 里的两个参数：只给一个，它抛出解构 TypeError 而不是用法提示；两个都给，它交出 14 个工具——紧接着就对不存在的工具名回了成功包。
+
+第八批之后，账本 94 行 `timeout` 已复跑 82 行；剩 12 行（1,515 次周下载）：`ose-knowledge-mcp`（PyPI，1,453，40 秒时仍在运行）、`nushell-mcp`（62）以及十个没有周下载数的 npm 行。记录在 `data/timeout_reprobe8.json`（10 行，14,871 次周下载：clean 3 / 7,569，退出 3 / 6,789，超时 3 / 420，finding 1 / 93）。账本行这里没有改。
