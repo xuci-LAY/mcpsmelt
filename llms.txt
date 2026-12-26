@@ -38,6 +38,7 @@ python3 mcp_server.py --selftest
 - [data/list_payload.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/list_payload.json): `tools/list` payload sizes (median 18.9 KB).
 - [data/transport_surface.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/transport_surface.json): the 17 servers that open a port.
 - [data/pypi_timeout_gaps.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/pypi_timeout_gaps.json): the six PyPI `timeout` gaps re-probed one dependency at a time.
+- [data/timeout_reprobe10.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/timeout_reprobe10.json): second 90-second re-run of 12 `timeout` rows — 5 clean, 1 by design, 6 still timeout.
 - [data/top_coverage.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/top_coverage.json) · [data/pypi_coverage.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/pypi_coverage.json): download-rank coverage.
 - [data/evidence_pack.json](https://github.com/xuci-LAY/mcpsmelt/blob/main/data/evidence_pack.json): findings with their transcripts.
 

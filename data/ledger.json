@@ -4,15 +4,15 @@
   "total_rows": 981,
   "servers": 980,
   "counts": {
-   "clean": 528,
+   "clean": 533,
    "findings": 25,
    "findings_medium": 15,
    "findings_low": 10,
-   "by_design": 29,
-   "untested": 398,
+   "by_design": 30,
+   "untested": 392,
    "needs_credentials": 177,
    "wont_start": 175,
-   "timeout": 46,
+   "timeout": 40,
    "does_not_exist": 1
   },
   "weekly_downloads_sum_of_listed_rows": 46551579,
@@ -2074,11 +2074,11 @@
    "server": "@confluentinc/mcp-confluent",
    "ecosystem": "npm",
    "weekly_downloads": 2540,
-   "tools": null,
-   "verdict": "timeout",
+   "tools": 6,
+   "verdict": "clean",
    "severity": "",
-   "verdict_raw": "timeout (not tested)",
-   "note": "no handshake within 50 s (stderr: deprecation warnings only)"
+   "verdict_raw": "clean (probed)",
+   "note": "recheck 2026-12-26 (90 s window): stdio → 6 tools (confluent 1.6.2)"
   },
   {
    "server": "@formio/mcp",
@@ -2094,11 +2094,11 @@
    "server": "puppeteer-mcp-server",
    "ecosystem": "npm",
    "weekly_downloads": 2491,
-   "tools": null,
-   "verdict": "timeout",
+   "tools": 8,
+   "verdict": "by_design",
    "severity": "",
-   "verdict_raw": "timeout (not tested)",
-   "note": "no handshake within 50 s; stderr: `puppeteer@23.11.1` deprecation warning"
+   "verdict_raw": "not a finding (by design)",
+   "note": "recheck 2026-12-26 (90 s window): stdio → 8 tools; `puppeteer_navigate` fetched a loopback URL (`net.ssrf_localhost`) — a browser-automation server, navigating to the URL you hand it is the job"
   },
   {
    "server": "@sshadows/zendesk-mcp-server",
@@ -4054,11 +4054,11 @@
    "server": "@workday/canvas-kit-mcp",
    "ecosystem": "npm",
    "weekly_downloads": 3830,
-   "tools": null,
-   "verdict": "timeout",
+   "tools": 12,
+   "verdict": "clean",
    "severity": "",
-   "verdict_raw": "timeout (not tested)",
-   "note": "did not finish within 150 s (probe wrapper timeout)"
+   "verdict_raw": "clean (probed)",
+   "note": "recheck 2026-12-26 (90 s window): stdio → 12 tools (16.3.2)"
   },
   {
    "server": "@codemem/mcp",
@@ -5004,11 +5004,11 @@
    "server": "@codacy/codacy-mcp",
    "ecosystem": "npm",
    "weekly_downloads": 2765,
-   "tools": null,
-   "verdict": "timeout",
+   "tools": 4,
+   "verdict": "clean",
    "severity": "",
-   "verdict_raw": "timeout (not tested)",
-   "note": "no handshake in 40 s; stderr empty"
+   "verdict_raw": "clean (probed)",
+   "note": "recheck 2026-12-26 (90 s window): stdio → 4 tools (codacy-mcp-server 0.1.0)"
   },
   {
    "server": "mcp-image",
@@ -6284,11 +6284,11 @@
    "server": "renovate-mcp",
    "ecosystem": "npm",
    "weekly_downloads": 1819,
-   "tools": null,
-   "verdict": "timeout",
+   "tools": 19,
+   "verdict": "clean",
    "severity": "",
-   "verdict_raw": "timeout (not tested)",
-   "note": "40 s without an `initialize` reply; process alive, silent"
+   "verdict_raw": "clean (probed)",
+   "note": "recheck 2026-12-26 (90 s window): stdio → 19 tools (3.2.0)"
   },
   {
    "server": "sonos-ts-mcp",
@@ -9154,11 +9154,11 @@
    "server": "@testingbot/mcp-server",
    "ecosystem": "npm",
    "weekly_downloads": 862,
-   "tools": null,
-   "verdict": "timeout",
+   "tools": 71,
+   "verdict": "clean",
    "severity": "",
-   "verdict_raw": "timeout (not tested)",
-   "note": "no output within 40 s; timeout waiting for initialize"
+   "verdict_raw": "clean (probed)",
+   "note": "recheck 2026-12-26 (90 s window): stdio → 71 tools (1.5.5)"
   },
   {
    "server": "@greynoise/greynoise-mcp-server",

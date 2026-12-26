@@ -1,0 +1,140 @@
+{
+  "generated_at": "2026-12-26T09:36:10Z",
+  "method": "npx -y <pkg>, initialize handshake timeout 90 s (round 1 used 35-55 s), check.py --timeout 90, 6 in parallel",
+  "scope": "12 of the 46 npm rows still marked timeout after the first re-probe round (data/timeout_reprobe*.json)",
+  "rows": [
+    {
+      "server": "@socketsecurity/mcp",
+      "cmd": "npx -y @socketsecurity/mcp",
+      "weekly_downloads": 5635,
+      "outcome": "exited",
+      "error": "server exited while waiting for initialize (rc=1)",
+      "tools": null,
+      "seconds": 37.7,
+      "rc": 2,
+      "rechecked_at": "2026-12-26T09:32:16Z",
+      "cause": "exits rc=1 silently (stderr empty) while waiting for initialize; cause not determined, verdict left as timeout"
+    },
+    {
+      "server": "@codacy/codacy-mcp",
+      "cmd": "npx -y @codacy/codacy-mcp",
+      "weekly_downloads": 2765,
+      "outcome": "clean",
+      "error": "",
+      "tools": 4,
+      "seconds": 38.2,
+      "rc": 0,
+      "rechecked_at": "2026-12-26T09:32:17Z"
+    },
+    {
+      "server": "@aleph-alpha/lib-mcp",
+      "cmd": "npx -y @aleph-alpha/lib-mcp",
+      "weekly_downloads": 4457,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "tools": null,
+      "seconds": 103.6,
+      "rc": 2,
+      "rechecked_at": "2026-12-26T09:33:22Z"
+    },
+    {
+      "server": "@confluentinc/mcp-confluent",
+      "cmd": "npx -y @confluentinc/mcp-confluent",
+      "weekly_downloads": 2540,
+      "outcome": "clean",
+      "error": "",
+      "tools": 6,
+      "seconds": 87.8,
+      "rc": 0,
+      "rechecked_at": "2026-12-26T09:33:06Z"
+    },
+    {
+      "server": "@arabold/docs-mcp-server",
+      "cmd": "npx -y @arabold/docs-mcp-server",
+      "weekly_downloads": 2673,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "tools": null,
+      "seconds": 98.6,
+      "rc": 2,
+      "rechecked_at": "2026-12-26T09:33:17Z"
+    },
+    {
+      "server": "puppeteer-mcp-server",
+      "cmd": "npx -y puppeteer-mcp-server",
+      "weekly_downloads": 2491,
+      "outcome": "finding",
+      "error": "",
+      "tools": 8,
+      "seconds": 41.0,
+      "rc": 1,
+      "rechecked_at": "2026-12-26T09:32:19Z"
+    },
+    {
+      "server": "mcp-mermaid",
+      "cmd": "npx -y mcp-mermaid",
+      "weekly_downloads": 1247,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "tools": null,
+      "seconds": 103.4,
+      "rc": 2,
+      "rechecked_at": "2026-12-26T09:33:59Z"
+    },
+    {
+      "server": "renovate-mcp",
+      "cmd": "npx -y renovate-mcp",
+      "weekly_downloads": 1819,
+      "outcome": "clean",
+      "error": "",
+      "tools": 19,
+      "seconds": 90.4,
+      "rc": 0,
+      "rechecked_at": "2026-12-26T09:33:47Z"
+    },
+    {
+      "server": "appium-mcp-server",
+      "cmd": "npx -y appium-mcp-server",
+      "weekly_downloads": 993,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "tools": null,
+      "seconds": 98.4,
+      "rc": 2,
+      "rechecked_at": "2026-12-26T09:33:58Z"
+    },
+    {
+      "server": "easyeda-mcp-pro",
+      "cmd": "npx -y easyeda-mcp-pro",
+      "weekly_downloads": 7157,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "tools": null,
+      "seconds": 98.3,
+      "rc": 2,
+      "rechecked_at": "2026-12-26T09:34:45Z"
+    },
+    {
+      "server": "@testingbot/mcp-server",
+      "cmd": "npx -y @testingbot/mcp-server",
+      "weekly_downloads": 862,
+      "outcome": "clean",
+      "error": "",
+      "tools": 71,
+      "seconds": 64.4,
+      "rc": 0,
+      "rechecked_at": "2026-12-26T09:34:21Z"
+    },
+    {
+      "server": "@workday/canvas-kit-mcp",
+      "cmd": "npx -y @workday/canvas-kit-mcp",
+      "weekly_downloads": 3830,
+      "outcome": "clean",
+      "error": "",
+      "tools": 12,
+      "seconds": 168.3,
+      "rc": 0,
+      "rechecked_at": "2026-12-26T09:36:10Z"
+    }
+  ]
+}

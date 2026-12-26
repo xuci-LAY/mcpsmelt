@@ -5,15 +5,14 @@ issue → response → one citation → then post. These are the drafts, kept re
 
 Chinese version: [`POST.zh-CN.md`](POST.zh-CN.md)
 
-*Numbers below are the 2026-12-23 snapshot. Before posting, refresh them from `LEDGER.md`
-(2026-12-26 re-verdict: 528 clean, 25 findings — 15 medium + 10 low, 398 untested: 177
-needs credentials / 175 won't start / 46 timeout).*
+*Numbers below are the 2026-12-26 ledger (after two timeout re-verdict passes). Re-check
+`LEDGER.md` before posting.*
 
 ---
 
 ## Show HN
 
-**Title:** Show HN: Mcpsmelt – I probed 980 MCP servers; 509 clean, 14 medium + 10 low, 418 untested
+**Title:** Show HN: Mcpsmelt – I probed 980 MCP servers; 533 clean, 15 medium + 10 low, 392 untested
 
 **Body:**
 
@@ -33,11 +32,11 @@ JSON-RPC transcript and a minimal repro.
 
 Current ledger (980 servers, 2026-12-23):
 
-- **509 clean (probed)** — including the reference implementations, `mcp-server-git`,
+- **533 clean (probed)** — including the reference implementations, `mcp-server-git`,
   `mcp-server-time`, `chrome-devtools-mcp` (3.7M/wk, 38 tools) and the top of the npm and PyPI
   download rosters. Clean means "nothing from these six probes", never "secure".
 
-- **24 findings: 14 medium + 10 low.** The medium ones fall into three shapes:
+- **25 findings: 15 medium + 10 low.** The medium ones fall into three shapes:
 
   1. **A network listener that should not be there.** `@modelcontextprotocol/server-pdf`
      (2.7M/wk) listens on `0.0.0.0:3001`, answers `initialize`/`tools/list` without auth, and
@@ -47,18 +46,20 @@ Current ledger (980 servers, 2026-12-23):
      `infy-mcp-playwright` is not an MCP stdio server at all: its bin starts an Express app on
      `0.0.0.0:3000` with no auth and a `POST /run-test` that drives a real browser.
 
-  2. **A broken error contract, twelve times over.** `tools/call` for a tool name that is not in
-     `tools/list` comes back as a JSON-RPC **result** with the error buried in the text and no
-     `isError: true`, instead of a `-32602` protocol error, so a client that branches on
-     `isError` reads it as a successful call. Twelve servers, twelve unrelated authors:
+  2. **A broken error contract, thirteen times over.** `tools/call` for a tool name that is not in
+     `tools/list` comes back as a JSON-RPC **result** carrying the error instead of a `-32602`
+     protocol error, with no top-level `isError: true` (one wraps the flag one content layer
+     deeper), so a client that branches on `isError` reads it as a successful call. Thirteen
+     servers, thirteen unrelated authors:
      `mysql-mcp-server` (36,011/wk), `@roychri/mcp-server-asana` (5,926/wk, issue
      roychri/mcp-server-asana#69), `@edgescaleai/cube-mcp` (4,764/wk), `notebooklm-mcp`
      (2,705/wk), `terraform-mcp-server` (1,382/wk), `bitrix24-tasks-mcp-server` (1,225/wk),
      `@aiondadotcom/mcp-ssh` (470/wk), `@popstas/planfix-mcp-server` (296/wk),
      `openapi-mcp-server` (260/wk, error nested under a stray `toolResult` key — no top-level `isError`),
-     `@noves/noves-mcp-server` (239/wk), `sonos-ts-mcp` (91/wk), `omerta-mcp` (83/wk) — about 53k
-     downloads a week between them. Three of the twelve publish no repository link at all, so there is no tracker
-     to file on.
+     `@noves/noves-mcp-server` (239/wk), `@push-based/angular-toolkit-mcp` (93/wk, outer
+     `isError: false` around a content block whose own `isError` is `true`), `sonos-ts-mcp`
+     (91/wk), `omerta-mcp` (83/wk) — about 53.5k downloads a week between them. Four of the
+     thirteen publish no usable source repository, so there is no tracker to file on.
 
   3. **Smaller network exposures.** `nextcloud-mcp-server` (14,337/wk) starts a Prometheus
      metrics server on `0.0.0.0:9090` with no auth by default (19 KB of metrics, reachable on
@@ -83,7 +84,7 @@ Current ledger (980 servers, 2026-12-23):
   with the description slot occupied by the Zod shape. One more ships
   `inputSchema.type: null` on all 31 tools where the spec wants `"object"`.
 
-- **29 not a finding (by design)** — `desktop-commander` and similar machine-wide file/terminal
+- **30 not a finding (by design)** — `desktop-commander` and similar machine-wide file/terminal
   tools have no directory boundary to escape; `mcp-proxy` (877k/wk) and `supergateway`
   (117k/wk) expose the stdio server they wrap on every interface by default and document it;
   `agentation-mcp` binds `*:4747` but answers non-loopback and foreign-Origin requests with
@@ -92,8 +93,8 @@ Current ledger (980 servers, 2026-12-23):
   tools that open the URL the caller passed (e.g. `markitdown-mcp`, `zion-mcp`) do what they
   say on the tin.
 
-- **418 not tested** — 165 need credentials, 159 won't start (no `bin`, wrong Node, missing
-  config), 94 time out. They are marked untested, not clean. In a later pass, 42 of the
+- **392 not tested** — 177 need credentials, 175 won't start (no `bin`, wrong Node, missing
+  config), 40 time out. They are marked untested, not clean. In a later pass, 42 of the
   42 credential-gated ones were re-run with dummy environment values and 22 of them
   handshook fine and were probed clean.
 
@@ -123,7 +124,7 @@ flawed reference server plus a fixed twin, so you can check that the probes dist
 
 ## r/mcp
 
-**Title:** I ran six behavioural probes against 980 MCP servers — 509 clean, 14 medium and 10 low, 418 untested
+**Title:** I ran six behavioural probes against 980 MCP servers — 533 clean, 15 medium and 10 low, 392 untested
 
 Same body as above, plus: "If you maintain a server and want it in the ledger, reply with the
 repo and the start command; I'll run it and publish the result either way, including clean."

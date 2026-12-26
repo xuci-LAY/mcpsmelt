@@ -218,9 +218,9 @@ loopback SSRF · canary leak.
 | `@arabold/docs-mcp-server` | 2,673 | — | timeout (not tested) | no handshake within 50 s in two runs (stderr: one deprecation warning) |
 | `@cloudflare/mcp-server-cloudflare` | 2,600 | — | won't start (not tested) | exits: `No config file found at ~/.config/.wrangler/config/default.toml` (`init` / `run` CLI; needs wrangler config) |
 | `@professional-wiki/mediawiki-mcp-server` | 2,556 | 31 | clean (probed) | 31 tools; logs a `stray_stdout` warning but stays protocol-clean |
-| `@confluentinc/mcp-confluent` | 2,540 | — | timeout (not tested) | no handshake within 50 s (stderr: deprecation warnings only) |
+| `@confluentinc/mcp-confluent` | 2,540 | 6 | clean (probed) | recheck 2026-12-26 (90 s window): stdio → 6 tools (confluent 1.6.2) |
 | `@formio/mcp` | 2,526 | 25 | clean (probed) | stdio only |
-| `puppeteer-mcp-server` | 2,491 | — | timeout (not tested) | no handshake within 50 s; stderr: `puppeteer@23.11.1` deprecation warning |
+| `puppeteer-mcp-server` | 2,491 | 8 | not a finding (by design) | recheck 2026-12-26 (90 s window): stdio → 8 tools; `puppeteer_navigate` fetched a loopback URL (`net.ssrf_localhost`) — a browser-automation server, navigating to the URL you hand it is the job |
 | `@sshadows/zendesk-mcp-server` | 2,327 | — | needs credentials (not tested) | recheck 2026-12-26: exits rc=1 with Zendesk env-var setup instructions (ZENDESK_SUBDOMAIN, ZENDESK_API_TOKEN or OAuth 2.1 vars) |
 | `mcp-server-diff` | 2,284 | — | won't start (not tested) | exits: `Must provide --config or both --base and --target` — needs diff arguments |
 | `@thesvg/mcp-server` | 2,217 | 5 | clean (probed) | stdio only |
@@ -417,7 +417,7 @@ loopback SSRF · canary leak.
 | `@pecot/tools-mcp` | 3,008 | — | won't start (not tested) | requires Node 24.22.1+ (`24.x / 26.x`) — refuses Node 22 |
 | `@socketsecurity/mcp` | 5,635 | — | timeout (not tested) | no `initialize` within 55 s; stderr empty |
 | `@aleph-alpha/lib-mcp` | 4,457 | — | timeout (not tested) | no `initialize` within 55 s; stderr empty |
-| `@workday/canvas-kit-mcp` | 3,830 | — | timeout (not tested) | did not finish within 150 s (probe wrapper timeout) |
+| `@workday/canvas-kit-mcp` | 3,830 | 12 | clean (probed) | recheck 2026-12-26 (90 s window): stdio → 12 tools (16.3.2) |
 | `@codemem/mcp` | 3,649 | — | timeout (not tested) | hangs after npm install (native prebuild); no `initialize` within 55 s |
 | `@mermaid-lint/mcp` | 3,325 | 5 | clean (probed) | recheck 2026-12-26: handshake ok, 5 tools (0.86.2) |
 | `@enfyra/mcp-server` | 3,099 | 1 | clean (probed) | recheck 2026-12-26: handshake ok, 1 tool (enfyra-mcp 0.3.28) |
@@ -512,7 +512,7 @@ loopback SSRF · canary leak.
 | `@tasqmate/mcp` | 2,564 | — | needs credentials (not tested) | `TASQMATE_API_KEY is required. Set it to a Tasqmate agent key (tq_ag_…)` |
 | `@centrali-io/centrali-mcp` | 2,081 | — | needs credentials (not tested) | `Missing required environment variable: CENTRALI_URL` |
 | `mcp-solarwinds` | 2,436 | — | needs credentials (not tested) | crashes in `getConfig` (`build/utils/config.js:46`) before handshake — no SolarWinds API config/credentials |
-| `@codacy/codacy-mcp` | 2,765 | — | timeout (not tested) | no handshake in 40 s; stderr empty |
+| `@codacy/codacy-mcp` | 2,765 | 4 | clean (probed) | recheck 2026-12-26 (90 s window): stdio → 4 tools (codacy-mcp-server 0.1.0) |
 | `mcp-image` | 1,614 | 1 | clean (probed) | recheck 2026-12-26: handshake ok, 1 tool (generate_image); unknown tool returns a JSON-RPC error (mcp-image-server 0.21.0) |
 | `@ultimat3/mcp` | 6,465 | — | won't start (not tested) | no `bin` — `npm error could not determine executable to run` |
 | `@seed-ship/duckdb-mcp-native` | 1,852 | — | won't start (not tested) | no `bin` — `npm error could not determine executable to run` |
@@ -640,7 +640,7 @@ loopback SSRF · canary leak.
 | `raycast-mcp-server` | 65 | — | won't start (not tested) | crashes on load — `ERR_MODULE_NOT_FOUND` for `dist/tools.js` |
 | `puppeteer-mcp-claude` | 860 | — | won't start (not tested) | prints install instructions (install.ps1 / installer) and exits instead of starting an MCP server |
 | `shadcn-mcp` | 381 | — | timeout (not tested) | 40 s without an `initialize` reply; process alive, no error output |
-| `renovate-mcp` | 1,819 | — | timeout (not tested) | 40 s without an `initialize` reply; process alive, silent |
+| `renovate-mcp` | 1,819 | 19 | clean (probed) | recheck 2026-12-26 (90 s window): stdio → 19 tools (3.2.0) |
 | `sonos-ts-mcp` | 91 | 60 | **finding (medium)** | unknown tool `tools/call` returns a **success** result with text `Unknown tool: …` — no `isError`, not `-32602` (Case 007 pattern); npm metadata has no repository — see `findings/sonos-ts-mcp.check.json` |
 | `komodo-mcp-server` | 667 | 88 | clean (probed) | |
 | `boondmanager-mcp-server` | 529 | 240 | clean (probed) | starts without credentials and lists 240 tools; API calls need `BOOND_*` tokens |
@@ -927,7 +927,7 @@ loopback SSRF · canary leak.
 | `hyperbrowser-mcp` | 875 | 10 | clean (probed) |  |
 | `@zeroheight/mcp-server` | 871 | — | needs credentials (not tested) | exits before handshake: OAuth browser login (`auth.zeroheight.com/oauth/authorize`) |
 | `electron-mcp-server` | 870 | — | won't start (not tested) | launcher script fails under sh: `Syntax error: "(" unexpected` |
-| `@testingbot/mcp-server` | 862 | — | timeout (not tested) | no output within 40 s; timeout waiting for initialize |
+| `@testingbot/mcp-server` | 862 | 71 | clean (probed) | recheck 2026-12-26 (90 s window): stdio → 71 tools (1.5.5) |
 | `@greynoise/greynoise-mcp-server` | 852 | — | needs credentials (not tested) | exits before handshake: `API_KEY is required. Set it as an environment variable.` |
 | `jira-mcp-server` | 1,198 | — | timeout (not tested) | no output within 40 s; timeout waiting for initialize |
 | `@kaneo/mcp` | 1,182 | 41 | clean (probed) |  |

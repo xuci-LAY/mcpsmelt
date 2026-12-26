@@ -26,7 +26,7 @@
 
 直到 2026-12-26，我们的 stdio client 都会在 `queue.Queue.get()` 里等到整个探测窗口结束，然后抛 `timeout waiting for initialize`，期间不再看子进程是否还活着。于是第一秒就以 rc=1 退出的进程，被记成了 30–90 秒后的超时。`client.py` 的修法是按 0.25 秒切片轮询，先排空读线程已经入队的回复，进程一没立刻抛 `server exited while waiting for initialize (rc=1)`。`uvx django-mcp-server` 现在 0.5 秒返回，而不是 38 秒。
 
-写这篇笔记时账本里有 94 行 `timeout`（981 行的 9.6%，717,784 次周下载）；2026-12-26 写回之后是 46 行（4.7%，217,227/周）。同样的提醒适用于它们：timeout 是探测结果，不是诊断。有空时会复跑最重的那些；`@smartbear/mcp`（装不上）和 `@phantom/mcp-server`（冷安装慢）就是复跑后结论改变的两个。
+写这篇笔记时账本里有 94 行 `timeout`（981 行的 9.6%，717,784 次周下载）；2026-12-26 两轮写回之后是 40 行（4.1%，202,920/周）。同样的提醒适用于它们：timeout 是探测结果，不是诊断。有空时会复跑最重的那些；`@smartbear/mcp`（装不上）和 `@phantom/mcp-server`（冷安装慢）就是复跑后结论改变的两个。
 
 ## 该拿走什么
 
@@ -249,3 +249,24 @@
 - `logfire-mcp` 0.9.0（2026-07-13）声明 `logfire>=3.7.1` 和 `mcp[cli]>=1.10.0`，两个都没有上界，两头的主版本更新都打到它：logfire 6.3.0（2026-12-19）删掉了 `logfire.experimental.query_client`；钉到 `logfire<4` 又露出下一个（logfire 3.7.1 在缺 httpx 时报 `httpx is required to use the Logfire query clients`），补上 httpx 又撞上 `mcp.server.fastmcp`。把 `logfire<4`、`httpx`、`mcp<2` 都补齐后，它 rc=1 退出并打印："The logfire-mcp package (the local stdio MCP server) is deprecated and no longer maintained. Use the remote Logfire MCP server instead"。钉依赖这条链的终点是一纸弃用声明，不是 server：这个包是 `by_design`（已弃用），不是缺凭据。
 - 另外三行 "no executable" 是库，不是能启动的 server：一个 Databricks 集成、一个 Django 扩展、一个 UniFi 公共库。
 - 记录在 `data/pypi_timeout_gaps.json`（6 行，270,532 次周下载：clean 1 / 1,453，钉住后 clean 1 / 17,635，已弃用 1 / 41,415，无命令行 3 / 210,029）。探针日志：`findings/tmp-pin-mcp1.check.json`、`findings/tmp-pin-logfireALL.check.json`。账本和 `data/pypi_coverage.json` 的行这里没有改。
+
+## 更新 —— 第二轮：剩下的 46 行里挑 12 行用 90 秒窗口复跑（5 clean、1 by design、6 仍 timeout）
+
+写回之后账本还剩 46 行 `timeout`。我们把其中最重的 12 个 npm 行放大窗口重跑了一遍——握手 90 秒、外壳上限 175 秒、6 路并行——因为第一轮只等到 20 秒，其中一些 `timeout` 其实是冷安装慢，不是 server 卡死。
+
+| 包 | 周下载 | 90 秒结果 | 说明 |
+|---|---:|---|---|
+| `@codacy/codacy-mcp` | 2,765 | **clean**：4 个工具 | `codacy-mcp-server` 0.1.0 |
+| `@confluentinc/mcp-confluent` | 2,540 | **clean**：6 个工具 | `confluent` 1.6.2 |
+| `renovate-mcp` | 1,819 | **clean**：19 个工具 | 3.2.0 |
+| `@testingbot/mcp-server` | 862 | **clean**：71 个工具 | 1.5.5 |
+| `@workday/canvas-kit-mcp` | 3,830 | **clean**：12 个工具 | 16.3.2——第一轮撞上 66 秒外壳上限的那一行 |
+| `puppeteer-mcp-server` | 2,491 | **by design**：8 个工具 | `puppeteer_navigate` 抓取了回环地址（`net.ssrf_localhost`）；打开调用方给的 URL 本来就是浏览器自动化 server 的本职，和 `@agent-infra/mcp-server-browser`、`@raultov/browser-control-mcp` 同一判法 |
+| `@aleph-alpha/lib-mcp` | 4,457 | 90 秒仍 timeout | 没有 `initialize` 回复 |
+| `@arabold/docs-mcp-server` | 2,673 | 90 秒仍 timeout | 没有 `initialize` 回复 |
+| `mcp-mermaid` | 1,247 | 90 秒仍 timeout | 没有 `initialize` 回复 |
+| `appium-mcp-server` | 993 | 90 秒仍 timeout | 没有 `initialize` 回复 |
+| `easyeda-mcp-pro` | 7,157 | 90 秒仍 timeout | 没有 `initialize` 回复 |
+| `@socketsecurity/mcp` | 5,635 | rc=1 退出，stderr 为空 | 在等 `initialize` 时退出；原因未查明，账本里仍记为 `timeout` |
+
+六行改了判定（合计 14,307 周下载：`clean` +5 / 11,816，`by_design` +1 / 2,491）。记录在 `data/timeout_reprobe10.json`。写回后账本剩 40 行 `timeout`（4.1%，202,920/周）、392 行未测（40.0%，7,807,371/周）。

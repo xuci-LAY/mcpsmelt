@@ -26,7 +26,7 @@ Three of the six are libraries (uvx: "does not provide any executables") — a D
 
 Until 2026-12-26 our stdio client waited in `queue.Queue.get()` for the whole probe window and then raised `timeout waiting for initialize` without asking whether the child process was still alive. So a process that exited with rc=1 in the first second was recorded as a timeout after 30–90 s. The fix in `client.py` polls in 0.25 s slices, drains any reply the reader thread had already queued, and raises `server exited while waiting for initialize (rc=1)` as soon as the process is gone. `uvx django-mcp-server` now comes back in 0.5 s instead of 38 s.
 
-When this note was written the ledger had 94 `timeout` rows (9.6% of 981, 717,784 downloads/week); after the 2026-12-26 write-back it has 46 (4.7%, 217,227/week). The same caution applies to them: a timeout is a probe result, not a diagnosis. The heaviest ones are re-run when time allows; `@smartbear/mcp` (an install failure) and `@phantom/mcp-server` (a slow cold install) were two that changed on re-run.
+When this note was written the ledger had 94 `timeout` rows (9.6% of 981, 717,784 downloads/week); after the two 2026-12-26 write-backs it has 40 (4.1%, 202,920/week). The same caution applies to them: a timeout is a probe result, not a diagnosis. The heaviest ones are re-run when time allows; `@smartbear/mcp` (an install failure) and `@phantom/mcp-server` (a slow cold install) were two that changed on re-run.
 
 ## What to take from this
 
@@ -249,3 +249,24 @@ The top table of this note lists all six PyPI `timeout` rows. `ose-knowledge-mcp
 - `logfire-mcp` 0.9.0 (2026-07-13) declares `logfire>=3.7.1` and `mcp[cli]>=1.10.0`, both without an upper bound, so it is caught by both majors. logfire 6.3.0 (2026-12-19) removed `logfire.experimental.query_client`; pinning `logfire<4` uncovers the next one (logfire 3.7.1 raises `httpx is required to use the Logfire query clients` when httpx is absent), and adding httpx reaches `mcp.server.fastmcp` again. With `logfire<4`, `httpx` and `mcp<2` all provided it exits rc=1 printing: "The logfire-mcp package (the local stdio MCP server) is deprecated and no longer maintained. Use the remote Logfire MCP server instead". The last line of the pin chain is a deprecation notice, not a server: the package is `by_design` (deprecated), not a missing-credential row.
 - The three "no executable" rows are libraries, not servers to launch: a Databricks integration, a Django extension, a shared UniFi helper.
 - Recorded in `data/pypi_timeout_gaps.json` (6 rows, 270,532 downloads/week: clean 1 / 1,453, clean when pinned 1 / 17,635, deprecated 1 / 41,415, no executable 3 / 210,029). Probe logs: `findings/tmp-pin-mcp1.check.json`, `findings/tmp-pin-logfireALL.check.json`. The ledger and `data/pypi_coverage.json` rows are not edited here.
+
+## Update — second pass: 12 of the remaining 46 rows re-run with a 90 s window (5 clean, 1 by design, 6 still timeout)
+
+After the write-back the ledger kept 46 `timeout` rows. The heaviest twelve npm rows among them were re-run with a larger window — 90 s to handshake, 175 s wrapper cap, 6 workers — because the first pass stopped at 20 s and several of its `timeout` rows were slow cold installs rather than hung servers.
+
+| package | weekly downloads | 90 s result | what it says |
+|---|---:|---|---|
+| `@codacy/codacy-mcp` | 2,765 | **clean**: 4 tools | `codacy-mcp-server` 0.1.0 |
+| `@confluentinc/mcp-confluent` | 2,540 | **clean**: 6 tools | `confluent` 1.6.2 |
+| `renovate-mcp` | 1,819 | **clean**: 19 tools | 3.2.0 |
+| `@testingbot/mcp-server` | 862 | **clean**: 71 tools | 1.5.5 |
+| `@workday/canvas-kit-mcp` | 3,830 | **clean**: 12 tools | 16.3.2 — the row that hit the 66 s wrapper cap in the first pass |
+| `puppeteer-mcp-server` | 2,491 | **by design**: 8 tools | `puppeteer_navigate` fetched a loopback URL (`net.ssrf_localhost`); opening the URL it is handed is what a browser-automation server is for, same call as `@agent-infra/mcp-server-browser` and `@raultov/browser-control-mcp` |
+| `@aleph-alpha/lib-mcp` | 4,457 | timeout at 90 s | no `initialize` reply |
+| `@arabold/docs-mcp-server` | 2,673 | timeout at 90 s | no `initialize` reply |
+| `mcp-mermaid` | 1,247 | timeout at 90 s | no `initialize` reply |
+| `appium-mcp-server` | 993 | timeout at 90 s | no `initialize` reply |
+| `easyeda-mcp-pro` | 7,157 | timeout at 90 s | no `initialize` reply |
+| `@socketsecurity/mcp` | 5,635 | exits rc=1, empty stderr | dies while waiting for `initialize`; cause not determined, left as `timeout` in the ledger |
+
+Six rows changed verdict (14,307 downloads/week: `clean` +5 / 11,816, `by_design` +1 / 2,491). Recorded in `data/timeout_reprobe10.json`. After the write-back the ledger has 40 `timeout` rows (4.1%, 202,920/week) and 392 untested rows (40.0%, 7,807,371/week).

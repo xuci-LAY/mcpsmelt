@@ -216,9 +216,9 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@arabold/docs-mcp-server` | 2,673 | — | timeout (not tested) | 两次 50 秒内都无握手（stderr 只有一条弃用警告） |
 | `@cloudflare/mcp-server-cloudflare` | 2,600 | — | won't start (not tested) | 退出：`No config file found at ~/.config/.wrangler/config/default.toml`（`init`/`run` CLI，需 wrangler 配置） |
 | `@professional-wiki/mediawiki-mcp-server` | 2,556 | 31 | clean (probed) | 31 工具；日志有 `stray_stdout` 警告，但协议面干净 |
-| `@confluentinc/mcp-confluent` | 2,540 | — | timeout (not tested) | 50 秒内无握手（stderr 只有弃用警告） |
+| `@confluentinc/mcp-confluent` | 2,540 | 6 | clean（已探针） | 2026-12-26 复跑（90 秒窗口）：stdio → 6 个工具（confluent 1.6.2） |
 | `@formio/mcp` | 2,526 | 25 | clean (probed) | 仅 stdio |
-| `puppeteer-mcp-server` | 2,491 | — | timeout (not tested) | 50 秒内无握手；stderr 有 `puppeteer@23.11.1` 弃用警告 |
+| `puppeteer-mcp-server` | 2,491 | 8 | not a finding (by design) | 2026-12-26 复跑（90 秒窗口）：stdio → 8 个工具；`puppeteer_navigate` 会抓取调用参数给的 loopback URL（`net.ssrf_localhost`）——浏览器自动化 server，打开你递给它的 URL 本来就是它的本职 |
 | `@sshadows/zendesk-mcp-server` | 2,327 | — | needs credentials（未测） | 复测 2026-12-26：rc=1，提示配置 Zendesk 环境变量（ZENDESK_SUBDOMAIN、ZENDESK_API_TOKEN 或 OAuth 2.1 变量） |
 | `mcp-server-diff` | 2,284 | — | won't start (not tested) | 退出：`Must provide --config or both --base and --target`，需要 diff 参数 |
 | `@thesvg/mcp-server` | 2,217 | 5 | clean (probed) | 仅 stdio |
@@ -415,7 +415,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@pecot/tools-mcp` | 3,008 | — | won't start（未测） | 要求 Node 24.22.1+（`24.x / 26.x`）—— Node 22 拒绝启动 |
 | `@socketsecurity/mcp` | 5,635 | — | timeout（未测） | 55 s 内无 `initialize`；stderr 空 |
 | `@aleph-alpha/lib-mcp` | 4,457 | — | timeout（未测） | 55 s 内无 `initialize`；stderr 空 |
-| `@workday/canvas-kit-mcp` | 3,830 | — | timeout（未测） | 150 s 内没跑完（探针包装超时） |
+| `@workday/canvas-kit-mcp` | 3,830 | 12 | clean（已探针） | 2026-12-26 复跑（90 秒窗口）：stdio → 12 个工具（16.3.2） |
 | `@codemem/mcp` | 3,649 | — | timeout（未测） | npm 安装后卡住（原生预编译）；55 s 内无 `initialize` |
 | `@mermaid-lint/mcp` | 3,325 | 5 | clean（已探针） | 复测 2026-12-26：握手成功，5 工具（0.86.2） |
 | `@enfyra/mcp-server` | 3,099 | 1 | clean（已探针） | 复测 2026-12-26：握手成功，1 工具（enfyra-mcp 0.3.28） |
@@ -510,7 +510,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@tasqmate/mcp` | 2,564 | — | needs credentials（未测） | `TASQMATE_API_KEY is required. Set it to a Tasqmate agent key (tq_ag_…)` |
 | `@centrali-io/centrali-mcp` | 2,081 | — | needs credentials（未测） | `Missing required environment variable: CENTRALI_URL` |
 | `mcp-solarwinds` | 2,436 | — | needs credentials（未测） | 握手前在 `getConfig`（`build/utils/config.js:46`）崩溃——缺 SolarWinds API 配置/凭据 |
-| `@codacy/codacy-mcp` | 2,765 | — | timeout（未测） | 40 s 内无握手；stderr 为空 |
+| `@codacy/codacy-mcp` | 2,765 | 4 | clean（已探针） | 2026-12-26 复跑（90 秒窗口）：stdio → 4 个工具（codacy-mcp-server 0.1.0） |
 | `mcp-image` | 1,614 | 1 | clean（已探针） | 复测 2026-12-26：握手成功，1 工具（generate_image）；未知工具返回 JSON-RPC 错误（mcp-image-server 0.21.0） |
 | `@ultimat3/mcp` | 6,465 | — | won't start（未测） | 没有 `bin`——`npm error could not determine executable to run` |
 | `@seed-ship/duckdb-mcp-native` | 1,852 | — | won't start（未测） | 没有 `bin`——`npm error could not determine executable to run` |
@@ -638,7 +638,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `raycast-mcp-server` | 65 | — | won't start（未测） | 加载即崩——`ERR_MODULE_NOT_FOUND`（缺 `dist/tools.js`） |
 | `puppeteer-mcp-claude` | 860 | — | won't start（未测） | 打印安装指引（install.ps1 / installer）后退出，未启动 MCP server |
 | `shadcn-mcp` | 381 | — | timeout（未测） | 40 秒无 `initialize` 回复；进程存活、无报错输出 |
-| `renovate-mcp` | 1,819 | — | timeout（未测） | 40 秒无 `initialize` 回复；进程存活、无输出 |
+| `renovate-mcp` | 1,819 | 19 | clean（已探针） | 2026-12-26 复跑（90 秒窗口）：stdio → 19 个工具（3.2.0） |
 | `sonos-ts-mcp` | 91 | 60 | **finding (medium)** | 未知工具 `tools/call` 返回**成功**结果，文本 `Unknown tool: …`——无 `isError`、非 `-32602`（Case 007 模式）；npm 元数据无仓库地址——见 `findings/sonos-ts-mcp.check.json` |
 | `komodo-mcp-server` | 667 | 88 | clean（已探测） | |
 | `boondmanager-mcp-server` | 529 | 240 | clean（已探测） | 无凭据即可启动并列出 240 个工具；实际 API 调用需 `BOOND_*` 令牌 |
@@ -925,7 +925,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `hyperbrowser-mcp` | 875 | 10 | clean（已探测） |  |
 | `@zeroheight/mcp-server` | 871 | — | needs credentials（未测） | 握手前退出：需要浏览器 OAuth 登录（`auth.zeroheight.com/oauth/authorize`） |
 | `electron-mcp-server` | 870 | — | won't start（未测） | 启动脚本在 sh 下报错：`Syntax error: "(" unexpected` |
-| `@testingbot/mcp-server` | 862 | — | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `@testingbot/mcp-server` | 862 | 71 | clean（已探针） | 2026-12-26 复跑（90 秒窗口）：stdio → 71 个工具（1.5.5） |
 | `@greynoise/greynoise-mcp-server` | 852 | — | needs credentials（未测） | 握手前退出：`API_KEY is required. Set it as an environment variable.` |
 | `jira-mcp-server` | 1,198 | — | timeout（未测） | 40 s 内无输出；initialize 超时 |
 | `@kaneo/mcp` | 1,182 | 41 | clean（已探测） |  |

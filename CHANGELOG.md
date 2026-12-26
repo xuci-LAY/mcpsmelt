@@ -6,6 +6,20 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-26
 
+- **Second timeout re-verdict — 6 more `timeout` rows written back (`LEDGER.md`, `LEDGER.zh-CN.md`,
+  `data/ledger.csv`, `data/ledger.json`; evidence `data/timeout_reprobe10.json`).** Twelve of the
+  remaining 46 `timeout` rows were re-run with a 90-second window. Five became `clean`:
+  `@codacy/codacy-mcp` (4 tools), `@confluentinc/mcp-confluent` (6), `renovate-mcp` (19),
+  `@testingbot/mcp-server` (71), `@workday/canvas-kit-mcp` (12), +11,816 downloads/week combined.
+  One became `by_design`: `puppeteer-mcp-server` (8 tools; `puppeteer_navigate` trips
+  `net.ssrf_localhost`, the job of a browser-automation server, same call as
+  `@agent-infra/mcp-server-browser`), +2,491/week. `clean` 528 → **533**, `by_design` 29 → **30**,
+  `timeout` 46 → **40**, untested 398 → **392**. `finding` 25, `needs_credentials` 177,
+  `won't start` 175 and `does not exist` 1 are unchanged. Six still time out at 90 s
+  (`@aleph-alpha/lib-mcp`, `@arabold/docs-mcp-server`, `mcp-mermaid`, `appium-mcp-server`,
+  `easyeda-mcp-pro`, and `@socketsecurity/mcp`, which exits rc=1 with empty stderr and is left
+  as `timeout` in the ledger). Total rows and listed downloads (46,551,579/week) unchanged; the
+  untested bucket now carries 7,807,371/week (16.8%).
 - **Ledger re-verdict — 48 `timeout` rows written back (`LEDGER.md`, `LEDGER.zh-CN.md`,
   `data/ledger.csv`, `data/ledger.json`).** Of the 94 rows re-run, the ones the re-run changed
   are now the ledger verdict: `clean` 509 → **528** (+19, 34,341 downloads/week),

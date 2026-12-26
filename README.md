@@ -30,11 +30,11 @@ the same local, read-only probe harness. Every verdict has a replayable transcri
 
 | verdict 判定 | servers | 说明 |
 |---|---:|---|
-| **clean (probed)** · 干净 | **528** | probes ran, nothing fired · 探针全过（不等于"安全"） |
+| **clean (probed)** · 干净 | **533** | probes ran, nothing fired · 探针全过（不等于"安全"） |
 | **finding — medium** | **15** | reproducible defect with real impact · 可复现、有实际影响 |
 | **finding — low** | **10** | hygiene / contract issues · 规范或描述问题 |
-| **not a finding (by design)** | **29** | behaves as its schema says · 按设计行事 |
-| **untested** · 未测成 | **398** | 177 needs credentials · 175 won't start · 46 timeout |
+| **not a finding (by design)** | **30** | behaves as its schema says · 按设计行事 |
+| **untested** · 未测成 | **392** | 177 needs credentials · 175 won't start · 40 timeout |
 
 Full table: [`LEDGER.md`](LEDGER.md) · [`LEDGER.zh-CN.md`](LEDGER.zh-CN.md).
 Raw evidence: [`findings/`](findings/). Two deep dives: [`CASES.md`](CASES.md).
