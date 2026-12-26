@@ -6,6 +6,24 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
+- **Transport audit 24 → 25 servers — `@upstash/context7-mcp` 4.9.20 added as a
+  clean, credential-gated sample (no ledger verdict change).** `data/transport_surface.json`,
+  `transport_surface.py`; evidence `findings/context7-mcp.transport.txt` (matrix),
+  `findings/context7-mcp.guard.py`; ledger note extended in `LEDGER.md`,
+  `LEDGER.zh-CN.md`, `data/ledger.csv`, `data/ledger.json` (counts unchanged). With the
+  opt-in `--transport http --port <n>` (stdio is the default; no `--host` flag) the server
+  listens on `*:port` (all interfaces; reachable on the non-loopback IP) and also opens
+  `127.0.0.1:9464` for Prometheus metrics. Every response, the `401` included, carries
+  `Access-Control-Allow-Origin: *`; `OPTIONS` preflight → `200` allowing `Authorization`;
+  foreign `Origin` and a rebind `Host` → `200` with a Bearer; no credential → `401` +
+  `WWW-Authenticate: Bearer`. The gate is a presence check: any non-empty Bearer /
+  `X-API-Key` passes `initialize` and `tools/list` (2 tools), and the key is validated by
+  the Context7 API on data calls (dummy key → tool error), so a web page reaches only the
+  public tool list. Not a finding (recorded as `credential_required`); no upstream issue.
+  Totals now 25 servers: finding 8, by_design 8, clean 7, needs_credentials 1, timeout 1;
+  20/25 ask for no inbound credential, 5/25 require one, 10/25 carry a Host/Origin guard,
+  12/25 bind all interfaces.
+
 - **Ledger note corrected for `@supabase/mcp-server-supabase` (no count change).**
   `LEDGER.md`, `LEDGER.zh-CN.md`, `data/ledger.csv`, `data/ledger.json`; evidence
   `findings/supabase__mcp-server-supabase.transport.txt`. The note said "opens a port on

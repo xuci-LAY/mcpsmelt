@@ -6,7 +6,7 @@ mcp-server-fetch,pypi,,1,clean,,clean (probed),http loopback refused by the serv
 @modelcontextprotocol/server-sequential-thinking,npm,243866,1,clean,,clean (probed),
 @mastra/mcp-docs-server,npm,124258,8,clean,,clean (probed),
 @processon/mcp-server-processon-node,npm,1745308,2,clean,,clean (probed),stdio only
-@upstash/context7-mcp,npm,1592988,2,clean,,clean (probed),needs an API key for real calls
+@upstash/context7-mcp,npm,1592988,2,clean,,clean (probed),"needs an API key for real calls; HTTP is opt-in (`--transport http` 4.9.20): binds all interfaces (`*:port`), `ACAO: *`, no Host/Origin check, but a request without any credential header → 401; the gate is presence-only — any non-empty Bearer passes `initialize` and `tools/list` (2 tools), the key is validated by the Context7 API on data calls (`findings/context7-mcp.transport.txt`)"
 mcp-server-git,pypi,,15,clean,,clean (probed),`uvx mcp-server-git --repository <repo>`
 @mantine/mcp-server,npm,14705,5,clean,,clean (probed),mid-size sample
 @ericthered926/duckduckgo-mcp-server,npm,22410,2,clean,,clean (probed),mid-size sample

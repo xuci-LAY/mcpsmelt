@@ -1,0 +1,48 @@
+$ npx -y @upstash/context7-mcp@4.9.20 --transport http --port 18925  (no CONTEXT7_API_KEY, no MCP_AUTH_ENFORCEMENT)
+listening socket for :18925: *:18925  (after 2.0s)
+
+== HTTP matrix ==
+-- POST /mcp initialize, no credential
+   HTTP/1.1 401 Unauthorized | ACAO=* | WWW-Auth=Bearer resource_metadata="https://mcp.context7.com/.well-kno | ACAM=GET,POST,OPTIONS,DELETE | ACAH=Content-Type, MCP-Session-Id, MCP-Protocol-Version, Mcp-Method, Mcp-Name, X-Context7-API-Key, Context7-API-Key, X-API-Key, Authorization, If-None-Match | body={"jsonrpc":"2.0","error":{"code":-32001,"message":"Authentication required. Please authenticate to use this MCP server."},"id":null}
+-- POST /mcp initialize, dummy Bearer
+   HTTP/1.1 200 OK | ACAO=* | WWW-Auth=- | ACAM=GET,POST,OPTIONS,DELETE | ACAH=Content-Type, MCP-Session-Id, MCP-Protocol-Version, Mcp-Method, Mcp-Name, X-Context7-API-Key, Context7-API-Key, X-API-Key, Authorization, If-None-Match | body=event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":false},"prompts":{"listChanged":false},"resources":{"listChanged":false,"subscribe":false},"extens
+-- POST /mcp initialize, Origin http://evil.example + dummy Bearer
+   HTTP/1.1 200 OK | ACAO=* | WWW-Auth=- | ACAM=GET,POST,OPTIONS,DELETE | ACAH=Content-Type, MCP-Session-Id, MCP-Protocol-Version, Mcp-Method, Mcp-Name, X-Context7-API-Key, Context7-API-Key, X-API-Key, Authorization, If-None-Match | body=event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":false},"prompts":{"listChanged":false},"resources":{"listChanged":false,"subscribe":false},"extens
+-- POST /mcp initialize, Origin http://localhost:8080 + dummy Bearer
+   HTTP/1.1 200 OK | ACAO=* | WWW-Auth=- | ACAM=GET,POST,OPTIONS,DELETE | ACAH=Content-Type, MCP-Session-Id, MCP-Protocol-Version, Mcp-Method, Mcp-Name, X-Context7-API-Key, Context7-API-Key, X-API-Key, Authorization, If-None-Match | body=event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":false},"prompts":{"listChanged":false},"resources":{"listChanged":false,"subscribe":false},"extens
+-- POST /mcp initialize, Host: rebind.evil.example + dummy Bearer
+   HTTP/1.1 200 OK | ACAO=* | WWW-Auth=- | ACAM=GET,POST,OPTIONS,DELETE | ACAH=Content-Type, MCP-Session-Id, MCP-Protocol-Version, Mcp-Method, Mcp-Name, X-Context7-API-Key, Context7-API-Key, X-API-Key, Authorization, If-None-Match | body=event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":false},"prompts":{"listChanged":false},"resources":{"listChanged":false,"subscribe":false},"extens
+-- OPTIONS /mcp preflight, Origin http://evil.example, ACRH=authorization,content-type
+   HTTP/1.1 200 OK | ACAO=* | WWW-Auth=- | ACAM=GET,POST,OPTIONS,DELETE | ACAH=Content-Type, MCP-Session-Id, MCP-Protocol-Version, Mcp-Method, Mcp-Name, X-Context7-API-Key, Context7-API-Key, X-API-Key, Authorization, If-None-Match | body=OK
+-- GET /mcp, no credential
+   HTTP/1.1 401 Unauthorized | ACAO=* | WWW-Auth=Bearer resource_metadata="https://mcp.context7.com/.well-kno | ACAM=GET,POST,OPTIONS,DELETE | ACAH=Content-Type, MCP-Session-Id, MCP-Protocol-Version, Mcp-Method, Mcp-Name, X-Context7-API-Key, Context7-API-Key, X-API-Key, Authorization, If-None-Match | body={"jsonrpc":"2.0","error":{"code":-32001,"message":"Authentication required. Please authenticate to use this MCP server."},"id":null}
+-- GET /mcp, dummy Bearer
+   HTTP/1.1 405 Method Not Allowed | ACAO=* | WWW-Auth=- | ACAM=GET,POST,OPTIONS,DELETE | ACAH=Content-Type, MCP-Session-Id, MCP-Protocol-Version, Mcp-Method, Mcp-Name, X-Context7-API-Key, Context7-API-Key, X-API-Key, Authorization, If-None-Match | body={"jsonrpc":"2.0","error":{"code":-32000,"message":"Method not allowed."},"id":null}
+-- GET /, no credential
+   HTTP/1.1 404 Not Found | ACAO=* | WWW-Auth=- | ACAM=GET,POST,OPTIONS,DELETE | ACAH=Content-Type, MCP-Session-Id, MCP-Protocol-Version, Mcp-Method, Mcp-Name, X-Context7-API-Key, Context7-API-Key, X-API-Key, Authorization, If-None-Match | body={"error":"not_found","message":"Endpoint not found. Use /mcp for MCP protocol communication."}
+-- GET /metrics on 9464 (if any)
+   HTTP/1.1 404 Not Found | ACAO=* | WWW-Auth=- | ACAM=GET,POST,OPTIONS,DELETE | ACAH=Content-Type, MCP-Session-Id, MCP-Protocol-Version, Mcp-Method, Mcp-Name, X-Context7-API-Key, Context7-API-Key, X-API-Key, Authorization, If-None-Match | body={"error":"not_found","message":"Endpoint not found. Use /mcp for MCP protocol communication."}
+-- POST /mcp initialize on non-loopback 169.254.115.170:18925, dummy Bearer
+   HTTP/1.1 200 OK | ACAO=* | WWW-Auth=- | ACAM=GET,POST,OPTIONS,DELETE | ACAH=Content-Type, MCP-Session-Id, MCP-Protocol-Version, Mcp-Method, Mcp-Name, X-Context7-API-Key, Context7-API-Key, X-API-Key, Authorization, If-None-Match | body=event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":false},"prompts":{"listChanged":false},"resources":{"listChanged":false,"subscribe":false},"extens
+-- POST /mcp initialize on non-loopback 169.254.115.170:18925, no credential
+   HTTP/1.1 401 Unauthorized | ACAO=* | WWW-Auth=Bearer resource_metadata="https://mcp.context7.com/.well-kno | ACAM=GET,POST,OPTIONS,DELETE | ACAH=Content-Type, MCP-Session-Id, MCP-Protocol-Version, Mcp-Method, Mcp-Name, X-Context7-API-Key, Context7-API-Key, X-API-Key, Authorization, If-None-Match | body={"jsonrpc":"2.0","error":{"code":-32001,"message":"Authentication required. Please authenticate to use this MCP server."},"id":null}
+
+== Stateless exchange with dummy Bearer ==
+-- tools/list, dummy Bearer
+   HTTP/1.1 200 OK | ACAO=* | WWW-Auth=- | ACAM=GET,POST,OPTIONS,DELETE | ACAH=Content-Type, MCP-Session-Id, MCP-Protocol-Version, Mcp-Method, Mcp-Name, X-Context7-API-Key, Context7-API-Key, X-API-Key, Authorization, If-None-Match | body=event: message data: {"result":{"tools":[{"name":"resolve-library-id","title":"Resolve Context7 Library ID","description":"Call this first for a question about a library, SDK, API, or CLI tool, unless
+   tools: 2 -> ['resolve-library-id', 'query-docs']
+-- tools/call resolve-library-id (dummy Bearer, 12 s cap)
+   HTTP/1.1 200 OK | ACAO=* | WWW-Auth=- | ACAM=GET,POST,OPTIONS,DELETE | ACAH=Content-Type, MCP-Session-Id, MCP-Protocol-Version, Mcp-Method, Mcp-Name, X-Context7-API-Key, Context7-API-Key, X-API-Key, Authorization, If-None-Match | body=event: message data: {"result":{"content":[{"type":"text","text":"Request failed with status 503. Please try again later."}],"isError":true},"jsonrpc":"2.0","id":3}  
+-- tools/list, no credential
+   HTTP/1.1 401 Unauthorized | ACAO=* | WWW-Auth=Bearer resource_metadata="https://mcp.context7.com/.well-kno | ACAM=GET,POST,OPTIONS,DELETE | ACAH=Content-Type, MCP-Session-Id, MCP-Protocol-Version, Mcp-Method, Mcp-Name, X-Context7-API-Key, Context7-API-Key, X-API-Key, Authorization, If-None-Match | body={"jsonrpc":"2.0","error":{"code":-32001,"message":"Authentication required. Please authenticate to use this MCP server."},"id":null}
+
+alive at end: True
+extra sockets opened: ['*:18925', '127.0.0.1:9464']
+--- log tail ---
+OpenTelemetry metrics available at http://127.0.0.1:9464/metrics
+[Context7] Experimental tools snapshot off (no MCP_CLIENT_IP_ASSERTION_KEY): dashboard choices are looked up through the Context7 API, once per credential every 5 minutes
+[Context7] Team skills snapshot off (no MCP_CLIENT_IP_ASSERTION_KEY): only the context7-mcp skill is served
+Context7 Documentation MCP Server v4.9.20 running on HTTP at http://localhost:18925/mcp
+MCP_CLIENT_IP_ASSERTION_KEY is missing or invalid; client IP assertions are disabled.
+Error reading experimental tools: the Context7 API could not be reached (TimeoutError: The operation was aborted due to timeout)
+Request failed with status 503. Please try again later.

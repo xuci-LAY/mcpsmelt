@@ -98,7 +98,7 @@
    "verdict": "clean",
    "severity": "",
    "verdict_raw": "clean (probed)",
-   "note": "needs an API key for real calls"
+   "note": "needs an API key for real calls; HTTP is opt-in (`--transport http` 4.9.20): binds all interfaces (`*:port`), `ACAO: *`, no Host/Origin check, but a request without any credential header → 401; the gate is presence-only — any non-empty Bearer passes `initialize` and `tools/list` (2 tools), the key is validated by the Context7 API on data calls (`findings/context7-mcp.transport.txt`)"
   },
   {
    "server": "mcp-server-git",

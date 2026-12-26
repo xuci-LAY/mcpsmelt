@@ -18,7 +18,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@modelcontextprotocol/server-sequential-thinking` | 243,866 | 1 | clean（已探针） | |
 | `@mastra/mcp-docs-server` | 124,258 | 8 | clean（已探针） | |
 | `@processon/mcp-server-processon-node` | 1,745,308 | 2 | clean（已探针） | 仅 stdio |
-| `@upstash/context7-mcp` | 1,592,988 | 2 | clean（已探针） | 真实调用需要 API key |
+| `@upstash/context7-mcp` | 1,592,988 | 2 | clean（已探针） | 真实调用需要 API key；HTTP 为显式 `--transport http`（4.9.20）：绑所有网卡（`*:port`）、`ACAO: *`、不校验 Host/Origin，但不带任何凭据头 → 401；这道门只查有没有——任意非空 Bearer 都能通过 `initialize` 与 `tools/list`（2 个工具），key 由 Context7 API 在取数据时校验（`findings/context7-mcp.transport.txt`） |
 | `mcp-server-git` (PyPI, 2026.12.18) | — | 15 | clean（已探针） | `uvx mcp-server-git --repository <repo>` |
 | `@mantine/mcp-server` | 14,705 | 5 | clean（已探针） | 中小样本 |
 | `@ericthered926/duckduckgo-mcp-server` | 22,410 | 2 | clean（已探针） | 中小样本 |

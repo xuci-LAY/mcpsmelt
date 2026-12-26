@@ -145,6 +145,13 @@ R = [
          cors="not applicable (WebSocket; no HTTP CORS headers; plain GET / -> 426 Upgrade Required)",
          note="positive guardrail sample #2: stdio server that also opens a loopback bridge, with an extension-Origin allowlist, pairing token + HMAC proof; Host alone (no Origin) -> 101, non-browser only",
          evidence="findings/mcp-teams.transport.txt, findings/mcp-teams.guard.py"),
+    dict(server="@upstash/context7-mcp", ecosystem="npm", version="4.9.20",
+         listen="*:18925 (opt-in `--transport http`; no `--host` flag, `app.listen(port)`); also 127.0.0.1:9464 (Prometheus metrics, loopback); non-loopback interface 169.254.115.170:18925 reachable",
+         auth="credential_required (presence check only: no credential -> 401 + WWW-Authenticate Bearer; any non-empty Bearer / X-API-Key passes initialize and tools/list (2 tools), the key is validated by the Context7 API on data calls — dummy key -> tool error)",
+         host_origin_guard="none: foreign Origin (evil.example, localhost:8080) -> 200 initialize with dummy Bearer; rebind Host -> 200; OPTIONS preflight -> 200",
+         cors="Access-Control-Allow-Origin: * on every response (including 401); ACA-Headers allow Authorization and MCP-*; preflight 200",
+         note="HTTP is opt-in (stdio is the default). The gate rejects an empty credential but accepts any string at the boundary; data calls need a valid Context7 key, so a web page reaches only initialize / tools/list (2 static tools). No Host/Origin check",
+         evidence="findings/context7-mcp.transport.txt, findings/context7-mcp.guard.py"),
 ]
 
 

@@ -248,13 +248,13 @@ server 只有 51 个，所以很难凭整个 server 推断"可以自动放行"�
 的 server 的整份工具列表翻倍以上。报文字节数取决于 server 的 JSON 序列化与是否压缩空白；
 这里量的是保存下来的回包，不是基准测试。
 
-## 开了端口的 server：24 份传输面
+## 开了端口的 server：25 份传输面
 
-有些 MCP server 不止跑 stdio：它们会顺带起 HTTP、SSE、WebSocket 或 metrics 监听。探针观察到开过端口的 24 个 server，它们的绑定地址与实际接受行为都记在 [`data/transport_surface.json`](data/transport_surface.json)（`python3 transport_surface.py`）。判定对照的是 server 自己说明的行为：写明 `--host 0.0.0.0` 的代理算 by_design；只绑回环却对陌生 `Host` 头正常应答的，算 finding。
+有些 MCP server 不止跑 stdio：它们会顺带起 HTTP、SSE、WebSocket 或 metrics 监听。探针观察到开过端口的 25 个 server，它们的绑定地址与实际接受行为都记在 [`data/transport_surface.json`](data/transport_surface.json)（`python3 transport_surface.py`）。判定对照的是 server 自己说明的行为：写明 `--host 0.0.0.0` 的代理算 by_design；只绑回环却对陌生 `Host` 头正常应答的，算 finding。
 
-- 24 个 server 开过端口：**finding 8、by_design 8、clean 6、needs_credentials 1、timeout 1**（`shadcn-mcp` 开了 `*:3176`，但该端口对 JSON-RPC 一律 404）。
-- **24 个里有 19 个不要求任何入站凭据。** 四个要求凭据：`firecrawl-mcp`、`@launchdarkly/mcp-server`（都只在回环，均 clean）、`mcp-teams`（stdio server，旁开的回环 WebSocket 桥要配对 token——不带 token 的 hello 会被以 `bad token` 关闭）与 `@aventurevc/mcp-server`（回环；要 API key 才能探到工具；外来 `Origin` → 403，是正面样例）；`outline-mcp-server` 以 env key 应答、无入站凭据；最后一个 `shadcn-mcp` 的端口从未回应过 MCP 请求，因此两边都没记。
-- 观察到 Host/Origin 守卫的 10 个（其中 `@ivotoby/openapi-mcp-server` 拒绝 Origin 后直接崩溃；`tiny-http-mcp-server` 0.1.142 只绑回环，Host 白名单 + Origin 白名单，不在白名单里的 `Origin` 一律 403，预检也一样；最新加入的 `mcp-teams` 0.4.0 旁开一个回环 WebSocket 桥，任何 web `Origin` 一律 `401`，非扩展来源的 hello 被以 `bad token` 关闭）；没有（或未记录）的 13 个；不适用 1 个。
+- 25 个 server 开过端口：**finding 8、by_design 8、clean 7、needs_credentials 1、timeout 1**（`shadcn-mcp` 开了 `*:3176`，但该端口对 JSON-RPC 一律 404）。
+- **25 个里有 20 个不要求任何入站凭据。** 五个要求凭据：`firecrawl-mcp`、`@launchdarkly/mcp-server`（都只在回环，均 clean）、`mcp-teams`（stdio server，旁开的回环 WebSocket 桥要配对 token——不带 token 的 hello 会被以 `bad token` 关闭）与 `@aventurevc/mcp-server`（回环；要 API key 才能探到工具；外来 `Origin` → 403，是正面样例）与 `@upstash/context7-mcp`（显式 `--transport http` 时绑所有网卡并带 `Access-Control-Allow-Origin: *`，但不带凭据的请求一律 `401` + `WWW-Authenticate: Bearer`；这道门只查有没有——任意非空 Bearer 都能 `initialize` 与 `tools/list`（2 个工具），key 由 Context7 API 在取数据时校验）；`outline-mcp-server` 以 env key 应答、无入站凭据；最后一个 `shadcn-mcp` 的端口从未回应过 MCP 请求，因此两边都没记。
+- 观察到 Host/Origin 守卫的 10 个（其中 `@ivotoby/openapi-mcp-server` 拒绝 Origin 后直接崩溃；`tiny-http-mcp-server` 0.1.142 只绑回环，Host 白名单 + Origin 白名单，不在白名单里的 `Origin` 一律 403，预检也一样；最新加入的 `mcp-teams` 0.4.0 旁开一个回环 WebSocket 桥，任何 web `Origin` 一律 `401`，非扩展来源的 hello 被以 `bad token` 关闭）；没有（或未记录）的 14 个；不适用 1 个。
 - 7 个网络暴露类 finding 都没有 Host/Origin 守卫，合计 **275 万周下载**——其中 270 万来自 `@modelcontextprotocol/server-pdf`。第 8 个传输面 finding（`@ivotoby/openapi-mcp-server`，12,398/周）是另一种失效：有 Origin 白名单但不校验 Host，而且被拒的 Origin 会打崩进程。
 - by_design 一组多是本就对外监听的网关/适配器（`mcp-proxy` npm 与 PyPI、`mcpo`、`supergateway`、`markitdown-mcp`、`@llmindset/hf-mcp-server`、`agentation-mcp`、`@letoribo/mcp-graphql-enhanced`）。其中两个仍值得再看一眼：`mcpo` 会带着 `Allow-Credentials: true` 反射任意 Origin；`@letoribo/mcp-graphql-enhanced` 在回环上有 Host/Origin 守卫，但 `PORT` 把它挪到 `0.0.0.0` 后守卫就没了。
 

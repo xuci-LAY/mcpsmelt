@@ -20,7 +20,7 @@ loopback SSRF · canary leak.
 | `@modelcontextprotocol/server-sequential-thinking` | 243,866 | 1 | clean (probed) | |
 | `@mastra/mcp-docs-server` | 124,258 | 8 | clean (probed) | |
 | `@processon/mcp-server-processon-node` | 1,745,308 | 2 | clean (probed) | stdio only |
-| `@upstash/context7-mcp` | 1,592,988 | 2 | clean (probed) | needs an API key for real calls |
+| `@upstash/context7-mcp` | 1,592,988 | 2 | clean (probed) | needs an API key for real calls; HTTP is opt-in (`--transport http` 4.9.20): binds all interfaces (`*:port`), `ACAO: *`, no Host/Origin check, but a request without any credential header → 401; the gate is presence-only — any non-empty Bearer passes `initialize` and `tools/list` (2 tools), the key is validated by the Context7 API on data calls (`findings/context7-mcp.transport.txt`) |
 | `mcp-server-git` (PyPI, 2026.12.18) | — | 15 | clean (probed) | `uvx mcp-server-git --repository <repo>` |
 | `@mantine/mcp-server` | 14,705 | 5 | clean (probed) | mid-size sample |
 | `@ericthered926/duckduckgo-mcp-server` | 22,410 | 2 | clean (probed) | mid-size sample |
