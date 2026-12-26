@@ -16,6 +16,18 @@ by the scripts next to it; nothing here is hand-edited.
   `rc=1`; a server that answers `initialize` and then exits still answers correctly. No
   published number changes here.
 
+- **`data/timeout_reprobe*.json` — all 94 ledger `timeout` rows re-run and written out.**
+  The rows (717,784 downloads/week) were re-run 2026-12-26 with the fast-exit client, in nine
+  batches: 19 clean, 26 exited non-zero, 44 still time out, 2 hit the wrapper cap, 2 are not
+  MCP servers and 1 is a finding. Files: `timeout_reprobe.json` and `timeout_reprobe2.json`
+  … `timeout_reprobe9.json`. Ledger verdicts are not changed by these files, so the ledger's
+  `timeout` count (94) and all `by_verdict` numbers stand as published.
+- **`data/pypi_timeout_gaps.json` — the six PyPI `timeout` gaps re-probed.** One is clean on a
+  60 s window (`ose-knowledge-mcp`), one completes `initialize` with `mcp<2` pinned
+  (`mcp-server` 0.1.4, 4 tools), one exits rc=1 with a deprecation notice (`logfire-mcp`
+  0.9.0) and three ship no executable (`databricks-mcp`, `django-mcp-server`,
+  `unifi-mcp-shared`). `data/pypi_coverage.json` totals and verdicts are unchanged.
+
 ## 0.1.1 — 2026-12-25
 
 - **`data/pypi_coverage.json` — verdict for 7 override packages, in `unprobed` and `by_verdict`.**
