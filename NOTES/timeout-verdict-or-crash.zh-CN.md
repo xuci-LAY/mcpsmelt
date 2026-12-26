@@ -123,3 +123,24 @@
 `polarion-mcp` 在完全没配环境变量的情况下就完成了握手——工具要到调用时才失败，而 stderr 也明说了。`podman-mcp-server` 是运行时依赖这一类里最干净的样本：一个包着 Go 二进制的 npm 包装，panic 的第一行就写了原因。两个包一声不响地以 rc=0 退出。五个到 20 秒仍没有 `initialize` 回复，一个始终没越过外层封顶。
 
 复跑记录在 `data/timeout_reprobe4.json`（10 行，30,462 次周下载：clean 1 / 1,992，exit 3 / 10,087，timeout 5 / 14,553，外层封顶 1 / 3,830）。账本行这里没有改。
+
+## 更新（10:35 UTC）——`@flexprice/mcp-server` 加 `start` 才吐出 146 个工具，`playwright-mcp-server` 对 `initialize` 回 "Method not found"
+
+第四批复跑之后 94 行 `timeout` 桶里接下来的 10 个 npm 包（合计 12,277 次周下载；跳过 `@contextstream/mcp-server`、`@sigmacomputing/slack-mcp-server` 和 PyPI 的 `ose-knowledge-mcp`），用同一个修好的 client：握手窗口 20 秒、外层封顶 66 秒、5 个并发。
+
+| 包 | 周下载 | 新结果 | 它说了什么 |
+|---|---|---|---|
+| `mcp-image` | 1,614 | **clean**：握手 + 1 个工具 | `mcp-image-server` 0.21.0，`generate_image`；未知工具调用返回 JSON-RPC error 并写进 stderr，没当成结果返回 |
+| `@siemens/ix-mcp-react` | 1,598 | **clean**：握手 + 2 个工具 | `@siemens/ix-mcp-react` 1.0.0，`ix-search` 和 `ix-icon-search` |
+| `playwright-mcp-server` | 1,540 | 不是 stdio 上的 MCP | 先打印 `MCP server ready to accept requests`，然后对 `initialize` 回 `-32601 Method not found: The method 'initialize' does not exist`；进程还活着，45 秒内不回 `tools/list` |
+| `mcp-mermaid` | 1,247 | 超时（20 秒） | stderr 为空，进程活着 |
+| `@flexprice/mcp-server` | 1,228 | 加 `start` 后 **clean**：146 个工具 | 裸跑 rc=0 退出、stderr 为空；`--help` 列出 `mcp start` / `mcp serve`；`npx -y @flexprice/mcp-server start` 在没配任何环境变量下给出 serverInfo `Flexprice` 2.1.61 和 146 个工具 |
+| `jira-mcp-server` | 1,198 | 超时（20 秒） | stderr 为空，进程活着 |
+| `@dynatrace-oss/dynatrace-managed-mcp-server` | 1,029 | 退出 rc=1 | stderr 为空；`--help` 正常，`--version` 打 1.0.0（npm 最新是 2.0.0） |
+| `appium-mcp-server` | 993 | 超时（20 秒） | stderr 为空，进程活着 |
+| `prometheus-mcp` | 968 | 加 `stdio` 后 **clean**：10 个工具 | 裸跑打印用法（`stdio` \| `http`）并 rc=1 退出；`npx -y prometheus-mcp stdio` 在没配 Prometheus URL 的情况下给出 serverInfo `prometheus-mcp` 1.1.3 和 10 个工具 |
+| `@testingbot/mcp-server` | 862 | 超时（20 秒） | stderr 为空，进程活着 |
+
+"默认命令不是 server"这一句现在在已复跑的 52 行里占了三个：`prometheus-mcp stdio`、`@flexprice/mcp-server start`，以及第三批的 `--serve-mcp`。`@flexprice/mcp-server start` 在没有任何凭据的情况下回了 146 个工具——目前这轮复跑里最长的工具清单；`prometheus-mcp stdio` 回了 10 个。`playwright-mcp-server` 是另一种：它在 stdio 上说 JSON-RPC，却拒绝 `initialize`（`Method not found`），所以永远完不成 MCP 握手。`@dynatrace-oss/dynatrace-managed-mcp-server` 是安静的 rc=1，尽管 `--help` 正常。四个到 20 秒仍没有 `initialize` 回复。
+
+复跑记录在 `data/timeout_reprobe5.json`（10 行，12,277 次周下载：clean 4 / 5,408，exit 1 / 1,029，非 MCP 1 / 1,540，timeout 4 / 4,300）。账本行这里没有改。
