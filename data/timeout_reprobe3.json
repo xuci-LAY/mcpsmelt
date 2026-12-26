@@ -1,0 +1,112 @@
+{
+  "generated_at": "2026-12-26T09:35Z",
+  "method": "mcpsmelt check.py --timeout 20, 66 s wrapper cap, 10 packages in 5 parallel workers, fixed stdio client (0.25 s poll, exits reported as rc)",
+  "scope": "next 10 of the 94 ledger timeout rows by weekly_downloads (ranks 23-32), excluding the 3 rows whose ledger note already names a cause (ranks 23, 25, 27: @contextstream/mcp-server, @sigmacomputing/slack-mcp-server, @workday/canvas-kit-mcp)",
+  "summary": {
+    "rows": 10,
+    "downloads": 29885,
+    "clean": 1,
+    "clean_downloads": 6109,
+    "exited": 3,
+    "exited_downloads": 7817,
+    "timeout": 6,
+    "timeout_downloads": 15959
+  },
+  "rows": [
+    {
+      "server": "@sontoriyama/mcp-code-mode",
+      "cmd": "npx -y @sontoriyama/mcp-code-mode --serve-mcp",
+      "weekly_downloads": 6109,
+      "outcome": "clean",
+      "tools": 2,
+      "server_info": {
+        "name": "mcp-code-mode",
+        "version": "2.15.0"
+      },
+      "error": "",
+      "cause": "bare `npx -y @sontoriyama/mcp-code-mode` prints usage and exits rc=2; with `--serve-mcp` the stdio MCP proxy answers `initialize` + `tools/list` (2 tools) in about 10 s",
+      "rechecked_at": "2026-12-26T09:31Z"
+    },
+    {
+      "server": "@lark-project/mcp",
+      "cmd": "npx -y @lark-project/mcp",
+      "weekly_downloads": 2956,
+      "outcome": "exited",
+      "error": "server exited while waiting for initialize (rc=0)",
+      "cause": "exits rc=0 with stderr empty",
+      "rechecked_at": "2026-12-26T09:31Z"
+    },
+    {
+      "server": "@codacy/codacy-mcp",
+      "cmd": "npx -y @codacy/codacy-mcp",
+      "weekly_downloads": 2765,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "cause": "no initialize within 20 s",
+      "rechecked_at": "2026-12-26T09:31Z"
+    },
+    {
+      "server": "converse-mcp-server",
+      "cmd": "npx -y converse-mcp-server",
+      "weekly_downloads": 2759,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "cause": "no initialize within 20 s",
+      "rechecked_at": "2026-12-26T09:31Z"
+    },
+    {
+      "server": "@ankimcp/anki-mcp-server",
+      "cmd": "npx -y @ankimcp/anki-mcp-server",
+      "weekly_downloads": 2731,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "cause": "no initialize within 20 s",
+      "rechecked_at": "2026-12-26T09:31Z"
+    },
+    {
+      "server": "@arabold/docs-mcp-server",
+      "cmd": "npx -y @arabold/docs-mcp-server",
+      "weekly_downloads": 2673,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "cause": "no initialize within 20 s",
+      "rechecked_at": "2026-12-26T09:31Z"
+    },
+    {
+      "server": "@confluentinc/mcp-confluent",
+      "cmd": "npx -y @confluentinc/mcp-confluent",
+      "weekly_downloads": 2540,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "cause": "no initialize within 20 s",
+      "rechecked_at": "2026-12-26T09:31Z"
+    },
+    {
+      "server": "fetcher-mcp",
+      "cmd": "npx -y fetcher-mcp",
+      "weekly_downloads": 2534,
+      "outcome": "exited",
+      "error": "server exited while waiting for initialize (rc=1)",
+      "cause": "exits rc=1; stderr only a deprecation warning (whatwg-encoding@3.1.1)",
+      "rechecked_at": "2026-12-26T09:31Z"
+    },
+    {
+      "server": "puppeteer-mcp-server",
+      "cmd": "npx -y puppeteer-mcp-server",
+      "weekly_downloads": 2491,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "cause": "no initialize within 20 s",
+      "rechecked_at": "2026-12-26T09:31Z"
+    },
+    {
+      "server": "@sshadows/zendesk-mcp-server",
+      "cmd": "npx -y @sshadows/zendesk-mcp-server",
+      "weekly_downloads": 2327,
+      "outcome": "exited",
+      "error": "server exited while waiting for initialize (rc=1)",
+      "cause": "exits rc=1; stderr prints Zendesk env-var setup instructions (ZENDESK_SUBDOMAIN, ZENDESK_API_TOKEN or OAuth 2.1 vars)",
+      "rechecked_at": "2026-12-26T09:31Z"
+    }
+  ]
+}
