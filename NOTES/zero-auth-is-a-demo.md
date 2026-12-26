@@ -7,15 +7,15 @@ On 2026-12-20 two projects opened the same docs request within hours of each oth
 
 Both asks are reasonable: a reader wants the smallest working streamable-HTTP server in the docs. The risk is what the reader copies. A zero-auth example is fine when it is bound to loopback and guarded; pasted as a deployment recipe, it is exactly the shape of the servers our ledger records as findings.
 
-## What the 34 servers that open a port look like
+## What the 35 servers that open a port look like
 
 `data/transport_surface.json` has one row for every server in the ledger that opened a port during probing, with listen address, inbound auth, Host/Origin guard and CORS. Counts from that file:
 
 | property | servers |
 |---|---|
-| require no inbound credential | 26 of 34 (one port never answered MCP) |
-| enforce a Host/Origin guard | 13 of 34 (one of them rejects the Origin and then crashes; `kubernetes-mcp-server` checks Host on a loopback accept only and not over its non-loopback interface, so it is not counted) |
-| guard absent or not recorded | 20 of 34 |
+| require no inbound credential | 26 of 35 (one port never answered MCP) |
+| enforce a Host/Origin guard | 13 of 35 (one of them rejects the Origin and then crashes; `kubernetes-mcp-server` checks Host on a loopback accept only and not over its non-loopback interface, so it is not counted) |
+| guard absent or not recorded | 21 of 35 |
 
 Four rows show what a zero-auth example becomes in the wild — three failures and one shape to copy:
 
@@ -41,7 +41,7 @@ Keep the example safe without changing what it demonstrates:
 
 1. Bind `127.0.0.1`, never `0.0.0.0`, in the snippet.
 2. Turn on the SDK's DNS-rebinding protection with an explicit allowed-hosts and allowed-origins list (in the Python SDK, `TransportSecuritySettings` passed through the transport-security setting; our `NOTES/bind-address-is-the-policy.md` has the code paths).
-3. If a non-loopback bind is required, require an inbound bearer token first — seven of the 34 servers do (counting `mcp-teams`' bridge token): `firecrawl-mcp` and `@launchdarkly/mcp-server` are `clean` in the ledger, `@aventurevc/mcp-server` also rejects a foreign `Origin` with 403, and `@upstash/context7-mcp` checks for a credential header (presence only) while still binding all interfaces with `Access-Control-Allow-Origin: *`, `netsapiens-mcp` checks a real token on every `/mcp` call in its opt-in `MCP_TRANSPORT=http` mode while binding `0.0.0.0` with wildcard CORS, and `@azure/mcp` requires a real Entra bearer token by default on `127.0.0.1:5000` and still does after `ASPNETCORE_URLS` widens the bind.
+3. If a non-loopback bind is required, require an inbound bearer token first — eight of the 35 servers do (counting `mcp-teams`' bridge token): `firecrawl-mcp` and `@launchdarkly/mcp-server` are `clean` in the ledger, `@aventurevc/mcp-server` also rejects a foreign `Origin` with 403, and `@upstash/context7-mcp` checks for a credential header (presence only) while still binding all interfaces with `Access-Control-Allow-Origin: *`, `netsapiens-mcp` checks a real token on every `/mcp` call in its opt-in `MCP_TRANSPORT=http` mode while binding `0.0.0.0` with wildcard CORS, and `@azure/mcp` requires a real Entra bearer token by default on `127.0.0.1:5000` and still does after `ASPNETCORE_URLS` widens the bind, and `freee-mcp` 0.43.0's deployment bin `freee-remote-mcp` binds all interfaces on `PORT` but demands an HS256 bearer JWT on every `/mcp` request (`alg=none`/RS256 tokens get `500` instead of `401` — freee/freee-mcp#559).
 4. If the point is a *remote* live example with no auth, label it: anyone with the URL can call every tool, and it is for reading, not deploying.
 
 The same rule applies to READMEs that advertise `--host 0.0.0.0` as the convenient way to reach the server from another machine: that flag is a policy change, not a networking detail.

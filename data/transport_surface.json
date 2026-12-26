@@ -1,11 +1,11 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 34,
+ "audited_servers": 35,
  "by_ledger_verdict": {
   "finding": 9,
   "by_design": 8,
   "clean": 13,
-  "needs_credentials": 3,
+  "needs_credentials": 4,
   "timeout": 1
  },
  "note": "Transport exposure is judged against what the server told the user it would do. A gateway that documents listening on every interface is by_design here; a loopback-only tool that accepts a foreign Host header is a finding.",
@@ -444,6 +444,20 @@
    "ledger_verdict": "needs_credentials",
    "ledger_severity": null,
    "weekly_downloads": 59559
+  },
+  {
+   "server": "freee-mcp",
+   "ecosystem": "npm",
+   "version": "0.43.0",
+   "listen": "*:PORT (probe used PORT=3999; `freee-remote-mcp` calls `app.listen(port)` with no host and the bundle reads no HOST / bind-address variable, only PORT); non-loopback IP 169.254.114.81:3999 reachable (401 without a token)",
+   "auth": "credential_required (real HS256 bearer check on every /mcp request: no token -> 401 + WWW-Authenticate: Bearer ... resource_metadata=.../oauth-protected-resource/mcp, scope=\"mcp:read mcp:write\"; malformed token -> 401 Malformed token; wrong HS256 secret -> 401 Invalid token signature; wrong iss -> 401; missing claims -> 401; a token signed with the configured JWT_SECRET (>=32 chars enforced at startup) and sub/scope/client_id claims is accepted: initialize 200 text/event-stream, serverInfo freee 0.43.0, protocol 2025-06-18, tools/list -> 15 tools, 0 empty descriptions; oracle tools/call freee_server_info answers from the dummy token, real freee calls need the freee OAuth login; RFC 9728 /.well-known/oauth-protected-resource/mcp -> 200, /.well-known/oauth-authorization-server -> 200)",
+   "host_origin_guard": "none (no Host/Origin guard): foreign Origin http://evil.example -> 401, rebound Host rebind.evil.example -> 401, non-loopback IP -> 401 — all answered by the bearer check on every request, not an Origin guard",
+   "cors": "preflight OPTIONS /mcp with Origin http://evil.example -> 204 Allow-Methods: GET,POST,DELETE, Allow-Headers: authorization/content-type/Mcp-Session-Id/..., no Access-Control-Allow-Origin for the foreign origin (Vary: Origin); /.well-known/oauth-protected-resource/mcp sends Access-Control-Allow-Origin: *",
+   "note": "a deployment server, not a local stdio bridge: the remote bin `freee-remote-mcp` refuses to start without a 32+ char JWT_SECRET, FREEE_CLIENT_ID/SECRET and a reachable Redis, binds plain HTTP on all interfaces (no TLS option, no bind-address env — it expects a proxy in front) and demands a Bearer JWT signed HS256 with JWT_SECRET on every /mcp request. One blemish: a token whose alg is not HS256 (alg=none or RS256) gets HTTP 500 {\"error\":\"server_error\"} instead of 401 invalid_token, because those JOSE errors are not mapped to the 401 path; HS256 failures all return 401 with correct error codes. Reported upstream: freee/freee-mcp#559",
+   "evidence": "findings/freee-mcp.transport.txt, findings/freee-mcp.guard.py",
+   "ledger_verdict": "needs_credentials",
+   "ledger_severity": null,
+   "weekly_downloads": 37750
   },
   {
    "server": "@aventurevc/mcp-server",

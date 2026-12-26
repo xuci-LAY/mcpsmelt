@@ -6,6 +6,19 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
+- **Transport audit 34 → 35 servers — `freee-mcp` 0.43.0 (npm, 37,750/week) added.** Its second
+  bin `freee-remote-mcp` is a deployment server: refuses to start without a 32+ char `JWT_SECRET`,
+  freee OAuth client id/secret and Redis; binds plain HTTP on all interfaces (`PORT` only, no
+  `HOST`); demands an HS256 bearer JWT on every `/mcp` request (no token → 401 +
+  `WWW-Authenticate: Bearer resource_metadata=…`; foreign `Origin`, rebound `Host`, non-loopback
+  IP → 401; preflight 204 without ACAO for a foreign origin; RFC 9728 metadata 200). With a token
+  signed using the dummy `JWT_SECRET`: `initialize` 200, `tools/list` 15 tools, unknown tool
+  → `-32602`. `alg=none` / RS256 tokens → HTTP 500 `server_error` instead of 401 (reported:
+  freee/freee-mcp#559). Ledger verdict unchanged (`needs_credentials`); transport totals: 35
+  servers — finding 9, by_design 8, clean 13, needs_credentials 4, timeout 1; no inbound
+  credential 26 of 35, Host/Origin guard 13 of 35. Evidence:
+  `findings/freee-mcp.transport.txt`, `findings/freee-mcp.guard.py`.
+
 - **Transport audit 33 → 34 servers — `kubernetes-mcp-server` v0.2.0 (npm wrapper, 59,559/week)
   added.** HTTP mode is opt-in (`port` in the TOML config) and the default `bind_address` is
   `0.0.0.0` by design (issues #1276/#1280); the server logs a WARN about listening on all
