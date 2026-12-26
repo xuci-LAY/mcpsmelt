@@ -1,0 +1,130 @@
+{
+  "generated_at": "2026-12-26T11:42Z",
+  "method": "mcpsmelt check.py --timeout 20, 66 s wrapper cap, 10 packages in 5 parallel workers, fixed stdio client (0.25 s poll, exits reported as rc); follow-up runs with subcommand or bunx where the README asks for one",
+  "scope": "next 10 npm rows in the 94-row timeout bucket after batch 6 (skipping @contextstream/mcp-server 7,187, @sigmacomputing/slack-mcp-server 6,558, and the PyPI row ose-knowledge-mcp 1,453)",
+  "summary": {
+    "rows": 10,
+    "downloads": 3760,
+    "clean": 1,
+    "clean_downloads": 327,
+    "exited": 5,
+    "exited_downloads": 2040,
+    "timeout": 4,
+    "timeout_downloads": 1393
+  },
+  "rows": [
+    {
+      "server": "@devilsdev/rag-mcp-server",
+      "cmd": "npx -y @devilsdev/rag-mcp-server",
+      "weekly_downloads": 477,
+      "outcome": "exited",
+      "tools": 0,
+      "error": "server exited while waiting for initialize (rc=1)",
+      "cause": "npm install fails: notarget @devilsdev/rag-core@4.3.4 (dependencies pin @devilsdev/rag-core, rag-eval and rag-connectors at 4.3.4; registry latest for rag-core is 4.3.3)",
+      "rechecked_at": "2026-12-26T11:40Z"
+    },
+    {
+      "server": "@pebbletek/cribl-mcp",
+      "cmd": "npx -y @pebbletek/cribl-mcp",
+      "weekly_downloads": 430,
+      "outcome": "exited",
+      "tools": 0,
+      "error": "server exited while waiting for initialize (rc=1)",
+      "cause": "FATAL: Required environment variable CRIBL_AUTH_TYPE is not set (README also needs CRIBL_BASE_URL and cloud auth credentials)",
+      "rechecked_at": "2026-12-26T11:40Z"
+    },
+    {
+      "server": "qwksearch-mcp-server",
+      "cmd": "bunx qwksearch-mcp-server",
+      "weekly_downloads": 420,
+      "outcome": "exited",
+      "tools": 0,
+      "error": "server exited while waiting for initialize (rc=1)",
+      "cause": "README requires Bun; under Bun 1.3.3 it crashes: Cannot find module 'extract-webpage/url-to-content/url-to-content' from src/tools/extract-page.ts; under npx (node 22.24.0) no initialize within 20 s",
+      "rechecked_at": "2026-12-26T11:40Z"
+    },
+    {
+      "server": "mcp-server",
+      "cmd": "npx -y mcp-server",
+      "weekly_downloads": 392,
+      "outcome": "timeout",
+      "tools": 0,
+      "error": "timeout waiting for initialize",
+      "cause": "not a stdio server: Express HTTP on 0.0.0.0:4333, answers initialize over POST / with no auth (serverInfo Pluggable MCP Server 1.0.0; plugins echo, helloworld), Access-Control-Allow-Origin: *; tools/list answers -32601 Method not found",
+      "transport_findings": [
+        "transport.bind_all tcp/4333",
+        "transport.no_auth http://127.0.0.1:4333/",
+        "transport.cors_wildcard http://127.0.0.1:4333/"
+      ],
+      "rechecked_at": "2026-12-26T11:40Z"
+    },
+    {
+      "server": "shadcn-mcp",
+      "cmd": "npx -y shadcn-mcp",
+      "weekly_downloads": 381,
+      "outcome": "timeout",
+      "tools": 0,
+      "error": "timeout waiting for initialize",
+      "cause": "not a stdio server: Express HTTP on *:3176 (README); only /health answers 200 ({status healthy, version 1.2.0}, Access-Control-Allow-Origin: *); /, /mcp, /sse, /api, /messages, /tools answer 404 - no MCP endpoint",
+      "transport_findings": [
+        "transport.bind_all tcp/3176"
+      ],
+      "rechecked_at": "2026-12-26T11:40Z"
+    },
+    {
+      "server": "real-browser-mcp-server",
+      "cmd": "npx -y real-browser-mcp-server",
+      "weekly_downloads": 376,
+      "outcome": "exited",
+      "tools": 0,
+      "error": "server exited while waiting for initialize (rc=1)",
+      "cause": "direct run also exits rc=1 with no output; package declares engines node >=24.0.0 while this host runs 22.24.0 - cause not confirmed",
+      "rechecked_at": "2026-12-26T11:40Z"
+    },
+    {
+      "server": "@hashicorp/design-system-mcp",
+      "cmd": "npx -y @hashicorp/design-system-mcp",
+      "weekly_downloads": 349,
+      "outcome": "timeout",
+      "tools": 0,
+      "error": "timeout waiting for initialize",
+      "cause": "no initialize within 20 s, stderr empty, process alive; README and engines field require Node.js 24 or later (host 22.24.0)",
+      "rechecked_at": "2026-12-26T11:40Z"
+    },
+    {
+      "server": "@noresponse/mcp",
+      "cmd": "npx -y @noresponse/mcp start --transport stdio",
+      "weekly_downloads": 337,
+      "outcome": "exited",
+      "tools": 0,
+      "error": "server exited while waiting for initialize (rc=0)",
+      "cause": "bare binary prints USAGE (mcp start --transport stdio ...) and exits rc=0; README runs it as NORESPONSE_API_KEY=nrk_... npx -y @noresponse/mcp start and without the key it exits rc=0 silently",
+      "rechecked_at": "2026-12-26T11:40Z"
+    },
+    {
+      "server": "mulesoft-mcp-server",
+      "cmd": "npx -y mulesoft-mcp-server start",
+      "weekly_downloads": 327,
+      "outcome": "clean",
+      "tools": 21,
+      "error": null,
+      "server_info": {
+        "name": "mule-mcp",
+        "version": "1.0.0"
+      },
+      "protocol": "2025-06-18",
+      "cause": "bare command prints help and exits rc=1; with the start subcommand it answers initialize and tools/list with no credentials (21 tools: create_mule_project, generate_mule_flow, create_mcp_server, deploy_mule_application, list_applications, ...)",
+      "rechecked_at": "2026-12-26T11:40Z"
+    },
+    {
+      "server": "@xyd-js/mcp-server",
+      "cmd": "npx -y @xyd-js/mcp-server",
+      "weekly_downloads": 271,
+      "outcome": "timeout",
+      "tools": 0,
+      "error": "timeout waiting for initialize",
+      "cause": "no initialize within 20 s, no port opened; --help also hangs (killed at 30 s, rc=124); README requires a <source> OpenAPI path argument and defaults to HTTP on localhost:3000",
+      "rechecked_at": "2026-12-26T11:40Z"
+    }
+  ]
+}
