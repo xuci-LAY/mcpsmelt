@@ -628,7 +628,7 @@
    "verdict": "clean",
    "severity": "",
    "verdict_raw": "clean (probed)",
-   "note": "bare `npx -y` times out; starts with `--access-token <token> --project-ref <ref>` (dummy values were enough; v0.22.0); opens a port on startup, transport probe found nothing"
+   "note": "bare `npx -y` times out; starts with `--access-token <token> --project-ref <ref>` (dummy values were enough; v0.22.0 and v0.23.0); stdio only — no listening port seen in 20 s after initialize + tools/list (re-probed 2026-12-27; earlier \"opens a port\" was a concurrent-probe artifact)"
   },
   {
    "server": "@azure-devops/mcp",

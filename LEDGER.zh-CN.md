@@ -71,7 +71,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@pandacss/mcp@2.7.0` | 284,314 | — | won't start（未测） | 复测 2026-12-26：rc=1 —— ERR_PANDA_CONFIG_NOT_FOUND（需要 panda.config.ts） |
 | `@zereight/mcp-gitlab` | 271,298 | 40 | clean（已探针） | 裸 `npx -y` 超时；设了 `GITLAB_PERSONAL_ACCESS_TOKEN` + `GITLAB_API_URL`（假值）后握手成功（v3.4.2） |
 | `@azure/mcp` | 185,061 | 74 | clean（已探针） | 需要子命令：`npx -y @azure/mcp server start`；无 Azure 凭据也启动成功 |
-| `@supabase/mcp-server-supabase` | 179,937 | 28 | clean（已探针） | 裸 `npx -y` 超时；加 `--access-token <token> --project-ref <ref>` 可启动（假值即可；v0.22.0）；启动时会开一个端口，传输探针没发现任何问题 |
+| `@supabase/mcp-server-supabase` | 179,937 | 28 | clean（已探针） | 裸 `npx -y` 超时；加 `--access-token <token> --project-ref <ref>` 可启动（假值即可；v0.22.0 与 v0.23.0）；stdio，initialize + tools/list 后 20 秒内未见任何监听端口（2026-12-27 复测；此前“会开端口”系并发探测误记） |
 | `@azure-devops/mcp` | 146,549 | 44 | clean（已探针） | 需要 organization 参数：`npx -y @azure-devops/mcp <org>`；无 Azure DevOps 凭据也启动成功 |
 | `agentation-mcp` | 146,500 | 9 | not a finding（按设计） | 需以 `npx -y agentation-mcp server` 运行；它在 `*:4747` 开 HTTP（README 写的是仅回环），但非回环请求一律 `403 Remote access is disabled`、外来 `Origin` 也 403——是护栏而不是漏掉的默认值；实测证据见 `findings/agentation-mcp.transport.json` |
 | `@vouchington/mcp-server` | 102,110 | — | won't start（未测） | 没有 `bin` —— `could not determine executable to run` |

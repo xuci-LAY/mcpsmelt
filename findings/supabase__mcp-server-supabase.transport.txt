@@ -1,0 +1,22 @@
+@supabase/mcp-server-supabase — transport re-probe (2026-12-27, vm linux, Node 22.24.0 / npm 10.9.9)
+
+Purpose
+  The ledger note said "opens a port on startup, transport probe found nothing" (v0.22.0 batch probe,
+  2026-12-22, which recorded transport_port 54121 with zero transport findings). Re-tested whether the
+  server actually listens on any TCP port.
+
+Method (tmp/supa_probe.py, same approach as findings/mcp-teams.guard.py)
+  npx -y @supabase/mcp-server-supabase@<ver> --access-token sbp_dummy --project-ref dummyref
+  stdin=PIPE: initialize (protocol 2025-06-18) -> notifications/initialized -> tools/list
+  snapshot `ss -ltnH` before launch, then poll every 0.5 s for 20 s; report any new LISTEN socket.
+  No Origin / Host / HTTP requests sent (server never listened, so there was no HTTP surface to probe).
+
+Result
+  v0.23.0 (npm latest 2026-12-23): initialize OK, server version 0.23.0, protocol 2025-06-18, 28 tools; alive at end; new listening ports: none in 20 s.
+  v0.22.0:                         initialize OK, server version 0.22.0, protocol 2025-06-18, 28 tools; alive at end; new listening ports: none in 20 s.
+  stderr: npm update notice only; no errors.
+
+Conclusion
+  stdio-only server; no listening socket on startup in either version. The earlier transport_port 54121
+  was a concurrent-probe artifact and is not attributed to this package. Ledger note corrected
+  (verdict stays clean; counts unchanged). No upstream issue: nothing to report to the maintainer.

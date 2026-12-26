@@ -6,6 +6,17 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
+- **Ledger note corrected for `@supabase/mcp-server-supabase` (no count change).**
+  `LEDGER.md`, `LEDGER.zh-CN.md`, `data/ledger.csv`, `data/ledger.json`; evidence
+  `findings/supabase__mcp-server-supabase.transport.txt`. The note said "opens a port on
+  startup, transport probe found nothing" (batch probe 2026-12-22, `transport_port` 54121).
+  Re-probed 2026-12-27 on v0.22.0 and v0.23.0 with dummy
+  `--access-token sbp_dummy --project-ref dummyref`: `initialize` OK (protocol 2025-06-18),
+  `tools/list` → 28 tools, and `ss -ltnH` polled every 0.5 s for 20 s showed **no new
+  listening socket** in either version. The server is stdio-only; the old port number was a
+  concurrent-probe artifact. Verdict stays `clean (probed)`; counts unchanged (clean 539,
+  findings 28, untested 383).
+
 - **Transport audit 23 → 24 servers — `mcp-teams` 0.4.0 added as a clean guardrail sample
   (no ledger verdict change).** `data/transport_surface.json`, `transport_surface.py`;
   evidence `findings/mcp-teams.transport.txt` (11-row matrix),
