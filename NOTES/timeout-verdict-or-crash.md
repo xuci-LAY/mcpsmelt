@@ -58,3 +58,26 @@ With the fixed client in place, the 12 heaviest npm rows in the same 94-row `tim
 Five of the twelve (425,498 downloads/week, 75% of the sample) are in fact one-second exits. Four of them say on stderr what is missing — a config file or an API key; one says nothing. Caveat: this sandbox's npx cache was warm from earlier probes, so part of the old 35–55 s windows may have gone to a cold install; on a fresh machine a `timeout` can still be just a slow download.
 
 The ledger rows are not edited here; the re-run is recorded in `data/timeout_reprobe.json` (12 rows, 565,113 downloads/week: exited 5 / 425,498, timeout 6 / 127,759, wrapper cap 1 / 11,856).
+
+## Update (09:00 UTC) — the next 10 npm `timeout` rows: three had been answering all along
+
+Next 10 npm rows by weekly downloads (ranks 13–22 of the 94-row bucket, 53,190 downloads/week), same fixed client, 20 s handshake window, 66 s wrapper cap, five workers:
+
+| package | downloads/week | new result | what it says |
+|---|---|---|---|
+| `@auth0/auth0-mcp-server` | 9,225 | timeout (20 s) | — |
+| `@todoist/mcp` | 8,963 | exited rc=1 | `npm error could not determine executable to run` |
+| `easyeda-mcp-pro` | 7,157 | timeout (20 s) | — |
+| `@socketsecurity/mcp` | 5,635 | timeout (20 s) | — |
+| `@aleph-alpha/lib-mcp` | 4,457 | timeout (20 s) | — |
+| `brightspace-mcp-server` | 4,066 | timeout (20 s) | — |
+| `@codemem/mcp` | 3,649 | timeout (20 s) | — |
+| `@henkey/postgres-mcp-server` | 3,614 | **clean**: initialize + 18 tools | `postgresql-mcp-server` 2.0.0; without a connection string the tools answer `Blocked by PostgreSQL MCP security policy`, but the handshake works |
+| `@mermaid-lint/mcp` | 3,325 | **clean**: initialize + 5 tools | `@mermaid-lint/mcp` 0.86.2, stderr empty |
+| `@enfyra/mcp-server` | 3,099 | **clean**: initialize + 1 tool | `enfyra-mcp` 0.3.28; stderr says `Auth: Not configured`, answers anyway |
+
+Three of the ten (10,038 downloads/week) are not timeouts at all: once installed they answer `initialize` and `tools/list` inside a 20 s window — their old 40–55 s rows were a slow cold `npx` install, not a hung server. One (`@todoist/mcp`) exits rc=1 because `npx -y @todoist/mcp` has no executable named after the package. Six still had no `initialize` reply at 20 s.
+
+So the longer we look the same way: a `timeout` verdict mixes at least three kinds of rows — packages that exit at once (some saying why on stderr), packages whose launcher is a different bin or needs a runtime, and packages that are just slower than the probe window on a cold cache.
+
+The re-run is recorded in `data/timeout_reprobe2.json` (10 rows, 53,190 downloads/week: clean 3 / 10,038, exited 1 / 8,963, timeout 6 / 34,189). The ledger rows are not edited here.

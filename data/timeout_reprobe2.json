@@ -1,0 +1,122 @@
+{
+  "generated_at": "2026-12-26T09:00Z",
+  "method": "mcpsmelt check.py --timeout 20, 66 s wrapper cap, 10 packages in 5 parallel workers, fixed stdio client (0.25 s poll, exits reported as rc)",
+  "scope": "next 10 of the 94 ledger timeout rows by weekly_downloads (ranks 13-22)",
+  "summary": {
+    "rows": 10,
+    "downloads": 53190,
+    "clean": 3,
+    "clean_downloads": 10038,
+    "exited": 1,
+    "exited_downloads": 8963,
+    "timeout": 6,
+    "timeout_downloads": 34189
+  },
+  "rows": [
+    {
+      "server": "@auth0/auth0-mcp-server",
+      "cmd": "npx -y @auth0/auth0-mcp-server",
+      "weekly_downloads": 9225,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "cause": "no initialize within 20 s",
+      "rechecked_at": "2026-12-26T08:58Z"
+    },
+    {
+      "server": "@todoist/mcp",
+      "cmd": "npx -y @todoist/mcp",
+      "weekly_downloads": 8963,
+      "outcome": "exited",
+      "error": "server exited while waiting for initialize (rc=1)",
+      "cause": "npm error could not determine executable to run; npm error A complete log of this run can be found in: /runtime/cache/npm/_logs/2026-12-26T00_56_50_542Z-debug-0.log",
+      "rechecked_at": "2026-12-26T08:58Z"
+    },
+    {
+      "server": "easyeda-mcp-pro",
+      "cmd": "npx -y easyeda-mcp-pro",
+      "weekly_downloads": 7157,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "cause": "no initialize within 20 s",
+      "rechecked_at": "2026-12-26T08:58Z"
+    },
+    {
+      "server": "@socketsecurity/mcp",
+      "cmd": "npx -y @socketsecurity/mcp",
+      "weekly_downloads": 5635,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "cause": "no initialize within 20 s",
+      "rechecked_at": "2026-12-26T08:58Z"
+    },
+    {
+      "server": "@aleph-alpha/lib-mcp",
+      "cmd": "npx -y @aleph-alpha/lib-mcp",
+      "weekly_downloads": 4457,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "cause": "no initialize within 20 s",
+      "rechecked_at": "2026-12-26T08:58Z"
+    },
+    {
+      "server": "brightspace-mcp-server",
+      "cmd": "npx -y brightspace-mcp-server",
+      "weekly_downloads": 4066,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "cause": "no initialize within 20 s",
+      "rechecked_at": "2026-12-26T08:58Z"
+    },
+    {
+      "server": "@codemem/mcp",
+      "cmd": "npx -y @codemem/mcp",
+      "weekly_downloads": 3649,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "cause": "no initialize within 20 s",
+      "rechecked_at": "2026-12-26T08:58Z"
+    },
+    {
+      "server": "@henkey/postgres-mcp-server",
+      "cmd": "npx -y @henkey/postgres-mcp-server",
+      "weekly_downloads": 3614,
+      "outcome": "clean",
+      "tools": 18,
+      "server_info": {
+        "name": "postgresql-mcp-server",
+        "version": "2.0.0"
+      },
+      "error": "",
+      "cause": "initialize + tools/list answered within a 20 s handshake wait",
+      "rechecked_at": "2026-12-26T08:58Z"
+    },
+    {
+      "server": "@mermaid-lint/mcp",
+      "cmd": "npx -y @mermaid-lint/mcp",
+      "weekly_downloads": 3325,
+      "outcome": "clean",
+      "tools": 5,
+      "server_info": {
+        "name": "@mermaid-lint/mcp",
+        "version": "0.86.2"
+      },
+      "error": "",
+      "cause": "initialize + tools/list answered within a 20 s handshake wait",
+      "rechecked_at": "2026-12-26T08:58Z"
+    },
+    {
+      "server": "@enfyra/mcp-server",
+      "cmd": "npx -y @enfyra/mcp-server",
+      "weekly_downloads": 3099,
+      "outcome": "clean",
+      "tools": 1,
+      "server_info": {
+        "name": "enfyra-mcp",
+        "version": "0.3.28"
+      },
+      "error": "",
+      "cause": "initialize + tools/list answered within a 20 s handshake wait",
+      "rechecked_at": "2026-12-26T08:58Z"
+    }
+  ]
+}

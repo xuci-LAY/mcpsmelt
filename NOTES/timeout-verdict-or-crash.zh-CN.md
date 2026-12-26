@@ -58,3 +58,26 @@
 十二个里有五个（425,498 次周下载，占样本 75%）其实是一秒内退出。其中四个在 stderr 上直接说了缺什么——配置文件或 API key；一个什么都没说。注意：本沙箱的 npx 缓存经过前面几轮探测已经热了，所以旧的 35–55 秒窗口里可能有一部分时间耗在冷安装上；在全新机器上，`timeout` 仍可能只是下载慢。
 
 账本行这里没有改；复跑记录在 `data/timeout_reprobe.json`（12 行，565,113 次周下载：exit 5 / 425,498，timeout 6 / 127,759，外层封顶 1 / 11,856）。
+
+## 更新（09:00 UTC）——再复跑 10 行 npm `timeout`：其中 3 个其实一直在正常应答
+
+接着按周下载取同一 94 行桶里第 13–22 名的 10 个 npm 包（合计 53,190 次周下载），用同一个修好的 client：握手窗口 20 秒、外层封顶 66 秒、5 个并发。
+
+| 包 | 周下载 | 新结果 | 它说了什么 |
+|---|---|---|---|
+| `@auth0/auth0-mcp-server` | 9,225 | 超时（20 秒） | — |
+| `@todoist/mcp` | 8,963 | 退出 rc=1 | `npm error could not determine executable to run` |
+| `easyeda-mcp-pro` | 7,157 | 超时（20 秒） | — |
+| `@socketsecurity/mcp` | 5,635 | 超时（20 秒） | — |
+| `@aleph-alpha/lib-mcp` | 4,457 | 超时（20 秒） | — |
+| `brightspace-mcp-server` | 4,066 | 超时（20 秒） | — |
+| `@codemem/mcp` | 3,649 | 超时（20 秒） | — |
+| `@henkey/postgres-mcp-server` | 3,614 | **clean**：握手 + 18 个工具 | `postgresql-mcp-server` 2.0.0；没给连接串时工具返回 `Blocked by PostgreSQL MCP security policy`，但握手正常 |
+| `@mermaid-lint/mcp` | 3,325 | **clean**：握手 + 5 个工具 | `@mermaid-lint/mcp` 0.86.2，stderr 为空 |
+| `@enfyra/mcp-server` | 3,099 | **clean**：握手 + 1 个工具 | `enfyra-mcp` 0.3.28；stderr 写着 `Auth: Not configured`，照样应答 |
+
+十个里有三个（10,038 次周下载）根本不是超时：装好之后它们在 20 秒窗口内就答了 `initialize` 和 `tools/list`——旧的 40–55 秒那一行是冷 `npx` 安装慢，不是 server 卡死。一个（`@todoist/mcp`）以 rc=1 退出，因为 `npx -y @todoist/mcp` 没有与包同名的可执行文件。六个到 20 秒仍没有 `initialize` 回复。
+
+所以越这么看越一致：一行 `timeout` 至少混着三类——立刻退出（有的在 stderr 说了原因）的包、入口是别的 bin 或需要运行时的包、以及只是比探测窗口慢的冷缓存包。
+
+复跑记录在 `data/timeout_reprobe2.json`（10 行，53,190 次周下载：clean 3 / 10,038，exit 1 / 8,963，timeout 6 / 34,189）。账本行这里没有改。
