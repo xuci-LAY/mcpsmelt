@@ -81,3 +81,24 @@
 所以越这么看越一致：一行 `timeout` 至少混着三类——立刻退出（有的在 stderr 说了原因）的包、入口是别的 bin 或需要运行时的包、以及只是比探测窗口慢的冷缓存包。
 
 复跑记录在 `data/timeout_reprobe2.json`（10 行，53,190 次周下载：clean 3 / 10,038，exit 1 / 8,963，timeout 6 / 34,189）。账本行这里没有改。
+
+## 更新（09:30 UTC）——一个包要加 `--serve-mcp`，一个要 Zendesk 凭据，八个就是不应答
+
+接着按周下载取同一 94 行桶里第 23–32 名的 10 个 npm 包（合计 29,885 次周下载；中间跳过了 3 行，因为账本备注里已经写明原因），用同一个修好的 client：握手窗口 20 秒、外层封顶 66 秒、5 个并发。
+
+| 包 | 周下载 | 新结果 | 它说了什么 |
+|---|---|---|---|
+| `@sontoriyama/mcp-code-mode` | 6,109 | 加 `--serve-mcp` 后 **clean**：握手 + 2 个工具 | `mcp-code-mode` 2.15.0；裸跑 `npx -y @sontoriyama/mcp-code-mode` 会打印用法并以 rc=2 退出——只有传了 `--serve-mcp` 才启动 stdio 代理，约 10 秒完成握手 |
+| `@lark-project/mcp` | 2,956 | 退出 rc=0 | stderr 为空 |
+| `@codacy/codacy-mcp` | 2,765 | 超时（20 秒） | — |
+| `converse-mcp-server` | 2,759 | 超时（20 秒） | — |
+| `@ankimcp/anki-mcp-server` | 2,731 | 超时（20 秒） | — |
+| `@arabold/docs-mcp-server` | 2,673 | 超时（20 秒） | — |
+| `@confluentinc/mcp-confluent` | 2,540 | 超时（20 秒） | — |
+| `fetcher-mcp` | 2,534 | 退出 rc=1 | stderr 只有一条 deprecation 警告（`whatwg-encoding@3.1.1`） |
+| `puppeteer-mcp-server` | 2,491 | 超时（20 秒） | — |
+| `@sshadows/zendesk-mcp-server` | 2,327 | 退出 rc=1 | stderr 打印 Zendesk 环境变量说明（`ZENDESK_SUBDOMAIN`、`ZENDESK_API_TOKEN` 或 OAuth 2.1 各变量） |
+
+又一行标成 `timeout` 的其实是入口写错了：`@sontoriyama/mcp-code-mode` 加上 `--serve-mcp` 才是 MCP server。这是这个桶里一直藏着的第三类“超时”：默认命令根本不是那个 server。另一个（`@sshadows/zendesk-mcp-server`）是缺凭据退出、还在 stderr 说了出来；`@lark-project/mcp` 和 `fetcher-mcp` 退出时没给有用信息。六个到 20 秒仍没有 `initialize` 回复。
+
+复跑记录在 `data/timeout_reprobe3.json`（10 行，29,885 次周下载：clean 1 / 6,109，exit 3 / 7,817，timeout 6 / 15,959）。账本行这里没有改。
