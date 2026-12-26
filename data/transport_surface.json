@@ -1,10 +1,11 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 17,
+ "audited_servers": 19,
  "by_ledger_verdict": {
-  "finding": 5,
+  "finding": 6,
   "by_design": 8,
-  "clean": 4
+  "clean": 4,
+  "timeout": 1
  },
  "note": "Transport exposure is judged against what the server told the user it would do. A gateway that documents listening on every interface is by_design here; a loopback-only tool that accepts a foreign Host header is a finding.",
  "servers": [
@@ -59,6 +60,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 9255
+  },
+  {
+   "server": "mcp-server",
+   "ecosystem": "npm",
+   "version": "0.0.9",
+   "listen": "0.0.0.0:4333",
+   "auth": "none",
+   "host_origin_guard": "none: foreign Host + Origin accepted (initialize answered, tools/list -> -32601)",
+   "cors": "Access-Control-Allow-Origin: *",
+   "note": "HTTP-only: never completes a stdio handshake; README says 'Will run the server on port 4333' and 'CORS enabled' but not that it binds all interfaces with no auth; upstream sandy-mount/mcp-server#4",
+   "evidence": "findings/mcp-server.transport.json",
+   "ledger_verdict": "finding",
+   "ledger_severity": "medium",
+   "weekly_downloads": 392
   },
   {
    "server": "infy-mcp-playwright",
@@ -232,6 +247,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 128874
+  },
+  {
+   "server": "shadcn-mcp",
+   "ecosystem": "npm",
+   "version": "1.0.0",
+   "listen": "*:3176",
+   "auth": "not an MCP endpoint (POST /, /mcp, /sse, /messages, /health -> 404)",
+   "host_origin_guard": "not recorded",
+   "cors": "not recorded",
+   "note": "prints 'Server is running on port 3176' and a /health URL; only the all-interface bind was observed; ledger verdict stays timeout (stdio never handshakes)",
+   "evidence": "findings/shadcn-mcp.transport.json",
+   "ledger_verdict": "timeout",
+   "ledger_severity": null,
+   "weekly_downloads": 381
   }
  ]
 }

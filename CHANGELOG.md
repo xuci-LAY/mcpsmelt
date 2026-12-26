@@ -6,6 +6,24 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-26
 
+- **Transport re-verdict — `mcp-server` moved from `timeout` to `finding (medium)`; transport
+  audit 17 → 19 servers (`LEDGER.md`, `LEDGER.zh-CN.md`, `data/ledger.csv`, `data/ledger.json`,
+  `data/transport_surface.json`; evidence `findings/mcp-server.transport.json`,
+  `findings/shadcn-mcp.transport.json`).** `npx -y mcp-server` (npm 0.0.9, 392/week) never
+  completed a stdio handshake because it is not a stdio server: it is an Express app on
+  `0.0.0.0:4333` with no auth, `Access-Control-Allow-Origin: *` and no Host check (`initialize`
+  answered without credentials, foreign `Host` + `Origin` accepted, `tools/list` → -32601).
+  That is the same shape as `@modelcontextprotocol/server-pdf` (finding, medium), and its README
+  does not warn about the all-interface bind or the missing credential — reported upstream as
+  sandy-mount/mcp-server#4. `shadcn-mcp` stays `timeout`: it opens `*:3176`, but that port
+  answers 404 to POST `/`, `/mcp`, `/sse`, `/messages`, `/health`, so only `transport.bind_all`
+  was recorded. `finding` 25 → **26** (medium 15 → **16**; 2,827,979/week, 6.1%), `timeout`
+  23 → **22** (79,495/week, 2.2%), untested 385 → **384** (39.1%; 7,785,577/week, 16.7%);
+  `clean` 540, `by_design` 30, `needs_credentials` 179, `won't start` 183 and `does not exist` 1
+  unchanged. Transport audit (`transport_surface.py`): 19 servers — 6 finding, 8 by_design,
+  4 clean, 1 timeout; `mcpsmelt-mcp`'s `transport_surface` now accepts `timeout` as a verdict
+  filter. `data/evidence_pack.json` was regenerated as well (20 → 21 entries: the earlier
+  `@push-based/angular-toolkit-mcp` finding had never been added to it).
 - **Fourth timeout re-verdict — 8 more `timeout` rows written back (`LEDGER.md`, `LEDGER.zh-CN.md`,
   `data/ledger.csv`, `data/ledger.json`; evidence `data/timeout_reprobe12.json`).** Twelve more npm
   `timeout` rows that had not been re-run were given a 90-second window. Four became `clean`:

@@ -26,7 +26,7 @@
 
 直到 2026-12-26，我们的 stdio client 都会在 `queue.Queue.get()` 里等到整个探测窗口结束，然后抛 `timeout waiting for initialize`，期间不再看子进程是否还活着。于是第一秒就以 rc=1 退出的进程，被记成了 30–90 秒后的超时。`client.py` 的修法是按 0.25 秒切片轮询，先排空读线程已经入队的回复，进程一没立刻抛 `server exited while waiting for initialize (rc=1)`。`uvx django-mcp-server` 现在 0.5 秒返回，而不是 38 秒。
 
-写这篇笔记时账本里有 94 行 `timeout`（981 行的 9.6%，717,784 次周下载）；2026-12-26 四轮写回之后是 23 行（2.3%，79,887/周）。同样的提醒适用于它们：timeout 是探测结果，不是诊断。有空时会复跑最重的那些；`@smartbear/mcp`（装不上）和 `@phantom/mcp-server`（冷安装慢）就是复跑后结论改变的两个。
+写这篇笔记时账本里有 94 行 `timeout`（981 行的 9.6%，717,784 次周下载）；2026-12-26 四轮写回、再加上后来一次传输层改判（`mcp-server`，见本文末尾）之后是 22 行（2.2%，79,495/周）。同样的提醒适用于它们：timeout 是探测结果，不是诊断。有空时会复跑最重的那些；`@smartbear/mcp`（装不上）和 `@phantom/mcp-server`（冷安装慢）就是复跑后结论改变的两个。
 
 ## 该拿走什么
 
@@ -312,3 +312,5 @@
 | `zan-mcp-server` | 212 | 90 秒 + 60 秒均 timeout | stderr 空 |
 
 八行改了判定（合计 5,262 周下载：`clean` +4 / 3,642，`won't start` +3 / 1,620，`needs_credentials` +1 / 136）。记录在 `data/timeout_reprobe12.json`。写回后账本剩 23 行 `timeout`（2.3%，79,887/周）、385 行未测（39.2%，7,785,969/周）。这两个开了 HTTP 端口的暂不计入 finding：stdio 探针没完成握手，transport 审计单独放在 `data/transport_surface.json`。
+
+**更新（2026-12-26 19:45 UTC）—— 其中一个后来还是记成了 finding。** `mcp-server`（npm 0.0.9）没完成 stdio 握手，是因为它本来就不是 stdio server：`npx -y mcp-server` 是一个 Express 应用，开在 `0.0.0.0:4333`，无鉴权、`Access-Control-Allow-Origin: *`、不校验 Host。这跟 `@modelcontextprotocol/server-pdf`（finding，medium）是同一种形态，而它的 README（"Will run the server on port 4333"、"CORS enabled"）并没有提醒会监听所有网卡、也不要求任何凭据。于是把它从 `timeout` 改判为 **finding (medium)**，并向上游报告：[sandy-mount/mcp-server#4](https://github.com/sandy-mount/mcp-server/issues/4)。`shadcn-mcp` 保持 `timeout`：它开了 `*:3176`，但该端口对所有 JSON-RPC 路径一律 404，只记了 bind。`mcp-server` 与 `shadcn-mcp` 已加入 `data/transport_surface.json`（审计 server 17 → 19；按账本判定为 6 finding、8 by_design、4 clean、1 timeout）。账本现有 26 条 finding（16 medium）、22 行 `timeout`（2.2%，79,495/周）、384 行未测（39.1%，7,785,577/周）。

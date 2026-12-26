@@ -637,7 +637,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `recipe-finder-ai-mcp` | 9 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `raycast-mcp-server` | 65 | — | won't start（未测） | 加载即崩——`ERR_MODULE_NOT_FOUND`（缺 `dist/tools.js`） |
 | `puppeteer-mcp-claude` | 860 | — | won't start（未测） | 打印安装指引（install.ps1 / installer）后退出，未启动 MCP server |
-| `shadcn-mcp` | 381 | — | timeout（未测） | 2026-12-26 复跑（90 秒窗口 + 缓存热后 60 秒）：stdio 无握手；等待期间进程监听 *:3176（transport.bind_all medium；findings/shadcn-mcp.check.json） |
+| `shadcn-mcp` | 381 | — | timeout（未测） | 2026-12-26 复跑（90 秒窗口 + 缓存热后 60 秒）：stdio 无握手；等待期间进程监听 *:3176（transport.bind_all medium；findings/shadcn-mcp.check.json）；该端口对 POST /、/mcp、/sse、/messages、/health 均 404，不是 MCP 端点 |
 | `renovate-mcp` | 1,819 | 19 | clean（已探针） | 2026-12-26 复跑（90 秒窗口）：stdio → 19 个工具（3.2.0） |
 | `sonos-ts-mcp` | 91 | 60 | **finding (medium)** | 未知工具 `tools/call` 返回**成功**结果，文本 `Unknown tool: …`——无 `isError`、非 `-32602`（Case 007 模式）；npm 元数据无仓库地址——见 `findings/sonos-ts-mcp.check.json` |
 | `komodo-mcp-server` | 667 | 88 | clean（已探测） | |
@@ -788,7 +788,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@abhaybabbar/retellai-mcp-server` | 405 | 0 | needs credentials（未测） | 握手前退出：`RETELL_API_KEY environment variable is required` |
 | `slite-mcp-server` | 403 | 0 | needs credentials（未测） | 握手前退出：`Slite API key not provided. Please either pass it as an argument --api-key=$KEY or set the SLITE_API_KEY environment variable.` |
 | `@takuhon/mcp` | 395 | 0 | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
-| `mcp-server` | 392 | 0 | timeout（未测） | 2026-12-26 复跑（90 秒窗口 + 缓存热后 60 秒）：stdio 无握手；进程监听 0.0.0.0:4333，HTTP 上无需任何凭据即可答 initialize 且 ACAO *（transport：bind_all/no_auth/cors_wildcard，medium；findings/mcp-server.check.json） |
+| `mcp-server` | 392 | 0 | **finding (medium)** | *监听 0.0.0.0:4333、无鉴权、ACAO: \*、接受外来 Host；纯 HTTP（答 `initialize`，`tools/list` → -32601），stdio 永不握手* —— 见 `findings/mcp-server.transport.json`；上游 issue sandy-mount/mcp-server#4 |
 | `@topolo/mcp` | 390 | 0 | needs credentials（未测） | 握手前退出：`TopoloMCP: no Topolo credential. Run 'topolo auth login', or set TOPOLO_API_KEY / TOPOLO_ACCESS_TOKEN.` |
 | `@clearlist/mcp-server` | 387 | 31 | clean（已探测） |  |
 | `real-browser-mcp-server` | 376 | — | won't start（未测） | 复测 2026-12-26：rc=1 无输出；声明 engines node >=24.0.0，宿主是 22.24 —— 原因未确认 |

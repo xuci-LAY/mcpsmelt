@@ -39,7 +39,7 @@ Join to weekly downloads (`data/annotation_weight.json`, 504 servers with a down
 - Tool names are not a specification. `generate_*` and `render_*` are often pure, and mutating tools can have noun names. Nothing in the flagged set was called; a hint that disagrees with a name is a reason to look, not a finding.
 - A hint is a server's self-report about itself. `readOnlyHint: true` is the server asking a client to skip the confirmation dialog; it is exactly the field a careless or over-optimistic author fills in wrong.
 - The contradiction count covers the 541 servers that returned a tool list in our probes. It says nothing about servers outside that sample, and nothing about what a particular client does with the fields afterwards — the three issues above are the place to read about that.
-- Nothing here is a grade. The 25 findings with evidence live in `LEDGER.md`.
+- Nothing here is a grade. The 26 findings with evidence live in `LEDGER.md`.
 
 ## Reproduce
 

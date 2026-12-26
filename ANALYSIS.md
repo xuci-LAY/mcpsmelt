@@ -1,4 +1,4 @@
-# 980 MCP servers, 25 findings, four patterns
+# 980 MCP servers, 26 findings, four patterns
 
 中文版：[`ANALYSIS.zh-CN.md`](ANALYSIS.zh-CN.md)
 
@@ -11,26 +11,26 @@ verdict, a raw JSON-RPC transcript and a one-command repro in this repository.
 | verdict | servers |
 |---|---:|
 | clean (probed) | 540 |
-| **finding — medium** | **15** |
+| **finding — medium** | **16** |
 | **finding — low** | **10** |
-| not a finding (by design) | 29 |
-| untested (179 needs credentials · 183 won't start · 23 timeout) | 385 |
+| not a finding (by design) | 30 |
+| untested (179 needs credentials · 183 won't start · 22 timeout) | 384 |
 | does-not-exist row | 1 |
 | **total rows / real servers** | **981 / 980** |
 
 - Packages were taken from npm and PyPI by **real weekly downloads** (median 2,731; combined
   listed weekly downloads 46.6M; the top 10 packages account for 66% of that sum).
-- The 25 findings sit on packages totalling **2.83M weekly downloads**. One package
+- The 26 findings sit on packages totalling **2.83M weekly downloads**. One package
   (`@modelcontextprotocol/server-pdf`, 2.7M/week) accounts for 96% of that reach.
 - Machine-readable copies: [`data/ledger.csv`](data/ledger.csv) and
   [`data/ledger.json`](data/ledger.json); regenerate with `python3 export_ledger.py`.
 
-## The 25 findings by pattern
+## The 26 findings by pattern
 
 | pattern | findings | severity | combined weekly downloads |
 |---|---:|---|---:|
 | 1. Unknown tool answered without a protocol error | 13 | 13 medium | 53,545 |
-| 2. Network exposure on the default setup | 5 | 2 medium, 3 low | 2,748,468 |
+| 2. Network exposure on the default setup | 6 | 3 medium, 3 low | 2,748,860 |
 | 3. Empty tool descriptions | 6 | 6 low (79 tools affected) | 21,668 |
 | 4. Malformed input schema | 1 | 1 low (31 tools affected) | 3,906 |
 
@@ -69,7 +69,7 @@ Four of these thirteen publish no usable source repository (bitrix24-tasks-mcp-s
 `@edgescaleai/cube-mcp` (404), `@noves/noves-mcp-server`, `sonos-ts-mcp`), so there is no
 upstream issue to open — the evidence is in `findings/<slug>.check.json`.
 
-### 2. Network exposure on the default setup — 5 servers
+### 2. Network exposure on the default setup — 6 servers
 
 This group matters disproportionately because its reach is 2.75M weekly downloads.
 
@@ -80,6 +80,7 @@ This group matters disproportionately because its reach is 2.75M weekly download
 | `nextcloud-mcp-server` (PyPI) | 14,337 | the MCP app binds `127.0.0.1:8000`, but the `run` command also opens a Prometheus metrics server on **`0.0.0.0:9090`** with no auth (19 KB, per-tool call counts). |
 | `threejs-devtools-mcp` | 9,255 | stdio mode starts a devtools bridge with `httpServer.listen(port)` (no host → binds all interfaces) and no Host/Origin check or token. Reported: threejs-devtools-mcp#11. |
 | `infy-mcp-playwright` | 121 | the npm bin is not a stdio MCP server at all: it runs an Express app on **`0.0.0.0:3000`** with no auth, and `POST /run-test` drives a real browser. Reported: Infy_mcp_playwright#2. |
+| `mcp-server` (npm, HTTP-only) | 392 | `npx -y mcp-server` puts an Express app on **`0.0.0.0:4333`** with no auth, `Access-Control-Allow-Origin: *` and no Host check (foreign `Host` + `Origin` answered); `initialize` returns 200 without credentials, `tools/list` → -32601. Reported: sandy-mount/mcp-server#4. |
 
 ### 3. Empty tool descriptions — 6 servers, 79 tools
 
@@ -252,10 +253,10 @@ pretty printing; this measures the saved replies, not a benchmark.
 
 ## When a server opens a port: 17 transport surfaces
 
-Some MCP servers do not stop at stdio: they start an HTTP, SSE, WebSocket or metrics listener on the side. For the 17 servers where probing saw a port open, [`data/transport_surface.json`](data/transport_surface.json) (`python3 transport_surface.py`) records what was bound and what it accepted. The verdict is judged against what the server documents: a proxy that advertises `--host 0.0.0.0` is by_design, a loopback tool that answers a foreign `Host` header is a finding.
+Some MCP servers do not stop at stdio: they start an HTTP, SSE, WebSocket or metrics listener on the side. For the 19 servers where probing saw a port open, [`data/transport_surface.json`](data/transport_surface.json) (`python3 transport_surface.py`) records what was bound and what it accepted. The verdict is judged against what the server documents: a proxy that advertises `--host 0.0.0.0` is by_design, a loopback tool that answers a foreign `Host` header is a finding.
 
-- 17 servers opened a port: **5 finding, 8 by_design, 4 clean**.
-- **15 of 17 required no inbound credential.** The only two that did (`firecrawl-mcp`, `@launchdarkly/mcp-server`, both loopback) are clean.
+- 19 servers opened a port: **6 finding, 8 by_design, 4 clean, 1 timeout** (`shadcn-mcp` opens `*:3176` but that port answers 404 to JSON-RPC).
+- **16 of 19 required no inbound credential.** Two did (`firecrawl-mcp`, `@launchdarkly/mcp-server`, both loopback) and are clean; the last one, `shadcn-mcp`, never answered an MCP request on its port, so it was not recorded either way.
 - A Host/Origin guard was observed on 6 servers; 10 had none (or it was not recorded); 1 not applicable.
 - None of the 5 findings had a Host/Origin guard, and together they carry **2.75M weekly downloads** — 2.70M of that is `@modelcontextprotocol/server-pdf`.
 - The by_design group is mostly gateways and adapters (`mcp-proxy` npm and PyPI, `mcpo`, `supergateway`, `markitdown-mcp`, `@llmindset/hf-mcp-server`, `agentation-mcp`, `@letoribo/mcp-graphql-enhanced`) that bind all interfaces on purpose. Two of them still deserve a second look: `mcpo` reflects any Origin with `Allow-Credentials: true`, and `@letoribo/mcp-graphql-enhanced` has a Host/Origin guard on loopback but drops it when `PORT` moves it to `0.0.0.0`.
@@ -336,7 +337,7 @@ has one row per server (`server, ecosystem, weekly_downloads, tools, verdict, se
 ## What this is not
 
 A "clean" verdict only means the probes in [`probes.py`](probes.py) did not fire on that
-package on that day — it is not a security certificate, and 385 packages could not be tested
+package on that day — it is not a security certificate, and 384 packages could not be tested
 at all (they are listed as untested, never as clean). Weekly downloads are a popularity proxy,
 not a user count, and this snapshot will age. Raw transcripts, including the failures and the
 retractions, stay in the repository so anyone can check the claims.

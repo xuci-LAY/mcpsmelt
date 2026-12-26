@@ -30,7 +30,7 @@ INSTRUCTIONS = (
     "through the same local read-only probe harness. 'clean' means no probe fired, NOT that "
     "the server is certified safe. Findings carry a repro and a raw JSON-RPC transcript in "
     "findings/. Use lookup_server first; get_evidence for the raw transcript. "
-    "transport_surface returns listen address, auth, Host/Origin guard and CORS for the 17 servers that opened a port. "
+    "transport_surface returns listen address, auth, Host/Origin guard and CORS for the 19 servers that opened a port. "
     "download_rank_gap summarises the npm and PyPI top-download lists: how many servers were probed, how much download share they carry, and what kind of packages the unprobed remainder is."
 )
 
@@ -499,8 +499,8 @@ def tool_transport_surface(args):
     servers = data.get("servers", [])
     name = _norm(args.get("name"))
     verdict = _norm(args.get("verdict"))
-    if verdict and verdict not in ("finding", "by_design", "clean"):
-        raise ToolError("'verdict' must be one of: finding, by_design, clean")
+    if verdict and verdict not in ("finding", "by_design", "clean", "timeout"):
+        raise ToolError("'verdict' must be one of: finding, by_design, clean, timeout")
     out = []
     for s in servers:
         if name and name not in _norm(s.get("server")):
@@ -607,12 +607,12 @@ TOOLS = [
     {
         "name": "transport_surface",
         "title": "Transport surface of servers that opened a port",
-        "description": "For the 17 servers where probing saw an HTTP/SSE/bridge/metrics port open: listen address, inbound auth, Host/Origin guard, CORS, ledger verdict. Filter by package name substring or verdict (finding | by_design | clean).",
+        "description": "For the 19 servers where probing saw an HTTP/SSE/bridge/metrics port open: listen address, inbound auth, Host/Origin guard, CORS, ledger verdict. Filter by package name substring or verdict (finding | by_design | clean | timeout).",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "name": {"type": "string", "description": "Substring of the package name, e.g. 'server-pdf' or 'mcp-proxy'."},
-                "verdict": {"type": "string", "enum": ["finding", "by_design", "clean"]},
+                "verdict": {"type": "string", "enum": ["finding", "by_design", "clean", "timeout"]},
             },
             "additionalProperties": False,
         },

@@ -639,7 +639,7 @@ loopback SSRF · canary leak.
 | `recipe-finder-ai-mcp` | 9 | — | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
 | `raycast-mcp-server` | 65 | — | won't start (not tested) | crashes on load — `ERR_MODULE_NOT_FOUND` for `dist/tools.js` |
 | `puppeteer-mcp-claude` | 860 | — | won't start (not tested) | prints install instructions (install.ps1 / installer) and exits instead of starting an MCP server |
-| `shadcn-mcp` | 381 | — | timeout (not tested) | recheck 2026-12-26 (90 s window + 60 s warm retry): no stdio handshake; process listens on *:3176 while waiting (transport.bind_all medium; findings/shadcn-mcp.check.json) |
+| `shadcn-mcp` | 381 | — | timeout (not tested) | recheck 2026-12-26 (90 s window + 60 s warm retry): no stdio handshake; process listens on *:3176 while waiting (transport.bind_all medium; findings/shadcn-mcp.check.json); port answers 404 to POST /, /mcp, /sse, /messages, /health — not an MCP endpoint |
 | `renovate-mcp` | 1,819 | 19 | clean (probed) | recheck 2026-12-26 (90 s window): stdio → 19 tools (3.2.0) |
 | `sonos-ts-mcp` | 91 | 60 | **finding (medium)** | unknown tool `tools/call` returns a **success** result with text `Unknown tool: …` — no `isError`, not `-32602` (Case 007 pattern); npm metadata has no repository — see `findings/sonos-ts-mcp.check.json` |
 | `komodo-mcp-server` | 667 | 88 | clean (probed) | |
@@ -790,7 +790,7 @@ loopback SSRF · canary leak.
 | `@abhaybabbar/retellai-mcp-server` | 405 | 0 | needs credentials (not tested) | exits before handshake: `RETELL_API_KEY environment variable is required` |
 | `slite-mcp-server` | 403 | 0 | needs credentials (not tested) | exits before handshake: `Slite API key not provided. Please either pass it as an argument --api-key=$KEY or set the SLITE_API_KEY environment variable.` |
 | `@takuhon/mcp` | 395 | 0 | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
-| `mcp-server` | 392 | 0 | timeout (not tested) | recheck 2026-12-26 (90 s window + 60 s warm retry): no stdio handshake; process opens 0.0.0.0:4333 and answers `initialize` over HTTP with no credential and ACAO * (transport: bind_all/no_auth/cors_wildcard, medium; findings/mcp-server.check.json) |
+| `mcp-server` | 392 | 0 | **finding (medium)** | *listens on 0.0.0.0:4333, no auth, ACAO: \*, accepts a foreign Host; HTTP-only (`initialize` answered, `tools/list` → -32601), stdio never handshakes* — see `findings/mcp-server.transport.json`; upstream issue sandy-mount/mcp-server#4 |
 | `@topolo/mcp` | 390 | 0 | needs credentials (not tested) | exits before handshake: `TopoloMCP: no Topolo credential. Run 'topolo auth login', or set TOPOLO_API_KEY / TOPOLO_ACCESS_TOKEN.` |
 | `@clearlist/mcp-server` | 387 | 31 | clean (probed) |  |
 | `real-browser-mcp-server` | 376 | — | won't start (not tested) | recheck 2026-12-26: exits rc=1, no output; declares engines node >=24.0.0, host has 22.24 — cause not confirmed |

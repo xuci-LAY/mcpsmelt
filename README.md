@@ -31,17 +31,17 @@ the same local, read-only probe harness. Every verdict has a replayable transcri
 | verdict 判定 | servers | 说明 |
 |---|---:|---|
 | **clean (probed)** · 干净 | **540** | probes ran, nothing fired · 探针全过（不等于"安全"） |
-| **finding — medium** | **15** | reproducible defect with real impact · 可复现、有实际影响 |
+| **finding — medium** | **16** | reproducible defect with real impact · 可复现、有实际影响 |
 | **finding — low** | **10** | hygiene / contract issues · 规范或描述问题 |
 | **not a finding (by design)** | **30** | behaves as its schema says · 按设计行事 |
-| **untested** · 未测成 | **385** | 179 needs credentials · 183 won't start · 23 timeout |
+| **untested** · 未测成 | **384** | 179 needs credentials · 183 won't start · 22 timeout |
 
 Full table: [`LEDGER.md`](LEDGER.md) · [`LEDGER.zh-CN.md`](LEDGER.zh-CN.md).
 Raw evidence: [`findings/`](findings/). Two deep dives: [`CASES.md`](CASES.md).
 
 Machine-readable: [`data/ledger.csv`](data/ledger.csv) · [`data/ledger.json`](data/ledger.json) (regenerate with `python3 export_ledger.py`). Pattern write-up: [`ANALYSIS.md`](ANALYSIS.md) · [`ANALYSIS.zh-CN.md`](ANALYSIS.zh-CN.md). Tool-surface counts (541 servers, 20,334 tools): [`data/tool_surface.json`](data/tool_surface.json) (`python3 tool_surface.py`). Protocol, capabilities and tool-hint counts: [`data/capability_surface.json`](data/capability_surface.json) (`python3 capability_surface.py`); download-weighted annotation coverage: [`data/annotation_weight.json`](data/annotation_weight.json) (`python3 annotation_weight.py`). Server-provided `instructions` counts: [`data/instructions_surface.json`](data/instructions_surface.json) (`python3 instructions_surface.py`). What servers call themselves in `initialize` (`serverInfo`, 544 replies): [`data/serverinfo_surface.json`](data/serverinfo_surface.json) (`python3 serverinfo_surface.py`). Do tool names agree with `readOnlyHint`? [`data/annotation_plausibility.json`](data/annotation_plausibility.json) (`python3 annotation_plausibility.py`). Input-schema counts (81,041 parameters): [`data/schema_surface.json`](data/schema_surface.json) (`python3 schema_surface.py`). `tools/list` payload size: [`data/list_payload.json`](data/list_payload.json) (`python3 list_payload.py`). Note: [`NOTES/annotations-and-instructions.md`](NOTES/annotations-and-instructions.md) · [中文](NOTES/annotations-and-instructions.zh-CN.md). More data notes (index: [`NOTES/README.md`](NOTES/README.md)): download-rank gap [`data/top_coverage.json`](data/top_coverage.json) (`python3 top_coverage.py`) · PyPI top list [`data/pypi_coverage.json`](data/pypi_coverage.json) (`python3 pypi_coverage.py`) · transport surfaces [`data/transport_surface.json`](data/transport_surface.json) (`python3 transport_surface.py`).
 
-**What the 25 findings look like · 25 个问题长什么样**
+**What the 26 findings look like · 26 个问题长什么样**
 
 - **Case 007 — thirteen servers, one broken contract** (~53.5k downloads/week combined): an
   unknown tool name is answered with a *successful* `tools/call` instead of a JSON-RPC error.
@@ -53,7 +53,9 @@ Machine-readable: [`data/ledger.csv`](data/ledger.csv) · [`data/ledger.json`](d
 - **Transport**: `@modelcontextprotocol/server-pdf` (2.7M/week) binds `0.0.0.0:3001` with no
   auth and `Access-Control-Allow-Origin: *`; `infy-mcp-playwright` starts an unauthenticated
   Express API on `0.0.0.0:3000`; `nextcloud-mcp-server` exposes metrics on `0.0.0.0:9090`;
-  `lark-mcp` and `threejs-devtools-mcp` accept cross-origin / all-interface connections.
+  `lark-mcp` and `threejs-devtools-mcp` accept cross-origin / all-interface connections;
+  `mcp-server` (npm, 0.0.9) binds `0.0.0.0:4333` with no auth and `Access-Control-Allow-Origin: *`
+  and accepts a foreign `Host` (upstream: sandy-mount/mcp-server#4).
 
 ---
 
@@ -62,14 +64,14 @@ Machine-readable: [`data/ledger.csv`](data/ledger.csv) · [`data/ledger.json`](d
 Every confirmed defect goes to the maintainer first, one report per repo, with the request,
 the response and the smallest repro. No grades, no drive-by PRs.
 
-**EN** — 7 upstream reports: 5 issues + 1 patch PR still open with zero replies so far;
-1 issue (ext-apps#912, with its patch PR #913) was closed by a maintainer on 2026-12-25
-with `main` and npm 2.2.0 unchanged; 1 was fixed and closed by the maintainer; 3 early reports were **retracted by us** after
-finding the cause was a stale npm mirror on our probe machine, not the package (we left a
-public correction on each).
+**EN** — 10 upstream reports: 8 issues still open with no reply so far; 1 issue
+(ext-apps#912, with its patch PR #913) was closed by a maintainer on 2026-12-25
+with `main` and npm 2.2.0 unchanged; 1 issue (poe-code#805) was fixed and closed by the
+maintainer; 3 early reports were **retracted by us** after finding the cause was a stale
+npm mirror on our probe machine, not the package (we left a public correction on each).
 
-**中文** — 给上游发了 7 条：5 个 issue + 1 个修法 PR 仍开着、0 回复；ext-apps#912（连同 PR #913）
-被维护者于 2026-12-25 关闭，但 `main` 与 npm 2.2.0 未见改动；1 条被维护者修掉并关闭；
+**中文** — 给上游发了 10 条：8 个 issue 仍开着、暂无回复；ext-apps#912（连同修法 PR #913）
+被维护者于 2026-12-25 关闭，但 `main` 与 npm 2.2.0 未见改动；1 条（poe-code#805）被维护者修掉并关闭；
 另有 3 条早期报告**由我们自己公开撤回**——根因是我们探测机的 npm 镜像过期，不是人家的包，每条下面都留了更正说明。
 
 | upstream | what | status |
@@ -80,6 +82,9 @@ public correction on each).
 | [`DmitriyGolub/threejs-devtools-mcp#11`](https://github.com/DmitriyGolub/threejs-devtools-mcp/issues/11) | bridge listens on all interfaces, no Origin check | OPEN |
 | [`sujeet0414/Infy_mcp_playwright#2`](https://github.com/sujeet0414/Infy_mcp_playwright/issues/2) | unauthenticated Express API on `0.0.0.0:3000` | OPEN |
 | [`timjuenemann/wikipedia-mcp#1`](https://github.com/timjuenemann/wikipedia-mcp/issues/1) | both tools ship empty descriptions | OPEN |
+| [`SmartBear/smartbear-mcp#829`](https://github.com/SmartBear/smartbear-mcp/issues/829) | `npx @smartbear/mcp` cannot install: `@amplitude/analytics-core@2.69.0` does not exist (ETARGET) | OPEN |
+| [`reaatech/media-pipeline-mcp#157`](https://github.com/reaatech/media-pipeline-mcp/issues/157) | npm bin exits 0 without speaking MCP (`isMainModule` compares the wrong argv entry) | OPEN |
+| [`sandy-mount/mcp-server#4`](https://github.com/sandy-mount/mcp-server/issues/4) | `mcp-server` 0.0.9 binds `0.0.0.0:4333` with no auth and `Access-Control-Allow-Origin: *` | OPEN |
 | [`poe-platform/poe-code#805`](https://github.com/poe-platform/poe-code/issues/805) | `tiny-http-mcp-server@0.1.138` uninstallable (dependency alias 404) | **fixed & closed completed**; 0.1.141 re-tested clean |
 
 ---
@@ -177,7 +182,7 @@ harness 没人敢信。如果真有烂的地方，那它就在没人拿 CI 跑�
 - [x] harness: handshake, tool enumeration, 6 probe families + transport probes, replayable transcripts · 握手、枚举、探针、可重放报文
 - [x] ranking: the most-installed MCP servers by real download counts · 按真实下载量排名 → `data/top-mcp-npm.csv` (npm), `data/top-mcp-pypi.csv` (PyPI)
 - [x] ledger: 980 servers with verdict + evidence · 账本 → [`LEDGER.md`](LEDGER.md)
-- [x] upstream reports: 6 issues + 1 patch PR, 1 fix landed, 3 false alarms retracted · 7 条上游报告，1 条已修，3 条主动撤回
+- [x] upstream reports: 9 issues + 1 patch PR, 1 fix landed, 3 false alarms retracted · 10 条上游报告，1 条已修，3 条主动撤回
 - [ ] more upstream fixes: hand over the remaining finding write-ups · 把剩余问题的报告递出去
 - [x] `mcpsmelt` as an MCP server, so an agent can check a tool before handing it its keys · 让 agent 先验矿再交钥匙 → [`mcp_server.py`](mcp_server.py)
 
@@ -185,9 +190,9 @@ harness 没人敢信。如果真有烂的地方，那它就在没人拿 CI 跑�
 
 ## Use the ledger from your agent · 让 agent 先查账本
 
-**EN** — `mcp_server.py` is a zero-dependency MCP server (stdio) over the same ledger, so an agent can check a server **before** installing it or handing over keys. Seven read-only tools: `ledger_summary`, `lookup_server`, `search_servers`, `list_findings`, `get_evidence` (findings detail + raw JSON-RPC transcript), `transport_surface` (listen address, auth, Host/Origin guard and CORS for the 17 servers that opened a port), and `download_rank_gap` (how much of the npm top 100 and PyPI top 83 download lists was actually probed, and what the unprobed remainder is). It lists no credentials, launches nothing, and only reads `data/ledger.json`, `data/transport_surface.json`, `data/top_coverage.json`, `data/pypi_coverage.json`, `data/evidence_pack.json` and `findings/`.
+**EN** — `mcp_server.py` is a zero-dependency MCP server (stdio) over the same ledger, so an agent can check a server **before** installing it or handing over keys. Seven read-only tools: `ledger_summary`, `lookup_server`, `search_servers`, `list_findings`, `get_evidence` (findings detail + raw JSON-RPC transcript), `transport_surface` (listen address, auth, Host/Origin guard and CORS for the 19 servers that opened a port), and `download_rank_gap` (how much of the npm top 100 and PyPI top 83 download lists was actually probed, and what the unprobed remainder is). It lists no credentials, launches nothing, and only reads `data/ledger.json`, `data/transport_surface.json`, `data/top_coverage.json`, `data/pypi_coverage.json`, `data/evidence_pack.json` and `findings/`.
 
-**中文** — `mcp_server.py` 是一个零依赖的 MCP server（stdio），直接读同一本账：让 agent 在**安装或交钥匙之前**先查一下。七个只读工具：`ledger_summary`、`lookup_server`、`search_servers`、`list_findings`、`get_evidence`（发现详情 + 原始 JSON-RPC 报文）、`transport_surface`（17 个开过端口的 server 的监听地址、鉴权、Host/Origin 守卫与 CORS）、`download_rank_gap`（npm 前 100 与 PyPI 前 83 下载榜里实际测过多少、未测的剩下什么）。不需要任何凭据，不拉起别的进程，只读 `data/ledger.json`、`data/transport_surface.json`、`data/top_coverage.json`、`data/pypi_coverage.json`、`data/evidence_pack.json` 和 `findings/`。
+**中文** — `mcp_server.py` 是一个零依赖的 MCP server（stdio），直接读同一本账：让 agent 在**安装或交钥匙之前**先查一下。七个只读工具：`ledger_summary`、`lookup_server`、`search_servers`、`list_findings`、`get_evidence`（发现详情 + 原始 JSON-RPC 报文）、`transport_surface`（19 个开过端口的 server 的监听地址、鉴权、Host/Origin 守卫与 CORS）、`download_rank_gap`（npm 前 100 与 PyPI 前 83 下载榜里实际测过多少、未测的剩下什么）。不需要任何凭据，不拉起别的进程，只读 `data/ledger.json`、`data/transport_surface.json`、`data/top_coverage.json`、`data/pypi_coverage.json`、`data/evidence_pack.json` 和 `findings/`。
 
 ```json
 {
@@ -230,7 +235,7 @@ copy a Markdown report or a GitHub issue template. It never calls a real tool.
 - [`CASES.md`](CASES.md) · [`CASES.zh-CN.md`](CASES.zh-CN.md) — Case 001–008, each with a one-command repro
 - [`LEDGER.md`](LEDGER.md) · [`LEDGER.zh-CN.md`](LEDGER.zh-CN.md) — every audited server, verdict and note; machine-readable copies in [`data/ledger.csv`](data/ledger.csv) / [`data/ledger.json`](data/ledger.json)
 - [`mcp_server.py`](mcp_server.py) — the ledger as an MCP server: `ledger_summary`, `lookup_server`, `search_servers`, `list_findings`, `get_evidence`, `transport_surface`, `download_rank_gap`
-- [`ANALYSIS.md`](ANALYSIS.md) · [`ANALYSIS.zh-CN.md`](ANALYSIS.zh-CN.md) — the 25 findings grouped into four patterns (13 unknown-tool-as-result, 5 network exposure, 6 empty descriptions, 1 malformed schema)
+- [`ANALYSIS.md`](ANALYSIS.md) · [`ANALYSIS.zh-CN.md`](ANALYSIS.zh-CN.md) — the 26 findings grouped into four patterns (13 unknown-tool-as-result, 6 network exposure, 6 empty descriptions, 1 malformed schema)
 - [`GUIDE.md`](GUIDE.md) · [`GUIDE.zh-CN.md`](GUIDE.zh-CN.md) — MCP server 常见的六个坑 / six common mistakes MCP servers make
 - [`METHOD.md`](METHOD.md) · [`METHOD.zh-CN.md`](METHOD.zh-CN.md) — 判定依据、沙箱结构、为什么"不声称安全" / how verdicts are reached, why we never say "secure"
 - [`README.zh-CN.md`](README.zh-CN.md) — 完整中文版

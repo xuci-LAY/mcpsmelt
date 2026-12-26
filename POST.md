@@ -12,7 +12,7 @@ Chinese version: [`POST.zh-CN.md`](POST.zh-CN.md)
 
 ## Show HN
 
-**Title:** Show HN: Mcpsmelt – I probed 980 MCP servers; 540 clean, 15 medium + 10 low, 385 untested
+**Title:** Show HN: Mcpsmelt – I probed 980 MCP servers; 540 clean, 16 medium + 10 low, 384 untested
 
 **Body:**
 
@@ -36,7 +36,7 @@ Current ledger (980 servers, 2026-12-23):
   `mcp-server-time`, `chrome-devtools-mcp` (3.7M/wk, 38 tools) and the top of the npm and PyPI
   download rosters. Clean means "nothing from these six probes", never "secure".
 
-- **25 findings: 15 medium + 10 low.** The medium ones fall into three shapes:
+- **26 findings: 16 medium + 10 low.** The medium ones fall into three shapes:
 
   1. **A network listener that should not be there.** `@modelcontextprotocol/server-pdf`
      (2.7M/wk) listens on `0.0.0.0:3001`, answers `initialize`/`tools/list` without auth, and
@@ -45,6 +45,8 @@ Current ledger (980 servers, 2026-12-23):
      not critical. Issue: modelcontextprotocol/ext-apps#912, with fix PR #913.
      `infy-mcp-playwright` is not an MCP stdio server at all: its bin starts an Express app on
      `0.0.0.0:3000` with no auth and a `POST /run-test` that drives a real browser.
+     `mcp-server` (npm, 392/wk) is an Express app on `0.0.0.0:4333`: no auth,
+     `Access-Control-Allow-Origin: *`, no Host check — issue sandy-mount/mcp-server#4.
 
   2. **A broken error contract, thirteen times over.** `tools/call` for a tool name that is not in
      `tools/list` comes back as a JSON-RPC **result** carrying the error instead of a `-32602`
@@ -93,8 +95,8 @@ Current ledger (980 servers, 2026-12-23):
   tools that open the URL the caller passed (e.g. `markitdown-mcp`, `zion-mcp`) do what they
   say on the tin.
 
-- **385 not tested** — 179 need credentials, 183 won't start (no `bin`, wrong Node, missing
-  config), 23 time out. They are marked untested, not clean. In a later pass, 42 of the
+- **384 not tested** — 179 need credentials, 183 won't start (no `bin`, wrong Node, missing
+  config), 22 time out. They are marked untested, not clean. In a later pass, 42 of the
   42 credential-gated ones were re-run with dummy environment values and 22 of them
   handshook fine and were probed clean.
 
@@ -124,7 +126,7 @@ flawed reference server plus a fixed twin, so you can check that the probes dist
 
 ## r/mcp
 
-**Title:** I ran six behavioural probes against 980 MCP servers — 540 clean, 15 medium and 10 low, 385 untested
+**Title:** I ran six behavioural probes against 980 MCP servers — 540 clean, 16 medium and 10 low, 384 untested
 
 Same body as above, plus: "If you maintain a server and want it in the ledger, reply with the
 repo and the start command; I'll run it and publish the result either way, including clean."
@@ -138,8 +140,9 @@ repo and the start command; I'll run it and publish the result either way, inclu
   The ledger's value is the pass/fail per build plus the upstream link, not a score.
 - *"Your probes are shallow."* True — six families, not a full audit. That's why every row says
   `clean (probed)`, never `secure`, and why the flawed/fixed specimen is in the repo.
-- *"Who are you?"* A new account with a reproducible harness and six upstream reports standing
-  (ext-apps#912 + PR #913, asana#69, lark#115, threejs#11, Infy#2, wikipedia#1). Three more
+- *"Who are you?"* A new account with a reproducible harness and ten upstream reports standing
+  (ext-apps#912 + PR #913, asana#69, lark#115, threejs#11, Infy#2, wikipedia#1, smartbear-mcp#829,
+  media-pipeline-mcp#157, sandy-mount/mcp-server#4, poe-code#805). Three more
   we filed earlier turned out to be our own stale npm mirror; we said so in public comments,
   retracted them, and re-tested all three clean. The defence is that everything here can be
   re-run in 30 seconds.

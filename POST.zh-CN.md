@@ -9,7 +9,7 @@
 
 ## Show HN
 
-**标题：** Show HN: Mcpsmelt —— 我用行为探针查了 980 个 MCP server：540 个干净、15 个 medium + 10 个 low、385 个没测成
+**标题：** Show HN: Mcpsmelt —— 我用行为探针查了 980 个 MCP server：540 个干净、16 个 medium + 10 个 low、384 个没测成
 
 **正文：**
 
@@ -28,13 +28,14 @@ MCP server 的安装量已经很吓人了：`@modelcontextprotocol/server-pdf`�
   `chrome-devtools-mcp`（370 万/周，38 个工具），以及 npm 与 PyPI 下载榜前列的大部分 server。
   clean 的意思是"这六类探针没抓到东西"，永远不是"安全"。
 
-- **25 条 finding：15 个 medium + 10 个 low。** medium 分三种形态：
+- **26 条 finding：16 个 medium + 10 个 low。** medium 分三种形态：
 
   1. **本不该存在的网络监听。** `@modelcontextprotocol/server-pdf`（270 万/周）监听 `0.0.0.0:3001`，
      `initialize`/`tools/list` 无鉴权即答，还带 `Access-Control-Allow-Origin: *`——它自己的日志都在警告这件事。
      但它确实挡住了白名单外的本地路径和明文 http URL，所以是 medium 而不是 critical。
      issue：modelcontextprotocol/ext-apps#912，修法 PR #913。`infy-mcp-playwright` 根本不是 MCP stdio server：
      它的 bin 起的是一个 Express 应用，监听 `0.0.0.0:3000`、无鉴权，`POST /run-test` 直接驱动真实浏览器。
+     `mcp-server`（npm，392/周）是开在 `0.0.0.0:4333` 的 Express 应用：无鉴权、`Access-Control-Allow-Origin: *`、不校验 Host——issue sandy-mount/mcp-server#4。
 
   2. **坏掉的错误约定，十三台。** `tools/call` 传一个不在 `tools/list` 里的工具名，回来的却是 JSON-RPC **result**、错误塞在结果里而不是 `-32602` 协议错误，
      顶层没有 `isError: true`（有一台把 `isError` 又包进了一层 content）——于是按 `isError` 分支的客户端会把它当成功调用读。
@@ -68,7 +69,7 @@ MCP server 的安装量已经很吓人了：`@modelcontextprotocol/server-pdf`�
   `mcpo`（13.4 万/周）绑 `127.0.0.1:8000`，但 `--cors-allow-origins` 默认 `*`；浏览器/无障碍/抓取类工具
   （如 `markitdown-mcp`、`zion-mcp`）打开调用方给的 URL，是它们的本职工作。
 
-- **385 个没测成** —— 179 个需要凭据，183 个起不来（没有 `bin`、Node 版本不对、缺配置），23 个超时。
+- **384 个没测成** —— 179 个需要凭据，183 个起不来（没有 `bin`、Node 版本不对、缺配置），22 个超时。
   它们标的是 untested，不是 clean。后来有一轮把 42 个凭据报错的用假环境变量重跑了一遍，其中 22 个能握手、并探针测成 clean。
 
 **上游到目前为止的回应。** 六个 issue 都还 OPEN、没有回复，所以我不宣称赢了任何一条：modelcontextprotocol/ext-apps#912（+ PR #913）、
@@ -92,7 +93,7 @@ sujeet0414/Infy_mcp_playwright#2、timjuenemann/wikipedia-mcp#1。有一条 11 �
 
 ## r/mcp
 
-**标题：** 我用六类行为探针查了 980 个 MCP server —— 540 个干净、15 个 medium + 10 个 low、385 个没测成
+**标题：** 我用六类行为探针查了 980 个 MCP server —— 540 个干净、16 个 medium + 10 个 low、384 个没测成
 
 正文同上，末尾加一句："如果你是某个 server 的维护者、想让它在账本里，回仓库地址和启动命令就行；
 我会跑一遍并公开结果，clean 也照发。"
@@ -105,6 +106,6 @@ sujeet0414/Infy_mcp_playwright#2、timjuenemann/wikipedia-mcp#1。有一条 11 �
   回归测试、上游 PR。账本的价值是逐构建的通过/不通过加 upstream 链接，不是分数。
 - *"你的探针太浅。"* 对——六类，不是完整审计。所以每行写的是 `clean (probed)` 从不是 `secure`，
   仓库里也放着"有缺陷 + 修好"的对照样本。
-- *"你谁啊？"* 一个新账号，带着可复现的探针和六个仍在架上的上游报告（ext-apps#912 + PR #913、asana#69、
-  lark#115、threejs#11、Infy#2、wikipedia#1）。更早提的三条后来发现是我们自己的 npm 镜像过期，
+- *"你谁啊？"* 一个新账号，带着可复现的探针和十个已提交的上游报告（ext-apps#912 + PR #913、asana#69、
+  lark#115、threejs#11、Infy#2、wikipedia#1、smartbear-mcp#829、media-pipeline-mcp#157、sandy-mount/mcp-server#4、poe-code#805）。更早提的三条后来发现是我们自己的 npm 镜像过期，
   已在公开评论撤回，复测三台都 clean。全部辩护就是：这里每一条都能 30 秒内重跑。

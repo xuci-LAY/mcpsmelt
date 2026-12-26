@@ -5,14 +5,14 @@
   "servers": 980,
   "counts": {
    "clean": 540,
-   "findings": 25,
-   "findings_medium": 15,
+   "findings": 26,
+   "findings_medium": 16,
    "findings_low": 10,
    "by_design": 30,
-   "untested": 385,
+   "untested": 384,
    "needs_credentials": 179,
    "wont_start": 183,
-   "timeout": 23,
+   "timeout": 22,
    "does_not_exist": 1
   },
   "weekly_downloads_sum_of_listed_rows": 46551579,
@@ -6278,7 +6278,7 @@
    "verdict": "timeout",
    "severity": "",
    "verdict_raw": "timeout (not tested)",
-   "note": "recheck 2026-12-26 (90 s window + 60 s warm retry): no stdio handshake; process listens on *:3176 while waiting (transport.bind_all medium; findings/shadcn-mcp.check.json)"
+   "note": "recheck 2026-12-26 (90 s window + 60 s warm retry): no stdio handshake; process listens on *:3176 while waiting (transport.bind_all medium; findings/shadcn-mcp.check.json); port answers 404 to POST /, /mcp, /sse, /messages, /health — not an MCP endpoint"
   },
   {
    "server": "renovate-mcp",
@@ -7785,10 +7785,10 @@
    "ecosystem": "npm",
    "weekly_downloads": 392,
    "tools": 0,
-   "verdict": "timeout",
-   "severity": "",
-   "verdict_raw": "timeout (not tested)",
-   "note": "recheck 2026-12-26 (90 s window + 60 s warm retry): no stdio handshake; process opens 0.0.0.0:4333 and answers `initialize` over HTTP with no credential and ACAO * (transport: bind_all/no_auth/cors_wildcard, medium; findings/mcp-server.check.json)"
+   "verdict": "finding",
+   "severity": "medium",
+   "verdict_raw": "**finding (medium)**",
+   "note": "*listens on 0.0.0.0:4333, no auth, ACAO: \\*, accepts a foreign Host; HTTP-only (`initialize` answered, `tools/list` → -32601), stdio never handshakes* — see `findings/mcp-server.transport.json`; upstream issue sandy-mount/mcp-server#4"
   },
   {
    "server": "@topolo/mcp",
