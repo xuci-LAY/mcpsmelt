@@ -123,3 +123,24 @@ The heaviest 10 npm rows left in the 94-row `timeout` bucket after the first thr
 `polarion-mcp` completes the handshake with no environment at all — the tools only fail when called, and stderr does say so. `podman-mcp-server` is the runtime-dependency case in its cleanest form: an npm wrapper around a Go binary that panics with the reason in the first line. Two packages exit rc=0 without a word. Five still had no `initialize` reply at 20 s and one never got past the wrapper cap.
 
 The re-run is recorded in `data/timeout_reprobe4.json` (10 rows, 30,462 downloads/week: clean 1 / 1,992, exited 3 / 10,087, timeout 5 / 14,553, wrapper cap 1 / 3,830). The ledger rows are not edited here.
+
+## Update (10:35 UTC) — `@flexprice/mcp-server` hides 146 tools behind `start`, `playwright-mcp-server` answers `initialize` with "Method not found"
+
+The next 10 npm rows in the 94-row `timeout` bucket after batch 4 (12,277 downloads/week; `@contextstream/mcp-server`, `@sigmacomputing/slack-mcp-server` and the PyPI row `ose-knowledge-mcp` skipped), same fixed client, 20 s handshake window, 66 s wrapper cap, five workers:
+
+| package | downloads/week | new result | what it says |
+|---|---|---|---|
+| `mcp-image` | 1,614 | **clean**: initialize + 1 tool | `mcp-image-server` 0.21.0, `generate_image`; an unknown-tool call is refused as a JSON-RPC error and logged to stderr, not returned as a result |
+| `@siemens/ix-mcp-react` | 1,598 | **clean**: initialize + 2 tools | `@siemens/ix-mcp-react` 1.0.0, `ix-search` and `ix-icon-search` |
+| `playwright-mcp-server` | 1,540 | not MCP on stdio | prints `MCP server ready to accept requests`, then answers `initialize` with `-32601 Method not found: The method 'initialize' does not exist`; process stays alive, no reply to `tools/list` in 45 s |
+| `mcp-mermaid` | 1,247 | timeout (20 s) | stderr empty, process alive |
+| `@flexprice/mcp-server` | 1,228 | **clean** with `start`: 146 tools | bare run exits rc=0, stderr empty; `--help` lists `mcp start` / `mcp serve`; `npx -y @flexprice/mcp-server start` gives serverInfo `Flexprice` 2.1.61 and 146 tools with no environment set |
+| `jira-mcp-server` | 1,198 | timeout (20 s) | stderr empty, process alive |
+| `@dynatrace-oss/dynatrace-managed-mcp-server` | 1,029 | exited rc=1 | stderr empty; `--help` works and `--version` prints 1.0.0 while npm latest is 2.0.0 |
+| `appium-mcp-server` | 993 | timeout (20 s) | stderr empty, process alive |
+| `prometheus-mcp` | 968 | **clean** with `stdio`: 10 tools | bare run prints usage (`stdio` \| `http`) and exits rc=1; `npx -y prometheus-mcp stdio` answers with serverInfo `prometheus-mcp` 1.1.3 and 10 tools with no Prometheus URL set |
+| `@testingbot/mcp-server` | 862 | timeout (20 s) | stderr empty, process alive |
+
+"The default command is not the server" now covers three of the 52 rows re-run so far — `prometheus-mcp stdio`, `@flexprice/mcp-server start` and `--serve-mcp` in batch 3. `@flexprice/mcp-server start` answers with 146 tools and no credentials, the largest tool list in this re-run series so far; `prometheus-mcp stdio` with 10. `playwright-mcp-server` is a different animal: it speaks JSON-RPC on stdio but rejects `initialize` with `Method not found`, so it never completes an MCP handshake. `@dynatrace-oss/dynatrace-managed-mcp-server` is a silent rc=1 even though `--help` works. Four still had no `initialize` reply at 20 s.
+
+The re-run is recorded in `data/timeout_reprobe5.json` (10 rows, 12,277 downloads/week: clean 4 / 5,408, exited 1 / 1,029, non-MCP 1 / 1,540, timeout 4 / 4,300). The ledger rows are not edited here.
