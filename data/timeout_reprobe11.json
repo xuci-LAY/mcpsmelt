@@ -1,0 +1,148 @@
+{
+  "generated_at": "2026-12-26T10:34:09Z",
+  "method": "npx -y <pkg>, initialize handshake timeout 90 s (round 1 used 35-55 s), check.py --timeout 90, 6 in parallel",
+  "scope": "the 12 heaviest npm rows still marked timeout after the second re-probe round (data/timeout_reprobe10.json); 3 known dead-ends skipped (@sap/mdk-mcp-server, @phantom/mcp-server, @kolbo/mcp)",
+  "rows": [
+    {
+      "server": "@reaatech/media-pipeline-mcp-server",
+      "cmd": "npx -y @reaatech/media-pipeline-mcp-server",
+      "weekly_downloads": 32982,
+      "outcome": "exited",
+      "error": "server exited while waiting for initialize (rc=0)",
+      "tools": null,
+      "seconds": 53.8,
+      "rc": 2,
+      "rechecked_at": "2026-12-26T10:31:52Z",
+      "cause": "exits rc=0; stderr only npm notices → won't start"
+    },
+    {
+      "server": "@smartbear/mcp",
+      "cmd": "npx -y @smartbear/mcp",
+      "weekly_downloads": 25820,
+      "outcome": "exited",
+      "error": "server exited while waiting for initialize (rc=1)",
+      "tools": null,
+      "seconds": 36.9,
+      "rc": 2,
+      "rechecked_at": "2026-12-26T10:31:35Z",
+      "cause": "npm install fails: notarget @amplitude/analytics-core@2.69.0 (ETARGET, upstream issue #829) → won't start"
+    },
+    {
+      "server": "@benborla29/mcp-server-mysql",
+      "cmd": "npx -y @benborla29/mcp-server-mysql",
+      "weekly_downloads": 24133,
+      "outcome": "exited",
+      "error": "server exited while waiting for tools/list (rc=1)",
+      "tools": null,
+      "seconds": 38.0,
+      "rc": 2,
+      "rechecked_at": "2026-12-26T10:31:36Z",
+      "cause": "answers initialize (MySQL MCP Server 1.0.0) then exits rc=1 before tools/list, bare or with dummy MYSQL_* env, stderr empty → needs credentials (likely wants a reachable MySQL database)"
+    },
+    {
+      "server": "@lumeo_hq/openbooks-mcp",
+      "cmd": "npx -y @lumeo_hq/openbooks-mcp",
+      "weekly_downloads": 20144,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "tools": null,
+      "seconds": 99.3,
+      "rc": 2,
+      "rechecked_at": "2026-12-26T10:32:37Z",
+      "cause": "no initialize at 90 s; npm marks package deprecated (merged into @lumeo_hq/openbooks) → timeout kept"
+    },
+    {
+      "server": "mcp-qwen-cli",
+      "cmd": "npx -y mcp-qwen-cli",
+      "weekly_downloads": 12836,
+      "outcome": "clean",
+      "error": "",
+      "tools": 3,
+      "seconds": 95.9,
+      "rc": 0,
+      "rechecked_at": "2026-12-26T10:32:34Z"
+    },
+    {
+      "server": "@auth0/auth0-mcp-server",
+      "cmd": "npx -y @auth0/auth0-mcp-server",
+      "weekly_downloads": 9225,
+      "outcome": "exited",
+      "error": "server exited while waiting for initialize (rc=1)",
+      "tools": null,
+      "seconds": 29.7,
+      "rc": 2,
+      "rechecked_at": "2026-12-26T10:31:28Z",
+      "cause": "exits rc=1 printing `init --tools ... --client ...` setup commands → won't start"
+    },
+    {
+      "server": "brightspace-mcp-server",
+      "cmd": "npx -y brightspace-mcp-server",
+      "weekly_downloads": 4066,
+      "outcome": "exited",
+      "error": "server exited while waiting for initialize (rc=1)",
+      "tools": null,
+      "seconds": 27.5,
+      "rc": 2,
+      "rechecked_at": "2026-12-26T10:31:55Z",
+      "cause": "exits rc=1, stderr empty → won't start"
+    },
+    {
+      "server": "@codemem/mcp",
+      "cmd": "npx -y @codemem/mcp",
+      "weekly_downloads": 3649,
+      "outcome": "exited",
+      "error": "server exited while waiting for initialize (rc=1)",
+      "tools": null,
+      "seconds": 55.5,
+      "rc": 2,
+      "rechecked_at": "2026-12-26T10:32:30Z",
+      "cause": "exits rc=1: \"Database schema is not initialized. Initialize the SQLite database...\" → won't start"
+    },
+    {
+      "server": "converse-mcp-server",
+      "cmd": "npx -y converse-mcp-server",
+      "weekly_downloads": 2759,
+      "outcome": "clean",
+      "error": "",
+      "tools": 4,
+      "seconds": 82.1,
+      "rc": 0,
+      "rechecked_at": "2026-12-26T10:32:58Z"
+    },
+    {
+      "server": "@ankimcp/anki-mcp-server",
+      "cmd": "npx -y @ankimcp/anki-mcp-server",
+      "weekly_downloads": 2731,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "tools": null,
+      "seconds": 102.5,
+      "rc": 2,
+      "rechecked_at": "2026-12-26T10:33:34Z",
+      "cause": "no initialize at 90 s, stderr empty → timeout kept"
+    },
+    {
+      "server": "@superblocksteam/mcp-server",
+      "cmd": "npx -y @superblocksteam/mcp-server",
+      "weekly_downloads": 2165,
+      "outcome": "clean",
+      "error": "",
+      "tools": 74,
+      "seconds": 94.5,
+      "rc": 0,
+      "rechecked_at": "2026-12-26T10:33:30Z"
+    },
+    {
+      "server": "@memberjunction/ai-mcp-server",
+      "cmd": "npx -y @memberjunction/ai-mcp-server",
+      "weekly_downloads": 1757,
+      "outcome": "timeout",
+      "error": "timeout waiting for initialize",
+      "tools": null,
+      "seconds": 98.5,
+      "rc": 2,
+      "rechecked_at": "2026-12-26T10:34:09Z",
+      "cause": "no initialize at 90 s, stderr empty → timeout kept"
+    }
+  ]
+}

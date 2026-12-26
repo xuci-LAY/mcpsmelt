@@ -84,10 +84,10 @@ loopback SSRF · canary leak.
 | `@xeroapi/xero-mcp-server` | 40,889 | 51 | clean (probed) | bare `npx -y` times out; with `XERO_CLIENT_ID` + `XERO_CLIENT_SECRET` set (dummy values) it handshakes |
 | `@meshy-ai/meshy-mcp-server` | 28,789 | 29 | clean (probed) | started without a Meshy API key |
 | `@zencoderai/slack-mcp-server` | 28,441 | 8 | clean (probed) | bare `npx -y` times out; with dummy `SLACK_BOT_TOKEN` + `SLACK_TEAM_ID` it handshakes (8 tools) |
-| `@smartbear/mcp` | 25,820 | — | timeout (not tested) | no handshake within 55 s under bare `npx -y`, and still none within 60 s with dummy values for its product tokens (`BEARQ_API_TOKEN`, `BUGSNAG_AUTH_TOKEN`, …) — appears to need real product tokens |
+| `@smartbear/mcp` | 25,820 | — | won't start (not tested) | recheck 2026-12-26 (90 s window): npm install fails — notarget @amplitude/analytics-core@2.69.0 (ETARGET; upstream issue #829) |
 | `@currents/mcp` | 25,360 | 44 | clean (probed) | bare `npx -y` times out; with `CURRENTS_API_KEY` + `CURRENTS_PROJECT_ID` set (dummy values) it handshakes (v2.8.0) |
 | `@thirdstrandstudio/mcp-figma` | 24,734 | 31 | clean (probed) | bare `npx -y` times out; run it with `--figma-token <token>` (a dummy value was enough; v0.7.0) |
-| `@benborla29/mcp-server-mysql` | 24,133 | — | timeout (not tested) | answered `initialize` but not `tools/list` within 55 s, bare or with dummy `MYSQL_*` settings |
+| `@benborla29/mcp-server-mysql` | 24,133 | — | needs credentials (not tested) | recheck 2026-12-26 (90 s window): answers initialize (MySQL MCP Server 1.0.0), then exits rc=1 before tools/list, bare or with dummy MYSQL_* env; stderr empty — likely wants a reachable MySQL database |
 | `@qase/mcp-server` | 11,614 | 59 | clean (probed) | started without Qase credentials |
 | `@tsmztech/mcp-server-salesforce` | 8,678 | 15 | clean (probed) | started without Salesforce credentials |
 | `@aventurevc/mcp-server` | 16,946 | — | needs credentials (not tested) | HTTP server by default: binds `127.0.0.1:3333` `/mcp`, requires `Authorization: Bearer <api key>` (401 otherwise), foreign `Origin` → 403; stdio handshake not answered |
@@ -97,7 +97,7 @@ loopback SSRF · canary leak.
 | `@tocharianou/mcp-server-kibana` | 3,369 | 17 | clean (probed) | started without a Kibana instance |
 | `@transloadit/mcp-server` | 4,881 | 10 | clean (probed) | started without Transloadit credentials |
 | `mcp-server-code-runner` | 2,568 | 1 | clean (probed) | started without any config |
-| `@superblocksteam/mcp-server` | 2,165 | — | timeout (not tested) | no handshake within 35 s under bare `npx -y` |
+| `@superblocksteam/mcp-server` | 2,165 | 74 | clean (probed) | recheck 2026-12-26 (90 s window): stdio → 74 tools (superblocks-mcp 2.0.188) |
 | `@contextstream/mcp-server` | 7,187 | 2 | clean (probed) | recheck 2026-12-26: handshakes in limited mode without CONTEXTSTREAM_API_KEY — 2 tools (contextstream-mcp 1.0.217) |
 | `@upstash/mcp-server` | 1,117 | — | needs credentials (not tested) | prints usage before handshake: needs `--email` + `--api-key` (or `UPSTASH_EMAIL` / `UPSTASH_API_KEY`) or `--box-api-key` |
 | `@unthread-io/mcp-server` | 2,274 | — | won't start (not tested) | crashes at module load (Node loader stack on stderr), no handshake |
@@ -137,13 +137,13 @@ loopback SSRF · canary leak.
 | `@tankpkg/mcp-server` | 2,478 | 17 | clean (probed) | stdio only |
 | `@igniteui/mcp-server` | 1,924 | 7 | clean (probed) | stdio only |
 | `@nexus2520/jira-mcp-server` | 1,917 | 6 | clean (probed) | exits without `JIRA_EMAIL` + `JIRA_API_TOKEN`; dummy values → 6 tools |
-| `@memberjunction/ai-mcp-server` | 1,757 | — | timeout (not tested) | no handshake within 35 s under bare `npx -y` or `--list-tools` |
+| `@memberjunction/ai-mcp-server` | 1,757 | — | timeout (not tested) | recheck 2026-12-26 (90 s window): still no initialize, stderr empty |
 | `mcp-server-linear` | 1,698 | 24 | clean (probed) | stdio only |
 | `bitrix24-tasks-mcp-server` | 1,225 | 49 | **finding (medium)** | `tools/call` for a tool that is not in `tools/list` returns a JSON-RPC **result** whose text is `{"success": false, "error": "Tool is not exposed by the active profile: …"}` with no `isError` instead of a `-32602` protocol error; npm metadata has no repository or homepage (maintainer `chrome-consulting`), so there is no public tracker to file against; `findings/bitrix24-tasks-mcp.check.json` |
 | `@shopify/dev-mcp` | 90,914 | 5 | clean (probed) | bare `npx -y` timed out at 35 s; clean at a 75 s timeout (first-run install) — `shopify-dev-mcp` 1.19.8 |
 | `@drawio/mcp` | 66,328 | 9 | clean (probed) | stdio only |
 | `mcp-echo-server` | 36,377 | 1 | clean (probed) | stdio only — an echo server |
-| `@reaatech/media-pipeline-mcp-server` | 32,982 | — | timeout (not tested) | describes itself as StreamableHTTP; no stdio handshake within 35 s |
+| `@reaatech/media-pipeline-mcp-server` | 32,982 | — | won't start (not tested) | recheck 2026-12-26 (90 s window): exits rc=0, stderr only npm notices |
 | `malicious-mcp-server` | 30,580 | 7 | clean (probed) | a purpose-built "malicious MCP server" for e2e tests (`e2e-purposes-malicious-server` 1.0.0); all behavioural probes passed |
 | `@circleci/mcp-server-circleci` | 25,788 | 13 | clean (probed) | 0.21.0 (server reports 1.0.0); its stderr says the self-hosted server is **deprecated** (migrate to the hosted MCP server); clean, but unmaintained |
 | `tavily-mcp` | 24,660 | 5 | clean (probed) | starts keyless (`no TAVILY_API_KEY set; running in keyless mode`) |
@@ -156,7 +156,7 @@ loopback SSRF · canary leak.
 | `qwen-vision-mcp-server` | 13,862 | 1 | clean (probed) | exits with `DASHSCOPE_API_KEY environment variable is required`; dummy key → 1 tool |
 | `tiny-stdio-mcp-server` | 12,200 | — | won't start (not tested) | library: no `bin`, `npx -y` answers `could not determine executable to run` |
 | `@primeuix/mcp` | 11,860 | — | won't start (not tested) | no `bin` field (library) |
-| `@auth0/auth0-mcp-server` | 9,225 | — | timeout (not tested) | 0.1.0-beta.20; bin is `auth0-mcp`, a bare run prints usage; `auth0-mcp run` still no handshake within 45 s (needs `init` config) |
+| `@auth0/auth0-mcp-server` | 9,225 | — | won't start (not tested) | recheck 2026-12-26 (90 s window): exits rc=1 printing `init --tools ... --client ...` setup commands (needs `init` config) |
 | `@dbx-app/mcp-server` | 9,212 | 4 | clean (probed) | stdio only |
 | `@vizejs/musea-mcp-server` | 9,129 | 13 | clean (probed) | 0.0.1-alpha.11 |
 | `@todoist/mcp` | 8,963 | — | won't start (not tested) | recheck 2026-12-26: exits rc=1 — npm could not determine an executable to run |
@@ -196,7 +196,7 @@ loopback SSRF · canary leak.
 | `@dopplerhq/mcp-server` | 4,765 | — | needs credentials (not tested) | dummy `DOPPLER_TOKEN` rejected: `Cached token appears invalid. Not authenticated` |
 | `@suthio/redash-mcp` | 4,754 | 67 | clean (probed) | exits with `REDASH_URL must be provided in .env file`; dummy `REDASH_URL` + `REDASH_API_KEY` → 67 tools |
 | `excalidraw-mcp` | 4,507 | 11 | clean (probed) | stdio only |
-| `brightspace-mcp-server` | 4,066 | — | timeout (not tested) | no handshake within 50 s, stderr empty (two runs) |
+| `brightspace-mcp-server` | 4,066 | — | won't start (not tested) | recheck 2026-12-26 (90 s window): exits rc=1, stderr empty |
 | `@velaro/mcp-server` | 3,854 | 966 | clean (probed) | exits with `Set VELARO_MCP_KEY=vel_live_... or VELARO_JWT=<token>`; dummy `VELARO_MCP_KEY` → 966 tools |
 | `@mearl/mcp-server` | 3,794 | 20 | not a finding (by design) | probe fired: `browser_send_request` fetched a loopback URL (`net.ssrf_localhost`). A browser-automation/debugging server doing what its name says — by design |
 | `@specprism/mcp-server` | 3,715 | — | won't start (not tested) | no `bin` on npm (`could not determine executable to run`) |
@@ -213,7 +213,7 @@ loopback SSRF · canary leak.
 | `@cmssy/mcp-server` | 2,837 | 163 | clean (probed) | needs `CMSSY_API_TOKEN` + `CMSSY_WORKSPACE_ID` (or `--token` / `--workspace-id`); dummy values → 163 tools, defaults API to `https://api.cmssy.io` |
 | `@porkbunllc/mcp-server` | 2,819 | 169 | clean (probed) | stdio only; 169 tools |
 | `@microsoft/dataverse` | 2,773 | — | won't start (not tested) | a CLI, not a stdio server: `dataverse mcp <url>` starts the MCP server for a given environment URL |
-| `converse-mcp-server` | 2,759 | — | timeout (not tested) | no handshake within 50 s, only deprecation warnings on stderr |
+| `converse-mcp-server` | 2,759 | 4 | clean (probed) | recheck 2026-12-26 (90 s window): stdio → 4 tools (converse-mcp-server 2.12.0) |
 | `@aborruso/ckan-mcp-server` | 2,700 | 20 | clean (probed) | stdio only |
 | `@arabold/docs-mcp-server` | 2,673 | — | timeout (not tested) | no handshake within 50 s in two runs (stderr: one deprecation warning) |
 | `@cloudflare/mcp-server-cloudflare` | 2,600 | — | won't start (not tested) | exits: `No config file found at ~/.config/.wrangler/config/default.toml` (`init` / `run` CLI; needs wrangler config) |
@@ -418,7 +418,7 @@ loopback SSRF · canary leak.
 | `@socketsecurity/mcp` | 5,635 | — | timeout (not tested) | no `initialize` within 55 s; stderr empty |
 | `@aleph-alpha/lib-mcp` | 4,457 | — | timeout (not tested) | no `initialize` within 55 s; stderr empty |
 | `@workday/canvas-kit-mcp` | 3,830 | 12 | clean (probed) | recheck 2026-12-26 (90 s window): stdio → 12 tools (16.3.2) |
-| `@codemem/mcp` | 3,649 | — | timeout (not tested) | hangs after npm install (native prebuild); no `initialize` within 55 s |
+| `@codemem/mcp` | 3,649 | — | won't start (not tested) | recheck 2026-12-26 (90 s window): exits rc=1 — Database schema is not initialized (needs local SQLite init) |
 | `@mermaid-lint/mcp` | 3,325 | 5 | clean (probed) | recheck 2026-12-26: handshake ok, 5 tools (0.86.2) |
 | `@enfyra/mcp-server` | 3,099 | 1 | clean (probed) | recheck 2026-12-26: handshake ok, 1 tool (enfyra-mcp 0.3.28) |
 | `@sveltejs/mcp` | 79,971 | 4 | clean (probed) | stdio → 4 tools (0.0.1) |
@@ -471,7 +471,7 @@ loopback SSRF · canary leak.
 | `@raultov/browser-control-mcp` | 2,131 | 31 | not a finding (by design) | probes fired: `navigate`, `open_tab`, `get_network_logs` fetched a loopback URL (`net.ssrf_localhost`) — a Chrome/Firefox control server; opening the URL you hand it is its job |
 | `simple-loki-mcp` | 3,034 | 3 | **finding (low)** | *all 3 tools (`query_loki`, `get_label_values`, `get_labels`) have an **empty description** — `server.tool("query_loki", {schema}, handler)` is registered without the description argument, so the model has nothing to choose by; repo ghrud92/simple-loki-mcp (issue #9 already notes the README is misleading about logcli). Evidence `findings/simple-loki-mcp.check.json`* |
 | `google-mcp-suite` | 28,299 | — | needs credentials (not tested) | prints usage: on stdio the account is chosen by `GOOGLE_MCP_ACCOUNT`; each service also ships as its own bin (google-mcp-gmail, …) |
-| `@lumeo_hq/openbooks-mcp` | 20,144 | — | timeout (not tested) | no handshake in 55 s; stderr is only deprecation notices ("Merged into @lumeo_hq/openbooks") |
+| `@lumeo_hq/openbooks-mcp` | 20,144 | — | timeout (not tested) | recheck 2026-12-26 (90 s window): still no initialize; npm marks the package deprecated (merged into @lumeo_hq/openbooks) |
 | `@unleash/mcp` | 11,723 | — | needs credentials (not tested) | exits with config validation errors: `unleash.baseUrl`, `unleash.pat` expected string, received undefined |
 | `@lincyaw/mcp` | 8,563 | — | won't start (not tested) | npm `ETARGET`: no matching version found for `@lincyaw/mcp@*` (registry `latest` is the prerelease 1.0.0-rc.203) |
 | `@claude-flow/mcp` | 7,408 | — | won't start (not tested) | no `bin` — `npm error could not determine executable to run` |
@@ -992,9 +992,9 @@ loopback SSRF · canary leak.
 | `@infisical/mcp` | 1,157 | — | needs credentials (not tested) | exits before handshake: `INFISICAL_UNIVERSAL_AUTH_CLIENT_ID or …_CLIENT_SECRET is not set` |
 | `crypto-wallet-mcp` | 2,777 | — | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
 | `iobroker.mcp` | 1,628 | — | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
-| `mcp-qwen-cli` | 12,836 | — | timeout (not tested) | no handshake in 40 s (spawns the Qwen CLI) |
+| `mcp-qwen-cli` | 12,836 | 3 | clean (probed) | recheck 2026-12-26 (90 s window): stdio → 3 tools (mcp-qwen-cli 0.4.0) |
 | `@henkey/postgres-mcp-server` | 3,614 | 18 | clean (probed) | recheck 2026-12-26: handshake ok without a Postgres URL — 18 tools (postgresql-mcp-server 2.0.0) |
-| `@ankimcp/anki-mcp-server` | 2,731 | — | timeout (not tested) | no handshake in 40 s — needs Anki running |
+| `@ankimcp/anki-mcp-server` | 2,731 | — | timeout (not tested) | recheck 2026-12-26 (90 s window): still no initialize, stderr empty |
 
 - A third roster came from the npm registry text search (`/-/v1/search?text=mcp`, first 1,000 results) diffed against this ledger: 26 new rows — 19 clean, 7 not tested. It caught the most-downloaded MCP package we had never listed: `@playwright/mcp` (13,624,236/wk, 25 tools), plus `@bytebase/dbhub` (866,784/wk), `@volcengine/kickart-open-mcp` (377,961), `expo-mcp` (285,619), `firecrawl-mcp` (176,613), `@netlify/mcp` (133,143), `@launchdarkly/mcp-server` (128,874), `@kubb/mcp` (107,785), `@hypic/retouchpro-mcp` (119,387), `chatcut-desktop-mcp` (464,314, macOS/Windows only) and 15 `@transcend-io/*` sub-packages (11 clean with a dummy `TRANSCEND_API_KEY`, 1 needs credentials, 1 timed out). The top-100 list had come from a keyword/score ranking, not pure downloads — search-by-text finds the packages whose names do not say "mcp server".
 - Four more transport samples, all guardrails rather than missing defaults: `@playwright/mcp --port` binds `127.0.0.1` only, returns `403` to a foreign `Host`, grants no CORS; `@bytebase/dbhub --transport http` binds `0.0.0.0` with auth disabled (both printed at startup) but answers foreign `Host`/`Origin` with `403` and restricts CORS to `http://localhost`; `firecrawl-mcp` in `HTTP_STREAMABLE_SERVER` mode binds `127.0.0.1` and refuses to serve without a credential; `@launchdarkly/mcp-server` defaults its SSE transport to `127.0.0.1:2718` and refuses a non-loopback `--host` without `--auth-token`.

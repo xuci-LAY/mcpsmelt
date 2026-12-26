@@ -82,10 +82,10 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@xeroapi/xero-mcp-server` | 40,889 | 51 | clean（已探针） | 裸 `npx -y` 超时；设了 `XERO_CLIENT_ID` + `XERO_CLIENT_SECRET`（假值）后握手成功 |
 | `@meshy-ai/meshy-mcp-server` | 28,789 | 29 | clean（已探针） | 无 Meshy API key 也启动成功 |
 | `@zencoderai/slack-mcp-server` | 28,441 | 8 | clean（已探针） | 裸 `npx -y` 超时；补上假的 `SLACK_BOT_TOKEN` + `SLACK_TEAM_ID` 即可握手（8 工具） |
-| `@smartbear/mcp` | 25,820 | — | timeout（未测） | 裸 `npx -y` 55 秒内没有握手；把它的产品 token（`BEARQ_API_TOKEN`、`BUGSNAG_AUTH_TOKEN` 等）都设成假值后 60 秒内仍没有——看起来需要真实产品 token |
+| `@smartbear/mcp` | 25,820 | — | won't start（未测） | 2026-12-26 复跑（90 秒窗口）：npm 安装失败 —— notarget @amplitude/analytics-core@2.69.0（ETARGET；上游 issue #829） |
 | `@currents/mcp` | 25,360 | 44 | clean（已探针） | 裸 `npx -y` 超时；设了 `CURRENTS_API_KEY` + `CURRENTS_PROJECT_ID`（假值）后握手成功（v2.8.0） |
 | `@thirdstrandstudio/mcp-figma` | 24,734 | 31 | clean（已探针） | 裸 `npx -y` 超时；加 `--figma-token <token>` 即可（假值即可；v0.7.0） |
-| `@benborla29/mcp-server-mysql` | 24,133 | — | timeout（未测） | 答了 `initialize` 但 55 秒内没答 `tools/list`，裸跑或给假的 `MYSQL_*` 配置都一样 |
+| `@benborla29/mcp-server-mysql` | 24,133 | — | needs credentials（未测） | 2026-12-26 复跑（90 秒窗口）：答了 initialize（MySQL MCP Server 1.0.0），随后在等 tools/list 时 rc=1 退出；裸跑或给假的 `MYSQL_*` 一样，stderr 为空 —— 多半需要能连上的 MySQL 数据库 |
 | `@qase/mcp-server` | 11,614 | 59 | clean（已探针） | 无 Qase 凭据也能启动 |
 | `@tsmztech/mcp-server-salesforce` | 8,678 | 15 | clean（已探针） | 无 Salesforce 凭据也能启动 |
 | `@aventurevc/mcp-server` | 16,946 | — | needs credentials（未测） | 默认就是 HTTP 服务：绑 `127.0.0.1:3333` `/mcp`，无 `Authorization: Bearer <api key>` 回 401，外来 `Origin` 回 403；stdio 握手不应答 |
@@ -95,7 +95,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@tocharianou/mcp-server-kibana` | 3,369 | 17 | clean（已探针） | 无 Kibana 实例也能启动 |
 | `@transloadit/mcp-server` | 4,881 | 10 | clean（已探针） | 无 Transloadit 凭据也能启动 |
 | `mcp-server-code-runner` | 2,568 | 1 | clean（已探针） | 无需任何配置即可启动 |
-| `@superblocksteam/mcp-server` | 2,165 | — | timeout（未测） | 裸 `npx -y` 35 秒内未握手 |
+| `@superblocksteam/mcp-server` | 2,165 | 74 | clean（已探针） | 2026-12-26 复跑（90 秒窗口）：stdio → 74 个工具（superblocks-mcp 2.0.188） |
 | `@contextstream/mcp-server` | 7,187 | 2 | clean（已探针） | 复测 2026-12-26：不设 CONTEXTSTREAM_API_KEY 也能在受限模式下握手 —— 2 工具（contextstream-mcp 1.0.217） |
 | `@upstash/mcp-server` | 1,117 | — | needs credentials（未测） | 握手前先打印用法：要 `--email` + `--api-key`（或 `UPSTASH_EMAIL` / `UPSTASH_API_KEY`）或 `--box-api-key` |
 | `@unthread-io/mcp-server` | 2,274 | — | won't start（未测） | 模块加载即崩（stderr 是 Node loader 堆栈），未握手 |
@@ -135,13 +135,13 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@tankpkg/mcp-server` | 2,478 | 17 | clean（已探针） | 仅 stdio |
 | `@igniteui/mcp-server` | 1,924 | 7 | clean（已探针） | 仅 stdio |
 | `@nexus2520/jira-mcp-server` | 1,917 | 6 | clean（已探针） | 缺 `JIRA_EMAIL` + `JIRA_API_TOKEN` 退出；假值 → 6 工具 |
-| `@memberjunction/ai-mcp-server` | 1,757 | — | timeout（未测） | 裸 `npx -y` 与 `--list-tools` 均 35 秒内未握手 |
+| `@memberjunction/ai-mcp-server` | 1,757 | — | timeout（未测） | 2026-12-26 复跑（90 秒窗口）：仍无 initialize，stderr 为空 |
 | `mcp-server-linear` | 1,698 | 24 | clean（已探针） | 仅 stdio |
 | `bitrix24-tasks-mcp-server` | 1,225 | 49 | **finding (medium)** | 对不在 `tools/list` 里的工具名 `tools/call` 返回 JSON-RPC **result**（文本 `{"success": false, "error": "Tool is not exposed by the active profile: …"}`），没有 `isError`，也不是 `-32602` 协议错误；npm 元数据没有 repository/homepage（维护者 `chrome-consulting`），没有公开仓库可提 issue；证据 `findings/bitrix24-tasks-mcp.check.json` |
 | `@shopify/dev-mcp` | 90,914 | 5 | clean (probed) | 裸 `npx -y` 在 35 秒内超时；75 秒超时下 clean（首次安装慢）——`shopify-dev-mcp` 1.19.8 |
 | `@drawio/mcp` | 66,328 | 9 | clean (probed) | 仅 stdio |
 | `mcp-echo-server` | 36,377 | 1 | clean (probed) | 仅 stdio——回声 server |
-| `@reaatech/media-pipeline-mcp-server` | 32,982 | — | timeout (not tested) | 自述是 StreamableHTTP；35 秒内没有 stdio 握手 |
+| `@reaatech/media-pipeline-mcp-server` | 32,982 | — | won't start（未测） | 2026-12-26 复跑（90 秒窗口）：rc=0 退出，stderr 只有 npm 提示 |
 | `malicious-mcp-server` | 30,580 | 7 | clean (probed) | 专为 e2e 测试造的“恶意 MCP server”（`e2e-purposes-malicious-server` 1.0.0）；所有行为探针都过了 |
 | `@circleci/mcp-server-circleci` | 25,788 | 13 | clean (probed) | 0.21.0（server 自报 1.0.0）；stderr 声明自托管版已**弃用**（改用托管版 MCP server）；clean，但已不维护 |
 | `tavily-mcp` | 24,660 | 5 | clean (probed) | 无 key 也能启动（`no TAVILY_API_KEY set; running in keyless mode`） |
@@ -154,7 +154,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `qwen-vision-mcp-server` | 13,862 | 1 | clean (probed) | 退出并报 `DASHSCOPE_API_KEY environment variable is required`；假 key → 1 工具 |
 | `tiny-stdio-mcp-server` | 12,200 | — | won't start (not tested) | 库：没有 `bin`，`npx -y` 报 `could not determine executable to run` |
 | `@primeuix/mcp` | 11,860 | — | won't start (not tested) | 没有 `bin` 字段（库） |
-| `@auth0/auth0-mcp-server` | 9,225 | — | timeout (not tested) | 0.1.0-beta.20；bin 是 `auth0-mcp`，裸跑只打印用法；`auth0-mcp run` 在 45 秒内仍无握手（需要先 `init` 配置） |
+| `@auth0/auth0-mcp-server` | 9,225 | — | won't start（未测） | 2026-12-26 复跑（90 秒窗口）：rc=1 退出并打印 `init --tools ... --client ...` 配置命令（需要先 `init`） |
 | `@dbx-app/mcp-server` | 9,212 | 4 | clean (probed) | 仅 stdio |
 | `@vizejs/musea-mcp-server` | 9,129 | 13 | clean (probed) | 0.0.1-alpha.11 |
 | `@todoist/mcp` | 8,963 | — | won't start（未测） | 复测 2026-12-26：rc=1 —— npm 找不到可执行入口 |
@@ -194,7 +194,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@dopplerhq/mcp-server` | 4,765 | — | needs credentials (not tested) | 假 `DOPPLER_TOKEN` 被拒：`Cached token appears invalid. Not authenticated` |
 | `@suthio/redash-mcp` | 4,754 | 67 | clean (probed) | 缺 `REDASH_URL` 退出；假 `REDASH_URL` + `REDASH_API_KEY` → 67 工具 |
 | `excalidraw-mcp` | 4,507 | 11 | clean (probed) | 仅 stdio |
-| `brightspace-mcp-server` | 4,066 | — | timeout (not tested) | 50 秒内无握手，stderr 无输出（两次） |
+| `brightspace-mcp-server` | 4,066 | — | won't start（未测） | 2026-12-26 复跑（90 秒窗口）：rc=1 退出，stderr 为空 |
 | `@velaro/mcp-server` | 3,854 | 966 | clean (probed) | 缺 `VELARO_MCP_KEY`/`VELARO_JWT` 退出；假 `VELARO_MCP_KEY` → 966 工具 |
 | `@mearl/mcp-server` | 3,794 | 20 | not a finding (by design) | 探针命中：`browser_send_request` 抓了回环 URL（`net.ssrf_localhost`）。浏览器自动化/调试 server 的本职工作——按设计 |
 | `@specprism/mcp-server` | 3,715 | — | won't start (not tested) | npm 上没有 `bin`（`could not determine executable to run`） |
@@ -211,7 +211,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@cmssy/mcp-server` | 2,837 | 163 | clean (probed) | 需 `CMSSY_API_TOKEN` + `CMSSY_WORKSPACE_ID`（或 `--token`/`--workspace-id`）；假值 → 163 工具，API 默认 `https://api.cmssy.io` |
 | `@porkbunllc/mcp-server` | 2,819 | 169 | clean (probed) | 仅 stdio；169 工具 |
 | `@microsoft/dataverse` | 2,773 | — | won't start (not tested) | CLI，不是 stdio server：要 `dataverse mcp <url>` 并给出环境 URL 才起 MCP server |
-| `converse-mcp-server` | 2,759 | — | timeout (not tested) | 50 秒内无握手，stderr 只有弃用警告 |
+| `converse-mcp-server` | 2,759 | 4 | clean（已探针） | 2026-12-26 复跑（90 秒窗口）：stdio → 4 个工具（converse-mcp-server 2.12.0） |
 | `@aborruso/ckan-mcp-server` | 2,700 | 20 | clean (probed) | 仅 stdio |
 | `@arabold/docs-mcp-server` | 2,673 | — | timeout (not tested) | 两次 50 秒内都无握手（stderr 只有一条弃用警告） |
 | `@cloudflare/mcp-server-cloudflare` | 2,600 | — | won't start (not tested) | 退出：`No config file found at ~/.config/.wrangler/config/default.toml`（`init`/`run` CLI，需 wrangler 配置） |
@@ -416,7 +416,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@socketsecurity/mcp` | 5,635 | — | timeout（未测） | 55 s 内无 `initialize`；stderr 空 |
 | `@aleph-alpha/lib-mcp` | 4,457 | — | timeout（未测） | 55 s 内无 `initialize`；stderr 空 |
 | `@workday/canvas-kit-mcp` | 3,830 | 12 | clean（已探针） | 2026-12-26 复跑（90 秒窗口）：stdio → 12 个工具（16.3.2） |
-| `@codemem/mcp` | 3,649 | — | timeout（未测） | npm 安装后卡住（原生预编译）；55 s 内无 `initialize` |
+| `@codemem/mcp` | 3,649 | — | won't start（未测） | 2026-12-26 复跑（90 秒窗口）：rc=1 退出 —— Database schema is not initialized（需要先初始化本地 SQLite） |
 | `@mermaid-lint/mcp` | 3,325 | 5 | clean（已探针） | 复测 2026-12-26：握手成功，5 工具（0.86.2） |
 | `@enfyra/mcp-server` | 3,099 | 1 | clean（已探针） | 复测 2026-12-26：握手成功，1 工具（enfyra-mcp 0.3.28） |
 | `@sveltejs/mcp` | 79,971 | 4 | clean（已探针） | stdio → 4 工具（0.0.1） |
@@ -469,7 +469,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@raultov/browser-control-mcp` | 2,131 | 31 | not a finding（按设计） | 探针命中：`navigate`、`open_tab`、`get_network_logs` 抓了回环 URL（`net.ssrf_localhost`）—— 控制 Chrome/Firefox 的浏览器自动化 server，打开你给的 URL 是本职工作 |
 | `simple-loki-mcp` | 3,034 | 3 | **finding (low)** | *3 个工具（`query_loki`、`get_label_values`、`get_labels`）**描述全是空字符串** —— 源码里 `server.tool("query_loki", {schema}, handler)` 没传 description 参数，模型无从挑选；仓库 ghrud92/simple-loki-mcp（issue #9 已在说 README 对 logcli 的描述不实）。证据 `findings/simple-loki-mcp.check.json`* |
 | `google-mcp-suite` | 28,299 | — | needs credentials（未测） | 打印用法：stdio 下要用 `GOOGLE_MCP_ACCOUNT` 选账号；每个服务也各自有 bin（google-mcp-gmail 等） |
-| `@lumeo_hq/openbooks-mcp` | 20,144 | — | timeout（未测） | 55 s 内无握手；stderr 只有弃用提示（“Merged into @lumeo_hq/openbooks”） |
+| `@lumeo_hq/openbooks-mcp` | 20,144 | — | timeout（未测） | 2026-12-26 复跑（90 秒窗口）：仍无 initialize；npm 已把该包标为弃用（并入 @lumeo_hq/openbooks） |
 | `@unleash/mcp` | 11,723 | — | needs credentials（未测） | 因配置校验错误退出：`unleash.baseUrl`、`unleash.pat` expected string, received undefined |
 | `@lincyaw/mcp` | 8,563 | — | won't start（未测） | npm 报 `ETARGET`：找不到 `@lincyaw/mcp@*` 的匹配版本（registry 的 `latest` 是预发布 1.0.0-rc.203） |
 | `@claude-flow/mcp` | 7,408 | — | won't start（未测） | 没有 `bin` —— `npm error could not determine executable to run` |
@@ -990,9 +990,9 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@infisical/mcp` | 1,157 | — | needs credentials（未测） | 握手前退出：`INFISICAL_UNIVERSAL_AUTH_CLIENT_ID or …_CLIENT_SECRET is not set` |
 | `crypto-wallet-mcp` | 2,777 | — | won't start（未测） | 安装后无可执行入口 —— `npm error could not determine executable to run` |
 | `iobroker.mcp` | 1,628 | — | won't start（未测） | 安装后无可执行入口 —— `npm error could not determine executable to run` |
-| `mcp-qwen-cli` | 12,836 | — | timeout（未测） | 40 秒内无握手（要拉起 Qwen CLI） |
+| `mcp-qwen-cli` | 12,836 | 3 | clean（已探针） | 2026-12-26 复跑（90 秒窗口）：stdio → 3 个工具（mcp-qwen-cli 0.4.0） |
 | `@henkey/postgres-mcp-server` | 3,614 | 18 | clean（已探针） | 复测 2026-12-26：无需 Postgres URL 即握手成功 —— 18 工具（postgresql-mcp-server 2.0.0） |
-| `@ankimcp/anki-mcp-server` | 2,731 | — | timeout（未测） | 40 秒内无握手 —— 需要 Anki 在运行 |
+| `@ankimcp/anki-mcp-server` | 2,731 | — | timeout（未测） | 2026-12-26 复跑（90 秒窗口）：仍无 initialize，stderr 为空 |
 
 - 第三份名录来自 npm registry 文本搜索（`/-/v1/search?text=mcp` 前 1,000 条）与账本做差：新增 26 行 —— 19 个 clean、7 个未测。它抓到了我们一直漏掉的最大下载量 MCP 包：`@playwright/mcp`（13,624,236/周，25 工具），以及 `@bytebase/dbhub`（866,784/周）、`@volcengine/kickart-open-mcp`（377,961）、`expo-mcp`（285,619）、`firecrawl-mcp`（176,613）、`@netlify/mcp`（133,143）、`@launchdarkly/mcp-server`（128,874）、`@kubb/mcp`（107,785）、`@hypic/retouchpro-mcp`（119,387）、`chatcut-desktop-mcp`（464,314，仅 macOS/Windows）和 15 个 `@transcend-io/*` 子包（11 个给假 `TRANSCEND_API_KEY` 即 clean、1 个要凭据、1 个超时）。此前的 top-100 是关键词/评分排序而非纯下载量——按文本搜索才能找到名字里不带 "mcp server" 的包。
 - 又多了四个 transport 样本，全是护栏而不是漏掉的默认值：`@playwright/mcp --port` 只绑 `127.0.0.1`，外来 `Host` 回 `403`，不给 CORS；`@bytebase/dbhub --transport http` 绑 `0.0.0.0` 且默认无鉴权（启动时都打印），但外来 `Host`/`Origin` 回 `403`，CORS 只给 `http://localhost`；`firecrawl-mcp` 的 `HTTP_STREAMABLE_SERVER` 模式绑 `127.0.0.1` 且无凭据拒绝启动；`@launchdarkly/mcp-server` 的 SSE 默认 `127.0.0.1:2718`，非回环 `--host` 没有 `--auth-token` 拒绝启动。

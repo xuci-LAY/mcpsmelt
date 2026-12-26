@@ -26,7 +26,7 @@
 
 直到 2026-12-26，我们的 stdio client 都会在 `queue.Queue.get()` 里等到整个探测窗口结束，然后抛 `timeout waiting for initialize`，期间不再看子进程是否还活着。于是第一秒就以 rc=1 退出的进程，被记成了 30–90 秒后的超时。`client.py` 的修法是按 0.25 秒切片轮询，先排空读线程已经入队的回复，进程一没立刻抛 `server exited while waiting for initialize (rc=1)`。`uvx django-mcp-server` 现在 0.5 秒返回，而不是 38 秒。
 
-写这篇笔记时账本里有 94 行 `timeout`（981 行的 9.6%，717,784 次周下载）；2026-12-26 两轮写回之后是 40 行（4.1%，202,920/周）。同样的提醒适用于它们：timeout 是探测结果，不是诊断。有空时会复跑最重的那些；`@smartbear/mcp`（装不上）和 `@phantom/mcp-server`（冷安装慢）就是复跑后结论改变的两个。
+写这篇笔记时账本里有 94 行 `timeout`（981 行的 9.6%，717,784 次周下载）；2026-12-26 三轮写回之后是 31 行（3.2%，85,285/周）。同样的提醒适用于它们：timeout 是探测结果，不是诊断。有空时会复跑最重的那些；`@smartbear/mcp`（装不上）和 `@phantom/mcp-server`（冷安装慢）就是复跑后结论改变的两个。
 
 ## 该拿走什么
 
@@ -270,3 +270,24 @@
 | `@socketsecurity/mcp` | 5,635 | rc=1 退出，stderr 为空 | 在等 `initialize` 时退出；原因未查明，账本里仍记为 `timeout` |
 
 六行改了判定（合计 14,307 周下载：`clean` +5 / 11,816，`by_design` +1 / 2,491）。记录在 `data/timeout_reprobe10.json`。写回后账本剩 40 行 `timeout`（4.1%，202,920/周）、392 行未测（40.0%，7,807,371/周）。
+
+## 更新 —— 第三轮：再用 90 秒窗口跑 12 行（3 clean、5 won't start、1 needs credentials、3 仍 timeout）
+
+第二轮写回之后账本还有 40 行 `timeout`。我们把桶里最重的 12 个 npm 行用 90 秒握手窗口、175 秒外壳上限、6 路并行又跑了一遍（`@sap/mdk-mcp-server`、`@phantom/mcp-server`、`@kolbo/mcp` 是已知死路，跳过）。
+
+| 包 | 周下载 | 90 秒结果 | 说明 |
+|---|---:|---|---|
+| `mcp-qwen-cli` | 12,836 | **clean**：3 个工具 | `mcp-qwen-cli` 0.4.0 |
+| `converse-mcp-server` | 2,759 | **clean**：4 个工具 | `converse-mcp-server` 2.12.0 |
+| `@superblocksteam/mcp-server` | 2,165 | **clean**：74 个工具 | `superblocks-mcp` 2.0.188 |
+| `@reaatech/media-pipeline-mcp-server` | 32,982 | rc=0 退出 | stderr 只有 npm 提示 → won't start |
+| `@smartbear/mcp` | 25,820 | npm 安装失败 | `notarget @amplitude/analytics-core@2.69.0`（ETARGET；上游 issue #829）→ won't start |
+| `@auth0/auth0-mcp-server` | 9,225 | rc=1 退出 | 打印 `init --tools ... --client ...` 配置命令 → won't start |
+| `brightspace-mcp-server` | 4,066 | rc=1 退出 | stderr 为空 → won't start |
+| `@codemem/mcp` | 3,649 | rc=1 退出 | `Database schema is not initialized`（要先初始化本地 SQLite）→ won't start |
+| `@benborla29/mcp-server-mysql` | 24,133 | 答了 `initialize`，等 `tools/list` 时 rc=1 退出 | `MySQL MCP Server` 1.0.0；裸跑或给假的 `MYSQL_*` 一样，stderr 为空 —— 多半需要能连上的 MySQL → needs credentials |
+| `@lumeo_hq/openbooks-mcp` | 20,144 | 90 秒仍 timeout | npm 已把该包标为弃用（并入 `@lumeo_hq/openbooks`） |
+| `@ankimcp/anki-mcp-server` | 2,731 | 90 秒仍 timeout | stderr 为空 |
+| `@memberjunction/ai-mcp-server` | 1,757 | 90 秒仍 timeout | stderr 为空 |
+
+九行改了判定（合计 117,635 周下载：`clean` +3 / 17,760，`won't start` +5 / 75,742，`needs_credentials` +1 / 24,133）。记录在 `data/timeout_reprobe11.json`。写回后账本剩 31 行 `timeout`（3.2%，85,285/周）、389 行未测（39.7%，7,789,611/周）。

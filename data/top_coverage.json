@@ -12,8 +12,8 @@
       "weekly_downloads": 13139483
     },
     "wont_start": {
-      "servers": 8,
-      "weekly_downloads": 3609021
+      "servers": 9,
+      "weekly_downloads": 3634841
     },
     "finding": {
       "servers": 2,
@@ -24,16 +24,16 @@
       "weekly_downloads": 1273266
     },
     "needs_credentials": {
-      "servers": 9,
-      "weekly_downloads": 484098
-    },
-    "timeout": {
-      "servers": 4,
-      "weekly_downloads": 69547
+      "servers": 10,
+      "weekly_downloads": 508231
     },
     "not_a_server": {
       "servers": 1,
       "weekly_downloads": 22554
+    },
+    "timeout": {
+      "servers": 2,
+      "weekly_downloads": 19594
     }
   },
   "unprobed_breakdown": {
@@ -43,24 +43,24 @@
       "share_of_unprobed_downloads": 83.9
     },
     "needs_credentials": {
-      "servers": 9,
-      "weekly_downloads": 484098,
-      "share_of_unprobed_downloads": 11.6
+      "servers": 10,
+      "weekly_downloads": 508231,
+      "share_of_unprobed_downloads": 12.1
     },
     "not_a_server": {
       "servers": 1,
       "weekly_downloads": 102313,
       "share_of_unprobed_downloads": 2.4
     },
-    "timeout": {
-      "servers": 4,
-      "weekly_downloads": 69547,
-      "share_of_unprobed_downloads": 1.7
-    },
     "cannot_start_other": {
+      "servers": 3,
+      "weekly_downloads": 42749,
+      "share_of_unprobed_downloads": 1.0
+    },
+    "timeout": {
       "servers": 2,
-      "weekly_downloads": 16929,
-      "share_of_unprobed_downloads": 0.4
+      "weekly_downloads": 19594,
+      "share_of_unprobed_downloads": 0.5
     }
   },
   "unprobed": [
@@ -115,14 +115,14 @@
     {
       "server": "@smartbear/mcp",
       "weekly_downloads": 25820,
-      "verdict": "timeout",
-      "gap_kind": "timeout"
+      "verdict": "wont_start",
+      "gap_kind": "cannot_start_other"
     },
     {
       "server": "@benborla29/mcp-server-mysql",
       "weekly_downloads": 24133,
-      "verdict": "timeout",
-      "gap_kind": "timeout"
+      "verdict": "needs_credentials",
+      "gap_kind": "needs_credentials"
     },
     {
       "server": "@transcend-io/mcp-server-base",

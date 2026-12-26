@@ -10,11 +10,11 @@ verdict, a raw JSON-RPC transcript and a one-command repro in this repository.
 
 | verdict | servers |
 |---|---:|
-| clean (probed) | 533 |
+| clean (probed) | 536 |
 | **finding — medium** | **15** |
 | **finding — low** | **10** |
 | not a finding (by design) | 29 |
-| untested (177 needs credentials · 175 won't start · 40 timeout) | 392 |
+| untested (178 needs credentials · 180 won't start · 31 timeout) | 389 |
 | does-not-exist row | 1 |
 | **total rows / real servers** | **981 / 980** |
 
@@ -336,7 +336,7 @@ has one row per server (`server, ecosystem, weekly_downloads, tools, verdict, se
 ## What this is not
 
 A "clean" verdict only means the probes in [`probes.py`](probes.py) did not fire on that
-package on that day — it is not a security certificate, and 392 packages could not be tested
+package on that day — it is not a security certificate, and 389 packages could not be tested
 at all (they are listed as untested, never as clean). Weekly downloads are a popularity proxy,
 not a user count, and this snapshot will age. Raw transcripts, including the failures and the
 retractions, stay in the repository so anyone can check the claims.

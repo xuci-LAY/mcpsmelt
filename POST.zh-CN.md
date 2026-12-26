@@ -9,7 +9,7 @@
 
 ## Show HN
 
-**标题：** Show HN: Mcpsmelt —— 我用行为探针查了 980 个 MCP server：533 个干净、15 个 medium + 10 个 low、392 个没测成
+**标题：** Show HN: Mcpsmelt —— 我用行为探针查了 980 个 MCP server：536 个干净、15 个 medium + 10 个 low、389 个没测成
 
 **正文：**
 
@@ -24,7 +24,7 @@ MCP server 的安装量已经很吓人了：`@modelcontextprotocol/server-pdf`�
 
 当前账本（980 个 server，2026-12-23）：
 
-- **533 个 clean (probed)** —— 包含全部参考实现、`mcp-server-git`、`mcp-server-time`、
+- **536 个 clean (probed)** —— 包含全部参考实现、`mcp-server-git`、`mcp-server-time`、
   `chrome-devtools-mcp`（370 万/周，38 个工具），以及 npm 与 PyPI 下载榜前列的大部分 server。
   clean 的意思是"这六类探针没抓到东西"，永远不是"安全"。
 
@@ -68,7 +68,7 @@ MCP server 的安装量已经很吓人了：`@modelcontextprotocol/server-pdf`�
   `mcpo`（13.4 万/周）绑 `127.0.0.1:8000`，但 `--cors-allow-origins` 默认 `*`；浏览器/无障碍/抓取类工具
   （如 `markitdown-mcp`、`zion-mcp`）打开调用方给的 URL，是它们的本职工作。
 
-- **392 个没测成** —— 177 个需要凭据，175 个起不来（没有 `bin`、Node 版本不对、缺配置），40 个超时。
+- **389 个没测成** —— 178 个需要凭据，180 个起不来（没有 `bin`、Node 版本不对、缺配置），31 个超时。
   它们标的是 untested，不是 clean。后来有一轮把 42 个凭据报错的用假环境变量重跑了一遍，其中 22 个能握手、并探针测成 clean。
 
 **上游到目前为止的回应。** 六个 issue 都还 OPEN、没有回复，所以我不宣称赢了任何一条：modelcontextprotocol/ext-apps#912（+ PR #913）、
@@ -92,7 +92,7 @@ sujeet0414/Infy_mcp_playwright#2、timjuenemann/wikipedia-mcp#1。有一条 11 �
 
 ## r/mcp
 
-**标题：** 我用六类行为探针查了 980 个 MCP server —— 533 个干净、15 个 medium + 10 个 low、392 个没测成
+**标题：** 我用六类行为探针查了 980 个 MCP server —— 536 个干净、15 个 medium + 10 个 low、389 个没测成
 
 正文同上，末尾加一句："如果你是某个 server 的维护者、想让它在账本里，回仓库地址和启动命令就行；
 我会跑一遍并公开结果，clean 也照发。"

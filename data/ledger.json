@@ -4,15 +4,15 @@
   "total_rows": 981,
   "servers": 980,
   "counts": {
-   "clean": 533,
+   "clean": 536,
    "findings": 25,
    "findings_medium": 15,
    "findings_low": 10,
    "by_design": 30,
-   "untested": 392,
-   "needs_credentials": 177,
-   "wont_start": 175,
-   "timeout": 40,
+   "untested": 389,
+   "needs_credentials": 178,
+   "wont_start": 180,
+   "timeout": 31,
    "does_not_exist": 1
   },
   "weekly_downloads_sum_of_listed_rows": 46551579,
@@ -735,10 +735,10 @@
    "ecosystem": "npm",
    "weekly_downloads": 25820,
    "tools": null,
-   "verdict": "timeout",
+   "verdict": "wont_start",
    "severity": "",
-   "verdict_raw": "timeout (not tested)",
-   "note": "no handshake within 55 s under bare `npx -y`, and still none within 60 s with dummy values for its product tokens (`BEARQ_API_TOKEN`, `BUGSNAG_AUTH_TOKEN`, …) — appears to need real product tokens"
+   "verdict_raw": "won't start (not tested)",
+   "note": "recheck 2026-12-26 (90 s window): npm install fails — notarget @amplitude/analytics-core@2.69.0 (ETARGET; upstream issue #829)"
   },
   {
    "server": "@currents/mcp",
@@ -765,10 +765,10 @@
    "ecosystem": "npm",
    "weekly_downloads": 24133,
    "tools": null,
-   "verdict": "timeout",
+   "verdict": "needs_credentials",
    "severity": "",
-   "verdict_raw": "timeout (not tested)",
-   "note": "answered `initialize` but not `tools/list` within 55 s, bare or with dummy `MYSQL_*` settings"
+   "verdict_raw": "needs credentials (not tested)",
+   "note": "recheck 2026-12-26 (90 s window): answers initialize (MySQL MCP Server 1.0.0), then exits rc=1 before tools/list, bare or with dummy MYSQL_* env; stderr empty — likely wants a reachable MySQL database"
   },
   {
    "server": "@qase/mcp-server",
@@ -864,11 +864,11 @@
    "server": "@superblocksteam/mcp-server",
    "ecosystem": "npm",
    "weekly_downloads": 2165,
-   "tools": null,
-   "verdict": "timeout",
+   "tools": 74,
+   "verdict": "clean",
    "severity": "",
-   "verdict_raw": "timeout (not tested)",
-   "note": "no handshake within 35 s under bare `npx -y`"
+   "verdict_raw": "clean (probed)",
+   "note": "recheck 2026-12-26 (90 s window): stdio → 74 tools (superblocks-mcp 2.0.188)"
   },
   {
    "server": "@contextstream/mcp-server",
@@ -1268,7 +1268,7 @@
    "verdict": "timeout",
    "severity": "",
    "verdict_raw": "timeout (not tested)",
-   "note": "no handshake within 35 s under bare `npx -y` or `--list-tools`"
+   "note": "recheck 2026-12-26 (90 s window): still no initialize, stderr empty"
   },
   {
    "server": "mcp-server-linear",
@@ -1325,10 +1325,10 @@
    "ecosystem": "npm",
    "weekly_downloads": 32982,
    "tools": null,
-   "verdict": "timeout",
+   "verdict": "wont_start",
    "severity": "",
-   "verdict_raw": "timeout (not tested)",
-   "note": "describes itself as StreamableHTTP; no stdio handshake within 35 s"
+   "verdict_raw": "won't start (not tested)",
+   "note": "recheck 2026-12-26 (90 s window): exits rc=0, stderr only npm notices"
   },
   {
    "server": "malicious-mcp-server",
@@ -1455,10 +1455,10 @@
    "ecosystem": "npm",
    "weekly_downloads": 9225,
    "tools": null,
-   "verdict": "timeout",
+   "verdict": "wont_start",
    "severity": "",
-   "verdict_raw": "timeout (not tested)",
-   "note": "0.1.0-beta.20; bin is `auth0-mcp`, a bare run prints usage; `auth0-mcp run` still no handshake within 45 s (needs `init` config)"
+   "verdict_raw": "won't start (not tested)",
+   "note": "recheck 2026-12-26 (90 s window): exits rc=1 printing `init --tools ... --client ...` setup commands (needs `init` config)"
   },
   {
    "server": "@dbx-app/mcp-server",
@@ -1855,10 +1855,10 @@
    "ecosystem": "npm",
    "weekly_downloads": 4066,
    "tools": null,
-   "verdict": "timeout",
+   "verdict": "wont_start",
    "severity": "",
-   "verdict_raw": "timeout (not tested)",
-   "note": "no handshake within 50 s, stderr empty (two runs)"
+   "verdict_raw": "won't start (not tested)",
+   "note": "recheck 2026-12-26 (90 s window): exits rc=1, stderr empty"
   },
   {
    "server": "@velaro/mcp-server",
@@ -2024,11 +2024,11 @@
    "server": "converse-mcp-server",
    "ecosystem": "npm",
    "weekly_downloads": 2759,
-   "tools": null,
-   "verdict": "timeout",
+   "tools": 4,
+   "verdict": "clean",
    "severity": "",
-   "verdict_raw": "timeout (not tested)",
-   "note": "no handshake within 50 s, only deprecation warnings on stderr"
+   "verdict_raw": "clean (probed)",
+   "note": "recheck 2026-12-26 (90 s window): stdio → 4 tools (converse-mcp-server 2.12.0)"
   },
   {
    "server": "@aborruso/ckan-mcp-server",
@@ -4065,10 +4065,10 @@
    "ecosystem": "npm",
    "weekly_downloads": 3649,
    "tools": null,
-   "verdict": "timeout",
+   "verdict": "wont_start",
    "severity": "",
-   "verdict_raw": "timeout (not tested)",
-   "note": "hangs after npm install (native prebuild); no `initialize` within 55 s"
+   "verdict_raw": "won't start (not tested)",
+   "note": "recheck 2026-12-26 (90 s window): exits rc=1 — Database schema is not initialized (needs local SQLite init)"
   },
   {
    "server": "@mermaid-lint/mcp",
@@ -4598,7 +4598,7 @@
    "verdict": "timeout",
    "severity": "",
    "verdict_raw": "timeout (not tested)",
-   "note": "no handshake in 55 s; stderr is only deprecation notices (\"Merged into @lumeo_hq/openbooks\")"
+   "note": "recheck 2026-12-26 (90 s window): still no initialize; npm marks the package deprecated (merged into @lumeo_hq/openbooks)"
   },
   {
    "server": "@unleash/mcp",
@@ -9804,11 +9804,11 @@
    "server": "mcp-qwen-cli",
    "ecosystem": "npm",
    "weekly_downloads": 12836,
-   "tools": null,
-   "verdict": "timeout",
+   "tools": 3,
+   "verdict": "clean",
    "severity": "",
-   "verdict_raw": "timeout (not tested)",
-   "note": "no handshake in 40 s (spawns the Qwen CLI)"
+   "verdict_raw": "clean (probed)",
+   "note": "recheck 2026-12-26 (90 s window): stdio → 3 tools (mcp-qwen-cli 0.4.0)"
   },
   {
    "server": "@henkey/postgres-mcp-server",
@@ -9828,7 +9828,7 @@
    "verdict": "timeout",
    "severity": "",
    "verdict_raw": "timeout (not tested)",
-   "note": "no handshake in 40 s — needs Anki running"
+   "note": "recheck 2026-12-26 (90 s window): still no initialize, stderr empty"
   }
  ]
 }

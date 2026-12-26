@@ -26,7 +26,7 @@ Three of the six are libraries (uvx: "does not provide any executables") — a D
 
 Until 2026-12-26 our stdio client waited in `queue.Queue.get()` for the whole probe window and then raised `timeout waiting for initialize` without asking whether the child process was still alive. So a process that exited with rc=1 in the first second was recorded as a timeout after 30–90 s. The fix in `client.py` polls in 0.25 s slices, drains any reply the reader thread had already queued, and raises `server exited while waiting for initialize (rc=1)` as soon as the process is gone. `uvx django-mcp-server` now comes back in 0.5 s instead of 38 s.
 
-When this note was written the ledger had 94 `timeout` rows (9.6% of 981, 717,784 downloads/week); after the two 2026-12-26 write-backs it has 40 (4.1%, 202,920/week). The same caution applies to them: a timeout is a probe result, not a diagnosis. The heaviest ones are re-run when time allows; `@smartbear/mcp` (an install failure) and `@phantom/mcp-server` (a slow cold install) were two that changed on re-run.
+When this note was written the ledger had 94 `timeout` rows (9.6% of 981, 717,784 downloads/week); after the three 2026-12-26 write-backs it has 31 (3.2%, 85,285/week). The same caution applies to them: a timeout is a probe result, not a diagnosis. The heaviest ones are re-run when time allows; `@smartbear/mcp` (an install failure) and `@phantom/mcp-server` (a slow cold install) were two that changed on re-run.
 
 ## What to take from this
 
@@ -270,3 +270,24 @@ After the write-back the ledger kept 46 `timeout` rows. The heaviest twelve npm 
 | `@socketsecurity/mcp` | 5,635 | exits rc=1, empty stderr | dies while waiting for `initialize`; cause not determined, left as `timeout` in the ledger |
 
 Six rows changed verdict (14,307 downloads/week: `clean` +5 / 11,816, `by_design` +1 / 2,491). Recorded in `data/timeout_reprobe10.json`. After the write-back the ledger has 40 `timeout` rows (4.1%, 202,920/week) and 392 untested rows (40.0%, 7,807,371/week).
+
+## Update — third pass: 12 more rows with a 90 s window (3 clean, 5 won't start, 1 needs credentials, 3 still timeout)
+
+After the second write-back the ledger had 40 `timeout` rows. The 12 heaviest npm rows still in the bucket were re-run with a 90 s handshake window and a 175 s wrapper cap, 6 workers (`@sap/mdk-mcp-server`, `@phantom/mcp-server` and `@kolbo/mcp` skipped as known dead ends).
+
+| package | weekly downloads | 90 s result | what it says |
+|---|---:|---|---|
+| `mcp-qwen-cli` | 12,836 | **clean**: 3 tools | `mcp-qwen-cli` 0.4.0 |
+| `converse-mcp-server` | 2,759 | **clean**: 4 tools | `converse-mcp-server` 2.12.0 |
+| `@superblocksteam/mcp-server` | 2,165 | **clean**: 74 tools | `superblocks-mcp` 2.0.188 |
+| `@reaatech/media-pipeline-mcp-server` | 32,982 | exits rc=0 | stderr only npm notices → won't start |
+| `@smartbear/mcp` | 25,820 | npm install fails | `notarget @amplitude/analytics-core@2.69.0` (ETARGET; upstream issue #829) → won't start |
+| `@auth0/auth0-mcp-server` | 9,225 | exits rc=1 | prints `init --tools ... --client ...` setup commands → won't start |
+| `brightspace-mcp-server` | 4,066 | exits rc=1 | stderr empty → won't start |
+| `@codemem/mcp` | 3,649 | exits rc=1 | `Database schema is not initialized` (needs local SQLite init) → won't start |
+| `@benborla29/mcp-server-mysql` | 24,133 | answers `initialize`, exits rc=1 before `tools/list` | `MySQL MCP Server` 1.0.0; same bare or with dummy `MYSQL_*` env, stderr empty — likely wants a reachable MySQL database → needs credentials |
+| `@lumeo_hq/openbooks-mcp` | 20,144 | timeout at 90 s | npm marks the package deprecated (merged into `@lumeo_hq/openbooks`) |
+| `@ankimcp/anki-mcp-server` | 2,731 | timeout at 90 s | stderr empty |
+| `@memberjunction/ai-mcp-server` | 1,757 | timeout at 90 s | stderr empty |
+
+Nine rows changed verdict (117,635 downloads/week: `clean` +3 / 17,760, `won't start` +5 / 75,742, `needs_credentials` +1 / 24,133). Recorded in `data/timeout_reprobe11.json`. After the write-back the ledger has 31 `timeout` rows (3.2%, 85,285/week) and 389 untested rows (39.7%, 7,789,611/week).

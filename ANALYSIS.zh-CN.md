@@ -9,11 +9,11 @@ English: [`ANALYSIS.md`](ANALYSIS.md)
 
 | 判定 | server 数 |
 |---|---:|
-| clean（已探测） | 533 |
+| clean（已探测） | 536 |
 | **finding — medium** | **15** |
 | **finding — low** | **10** |
 | not a finding（按设计） | 29 |
-| 未测成（177 需凭据 · 175 起不来 · 40 超时） | 392 |
+| 未测成（178 需凭据 · 180 起不来 · 31 超时） | 389 |
 | 不存在的包行 | 1 |
 | **总行数 / 真实 server 数** | **981 / 980** |
 
@@ -308,5 +308,5 @@ server（`server, ecosystem, weekly_downloads, tools, verdict, severity, note`�
 ## 这不是什么
 
 "clean" 只表示 [`probes.py`](probes.py) 里的探针当天没有在这个包上触发——它不是安全认证；
-还有 392 个包完全没测成（账本里记为未测成，从不算 clean）。周下载量只是流行度代理，不是用户数；
+还有 389 个包完全没测成（账本里记为未测成，从不算 clean）。周下载量只是流行度代理，不是用户数；
 这份快照会过时。原始报文（包括失败与撤回的记录）都留在仓库里，任何人都可以核对。

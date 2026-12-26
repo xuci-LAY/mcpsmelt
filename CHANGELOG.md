@@ -6,6 +6,22 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-26
 
+- **Third timeout re-verdict — 9 more `timeout` rows written back (`LEDGER.md`, `LEDGER.zh-CN.md`,
+  `data/ledger.csv`, `data/ledger.json`; evidence `data/timeout_reprobe11.json`).** The 12 heaviest
+  remaining npm `timeout` rows were re-run with a 90-second window (`@sap/mdk-mcp-server`,
+  `@phantom/mcp-server`, `@kolbo/mcp` skipped as known dead ends). Three became `clean`:
+  `mcp-qwen-cli` (3 tools), `converse-mcp-server` (4), `@superblocksteam/mcp-server` (74), +17,760
+  downloads/week. Five became `won't start`: `@reaatech/media-pipeline-mcp-server` (exits rc=0,
+  no output), `@smartbear/mcp` (npm install fails — notarget `@amplitude/analytics-core@2.69.0`,
+  the subject of upstream issue #829), `@auth0/auth0-mcp-server` (exits rc=1 printing `init`
+  commands), `brightspace-mcp-server` (exits rc=1, stderr empty), `@codemem/mcp` (exits rc=1:
+  database schema not initialized), +75,742/week. One became `needs_credentials`:
+  `@benborla29/mcp-server-mysql` (answers `initialize`, then exits rc=1 before `tools/list`, bare
+  or with dummy `MYSQL_*` env), +24,133/week. `clean` 533 → **536**, `won't start` 175 → **180**,
+  `needs_credentials` 177 → **178**, `timeout` 40 → **31** (85,285/week), untested 392 → **389**
+  (39.7%; 7,789,611/week, 16.7%). `finding` 25, `by_design` 30 and `does not exist` 1 unchanged.
+  `@lumeo_hq/openbooks-mcp` (deprecated, merged into `@lumeo_hq/openbooks`),
+  `@ankimcp/anki-mcp-server` and `@memberjunction/ai-mcp-server` stayed `timeout` at 90 s.
 - **Second timeout re-verdict — 6 more `timeout` rows written back (`LEDGER.md`, `LEDGER.zh-CN.md`,
   `data/ledger.csv`, `data/ledger.json`; evidence `data/timeout_reprobe10.json`).** Twelve of the
   remaining 46 `timeout` rows were re-run with a 90-second window. Five became `clean`:
