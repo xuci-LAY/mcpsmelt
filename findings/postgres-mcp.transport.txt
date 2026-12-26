@@ -1,0 +1,64 @@
+$ uvx --with mcp<2 postgres-mcp --transport streamable-http --streamable-http-port 8000   (DATABASE_URI=postgresql://postgres:postgres@127.0.0.1:5999/postgres — dummy, no Postgres there)
+listening socket for :8000: 127.0.0.1:8000  (after 31.3s)
+
+== Run A: streamable-http, default host (localhost), no inbound credential ==
+-- POST /mcp initialize, loopback Host 127.0.0.1:8000, no credential
+   HTTP/1.1 200 OK | no ACAO | session-id=yes | body=event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},"prompts":{"listChanged":false},"resources":{"subscribe":false,"listChanged":false},"tools":{"listChanged":false}},"serverInfo":{"name":"postgres-mcp","version":"1.30.0"}}}  
+-- POST /mcp notifications/initialized
+   HTTP/1.1 202 Accepted | no ACAO | session-id=yes | body=
+-- POST /mcp tools/list (valid session, no credential)
+   HTTP/1.1 200 OK | no ACAO | session-id=yes | body=event: message data: {"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"list_schemas","description":"List all schemas in the database","inputSchema":{"properties":{},"title":"list_schemasArguments","type":"object"},"outputSchema":{"$defs":{"Annotations":{"additionalProperties":true,"properties":{"a
+   tools seen in body: 9  first=['list_schemas', 'list_objects', 'get_object_details', 'explain_query', 'analyze_workload_indexes', 'analyze_query_indexes', 'analyze_db_health', 'get_top_queries', 'execute_sql']
+-- POST /mcp tools/call execute_sql SELECT 1 (valid session, no credential)
+   HTTP/1.1 200 OK | no ACAO | session-id=yes | body=: ping - 2026-12-26 21:04:07.653517+00:00  : ping - 2026-12-26 21:04:22.655920+00:00  event: message data: {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"Error executing tool execute_sql: Connection attempt failed: couldn't get a connection after 30.00 sec"}],"isError":true}}  
+-- POST /mcp initialize, Origin http://evil.example
+   HTTP/1.1 403 Forbidden | no ACAO | body=Invalid Origin header
+-- POST /mcp initialize, Origin http://localhost:5173
+   HTTP/1.1 200 OK | no ACAO | session-id=yes | body=event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},"prompts":{"listChanged":false},"resources":{"subscribe":false,"listChanged":false},"tools":{"listChanged":false}},"serverInfo":{"name":"postgres-mcp","version":"1.30.0"}}}  
+-- POST /mcp initialize, Host: rebind.evil.example:8000
+   HTTP/1.1 421 Misdirected Request | no ACAO | body=Invalid Host header
+-- POST /mcp initialize, Host: localhost:9999 (other port, loopback name)
+   HTTP/1.1 200 OK | no ACAO | session-id=yes | body=event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},"prompts":{"listChanged":false},"resources":{"subscribe":false,"listChanged":false},"tools":{"listChanged":false}},"serverInfo":{"name":"postgres-mcp","version":"1.30.0"}}}  
+-- OPTIONS /mcp preflight, Origin http://evil.example
+   HTTP/1.1 403 Forbidden | no ACAO | body=Invalid Origin header
+-- GET /mcp without session
+   HTTP/1.1 400 Bad Request | no ACAO | session-id=yes | body={"jsonrpc":"2.0","id":"server-error","error":{"code":-32600,"message":"Bad Request: Missing session ID"}}
+-- GET / (no route)
+   HTTP/1.1 404 Not Found | no ACAO | body=Not Found
+-- POST /mcp initialize via non-loopback 169.254.115.73:8000, no credential
+   (no response) curl rc=7 
+
+alive at end: True
+extra sockets still open after stop: []
+
+== Run B: --streamable-http-host 0.0.0.0 (no --allowed-hosts) ==
+listening socket for :8000: 0.0.0.0:8000  (after 31.3s)
+-- POST /mcp initialize via loopback, Host 127.0.0.1:8000
+   HTTP/1.1 200 OK | no ACAO | session-id=yes | body=event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},"prompts":{"listChanged":false},"resources":{"subscribe":false,"listChanged":false},"tools":{"listChanged":false}},"serverInfo":{"name":"postgres-mcp","version":"1.30.0"}}}  
+-- POST /mcp initialize, Host: rebind.evil.example:8000
+   HTTP/1.1 421 Misdirected Request | no ACAO | body=Invalid Host header
+-- POST /mcp initialize, Origin http://evil.example
+   HTTP/1.1 403 Forbidden | no ACAO | body=Invalid Origin header
+-- POST /mcp initialize via non-loopback 169.254.115.73:8000, Host 169.254.115.73:8000
+   HTTP/1.1 421 Misdirected Request | no ACAO | body=Invalid Host header
+alive at end: True
+extra sockets still open after stop: []
+  log: WARNING  error connecting in 'pool-1':     pool_async.py:786
+  log: WARNING  error connecting in 'pool-1':     pool_async.py:786
+  log: WARNING  error connecting in 'pool-1':     pool_async.py:786
+  log: [12/27/26 05:04:26] WARNING  error connecting in 'pool-1':     pool_async.py:786
+  log: [12/27/26 05:04:27] WARNING  error connecting in 'pool-1':     pool_async.py:786
+  log: [12/27/26 05:04:28] WARNING  error connecting in 'pool-1':     pool_async.py:786
+  log: [12/27/26 05:04:31] WARNING  error connecting in 'pool-1':     pool_async.py:786
+  log: [12/27/26 05:04:32] WARNING  error connecting in 'pool-1':     pool_async.py:786
+  log: [12/27/26 05:04:39] WARNING  error connecting in 'pool-1':     pool_async.py:786
+  log: [12/27/26 05:04:41] WARNING  error connecting in 'pool-1':     pool_async.py:786
+  log: [12/27/26 05:04:54] WARNING  error connecting in 'pool-1':     pool_async.py:786
+  log: [12/27/26 05:04:55] WARNING  Could not connect to database:        server.py:657
+  log: WARNING  The MCP server will start but         server.py:660
+  log: INFO     Accepting Host headers: 127.0.0.1:*,  server.py:698
+  log: WARNING  The streamable-http transport is      server.py:710
+  log: WARNING  Invalid Host header:       transport_security.py:71
+  log: WARNING  Invalid Origin header:     transport_security.py:93
+  log: WARNING  Invalid Host header:       transport_security.py:71
+  log: WARNING  Forcing immediate exit                server.py:718
