@@ -102,3 +102,24 @@ Next 10 npm rows by weekly downloads (ranks 23–32 of the 94-row bucket, 29,885
 One more row that was filed as `timeout` turns out to be a wrong entry point: `@sontoriyama/mcp-code-mode` is an MCP server only behind `--serve-mcp`. That is the third kind of "timeout" this bucket keeps hiding: the default command is not the server. Another (`@sshadows/zendesk-mcp-server`) is a missing-credentials exit that says so; `@lark-project/mcp` and `fetcher-mcp` exit with nothing useful on stderr. Six still had no `initialize` reply at 20 s.
 
 The re-run is recorded in `data/timeout_reprobe3.json` (10 rows, 29,885 downloads/week: clean 1 / 6,109, exited 3 / 7,817, timeout 6 / 15,959). The ledger rows are not edited here.
+
+## Update (10:00 UTC) — `polarion-mcp` answers without a Polarion server, `podman-mcp-server` panics without Podman
+
+The heaviest 10 npm rows left in the 94-row `timeout` bucket after the first three batches (30,462 downloads/week; `@contextstream/mcp-server` and `@sigmacomputing/slack-mcp-server` skipped because the ledger note already names their cause), same fixed client, 20 s handshake window, 66 s wrapper cap, five workers:
+
+| package | downloads/week | new result | what it says |
+|---|---|---|---|
+| `@sap/mdk-mcp-server` | 7,138 | timeout (20 s) | — |
+| `podman-mcp-server` | 6,732 | exited rc=2 | Go panic: `no podman implementation available: api (not available), cli (not available)` |
+| `@workday/canvas-kit-mcp` | 3,830 | wrapper cap (66 s) | install + start too slow here |
+| `@superblocksteam/mcp-server` | 2,165 | timeout (20 s) | — |
+| `polarion-mcp` | 1,992 | **clean**: initialize + 2 tools | `polarion-rest-api` 1.12.3; stderr warns `API_BASE_URL` is unset (placeholder `https://polarion.example.com/polarion/rest/v1`) and `BEARER_TOKEN` is unset (every tool call refused until set) |
+| `renovate-mcp` | 1,819 | timeout (20 s) | — |
+| `@memberjunction/ai-mcp-server` | 1,757 | timeout (20 s) | — |
+| `@octanejs/mcp-server` | 1,734 | exited rc=0 | stderr empty |
+| `@procedures/mcp-dev-tools` | 1,674 | timeout (20 s) | — |
+| `@mindstone/mcp-server-office` | 1,621 | exited rc=0 | stderr empty |
+
+`polarion-mcp` completes the handshake with no environment at all — the tools only fail when called, and stderr does say so. `podman-mcp-server` is the runtime-dependency case in its cleanest form: an npm wrapper around a Go binary that panics with the reason in the first line. Two packages exit rc=0 without a word. Five still had no `initialize` reply at 20 s and one never got past the wrapper cap.
+
+The re-run is recorded in `data/timeout_reprobe4.json` (10 rows, 30,462 downloads/week: clean 1 / 1,992, exited 3 / 10,087, timeout 5 / 14,553, wrapper cap 1 / 3,830). The ledger rows are not edited here.
