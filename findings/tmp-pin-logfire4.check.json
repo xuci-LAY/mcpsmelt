@@ -1,0 +1,25 @@
+{
+  "name": "tmp-pin-logfire4",
+  "cmd": "uvx --with 'logfire<4' --with httpx logfire-mcp",
+  "started": "2026-12-26T05:02:36Z",
+  "ok": false,
+  "findings": [],
+  "tools": [],
+  "error": "server exited while waiting for initialize (rc=1)",
+  "stderr_tail": [
+    "Traceback (most recent call last):",
+    "  File \"/runtime/cache/uv/archive-v0/Ul8e4Ma1vxGDOV-_VMob7/bin/logfire-mcp\", line 6, in <module>",
+    "    from logfire_mcp.__main__ import main",
+    "  File \"/runtime/cache/uv/archive-v0/Ul8e4Ma1vxGDOV-_VMob7/lib/python3.12/site-packages/logfire_mcp/__main__.py\", line 4, in <module>",
+    "    from .main import __version__",
+    "  File \"/runtime/cache/uv/archive-v0/Ul8e4Ma1vxGDOV-_VMob7/lib/python3.12/site-packages/logfire_mcp/main.py\", line 9, in <module>",
+    "    from mcp.server.fastmcp import Context, FastMCP",
+    "  File \"/runtime/cache/uv/archive-v0/Ul8e4Ma1vxGDOV-_VMob7/lib/python3.12/site-packages/mcp/server/fastmcp.py\", line 16, in <module>",
+    "    raise ModuleNotFoundError(_MESSAGE, name=__name__)",
+    "ModuleNotFoundError: No module named 'mcp.server.fastmcp'. This is mcp 2.x, where FastMCP was renamed to MCPServer (from mcp.server.mcpserver import MCPServer) and other APIs changed; see the migration guide at https://py.sdk.modelcontextprotocol.io/v2/migration/#fastmcp-renamed-to-mcpserver or pin 'mcp<2' to keep running v1 code."
+  ],
+  "alive_at_end": false,
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": []
+}

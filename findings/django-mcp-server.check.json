@@ -1,0 +1,23 @@
+{
+  "name": "django-mcp-server",
+  "cmd": "uvx django-mcp-server",
+  "started": "2026-12-26T05:01:13Z",
+  "ok": false,
+  "findings": [],
+  "tools": [],
+  "error": "server exited while waiting for initialize (rc=1)",
+  "stderr_tail": [
+    "Downloading cryptography (4.7MiB)",
+    "Downloading pydantic-core (2.2MiB)",
+    "Downloading django (8.0MiB)",
+    " Downloading pydantic-core",
+    " Downloading cryptography",
+    " Downloading django",
+    "Installed 35 packages in 511ms",
+    "Package `django-mcp-server` does not provide any executables."
+  ],
+  "alive_at_end": false,
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": []
+}

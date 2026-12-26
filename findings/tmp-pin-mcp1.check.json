@@ -1,0 +1,40 @@
+{
+  "name": "tmp-pin-mcp1",
+  "cmd": "uvx --with 'mcp<2' mcp-server",
+  "started": "2026-12-26T05:02:06Z",
+  "ok": true,
+  "findings": [],
+  "tools": [
+    {
+      "name": "add",
+      "description": "\n    Add two numbers together.\n    \n    Args:\n        a: First number\n        b: Second number\n        \n    Returns:\n        The sum of a and b\n    "
+    },
+    {
+      "name": "subtract",
+      "description": "\n    Subtract the second number from the first.\n    \n    Args:\n        a: First number\n        b: Second number\n        \n    Returns:\n        The result of a - b\n    "
+    },
+    {
+      "name": "multiply",
+      "description": "\n    Multiply two numbers together.\n    \n    Args:\n        a: First number\n        b: Second number\n        \n    Returns:\n        The product of a and b\n    "
+    },
+    {
+      "name": "divide",
+      "description": "\n    Divide the first number by the second.\n    \n    Args:\n        a: Numerator\n        b: Denominator\n        \n    Returns:\n        The result of a / b\n    "
+    }
+  ],
+  "server": {
+    "name": "Basic Math Calculator",
+    "version": "1.30.0"
+  },
+  "protocol_version": "2025-06-18",
+  "alive_at_end": true,
+  "stderr_tail": [
+    "Installed 30 packages in 19ms",
+    "Processing request of type ListToolsRequest",
+    "Processing request of type CallToolRequest",
+    "Tool 'mcpsmelt_tool_that_does_not_exist' not listed, no validation will be performed"
+  ],
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": []
+}

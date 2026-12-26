@@ -1,0 +1,25 @@
+{
+  "name": "unifi-mcp-shared",
+  "cmd": "uvx unifi-mcp-shared",
+  "started": "2026-12-26T05:01:13Z",
+  "ok": false,
+  "findings": [],
+  "tools": [],
+  "error": "server exited while waiting for initialize (rc=1)",
+  "stderr_tail": [
+    "Downloading aiohttp (1.8MiB)",
+    "Downloading pydantic-core (2.2MiB)",
+    "Downloading cryptography (4.7MiB)",
+    "Downloading pygments (1.2MiB)",
+    " Downloading pydantic-core",
+    " Downloading aiohttp",
+    " Downloading cryptography",
+    " Downloading pygments",
+    "Installed 48 packages in 81ms",
+    "Package `unifi-mcp-shared` does not provide any executables."
+  ],
+  "alive_at_end": false,
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": []
+}

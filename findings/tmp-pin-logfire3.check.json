@@ -1,0 +1,25 @@
+{
+  "name": "tmp-pin-logfire3",
+  "cmd": "uvx --with logfire==3.7.1 logfire-mcp",
+  "started": "2026-12-26T05:02:20Z",
+  "ok": false,
+  "findings": [],
+  "tools": [],
+  "error": "server exited while waiting for initialize (rc=1)",
+  "stderr_tail": [
+    "Traceback (most recent call last):",
+    "  File \"/runtime/cache/uv/archive-v0/oOjns9Tuect4EZUXhFW3-/bin/logfire-mcp\", line 6, in <module>",
+    "    from logfire_mcp.__main__ import main",
+    "  File \"/runtime/cache/uv/archive-v0/oOjns9Tuect4EZUXhFW3-/lib/python3.12/site-packages/logfire_mcp/__main__.py\", line 4, in <module>",
+    "    from .main import __version__",
+    "  File \"/runtime/cache/uv/archive-v0/oOjns9Tuect4EZUXhFW3-/lib/python3.12/site-packages/logfire_mcp/main.py\", line 8, in <module>",
+    "    from logfire.experimental.query_client import AsyncLogfireQueryClient",
+    "  File \"/runtime/cache/uv/archive-v0/oOjns9Tuect4EZUXhFW3-/lib/python3.12/site-packages/logfire/experimental/query_client.py\", line 11, in <module>",
+    "    raise ImportError('httpx is required to use the Logfire query clients') from e",
+    "ImportError: httpx is required to use the Logfire query clients"
+  ],
+  "alive_at_end": false,
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": []
+}

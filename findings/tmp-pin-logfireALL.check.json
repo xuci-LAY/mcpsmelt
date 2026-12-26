@@ -1,0 +1,18 @@
+{
+  "name": "tmp-pin-logfireALL",
+  "cmd": "uvx --with 'logfire<4' --with httpx --with 'mcp<2' logfire-mcp",
+  "started": "2026-12-26T05:02:50Z",
+  "ok": false,
+  "findings": [],
+  "tools": [],
+  "error": "server exited while waiting for initialize (rc=1)",
+  "stderr_tail": [
+    "Installed 55 packages in 25ms",
+    "The logfire-mcp package (the local stdio MCP server) is deprecated and no longer maintained.",
+    "Use the remote Logfire MCP server instead: https://logfire.pydantic.dev/docs/how-to-guides/mcp-server/"
+  ],
+  "alive_at_end": false,
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": []
+}

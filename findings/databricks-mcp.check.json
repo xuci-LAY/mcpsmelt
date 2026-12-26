@@ -1,0 +1,25 @@
+{
+  "name": "databricks-mcp",
+  "cmd": "uvx databricks-mcp",
+  "started": "2026-12-26T05:01:13Z",
+  "ok": false,
+  "findings": [],
+  "tools": [],
+  "error": "server exited while waiting for initialize (rc=1)",
+  "stderr_tail": [
+    " Downloading numpy",
+    " Downloading pandas",
+    " Downloading mlflow",
+    " Downloading scipy",
+    " Downloading pyarrow",
+    "warning: The module `databricks` is provided by more than one package, which causes an install race condition and can result in a broken module. Consider removing your dependency on either `databricks-sdk` (v0.180.0) or `databricks-ai-search` (v0.85).",
+    "warning: The module `mlflow` is provided by more than one package, which causes an install race condition and can result in a broken module. Consider removing your dependency on either `mlflow-tracing` (v3.19.0) or `mlflow` (v3.19.0).",
+    "warning: The module `mlflow` is provided by more than one package, which causes an install race condition and can result in a broken module. Consider removing your dependency on either `mlflow-skinny` (v3.19.0) or `mlflow` (v3.19.0).",
+    "Installed 106 packages in 565ms",
+    "Package `databricks-mcp` does not provide any executables."
+  ],
+  "alive_at_end": false,
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": []
+}
