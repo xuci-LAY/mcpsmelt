@@ -1,0 +1,22 @@
+# mcpsmelt transport audit - mcp-teams@0.4.0 (npm, ~1,749 dl/wk, repo HeeyunCho/mcp-teams)
+# 2026-12-27 00:05, stdio MCP server (14 tools) that also opens a loopback WebSocket bridge:
+#   stderr: "bridge listening on ws://127.0.0.1:47393 (config: ~/.mcp-teams/config.json)"; handshake ok (14 tools).
+# Bridge matrix (findings/mcp-teams.guard.py, fresh server per row, raw WebSocket upgrade on 127.0.0.1:47393):
+#   any web Origin (http://localhost:8080, http://evil.example, https://evil.example) -> 401 Unauthorized (verifyClient)
+#   no Origin (non-browser local process) or any chrome-extension://<id> origin -> 101, server sends {"type":"challenge","nonce":...}
+#   hello without the pairing token -> connection closed with "bad token"; plain GET / -> 426 Upgrade Required;
+#   non-loopback iface 169.254.114.213:47393 -> connection refused; Host: rebind.evil.example without Origin -> 101 (non-browser only; with rebind Origin -> 401).
+#   Server prints its own ws://127.0.0.1:47393 bridge line; pairing token + HMAC proof in dist/bridge.js.
+[ws_no_origin] HTTP/1.1 101 Switching Protocols | hdrs: Upgrade: websocket; Connection: Upgrade; Sec-WebSocket-Accept: J2HUh1kAmkXdyCQc4f72xs2zyfc= | body: {"type":"challenge","nonce":"QX9n6FDaiAL9vpe-bWCivx4XYWX98MvJ"} | hello: - | server_exited: None | log_err: -
+[ws_origin_localhost] HTTP/1.1 401 Unauthorized | hdrs: Connection: close | body: Unauthorized | hello: - | server_exited: None | log_err: -
+[ws_origin_http_evil] HTTP/1.1 401 Unauthorized | hdrs: Connection: close | body: Unauthorized | hello: - | server_exited: None | log_err: -
+[ws_origin_https_evil] HTTP/1.1 401 Unauthorized | hdrs: Connection: close | body: Unauthorized | hello: - | server_exited: None | log_err: -
+[ws_origin_chrome_ext] HTTP/1.1 101 Switching Protocols | hdrs: Upgrade: websocket; Connection: Upgrade; Sec-WebSocket-Accept: Q3xy77y6xDvHTexVzhlZG+XoVbA= | body: {"type":"challenge","nonce":"hYZZzFx5ZeFla0RasUwGdKJc-sF8GRIB"} | hello: - | server_exited: None | log_err: -
+[ws_host_rebind_origin] HTTP/1.1 401 Unauthorized | hdrs: Connection: close | body: Unauthorized | hello: - | server_exited: None | log_err: -
+[ws_no_origin_host_rebind] HTTP/1.1 101 Switching Protocols | hdrs: Upgrade: websocket; Connection: Upgrade; Sec-WebSocket-Accept: LsGwLZT9Z/XwrJYwO1LV3pmkrNc= | body: {"type":"challenge","nonce":"bY8-qN2JPspvtLVJv-WwENdaQJ0qMIvc"} | hello: - | server_exited: None | log_err: -
+[ws_no_origin_hello] HTTP/1.1 101 Switching Protocols | hdrs: Upgrade: websocket; Connection: Upgrade; Sec-WebSocket-Accept: No0pjHfyBal9dEm0TwsR8trV31I= | body: {"type":"challenge","nonce":"88ClXO1WuDoLA2ciHM-QA464kJGoPgXo"} | hello: 
+1bad token | server_exited: None | log_err: -
+[ws_ext_origin_hello] HTTP/1.1 101 Switching Protocols | hdrs: Upgrade: websocket; Connection: Upgrade; Sec-WebSocket-Accept: xnzuI8DCIPQRXJhZY9fo9qc1lJ4= | body: {"type":"challenge","nonce":"GfBzPMyar9HvM5VEaBZAccCqDpczFc-j"} | hello: 
+1bad token | server_exited: None | log_err: -
+[nonloopback_iface] (connect error: OSError) | hdrs: - | body: - | hello: - | server_exited: None | log_err: -
+[plain_http_get] HTTP/1.1 426 Upgrade Required | body: Upgrade Required

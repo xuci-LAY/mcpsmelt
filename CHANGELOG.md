@@ -4,6 +4,28 @@ Only changes that touch published numbers or what `mcpsmelt-mcp` returns are lis
 row says what changed and why the totals did not move when they did not. Data is regenerated
 by the scripts next to it; nothing here is hand-edited.
 
+## Unreleased — 2026-12-27
+
+- **Transport audit 23 → 24 servers — `mcp-teams` 0.4.0 added as a clean guardrail sample
+  (no ledger verdict change).** `data/transport_surface.json`, `transport_surface.py`;
+  evidence `findings/mcp-teams.transport.txt` (11-row matrix),
+  `findings/mcp-teams.guard.py`. `npx -y mcp-teams@0.4.0` is a stdio server (14 tools) that
+  also opens a loopback WebSocket bridge, printed at startup as
+  `ws://127.0.0.1:47393` (non-loopback interface: connection refused; plain `GET /` →
+  `426 Upgrade Required`). The bridge is guarded: any web `Origin` (including
+  `http://localhost:8080`) → `401 Unauthorized` at upgrade; only a no-Origin local process or
+  a `chrome-extension://<id>` origin gets `101` + a `{"type":"challenge","nonce":…}` frame,
+  and a `hello` without the pairing token is closed with `bad token` (`dist/bridge.js`
+  carries the HMAC proof). A rebind `Host` with a rebind `Origin` → `401`; a rebind `Host`
+  alone (non-browser, no `Origin`) → `101`. No upstream issue (no defect found).
+  Transport totals: 24 servers — 8 finding, 8 by_design, **6 clean** (was 5), 1
+  needs_credentials, 1 timeout; **19/24** need no inbound credential, **4/24** require one,
+  **10/24** carry a Host/Origin guard (one of them crashes on the rejection), 13 none or
+  unrecorded, 1 n/a; 11/24 listen on all interfaces in some mode (unchanged count). Ledger,
+  download totals and every verdict are unchanged (clean 539, findings 28, untested 383).
+  Docs updated to match: README ×2, ANALYSIS ×2, GUIDE ×2, NOTES (zero-auth ×2,
+  bind-address ×2, untested-majority ×2, index), llms.txt, `mcp_server.py` (23 → 24 servers).
+
 ## Unreleased — 2026-12-26
 
 - **Transport audit 22 → 23 servers — `tiny-http-mcp-server` 0.1.142 added as a clean guardrail

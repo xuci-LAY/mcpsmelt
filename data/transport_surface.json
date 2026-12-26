@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 23,
+ "audited_servers": 24,
  "by_ledger_verdict": {
   "finding": 8,
   "by_design": 8,
-  "clean": 5,
+  "clean": 6,
   "needs_credentials": 1,
   "timeout": 1
  },
@@ -290,6 +290,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 12088
+  },
+  {
+   "server": "mcp-teams",
+   "ecosystem": "npm",
+   "version": "0.4.0",
+   "listen": "127.0.0.1:47393 (WebSocket bridge opened alongside stdio; prints its own ws:// URL); non-loopback interface: connection refused",
+   "auth": "required for the bridge (pairing token + HMAC proof: no-Origin WS or chrome-extension:// Origin -> 101 + challenge nonce, hello without token -> closed 'bad token'); stdio itself requires none",
+   "host_origin_guard": "guard: any web Origin (localhost:8080, evil.example, https) -> 401 Unauthorized at upgrade; rebind Host + rebind Origin -> 401",
+   "cors": "not applicable (WebSocket; no HTTP CORS headers; plain GET / -> 426 Upgrade Required)",
+   "note": "positive guardrail sample #2: stdio server that also opens a loopback bridge, with an extension-Origin allowlist, pairing token + HMAC proof; Host alone (no Origin) -> 101, non-browser only",
+   "evidence": "findings/mcp-teams.transport.txt, findings/mcp-teams.guard.py",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 1749
   },
   {
    "server": "@aventurevc/mcp-server",

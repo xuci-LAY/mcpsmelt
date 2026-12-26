@@ -138,6 +138,13 @@ R = [
          cors="no ACAO on an Origin-only 403; a foreign Host + Origin 403 echoes that Origin in Access-Control-Allow-Origin (403 only, no data)",
          note="positive guardrail sample, HTTP-only server on loopback; was uninstallable at 0.1.138 and fixed upstream (poe-code#805), re-audited at 0.1.142",
          evidence="findings/tiny-http-mcp-server.transport.txt, findings/tiny-http-mcp-server.guard.py"),
+    dict(server="mcp-teams", ecosystem="npm", version="0.4.0",
+         listen="127.0.0.1:47393 (WebSocket bridge opened alongside stdio; prints its own ws:// URL); non-loopback interface: connection refused",
+         auth="required for the bridge (pairing token + HMAC proof: no-Origin WS or chrome-extension:// Origin -> 101 + challenge nonce, hello without token -> closed 'bad token'); stdio itself requires none",
+         host_origin_guard="guard: any web Origin (localhost:8080, evil.example, https) -> 401 Unauthorized at upgrade; rebind Host + rebind Origin -> 401",
+         cors="not applicable (WebSocket; no HTTP CORS headers; plain GET / -> 426 Upgrade Required)",
+         note="positive guardrail sample #2: stdio server that also opens a loopback bridge, with an extension-Origin allowlist, pairing token + HMAC proof; Host alone (no Origin) -> 101, non-browser only",
+         evidence="findings/mcp-teams.transport.txt, findings/mcp-teams.guard.py"),
 ]
 
 

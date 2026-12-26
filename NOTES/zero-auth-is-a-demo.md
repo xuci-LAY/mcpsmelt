@@ -7,15 +7,15 @@ On 2026-12-20 two projects opened the same docs request within hours of each oth
 
 Both asks are reasonable: a reader wants the smallest working streamable-HTTP server in the docs. The risk is what the reader copies. A zero-auth example is fine when it is bound to loopback and guarded; pasted as a deployment recipe, it is exactly the shape of the servers our ledger records as findings.
 
-## What the 23 servers that open a port look like
+## What the 24 servers that open a port look like
 
 `data/transport_surface.json` has one row for every server in the ledger that opened a port during probing, with listen address, inbound auth, Host/Origin guard and CORS. Counts from that file:
 
 | property | servers |
 |---|---|
-| require no inbound credential | 19 of 23 (one port never answered MCP) |
-| enforce a Host/Origin guard | 9 of 23 (one of them rejects the Origin and then crashes) |
-| guard absent or not recorded | 13 of 23 |
+| require no inbound credential | 19 of 24 (one port never answered MCP) |
+| enforce a Host/Origin guard | 10 of 24 (one of them rejects the Origin and then crashes) |
+| guard absent or not recorded | 13 of 24 |
 
 Four rows show what a zero-auth example becomes in the wild — three failures and one shape to copy:
 
@@ -23,6 +23,7 @@ Four rows show what a zero-auth example becomes in the wild — three failures a
 - `@larksuiteoapi/lark-mcp`: binds `127.0.0.1` but accepts a foreign `Host` + `Origin` — 200, 19 tools. Issue: `larksuite/lark-openapi-mcp#115`.
 - `@letoribo/mcp-graphql-enhanced`: returns 403 for a foreign `Host` or `Origin` on `127.0.0.1`; the guard is gone once `PORT` moves the bind to `0.0.0.0` (the server warns at startup).
 - `@aventurevc/mcp-server` 0.8.690 (the one to copy): default `127.0.0.1:3333`, no API key → `401` with `WWW-Authenticate: Bearer`, foreign `Origin` → `403` (`A self-hosted MCP transport accepts loopback browser origins only.`), no `Access-Control-Allow-Origin`, and `--host 0.0.0.0` is an explicit opt-in flag.
+- `mcp-teams` 0.4.0 (the second one to copy): a stdio server that also opens a loopback WebSocket bridge at `ws://127.0.0.1:47393`, printed at startup; any web `Origin` (loopback or not) → `401 Unauthorized`, only no-Origin local processes or `chrome-extension://<id>` origins get the `101` + challenge, hello without the pairing token is closed with `bad token`, plain `GET /` → `426`, non-loopback interface refused; the repo's `dist/bridge.js` also carries the HMAC pairing proof.
 - `tiny-http-mcp-server` 0.1.142 (clean; the install bug reported as `poe-code#805` was fixed upstream): `127.0.0.1:3000/mcp` only, no inbound credential, no CORS header on a plain request; a foreign `Host` → `403 host_not_allowed`, and **any** `Origin` not on its allowlist (loopback `http://localhost:8080` included) → `403 origin_not_allowed`, preflight → `403`. It still reflects the caller's `Origin` in `Access-Control-Allow-Origin` on the foreign `Host` + `Origin` 403, so it is a guardrail rather than a role model.
 
 ## If you write that example
@@ -31,7 +32,7 @@ Keep the example safe without changing what it demonstrates:
 
 1. Bind `127.0.0.1`, never `0.0.0.0`, in the snippet.
 2. Turn on the SDK's DNS-rebinding protection with an explicit allowed-hosts and allowed-origins list (in the Python SDK, `TransportSecuritySettings` passed through the transport-security setting; our `NOTES/bind-address-is-the-policy.md` has the code paths).
-3. If a non-loopback bind is required, require an inbound bearer token first — three of the 23 servers do: `firecrawl-mcp` and `@launchdarkly/mcp-server` are `clean` in the ledger, and `@aventurevc/mcp-server` also rejects a foreign `Origin` with 403.
+3. If a non-loopback bind is required, require an inbound bearer token first — four of the 24 servers do (counting `mcp-teams`' bridge token): `firecrawl-mcp` and `@launchdarkly/mcp-server` are `clean` in the ledger, and `@aventurevc/mcp-server` also rejects a foreign `Origin` with 403.
 4. If the point is a *remote* live example with no auth, label it: anyone with the URL can call every tool, and it is for reading, not deploying.
 
 The same rule applies to READMEs that advertise `--host 0.0.0.0` as the convenient way to reach the server from another machine: that flag is a policy change, not a networking detail.

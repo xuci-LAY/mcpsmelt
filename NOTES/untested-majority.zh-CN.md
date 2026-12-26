@@ -46,6 +46,6 @@
 
 1. **未测这一桶大多数并不是未知的攻击面。** 和 npm top 100 一样，权重集中在“从来就没作为 server 启动起来”的包上。真正“能测但没测”的部分是 `needs_credentials` 加 `timeout`：201 个包、每周 1,596,558 下载（占总量 3.4%）。
 2. **十个最重的未测包里有六个是启动问题，不是安全问题。** 它们连工具调用都到不了，所以这里没有可报的 finding，也没有可扣的分——账本记下它们，然后继续。
-3. **下一步有用的探针不是另一个包，而是一份凭据或一种传输方式。** HTTP-only 的 server 用 stdio 探针重试多少次都够不着。这也是为什么 23 个开放端口的 server 会被单独审计，见 [bind-address-is-the-policy](bind-address-is-the-policy.zh-CN.md)。
+3. **下一步有用的探针不是另一个包，而是一份凭据或一种传输方式。** HTTP-only 的 server 用 stdio 探针重试多少次都够不着。这也是为什么 24 个开放端口的 server 会被单独审计，见 [bind-address-is-the-policy](bind-address-is-the-policy.zh-CN.md)。
 
 如果这里列出的某个包应该按特定方式测（某条命令、假的环境变量、mock），请在 [xuci-LAY/mcpsmelt](https://github.com/xuci-LAY/mcpsmelt/issues) 开 issue 给复现配方，我们会跑。
