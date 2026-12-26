@@ -1,0 +1,42 @@
+{
+  "name": "typesense-mcp-server",
+  "cmd": "npx -y typesense-mcp-server --api-key demo",
+  "started": "2026-12-26T04:34:10Z",
+  "ok": true,
+  "findings": [],
+  "tools": [
+    {
+      "name": "typesense_query",
+      "description": "Search for relevant documents in the TypeSense database based on the user's query."
+    },
+    {
+      "name": "typesense_get_document",
+      "description": "Retrieve a specific document by ID from a Typesense collection"
+    },
+    {
+      "name": "typesense_collection_stats",
+      "description": "Get statistics about a Typesense collection"
+    },
+    {
+      "name": "typesense_list_collections",
+      "description": "List all available Typesense collections with their schemas. Allows zero-conf discovery and routing - the LLM can enumerate collections at runtime and pick the right one(s) before searching. Useful when collections vary by environment, tenant, or version. Returns field definitions for schema inference."
+    }
+  ],
+  "server": {
+    "name": "typesense-mcp-server",
+    "version": "1.0.0"
+  },
+  "protocol_version": "2025-06-18",
+  "alive_at_end": true,
+  "stderr_tail": [
+    "Request #1798259651898: Request to Node 0 failed due to \"ECONNREFUSED connect ECONNREFUSED 127.0.0.1:8108; connect ECONNREFUSED ::1:8108\"",
+    "Request #1798259651898: Sleeping for 0.1s and then retrying request...",
+    "Request #1798259651898: Request to Node 0 failed due to \"ECONNREFUSED connect ECONNREFUSED 127.0.0.1:8108; connect ECONNREFUSED ::1:8108\"",
+    "Request #1798259652550: Request to Node 0 failed due to \"ECONNREFUSED connect ECONNREFUSED 127.0.0.1:8108; connect ECONNREFUSED ::1:8108\"",
+    "Request #1798259652550: Sleeping for 0.1s and then retrying request...",
+    "Request #1798259652550: Request to Node 0 failed due to \"ECONNREFUSED connect ECONNREFUSED 127.0.0.1:8108; connect ECONNREFUSED ::1:8108\""
+  ],
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": []
+}

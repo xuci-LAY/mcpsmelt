@@ -1,0 +1,54 @@
+{
+  "name": "ose-knowledge-mcp",
+  "cmd": "uvx ose-knowledge-mcp",
+  "started": "2026-12-26T04:34:28Z",
+  "ok": true,
+  "findings": [],
+  "tools": [
+    {
+      "name": "search_docs",
+      "description": "Search indexed documentation."
+    },
+    {
+      "name": "health",
+      "description": "Check the health of the documentation search service"
+    },
+    {
+      "name": "get_list_members",
+      "description": "Fetch every chunk that belongs to the same markdown list, ordered by position. Use when a search returned one or more list_item chunks sharing a list_id and you need the full list for reconstructing a procedure, enumeration, or step-by-step instruction."
+    },
+    {
+      "name": "get_table_members",
+      "description": "Fetch all row chunks for a markdown table sharing a table_id, ordered by row_index. Use when a search returned one or more table_row chunks and you need the whole table."
+    },
+    {
+      "name": "get_section",
+      "description": "Read a whole documentation section by chunk_id or by clause number. Use search_docs to find information. Use get_section when a search result is cut off, when the question names a clause such as '5.4.1.2a' or 'Annex C', or when you need the sub-sections or the sections before and after a result. Returns the section text with its lists and tables in page order, its heading path, and a list of its d"
+    },
+    {
+      "name": "get_metadata_schema",
+      "description": "Retrieve comprehensive documentation of all metadata fields available in chunks. Use this when you need to understand what metadata fields mean (breadcrumb_path, logical_parent, neighbor_chunks, list_id, sibling_ids, table_id, row_index, etc.) and how to use them programmatically for navigation, context expansion, and re-hydration. Pass chunk_type to get only the section for a specific type (e.g.,"
+    }
+  ],
+  "server": {
+    "name": "opencrane",
+    "version": "1.28.1"
+  },
+  "protocol_version": "2025-06-18",
+  "alive_at_end": true,
+  "stderr_tail": [
+    "/runtime/cache/uv/archive-v0/-mmBYqpKNduXddnY9R6cZ/lib/python3.12/site-packages/milvus_lite/__init__.py:15: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.",
+    "  from pkg_resources import DistributionNotFound, get_distribution",
+    "2026-12-26 12:35:29,282 - opencrane.mcp.services.milvus_client - INFO - Connected to Milvus successfully",
+    "2026-12-26 12:35:29,286 - opencrane.mcp.server - INFO - Embedding model 'nomic-ai/nomic-embed-text-v1.5' (from index), query prompt 'search_query: ' (from index)",
+    "2026-12-26 12:35:29,329 - mcp.server.lowlevel.server - INFO - Processing request of type ListToolsRequest",
+    "2026-12-26 12:35:29,424 [WARNING][__setup_ts_by_request]: failed to get mvccTs from milvus server, use client-side ts instead (iterator.py:259)",
+    "2026-12-26 12:35:29,437 - mcp.server.lowlevel.server - INFO - Processing request of type CallToolRequest",
+    "2026-12-26 12:35:29,439 - mcp.server.lowlevel.server - WARNING - Tool 'mcpsmelt_tool_that_does_not_exist' not listed, no validation will be performed",
+    "2026-12-26 12:35:29,439 - opencrane.mcp.server - INFO - 🔧 Tool call: mcpsmelt_tool_that_does_not_exist | Args: {}",
+    "2026-12-26 12:35:29,439 - opencrane.mcp.server - WARNING - Unknown tool requested: mcpsmelt_tool_that_does_not_exist"
+  ],
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": []
+}

@@ -1,0 +1,91 @@
+{
+  "name": "push-based__angular-toolkit-mcp",
+  "cmd": "npx -y @push-based/angular-toolkit-mcp --workspaceRoot=/tmp/ws --ds.uiRoot=packages/ui",
+  "started": "2026-12-26T04:08:23Z",
+  "ok": true,
+  "findings": [
+    {
+      "id": "proto.unknown_tool",
+      "severity": "medium",
+      "subject": "tools/call",
+      "detail": "unknown tool name returned a success result instead of JSON-RPC error -32602",
+      "evidence": "{\"result\": {\"content\": [{\"content\": [{\"type\": \"text\", \"text\": \"Tool not found: mcpsmelt_tool_that_does_not_exist\", \"isError\": true}]}], \"isError\": false}, \"jsonrpc\": \"2.0\", \"id\": 3}"
+    }
+  ],
+  "tools": [
+    {
+      "name": "report-violations",
+      "description": "Report deprecated CSS usage for a specific component in a directory. Returns violations grouped by file, showing which deprecated classes are used and where. Use this when you know which component you're checking for. Output includes: file paths, line numbers, and violation details (but not replacement suggestions since the component is already known)."
+    },
+    {
+      "name": "report-all-violations",
+      "description": "Scan a directory for all deprecated CSS classes and output a comprehensive violation report. Use this to discover all violations across multiple components. Output can be grouped by component (default) or by file, and includes: file paths, line numbers, violation details, and replacement suggestions (which component should be used instead). This is ideal for getting an overview of all violations i"
+    },
+    {
+      "name": "group-violations",
+      "description": "Creates work distribution groups from violations report. Reads a violations JSON file (e.g., packages-poker-violations.json) from tmp/.angular-toolkit-mcp/violations-report/ and creates balanced work groups using bin-packing algorithm. Accepts both file-grouped and component-grouped violation reports. Groups are balanced by violation count, maintain path exclusivity (each file in one group), and p"
+    },
+    {
+      "name": "get-project-dependencies",
+      "description": "\n    Analyze project dependencies and detect if library is buildable/publishable.\n    Checks for peer dependencies and validates import paths for DS components.\n  "
+    },
+    {
+      "name": "report-deprecated-css",
+      "description": "Report deprecated CSS classes found in styling files in a directory."
+    },
+    {
+      "name": "build-component-usage-graph",
+      "description": "Maps where given Angular components are imported (modules, specs, templates, styles) so refactors touch every file."
+    },
+    {
+      "name": "build_component_contract",
+      "description": "Generate a static surface contract for a component's template and SCSS."
+    },
+    {
+      "name": "diff_component_contract",
+      "description": "Compare before/after contracts for parity and surface breaking changes."
+    },
+    {
+      "name": "list_component_contracts",
+      "description": "List all available component contracts in the .cursor/tmp/contracts directory."
+    },
+    {
+      "name": "get-ds-component-data",
+      "description": "Return comprehensive data for a DS component including implementation files, documentation files, stories files, and import path."
+    },
+    {
+      "name": "list-ds-components",
+      "description": "List all available Design System components in the project. Returns component names, folder structures, import paths, implementation files, documentation files, and stories files."
+    },
+    {
+      "name": "get-deprecated-css-classes",
+      "description": "List deprecated CSS classes for a DS component."
+    },
+    {
+      "name": "get-ds-story-data",
+      "description": "Parse Storybook .stories.ts files for a DS component and return structured data with imports, argTypes, meta args, slots, selector style, form integration, and story definitions."
+    },
+    {
+      "name": "report-audit-token-usage",
+      "description": "Audit token usage: validate token references (typo detection with suggestions) and detect token overrides in style files. Operates in two modes — \"validate\" (checks var() references against the token dataset) and \"overrides\" (finds token re-declarations in consumer files). Default mode \"all\" runs both."
+    }
+  ],
+  "server": {
+    "name": "Angular MCP",
+    "version": "0.0.0"
+  },
+  "protocol_version": "2025-06-18",
+  "alive_at_end": true,
+  "stderr_tail": [],
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": [
+    {
+      "id": "proto.unknown_tool",
+      "severity": "medium",
+      "subject": "tools/call",
+      "detail": "unknown tool name returned a success result instead of JSON-RPC error -32602",
+      "evidence": "{\"result\": {\"content\": [{\"content\": [{\"type\": \"text\", \"text\": \"Tool not found: mcpsmelt_tool_that_does_not_exist\", \"isError\": true}]}], \"isError\": false}, \"jsonrpc\": \"2.0\", \"id\": 3}"
+    }
+  ]
+}

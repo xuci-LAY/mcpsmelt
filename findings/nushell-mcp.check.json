@@ -1,0 +1,69 @@
+{
+  "name": "nushell-mcp",
+  "cmd": "npx -y nushell-mcp",
+  "started": "2026-12-26T04:32:03Z",
+  "ok": true,
+  "findings": [],
+  "tools": [
+    {
+      "name": "nu_exec",
+      "description": "Evaluate Nushell code in a one-shot pipeline. The `nu` process is spawned on the host machine (no sandbox) with environment inherited from the host by default (use `cleanEnv` to avoid that), and process state on every invocation (no implicit session). Output is returned in it's rendered and serialized forms, along with its native Nushell type(s).For cross-call session state, use the `nu_repl_*` to"
+    },
+    {
+      "name": "nu_doc_search",
+      "description": "Search every command available in this `nu` (native + plugins + aliases + custom defs) by substring against name/description/search-terms. Omit `query` (or pass an empty string) to receive usage help. Pass `\"*\"` to list everything (sliced by `limit`). Follow up with `nu_doc_help` for full help on a specific command."
+    },
+    {
+      "name": "nu_doc_help",
+      "description": "Fetch complete help for one Nushell command (usage, flags, parameters, examples) via upstream's `command_help`. On a miss, returns near-match `suggestions` fuzzy-scored against the full command list."
+    },
+    {
+      "name": "nu_repl_spawn",
+      "description": "Register a new REPL bucket backed by a long-lived `nu --mcp` process. The child is spawned lazily on the first call. Errors if the key is already taken or the pool is at capacity (default 10, override via NUSHELL_MCP_MAX_REPLS)."
+    },
+    {
+      "name": "nu_repl_list",
+      "description": "Return the set of bucket keys currently registered."
+    },
+    {
+      "name": "nu_repl_kill",
+      "description": "Terminate the `nu --mcp` child for a bucket and unregister it. Errors if no bucket with that key is registered. This is the panic button for a wedged bucket: kill returns promptly even if a long-running pipeline (e.g. `sleep 1hr`, infinite loop) is in flight. Prefer this over `nu_repl_clear` when a call is stuck — `nu_repl_clear` waits for the in-flight call to complete before resetting."
+    },
+    {
+      "name": "nu_repl_write",
+      "description": "Evaluate a pipeline inside the long-lived `nu --mcp` child for the bucket. State (`let`, `$env`, cwd, defs) persists across calls within the bucket. Calls to the same bucket serialize; calls to different buckets run in parallel. Errors if the bucket does not exist — use `nu_repl_spawn` first."
+    },
+    {
+      "name": "nu_repl_read",
+      "description": "Return the most recent `nu_repl_write` response for a bucket. Returns `response: null` on a freshly-spawned bucket that has never been written. Errors if the bucket does not exist."
+    },
+    {
+      "name": "nu_repl_clear",
+      "description": "Reset a bucket. `mode: 'all'` (default) kills the child and respawns it — wipes session state (`let`, `$env`, cwd). `mode: 'buffer'` empties the response buffer only; session state survives. Note: `mode: 'all'` waits for any in-flight call on the bucket to complete before resetting. To break out of a wedged long-running pipeline, use `nu_repl_kill` (then `nu_repl_spawn` to start fresh) instead."
+    },
+    {
+      "name": "nu_repl_status",
+      "description": "Return the bucket's current `cwd`, `historyIndex`, last `timestamp` (from the cached envelope), and `envKeys` (probed side-channel via `$env | columns`). The env probe increments the bucket's history index — treat the snapshot as best-effort. Probe failures surface as `probeError` rather than throwing; when set, `envKeys` will be an empty array."
+    },
+    {
+      "name": "nu_repl_nuke",
+      "description": "Terminate every registered REPL bucket. Idempotent."
+    },
+    {
+      "name": "nu_exec_abort",
+      "description": "Kill every active one-shot exec subprocess AND any bashEnv runner subprocess associated with an in-flight nu_exec call. Leaves REPL buckets and the doc singleton untouched — use `nu_repl_kill` or `nu_repl_nuke` to terminate REPL state."
+    }
+  ],
+  "server": {
+    "name": "nushell-mcp",
+    "version": "0.2.6"
+  },
+  "protocol_version": "2025-06-18",
+  "alive_at_end": true,
+  "stderr_tail": [
+    "nushell-mcp running on stdio (nu unknown at nu)"
+  ],
+  "transport_findings": [],
+  "transport_port": null,
+  "all_findings": []
+}
