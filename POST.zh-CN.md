@@ -5,6 +5,8 @@
 
 ---
 
+*下面的数字是 2026-12-23 的快照。发布前请按 `LEDGER.md` 刷新（2026-12-26 改判后：528 clean、25 个 finding——15 medium + 10 low、398 个没测成：177 缺凭据 / 175 起不来 / 46 超时）。*
+
 ## Show HN
 
 **标题：** Show HN: Mcpsmelt —— 我用行为探针查了 980 个 MCP server：509 个干净、14 个 medium + 10 个 low、418 个没测成

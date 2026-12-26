@@ -194,9 +194,9 @@ Fix: either ship a real stdio MCP entrypoint, or bind `127.0.0.1` and require a 
 
 ---
 
-# Case 007 — Twelve servers, one broken contract: an unknown tool name is answered as a *successful* `tools/call`
+# Case 007 — Thirteen servers, one broken contract: an unknown tool name is answered as a *successful* `tools/call`
 
-**Verdict: medium (pattern, 12 servers, ~53k downloads/week combined).** Ask these servers to call a
+**Verdict: medium (pattern, 13 servers, ~53.5k downloads/week combined).** Ask these servers to call a
 tool that is not in their own `tools/list`, and they do not return a JSON-RPC error (`-32602`) and
 do not set `isError: true`. They return a plain `result` whose text or structured payload happens
 to say "Unknown tool" / "not found". Per the MCP spec, a tool execution error is reported as a
@@ -204,7 +204,7 @@ result with `isError: true`; a malformed request such as an unknown tool name is
 An agent that branches on `isError` — which is what the spec tells it to do — reads these as
 successful calls and moves on.
 
-This is one bug with twelve unrelated authors, which is why it is a case and not ten separate notes.
+This is one bug with thirteen unrelated authors, which is why it is a case and not ten separate notes.
 First filed as `roychri/mcp-server-asana#69`; the rest were found by the same one-request probe
 (`tools/call` with `{"name": "mcpsmelt_tool_that_does_not_exist", "arguments": {}}`).
 
@@ -220,10 +220,11 @@ First filed as `roychri/mcp-server-asana#69`; the rest were found by the same on
 | `@popstas/planfix-mcp-server` | 296 | popstas/planfix-mcp-server | `{"error": "Handler not found for tool: …"}` (`structuredContent.error`; also swallows thrown handler errors) |
 | `openapi-mcp-server` | 260 | janwilmake/openapi-mcp-server | `result.content` is `[]`; the error sits in a non-standard sibling `result.toolResult` (`Error: Unknown tool: …`, `isError: true` nested one level too deep), top-level `isError` absent |
 | `@noves/noves-mcp-server` | 239 | no repository in npm metadata | `Error: Unknown tool: …` |
+| `@push-based/angular-toolkit-mcp` | 93 | push-based/angular-toolkit-mcp | result `content` is double-wrapped: outer `isError: false`, inner content block `isError: true` (`Tool not found: …`) |
 | `sonos-ts-mcp` | 91 | Tommertom/sonos-ts-mcp | `Unknown tool: …` |
 | `omerta-mcp` | 83 | OmertaDev/Omerta (`omerta-mcp/index.js:790`) | `{"error": "unknown_tool", "name": "…"}` |
 
-**Evidence:** `findings/{mysql-mcp-server,roychri__mcp-server-asana,edgescaleai__cube-mcp,notebooklm-mcp,terraform-mcp-server,bitrix24-tasks-mcp,aiondadotcom__mcp-ssh,popstas__planfix-mcp-server,openapi-mcp-server,noves__noves-mcp-server,sonos-ts-mcp,omerta-mcp}.check.json`
+**Evidence:** `findings/{mysql-mcp-server,roychri__mcp-server-asana,edgescaleai__cube-mcp,notebooklm-mcp,terraform-mcp-server,bitrix24-tasks-mcp,aiondadotcom__mcp-ssh,popstas__planfix-mcp-server,openapi-mcp-server,noves__noves-mcp-server,sonos-ts-mcp,omerta-mcp,push-based__angular-toolkit-mcp}.check.json`
 (each contains `proto.unknown_tool`, severity `medium`).
 
 Why it matters more than a cosmetic status code: an LLM driving tools has no reliable way to tell
@@ -235,7 +236,7 @@ audit logs all see green. And `planfix-mcp-server` shows the second half of the 
 `getAnswerJson({error})`, so a crashing handler also reports success.
 
 Two servers (`cube-mcp`, `noves-mcp-server`) and `bitrix24-tasks-mcp-server` publish no repository
-link, so there is nowhere to file it. That is a finding in itself: three of twelve have no upstream
+link, so there is nowhere to file it. That is a finding in itself: three of thirteen have no upstream
 channel at all. (`openapi-mcp-server` is a special case: its published 2.1.0 tarball, `index.js:211-223`,
 returns `{ toolResult: { content: […], isError: true } }` from the catch block, so the wire result
 is `{"content":[],"toolResult":{…}}`. The repo's `worker.ts:646` already builds a standard

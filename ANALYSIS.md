@@ -1,4 +1,4 @@
-# 980 MCP servers, 24 findings, four patterns
+# 980 MCP servers, 25 findings, four patterns
 
 中文版：[`ANALYSIS.zh-CN.md`](ANALYSIS.zh-CN.md)
 
@@ -10,35 +10,35 @@ verdict, a raw JSON-RPC transcript and a one-command repro in this repository.
 
 | verdict | servers |
 |---|---:|
-| clean (probed) | 509 |
-| **finding — medium** | **14** |
+| clean (probed) | 528 |
+| **finding — medium** | **15** |
 | **finding — low** | **10** |
 | not a finding (by design) | 29 |
-| untested (165 needs credentials · 159 won't start · 94 timeout) | 418 |
+| untested (177 needs credentials · 175 won't start · 46 timeout) | 398 |
 | does-not-exist row | 1 |
 | **total rows / real servers** | **981 / 980** |
 
 - Packages were taken from npm and PyPI by **real weekly downloads** (median 2,731; combined
   listed weekly downloads 46.6M; the top 10 packages account for 66% of that sum).
-- The 24 findings sit on packages totalling **2.83M weekly downloads**. One package
+- The 25 findings sit on packages totalling **2.83M weekly downloads**. One package
   (`@modelcontextprotocol/server-pdf`, 2.7M/week) accounts for 96% of that reach.
 - Machine-readable copies: [`data/ledger.csv`](data/ledger.csv) and
   [`data/ledger.json`](data/ledger.json); regenerate with `python3 export_ledger.py`.
 
-## The 24 findings by pattern
+## The 25 findings by pattern
 
 | pattern | findings | severity | combined weekly downloads |
 |---|---:|---|---:|
-| 1. Unknown tool answered without a protocol error | 12 | 12 medium | 53,452 |
+| 1. Unknown tool answered without a protocol error | 13 | 13 medium | 53,545 |
 | 2. Network exposure on the default setup | 5 | 2 medium, 3 low | 2,748,468 |
 | 3. Empty tool descriptions | 6 | 6 low (79 tools affected) | 21,668 |
 | 4. Malformed input schema | 1 | 1 low (31 tools affected) | 3,906 |
 
-### 1. Unknown tool answered as a normal result — 12 servers
+### 1. Unknown tool answered as a normal result — 13 servers
 
 MCP's Tools chapter puts *unknown tools* under **Protocol Errors**: a server should answer
 `tools/call` for a name it did not advertise with a JSON-RPC error (its example uses `-32602`,
-`"Unknown tool: …"`), not with a successful `result`. These 12 servers instead return
+`"Unknown tool: …"`), not with a successful `result`. These 13 servers instead return
 `{"jsonrpc":"2.0","id":…,"result":{"content":[{"type":"text","text":"…error text…"}]}}` with
 **no `isError: true`** (or, in one case, with `isError` nested inside a non-standard
 `toolResult` field). A client or an agent sees a completed call and no error flag; the only
@@ -56,6 +56,7 @@ signal is English text buried in a content block.
 | `@popstas/planfix-mcp-server` | 296 | 22 | result with `structuredContent.error: "Handler not found for tool: …"` |
 | `openapi-mcp-server` 2.1.0 | 260 | 2 | `{"content":[],"toolResult":{…,"isError":true}}` — error nested under non-standard `toolResult` |
 | `@noves/noves-mcp-server` | 239 | 9 | result text `Error: Unknown tool: …` |
+| `@push-based/angular-toolkit-mcp` | 93 | 14 | result whose `content` is double-wrapped: outer `isError: false`, inner `isError: true` (`Tool not found: …`) — no protocol error |
 | `sonos-ts-mcp` | 91 | 60 | result text `Unknown tool: …`, no `isError` |
 | `omerta-mcp` 1.6.0 | 83 | 10 | result text `{"error":"unknown_tool","name":…}` |
 
@@ -64,7 +65,7 @@ instead of throwing (e.g. `omerta-mcp/index.js:790`). The smallest repro is the 
 of them: send `tools/call` with `name: "mcpsmelt_tool_that_does_not_exist"` and look for a
 JSON-RPC `error` object.
 
-Four of these twelve publish no usable source repository (bitrix24-tasks-mcp-server,
+Four of these thirteen publish no usable source repository (bitrix24-tasks-mcp-server,
 `@edgescaleai/cube-mcp` (404), `@noves/noves-mcp-server`, `sonos-ts-mcp`), so there is no
 upstream issue to open — the evidence is in `findings/<slug>.check.json`.
 
@@ -335,7 +336,7 @@ has one row per server (`server, ecosystem, weekly_downloads, tools, verdict, se
 ## What this is not
 
 A "clean" verdict only means the probes in [`probes.py`](probes.py) did not fire on that
-package on that day — it is not a security certificate, and 418 packages could not be tested
+package on that day — it is not a security certificate, and 398 packages could not be tested
 at all (they are listed as untested, never as clean). Weekly downloads are a popularity proxy,
 not a user count, and this snapshot will age. Raw transcripts, including the failures and the
 retractions, stay in the repository so anyone can check the claims.

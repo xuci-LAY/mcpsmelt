@@ -6,6 +6,16 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-26
 
+- **Ledger re-verdict — 48 `timeout` rows written back (`LEDGER.md`, `LEDGER.zh-CN.md`,
+  `data/ledger.csv`, `data/ledger.json`).** Of the 94 rows re-run, the ones the re-run changed
+  are now the ledger verdict: `clean` 509 → **528** (+19, 34,341 downloads/week),
+  `finding` 24 → **25** (medium 14 → **15**: `@push-based/angular-toolkit-mcp`,
+  `proto.unknown_tool` — an unknown tool comes back as a result with a double-wrapped content
+  payload, outer `isError: false`, inner `isError: true`), `needs_credentials` 165 → **177**
+  (+12), `won't start` 159 → **175** (+16: 14 early exits plus 2 that are not MCP servers —
+  `playwright-mcp-server`, `toolgate-mcp`), `timeout` 94 → **46**, untested 418 → **398**.
+  `by_design` 29 and `does not exist` 1 are unchanged. Rows that still time out (44 timeout +
+  2 wrapper-cap) are untouched. New evidence: `findings/push-based__angular-toolkit-mcp.check.json`.
 - **`client.py` — a dead server is now reported as `server exited while waiting for <method> (rc=N)`
   instead of `timeout waiting for <method>`.** `StdioClient.request()` used to block in
   `queue.Queue.get()` until the whole deadline and then raise a timeout without re-checking the
@@ -20,13 +30,14 @@ by the scripts next to it; nothing here is hand-edited.
   The rows (717,784 downloads/week) were re-run 2026-12-26 with the fast-exit client, in nine
   batches: 19 clean, 26 exited non-zero, 44 still time out, 2 hit the wrapper cap, 2 are not
   MCP servers and 1 is a finding. Files: `timeout_reprobe.json` and `timeout_reprobe2.json`
-  … `timeout_reprobe9.json`. Ledger verdicts are not changed by these files, so the ledger's
-  `timeout` count (94) and all `by_verdict` numbers stand as published.
+  … `timeout_reprobe9.json`. The write-back into the ledger landed the same day — see the
+  next entry.
 - **`data/pypi_timeout_gaps.json` — the six PyPI `timeout` gaps re-probed.** One is clean on a
   60 s window (`ose-knowledge-mcp`), one completes `initialize` with `mcp<2` pinned
   (`mcp-server` 0.1.4, 4 tools), one exits rc=1 with a deprecation notice (`logfire-mcp`
   0.9.0) and three ship no executable (`databricks-mcp`, `django-mcp-server`,
-  `unifi-mcp-shared`). `data/pypi_coverage.json` totals and verdicts are unchanged.
+  `unifi-mcp-shared`). Only `ose-knowledge-mcp` is written back into the ledger in this pass
+  (clean, 6 tools); `data/pypi_coverage.json` totals and verdicts are unchanged.
 
 ## 0.1.1 — 2026-12-25
 

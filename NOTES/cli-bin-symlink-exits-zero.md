@@ -2,7 +2,7 @@
 
 *A short note from the Mcpsmelt ledger. One package is the case; the numbers come from `data/ledger.json` and from a live re-probe on 2026-12-26. No grades.*
 
-Of the 981 rows in the ledger, 94 are `timeout` (9.6%, 717,784 weekly downloads). They are usually filed as "unknown". One of them is not unknown any more.
+When the timeout re-run started, 94 of the 981 ledger rows were `timeout` (9.6%, 717,784 weekly downloads). They are usually filed as "unknown". One of them is not unknown any more.
 
 ## The package
 

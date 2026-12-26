@@ -42,7 +42,7 @@ Put the two analyses together and the summary is one sentence: **declared metada
 - `instructions` is optional, unbounded by the spec, and has no required content. Not sending one is a valid choice; sending 46 KB is valid too, though a client that pastes it into the system prompt pays for it on every conversation.
 - The keyword counts are substring matches on lowercased text. They are not a claim that "security" appears or doesn't in a good server.
 - Downloads are per-package weekly figures; a package can be installed once and used for many sessions. The 507-server weighted denominator here is slightly different from the 504 in `annotation_weight.json` because this file starts from every server that completed `initialize`, not only those that returned a tool list.
-- Nothing above says a server is unsafe. The 24 findings with evidence live in `LEDGER.md`; this note is about declared metadata only.
+- Nothing above says a server is unsafe. The 25 findings with evidence live in `LEDGER.md`; this note is about declared metadata only.
 
 ## Reproduce
 

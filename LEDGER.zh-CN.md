@@ -38,7 +38,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@ivotoby/openapi-mcp-server` | 12,398 | 2 | clean（已探针） | 需要 spec：把 `OPENAPI_SPEC_PATH` 指向本地 OpenAPI 文件即可握手；可选的 `--transport http` 只绑 `127.0.0.1`，`initialize` 无需鉴权（仅回环可达），不返回通配 CORS 头 |
 | `tiny-http-mcp-server` | 12,088 | — | clean（已探针，HTTP） | **已被上游修好**：0.1.138 装不上（依赖别名指向 404 的 npm scope，[poe-code#805](https://github.com/poe-platform/poe-code/issues/805) 立案 11 分钟后已关闭）。2026-12-22 17:05 复测 0.1.141：仅 HTTP，`LISTEN 127.0.0.1:3000/mcp`，POST initialize → 200 SSE，外来 `Origin` → 403，非回环连接被拒 |
 | `kubernetes-mcp-server` | 59,559 | — | needs credentials（未测） | 裸 `npx -y` 握手不成功；启动即退出：`unable to create kubernetes target provider: no current-context is set and no contexts are defined in kubeconfig`——真测试需要 kubeconfig |
-| `podman-mcp-server` | 6,732 | — | timeout（未测） | 裸 `npx -y` 握手超时；需要 Podman 运行时（CLI 或 socket），本机没有 |
+| `podman-mcp-server` | 6,732 | — | won't start（未测） | 复测 2026-12-26：Go panic —— 没有可用的 Podman CLI 或 socket（`no podman implementation available`） |
 | `@mui/mcp` | 23,755 | 3 | clean（已探针） | 中小样本 |
 | `@apify/actors-mcp-server` | 28,515 | — | clean（已探针） | 仅需占位凭据 `APIFY_TOKEN`（dummy）即可握手 → 13 工具
 | `@heroku/mcp-server` | 11,622 | 35 | clean（已探针） | 无 Heroku 凭据也能启动 |
@@ -68,7 +68,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `mcp-proxy`（网关） | 877,414 | 13（被代理） | not a finding（按设计） | stdio→HTTP 网关：`--host` 默认 `::`，监听所有网卡，无凭据即可答 `initialize`，并返回 `Access-Control-Allow-Origin: *`；README 写明了 host 默认值以及可选的 `--apiKey`；实测证据在 `findings/gateway-mcp-proxy.transport.json` |
 | `supergateway`（网关） | 117,236 | 13（被代理） | not a finding（按设计） | stdio→HTTP/SSE 网关：默认监听所有网卡（`*:8000`），无鉴权即可答 `initialize`；README 给出 `--host 127.0.0.1` 或 `--apiKey`；实测证据在 `findings/gateway-supergateway.transport.json` |
 | `@notionhq/notion-mcp-server` | 416,373 | 24 | clean（已探针） | 裸 `npx -y` 始终不握手（进程存活）；设了 `NOTION_API_TOKEN`（假值即可）后握手成功 |
-| `@pandacss/mcp@2.7.0` | 284,314 | — | timeout（未测） | 最后一个能装的版本 `--help` 能打印用法，但裸 `npx -y` 下始终不答 `initialize` |
+| `@pandacss/mcp@2.7.0` | 284,314 | — | won't start（未测） | 复测 2026-12-26：rc=1 —— ERR_PANDA_CONFIG_NOT_FOUND（需要 panda.config.ts） |
 | `@zereight/mcp-gitlab` | 271,298 | 40 | clean（已探针） | 裸 `npx -y` 超时；设了 `GITLAB_PERSONAL_ACCESS_TOKEN` + `GITLAB_API_URL`（假值）后握手成功（v3.4.2） |
 | `@azure/mcp` | 185,061 | 74 | clean（已探针） | 需要子命令：`npx -y @azure/mcp server start`；无 Azure 凭据也启动成功 |
 | `@supabase/mcp-server-supabase` | 179,937 | 28 | clean（已探针） | 裸 `npx -y` 超时；加 `--access-token <token> --project-ref <ref>` 可启动（假值即可；v0.22.0）；启动时会开一个端口，传输探针没发现任何问题 |
@@ -96,7 +96,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@transloadit/mcp-server` | 4,881 | 10 | clean（已探针） | 无 Transloadit 凭据也能启动 |
 | `mcp-server-code-runner` | 2,568 | 1 | clean（已探针） | 无需任何配置即可启动 |
 | `@superblocksteam/mcp-server` | 2,165 | — | timeout（未测） | 裸 `npx -y` 35 秒内未握手 |
-| `@contextstream/mcp-server` | 7,187 | — | timeout（未测） | 启动器要先下载 Rust 二进制（`could not download https://cs.contextstream.io/mcp/…/version.json`），始终未握手 |
+| `@contextstream/mcp-server` | 7,187 | 2 | clean（已探针） | 复测 2026-12-26：不设 CONTEXTSTREAM_API_KEY 也能在受限模式下握手 —— 2 工具（contextstream-mcp 1.0.217） |
 | `@upstash/mcp-server` | 1,117 | — | needs credentials（未测） | 握手前先打印用法：要 `--email` + `--api-key`（或 `UPSTASH_EMAIL` / `UPSTASH_API_KEY`）或 `--box-api-key` |
 | `@unthread-io/mcp-server` | 2,274 | — | won't start（未测） | 模块加载即崩（stderr 是 Node loader 堆栈），未握手 |
 | `outline-mcp-server` | 5,033 | — | needs credentials（未测） | 默认就是 HTTP 服务：绑 `127.0.0.1:6060` `/mcp`，无 key 的 POST 回 `API key required: Set OUTLINE_API_KEY environment variable or provide x-outline-api-key header`；stdio 握手不应答；仅回环、无 CORS 头 |
@@ -112,24 +112,24 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@octopusdeploy/mcp-server` | 2,096 | 30 | clean（已探针） | 缺 `OCTOPUS_SERVER_URL` 直接退出；假 `OCTOPUS_SERVER_URL` + `OCTOPUS_API_KEY` → 30 个工具 |
 | `@apex-inc/mcp-server` | 1,892 | 12 | clean（已探针） | 仅 stdio |
 | `mcp-server-scf` | 1,779 | 26 | clean（已探针） | 仅 stdio |
-| `@mindstone/mcp-server-office` | 1,621 | — | timeout（未测） | 裸 `npx -y` 70 秒内没完成握手 |
+| `@mindstone/mcp-server-office` | 1,621 | — | won't start（未测） | 复测 2026-12-26：rc=0 退出，stderr 无输出 |
 | `figma-mcp-server` | 1,456 | 55 | clean（已探针） | 缺 `FIGMA_API_KEY` 直接退出；假 key → 55 个工具（只验了握手与工具面，没调真实 API） |
 | `@llmindset/hf-mcp-server` | 1,251 | 3 | not a finding（按设计） | stdio 模式同时开了 `*:3000`（本地网页 UI），日志却写 `localhost:3000`；但 Host 白名单会拒绝所有非 localhost/127.0.0.1 的请求（403，`Host … is not allowed`），无 ACAO，`POST /mcp` 404 —— 有护栏，与 `agentation-mcp` 同类；证据 `findings/hf-mcp.transport.json` |
 | `accessflow-mcp-server` | 1,243 | 4 | clean（已探针） | 仅 stdio |
 | `@agent-inspect/mcp-server` | 1,242 | 23 | clean（已探针） | 仅 stdio |
-| `@flexprice/mcp-server` | 1,228 | — | timeout（未测） | 裸 `npx -y` 70 秒内没完成握手 |
+| `@flexprice/mcp-server` | 1,228 | 146 | clean（已探针） | 裸跑 rc=0；`start` 子命令可握手，146 工具（Flexprice 2.1.61），不设任何环境变量 |
 | `@remnux/mcp-server` | 1,468 | 19 | clean（已探针） | 仅 stdio |
 | `@winor30/mcp-server-datadog` | 22,944 | 21 | clean（已探针） | 缺 `DATADOG_API_KEY`/`DATADOG_APP_KEY` 直接退出；假值 → 21 工具（只验握手/工具面） |
 | `@iobroker/mcp-server` | 13,808 | — | won't start（未测） | 1.13.0 没有 `bin`，`npx -y` 报 `could not determine executable to run` |
 | `@phantom/mcp-server` | 11,844 | — | timeout（未测） | 裸 `npx -y` 35 秒内未握手；包的是 Phantom CLI，stdout 无输出 |
-| `bailian-mcp-server` | 12,031 | — | timeout（未测） | 缺 `DASHSCOPE_API_KEY` 直接退出；假 key 仍 35 秒未握手；0.0.4，`bin` 仍叫 `mcp-server-brave-search`，`author` 写的是 "Anthropic, PBC"（从 brave-search 模板改的），维护者是个人 |
+| `bailian-mcp-server` | 12,031 | — | needs credentials（未测） | 复测 2026-12-26：rc=1 —— `DASHSCOPE_API_KEY environment variable is required` |
 | `@shortcut/mcp` | 10,589 | 56 | clean（已探针） | 缺 token 退出（`A Shortcut api token is required`）；假 `SHORTCUT_API_TOKEN` → 56 工具；npm README 已称此仓为历史存档，指向托管版 `mcp.shortcut.com/mcp` |
 | `@contentful/mcp-server` | 10,604 | 88 | clean (probed) | 从 `registry.npmjs.org` 装 1.24.15 正常（此前“打包断裂”是镜像滞后——registry.npmmirror.com 缺 `contentful-export@8.5.2`；issue contentful/contentful-mcp-server#675 已更正）；启动后报 `CONTENTFUL_MANAGEMENT_ACCESS_TOKEN: Required`；假 token → 88 工具（server 自报 1.24.14） |
 | `@nexus2520/bitbucket-mcp-server` | 8,797 | 20 | clean（已探针） | 缺 `BITBUCKET_USERNAME` + `BITBUCKET_APP_PASSWORD`/`BITBUCKET_TOKEN` 退出；假值 → 20 工具 |
 | `@esaio/esa-mcp-server` | 7,744 | 22 | clean（已探针） | 缺 `ESA_ACCESS_TOKEN` 退出；假 token → 22 工具 |
 | `@runpod/mcp-server` | 7,671 | 147 | clean（已探针） | 裸跑打印用法；假 `RUNPOD_API_KEY` → 147 工具 |
 | `@z_ai/mcp-server` | 7,315 | 8 | clean（已探针） | 缺 `Z_AI_API_KEY` 退出；假 key → 8 工具 |
-| `@sigmacomputing/slack-mcp-server` | 6,558 | — | timeout（未测） | 裸 `npx -y` 35 秒内未握手（`--help` 打印 stdio/HTTP 用法，`AUTH_TOKEN` 可选） |
+| `@sigmacomputing/slack-mcp-server` | 6,558 | — | needs credentials（未测） | 复测 2026-12-26：rc=1 —— `Please set SLACK_BOT_TOKEN and SLACK_TEAM_ID environment variables` |
 | `@roychri/mcp-server-asana` | 5,926 | 41 | **finding (medium)** | 缺 `ASANA_ACCESS_TOKEN` 退出；假 token → 41 工具；对不在 `tools/list` 里的工具名 `tools/call` 返回的是 JSON-RPC **result**（文本 `{"error":"Unknown tool: …"}`），没有 `isError`，也不是 `-32602` 协议错误——按 `isError` 分支的客户端会当成成功；上游 issue [roychri/mcp-server-asana#69](https://github.com/roychri/mcp-server-asana/issues/69)；证据 `findings/asana-mcp.check.json` |
 | `@trackunit/serverside-mcp-tools` | 2,555 | — | won't start（未测） | Trackunit Iris App SDK 的库（`defineMcpTools` / `createMcpToolsApp`）；没有 `bin`，`npx` 无从跑起 |
 | `@tankpkg/mcp-server` | 2,478 | 17 | clean（已探针） | 仅 stdio |
@@ -157,7 +157,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@auth0/auth0-mcp-server` | 9,225 | — | timeout (not tested) | 0.1.0-beta.20；bin 是 `auth0-mcp`，裸跑只打印用法；`auth0-mcp run` 在 45 秒内仍无握手（需要先 `init` 配置） |
 | `@dbx-app/mcp-server` | 9,212 | 4 | clean (probed) | 仅 stdio |
 | `@vizejs/musea-mcp-server` | 9,129 | 13 | clean (probed) | 0.0.1-alpha.11 |
-| `@todoist/mcp` | 8,963 | — | timeout (not tested) | bin 是 `todoist-mcp`；`npx -y -p @todoist/mcp todoist-mcp` 报 `sh: todoist-mcp: not found`，无握手 |
+| `@todoist/mcp` | 8,963 | — | won't start（未测） | 复测 2026-12-26：rc=1 —— npm 找不到可执行入口 |
 | `@next-ai-drawio/mcp-server` | 8,853 | 16 | clean (probed) | 仅 stdio |
 | `@zapier/zapier-sdk-mcp` | 8,303 | — | won't start (not tested) | 没有 `bin` 字段（SDK 库） |
 | `twelvelabs-mcp` | 8,063 | 24 | clean (probed) | 带两个 bin；裸 `npx -y twelvelabs-mcp` 在 `dist/index.js` 上 `sh` 语法错误，`npx -y -p twelvelabs-mcp twelvelabs-mcp-stdio` → 24 工具 |
@@ -219,7 +219,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@confluentinc/mcp-confluent` | 2,540 | — | timeout (not tested) | 50 秒内无握手（stderr 只有弃用警告） |
 | `@formio/mcp` | 2,526 | 25 | clean (probed) | 仅 stdio |
 | `puppeteer-mcp-server` | 2,491 | — | timeout (not tested) | 50 秒内无握手；stderr 有 `puppeteer@23.11.1` 弃用警告 |
-| `@sshadows/zendesk-mcp-server` | 2,327 | — | timeout (not tested) | 50 秒内无握手，stderr 为空 |
+| `@sshadows/zendesk-mcp-server` | 2,327 | — | needs credentials（未测） | 复测 2026-12-26：rc=1，提示配置 Zendesk 环境变量（ZENDESK_SUBDOMAIN、ZENDESK_API_TOKEN 或 OAuth 2.1 变量） |
 | `mcp-server-diff` | 2,284 | — | won't start (not tested) | 退出：`Must provide --config or both --base and --target`，需要 diff 参数 |
 | `@thesvg/mcp-server` | 2,217 | 5 | clean (probed) | 仅 stdio |
 | `@structured-world/gitlab-mcp` | 2,198 | — | clean（已探针） | 仅需占位凭据 `GITLAB_API_URL, GITLAB_TOKEN`（dummy）即可握手，工具列表为空
@@ -282,7 +282,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `mcp-gee-sweet` (PyPI) | 5,200 | — | needs credentials（未测） | `RuntimeError: All authentication methods failed. Please configure credentials.` |
 | `ha-mcp-dev` (PyPI) | 4,799 | — | won't start（未测） | `uvx` 解析不了它的预发布约束（`ha-mcp-dev>10.0.0.dev4142,<10.0.0.dev4144 … pre-releases weren't enabled`） |
 | `github-mcp-extensions` (PyPI) | 3,559 | — | won't start（未测） | `ModuleNotFoundError: No module named 'mcp.server.fastmcp'`（`mcp` 2.x SDK 已移除） |
-| `ose-knowledge-mcp` (PyPI) | 1,453 | — | timeout（未测） | 首次启动拉 `torch` + 93 个包，50 s 内未完成 `initialize` |
+| `ose-knowledge-mcp` (PyPI) | 1,453 | 6 | clean（已探针） | PyPI 走 uvx；握手约 60 s —— 6 工具（serverInfo opencrane 1.28.1） |
 | `@playwright/mcp` | 13,624,236 | 25 | clean（已探针） | npm 搜索名录；`npx -y @playwright/mcp` stdio → 25 工具（0.0.88）。加 `--port <n>` 后只在 `127.0.0.1` 上开 HTTP/SSE；`Host` 不是 localhost / 127.0.0.1 / [::1] 一律 `403`；无 `Access-Control-Allow-Origin`；外来 Origin 的预检回 `400` —— 护栏样本（`findings/playwright-mcp.transport.txt`） |
 | `@bytebase/dbhub` | 866,784 | 2 | clean（已探针） | `npx -y @bytebase/dbhub --demo` → 2 工具。`--transport http` 是显式选项：绑 `0.0.0.0:8080`、默认无鉴权（启动时都会打印），但有 Host/Origin 白名单（回环 + 本机主机名/IP），外来 Host/Origin 回 `403`，CORS 只允许 `http://localhost`（不是 `*`）；本机用请加 `--host 127.0.0.1 --auth-token`（`findings/bytebase-dbhub.transport.txt`） |
 | `@volcengine/kickart-open-mcp` | 377,961 | 12 | clean（已探针） | npm 搜索名录；仅 stdio |
@@ -303,12 +303,12 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@transcend-io/mcp-server-privacy-center` | 11,265 | 6 | clean（已探针） | 假 `TRANSCEND_API_KEY` → 6 工具 |
 | `@transcend-io/mcp-server-docs` | 10,706 | 3 | clean（已探针） | 假 `TRANSCEND_API_KEY` → 3 工具 |
 | `@transcend-io/mcp-server-inventory` | 116,510 | — | clean（已探针） | 仅需占位凭据 `TRANSCEND_API_KEY`（dummy）即可握手 → 24 工具
-| `@transcend-io/mcp-server-dsr` | 16,320 | — | timeout（未测） | 给了假 `TRANSCEND_API_KEY`，55 s 内仍无 `initialize`；stderr 空 |
+| `@transcend-io/mcp-server-dsr` | 16,320 | — | needs credentials（未测） | 复测 2026-12-26：rc=1 —— 缺 TRANSCEND_API_KEY |
 | `expo-mcp` | 285,619 | — | won't start（未测） | `Error: required option '--dev-server-url <devServerUrl>' not specified` |
 | `netsapiens-mcp` | 87,563 | — | needs credentials（未测） | `ConfigError: NETSAPIENS_API_URL is required (your NetSapiens host, …)` |
 | `@imgly/codesign-mcp` | 85,980 | — | needs credentials（未测） | 打印配置/环境变量说明后退出；需要登录（`login` 工具）或 `IMGLY_GATEWAY_API_KEY` |
 | `chatcut-desktop-mcp` | 464,314 | — | won't start（未测） | npm `EBADPLATFORM`：`wanted {"os":"darwin,win32"}` |
-| `@flightradar24/fr24api-mcp` | 103,544 | — | timeout（未测） | 55 s 内静默退出，stderr 空（需要 API key） |
+| `@flightradar24/fr24api-mcp` | 103,544 | — | needs credentials（未测） | 复测 2026-12-26：静默 rc=1 —— 需要 API key |
 | `comfyui-mcp` | 69,312 | 41 | clean（已探针） | stdio → 41 工具（1.1.0） |
 | `@qwen-code/node-repl-mcp` | 84,119 | 2 | clean（已探针） | stdio → 2 工具 |
 | `@metamask/device-mcp` | 73,203 | 29 | clean（已探针） | stdio → 29 工具 |
@@ -417,8 +417,8 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@aleph-alpha/lib-mcp` | 4,457 | — | timeout（未测） | 55 s 内无 `initialize`；stderr 空 |
 | `@workday/canvas-kit-mcp` | 3,830 | — | timeout（未测） | 150 s 内没跑完（探针包装超时） |
 | `@codemem/mcp` | 3,649 | — | timeout（未测） | npm 安装后卡住（原生预编译）；55 s 内无 `initialize` |
-| `@mermaid-lint/mcp` | 3,325 | — | timeout（未测） | 55 s 内无 `initialize`；stderr 空 |
-| `@enfyra/mcp-server` | 3,099 | — | timeout（未测） | 55 s 内无 `initialize`；stderr 空 |
+| `@mermaid-lint/mcp` | 3,325 | 5 | clean（已探针） | 复测 2026-12-26：握手成功，5 工具（0.86.2） |
+| `@enfyra/mcp-server` | 3,099 | 1 | clean（已探针） | 复测 2026-12-26：握手成功，1 工具（enfyra-mcp 0.3.28） |
 | `@sveltejs/mcp` | 79,971 | 4 | clean（已探针） | stdio → 4 工具（0.0.1） |
 | `@agentmemory/mcp` | 33,373 | 7 | clean（已探针） | stdio → 7 工具（0.9.39） |
 | `@flop-labs/tclk-mcp` | 16,242 | 17 | clean（已探针） | stdio → 17 工具（0.1.0） |
@@ -480,13 +480,13 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@photon-ai/mcp` | 3,653 | — | clean（已探针） | 仅需占位凭据 `PHOTON_API_KEY`（dummy）即可握手 → 174 工具
 | `@mcp-z/mcp-gmail` | 3,238 | — | needs credentials（未测） | `Error: Environment variable GOOGLE_CLIENT_ID is required for Google OAuth` |
 | `agenthub-multiagent-mcp` | 3,039 | — | clean（已探针） | 仅需占位凭据 `AGENTHUB_API_KEY`（dummy）即可握手 → 225 工具
-| `@lark-project/mcp` | 2,956 | — | timeout（未测） | 静默退出，stderr 空，无握手 |
+| `@lark-project/mcp` | 2,956 | — | won't start（未测） | 复测 2026-12-26：rc=0 退出，stderr 无输出 |
 | `@penpot/mcp` | 2,928 | — | won't start（未测） | 启动时自己跑 pnpm（`pnpm -r install && pnpm run build && pnpm run start`）并失败：`ERR_PNPM_IGNORED_BUILDS`（esbuild、sharp） |
 | `@starreel/mcp` | 2,923 | — | needs credentials（未测） | `STARREEL_API_KEY is not set.` |
 | `@paddle/paddle-mcp` | 2,910 | — | needs credentials（未测） | `Fatal error in main(): Error: Paddle API key not provided.` |
 | `@valbuild/mcp` | 2,828 | — | won't start（未测） | 没有 `bin` —— `npm error could not determine executable to run` |
 | `@gjsify/devtools-mcp` | 2,339 | — | won't start（未测） | 没有 `bin` —— `npm error could not determine executable to run` |
-| `fetcher-mcp` | 2,534 | — | timeout（未测） | 没有握手即退出；stderr 只有一条 npm 弃用警告 |
+| `fetcher-mcp` | 2,534 | — | won't start（未测） | 复测 2026-12-26：rc=1；stderr 只有一条弃用警告 |
 | `@cloudflare/playwright-mcp` | 1,427 | — | won't start（未测） | 没有 `bin` —— `npm error could not determine executable to run` |
 | `mcp-mermaid` | 1,247 | — | timeout（未测） | 进程存活但 55 s 内无握手；stderr 空 |
 | `@bamboocss/mcp` | 2,548 | — | won't start（未测） | 在加载配置时崩（`findConfig` / `loadConfig`）—— 需要项目里有 Bamboo CSS 配置 |
@@ -511,7 +511,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@centrali-io/centrali-mcp` | 2,081 | — | needs credentials（未测） | `Missing required environment variable: CENTRALI_URL` |
 | `mcp-solarwinds` | 2,436 | — | needs credentials（未测） | 握手前在 `getConfig`（`build/utils/config.js:46`）崩溃——缺 SolarWinds API 配置/凭据 |
 | `@codacy/codacy-mcp` | 2,765 | — | timeout（未测） | 40 s 内无握手；stderr 为空 |
-| `mcp-image` | 1,614 | — | timeout（未测） | 40 s 内无握手；stderr 只有弃用警告 |
+| `mcp-image` | 1,614 | 1 | clean（已探针） | 复测 2026-12-26：握手成功，1 工具（generate_image）；未知工具返回 JSON-RPC 错误（mcp-image-server 0.21.0） |
 | `@ultimat3/mcp` | 6,465 | — | won't start（未测） | 没有 `bin`——`npm error could not determine executable to run` |
 | `@seed-ship/duckdb-mcp-native` | 1,852 | — | won't start（未测） | 没有 `bin`——`npm error could not determine executable to run` |
 | `@ama-mcp/angular` | 1,511 | — | won't start（未测） | 没有 `bin`——`npm error could not determine executable to run` |
@@ -519,8 +519,8 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@nextscope/mcp` | 32,412 | 9 | clean（已探针） | stdio → 9 工具；无凭据也能握手 |
 | `@mastra/mcp-registry-registry` | 5,239 | 2 | clean（已探针） | stdio → 2 工具（`Registry Registry MCP Server running on stdio`） |
 | `mcp-gsheets` | 2,386 | — | needs credentials（未测） | 握手前打印凭据配置说明：需要 `GOOGLE_SERVICE_ACCOUNT_KEY` JSON 或 `GOOGLE_PRIVATE_KEY` + 客户端邮箱 |
-| `@siemens/ix-mcp-react` | 1,598 | — | timeout（未测） | 进程存活但 40 s 内无握手；stderr 只有 npm 弃用警告 |
-| `@sontoriyama/mcp-code-mode` | 6,109 | — | timeout（未测） | 40 s 内无握手；stderr 打印运行默认值（`stdout is pure JSON; stderr carries [codemode] summary…`） |
+| `@siemens/ix-mcp-react` | 1,598 | 2 | clean（已探针） | 复测 2026-12-26：握手成功，2 工具（ix-search、ix-icon-search） |
+| `@sontoriyama/mcp-code-mode` | 6,109 | 2 | clean（已探针） | 裸跑打印用法（rc=2）；加 `--serve-mcp` 后可握手，2 工具（mcp-code-mode 2.15.0） |
 | `@acid-cat/mcp-handshake` | 3,529 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `@agimon-ai/po-mcp` | 8,587 | — | won't start（未测） | npm `notarget`：依赖解析到一个不存在的版本 |
 | `dsh-mcp-connector` | 101,022 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run`（周下载 10 万+） |
@@ -562,11 +562,11 @@ English: [`LEDGER.md`](LEDGER.md)
 | `nist-rmf-ai-mcp` | 12 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `notebooklm-mcp-server` | 407 | — | won't start（未测） | 握手前退出，无 stderr |
 | `mssql-mcp-node` | 820 | — | timeout（未测） | 40 秒内无握手，进程仍存活 |
-| `mulesoft-mcp-server` | 327 | — | timeout（未测） | 40 秒内无握手，进程仍存活；stderr 为空 |
+| `mulesoft-mcp-server` | 327 | 21 | clean（已探针） | 用 `start` 子命令可不带凭据握手，21 工具（mule-mcp 1.0.0） |
 | `mulmocast-mcp` | — | — | timeout（未测） | 40 秒内无握手，进程仍存活；stderr 只有 npm 弃用警告 |
-| `multicluster-mcp-server` | 132 | — | timeout（未测） | 40 秒内无握手，进程仍存活 |
-| `npm-search-mcp-server` | 250 | — | timeout（未测） | 40 秒内无握手，进程仍存活 |
-| `nushell-mcp` | 62 | — | timeout（未测） | 40 秒内无握手，进程仍存活 |
+| `multicluster-mcp-server` | 132 | 3 | clean（已探针） | 复测 2026-12-26：stdio 握手成功，3 工具（0.1.3） |
+| `npm-search-mcp-server` | 250 | 1 | clean（已探针） | 复测 2026-12-26：stdio 握手成功，1 工具（npm-search-server 0.1.0） |
+| `nushell-mcp` | 62 | 12 | clean（已探针） | 复测 2026-12-26：握手成功，12 工具（0.2.6；没有 nu 二进制也能列工具） |
 | `omerta-mcp` | 83 | 10 | **finding (medium)** | 未知工具 `tools/call` 返回**成功**结果，文本 `{"error":"unknown_tool","name":…}`——无 `isError`、非 `-32602`（Case 007 模式）；源码 `omerta-mcp/index.js:790` 的 `default: return ok({ error: 'unknown_tool', name })`——见 `findings/omerta-mcp.check.json` |
 | `openapi-mcp-server` | 260 | 2 | **finding (medium)** | 发布的 2.1.0 对未知工具返回 `{"content":[],"toolResult":{"content":[…],"isError":true}}`——报错被套在 `toolResult` 里，顶层没有 `isError`，调用方拿到的是**成功**但内容为空的结果（Case 007 模式）；npm 包 `index.js:211-223`；仓库 `worker.ts` 已改成标准顶层 `isError: true`——见 `findings/openapi-mcp-server.check.json` |
 | `omitly-mcp` | 1,283 | 18 | clean（已探测） | |
@@ -597,12 +597,12 @@ English: [`LEDGER.md`](LEDGER.md)
 | `pomodoro-ai-mcp` | 10 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `price-tracker-ai-mcp` | 12 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `project-management-ai-mcp` | 10 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
-| `obs-mcp` | 785 | — | timeout（未测） | 40 秒无 `initialize` 回复；进程存活，stderr 只有 npm 弃用警告 |
-| `obsidian-mcp-server` | 9,289 | — | timeout（未测） | 40 秒无 `initialize` 回复；进程存活、无输出 |
-| `playwright-mcp-server` | 1,540 | — | timeout（未测） | 40 秒无 `initialize` 回复；进程存活，stderr 只有 npm 弃用警告 |
-| `polarion-mcp` | 1,992 | — | timeout（未测） | 40 秒无 `initialize` 回复；进程存活，stderr 只有 npm 弃用警告 |
-| `porkbun-mcp` | 582 | — | timeout（未测） | 40 秒无 `initialize` 回复；进程存活、无输出 |
-| `prometheus-mcp` | 968 | — | timeout（未测） | 40 秒无 `initialize` 回复；进程存活、无输出 |
+| `obs-mcp` | 785 | — | needs credentials（未测） | 复测 2026-12-26：3 次里有 2 次能回 initialize 并列出 125 工具（obs-mcp 1.0.0），随后 rc=1 退出 —— 需要运行中的 OBS WebSocket server |
+| `obsidian-mcp-server` | 9,289 | — | needs credentials（未测） | 复测 2026-12-26：rc=1 —— 需要 OBSIDIAN_API_KEY |
+| `playwright-mcp-server` | 1,540 | — | won't start（未测） | 不是 MCP server：`initialize` 返回 -32601 Method not found —— 是一个 JSON-RPC 服务，但没有 MCP 握手 |
+| `polarion-mcp` | 1,992 | 2 | clean（已探针） | 复测 2026-12-26：握手成功，2 工具 —— 会警告 API_BASE_URL 与 BEARER_TOKEN 未设置（设置前工具调用被拒） |
+| `porkbun-mcp` | 582 | — | needs credentials（未测） | 复测 2026-12-26：`porkbun-mcp startup failed: Missing PORKBUN_API_KEY or PORKBUN_SECRET_KEY environment variable.` |
+| `prometheus-mcp` | 968 | 10 | clean（已探针） | 裸跑打印用法；`prometheus-mcp stdio` 可握手，10 工具（1.1.3），列工具不需要 Prometheus URL |
 | `search-console-mcp` | 1,526 | 25 | not a finding（按设计） | `schema_validate` 抓取了参数里给的回环 URL（"Validate structured data … for a given webpage URL"）——该工具本就是抓网页的 |
 | `roku-mcp` | 614 | 60 | not a finding（按设计） | `roku_diagnose_stream` 抓取了参数里的回环 URL（"the manifest (a url to fetch …)"）——工具本身就是去抓这个 URL 的 |
 | `qdrant-api-mcp` | 189 | 21 | not a finding（按设计） | `list_collections` 抓取了参数里每次调用传入的 `cluster_url`（"Optional dynamic cluster URL. When provided, connects to this cluster directly"）——把客户端指向某个 cluster 本就是它的用途 |
@@ -670,11 +670,11 @@ English: [`LEDGER.md`](LEDGER.md)
 | `slack-enterprise-mcp` | -1 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `skill-mcp-manager` | -1 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `ux-axioms-mcp` | -1 | — | timeout（未测） | 40 秒内无输出；initialize 超时 |
-| `typesense-mcp-server` | -1 | — | timeout（未测） | 40 秒内无输出；initialize 超时 |
-| `tradeblocks-mcp` | -1 | — | timeout（未测） | 40 秒内无输出；initialize 超时 |
-| `toolgate-mcp` | -1 | — | timeout（未测） | 40 秒内无输出；initialize 超时 |
+| `typesense-mcp-server` | -1 | 4 | clean（已探针） | 带 `--api-key demo` 可握手，4 工具（1.0.0）—— 列工具不需要 Typesense 实例 |
+| `tradeblocks-mcp` | -1 | 76 | clean（已探针） | 给一个空位置的 <backtests-folder> 位置参数即可握手，76 工具（4.8.0） |
+| `toolgate-mcp` | -1 | — | won't start（未测） | 不是 MCP server：它的 CLI 是给一个中间件库校验 manifest 用的，该库用来在其他 MCP server 内部包装工具 handler |
 | `tenex-mcp` | -1 | — | timeout（未测） | 40 秒内无输出；initialize 超时 |
-| `siyuan-mcp` | -1 | — | timeout（未测） | 40 秒内无输出；initialize 超时 |
+| `siyuan-mcp` | -1 | — | won't start（未测） | 复测 2026-12-26：即使设了 SIYUAN_URL 和 SIYUAN_TOKEN 也立刻 rc=0 退出 |
 | `@reacticx/mcp` | 36 | 12 | clean（已探测） |  |
 | `@loticdigital/airtable-mcp-server` | 35 | 0 | needs credentials（未测） | 握手前退出：`AIRTABLE_API_KEY environment variable is required` |
 | `@hivan.meza/mcp-redmine` | 29 | 47 | clean（已探测） |  |
@@ -717,7 +717,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@oraichain/mcp-server` | 136 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
 | `@gheima/mcp` | 136 | 0 | needs credentials（未测） | 未设置 `GHEIMA_API_KEY`（`gheima login`） |
 | `@lostgradient/cinder-mcp` | 134 | 4 | clean（已探测） |  |
-| `@informatiktirol/anthrop.ops_mcp` | 132 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `@informatiktirol/anthrop.ops_mcp` | 132 | — | needs credentials（未测） | 复测 2026-12-26：`REDMINE_URL environment variable is not set` |
 | `aws-lambda-mcp-server` | 128 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `@agentbrain/mcp-server` | 123 | 6 | clean（已探测） |  |
 | `@radholm/azure-devops-mcp` | 121 | 0 | needs credentials（未测） | 打印 CLI 帮助；需要组织与认证（`--tenant`、PAT） |
@@ -726,10 +726,10 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@weaveintel/mcp-server` | 111 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `@relay-science/mcp` | 111 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `@s1larry/mcp-file-surgeon` | 104 | 12 | not a finding（按设计） | 探针的 `read_file`/`write_file`/`create_file` 读到/写到 cwd 之外（1 条 high 读、2 条 high 写）——但 12 个工具的 `file_path` 本就接受任意绝对路径，README 未声明任何 root 或沙箱；整机文件工具按设计（与 desktop-commander 同类） |
-| `mcp-desktop-automation` | 99 | 0 | timeout（未测） | 40 s 内只有 npm 弃用警告；initialize 超时 |
+| `mcp-desktop-automation` | 99 | — | won't start（未测） | 复测 2026-12-26：rc=1（RobotJS；无头 Linux 上没有显示器或无原生绑定） |
 | `hn-mcp-server` | 98 | 5 | clean（已探测） |  |
 | `@real-a11y-dev/mcp` | 98 | 22 | clean（已探测） |  |
-| `@push-based/angular-toolkit-mcp` | 93 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `@push-based/angular-toolkit-mcp` | 93 | 14 | **finding (medium)** | 带 `--workspaceRoot` 和 `--ds.uiRoot` 可握手，14 工具 —— 但有一条 medium finding：未知工具返回的是双层包装的 JSON-RPC result（外层 isError false，内层 isError true）而不是 -32602；`findings/push-based__angular-toolkit-mcp.check.json` |
 | `@iflow-mcp/hyperbrowser` | 93 | 10 | clean（已探测） |  |
 | `@iflow-mcp/exploitdb-mcp-server` | 91 | 18 | clean（已探测） |  |
 | `logicmonitor-mcp-server` | 87 | 0 | needs credentials（未测） | 需要 `LM_COMPANY` + `LM_BEARER_TOKEN` |
@@ -791,7 +791,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `mcp-server` | 392 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
 | `@topolo/mcp` | 390 | 0 | needs credentials（未测） | 握手前退出：`TopoloMCP: no Topolo credential. Run 'topolo auth login', or set TOPOLO_API_KEY / TOPOLO_ACCESS_TOKEN.` |
 | `@clearlist/mcp-server` | 387 | 31 | clean（已探测） |  |
-| `real-browser-mcp-server` | 376 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `real-browser-mcp-server` | 376 | — | won't start（未测） | 复测 2026-12-26：rc=1 无输出；声明 engines node >=24.0.0，宿主是 22.24 —— 原因未确认 |
 | `functype-mcp-server` | 372 | 5 | clean（已探测） |  |
 | `iconify-mcp-server` | 368 | 4 | clean（已探测） |  |
 | `ollama-mcp-server` | 367 | 9 | clean（已探测） |  |
@@ -802,7 +802,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@hashicorp/design-system-mcp` | 349 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
 | `@extentos/mcp-server` | 345 | 36 | clean（已探测） |  |
 | `@driflyte/mcp-server` | 341 | 2 | clean（已探测） |  |
-| `@noresponse/mcp` | 337 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `@noresponse/mcp` | 337 | — | needs credentials（未测） | 不设 NORESPONSE_API_KEY 时静默 rc=0；README 里的用法是 `@noresponse/mcp start` |
 | `mcp-server-whisper` | 325 | 0 | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `@didcid/mcp-server` | 320 | 186 | clean（已探测） |  |
 | `playwright-stealth-mcp-server` | 318 | 6 | clean（已探测） |  |
@@ -831,14 +831,14 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@usethrottle/mcp` | 551 | 0 | needs credentials（未测） | 握手前退出：`throttle-mcp: no API key. Pass --api-key or set THROTTLE_API_KEY.` |
 | `@onlyoffice/docspace-mcp` | 548 | 25 | clean（已探测） |  |
 | `@mapcentia/gc2-mcp-server` | 545 | 172 | clean（已探测） |  |
-| `@stellarwp/learndash-mcp-server` | 510 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `@stellarwp/learndash-mcp-server` | 510 | — | won't start（未测） | 复测 2026-12-26：打印 `Launching LearnDash MCP server...` 后 rc=1；EBADENGINE（要 node >=24，宿主 22.24）—— 原因未确认 |
 | `@oneuptime/mcp-server` | 505 | 0 | won't start（未测） | sh 下 shebang 报错：`/usr/bin/env: ‘npx ts-node’: No such file or directory` |
 | `@microsoft/m365agentstoolkit-mcp` | 504 | 4 | clean（已探测） |  |
 | `jira-qmetry-mcp-server` | 503 | 93 | clean（已探测） |  |
 | `mcp-brave-search` | 488 | 0 | needs credentials（未测） | 握手前退出：`BRAVE_API_KEY environment variable is required` |
-| `mcp-opsgenie` | 483 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `mcp-opsgenie` | 483 | — | needs credentials（未测） | 复测 2026-12-26：`ERROR: OPSGENIE_API_KEY environment variable is required` |
 | `polite-crawler-mcp` | 477 | 9 | clean（已探测） |  |
-| `@devilsdev/rag-mcp-server` | 477 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `@devilsdev/rag-mcp-server` | 477 | — | won't start（未测） | 复测 2026-12-26：npm install 失败 —— notarget @devilsdev/rag-core@4.3.4（registry 最新 4.3.3） |
 | `@conto_finance/mcp-server` | 476 | 2 | clean（已探测） |  |
 | `@checkview/mcp-server` | 472 | 0 | needs credentials（未测） | 握手前退出：`Set CHECKVIEW_API_URL and CHECKVIEW_API_KEY` |
 | `@attackforge/mcp-server` | 470 | 0 | needs credentials（未测） | 握手前退出：`Error: Environment variable AF_HOSTNAME is required` |
@@ -849,8 +849,8 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@seline-analytics/mcp` | 441 | 0 | needs credentials（未测） | 握手前退出：`Missing Seline API key. Pass as arg, set SELINE_API_KEY` |
 | `@viberevert/mcp` | 440 | 0 | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `mcp-server-redmine` | 433 | 0 | needs credentials（未测） | 握手前退出：`Set REDMINE_URL and REDMINE_API_KEY` |
-| `@pebbletek/cribl-mcp` | 430 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
-| `qwksearch-mcp-server` | 420 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `@pebbletek/cribl-mcp` | 430 | — | needs credentials（未测） | 复测 2026-12-26：`Required environment variable CRIBL_AUTH_TYPE is not set` |
+| `qwksearch-mcp-server` | 420 | — | won't start（未测） | 复测 2026-12-26：Bun 1.3.3 下崩溃（`Cannot find module 'extract-webpage/url-to-content/url-to-content'`）；node 22 下 20 s 内无 initialize |
 | `secondbrainos-mcp-server` | 414 | 0 | won't start（未测） | 需要位置参数凭据：`Usage: secondbrainos-mcp USER_ID:USER_SECRET` |
 | `@authn8/mcp-server` | 414 | 5 | clean（已探测） |  |
 | `osint-mcp-server` | 413 | 37 | clean（已探测） |  |
@@ -864,7 +864,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@raytio/mcp-server` | 798 | 0 | needs credentials（未测） | 握手前退出：`Missing required configuration: agentUser.username, agentUser.password` |
 | `@tirdad/mcp-server` | 762 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
 | `@robinbowes/unifi-mcp` | 759 | 0 | needs credentials（未测） | 握手前退出：`UNIFI_BASE_URL must be a valid URL; UNIFI_API_KEY is required` |
-| `jaeger-mcp-server` | 758 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `jaeger-mcp-server` | 758 | 4 | clean（已探针） | 设了 JAEGER_URL（指向空处）后可握手，4 工具（0.1.0） |
 | `@macroforge/mcp-server` | 749 |  | clean（已探测） |  |
 | `propstack-mcp-server` | 736 |  | clean（已探测） |  |
 | `@omnisocials/mcp-server` | 735 | 0 | needs credentials（未测） | 握手前退出：`OMNISOCIALS_API_KEY environment variable is required` |
@@ -885,7 +885,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@r-huijts/strava-mcp-server` | 631 |  | clean（已探测） |  |
 | `plantuml-mcp-server` | 629 |  | clean（已探测） |  |
 | `@siemens/ix-mcp-vue` | 628 |  | clean（已探测） |  |
-| `@trycompai/mcp-server` | 625 | 0 | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `@trycompai/mcp-server` | 625 | 491 | clean（已探针） | `start --transport stdio` 可握手，491 工具（CompAi 0.7.25），无需 API key |
 | `@lionchat/mcp-server` | 607 | 0 | needs credentials（未测） | 握手前退出：`Error: LIONCHAT_API_TOKEN is required` |
 | `@openmbee/opensysml-mcp` | 605 |  | clean（已探测） |  |
 | `@ezmodo/mcp-server` | 594 |  | clean（已探测） |  |
@@ -896,7 +896,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@pandanpc/mcp-server` | 1,867 | 84 | clean（已探测） |  |
 | `@hugeicons/mcp-server` | 1,857 | 6 | clean（已探测） |  |
 | `@crscreditapi/finstack-mcp-server` | 1,765 | 26 | clean（已探测） |  |
-| `@octanejs/mcp-server` | 1,734 | — | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `@octanejs/mcp-server` | 1,734 | — | won't start（未测） | 复测 2026-12-26：rc=0 退出，stderr 无输出 |
 | `@procedures/mcp-dev-tools` | 1,674 | — | timeout（未测） | 40 s 内无输出；initialize 超时 |
 | `@zeplin/mcp-server` | 1,599 | 4 | clean（已探测） |  |
 | `affine-mcp-server` | 1,572 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
@@ -945,7 +945,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@firfi/huly-mcp` | 1,066 | — | needs credentials（未测） | 握手前退出：`ConfigError: SchemaError(Expected string at ["HULY_URL"])` |
 | `@open-wa/mcp` | 1,053 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `shadcn-ui-mcp-server` | 1,046 | 4 | clean（已探测） |  |
-| `@dynatrace-oss/dynatrace-managed-mcp-server` | 1,029 | — | timeout（未测） | 40 s 内无输出；initialize 超时 |
+| `@dynatrace-oss/dynatrace-managed-mcp-server` | 1,029 | — | won't start（未测） | 复测 2026-12-26：裸 stdio 启动 rc=1，stderr 无输出；`--help` 打印用法（1.0.0，npm 最新 2.0.0） |
 | `appium-mcp-server` | 993 | — | timeout（未测） | 40 s 内无输出；initialize 超时 |
 | `@ffschrattenecker/tm1-mcp-server` | 990 | 56 | clean（已探测） |  |
 | `zd-mcp-server` | 982 | — | needs credentials（未测） | 握手前退出：`Missing required environment variables: ZENDESK_EMAIL, ZENDESK_TOKEN, ZENDESK_SUBDOMAIN` |
@@ -991,7 +991,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `crypto-wallet-mcp` | 2,777 | — | won't start（未测） | 安装后无可执行入口 —— `npm error could not determine executable to run` |
 | `iobroker.mcp` | 1,628 | — | won't start（未测） | 安装后无可执行入口 —— `npm error could not determine executable to run` |
 | `mcp-qwen-cli` | 12,836 | — | timeout（未测） | 40 秒内无握手（要拉起 Qwen CLI） |
-| `@henkey/postgres-mcp-server` | 3,614 | — | timeout（未测） | 40 秒内无握手 —— 需要 Postgres 连接串 |
+| `@henkey/postgres-mcp-server` | 3,614 | 18 | clean（已探针） | 复测 2026-12-26：无需 Postgres URL 即握手成功 —— 18 工具（postgresql-mcp-server 2.0.0） |
 | `@ankimcp/anki-mcp-server` | 2,731 | — | timeout（未测） | 40 秒内无握手 —— 需要 Anki 在运行 |
 
 - 第三份名录来自 npm registry 文本搜索（`/-/v1/search?text=mcp` 前 1,000 条）与账本做差：新增 26 行 —— 19 个 clean、7 个未测。它抓到了我们一直漏掉的最大下载量 MCP 包：`@playwright/mcp`（13,624,236/周，25 工具），以及 `@bytebase/dbhub`（866,784/周）、`@volcengine/kickart-open-mcp`（377,961）、`expo-mcp`（285,619）、`firecrawl-mcp`（176,613）、`@netlify/mcp`（133,143）、`@launchdarkly/mcp-server`（128,874）、`@kubb/mcp`（107,785）、`@hypic/retouchpro-mcp`（119,387）、`chatcut-desktop-mcp`（464,314，仅 macOS/Windows）和 15 个 `@transcend-io/*` 子包（11 个给假 `TRANSCEND_API_KEY` 即 clean、1 个要凭据、1 个超时）。此前的 top-100 是关键词/评分排序而非纯下载量——按文本搜索才能找到名字里不带 "mcp server" 的包。

@@ -2,7 +2,7 @@
 
 *A short note from the Mcpsmelt ledger. One package is the case; the numbers come from `data/ledger.json` and from a live re-probe on 2026-12-26. No grades.*
 
-Of the 981 rows in the ledger, 94 are `timeout` (9.6%, 717,784 weekly downloads). A timeout row only says "no handshake in the probe window". We re-probe the heaviest timeout rows when time allows; this one turned out not to be slow at all.
+When the timeout re-run started, 94 of the 981 ledger rows were `timeout` (9.6%, 717,784 weekly downloads). A timeout row only says "no handshake in the probe window". We re-probe the heaviest timeout rows when time allows; this one turned out not to be slow at all.
 
 ## The package
 

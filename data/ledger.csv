@@ -26,7 +26,7 @@ mcp-searxng,npm,20065,5,clean,,clean (probed),started without a SearXNG instance
 @ivotoby/openapi-mcp-server,npm,12398,2,clean,,clean (probed),"needs a spec: with `OPENAPI_SPEC_PATH` pointed at a local OpenAPI file it handshakes; its optional `--transport http` binds `127.0.0.1` only, answers `initialize` without auth (loopback-scoped) and sends no wildcard CORS header"
 tiny-http-mcp-server,npm,12088,,clean,,"clean (probed, HTTP)","**fixed upstream**: 0.1.138 was uninstallable (dep alias to a 404 npm scope; [poe-code#805](https://github.com/poe-platform/poe-code/issues/805) closed as completed in 11 min). Re-tested 0.1.141 (2026-12-22 17:05): HTTP-only, `LISTEN 127.0.0.1:3000/mcp`, POST initialize → 200 SSE, foreign `Origin` → 403, non-loopback connection refused"
 kubernetes-mcp-server,npm,59559,,needs_credentials,,needs credentials (not tested),no handshake under bare `npx -y`; exits with `unable to create kubernetes target provider: no current-context is set and no contexts are defined in kubeconfig` — a real test needs a kubeconfig
-podman-mcp-server,npm,6732,,timeout,,timeout (not tested),"no handshake under bare `npx -y`; needs a Podman runtime (CLI binary or socket), none installed here"
+podman-mcp-server,npm,6732,,wont_start,,won't start (not tested),recheck 2026-12-26: Go panic — no Podman CLI or socket available (`no podman implementation available`)
 @mui/mcp,npm,23755,3,clean,,clean (probed),mid-size sample
 @apify/actors-mcp-server,npm,28515,,clean,,clean (probed),handshakes with a dummy `APIFY_TOKEN` → 13 tools
 @heroku/mcp-server,npm,11622,35,clean,,clean (probed),started without Heroku credentials
@@ -56,7 +56,7 @@ chelaile-mcp-server,npm,23936,15,clean,,clean (probed),stdio only; bus-data call
 mcp-proxy,npm,877414,,by_design,,not a finding (by design),"stdio→HTTP gateway: `--host` defaults to `::`, listens on all interfaces, answers `initialize` with no credential and sends `Access-Control-Allow-Origin: *`; README documents the host default and the optional `--apiKey`; measured evidence in `findings/gateway-mcp-proxy.transport.json`"
 supergateway,npm,117236,,by_design,,not a finding (by design),"stdio→HTTP/SSE gateway: defaults to every interface (`*:8000`), answers `initialize` without auth; README says `--host 127.0.0.1` or `--apiKey`; measured evidence in `findings/gateway-supergateway.transport.json`"
 @notionhq/notion-mcp-server,npm,416373,24,clean,,clean (probed),bare `npx -y` never handshakes (process stays alive); with `NOTION_API_TOKEN` set (a dummy value was enough) it handshakes
-@pandacss/mcp@2.7.0,npm,284314,,timeout,,timeout (not tested),the last installable version prints usage with `--help` but never answers `initialize` under bare `npx -y`
+@pandacss/mcp@2.7.0,npm,284314,,wont_start,,won't start (not tested),recheck 2026-12-26: exits rc=1 — ERR_PANDA_CONFIG_NOT_FOUND (needs a panda.config.ts)
 @zereight/mcp-gitlab,npm,271298,40,clean,,clean (probed),bare `npx -y` times out; with `GITLAB_PERSONAL_ACCESS_TOKEN` + `GITLAB_API_URL` set (dummy values) it handshakes (v3.4.2)
 @azure/mcp,npm,185061,74,clean,,clean (probed),needs a subcommand: run `npx -y @azure/mcp server start`; started without Azure credentials
 @supabase/mcp-server-supabase,npm,179937,28,clean,,clean (probed),"bare `npx -y` times out; starts with `--access-token <token> --project-ref <ref>` (dummy values were enough; v0.22.0); opens a port on startup, transport probe found nothing"
@@ -84,7 +84,7 @@ touchdesigner-mcp-server,npm,3535,14,clean,,clean (probed),started without Touch
 @transloadit/mcp-server,npm,4881,10,clean,,clean (probed),started without Transloadit credentials
 mcp-server-code-runner,npm,2568,1,clean,,clean (probed),started without any config
 @superblocksteam/mcp-server,npm,2165,,timeout,,timeout (not tested),no handshake within 35 s under bare `npx -y`
-@contextstream/mcp-server,npm,7187,,timeout,,timeout (not tested),its launcher tries to download the Rust server binary at startup (`could not download https://cs.contextstream.io/mcp/…/version.json`) and never handshakes
+@contextstream/mcp-server,npm,7187,2,clean,,clean (probed),recheck 2026-12-26: handshakes in limited mode without CONTEXTSTREAM_API_KEY — 2 tools (contextstream-mcp 1.0.217)
 @upstash/mcp-server,npm,1117,,needs_credentials,,needs credentials (not tested),prints usage before handshake: needs `--email` + `--api-key` (or `UPSTASH_EMAIL` / `UPSTASH_API_KEY`) or `--box-api-key`
 @unthread-io/mcp-server,npm,2274,,wont_start,,won't start (not tested),"crashes at module load (Node loader stack on stderr), no handshake"
 outline-mcp-server,npm,5033,,needs_credentials,,needs credentials (not tested),"HTTP by default: binds `127.0.0.1:6060` `/mcp`, answers a keyless POST with `API key required: Set OUTLINE_API_KEY environment variable or provide x-outline-api-key header`; stdio handshake not answered; loopback only, no CORS header"
@@ -100,24 +100,24 @@ infranodus-mcp-server,npm,2291,44,clean,,clean (probed),stdio only
 @octopusdeploy/mcp-server,npm,2096,30,clean,,clean (probed),fails fast without `OCTOPUS_SERVER_URL`; dummy `OCTOPUS_SERVER_URL` + `OCTOPUS_API_KEY` → 30 tools
 @apex-inc/mcp-server,npm,1892,12,clean,,clean (probed),stdio only
 mcp-server-scf,npm,1779,26,clean,,clean (probed),stdio only
-@mindstone/mcp-server-office,npm,1621,,timeout,,timeout (not tested),no handshake within 70 s under bare `npx -y`
+@mindstone/mcp-server-office,npm,1621,,wont_start,,won't start (not tested),"recheck 2026-12-26: exits rc=0, stderr empty"
 figma-mcp-server,npm,1456,55,clean,,clean (probed),"exits without `FIGMA_API_KEY`; dummy key → 55 tools (handshake/tool surface only, no real API calls)"
 @llmindset/hf-mcp-server,npm,1251,3,by_design,,not a finding (by design),"stdio mode also opens `*:3000` (local web UI) although it logs `localhost:3000`; a Host allowlist rejects any Host other than localhost/127.0.0.1 with 403 (`Host … is not allowed`), no ACAO, `POST /mcp` 404 — guarded, same class as `agentation-mcp`; `findings/hf-mcp.transport.json`"
 accessflow-mcp-server,npm,1243,4,clean,,clean (probed),stdio only
 @agent-inspect/mcp-server,npm,1242,23,clean,,clean (probed),stdio only
-@flexprice/mcp-server,npm,1228,,timeout,,timeout (not tested),no handshake within 70 s under bare `npx -y`
+@flexprice/mcp-server,npm,1228,146,clean,,clean (probed),"bare run exits rc=0; `start` subcommand handshakes, 146 tools (Flexprice 2.1.61) with no env set"
 @remnux/mcp-server,npm,1468,19,clean,,clean (probed),stdio only
 @winor30/mcp-server-datadog,npm,22944,21,clean,,clean (probed),exits with `DATADOG_API_KEY and DATADOG_APP_KEY must be set`; dummy values → 21 tools (handshake/tool surface only)
 @iobroker/mcp-server,npm,13808,,wont_start,,won't start (not tested),"1.13.0 ships no `bin`, so `npx -y` answers `could not determine executable to run`"
 @phantom/mcp-server,npm,11844,,timeout,,timeout (not tested),no handshake within 35 s under bare `npx -y`; wraps the Phantom CLI and stays silent on stdout
-bailian-mcp-server,npm,12031,,timeout,,timeout (not tested),"exits with `DASHSCOPE_API_KEY environment variable is required`; dummy key → still no handshake within 35 s; 0.0.4, its `bin` is still named `mcp-server-brave-search` and `author` reads ""Anthropic, PBC"" (built from the brave-search template), maintainer is an individual"
+bailian-mcp-server,npm,12031,,needs_credentials,,needs credentials (not tested),recheck 2026-12-26: exits rc=1 — `DASHSCOPE_API_KEY environment variable is required`
 @shortcut/mcp,npm,10589,56,clean,,clean (probed),exits with `A Shortcut api token is required`; dummy `SHORTCUT_API_TOKEN` → 56 tools; its npm README now calls the repo historical and points to the hosted `mcp.shortcut.com/mcp`
 @contentful/mcp-server,npm,10604,88,clean,,clean (probed),"1.24.15 installs from `registry.npmjs.org` (the earlier ""packaging break"" was a stale-mirror artifact — registry.npmmirror.com lacked `contentful-export@8.5.2`; issue contentful/contentful-mcp-server#675 corrected); exits with `CONTENTFUL_MANAGEMENT_ACCESS_TOKEN: Required`; dummy token → 88 tools (server reports 1.24.14)"
 @nexus2520/bitbucket-mcp-server,npm,8797,20,clean,,clean (probed),exits without `BITBUCKET_USERNAME` + `BITBUCKET_APP_PASSWORD`/`BITBUCKET_TOKEN`; dummy values → 20 tools
 @esaio/esa-mcp-server,npm,7744,22,clean,,clean (probed),exits with `ESA_ACCESS_TOKEN environment variable is required`; dummy token → 22 tools
 @runpod/mcp-server,npm,7671,147,clean,,clean (probed),bare run prints usage; dummy `RUNPOD_API_KEY` → 147 tools
 @z_ai/mcp-server,npm,7315,8,clean,,clean (probed),exits with `Z_AI_API_KEY environment variable is required`; dummy key → 8 tools
-@sigmacomputing/slack-mcp-server,npm,6558,,timeout,,timeout (not tested),no handshake within 35 s under bare `npx -y` (`--help` prints stdio/HTTP usage; `AUTH_TOKEN` optional)
+@sigmacomputing/slack-mcp-server,npm,6558,,needs_credentials,,needs credentials (not tested),recheck 2026-12-26: exits rc=1 — `Please set SLACK_BOT_TOKEN and SLACK_TEAM_ID environment variables`
 @roychri/mcp-server-asana,npm,5926,41,finding,medium,**finding (medium)**,"exits with `Please set ASANA_ACCESS_TOKEN environment variable`; dummy token → 41 tools; `tools/call` for a tool that is not in `tools/list` returns a JSON-RPC **result** whose text is `{""error"":""Unknown tool: …""}` with no `isError` instead of a `-32602` protocol error — a client that branches on `isError` reads it as success; upstream issue [roychri/mcp-server-asana#69](https://github.com/roychri/mcp-server-asana/issues/69); `findings/asana-mcp.check.json`"
 @trackunit/serverside-mcp-tools,npm,2555,,wont_start,,won't start (not tested),"library for the Trackunit Iris App SDK (`defineMcpTools` / `createMcpToolsApp`); no `bin`, nothing to run via `npx`"
 @tankpkg/mcp-server,npm,2478,17,clean,,clean (probed),stdio only
@@ -145,7 +145,7 @@ tiny-stdio-mcp-server,npm,12200,,wont_start,,won't start (not tested),"library: 
 @auth0/auth0-mcp-server,npm,9225,,timeout,,timeout (not tested),"0.1.0-beta.20; bin is `auth0-mcp`, a bare run prints usage; `auth0-mcp run` still no handshake within 45 s (needs `init` config)"
 @dbx-app/mcp-server,npm,9212,4,clean,,clean (probed),stdio only
 @vizejs/musea-mcp-server,npm,9129,13,clean,,clean (probed),0.0.1-alpha.11
-@todoist/mcp,npm,8963,,timeout,,timeout (not tested),"bin is `todoist-mcp`; `npx -y -p @todoist/mcp todoist-mcp` → `sh: todoist-mcp: not found`, no handshake"
+@todoist/mcp,npm,8963,,wont_start,,won't start (not tested),recheck 2026-12-26: exits rc=1 — npm could not determine an executable to run
 @next-ai-drawio/mcp-server,npm,8853,16,clean,,clean (probed),stdio only
 @zapier/zapier-sdk-mcp,npm,8303,,wont_start,,won't start (not tested),no `bin` field (SDK library)
 twelvelabs-mcp,npm,8063,24,clean,,clean (probed),"ships two bins; bare `npx -y twelvelabs-mcp` dies with a `sh` syntax error on `dist/index.js`, `npx -y -p twelvelabs-mcp twelvelabs-mcp-stdio` → 24 tools"
@@ -207,7 +207,7 @@ converse-mcp-server,npm,2759,,timeout,,timeout (not tested),"no handshake within
 @confluentinc/mcp-confluent,npm,2540,,timeout,,timeout (not tested),no handshake within 50 s (stderr: deprecation warnings only)
 @formio/mcp,npm,2526,25,clean,,clean (probed),stdio only
 puppeteer-mcp-server,npm,2491,,timeout,,timeout (not tested),no handshake within 50 s; stderr: `puppeteer@23.11.1` deprecation warning
-@sshadows/zendesk-mcp-server,npm,2327,,timeout,,timeout (not tested),"no handshake within 50 s, stderr empty"
+@sshadows/zendesk-mcp-server,npm,2327,,needs_credentials,,needs credentials (not tested),"recheck 2026-12-26: exits rc=1 with Zendesk env-var setup instructions (ZENDESK_SUBDOMAIN, ZENDESK_API_TOKEN or OAuth 2.1 vars)"
 mcp-server-diff,npm,2284,,wont_start,,won't start (not tested),exits: `Must provide --config or both --base and --target` — needs diff arguments
 @thesvg/mcp-server,npm,2217,5,clean,,clean (probed),stdio only
 @structured-world/gitlab-mcp,npm,2198,,clean,,clean (probed),"handshakes with a dummy `GITLAB_API_URL, GITLAB_TOKEN`; tool list empty"
@@ -269,7 +269,7 @@ awslabs-bedrock-kb-retrieval-mcp-server,pypi,8550,3,clean,,clean (probed),`uvx -
 mcp-gee-sweet,pypi,5200,,needs_credentials,,needs credentials (not tested),`RuntimeError: All authentication methods failed. Please configure credentials.`
 ha-mcp-dev,pypi,4799,,wont_start,,won't start (not tested),"`uvx` cannot resolve its pre-release pin (`ha-mcp-dev>10.0.0.dev4142,<10.0.0.dev4144 … pre-releases weren't enabled`)"
 github-mcp-extensions,pypi,3559,,wont_start,,won't start (not tested),`ModuleNotFoundError: No module named 'mcp.server.fastmcp'` (removed in the `mcp` 2.x SDK)
-ose-knowledge-mcp,pypi,1453,,timeout,,timeout (not tested),first start pulls `torch` + 93 packages; no `initialize` within 50 s
+ose-knowledge-mcp,pypi,1453,6,clean,,clean (probed),PyPI via uvx; handshake takes about 60 s — 6 tools (serverInfo opencrane 1.28.1)
 @playwright/mcp,npm,13624236,25,clean,,clean (probed),npm search roster; `npx -y @playwright/mcp` stdio → 25 tools (0.0.88). With `--port <n>` it serves HTTP/SSE on `127.0.0.1` only; a `Host` other than localhost / 127.0.0.1 / [::1] → `403`; no `Access-Control-Allow-Origin`; foreign-Origin preflight → `400` — guardrail sample (`findings/playwright-mcp.transport.txt`)
 @bytebase/dbhub,npm,866784,2,clean,,clean (probed),"`npx -y @bytebase/dbhub --demo` → 2 tools. `--transport http` is opt-in: binds `0.0.0.0:8080`, auth disabled (both printed at startup), but a Host/Origin allowlist (loopback + own hostname/IP) returns `403` to foreign Host/Origin and CORS is restricted to `http://localhost` (no `*`); for local use pass `--host 127.0.0.1 --auth-token` (`findings/bytebase-dbhub.transport.txt`)"
 @volcengine/kickart-open-mcp,npm,377961,12,clean,,clean (probed),npm search roster; only stdio
@@ -290,12 +290,12 @@ firecrawl-mcp,npm,176613,26,clean,,clean (probed),stdio → 26 tools in keyless 
 @transcend-io/mcp-server-privacy-center,npm,11265,6,clean,,clean (probed),dummy `TRANSCEND_API_KEY` → 6 tools
 @transcend-io/mcp-server-docs,npm,10706,3,clean,,clean (probed),dummy `TRANSCEND_API_KEY` → 3 tools
 @transcend-io/mcp-server-inventory,npm,116510,,clean,,clean (probed),handshakes with a dummy `TRANSCEND_API_KEY` → 24 tools
-@transcend-io/mcp-server-dsr,npm,16320,,timeout,,timeout (not tested),"even with a dummy `TRANSCEND_API_KEY`, no `initialize` within 55 s; stderr empty"
+@transcend-io/mcp-server-dsr,npm,16320,,needs_credentials,,needs credentials (not tested),recheck 2026-12-26: exits rc=1 — missing TRANSCEND_API_KEY
 expo-mcp,npm,285619,,wont_start,,won't start (not tested),`Error: required option '--dev-server-url <devServerUrl>' not specified`
 netsapiens-mcp,npm,87563,,needs_credentials,,needs credentials (not tested),"`ConfigError: NETSAPIENS_API_URL is required (your NetSapiens host, …)`"
 @imgly/codesign-mcp,npm,85980,,needs_credentials,,needs credentials (not tested),prints its config/env reference and exits; needs sign-in (`login` tool) or `IMGLY_GATEWAY_API_KEY`
 chatcut-desktop-mcp,npm,464314,,wont_start,,won't start (not tested),"npm `EBADPLATFORM`: `wanted {""os"":""darwin,win32""}`"
-@flightradar24/fr24api-mcp,npm,103544,,timeout,,timeout (not tested),"process exits silently within 55 s, empty stderr (expects an API key)"
+@flightradar24/fr24api-mcp,npm,103544,,needs_credentials,,needs credentials (not tested),recheck 2026-12-26: exits rc=1 silently — expects an API key
 comfyui-mcp,npm,69312,41,clean,,clean (probed),stdio → 41 tools (1.1.0)
 @qwen-code/node-repl-mcp,npm,84119,2,clean,,clean (probed),stdio → 2 tools
 @metamask/device-mcp,npm,73203,29,clean,,clean (probed),stdio → 29 tools
@@ -404,8 +404,8 @@ mcp-accessibility-scanner,npm,5904,,wont_start,,won't start (not tested),`ERR_PA
 @aleph-alpha/lib-mcp,npm,4457,,timeout,,timeout (not tested),no `initialize` within 55 s; stderr empty
 @workday/canvas-kit-mcp,npm,3830,,timeout,,timeout (not tested),did not finish within 150 s (probe wrapper timeout)
 @codemem/mcp,npm,3649,,timeout,,timeout (not tested),hangs after npm install (native prebuild); no `initialize` within 55 s
-@mermaid-lint/mcp,npm,3325,,timeout,,timeout (not tested),no `initialize` within 55 s; stderr empty
-@enfyra/mcp-server,npm,3099,,timeout,,timeout (not tested),no `initialize` within 55 s; stderr empty
+@mermaid-lint/mcp,npm,3325,5,clean,,clean (probed),"recheck 2026-12-26: handshake ok, 5 tools (0.86.2)"
+@enfyra/mcp-server,npm,3099,1,clean,,clean (probed),"recheck 2026-12-26: handshake ok, 1 tool (enfyra-mcp 0.3.28)"
 @sveltejs/mcp,npm,79971,4,clean,,clean (probed),stdio → 4 tools (0.0.1)
 @agentmemory/mcp,npm,33373,7,clean,,clean (probed),stdio → 7 tools (0.9.39)
 @flop-labs/tclk-mcp,npm,16242,17,clean,,clean (probed),stdio → 17 tools (0.1.0)
@@ -467,13 +467,13 @@ google-mcp-suite,npm,28299,,needs_credentials,,needs credentials (not tested),"p
 @photon-ai/mcp,npm,3653,,clean,,clean (probed),handshakes with a dummy `PHOTON_API_KEY` → 174 tools
 @mcp-z/mcp-gmail,npm,3238,,needs_credentials,,needs credentials (not tested),`Error: Environment variable GOOGLE_CLIENT_ID is required for Google OAuth`
 agenthub-multiagent-mcp,npm,3039,,clean,,clean (probed),handshakes with a dummy `AGENTHUB_API_KEY` → 225 tools
-@lark-project/mcp,npm,2956,,timeout,,timeout (not tested),"exits silently, stderr empty, no handshake"
+@lark-project/mcp,npm,2956,,wont_start,,won't start (not tested),"recheck 2026-12-26: exits rc=0, stderr empty"
 @penpot/mcp,npm,2928,,wont_start,,won't start (not tested),"self-bootstraps with pnpm (`pnpm -r install && pnpm run build && pnpm run start`) and dies: `ERR_PNPM_IGNORED_BUILDS` (esbuild, sharp)"
 @starreel/mcp,npm,2923,,needs_credentials,,needs credentials (not tested),`STARREEL_API_KEY is not set.`
 @paddle/paddle-mcp,npm,2910,,needs_credentials,,needs credentials (not tested),`Fatal error in main(): Error: Paddle API key not provided.`
 @valbuild/mcp,npm,2828,,wont_start,,won't start (not tested),no `bin` — `npm error could not determine executable to run`
 @gjsify/devtools-mcp,npm,2339,,wont_start,,won't start (not tested),no `bin` — `npm error could not determine executable to run`
-fetcher-mcp,npm,2534,,timeout,,timeout (not tested),exits without a handshake; stderr only an npm deprecation warning
+fetcher-mcp,npm,2534,,wont_start,,won't start (not tested),recheck 2026-12-26: exits rc=1; stderr only a deprecation warning
 @cloudflare/playwright-mcp,npm,1427,,wont_start,,won't start (not tested),no `bin` — `npm error could not determine executable to run`
 mcp-mermaid,npm,1247,,timeout,,timeout (not tested),process alive but no handshake in 55 s; stderr empty
 @bamboocss/mcp,npm,2548,,wont_start,,won't start (not tested),crashes in config loading (`findConfig` / `loadConfig`) — needs a Bamboo CSS config in the project
@@ -498,7 +498,7 @@ infy-mcp-playwright,npm,121,,finding,medium,**finding (medium)**,"*not an MCP st
 @centrali-io/centrali-mcp,npm,2081,,needs_credentials,,needs credentials (not tested),`Missing required environment variable: CENTRALI_URL`
 mcp-solarwinds,npm,2436,,needs_credentials,,needs credentials (not tested),crashes in `getConfig` (`build/utils/config.js:46`) before handshake — no SolarWinds API config/credentials
 @codacy/codacy-mcp,npm,2765,,timeout,,timeout (not tested),no handshake in 40 s; stderr empty
-mcp-image,npm,1614,,timeout,,timeout (not tested),no handshake in 40 s; stderr only a deprecation warning
+mcp-image,npm,1614,1,clean,,clean (probed),"recheck 2026-12-26: handshake ok, 1 tool (generate_image); unknown tool returns a JSON-RPC error (mcp-image-server 0.21.0)"
 @ultimat3/mcp,npm,6465,,wont_start,,won't start (not tested),no `bin` — `npm error could not determine executable to run`
 @seed-ship/duckdb-mcp-native,npm,1852,,wont_start,,won't start (not tested),no `bin` — `npm error could not determine executable to run`
 @ama-mcp/angular,npm,1511,,wont_start,,won't start (not tested),no `bin` — `npm error could not determine executable to run`
@@ -506,8 +506,8 @@ mcp-image,npm,1614,,timeout,,timeout (not tested),no handshake in 40 s; stderr o
 @nextscope/mcp,npm,32412,9,clean,,clean (probed),stdio → 9 tools; handshakes without credentials
 @mastra/mcp-registry-registry,npm,5239,2,clean,,clean (probed),stdio → 2 tools (`Registry Registry MCP Server running on stdio`)
 mcp-gsheets,npm,2386,,needs_credentials,,needs credentials (not tested),prints credential setup before handshake: needs `GOOGLE_SERVICE_ACCOUNT_KEY` JSON or `GOOGLE_PRIVATE_KEY` + client email
-@siemens/ix-mcp-react,npm,1598,,timeout,,timeout (not tested),process alive but no handshake in 40 s; stderr only npm deprecation warnings
-@sontoriyama/mcp-code-mode,npm,6109,,timeout,,timeout (not tested),no handshake in 40 s; stderr prints its runtime defaults (`stdout is pure JSON; stderr carries [codemode] summary…`)
+@siemens/ix-mcp-react,npm,1598,2,clean,,clean (probed),"recheck 2026-12-26: handshake ok, 2 tools (ix-search, ix-icon-search)"
+@sontoriyama/mcp-code-mode,npm,6109,2,clean,,clean (probed),"bare run prints usage (rc=2); with `--serve-mcp` handshake ok, 2 tools (mcp-code-mode 2.15.0)"
 @acid-cat/mcp-handshake,npm,3529,,wont_start,,won't start (not tested),no executable after install — `npm error could not determine executable to run`
 @agimon-ai/po-mcp,npm,8587,,wont_start,,won't start (not tested),npm `notarget`: the dependency set resolves to a version that does not exist
 dsh-mcp-connector,npm,101022,,wont_start,,won't start (not tested),no executable after install — `npm error could not determine executable to run` (despite 101k/wk downloads)
@@ -549,11 +549,11 @@ muckaway-ai-mcp,npm,9,,wont_start,,won't start (not tested),no executable after 
 nist-rmf-ai-mcp,npm,12,,wont_start,,won't start (not tested),no executable after install — `npm error could not determine executable to run`
 notebooklm-mcp-server,npm,407,,wont_start,,won't start (not tested),exits before handshake with no stderr
 mssql-mcp-node,npm,820,,timeout,,timeout (not tested),"no handshake within 40 s, process still alive"
-mulesoft-mcp-server,npm,327,,timeout,,timeout (not tested),"no handshake within 40 s, process still alive; empty stderr"
+mulesoft-mcp-server,npm,327,21,clean,,clean (probed),"with the `start` subcommand handshakes without credentials, 21 tools (mule-mcp 1.0.0)"
 mulmocast-mcp,npm,,,timeout,,timeout (not tested),"no handshake within 40 s, process still alive; only npm deprecation warning"
-multicluster-mcp-server,npm,132,,timeout,,timeout (not tested),"no handshake within 40 s, process still alive"
-npm-search-mcp-server,npm,250,,timeout,,timeout (not tested),"no handshake within 40 s, process still alive"
-nushell-mcp,npm,62,,timeout,,timeout (not tested),"no handshake within 40 s, process still alive"
+multicluster-mcp-server,npm,132,3,clean,,clean (probed),"recheck 2026-12-26: handshake ok on stdio, 3 tools (0.1.3)"
+npm-search-mcp-server,npm,250,1,clean,,clean (probed),"recheck 2026-12-26: handshake ok on stdio, 1 tool (npm-search-server 0.1.0)"
+nushell-mcp,npm,62,12,clean,,clean (probed),"recheck 2026-12-26: handshake ok, 12 tools (0.2.6; lists without a nu binary)"
 omerta-mcp,npm,83,10,finding,medium,**finding (medium)**,"unknown tool `tools/call` returns a **success** result with text `{""error"":""unknown_tool"",""name"":…}` — no `isError`, not `-32602` (Case 007 pattern); source `omerta-mcp/index.js:790` `default: return ok({ error: 'unknown_tool', name })` — see `findings/omerta-mcp.check.json`"
 openapi-mcp-server,npm,260,2,finding,medium,**finding (medium)**,"published 2.1.0 returns `{""content"":[],""toolResult"":{""content"":[…],""isError"":true}}` for an unknown tool — error is nested under `toolResult`, top-level `isError` never set, so the caller gets a **success** result with empty content (Case 007 pattern); tarball `index.js:211-223`; repo `worker.ts` already builds a standard top-level `isError: true` — see `findings/openapi-mcp-server.check.json`"
 omitly-mcp,npm,1283,18,clean,,clean (probed),
@@ -584,12 +584,12 @@ plagiarism-checker-ai-mcp,npm,12,,wont_start,,won't start (not tested),no execut
 pomodoro-ai-mcp,npm,10,,wont_start,,won't start (not tested),no executable after install — `npm error could not determine executable to run`
 price-tracker-ai-mcp,npm,12,,wont_start,,won't start (not tested),no executable after install — `npm error could not determine executable to run`
 project-management-ai-mcp,npm,10,,wont_start,,won't start (not tested),no executable after install — `npm error could not determine executable to run`
-obs-mcp,npm,785,,timeout,,timeout (not tested),"40 s without an `initialize` reply; process alive, stderr only an npm deprecation warning"
-obsidian-mcp-server,npm,9289,,timeout,,timeout (not tested),"40 s without an `initialize` reply; process alive, silent"
-playwright-mcp-server,npm,1540,,timeout,,timeout (not tested),"40 s without an `initialize` reply; process alive, stderr only npm deprecation warnings"
-polarion-mcp,npm,1992,,timeout,,timeout (not tested),"40 s without an `initialize` reply; process alive, stderr only npm deprecation warnings"
-porkbun-mcp,npm,582,,timeout,,timeout (not tested),"40 s without an `initialize` reply; process alive, silent"
-prometheus-mcp,npm,968,,timeout,,timeout (not tested),"40 s without an `initialize` reply; process alive, silent"
+obs-mcp,npm,785,,needs_credentials,,needs credentials (not tested),"recheck 2026-12-26: answers initialize and lists 125 tools (obs-mcp 1.0.0) in 2 of 3 runs, then exits rc=1 — needs an OBS WebSocket server running"
+obsidian-mcp-server,npm,9289,,needs_credentials,,needs credentials (not tested),recheck 2026-12-26: exits rc=1 — OBSIDIAN_API_KEY required
+playwright-mcp-server,npm,1540,,wont_start,,won't start (not tested),"not an MCP server: answers `initialize` with -32601 Method not found — a JSON-RPC service, but no MCP handshake"
+polarion-mcp,npm,1992,2,clean,,clean (probed),"recheck 2026-12-26: handshake ok, 2 tools — warns API_BASE_URL and BEARER_TOKEN unset (tool calls refused until set)"
+porkbun-mcp,npm,582,,needs_credentials,,needs credentials (not tested),recheck 2026-12-26: `porkbun-mcp startup failed: Missing PORKBUN_API_KEY or PORKBUN_SECRET_KEY environment variable.`
+prometheus-mcp,npm,968,10,clean,,clean (probed),"bare run prints usage; `prometheus-mcp stdio` handshakes, 10 tools (1.1.3), no Prometheus URL needed to list"
 search-console-mcp,npm,1526,25,by_design,,not a finding (by design),"`schema_validate` fetched a loopback URL given in its arguments (""Validate structured data … for a given webpage URL"") — that is what the tool does"
 roku-mcp,npm,614,60,by_design,,not a finding (by design),"`roku_diagnose_stream` fetched a loopback URL from its arguments (""the manifest (a url to fetch …)"") — the tool exists to fetch that URL"
 qdrant-api-mcp,npm,189,21,by_design,,not a finding (by design),"`list_collections` fetched the per-call `cluster_url` passed in its arguments (""Optional dynamic cluster URL. When provided, connects to this cluster directly"") — pointing the client at a cluster is the tool's job"
@@ -657,11 +657,11 @@ sleep-tracker-ai-mcp,npm,,,wont_start,,won't start (not tested),no executable af
 slack-enterprise-mcp,npm,,,wont_start,,won't start (not tested),no executable after install — `npm error could not determine executable to run`
 skill-mcp-manager,npm,,,wont_start,,won't start (not tested),no executable after install — `npm error could not determine executable to run`
 ux-axioms-mcp,npm,,,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
-typesense-mcp-server,npm,,,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
-tradeblocks-mcp,npm,,,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
-toolgate-mcp,npm,,,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
+typesense-mcp-server,npm,,4,clean,,clean (probed),"with `--api-key demo` handshakes, 4 tools (1.0.0) — no Typesense instance needed to list"
+tradeblocks-mcp,npm,,76,clean,,clean (probed),"with an empty positional <backtests-folder> handshakes, 76 tools (4.8.0)"
+toolgate-mcp,npm,,,wont_start,,won't start (not tested),not an MCP server: its CLI validates manifests for a middleware library that wraps tool handlers inside other MCP servers
 tenex-mcp,npm,,,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
-siyuan-mcp,npm,,,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
+siyuan-mcp,npm,,,wont_start,,won't start (not tested),recheck 2026-12-26: exits rc=0 immediately even with SIYUAN_URL and SIYUAN_TOKEN set
 @reacticx/mcp,npm,36,12,clean,,clean (probed),
 @loticdigital/airtable-mcp-server,npm,35,0,needs_credentials,,needs credentials (not tested),exits before handshake: `AIRTABLE_API_KEY environment variable is required`
 @hivan.meza/mcp-redmine,npm,29,47,clean,,clean (probed),
@@ -704,7 +704,7 @@ taski-mcp-server,npm,144,0,needs_credentials,,needs credentials (not tested),`TA
 @oraichain/mcp-server,npm,136,0,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
 @gheima/mcp,npm,136,0,needs_credentials,,needs credentials (not tested),`GHEIMA_API_KEY` not set (`gheima login`)
 @lostgradient/cinder-mcp,npm,134,4,clean,,clean (probed),
-@informatiktirol/anthrop.ops_mcp,npm,132,0,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
+@informatiktirol/anthrop.ops_mcp,npm,132,,needs_credentials,,needs credentials (not tested),recheck 2026-12-26: `REDMINE_URL environment variable is not set`
 aws-lambda-mcp-server,npm,128,,wont_start,,won't start (not tested),no executable after install — `npm error could not determine executable to run`
 @agentbrain/mcp-server,npm,123,6,clean,,clean (probed),
 @radholm/azure-devops-mcp,npm,121,0,needs_credentials,,needs credentials (not tested),"prints CLI help; requires org + auth (`--tenant`, PAT)"
@@ -713,10 +713,10 @@ aws-lambda-mcp-server,npm,128,,wont_start,,won't start (not tested),no executabl
 @weaveintel/mcp-server,npm,111,,wont_start,,won't start (not tested),no executable after install — `npm error could not determine executable to run`
 @relay-science/mcp,npm,111,,wont_start,,won't start (not tested),no executable after install — `npm error could not determine executable to run`
 @s1larry/mcp-file-surgeon,npm,104,12,by_design,,not a finding (by design),"probe's `read_file`/`write_file`/`create_file` reached outside cwd (1 high read, 2 high write hits) — but the 12 tools take any absolute `file_path` and the README documents no root or sandbox; whole-machine file tools are by design (same class as desktop-commander)"
-mcp-desktop-automation,npm,99,0,timeout,,timeout (not tested),only npm deprecation warnings in 40 s; timeout waiting for initialize
+mcp-desktop-automation,npm,99,,wont_start,,won't start (not tested),recheck 2026-12-26: exits rc=1 (RobotJS; no display or native binding on headless Linux)
 hn-mcp-server,npm,98,5,clean,,clean (probed),
 @real-a11y-dev/mcp,npm,98,22,clean,,clean (probed),
-@push-based/angular-toolkit-mcp,npm,93,0,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
+@push-based/angular-toolkit-mcp,npm,93,14,finding,medium,**finding (medium)**,"with `--workspaceRoot` and `--ds.uiRoot` handshakes, 14 tools — but a medium finding: an unknown tool returns a JSON-RPC result with a double-wrapped content payload (outer isError false, inner isError true) instead of -32602; `findings/push-based__angular-toolkit-mcp.check.json`"
 @iflow-mcp/hyperbrowser,npm,93,10,clean,,clean (probed),
 @iflow-mcp/exploitdb-mcp-server,npm,91,18,clean,,clean (probed),
 logicmonitor-mcp-server,npm,87,0,needs_credentials,,needs credentials (not tested),requires `LM_COMPANY` + `LM_BEARER_TOKEN`
@@ -778,7 +778,7 @@ slite-mcp-server,npm,403,0,needs_credentials,,needs credentials (not tested),exi
 mcp-server,npm,392,0,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
 @topolo/mcp,npm,390,0,needs_credentials,,needs credentials (not tested),"exits before handshake: `TopoloMCP: no Topolo credential. Run 'topolo auth login', or set TOPOLO_API_KEY / TOPOLO_ACCESS_TOKEN.`"
 @clearlist/mcp-server,npm,387,31,clean,,clean (probed),
-real-browser-mcp-server,npm,376,0,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
+real-browser-mcp-server,npm,376,,wont_start,,won't start (not tested),"recheck 2026-12-26: exits rc=1, no output; declares engines node >=24.0.0, host has 22.24 — cause not confirmed"
 functype-mcp-server,npm,372,5,clean,,clean (probed),
 iconify-mcp-server,npm,368,4,clean,,clean (probed),
 ollama-mcp-server,npm,367,9,clean,,clean (probed),
@@ -789,7 +789,7 @@ mcp-server-apple-shortcuts,npm,359,2,clean,,clean (probed),
 @hashicorp/design-system-mcp,npm,349,0,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
 @extentos/mcp-server,npm,345,36,clean,,clean (probed),
 @driflyte/mcp-server,npm,341,2,clean,,clean (probed),
-@noresponse/mcp,npm,337,0,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
+@noresponse/mcp,npm,337,,needs_credentials,,needs credentials (not tested),without NORESPONSE_API_KEY exits rc=0 silently; the README runs it as `@noresponse/mcp start`
 mcp-server-whisper,npm,325,0,wont_start,,won't start (not tested),no executable after install — `npm error could not determine executable to run`
 @didcid/mcp-server,npm,320,186,clean,,clean (probed),
 playwright-stealth-mcp-server,npm,318,6,clean,,clean (probed),
@@ -818,14 +818,14 @@ joplin-mcp-server,npm,587,0,timeout,,timeout (not tested),no output within 40 s;
 @usethrottle/mcp,npm,551,0,needs_credentials,,needs credentials (not tested),exits before handshake: `throttle-mcp: no API key. Pass --api-key or set THROTTLE_API_KEY.`
 @onlyoffice/docspace-mcp,npm,548,25,clean,,clean (probed),
 @mapcentia/gc2-mcp-server,npm,545,172,clean,,clean (probed),
-@stellarwp/learndash-mcp-server,npm,510,0,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
+@stellarwp/learndash-mcp-server,npm,510,,wont_start,,won't start (not tested),"recheck 2026-12-26: exits rc=1 after `Launching LearnDash MCP server...`; EBADENGINE (needs node >=24, host has 22.24) — cause not confirmed"
 @oneuptime/mcp-server,npm,505,0,wont_start,,won't start (not tested),shebang fails in sh: `/usr/bin/env: 'npx ts-node': No such file or directory`
 @microsoft/m365agentstoolkit-mcp,npm,504,4,clean,,clean (probed),
 jira-qmetry-mcp-server,npm,503,93,clean,,clean (probed),
 mcp-brave-search,npm,488,0,needs_credentials,,needs credentials (not tested),exits before handshake: `BRAVE_API_KEY environment variable is required`
-mcp-opsgenie,npm,483,0,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
+mcp-opsgenie,npm,483,,needs_credentials,,needs credentials (not tested),recheck 2026-12-26: `ERROR: OPSGENIE_API_KEY environment variable is required`
 polite-crawler-mcp,npm,477,9,clean,,clean (probed),
-@devilsdev/rag-mcp-server,npm,477,0,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
+@devilsdev/rag-mcp-server,npm,477,,wont_start,,won't start (not tested),recheck 2026-12-26: npm install fails — notarget @devilsdev/rag-core@4.3.4 (registry latest 4.3.3)
 @conto_finance/mcp-server,npm,476,2,clean,,clean (probed),
 @checkview/mcp-server,npm,472,0,needs_credentials,,needs credentials (not tested),exits before handshake: `Set CHECKVIEW_API_URL and CHECKVIEW_API_KEY`
 @attackforge/mcp-server,npm,470,0,needs_credentials,,needs credentials (not tested),exits before handshake: `Error: Environment variable AF_HOSTNAME is required`
@@ -836,8 +836,8 @@ frontrun-mcp-server,npm,452,51,clean,,clean (probed),
 @seline-analytics/mcp,npm,441,0,needs_credentials,,needs credentials (not tested),"exits before handshake: `Missing Seline API key. Pass as arg, set SELINE_API_KEY`"
 @viberevert/mcp,npm,440,0,wont_start,,won't start (not tested),no executable after install — `npm error could not determine executable to run`
 mcp-server-redmine,npm,433,0,needs_credentials,,needs credentials (not tested),exits before handshake: `Set REDMINE_URL and REDMINE_API_KEY`
-@pebbletek/cribl-mcp,npm,430,0,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
-qwksearch-mcp-server,npm,420,0,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
+@pebbletek/cribl-mcp,npm,430,,needs_credentials,,needs credentials (not tested),recheck 2026-12-26: `Required environment variable CRIBL_AUTH_TYPE is not set`
+qwksearch-mcp-server,npm,420,,wont_start,,won't start (not tested),recheck 2026-12-26: under Bun 1.3.3 crashes (`Cannot find module 'extract-webpage/url-to-content/url-to-content'`); under node 22 no initialize in 20 s
 secondbrainos-mcp-server,npm,414,0,wont_start,,won't start (not tested),requires credentials as positional arguments: `Usage: secondbrainos-mcp USER_ID:USER_SECRET`
 @authn8/mcp-server,npm,414,5,clean,,clean (probed),
 osint-mcp-server,npm,413,37,clean,,clean (probed),
@@ -851,7 +851,7 @@ deepl-mcp-server,npm,798,0,needs_credentials,,needs credentials (not tested),exi
 @raytio/mcp-server,npm,798,0,needs_credentials,,needs credentials (not tested),"exits before handshake: `Missing required configuration: agentUser.username, agentUser.password`"
 @tirdad/mcp-server,npm,762,0,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
 @robinbowes/unifi-mcp,npm,759,0,needs_credentials,,needs credentials (not tested),exits before handshake: `UNIFI_BASE_URL must be a valid URL; UNIFI_API_KEY is required`
-jaeger-mcp-server,npm,758,0,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
+jaeger-mcp-server,npm,758,4,clean,,clean (probed),"with JAEGER_URL set (pointing at nothing) handshakes, 4 tools (0.1.0)"
 @macroforge/mcp-server,npm,749,,clean,,clean (probed),
 propstack-mcp-server,npm,736,,clean,,clean (probed),
 @omnisocials/mcp-server,npm,735,0,needs_credentials,,needs credentials (not tested),exits before handshake: `OMNISOCIALS_API_KEY environment variable is required`
@@ -872,7 +872,7 @@ mcp-postgres,npm,642,0,needs_credentials,,needs credentials (not tested),exits b
 @r-huijts/strava-mcp-server,npm,631,,clean,,clean (probed),
 plantuml-mcp-server,npm,629,,clean,,clean (probed),
 @siemens/ix-mcp-vue,npm,628,,clean,,clean (probed),
-@trycompai/mcp-server,npm,625,0,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
+@trycompai/mcp-server,npm,625,491,clean,,clean (probed),"`start --transport stdio` handshakes, 491 tools (CompAi 0.7.25) with no API key"
 @lionchat/mcp-server,npm,607,0,needs_credentials,,needs credentials (not tested),exits before handshake: `Error: LIONCHAT_API_TOKEN is required`
 @openmbee/opensysml-mcp,npm,605,,clean,,clean (probed),
 @ezmodo/mcp-server,npm,594,,clean,,clean (probed),
@@ -883,7 +883,7 @@ mcp-server-sqlite-npx,npm,592,0,wont_start,,won't start (not tested),requires an
 @pandanpc/mcp-server,npm,1867,84,clean,,clean (probed),
 @hugeicons/mcp-server,npm,1857,6,clean,,clean (probed),
 @crscreditapi/finstack-mcp-server,npm,1765,26,clean,,clean (probed),
-@octanejs/mcp-server,npm,1734,,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
+@octanejs/mcp-server,npm,1734,,wont_start,,won't start (not tested),"recheck 2026-12-26: exits rc=0, stderr empty"
 @procedures/mcp-dev-tools,npm,1674,,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
 @zeplin/mcp-server,npm,1599,4,clean,,clean (probed),
 affine-mcp-server,npm,1572,,wont_start,,won't start (not tested),no executable after install — `npm error could not determine executable to run`
@@ -932,7 +932,7 @@ imap-mcp-server,npm,1073,40,clean,,clean (probed),
 @firfi/huly-mcp,npm,1066,,needs_credentials,,needs credentials (not tested),"exits before handshake: `ConfigError: SchemaError(Expected string at [""HULY_URL""])`"
 @open-wa/mcp,npm,1053,,wont_start,,won't start (not tested),no executable after install — `npm error could not determine executable to run`
 shadcn-ui-mcp-server,npm,1046,4,clean,,clean (probed),
-@dynatrace-oss/dynatrace-managed-mcp-server,npm,1029,,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
+@dynatrace-oss/dynatrace-managed-mcp-server,npm,1029,,wont_start,,won't start (not tested),"recheck 2026-12-26: bare stdio start exits rc=1, stderr empty; `--help` prints usage (1.0.0, npm latest 2.0.0)"
 appium-mcp-server,npm,993,,timeout,,timeout (not tested),no output within 40 s; timeout waiting for initialize
 @ffschrattenecker/tm1-mcp-server,npm,990,56,clean,,clean (probed),
 zd-mcp-server,npm,982,,needs_credentials,,needs credentials (not tested),"exits before handshake: `Missing required environment variables: ZENDESK_EMAIL, ZENDESK_TOKEN, ZENDESK_SUBDOMAIN`"
@@ -978,5 +978,5 @@ vercel-mcp,npm,1326,,needs_credentials,,needs credentials (not tested),exits bef
 crypto-wallet-mcp,npm,2777,,wont_start,,won't start (not tested),no executable after install — `npm error could not determine executable to run`
 iobroker.mcp,npm,1628,,wont_start,,won't start (not tested),no executable after install — `npm error could not determine executable to run`
 mcp-qwen-cli,npm,12836,,timeout,,timeout (not tested),no handshake in 40 s (spawns the Qwen CLI)
-@henkey/postgres-mcp-server,npm,3614,,timeout,,timeout (not tested),no handshake in 40 s — wants a Postgres connection string
+@henkey/postgres-mcp-server,npm,3614,18,clean,,clean (probed),recheck 2026-12-26: handshake ok without a Postgres URL — 18 tools (postgresql-mcp-server 2.0.0)
 @ankimcp/anki-mcp-server,npm,2731,,timeout,,timeout (not tested),no handshake in 40 s — needs Anki running

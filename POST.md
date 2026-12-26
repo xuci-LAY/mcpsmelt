@@ -5,6 +5,10 @@ issue → response → one citation → then post. These are the drafts, kept re
 
 Chinese version: [`POST.zh-CN.md`](POST.zh-CN.md)
 
+*Numbers below are the 2026-12-23 snapshot. Before posting, refresh them from `LEDGER.md`
+(2026-12-26 re-verdict: 528 clean, 25 findings — 15 medium + 10 low, 398 untested: 177
+needs credentials / 175 won't start / 46 timeout).*
+
 ---
 
 ## Show HN

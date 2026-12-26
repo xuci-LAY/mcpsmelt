@@ -26,7 +26,7 @@ Three of the six are libraries (uvx: "does not provide any executables") — a D
 
 Until 2026-12-26 our stdio client waited in `queue.Queue.get()` for the whole probe window and then raised `timeout waiting for initialize` without asking whether the child process was still alive. So a process that exited with rc=1 in the first second was recorded as a timeout after 30–90 s. The fix in `client.py` polls in 0.25 s slices, drains any reply the reader thread had already queued, and raises `server exited while waiting for initialize (rc=1)` as soon as the process is gone. `uvx django-mcp-server` now comes back in 0.5 s instead of 38 s.
 
-The ledger still has 94 `timeout` rows (9.6% of 981, 717,784 downloads/week). The same caution applies to them: a timeout is a probe result, not a diagnosis. The heaviest ones are re-run when time allows; `@smartbear/mcp` (an install failure) and `@phantom/mcp-server` (a slow cold install) were two that changed on re-run.
+When this note was written the ledger had 94 `timeout` rows (9.6% of 981, 717,784 downloads/week); after the 2026-12-26 write-back it has 46 (4.7%, 217,227/week). The same caution applies to them: a timeout is a probe result, not a diagnosis. The heaviest ones are re-run when time allows; `@smartbear/mcp` (an install failure) and `@phantom/mcp-server` (a slow cold install) were two that changed on re-run.
 
 ## What to take from this
 

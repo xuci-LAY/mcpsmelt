@@ -2,9 +2,9 @@
   "source": "data/top-mcp-pypi.csv (pypistats weekly downloads) x data/ledger.csv",
   "top_n": 83,
   "total_weekly_downloads": 224461200,
-  "probed_servers": 41,
-  "probed_weekly_downloads": 4513475,
-  "probed_share_of_servers": 49.4,
+  "probed_servers": 42,
+  "probed_weekly_downloads": 4514928,
+  "probed_share_of_servers": 50.6,
   "probed_share_of_downloads": 2.0,
   "by_verdict": {
     "not_in_ledger": {
@@ -12,16 +12,16 @@
       "weekly_downloads": 219111846
     },
     "clean": {
-      "servers": 36,
-      "weekly_downloads": 4202384
+      "servers": 37,
+      "weekly_downloads": 4203837
     },
     "wont_start": {
       "servers": 10,
       "weekly_downloads": 316065
     },
     "timeout": {
-      "servers": 6,
-      "weekly_downloads": 270532
+      "servers": 5,
+      "weekly_downloads": 269079
     },
     "by_design": {
       "servers": 3,
@@ -60,8 +60,8 @@
       "share_of_total_downloads": 0.1
     },
     "timeout": {
-      "servers": 6,
-      "weekly_downloads": 270532,
+      "servers": 5,
+      "weekly_downloads": 269079,
       "share_of_unprobed_downloads": 0.1,
       "share_of_total_downloads": 0.1
     },
@@ -318,12 +318,6 @@
       "weekly_downloads": 3559,
       "verdict": "wont_start",
       "gap_kind": "wont_start"
-    },
-    {
-      "server": "ose-knowledge-mcp",
-      "weekly_downloads": 1453,
-      "verdict": "timeout",
-      "gap_kind": "timeout"
     },
     {
       "server": "mcpylib",

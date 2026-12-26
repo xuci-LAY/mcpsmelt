@@ -1,4 +1,4 @@
-# 980 个 MCP server、24 个问题、四种模式
+# 980 个 MCP server、25 个问题、四种模式
 
 English: [`ANALYSIS.md`](ANALYSIS.md)
 
@@ -9,35 +9,35 @@ English: [`ANALYSIS.md`](ANALYSIS.md)
 
 | 判定 | server 数 |
 |---|---:|
-| clean（已探测） | 509 |
-| **finding — medium** | **14** |
+| clean（已探测） | 528 |
+| **finding — medium** | **15** |
 | **finding — low** | **10** |
 | not a finding（按设计） | 29 |
-| 未测成（165 需凭据 · 159 起不来 · 94 超时） | 418 |
+| 未测成（177 需凭据 · 175 起不来 · 46 超时） | 398 |
 | 不存在的包行 | 1 |
 | **总行数 / 真实 server 数** | **981 / 980** |
 
 - 包按**真实周下载量**从 npm 和 PyPI 拉取（中位数 2,731；账本中有下载量数据的行合计 4,660 万/周；
   前 10 个包占了其中的 66%）。
-- 24 个问题所在的包合计 **283 万周下载**；其中 `@modelcontextprotocol/server-pdf`（270 万/周）
+- 25 个问题所在的包合计 **283 万周下载**；其中 `@modelcontextprotocol/server-pdf`（270 万/周）
   一个就占了 96%。
 - 机器可读版本：[`data/ledger.csv`](data/ledger.csv)、[`data/ledger.json`](data/ledger.json)，
   运行 `python3 export_ledger.py` 可重新生成。
 
-## 24 个问题按模式分类
+## 25 个问题按模式分类
 
 | 模式 | 数量 | 严重级别 | 合计周下载 |
 |---|---:|---|---:|
-| 1. 未知工具没有返回协议错误，而是返回成功结果 | 12 | 12 个 medium | 53,452 |
+| 1. 未知工具没有返回协议错误，而是返回成功结果 | 13 | 13 个 medium | 53,545 |
 | 2. 默认配置下的网络暴露 | 5 | 2 medium、3 low | 2,748,468 |
 | 3. 工具描述为空 | 6 | 6 个 low（涉及 79 个工具） | 21,668 |
 | 4. inputSchema 不合法 | 1 | 1 个 low（涉及 31 个工具） | 3,906 |
 
-### 1. 未知工具返回正常结果 —— 12 个 server
+### 1. 未知工具返回正常结果 —— 13 个 server
 
 MCP 规范 Tools 一章把**未知工具**归为协议错误（Protocol Errors）：对没有在 `tools/list` 里出现过的
 名字调用 `tools/call`，server 应该返回 JSON-RPC `error`（规范示例用 `-32602`，`"Unknown tool: …"`），
-而不是一个成功的 `result`。这 12 个 server 返回的却是
+而不是一个成功的 `result`。这 13 个 server 返回的却是
 `{"jsonrpc":"2.0","id":…,"result":{"content":[{"type":"text","text":"…错误文字…"}]}}`，
 **没有 `isError: true`**（其中一个把 `isError` 嵌在非标准的 `toolResult` 字段里）。客户端或 agent
 看到的是"调用完成、没有报错"，唯一线索是藏在 content 文本里的一句英文。
@@ -54,14 +54,15 @@ MCP 规范 Tools 一章把**未知工具**归为协议错误（Protocol Errors�
 | `@popstas/planfix-mcp-server` | 296 | 22 | result 的 `structuredContent.error: "Handler not found for tool: …"` |
 | `openapi-mcp-server` 2.1.0 | 260 | 2 | `{"content":[],"toolResult":{…,"isError":true}}`，错误嵌在非标准 `toolResult` 里 |
 | `@noves/noves-mcp-server` | 239 | 9 | result 文本 `Error: Unknown tool: …` |
+| `@push-based/angular-toolkit-mcp` | 93 | 14 | result 的 `content` 套了两层：外层 `isError: false`、内层 `isError: true`（`Tool not found: …`）—— 不是协议错误 |
 | `sonos-ts-mcp` | 91 | 60 | result 文本 `Unknown tool: …`，无 `isError` |
 | `omerta-mcp` 1.6.0 | 83 | 10 | result 文本 `{"error":"unknown_tool","name":…}` |
 
 根因通常是 `default:` 分支把错误字符串格式化进了 tool result，而不是抛错（例如
-`omerta-mcp/index.js:790`）。12 个的最小复现相同：发一个 `name` 为
+`omerta-mcp/index.js:790`）。13 个的最小复现相同：发一个 `name` 为
 `mcpsmelt_tool_that_does_not_exist` 的 `tools/call`，看返回里有没有 JSON-RPC `error` 对象。
 
-这 12 个里有 4 个没有可用的公开源码仓库（bitrix24-tasks-mcp-server、`@edgescaleai/cube-mcp`
+这 13 个里有 4 个没有可用的公开源码仓库（bitrix24-tasks-mcp-server、`@edgescaleai/cube-mcp`
 （仓库 404）、`@noves/noves-mcp-server`、`sonos-ts-mcp`），所以没有可提 issue 的上游——
 证据保留在 `findings/<slug>.check.json`。
 
@@ -307,5 +308,5 @@ server（`server, ecosystem, weekly_downloads, tools, verdict, severity, note`�
 ## 这不是什么
 
 "clean" 只表示 [`probes.py`](probes.py) 里的探针当天没有在这个包上触发——它不是安全认证；
-还有 418 个包完全没测成（账本里记为未测成，从不算 clean）。周下载量只是流行度代理，不是用户数；
+还有 398 个包完全没测成（账本里记为未测成，从不算 clean）。周下载量只是流行度代理，不是用户数；
 这份快照会过时。原始报文（包括失败与撤回的记录）都留在仓库里，任何人都可以核对。
