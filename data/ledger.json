@@ -4,14 +4,14 @@
   "total_rows": 981,
   "servers": 980,
   "counts": {
-   "clean": 538,
+   "clean": 539,
    "findings": 29,
    "findings_medium": 18,
    "findings_low": 11,
    "by_design": 30,
-   "untested": 383,
+   "untested": 382,
    "needs_credentials": 178,
-   "wont_start": 183,
+   "wont_start": 182,
    "timeout": 22,
    "does_not_exist": 1
   },
@@ -2534,11 +2534,11 @@
    "server": "postgres-mcp",
    "ecosystem": "pypi",
    "weekly_downloads": 166631,
-   "tools": null,
-   "verdict": "wont_start",
+   "tools": 9,
+   "verdict": "clean",
    "severity": "",
-   "verdict_raw": "won't start (not tested)",
-   "note": "`AttributeError: 'Server' object has no attribute 'list_resources'` under the `mcp` SDK version uv resolves"
+   "verdict_raw": "clean (probed)",
+   "note": "Retested 2026-12-27: 0.4.0 pins `mcp[cli]<2.0,>=1.25.0` and starts (the earlier `AttributeError: 'Server' object has no attribute 'list_resources'` came from the `mcp` SDK uv resolved then); `uvx postgres-mcp` with a dummy `DATABASE_URI` completes `initialize` and lists 9 tools, while data tools return an `isError` connection failure without a real Postgres. Opt-in `--transport streamable-http` binds `127.0.0.1:8000`: foreign `Origin` → 403 `Invalid Origin header`, rebind `Host` → 421 `Invalid Host header`, no ACAO header; `--streamable-http-host 0.0.0.0` widens the bind but the Host allowlist stays loopback-only (non-loopback IP → 421) unless `--allowed-hosts` is passed (`findings/postgres-mcp.check.json`, `findings/postgres-mcp.transport.txt`)"
   },
   {
    "server": "serper-mcp-server",

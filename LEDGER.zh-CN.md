@@ -263,7 +263,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `elevenlabs-mcp` (PyPI) | 35,527 | — | needs credentials（未测） | `ValueError: ELEVENLABS_API_KEY environment variable is required` |
 | `falcon-mcp` (PyPI) | 14,405 | — | needs credentials（未测） | `Configuration error: Falcon API credentials not provided` |
 | `pagerduty-mcp` (PyPI) | 41,816 | — | needs credentials（未测） | `RuntimeError: An API key is required to call the PagerDuty API` |
-| `postgres-mcp` (PyPI) | 166,631 | — | won't start（未测） | uv 解析到的 `mcp` SDK 下报 `AttributeError: 'Server' object has no attribute 'list_resources'` |
+| `postgres-mcp` (PyPI) | 166,631 | 9 | clean (probed) | 2026-12-27 重测：0.4.0 自己钉了 `mcp[cli]<2.0,>=1.25.0`，能启动（此前 `AttributeError: 'Server' object has no attribute 'list_resources'` 是当时 uv 解析到的 `mcp` SDK 导致）；`uvx postgres-mcp` 配一个假 `DATABASE_URI` 即可完成 `initialize` 并列出 9 个工具，没有真 Postgres 时数据类工具返回 `isError` 连接失败。显式 `--transport streamable-http` 只绑 `127.0.0.1:8000`：外来 `Origin` → 403 `Invalid Origin header`，重绑定 `Host` → 421 `Invalid Host header`，响应无 ACAO 头；`--streamable-http-host 0.0.0.0` 会改绑全网卡，但 Host 白名单仍只认回环名（用非回环 IP 直连 → 421），除非传 `--allowed-hosts`（`findings/postgres-mcp.check.json`、`findings/postgres-mcp.transport.txt`） |
 | `serper-mcp-server` (PyPI) | 30,022 | — | won't start（未测） | `AttributeError: 'Server' object has no attribute 'list_tools'`（同一 SDK 不兼容） |
 | `chroma-mcp` (PyPI) | 19,676 | — | won't start（未测） | `ImportError: cannot import name 'eval_type_backport' from 'pydantic._internal._typing_extra'` |
 | `windows-mcp` (PyPI) | 30,128 | — | won't start（未测） | 依赖 `pywin32` 没有 Linux wheel；仅 Windows |

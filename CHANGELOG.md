@@ -6,6 +6,28 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
+- **Transport audit 31 → 32 servers, ledger clean 538 → 539 — `postgres-mcp` 0.4.0 (PyPI,
+  166,631/week) re-probed.** The old `won't start` note (`AttributeError: 'Server' object has
+  no attribute 'list_resources'`) was stale: 0.4.0 pins `mcp[cli]<2.0,>=1.25.0`, completes
+  `initialize` and lists 9 tools with a dummy `DATABASE_URI` (data tools return an `isError`
+  connection failure without a real Postgres). Opt-in `--transport streamable-http` binds
+  `127.0.0.1:8000`: foreign `Origin` → `403 Invalid Origin header`, rebound `Host` → `421
+  Invalid Host header`, no CORS header, no inbound credential; `--streamable-http-host
+  0.0.0.0` widens the bind and both guards stay on (non-loopback IP → `421`; more names only
+  via `--allowed-hosts`). Verdict `clean (probed)`; not a finding, no upstream issue.
+  Evidence `findings/postgres-mcp.transport.txt` (64 lines, 14 curl cases) and
+  `findings/postgres-mcp.guard.py`. Totals now: 981 rows — clean 539, findings 29,
+  by_design 30, needs_credentials 178, wont_start 182, timeout 22, does-not-exist 1,
+  untested 382 (38.9%, 16.4% of listed downloads). Transport rows 32: finding 9, by_design 8,
+  clean 12, needs_credentials 2, timeout 1; 24 of 32 require no inbound credential, 13 carry a
+  Host/Origin guard, 7 require one; 17 of 32 listen on all interfaces in some mode, 5 of 17
+  keep their own allowlist. Regenerated `data/ledger.csv`, `data/ledger.json`,
+  `data/transport_surface.json`; synced `LEDGER.md` / `LEDGER.zh-CN.md`, `README.md` /
+  `.zh-CN.md`, `ANALYSIS.md` / `.zh-CN.md`, `GUIDE.md` / `.zh-CN.md`, `NOTES/README.md`,
+  `NOTES/untested-majority.md` / `.zh-CN.md`, `NOTES/zero-auth-is-a-demo.md` / `.zh-CN.md`,
+  `NOTES/bind-address-is-the-policy.md` / `.zh-CN.md`, `NOTES/six-guards-that-hold.md` /
+  `.zh-CN.md`, `llms.txt`, `mcp_server.py` (two descriptions 31 → 32; `--selftest` output
+  unchanged).
 - **New note `NOTES/six-guards-that-hold.md` (+ `.zh-CN.md`), no data change.** Six clean rows
   of `data/transport_surface.json` read as one set — `dbt-mcp`, `mongodb-mcp-server`,
   `@azure/mcp`, `@aventurevc/mcp-server`, `@trycompai/mcp-server`, `mcp-teams` (683,073

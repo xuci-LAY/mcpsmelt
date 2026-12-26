@@ -194,6 +194,13 @@ R = [
          cors="loopback origins only: Origin http://localhost:5173 -> ACAO echoes it; a foreign Origin gets no ACAO; OPTIONS preflight -> 204",
          note="positive sample #6 (and the strongest guard shape so far): HTTP is opt-in (stdio is `start`), the bind is loopback:2718 by default, a foreign Origin is refused on every bind, the loopback bind gets the SDK DNS-rebinding Host check, and moving to 0.0.0.0 makes an apikey header mandatory on every request while the Origin guard stays on. The CLI --apikey is only leant to loopback clients; the HTTP layer's apikey header is a presence check and the CompAi API validates the key (dummy key -> 401 Invalid or expired API key).",
          evidence="findings/trycompai-mcp-server.transport.txt, findings/trycompai-mcp-server.guard.py"),
+    dict(server="postgres-mcp", ecosystem="pypi", version="0.4.0",
+         listen="127.0.0.1:8000 (opt-in `--transport streamable-http`; 31 s of DB retry before the port opens; `--streamable-http-host 0.0.0.0` widens the bind but the Host allowlist stays loopback-only unless `--allowed-hosts` is passed)",
+         auth="none (initialize answered and tools/list returns 9 tools with no credential; data tools need a real Postgres)",
+         host_origin_guard="guard: foreign Origin http://evil.example -> 403 `Invalid Origin header`; rebind Host -> 421 `Invalid Host header`; both still enforced with `--streamable-http-host 0.0.0.0` (non-loopback IP + its Host -> 421; loopback names on any port -> 200)",
+         cors="no ACAO header on any response",
+         note="strongest guard shape so far: opt-in HTTP, loopback default, an Origin allowlist and a Host allowlist that both hold when the bind is widened; no inbound credential on the MCP endpoint and no CORS header",
+         evidence="findings/postgres-mcp.transport.txt, findings/postgres-mcp.guard.py"),
 ]
 
 

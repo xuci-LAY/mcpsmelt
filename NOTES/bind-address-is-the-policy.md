@@ -1,6 +1,6 @@
 # The bind address is the security policy
 
-*Data: `data/transport_surface.json` (31 servers, transcripts under `findings/`), a live check on
+*Data: `data/transport_surface.json` (32 servers, transcripts under `findings/`), a live check on
 2026-12-25 against `mcp==2.4.1` (`uvx duckduckgo-mcp-server`, 0.8.0). Reproduce the ledger side
 with `python3 transport_surface.py`.*
 
@@ -62,17 +62,17 @@ auto-enable never fires. Source and both tables are in
 the original report read `mcp==2.1.1` from the lockfile, where the loopback default was not
 protected either — on 2.4.1 the loopback half holds, the `0.0.0.0` half does not.
 
-## 3. The same shape across the 31 servers in `transport_surface`
+## 3. The same shape across the 32 servers in `transport_surface`
 
 From `data/transport_surface.json` (each row is backed by a saved transcript, not a README):
 
 | what | servers | which |
 |---|---:|---|
-| listen on all interfaces in some mode | 16 / 31 | 11 by default (incl. `mcp-server` `0.0.0.0:4333`, `shadcn-mcp` `*:3176` and `@cnbcool/mcp-server` `*:3000`, whose second bin `cnb-mcp-streamable` is an Express app on all interfaces); `@bytebase/dbhub` and `@upstash/context7-mcp` opt-in via `--transport http`, `netsapiens-mcp` via `MCP_TRANSPORT=http`, `@azure/mcp` when the standard Kestrel env var `ASPNETCORE_URLS` replaces its loopback default, `@trycompai/mcp-server` via `--host 0.0.0.0` (which makes an `apikey` request header mandatory and keeps its Origin allowlist) |
+| listen on all interfaces in some mode | 17 / 32 | 11 by default (incl. `mcp-server` `0.0.0.0:4333`, `shadcn-mcp` `*:3176` and `@cnbcool/mcp-server` `*:3000`, whose second bin `cnb-mcp-streamable` is an Express app on all interfaces); `@bytebase/dbhub` and `@upstash/context7-mcp` opt-in via `--transport http`, `netsapiens-mcp` via `MCP_TRANSPORT=http`, `@azure/mcp` when the standard Kestrel env var `ASPNETCORE_URLS` replaces its loopback default, `@trycompai/mcp-server` via `--host 0.0.0.0` (which makes an `apikey` request header mandatory and keeps its Origin allowlist), `postgres-mcp` via `--streamable-http-host 0.0.0.0` (which keeps both its Host and Origin allowlists) |
 | switch to `0.0.0.0` when `PORT` is set | 1 more | `@letoribo/mcp-graphql-enhanced` (default `127.0.0.1`) |
-| enforce their own Host/Origin allowlist on those binds | 4 of 16 | `agentation-mcp` (non-loopback → 403), `@llmindset/hf-mcp-server` (Host allowlist → 403), `@bytebase/dbhub` (foreign Host/Origin → 403), `@trycompai/mcp-server` (foreign Origin → 403 on every bind; the `apikey` header is required on the `0.0.0.0` bind) |
+| enforce their own Host/Origin allowlist on those binds | 5 of 17 | `agentation-mcp` (non-loopback → 403), `@llmindset/hf-mcp-server` (Host allowlist → 403), `@bytebase/dbhub` (foreign Host/Origin → 403), `@trycompai/mcp-server` (foreign Origin → 403 on every bind; the `apikey` header is required on the `0.0.0.0` bind), `postgres-mcp` (foreign Origin → 403, rebind Host → 421, both still enforced on `0.0.0.0`; only loopback names unless `--allowed-hosts` adds more) |
 | all-interface, no guard recorded | 12 | `@modelcontextprotocol/server-pdf`, `@cnbcool/mcp-server` (second bin `cnb-mcp-streamable`), `nextcloud-mcp-server` (metrics port), `threejs-devtools-mcp`, `infy-mcp-playwright`, `mcp-server` → ledger **findings**; `mcp-proxy` (npm), `supergateway` → `by_design` gateways; `shadcn-mcp` → `timeout` (its port answers 404 to JSON-RPC); `@upstash/context7-mcp` → `clean` (asks for a credential header, presence only, `ACAO: *`), `netsapiens-mcp` → `needs_credentials` (validates a real token on every `/mcp` call, `ACAO: *`), `@azure/mcp` → `clean` (loopback by default; `ASPNETCORE_URLS` widens it to all interfaces, where every request still needs a real Entra bearer token → `401`, `ACAO: *`) |
-| require an inbound credential in the mode we ran | 7 / 31 | `firecrawl-mcp`, `@launchdarkly/mcp-server`, `@aventurevc/mcp-server`, `mcp-teams` (its loopback WebSocket bridge requires a pairing token; the stdio side needs none), `@upstash/context7-mcp` (presence-only Bearer / `X-API-Key`), `netsapiens-mcp` (real token check on every `/mcp` call), `@azure/mcp` (real bearer check on every request; `--dangerously-disable-http-incoming-auth` opts out) (23 do not; the last port, `shadcn-mcp`, never answered an MCP request) |
+| require an inbound credential in the mode we ran | 7 / 32 | `firecrawl-mcp`, `@launchdarkly/mcp-server`, `@aventurevc/mcp-server`, `mcp-teams` (its loopback WebSocket bridge requires a pairing token; the stdio side needs none), `@upstash/context7-mcp` (presence-only Bearer / `X-API-Key`), `netsapiens-mcp` (real token check on every `/mcp` call), `@azure/mcp` (real bearer check on every request; `--dangerously-disable-http-incoming-auth` opts out) (24 do not; the last port, `shadcn-mcp`, never answered an MCP request) |
 
 Two rows show the switch in the same package:
 
@@ -90,6 +90,7 @@ Two rows show the switch in the same package:
 - `@azure/mcp` 4.0.0-beta.14 (npm, 185,061/week): opt-in `server start --transport http` listens on `127.0.0.1:5000` + `[::1]:5000` and answers `401` + `WWW-Authenticate: Bearer resource_metadata=...` without a Microsoft Entra token (fake Bearer → `401`; no Host/Origin check, `Access-Control-Allow-Origin: *` on responses carrying an `Origin`); the standard Kestrel env var `ASPNETCORE_URLS=http://0.0.0.0:5099` overrides the loopback bind without refusal and a non-loopback caller still gets `401`; `--dangerously-disable-http-incoming-auth` turns auth off (`initialize` `200`, `tools/list` 70 tools).
 - `@cnbcool/mcp-server` 0.6.7 (npm, 463,516/week): the documented `cnb-mcp-stdio` bin is stdio; the second bin `cnb-mcp-streamable` calls `app.listen(3000)` with no host → `*:3000`, with no inbound credential (initialize + 40 tools), no Host/Origin check and no CORS header (`APP_PORT` changes only the port). With `API_TOKEN` in the environment (the README's stdio config), a request carrying no `Authorization` header is forwarded upstream with that token — the bind address is the whole policy again.
 - `@trycompai/mcp-server` 0.7.25 (npm, 625/week): opt-in `mcp-server serve` listens on `127.0.0.1:2718` only (non-loopback: connection refused) with the SDK Host check on (rebind `Host` → `403 Invalid Host`) and a loopback-only Origin allowlist (foreign `Origin` → `403 Origin not allowed`, a loopback `Origin` echoed in `Access-Control-Allow-Origin`); `--host 0.0.0.0` binds all interfaces, keeps the Origin allowlist, turns on a mandatory `apikey` request header (`401` without it), turns the SDK Host check off (a warning is logged at start), and the CLI `--apikey` is only leant to loopback clients.
+- `postgres-mcp` 0.4.0 (PyPI, 166,631/week): opt-in `--transport streamable-http` binds `127.0.0.1:8000` only (non-loopback: connection refused) with the SDK DNS-rebinding guard explicitly on: foreign `Origin` → `403 Invalid Origin header`, rebind `Host` → `421 Invalid Host header`, no CORS header, no inbound auth (`initialize` + `tools/list` 9 tools). Unlike a bare SDK default, `--streamable-http-host 0.0.0.0` moves the bind to all interfaces and both checks stay on — a non-loopback IP with its own `Host` → `421`, loopback names on any port → `200`; `--allowed-hosts` is how you add names.
 
 ## 4. If you ship an HTTP transport
 

@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 31,
+ "audited_servers": 32,
  "by_ledger_verdict": {
   "finding": 9,
   "by_design": 8,
-  "clean": 11,
+  "clean": 12,
   "needs_credentials": 2,
   "timeout": 1
  },
@@ -319,6 +319,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 176613
+  },
+  {
+   "server": "postgres-mcp",
+   "ecosystem": "pypi",
+   "version": "0.4.0",
+   "listen": "127.0.0.1:8000 (opt-in `--transport streamable-http`; 31 s of DB retry before the port opens; `--streamable-http-host 0.0.0.0` widens the bind but the Host allowlist stays loopback-only unless `--allowed-hosts` is passed)",
+   "auth": "none (initialize answered and tools/list returns 9 tools with no credential; data tools need a real Postgres)",
+   "host_origin_guard": "guard: foreign Origin http://evil.example -> 403 `Invalid Origin header`; rebind Host -> 421 `Invalid Host header`; both still enforced with `--streamable-http-host 0.0.0.0` (non-loopback IP + its Host -> 421; loopback names on any port -> 200)",
+   "cors": "no ACAO header on any response",
+   "note": "strongest guard shape so far: opt-in HTTP, loopback default, an Origin allowlist and a Host allowlist that both hold when the bind is widened; no inbound credential on the MCP endpoint and no CORS header",
+   "evidence": "findings/postgres-mcp.transport.txt, findings/postgres-mcp.guard.py",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 166631
   },
   {
    "server": "@launchdarkly/mcp-server",
