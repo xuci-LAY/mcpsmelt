@@ -11,7 +11,7 @@
     },
     {
       "name": "subtract",
-      "description": "\n    Subtract the second number from the first.\n    \n    Args:\n        a: First number\n        b: Second number\n        \n    Returns:\n        The result of a - b\n    "
+      "description": "\n    Subtract the second number from the first.\n    \n    Args:\n        a: Number to subtract from\n        b: Number to subtract\n        \n    Returns:\n        The result of a - b\n    "
     },
     {
       "name": "multiply",
