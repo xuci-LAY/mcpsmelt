@@ -158,7 +158,7 @@
    "verdict": "clean",
    "severity": "",
    "verdict_raw": "clean (probed)",
-   "note": "3.6.0 installs from `registry.npmjs.org` and completes the handshake with 27 tools; our earlier \"3.6.0 cannot be installed\" was a stale-mirror artifact (registry.npmmirror.com lacked `@mongodb-js/mcp-cli@3.6.0`) — issue mongodb-js/mongodb-mcp-server#1794 was corrected in a comment and closed as not planned; a real audit with data still needs a DSN (`findings/mongodb-mcp-server.check.json`)"
+   "note": "3.6.0 installs from `registry.npmjs.org` and completes the handshake with 27 tools; our earlier \"3.6.0 cannot be installed\" was a stale-mirror artifact (registry.npmmirror.com lacked `@mongodb-js/mcp-cli@3.6.0`) — issue mongodb-js/mongodb-mcp-server#1794 was corrected in a comment and closed as not planned; a real audit with data still needs a DSN (`findings/mongodb-mcp-server.check.json`); opt-in HTTP (`--transport http`) binds `127.0.0.1:3000` only, `--httpHost 0.0.0.0` refuses to start without `--dangerousHostBinding` (exit 1), no Host/Origin check and no CORS header (`findings/mongodb-mcp-server.transport.txt`)"
   },
   {
    "server": "mcp-server-sqlite",

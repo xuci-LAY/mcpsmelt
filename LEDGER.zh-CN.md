@@ -24,7 +24,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@ericthered926/duckduckgo-mcp-server` | 22,410 | 2 | clean（已探针） | 中小样本 |
 | `@modelcontextprotocol/server-pdf` | 2,703,943 | 2 | **finding (medium)** | *监听 0.0.0.0:3001、无鉴权、ACAO: \** —— 见 `CASES.md` |
 | `@wonderwhy-er/desktop-commander` | 1,126,766 | 25 | not a finding（按设计） | `allowedDirectories` 默认 `[]` = 没有目录边界；它是全机器文件 + 终端工具，"逃出根目录"不适用 |
-| `mongodb-mcp-server` | 457,477 | 27 | clean (probed) | 把 npm 指向 `registry.npmjs.org` 后 3.6.0 能装、握手成功 27 工具；此前“3.6.0 装不上”是镜像滞后（registry.npmmirror.com 缺 `@mongodb-js/mcp-cli@3.6.0`）——issue mongodb-js/mongodb-mcp-server#1794 已在评论更正并由维护者以 not planned 关闭；带真实数据的审计仍需 DSN（`findings/mongodb-mcp-server.check.json`） |
+| `mongodb-mcp-server` | 457,477 | 27 | clean (probed) | 把 npm 指向 `registry.npmjs.org` 后 3.6.0 能装、握手成功 27 工具；此前“3.6.0 装不上”是镜像滞后（registry.npmmirror.com 缺 `@mongodb-js/mcp-cli@3.6.0`）——issue mongodb-js/mongodb-mcp-server#1794 已在评论更正并由维护者以 not planned 关闭；带真实数据的审计仍需 DSN（`findings/mongodb-mcp-server.check.json`）；显式 HTTP（`--transport http`）只绑 `127.0.0.1:3000`，`--httpHost 0.0.0.0` 未加 `--dangerousHostBinding` 会拒绝启动（exit 1），无 Host/Origin 校验、无 CORS 头（`findings/mongodb-mcp-server.transport.txt`） |
 | `mcp-server-sqlite` (PyPI, 2025.4.25) | — | — | won't start（未测） | 始终没完成握手：`mcp 2.4.0` 下报 `AttributeError: 'Server' object has no attribute 'list_resources'`；上游包已归档 |
 | `axe-mcp-server` | 32,209 | — | needs credentials（未测） | 握手前退出：`Configuration error: AXE_API_KEY, AXE_MOBILE_API_KEY or AXE_ACCESS_TOKEN: No credential was found`；还需要 Chromium |
 | `@modelcontextprotocol/server-git` / `server-sqlite` (npm) | — | — | 不存在 | npm 上 404；真包在 PyPI（`mcp-server-git`、`mcp-server-sqlite`） |

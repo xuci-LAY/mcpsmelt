@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 27,
+ "audited_servers": 28,
  "by_ledger_verdict": {
   "finding": 8,
   "by_design": 8,
-  "clean": 8,
+  "clean": 9,
   "needs_credentials": 2,
   "timeout": 1
  },
@@ -264,6 +264,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 866784
+  },
+  {
+   "server": "mongodb-mcp-server",
+   "ecosystem": "npm",
+   "version": "3.6.0",
+   "listen": "127.0.0.1:3000 (opt-in `--transport http`; `--httpHost 0.0.0.0` refuses to start without `--dangerousHostBinding`); non-loopback interface: connection refused",
+   "auth": "none (initialize answered and tools/list returns 27 tools with no credential; database tool calls need a connection string)",
+   "host_origin_guard": "none at the HTTP layer: foreign Origin http://evil.example -> 200 initialize; rebind Host -> 200; OPTIONS preflight -> 200. The guard sits at the bind step: `--httpHost 0.0.0.0` without `--dangerousHostBinding` exits 1 with an explicit refusal",
+   "cors": "no ACAO header on any response",
+   "note": "positive guardrail sample #4: HTTP is opt-in (stdio is the default), the listener defaults to 127.0.0.1:3000, and the process refuses a non-loopback bind unless `--dangerousHostBinding` is passed. No Host/Origin check and no CORS headers; optional `--httpHeaders` adds a custom request-header check",
+   "evidence": "findings/mongodb-mcp-server.transport.txt, findings/mongodb-mcp-server.guard.py",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 457477
   },
   {
    "server": "firecrawl-mcp",

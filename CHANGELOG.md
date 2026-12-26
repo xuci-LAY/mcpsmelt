@@ -6,6 +6,21 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
+- **Transport audit 27 → 28 servers — `mongodb-mcp-server` 3.6.0 added as a bind-refusal sample
+  (no ledger verdict change: already `clean (probed)`).** `data/transport_surface.json`,
+  `transport_surface.py`; evidence `findings/mongodb-mcp-server.transport.txt` (matrix),
+  `findings/mongodb-mcp-server.guard.py`; ledger note extended in `LEDGER.md`,
+  `LEDGER.zh-CN.md`, `data/ledger.csv`, `data/ledger.json` (counts unchanged).
+  `--transport http` is opt-in (stdio is the default), binds `127.0.0.1:3000` only
+  (non-loopback: connection refused) and `--httpHost 0.0.0.0` refuses to start (exit 1)
+  without `--dangerousHostBinding`. No Host/Origin check (foreign `Origin`, rebind `Host`,
+  `OPTIONS` preflight all `200`), no `Access-Control-Allow-Origin` on any response;
+  `initialize` + `tools/list` (27 tools) answer without a credential. Not a finding; no
+  upstream issue. Totals now 28 servers: finding 8, by_design 8, clean 9, needs_credentials 2,
+  timeout 1. Of the 28, 22 require no inbound credential, 6 do, 11 carry a Host/Origin
+  guard, 16 have none or nothing recorded, 1 is not applicable; 13 of 28 listen on all
+  interfaces in some mode.
+
 - **Transport audit 26 → 27 servers — `dbt-mcp` 2.10.4 added as a guarded loopback sample
   (no ledger verdict change: already `clean (probed)`).** `data/transport_surface.json`,
   `transport_surface.py`; evidence `findings/dbt-mcp.transport.txt` (matrix),

@@ -166,6 +166,13 @@ R = [
          cors="no ACAO header on any response",
          note="positive guardrail sample #3: HTTP is opt-in (stdio is the default), the listener is loopback-only (`127.0.0.1:8000`), and the Python SDK's DNS-rebinding protection is on by default with a loopback Host allowlist (127.0.0.1 / localhost) and loopback-only Origin allowlist. The HTTP endpoint itself has no inbound auth and relies on the loopback bind; no CORS headers are sent",
          evidence="findings/dbt-mcp.transport.txt, findings/dbt-mcp.guard.py"),
+    dict(server="mongodb-mcp-server", ecosystem="npm", version="3.6.0",
+         listen="127.0.0.1:3000 (opt-in `--transport http`; `--httpHost 0.0.0.0` refuses to start without `--dangerousHostBinding`); non-loopback interface: connection refused",
+         auth="none (initialize answered and tools/list returns 27 tools with no credential; database tool calls need a connection string)",
+         host_origin_guard="none at the HTTP layer: foreign Origin http://evil.example -> 200 initialize; rebind Host -> 200; OPTIONS preflight -> 200. The guard sits at the bind step: `--httpHost 0.0.0.0` without `--dangerousHostBinding` exits 1 with an explicit refusal",
+         cors="no ACAO header on any response",
+         note="positive guardrail sample #4: HTTP is opt-in (stdio is the default), the listener defaults to 127.0.0.1:3000, and the process refuses a non-loopback bind unless `--dangerousHostBinding` is passed. No Host/Origin check and no CORS headers; optional `--httpHeaders` adds a custom request-header check",
+         evidence="findings/mongodb-mcp-server.transport.txt, findings/mongodb-mcp-server.guard.py"),
 ]
 
 

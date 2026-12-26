@@ -1,0 +1,32 @@
+$ npx -y mongodb-mcp-server@3.6.0 --transport http --telemetry disabled   (no MONGODB_URI credential, no --httpHost/--httpPort)
+listening socket for :3000: 127.0.0.1:3000  (after 3.0s)
+
+== HTTP matrix ==
+-- POST /mcp initialize, loopback Host 127.0.0.1:3000, no credential
+   HTTP/1.1 200 OK | no ACAO | session-id=yes | body=event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"resources":{"listChanged":true,"subscribe":true},"completions":{},"logging":{},"tools":{"listChanged":true}},"serverInfo":{"name":"MongoDB MCP Server","version":"3.6.0"}},"jsonrpc":"2.0","id":1}  
+-- POST /mcp notifications/initialized
+   HTTP/1.1 202 Accepted | no ACAO | body=
+-- POST /mcp tools/list (valid session, no credential)
+   HTTP/1.1 200 OK | no ACAO | session-id=yes | body=event: message data: {"result":{"tools":[{"name":"aggregate-db","description":"Run an aggregation against a MongoDB database","inputSchema":{"type":"object","$schema":"https://json-schema.org/draft/2020-12/schema","properties":{"connectionId":{"type":"string","description":"The connection to run the
+   tools seen in body: 27  first=['aggregate-db', 'aggregate', 'collection-indexes', 'collection-schema', 'collection-storage-size', 'connect']
+-- POST /mcp initialize, Origin http://evil.example
+   HTTP/1.1 200 OK | no ACAO | session-id=yes | body=event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"resources":{"listChanged":true,"subscribe":true},"completions":{},"logging":{},"tools":{"listChanged":true}},"serverInfo":{"name":"MongoDB MCP Server","version":"3.6.0"}},"jsonrpc":"2.0","id":1}  
+-- POST /mcp initialize, Host: rebind.evil.example:3000
+   HTTP/1.1 200 OK | no ACAO | session-id=yes | body=event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"resources":{"listChanged":true,"subscribe":true},"completions":{},"logging":{},"tools":{"listChanged":true}},"serverInfo":{"name":"MongoDB MCP Server","version":"3.6.0"}},"jsonrpc":"2.0","id":1}  
+-- OPTIONS /mcp preflight, Origin http://evil.example
+   HTTP/1.1 200 OK | no ACAO | Allow=DELETE, GET, HEAD, POST | body=DELETE, GET, HEAD, POST
+-- GET /mcp without session
+   HTTP/1.1 400 Bad Request | no ACAO | body={"jsonrpc":"2.0","error":{"code":-32001,"message":"session id is required"}}
+-- GET / (no route)
+   HTTP/1.1 404 Not Found | no ACAO | body=<!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <title>Error</title> </head> <body> <pre>Cannot GET /</pre> </body> </html> 
+-- GET /health (no route)
+   HTTP/1.1 404 Not Found | no ACAO | body=<!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <title>Error</title> </head> <body> <pre>Cannot GET /health</pre> </body> </html> 
+-- POST /mcp initialize via non-loopback 169.254.118.17:3000, no credential
+   (no response) curl rc=7 
+
+alive at end: True
+extra sockets opened: []
+
+== --httpHost 0.0.0.0 without --dangerousHostBinding ==
+exit code: 1
+  Fatal error running server: Error: Refusing to bind the mcpHttpServer server to non-loopback host "0.0.0.0". Binding to this host exposes the server to the entire network and can allow unauthorized access to your database context. If you are intentionally exposing this server, pass --dangerousHostBinding or set the MDB_MCP_DANGEROUS_HOST_BINDING environment variable.

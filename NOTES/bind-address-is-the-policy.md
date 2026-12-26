@@ -1,6 +1,6 @@
 # The bind address is the security policy
 
-*Data: `data/transport_surface.json` (27 servers, transcripts under `findings/`), a live check on
+*Data: `data/transport_surface.json` (28 servers, transcripts under `findings/`), a live check on
 2026-12-25 against `mcp==2.4.1` (`uvx duckduckgo-mcp-server`, 0.8.0). Reproduce the ledger side
 with `python3 transport_surface.py`.*
 
@@ -62,17 +62,17 @@ auto-enable never fires. Source and both tables are in
 the original report read `mcp==2.1.1` from the lockfile, where the loopback default was not
 protected either — on 2.4.1 the loopback half holds, the `0.0.0.0` half does not.
 
-## 3. The same shape across the 27 servers in `transport_surface`
+## 3. The same shape across the 28 servers in `transport_surface`
 
 From `data/transport_surface.json` (each row is backed by a saved transcript, not a README):
 
 | what | servers | which |
 |---|---:|---|
-| listen on all interfaces in some mode | 13 / 27 | 10 by default (incl. `mcp-server` `0.0.0.0:4333` and `shadcn-mcp` `*:3176`); `@bytebase/dbhub` and `@upstash/context7-mcp` opt-in via `--transport http`, `netsapiens-mcp` via `MCP_TRANSPORT=http` |
+| listen on all interfaces in some mode | 13 / 28 | 10 by default (incl. `mcp-server` `0.0.0.0:4333` and `shadcn-mcp` `*:3176`); `@bytebase/dbhub` and `@upstash/context7-mcp` opt-in via `--transport http`, `netsapiens-mcp` via `MCP_TRANSPORT=http` |
 | switch to `0.0.0.0` when `PORT` is set | 1 more | `@letoribo/mcp-graphql-enhanced` (default `127.0.0.1`) |
 | enforce their own Host/Origin allowlist on those binds | 3 of 13 | `agentation-mcp` (non-loopback → 403), `@llmindset/hf-mcp-server` (Host allowlist → 403), `@bytebase/dbhub` (foreign Host/Origin → 403) |
 | all-interface, no guard recorded | 10 | `@modelcontextprotocol/server-pdf`, `nextcloud-mcp-server` (metrics port), `threejs-devtools-mcp`, `infy-mcp-playwright`, `mcp-server` → ledger **findings**; `mcp-proxy` (npm), `supergateway` → `by_design` gateways; `shadcn-mcp` → `timeout` (its port answers 404 to JSON-RPC); `@upstash/context7-mcp` → `clean` (asks for a credential header, presence only, `ACAO: *`), `netsapiens-mcp` → `needs_credentials` (validates a real token on every `/mcp` call, `ACAO: *`) |
-| require an inbound credential in the mode we ran | 6 / 27 | `firecrawl-mcp`, `@launchdarkly/mcp-server`, `@aventurevc/mcp-server`, `mcp-teams` (its loopback WebSocket bridge requires a pairing token; the stdio side needs none), `@upstash/context7-mcp` (presence-only Bearer / `X-API-Key`), `netsapiens-mcp` (real token check on every `/mcp` call) (21 do not; the last port, `shadcn-mcp`, never answered an MCP request) |
+| require an inbound credential in the mode we ran | 6 / 28 | `firecrawl-mcp`, `@launchdarkly/mcp-server`, `@aventurevc/mcp-server`, `mcp-teams` (its loopback WebSocket bridge requires a pairing token; the stdio side needs none), `@upstash/context7-mcp` (presence-only Bearer / `X-API-Key`), `netsapiens-mcp` (real token check on every `/mcp` call) (22 do not; the last port, `shadcn-mcp`, never answered an MCP request) |
 
 Two rows show the switch in the same package:
 
@@ -85,6 +85,8 @@ Two rows show the switch in the same package:
 - `dbt-mcp` 2.10.4 (PyPI, 21,215/week): opt-in `MCP_TRANSPORT=streamable-http` binds
   `127.0.0.1:8000` only (non-loopback: connection refused) with the SDK DNS-rebinding
   guard on: foreign `Origin` → 403, rebind `Host` → 421, no CORS header, no inbound auth.
+- `mongodb-mcp-server` 3.6.0 (npm, 457,477/week): opt-in `--transport http` binds `127.0.0.1:3000` only (non-loopback: connection refused) and refuses `--httpHost 0.0.0.0` without `--dangerousHostBinding` (exit 1);
+  it has no Host/Origin check (foreign `Origin` and rebind `Host` both get `200`), no CORS header, no inbound auth (`tools/list` 27 tools).
 
 ## 4. If you ship an HTTP transport
 
