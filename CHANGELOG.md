@@ -6,6 +6,16 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
+- **Transport probe of `opensearch-mcp-server-py` 0.12.0 (PyPI, 22,442/week; opensearch-project/opensearch-mcp-server-py) — transport total 51 → 52, clean 25 → 24, finding 9 → 10; ledger clean 540 → 539, findings 29 → 30 (low 11 → 12).**
+  `--transport stream` is opt-in (default stdio) and binds `127.0.0.1:9900` by default (after #253), but 0.12.0 has
+  no inbound auth of any kind and no Host/Origin check on either bind: `Host: rebind.evil:3520` → 200,
+  `Origin: http://evil.example` → 200, both → 200; the legacy `/sse` lane hands a `/messages/?session_id=<uuid>` to any
+  Host/Origin (the MCP SDK transport-security guard is not wired in). `--host 0.0.0.0` (help: `expose on all interfaces`)
+  starts with no warning and the LAN IP gets initialize + 9 tools + tools/call. No `Access-Control-*` header anywhere and
+  `text/plain` bodies → 400, so a plain cross-site read is blocked; the gap is the DNS-rebinding precondition and the
+  unauthenticated wide bind. Reported as opensearch-project/opensearch-mcp-server-py#384 (low); ledger verdict moved
+  clean → **finding (low)**. Counts: no-inbound-credential 35 → 36, guard 26 (unchanged), requires-credential 15
+  (unchanged). Evidence: `findings/opensearch-mcp-server.guard.py`, `findings/opensearch-mcp-server.transport.txt`.
 - **Transport probe of `excel-mcp-server` 2.6.1 (PyPI, 41,531/week) — transport total 50 → 51, clean 24 → 25.**
   `excel-mcp-server streamable-http` is opt-in (default stdio; `sse` is rejected as an invalid choice), listens on
   `127.0.0.1:8017` only (non-loopback → connection refused) with the MCP SDK transport guard (rebound `Host` → 421,

@@ -1,0 +1,66 @@
+# opensearch-mcp-server-py transport probe  date=2026-12-27 16:33:13 +0800  ip=169.254.115.160
+
+## E. --help (rc=0)
+  usage: opensearch-mcp-server-py [-h] [--transport {stdio,stream}]
+  [--host HOST] [--port PORT]
+  --transport {stdio,stream}
+  Transport type (stdio or stream)
+  --host HOST           Host to bind to (streaming only). Defaults to
+  loopback; pass 0.0.0.0 to expose on all interfaces.
+  --port PORT           Port to listen on (streaming only)
+  help text says: --host default 127.0.0.1, 'pass 0.0.0.0 to expose on all interfaces'
+
+## A. default bind: --transport stream (no --host), port 3520
+ss: LISTEN 0      2048       127.0.0.1:3520       0.0.0.0:*    users:(("opensearch-mcp-",pid=1306,fd=7))
+[A init] status=200 ct=text/event-stream ACAO=None ACAC=None ACAM=None sid=None body=b'event: message\r\ndata: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"tools":{"listChanged":false}},"instructions":"This OpenSearch MCP server has no pre-configured endpoint. Yo'
+    tools/list -> 9 tools: ['ListIndexTool', 'IndexMappingTool', 'SearchIndexTool', 'GetShardsTool', 'GenericOpenSearchApiTool', 'ClusterHealthTool', 'CountTool', 'MsearchTool', 'ExplainTool']
+[A POST Host rebind.evil:3520] status=200 ct=text/event-stream ACAO=None ACAC=None ACAM=None sid=None body=b'event: message\r\ndata: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"tools":{"listChanged":false}},"instructions":"This OpenSearch MCP server has no pre-configured endpoint. Yo'
+[A POST Origin http://evil.example] status=200 ct=text/event-stream ACAO=None ACAC=None ACAM=None sid=None body=b'event: message\r\ndata: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"tools":{"listChanged":false}},"instructions":"This OpenSearch MCP server has no pre-configured endpoint. Yo'
+[A POST Host+Origin evil] status=200 ct=text/event-stream ACAO=None ACAC=None ACAM=None sid=None body=b'event: message\r\ndata: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"tools":{"listChanged":false}},"instructions":"This OpenSearch MCP server has no pre-configured endpoint. Yo'
+[A POST text/plain] status=400 ct=None ACAO=None ACAC=None ACAM=None sid=None body=b'Invalid Content-Type header'
+[A OPTIONS /mcp Origin evil] status=405 ct=application/json ACAO=None ACAC=None ACAM=None sid=None body=b'{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Method Not Allowed"}}'
+[A GET /mcp no session] status=405 ct=application/json ACAO=None ACAC=None ACAM=None sid=None body=b'{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Method Not Allowed"}}'
+[A GET /health Host rebind] status=200 ct=None ACAO=None ACAC=None ACAM=None sid=None body=b'OK'
+[A GET /other] status=404 ct=text/plain; charset=utf-8 ACAO=None ACAC=None ACAM=None sid=None body=b'Not Found'
+[A GET /mcp with foreign Origin] status=405 ct=application/json ACAO=None ACAC=None ACAM=None sid=None body=b'{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Method Not Allowed"}}'
+[A GET /sse] b'HTTP/1.1 200 OK\r\ndate: Sun, 27 Dec 2026 08:33:16 GMT\r\nserver: uvicorn\r\ncache-control: no-store\r\nx-accel-buffering: no\r\ncontent-type: text/event-stream; charset=utf-8\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n51\r\nevent: endpoint\r\ndata: /messages/?session_id=b99c4a0445954cde99178c0e04a445c3\r\n\r\n\r\n'
+[A GET /sse Host rebind + Origin evil] b'HTTP/1.1 200 OK\r\ndate: Sun, 27 Dec 2026 08:33:17 GMT\r\nserver: uvicorn\r\ncache-control: no-store\r\nx-accel-buffering: no\r\ncontent-type: text/event-stream; charset=utf-8\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n51\r\nevent: endpoint\r\ndata: /messages/?session_id=9b2436d0d6f34277bc2c93eb9fb2dafd\r\n\r\n\r\n'
+[A POST /messages/ bogus session] status=400 ct=None ACAO=None ACAC=None ACAM=None sid=None body=b'Invalid session ID'
+[A non-loopback IP 169.254.115.160:3520] ('ERR',)
+[A tools/call ListIndexTool] status=200 ct=text/event-stream ACAO=None ACAC=None ACAM=None sid=None body=b'event: message\r\ndata: {"jsonrpc":"2.0","id":3,"result":{"content":[{"text":"Error listing indices: OPENSEARCH_URL environment variable is required but not set","type":"text"}],"isError":true}}\r\n\r\n'
+A log tail:
+  INFO:     127.0.0.1:56666 - "POST /mcp HTTP/1.1" 200 OK
+  2026-12-27 16:33:18,028 - opensearch.client - INFO - Initializing OpenSearch client in single mode
+  2026-12-27 16:33:18,033 - opensearch.helper - ERROR - Error getting OpenSearch version: OPENSEARCH_URL environment variable is required but not set
+  2026-12-27 16:33:18,033 - opensearch.client - INFO - Initializing OpenSearch client in single mode
+  2026-12-27 16:33:18,037 - tools.tool_logging - ERROR - Tool error: ListIndexTool - listing indices (ConfigurationError)
+  2026-12-27 16:33:18,037 - mcp_server_opensearch.tool_executor - ERROR - Tool execution failed: ListIndexTool (9.03ms)
+
+## B. documented all-interface bind: --host 0.0.0.0 --port 3521
+ss: LISTEN 0      2048         0.0.0.0:3521       0.0.0.0:*    users:(("opensearch-mcp-",pid=1311,fd=7))
+[B init via non-loopback IP 169.254.115.160] status=200 ct=text/event-stream ACAO=None ACAC=None ACAM=None sid=None body=b'event: message\r\ndata: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"tools":{"listChanged":false}},"instructions":"This OpenSearch MCP server has no pre-configured endpoint. Yo'
+[B tools/list via non-loopback IP] status=200 tools=9 ['ListIndexTool', 'IndexMappingTool', 'SearchIndexTool', 'GetShardsTool', 'GenericOpenSearchApiTool', 'ClusterHealthTool', 'CountTool', 'MsearchTool', 'ExplainTool']
+[B tools/call ListIndexTool via IP] status=200 ct=text/event-stream ACAO=None ACAC=None ACAM=None sid=None body=b'event: message\r\ndata: {"jsonrpc":"2.0","id":3,"result":{"content":[{"text":"Error listing indices: OPENSEARCH_URL environment variable is required but not set","type":"text"}],"isError":true}}\r\n\r\n'
+[B loopback init] status=200 ct=text/event-stream ACAO=None ACAC=None ACAM=None sid=None body=b'event: message\r\ndata: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"tools":{"listChanged":false}},"instructions":"This OpenSearch MCP server has no pre-configured endpoint. Yo'
+[B Host: evil.example] status=200 ct=text/event-stream ACAO=None ACAC=None ACAM=None sid=None body=b'event: message\r\ndata: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"tools":{"listChanged":false}},"instructions":"This OpenSearch MCP server has no pre-configured endpoint. Yo'
+[B Host rebind.evil:3521] status=200 ct=text/event-stream ACAO=None ACAC=None ACAM=None sid=None body=b'event: message\r\ndata: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"tools":{"listChanged":false}},"instructions":"This OpenSearch MCP server has no pre-configured endpoint. Yo'
+[B Origin http://evil.example] status=200 ct=text/event-stream ACAO=None ACAC=None ACAM=None sid=None body=b'event: message\r\ndata: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"tools":{"listChanged":false}},"instructions":"This OpenSearch MCP server has no pre-configured endpoint. Yo'
+[B Host+Origin evil via IP] status=200 ct=text/event-stream ACAO=None ACAC=None ACAM=None sid=None body=b'event: message\r\ndata: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"tools":{"listChanged":false}},"instructions":"This OpenSearch MCP server has no pre-configured endpoint. Yo'
+[B OPTIONS /mcp Origin evil] status=405 ct=application/json ACAO=None ACAC=None ACAM=None sid=None body=b'{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Method Not Allowed"}}'
+[B GET /health via IP] status=200 ct=None ACAO=None ACAC=None ACAM=None sid=None body=b'OK'
+[B GET /sse Host rebind + Origin evil] b'HTTP/1.1 200 OK\r\ndate: Sun, 27 Dec 2026 08:33:20 GMT\r\nserver: uvicorn\r\ncache-control: no-store\r\nx-accel-buffering: no\r\ncontent-type: text/event-stream; charset=utf-8\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n51\r\nevent: endpoint\r\ndata: /messages/?session_id=e74dae36b41743dca7d64eb44dc0f4a6\r\n\r'
+B log lines mentioning bind/warn/security:
+  2026-12-27 16:33:20,343 - opensearch.helper - ERROR - Error getting OpenSearch version: OPENSEARCH_URL environment variable is required but not set
+  2026-12-27 16:33:20,343 - root - WARNING - Could not determine OpenSearch version; version-based tool gating is skipped for this connection.
+  INFO:     Uvicorn running on http://0.0.0.0:3521 (Press CTRL+C to quit)
+  2026-12-27 16:33:20,461 - opensearch.helper - ERROR - Error getting OpenSearch version: OPENSEARCH_URL environment variable is required but not set
+  2026-12-27 16:33:20,465 - tools.tool_logging - ERROR - Tool error: ListIndexTool - listing indices (ConfigurationError)
+  2026-12-27 16:33:20,465 - mcp_server_opensearch.tool_executor - ERROR - Tool execution failed: ListIndexTool (8.1ms)
+
+## C. summary
+  1) HTTP is opt-in (`--transport stream`; default transport is stdio). Default host 127.0.0.1, port 9900.
+  2) No authentication of any kind exists in 0.12.0: no token/env key, no OAuth, no mTLS. Loopback and non-loopback callers alike get initialize + 9 tools.
+  3) No Host/Origin validation even on the 127.0.0.1 bind: Host: rebind.evil:3520 -> 200, Origin: http://evil.example -> 200, both together -> 200. The MCP Python SDK's own transport-security guard is not wired in (the app calls StreamableHTTPSessionManager.handle_request directly); GET /sse hands out a session id to any Host/Origin.
+  4) `--host 0.0.0.0` is advertised in --help as 'expose on all interfaces' and starts with no warning; the non-loopback IP then reaches initialize, tools/list (9) and tools/call (ListIndexTool -> isError OPENSEARCH_URL missing).
+  5) No CORS headers anywhere (0 Access-Control-* hits); OPTIONS /mcp -> 405 JSON-RPC Method Not Allowed; text/plain body -> 400 Invalid Content-Type header; GET /mcp without session -> 405; /health -> 200 OK for any Host; unknown path -> 404.
+  6) Stateless mode (default): no Mcp-Session-Id issued, every POST /mcp is a fresh session.

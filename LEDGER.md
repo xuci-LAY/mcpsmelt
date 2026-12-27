@@ -245,7 +245,7 @@ loopback SSRF · canary leak.
 | `lean-lsp-mcp` (PyPI) | 14,125 | 22 | clean (probed) | starts without a Lean toolchain |
 | `meilisearch-mcp` (PyPI) | 12,412 | 26 | clean (probed) | starts without a Meilisearch instance |
 | `langsmith-mcp-server` (PyPI) | 9,070 | 15 | clean (probed) | |
-| `opensearch-mcp-server-py` (PyPI) | 22,442 | 9 | clean (probed) | |
+| `opensearch-mcp-server-py` (PyPI) | 22,442 | 9 | **finding (low)** | *opt-in `--transport stream` binds `127.0.0.1:9900` by default (stdio default), but 0.12.0 has no inbound auth and no Host/Origin check on either bind: `Host: rebind.evil` -> 200, `Origin: http://evil.example` -> 200, and `/sse` gives a session id to any Host/Origin; `--host 0.0.0.0` (help: `expose on all interfaces`) starts with no warning and serves 9 tools to the LAN IP; no CORS header, `text/plain` -> 400 so no plain cross-site read; DNS-rebinding precondition -> opensearch-project/opensearch-mcp-server-py#384* — see `findings/opensearch-mcp-server.transport.txt` |
 | `workspace-mcp` (PyPI) | 39,115 | 118 | clean (probed) | starts without Google credentials |
 | `unifi-network-mcp` (PyPI) | 20,170 | 1 | clean (probed) | |
 | `astro-airflow-mcp` (PyPI) | 18,731 | 34 | clean (probed) | |

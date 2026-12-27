@@ -230,7 +230,7 @@ freecad-mcp,pypi,23126,23,clean,,clean (probed),
 lean-lsp-mcp,pypi,14125,22,clean,,clean (probed),starts without a Lean toolchain
 meilisearch-mcp,pypi,12412,26,clean,,clean (probed),starts without a Meilisearch instance
 langsmith-mcp-server,pypi,9070,15,clean,,clean (probed),
-opensearch-mcp-server-py,pypi,22442,9,clean,,clean (probed),
+opensearch-mcp-server-py,pypi,22442,9,finding,low,**finding (low)**,"*opt-in `--transport stream` binds `127.0.0.1:9900` by default (stdio default), but 0.12.0 has no inbound auth and no Host/Origin check on either bind: `Host: rebind.evil` -> 200, `Origin: http://evil.example` -> 200, and `/sse` gives a session id to any Host/Origin; `--host 0.0.0.0` (help: `expose on all interfaces`) starts with no warning and serves 9 tools to the LAN IP; no CORS header, `text/plain` -> 400 so no plain cross-site read; DNS-rebinding precondition -> opensearch-project/opensearch-mcp-server-py#384* — see `findings/opensearch-mcp-server.transport.txt`"
 workspace-mcp,pypi,39115,118,clean,,clean (probed),starts without Google credentials
 unifi-network-mcp,pypi,20170,1,clean,,clean (probed),
 astro-airflow-mcp,pypi,18731,34,clean,,clean (probed),

@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 51,
+ "audited_servers": 52,
  "by_ledger_verdict": {
-  "finding": 9,
+  "finding": 10,
   "by_design": 8,
   "clean": 25,
   "needs_credentials": 8,
@@ -36,6 +36,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "medium",
    "weekly_downloads": 463516
+  },
+  {
+   "server": "opensearch-mcp-server-py",
+   "ecosystem": "pypi",
+   "version": "0.12.0",
+   "listen": "127.0.0.1:3520 in the probe (`--transport stream` is opt-in, default transport stdio; `--host` default `127.0.0.1`, `--port` default 9900; the non-loopback IP 169.254.115.160:3520 -> connection refused); `--host 0.0.0.0` binds all interfaces with no warning (log only `Uvicorn running on http://0.0.0.0:3521`) and the non-loopback IP then gets initialize + 9 tools",
+   "auth": "none: no auth option at all (no token env, no OAuth in 0.12.0; OAuth is an open feature request #98 / #227). POST /mcp with no credential -> 200 text/event-stream initialize (protocol 2025-06-18) + tools/list 9 tools (ListIndexTool, IndexMappingTool, SearchIndexTool, GetShardsTool, GenericOpenSearchApiTool, ClusterHealthTool, CountTool, MsearchTool, ExplainTool; 0 empty descriptions); tools/call ListIndexTool -> 200 `isError:true` `Error listing indices: OPENSEARCH_URL environment variable is required but not set` (the server starts with no cluster configured); GET /health -> 200 OK for any Host; stateless (no Mcp-Session-Id)",
+   "host_origin_guard": "none: no Host or Origin validation even on the 127.0.0.1 bind — POST /mcp with `Host: rebind.evil:3520` -> 200, `Origin: http://evil.example` -> 200, both together -> 200; GET /sse with `Host: rebind.evil:3520` + `Origin: http://evil.example` -> 200 text/event-stream and an `event: endpoint` `/messages/?session_id=<uuid>` (the MCP Python SDK's transport-security guard is not wired in: the Starlette app calls StreamableHTTPSessionManager.handle_request directly); same on the 0.0.0.0 bind (Host evil / rebind / Origin evil via the LAN IP all 200); only a bogus `POST /messages/?session_id=deadbeef` -> 400 Invalid session ID",
+   "cors": "no Access-Control-* header on any response (200, 400, 404, 405; 0 hits across both binds); OPTIONS /mcp with a foreign Origin -> 405 JSON-RPC -32600 Method Not Allowed; `text/plain` body -> 400 Invalid Content-Type header; GET /mcp without a session -> 405; unknown path -> 404",
+   "note": "finding (low), reported upstream as opensearch-project/opensearch-mcp-server-py#384: HTTP is opt-in and defaults to 127.0.0.1:9900 (after #253), but there is no Host/Origin check on either bind, so a rebound name or a foreign Origin gets initialize and 9 tools, and the legacy `/sse` lane hands a session id to any Host/Origin (DNS-rebinding precondition; no CORS header and `text/plain` is rejected, so a plain cross-site fetch cannot read responses). `--host 0.0.0.0` is advertised in --help as `expose on all interfaces` and starts with no warning, no auth, no guard; `/health` is open. The tool set includes GenericOpenSearchApiTool. Ledger verdict changed clean -> finding (low)",
+   "evidence": "findings/opensearch-mcp-server.transport.txt, findings/opensearch-mcp-server.guard.py",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 22442
   },
   {
    "server": "@larksuiteoapi/lark-mcp",
