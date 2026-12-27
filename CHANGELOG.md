@@ -6,6 +6,27 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
+- **Transport audit 36 → 37 servers — `google-mcp-suite` 3.1.0 (npm, 28,299/week) added.** The
+  ledger row says `needs_credentials` (the stdio/service bins need an authorized Google
+  account), but the package also ships `google-mcp-host`, a Streamable HTTP gateway that
+  starts with `--setup` and no accounts: both listeners bind `127.0.0.1` only (`--port 3401`,
+  setup `--setup-port 3402`; non-loopback → connection refused), `/healthz` → 204 to a loopback
+  peer, and every route answers `404 Not found: expected /<account>/<service>` until an account
+  exists. Guards: foreign `Origin` → 403 `Forbidden: invalid Origin header` (also on OPTIONS
+  preflight), rebound `Host` → 403 `Forbidden: invalid Host header`, no ACAO anywhere;
+  `--host 0.0.0.0` without a token exits 1 (`a non-loopback --host requires --token or
+  GOOGLE_MCP_HOST_TOKEN`), and with `--token` a missing or wrong bearer is 401 while a good
+  bearer plus a foreign `Origin` is still 403 (the Host check is loopback-only by design, so a
+  rebound Host reaches the router on 0.0.0.0). The setup listener 403s a foreign Host,
+  307-redirects `localhost` to `127.0.0.1`, carries `Content-Security-Policy: default-src
+  'none'` + `X-Frame-Options: DENY`, and 403s a form POST without a same-origin
+  `Origin`/`Sec-Fetch-Site`. Without a Google OAuth client the roster entry answers 500
+  (`ENOENT client_secret.json`), so `tools/list` was not reached. Recorded as a clean default
+  (strongest guard set so far), not reported. Ledger verdict unchanged; transport totals: 37
+  servers — finding 9, by_design 8, clean 13, needs_credentials 6, timeout 1; no inbound
+  credential 28 of 37, Host/Origin guard 15 of 37. Evidence:
+  `findings/google-mcp-suite.transport.txt`, `findings/google-mcp-suite.guard.py`.
+
 - **Transport audit 35 → 36 servers — `backlog-mcp-server` 0.26.1 (npm, 18,172/week) added.** The
   ledger row says `needs_credentials` (stdio exits without `BACKLOG_DOMAIN`/`BACKLOG_API_KEY`),
   but `--transport http` starts with any dummy values: binds `127.0.0.1:3333` only (non-loopback:

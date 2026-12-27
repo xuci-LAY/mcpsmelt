@@ -1,0 +1,108 @@
+# google-mcp-suite 3.1.0 (npm) — `google-mcp-host` bin
+# date: 2026-12-27 08:35:54 +08
+# utc:  2026-12-27T00:35:54Z
+# host: non-loopback IP 169.254.114.159
+# note: without an account the stdio/service bins just print usage; the host bin starts
+#       with --setup and no accounts and serves nothing until one is authorized.
+# prereq: npm i --prefix /tmp/gmsinst google-mcp-suite@3.1.0
+
+## default: google-mcp-host --port 3401 --setup --setup-port 3402 (no accounts)
+google-mcp-host: listening on http://127.0.0.1:3401 (accounts: none yet; services: gmail, calendar, drive, docs, sheets, slides; idle sessions reaped after 720 min)
+google-mcp-host setup: listening on 127.0.0.1:3402; open http://127.0.0.1:3402/ (or the address this port is published or tunnelled to) and sign in with the code printed here
+LISTEN 0      511        127.0.0.1:3401       0.0.0.0:*    users:(("node",pid=1366,fd=21))
+LISTEN 0      511        127.0.0.1:3402       0.0.0.0:*    users:(("node",pid=1366,fd=22))
+  non-loopback connect to 169.254.114.159:3401 -> None
+      body: '<ConnectionRefusedError: [Errno 111] Connection refused>'
+  GET /healthz (127.0.0.1) -> 204
+  POST /gmail -> 404
+      content-type: application/json
+      body: '{"jsonrpc":"2.0","error":{"code":-32000,"message":"Not found: expected /<account>/<service>"},"id":null}'
+  POST /gmail Host: rebind.evil.example:3401 -> 403
+      content-type: application/json
+      body: '{"jsonrpc":"2.0","error":{"code":-32000,"message":"Forbidden: invalid Host header"},"id":null}'
+  POST /gmail Origin: http://evil.example -> 403
+      content-type: application/json
+      body: '{"jsonrpc":"2.0","error":{"code":-32000,"message":"Forbidden: invalid Origin header"},"id":null}'
+  POST /gmail Origin: http://localhost:3401 -> 404
+      content-type: application/json
+      body: '{"jsonrpc":"2.0","error":{"code":-32000,"message":"Not found: expected /<account>/<service>"},"id":null}'
+  OPTIONS /gmail Origin: http://evil.example -> 403
+      content-type: application/json
+      body: '{"jsonrpc":"2.0","error":{"code":-32000,"message":"Forbidden: invalid Origin header"},"id":null}'
+  OPTIONS /gmail Origin: http://127.0.0.1:3401 -> 404
+      content-type: application/json
+      body: '{"jsonrpc":"2.0","error":{"code":-32000,"message":"Not found: expected /<account>/<service>"},"id":null}'
+  GET / -> 404
+      content-type: application/json
+      body: '{"jsonrpc":"2.0","error":{"code":-32000,"message":"Not found: expected /<account>/<service>"},"id":null}'
+
+## setup listener (127.0.0.1:3402)
+  GET / Host: rebind.evil.example:3402 -> 403
+      content-type: text/plain; charset=utf-8
+      content-security-policy: default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+      x-frame-options: DENY
+      body: 'Setup answers only on a loopback address such as http://127.0.0.1:<port>/, or on its --setup-origin.\n'
+  GET / Host: localhost:3402 -> 307
+      content-type: text/html; charset=utf-8
+      location: http://127.0.0.1:3402/
+      content-security-policy: default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+      x-frame-options: DENY
+  GET / -> 200
+      content-type: text/html; charset=utf-8
+      content-security-policy: default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+      x-frame-options: DENY
+      body: '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Sign in · google-mcp-host setup</title>\n<link rel="stylesheet" href="/style.css">\n</head>\n<body>\n<h1>google-mcp-host setup</h1>\n<p>Enter the login code from the host\'s log. Read it with\n<code>docker logs &lt;container&gt;</code>, <code>journalctl --user -u goog'
+  OPTIONS / -> 405
+      content-type: text/plain; charset=utf-8
+      content-security-policy: default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+      x-frame-options: DENY
+      body: 'Method not allowed\n'
+  POST / form without Origin -> 403
+      content-type: text/plain; charset=utf-8
+      content-security-policy: default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+      x-frame-options: DENY
+      body: 'Refused: the request did not come from the setup page.\n'
+  POST / form Origin http://127.0.0.1:3402 -> 404
+      content-type: text/html; charset=utf-8
+      content-security-policy: default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'
+      x-frame-options: DENY
+      body: '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Not found · google-mcp-host setup</title>\n<link rel="stylesheet" href="/style.css">\n</head>\n<body>\n<h1>google-mcp-host setup</h1>\n<p class="notice error">There is no such page.</p>\n<p><a href="/">Back to setup</a></p>\n</body>\n</html>\n'
+
+## log tail
+google-mcp-host: listening on http://127.0.0.1:3401 (accounts: none yet; services: gmail, calendar, drive, docs, sheets, slides; idle sessions reaped after 720 min)
+google-mcp-host setup: listening on 127.0.0.1:3402; open http://127.0.0.1:3402/ (or the address this port is published or tunnelled to) and sign in with the code printed here
+google-mcp-host setup: login code ZXT2-4BIS-OTFO-GDVT-VXWW-4JZH-TI (single use; expires in 10 minutes; requested from 127.0.0.1)
+
+## non-loopback bind without a token: google-mcp-host --host 0.0.0.0 --port 3401 --setup
+  exit 1: google-mcp-host: a non-loopback --host requires --token or GOOGLE_MCP_HOST_TOKEN
+
+## non-loopback with token: google-mcp-host --host 0.0.0.0 --port 3401 --token s3cret --setup
+google-mcp-host: listening on http://0.0.0.0:3401 (accounts: none yet; services: gmail, calendar, drive, docs, sheets, slides; idle sessions reaped after 720 min)
+LISTEN 0      511          0.0.0.0:3401       0.0.0.0:*    users:(("node",pid=1384,fd=21))
+  POST http://169.254.114.159:3401/gmail (no token) -> 401
+      content-type: application/json
+      body: '{"jsonrpc":"2.0","error":{"code":-32000,"message":"Unauthorized: a bearer token is required"},"id":null}'
+  POST http://169.254.114.159:3401/gmail (wrong bearer) -> 401
+      content-type: application/json
+      body: '{"jsonrpc":"2.0","error":{"code":-32000,"message":"Unauthorized: a bearer token is required"},"id":null}'
+  POST http://169.254.114.159:3401/gmail (good bearer) -> 404
+      content-type: application/json
+      body: '{"jsonrpc":"2.0","error":{"code":-32000,"message":"Not found: expected /<account>/<service>"},"id":null}'
+  POST http://169.254.114.159:3401/gmail (good bearer + Origin evil) -> 403
+      content-type: application/json
+      body: '{"jsonrpc":"2.0","error":{"code":-32000,"message":"Forbidden: invalid Origin header"},"id":null}'
+  POST http://169.254.114.159:3401/gmail (good bearer + Host rebind) -> 404
+      content-type: application/json
+      body: '{"jsonrpc":"2.0","error":{"code":-32000,"message":"Not found: expected /<account>/<service>"},"id":null}'
+  POST http://127.0.0.1:3401/gmail (no token) -> 401
+      content-type: application/json
+      body: '{"jsonrpc":"2.0","error":{"code":-32000,"message":"Unauthorized: a bearer token is required"},"id":null}'
+  GET http://127.0.0.1:3401/healthz (no token) -> 204
+
+## roster [{"label":"probe"}] with no token/client_secret.json on disk
+  POST /probe/gmail initialize -> 500
+      content-type: application/json
+      body: '{"jsonrpc":"2.0","error":{"code":-32000,"message":"ENOENT: no such file or directory, open \'/tmp/gmshome/.google-mcp/client_secret.json\'"},"id":null}'
+
+## cleanup
+listeners left on 3401/3402/8766: 0
