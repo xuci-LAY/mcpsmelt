@@ -1,0 +1,40 @@
+# @modelcontextprotocol/server-filesystem 2.6.0 (npm) — Streamable HTTP transport probe, 2026-12-28 (shift 227)
+# GitHub: modelcontextprotocol/servers (official reference server). Ledger row: clean (probed) over the 1.x stdio build (14 tools);
+#   api.npmjs.org last-week (2026-12-20..26) = 1,199,112; ledger weekly 1,269,663. 2.6.0 = new SDK (@modelcontextprotocol/server 2.3.1 + node 2.1.3), 18 tools.
+# install: npm i @modelcontextprotocol/server-filesystem@2.6.0 (in /tmp/c227/i); bin mcp-server-filesystem -> dist/index.js (ESM)
+# static:
+#   dist/index.js: TRANSPORTS = ["stdio","streamable-http"]; transport default "stdio"; `--transport streamable-http` (or =value).
+#   streamable-http requires at least one allowed directory on argv ("Streamable HTTP needs the allowed directories on the command line: over HTTP the server cannot ask a client for its Roots").
+#   dist/http.js: DEFAULT_HOST "127.0.0.1", DEFAULT_PORT 3001, MCP_PATH "/mcp"; HOST/PORT env; invalid PORT -> Error "Invalid PORT ...: expected a whole number from 0 to 65535".
+#   createMcpHandler(factory) from @modelcontextprotocol/server, toNodeHandler(handler) from @modelcontextprotocol/node, wrapped in
+#   localhostOriginValidation(); every response is a stateless fresh server (no Mcp-Session-Id; GET/DELETE -> 405).
+#   @modelcontextprotocol/node index.mjs: originValidation checks only the Origin header (validateOriginHeader against localhost/127.0.0.1/[::1]); no Host check in this path.
+#   No inbound-auth option anywhere (no token flag/env, no OAuth).
+# dynamic A — default bind (HOST unset, PORT=3630), argv: --transport streamable-http /tmp/c227/root:
+#   stderr: "Secure MCP Filesystem Server running on Streamable HTTP at http://127.0.0.1:3630/mcp"
+#   POST /mcp initialize, no Origin            -> 200 text/event-stream -> serverInfo secure-filesystem-server 2.6.0, protocol 2025-06-18, caps tools+resources; no WWW-Authenticate, no Mcp-Session-Id
+#   POST /mcp initialize, Origin evil.example  -> 403 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Origin: evil.example"},"id":null}
+#   POST /mcp initialize, Origin http://localhost:3000 -> 200
+#   POST /mcp initialize, Origin: null         -> 403 "Invalid Origin header: null"
+#   POST /mcp initialize, Host: rebind.evil    -> 200  (no Host check)
+#   Host: rebind.evil + Origin evil.example    -> 403 Invalid Origin: evil.example
+#   tools/list                                 -> 18 tools: read_file, read_text_file, read_media_file, read_multiple_files, write_file, append_file, edit_file,
+#                                                 create_directory, list_directory, list_directory_with_sizes, directory_tree, move_file, copy_file, delete_file,
+#                                                 delete_directory, search_files, get_file_info, list_allowed_directories
+#   tools/call list_directory {path:/tmp/c227/root} -> 200 "[FILE] a.txt"
+#   tools/call write_file {path:/tmp/c227/root/written.txt,...} -> 200 "Successfully wrote to ..." (file appears on disk; no credential)
+#   tools/call read_text_file {path:/tmp/c227/root/a.txt} -> 200 "hello assayer"
+#   tools/call read_text_file {path:/etc/passwd} -> 200 isError:true "Access denied - path outside allowed directories: /etc/passwd not in /tmp/c227/root"
+#   OPTIONS /mcp Origin evil.example + ACRM POST -> 403 Invalid Origin: evil.example (no ACAO header)
+#   OPTIONS /mcp Origin http://localhost:3000     -> 405 Allow: POST (no Access-Control-* header)
+#   GET /mcp -> 405 {"code":-32000,"message":"Method not allowed."}; DELETE /mcp -> 405; POST /other -> 404 "Not Found"; POST /mcp?x=1 -> 200
+#   server/discover -> -32601 Method not found (2025-era fallback only)
+#   No Access-Control-* header on any response.
+# dynamic B — HOST=0.0.0.0 PORT=3631:
+#   stderr: "... Streamable HTTP at http://0.0.0.0:3631/mcp"
+#   no Origin -> 200; Host: rebind.evil -> 200; Host: evil.example -> 200; Host: 169.254.113.95:3631 -> 200; tools/list -> 200 (18 tools)
+#   Origin: https://evil.example -> 403 Invalid Origin: evil.example (guard holds on 0.0.0.0 too)
+# verdict: clean (probed), ledger verdict stays clean. Opt-in flag; default bind 127.0.0.1:3001 (loopback is the policy);
+#   Origin guard (SDK localhostOriginValidation) 403s any foreign or null Origin on loopback and on 0.0.0.0, preflight included; no Host check,
+#   but a browser always sends the foreign Origin and is refused; no CORS header anywhere; no inbound credential, so a LAN client with no Origin
+#   gets 200 on HOST=0.0.0.0 (writes included) — same posture as mcp-server-time (clean). Ports 3630/3631/3632 used (now closed).
