@@ -4,6 +4,10 @@ Only changes that touch published numbers or what `mcpsmelt-mcp` returns are lis
 row says what changed and why the totals did not move when they did not. Data is regenerated
 by the scripts next to it; nothing here is hand-edited.
 
+## Unreleased — 2026-12-28
+
+- Transport: +1 row, `arxiv-mcp-server` 0.8.3 (PyPI 12,801/wk, 19 tools; ledger verdict stays `clean`): `TRANSPORT=http` is opt-in (stdio default, `HOST` default `127.0.0.1`, `PORT` 8000) and `_transport_security_settings()` always passes an explicit `TransportSecuritySettings(enable_dns_rebinding_protection=True)` allowlist (HOST + loopback + `ALLOWED_HOSTS`/`ALLOWED_ORIGINS`). Measured on `127.0.0.1:3630` and `HOST=0.0.0.0:3631`: rebound `Host` -> 421 Invalid Host header, foreign `Origin` and preflight -> 403 Invalid Origin header, no `Access-Control-Allow-Origin` header; `initialize` + `tools/list` (19 tools) + `tools/call list_papers` answer with no credential. Only unguarded route is `GET /healthz` (200 `ok`). Counts now 62 servers (finding 11, by_design 8, clean 34, needs_credentials 8, timeout 1); 45 of 62 require no inbound credential; 35 carry a Host/Origin guard. Evidence: `findings/arxiv-mcp-server.transport.txt`.
+
 ## Unreleased — 2026-12-27
 
 - README (EN + zh-CN): headline ledger counts brought up to the 2026-12-27 ledger — 981 servers (982 rows), clean 538, finding low 13 (findings 31 = 18 medium + 13 low), and `transport_surface` now described as 61 servers instead of 29. No new probe; numbers read from `data/ledger.json` and `data/transport_surface.json`.

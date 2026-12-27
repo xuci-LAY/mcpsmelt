@@ -1,0 +1,50 @@
+arxiv-mcp-server 0.8.3 (PyPI, 12,801/wk per pypistats 2026-12-27) — transport probe, 2026-12-28 00:40 CST, VM IP 169.254.114.140
+Upstream: no issue filed (result is clean; no defect).
+Install: uv venv /tmp/c217/v && uv pip install --python /tmp/c217/v/bin/python arxiv-mcp-server   (0.8.3 resolved; latest on PyPI)
+Entry point: arxiv-mcp-server = arxiv_mcp_server:main; deps include mcp (server.streamable_http_manager), uvicorn 0.58.0, starlette, pydantic-settings
+Ledger row (L239): `arxiv-mcp-server` (PyPI) | 12,801/wk | 19 tools | clean (probed) — verdict unchanged
+Repro: TRANSPORT=http PORT=3630 arxiv-mcp-server  and  TRANSPORT=http HOST=0.0.0.0 PORT=3631 arxiv-mcp-server
+       then POST JSON-RPC to /mcp/ (note: Mount("/mcp") answers /mcp with 307 -> /mcp/).
+
+STATIC (arxiv_mcp_server/server.py, config.py):
+- config.py L113-134 Settings(BaseSettings): TRANSPORT="stdio", HOST="127.0.0.1", PORT=8000, ALLOWED_HOSTS="", ALLOWED_ORIGINS="".
+  No auth/token/API-key setting exists for inbound requests (only SEMANTIC_SCHOLAR_API_KEY, an outbound key).
+- server.py L200-233 `_transport_security_settings()`: unconditionally returns
+  TransportSecuritySettings(enable_dns_rebinding_protection=True,
+     allowed_hosts = {HOST, f"{HOST}:{PORT}", f"{loopback}:*", loopbacks} | ALLOWED_HOSTS csv,
+     allowed_origins = http(s)://{HOST, loopbacks}:PORT + http(s)://loopback:* | ALLOWED_ORIGINS csv).
+  Unlike the SDK default (guard only auto-enabled for a loopback host), this is explicit and independent of the bind.
+- server.py L242-250 `_build_http_app`: Starlette routes: Route("/healthz", _healthz, GET) -> PlainTextResponse("ok"),
+  Mount("/mcp", app=session_manager.handle_request). /healthz is outside the session manager, so the Host/Origin guard does not run on it.
+- server.py L252-272 `_run_streamable_http`: StreamableHTTPSessionManager(app=server, security_settings=_transport_security_settings()),
+  uvicorn.Config(app, host=settings.HOST, port=settings.PORT). L278-283 main(): TRANSPORT in {stdio, ""} -> stdio; {"http","streamable_http"} -> HTTP; anything else ValueError.
+- No CORS middleware and no Access-Control-* header anywhere in the package.
+
+PROBE 0 — default (no TRANSPORT): stdio only (not re-run this shift; static default TRANSPORT="stdio").
+
+PROBE 1 — `TRANSPORT=http PORT=3630` (HOST default 127.0.0.1)
+- LISTEN 127.0.0.1:3630 only.
+- GET /healthz -> 200 ok; with Host: rebind.evil -> 200 ok; with Origin: http://evil.example -> 200 ok; with both -> 200 ok
+  (the plain Starlette route answers any Host/Origin — liveness probe only, body "ok").
+- POST /mcp -> 307 redirect to /mcp/ (Starlette Mount); all requests below use /mcp/.
+- POST /mcp/ initialize -> 200 text/event-stream, Mcp-Session-Id issued; serverInfo {"name":"arxiv-mcp-server","version":"0.8.3"},
+  protocolVersion 2025-06-18; tools/list -> 19 tools [search_papers, download_paper, list_papers, read_paper, get_abstract,
+  semantic_search, reindex, citation_graph, export_citations, watch_topic, check_alerts, list_watches, unwatch_topic,
+  get_paper_latex, list_paper_latex_sections, get_paper_latex_section, get_paper_outline, read_paper_section, search_paper_text];
+  tools/call list_papers -> 200 result {"total_papers":0,"papers":[]} isError:false. No credential sent.
+- Host: rebind.evil -> 421 Invalid Host header; Host: 127.0.0.1.evil.example -> 421; Origin: http://evil.example -> 403 Invalid Origin header
+  (the 403 has no Access-Control-Allow-Origin header; 421 headers: content-length 19, server uvicorn, no WWW-Authenticate);
+  OPTIONS /mcp/ with foreign Origin -> 403 Invalid Origin header (no preflight grant);
+  tools/list and tools/call with a valid session id + rebind Host -> 421, + foreign Origin -> 403.
+
+PROBE 2 — `TRANSPORT=http HOST=0.0.0.0 PORT=3631`
+- LISTEN 0.0.0.0:3631.
+- GET /healthz any Host/Origin -> 200 ok (same as probe 1).
+- POST /mcp/ initialize -> 200 (same serverInfo, 19 tools); tools/list -> 200; tools/call list_papers -> 200.
+- Host: rebind.evil -> 421; Host: 127.0.0.1.evil.example -> 421; Origin: http://evil.example -> 403; foreign preflight -> 403.
+  With HOST=0.0.0.0 the allowlist contains only 0.0.0.0 / 0.0.0.0:3631 and loopback names, so a real remote hostname or LAN IP
+  must be added via ALLOWED_HOSTS / ALLOWED_ORIGINS — fail-closed by default even on the wide bind.
+
+VERDICT: clean. Explicit enable_dns_rebinding_protection=True with an allowlist on every HTTP bind (421/403 incl. preflight),
+no CORS headers, no inbound credential (read-only public arXiv tools), HTTP opt-in via TRANSPORT env. Only unguarded route:
+GET /healthz -> "ok" (no data, no auth needed). No upstream issue.

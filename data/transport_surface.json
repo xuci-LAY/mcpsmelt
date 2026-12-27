@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 61,
+ "audited_servers": 62,
  "by_ledger_verdict": {
   "finding": 11,
   "by_design": 8,
-  "clean": 33,
+  "clean": 34,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -668,6 +668,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 14125
+  },
+  {
+   "server": "arxiv-mcp-server",
+   "ecosystem": "pypi",
+   "version": "0.8.3",
+   "listen": "127.0.0.1:3630 in the probe (`TRANSPORT=http` is opt-in, default stdio; `HOST` default 127.0.0.1, `PORT` default 8000; with `HOST=0.0.0.0` it binds 0.0.0.0:3631)",
+   "auth": "none: no inbound auth option at all (no token env, no OAuth; the tools are read-only arXiv search/download/list). `initialize` -> 200 text/event-stream (serverInfo arxiv-mcp-server 0.8.3, protocol 2025-06-18, Mcp-Session-Id set), `tools/list` -> 19 tools, `tools/call list_papers` -> 200 isError:false",
+   "host_origin_guard": "guard on both binds: `_transport_security_settings()` always passes TransportSecuritySettings(enable_dns_rebinding_protection=True) with allowed_hosts = {HOST, HOST:PORT, loopback variants, ALLOWED_HOSTS env} and allowed_origins = http(s)://{HOST, loopbacks}:PORT + loopback wildcard ports + ALLOWED_ORIGINS env. On 127.0.0.1:3630 AND on HOST=0.0.0.0:3631: `Host: rebind.evil` -> 421 Invalid Host header, `Host: 127.0.0.1.evil.example` -> 421, `Origin: http://evil.example` -> 403 Invalid Origin header, foreign preflight -> 403; tools/list and tools/call with a session id also 421/403. Note: on HOST=0.0.0.0 the allowlist holds 0.0.0.0 + loopback only, so a real remote hostname must be added via ALLOWED_HOSTS (fail-closed). GET /healthz is a plain Starlette route outside the session manager and answers 200 `ok` to any Host/Origin (liveness probe, no data).",
+   "cors": "none: no Access-Control-Allow-Origin header on any response (200, 403 or OPTIONS); foreign preflight -> 403 Invalid Origin header",
+   "note": "clean: explicit fail-closed TransportSecuritySettings on every HTTP bind (421 invalid Host / 403 invalid Origin, preflight included), no CORS headers, no inbound credential (read-only public arXiv tools). HTTP is opt-in (TRANSPORT env, default stdio); the only unguarded route is GET /healthz returning `ok`.",
+   "evidence": "findings/arxiv-mcp-server.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 12801
   },
   {
    "server": "tiny-http-mcp-server",
