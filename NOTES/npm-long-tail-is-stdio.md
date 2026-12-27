@@ -1,6 +1,6 @@
-# The npm long tail is stdio: 13 high-download servers, zero HTTP listeners
+# The npm long tail is stdio: 14 high-download servers, zero HTTP listeners
 
-**Claim.** Thirteen standalone npm MCP servers that carry 15,000+ weekly downloads and a
+**Claim.** Fourteen standalone npm MCP servers that carry 15,000+ weekly downloads and a
 ledger row ship no HTTP listener. None of them appears in `transport_surface.py` because there
 was no transport surface to probe beyond stdio.
 
@@ -8,14 +8,19 @@ was no transport surface to probe beyond stdio.
 `.js`/`.mjs` for server-side HTTP transport symbols — `StreamableHTTPServerTransport`,
 `SSEServerTransport`, `WebStandardStreamableHTTPServerTransport`, `express(`, `http.createServer`,
 `.listen(` — and separately for a stdio transport constructor (`StdioServerTransport`,
-`StdioTransport`, `serveStdio`). Each of the 13 has a `bin` entry. The last two rows (`tavily-mcp`, `exa-mcp-server`) were re-checked
+`StdioTransport`, `serveStdio`). Each of the 13 has a `bin` entry. The last three rows (`tavily-mcp`, `exa-mcp-server`, `chrome-devtools-mcp`) were re-checked
 at runtime on 2026-12-28 (npm install, stdio `initialize` + `tools/list`, `ss -ltnp` -> 0 listeners,
-stdin EOF -> exit 0; `findings/tavily-mcp.stdio.txt`, `findings/exa-mcp-server.stdio.txt`). Weekly downloads are
+stdin EOF -> exit 0; `findings/tavily-mcp.stdio.txt`, `findings/exa-mcp-server.stdio.txt`,
+`findings/chrome-devtools-mcp.stdio.txt`). `chrome-devtools-mcp` does ship a `node:net`
+`createServer(...).listen({path: socketPath})` in `daemon/daemon.js`, but that is a **unix-socket**
+daemon used only by its separate `chrome-devtools` CLI bin; the MCP entry (`chrome-devtools-mcp-main.js`)
+imports `StdioServerTransport` only and rejects `--transport/--port/--host` as unknown arguments. Weekly downloads are
 `api.npmjs.org/downloads/point/last-week/<pkg>` read the same day. This is a static screen of the
 published tarball, not a runtime probe.
 
 | package | version | weekly downloads | stdio constructor found | ledger verdict |
 |---|---|---:|---|---|
+| `chrome-devtools-mcp` | 1.17.0 | 2,973,155 | `StdioServerTransport` | clean (probed) |
 | `@processon/mcp-server-processon-node` | 1.0.10 | 1,830,780 | `StdioServerTransport` | clean (probed) |
 | `@volcengine/kickart-open-mcp` | 1.3.0 | 355,922 | `StdioServerTransport` | clean (probed) |
 | `@pandacss/mcp` | 2.8.0 | 242,684 | `StdioServerTransport` | clean (probed) |
@@ -30,7 +35,7 @@ published tarball, not a runtime probe.
 | `tavily-mcp` | 0.2.22 | 24,332 | `StdioServerTransport` | clean (probed) |
 | `exa-mcp-server` | 3.7.0 | 23,594 | `StdioServerTransport` | clean (probed) |
 
-13 packages, **3,148,626 downloads/week combined**, 0 HTTP listeners. Three of them
+14 packages, **6,121,781 downloads/week combined**, 0 HTTP listeners. Three of them
 (`@volcengine/kickart-open-mcp`, `@netlify/mcp`, `@kubb/mcp`) were already annotated "stdio only"
 in the ledger from an earlier run; this pass re-checked them from the tarball and added versions.
 
@@ -49,6 +54,6 @@ authors: a stdio server has no listening socket and therefore no rebinding or Or
 get wrong.
 
 **Caveats.** Static grep of the published tarball; a listener built by indirection would be
-missed, and a future release can add HTTP. Versions and download counts are as of 2026-12-27 (last two rows 2026-12-28).
+missed, and a future release can add HTTP. Versions and download counts are as of 2026-12-27 (last three rows 2026-12-28; `chrome-devtools-mcp` is 2,973,155/wk on api.npmjs.org, its ledger row reads 3,710,601/wk).
 `@unleash/mcp` (8,968/week) is excluded because the tarball pulled (`0.5.0`) did not match the
 latest dist-tag (`0.6.7`).

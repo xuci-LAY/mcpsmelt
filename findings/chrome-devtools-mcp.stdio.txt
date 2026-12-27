@@ -1,0 +1,21 @@
+# chrome-devtools-mcp 1.17.0 (npm) — stdio-only check, 2026-12-28 (shift 226)
+# install: npm i chrome-devtools-mcp@1.17.0 (in /tmp/c226/i); bins `chrome-devtools-mcp` and `chrome-devtools`
+#   -> out/Default/gen/src/bin/chrome-devtools-mcp.js -> chrome-devtools-mcp-main.js (ESM bundle, 38 tools)
+# ledger: existing row (L83) `chrome-devtools-mcp` 3,710,601/week, 38 tools, clean (probed) "started without a Chrome instance"
+#   api.npmjs.org last-week 2026-12-20..26 = 2,973,155
+# static:
+#   bin/chrome-devtools-mcp-main.js imports StdioServerTransport only; `const transport = new StdioServerTransport()`;
+#   no express/http.createServer/StreamableHTTPServerTransport/SSEServerTransport anywhere in the shipped out/ tree.
+#   NOTE: out/.../src/daemon/daemon.js DOES call node:net createServer(...).listen({path: socketPath, readableAll:false,
+#   writableAll:false}) — a unix-socket daemon (getRuntimeHome() = $XDG_RUNTIME_DIR/chrome-devtools-mcp or
+#   /tmp/chrome-devtools-mcp-<uid>; Windows named pipe), and it is imported only by the separate `chrome-devtools` CLI
+#   entry (daemon/chrome-devtools-cli.js), NOT by the MCP entry. No TCP listener, no HTTP parser.
+#   cli-options has no --transport / --port / --host option; running the MCP bin with
+#   `--transport streamable-http --port 3630 --host 0.0.0.0` prints "Unknown arguments: --transport,--port,--host".
+# dynamic (stdio JSON-RPC, no Chrome instance started; node 22.24.0):
+#   initialize -> 0.27 s -> serverInfo {'name': 'chrome_devtools', 'title': 'Chrome DevTools MCP server', 'version': '1.17.0'}, protocolVersion 2025-06-18
+#   tools/list -> 38 tools (click, close_page, drag, emulate, evaluate_script, fill, ...)
+#   ss -ltnp filtered on server pid 958 (no children) -> 0 listening sockets; ss -lxnp -> 0 unix sockets
+#   stdin EOF -> exit code 0, total 0.56 s
+#   stderr: usage-statistics notice + "connecting client did not negotiate the MCP roots capability" (file tools restricted to temp dir)
+# verdict: stdio-only; no port opened, so not a transport_surface row (added to NOTES/npm-long-tail-is-stdio.md).
