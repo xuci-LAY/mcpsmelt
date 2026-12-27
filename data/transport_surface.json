@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 44,
+ "audited_servers": 45,
  "by_ledger_verdict": {
   "finding": 9,
   "by_design": 8,
-  "clean": 18,
+  "clean": 19,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -416,6 +416,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 110250
+  },
+  {
+   "server": "awslabs-aws-api-mcp-server",
+   "ecosystem": "pypi",
+   "version": "1.6.2",
+   "listen": "127.0.0.1:3425 in the probe (`AWS_API_MCP_TRANSPORT=streamable-http` is opt-in; default `AWS_API_MCP_HOST` 127.0.0.1, `AWS_API_MCP_PORT` 8000; the non-loopback IP 169.254.115.50:3425 -> connection refused); no `AUTH_TYPE` -> exit 1 before binding; `AWS_API_MCP_HOST=0.0.0.0` binds all interfaces on 3428/3429 with no warning, and the default `AWS_API_MCP_ALLOWED_HOSTS` (=HOST='0.0.0.0') rejects every real Host header",
+   "auth": "none (HTTP requires an explicit `AUTH_TYPE`: unset -> exit 1 `TRANSPORT=\"streamable-http\" requires the following environment variable to be set: AUTH_TYPE to no-auth or oauth`; `AUTH_TYPE=oauth` without `AUTH_ISSUER`/`AUTH_JWKS_URI` -> exit 1 `AUTH_TYPE=\"oauth\" requires ... AUTH_ISSUER and AUTH_JWKS_URI`; with a dummy issuer/jwks/audience the server starts and POST /mcp with no token -> 401 + `WWW-Authenticate: Bearer`, `Bearer bogus` -> 401 `invalid_token`; `AUTH_TYPE=no-auth` on the default loopback bind answers POST /mcp with no credential -> 200 text/event-stream initialize (AWS-API-MCP, protocol 2025-06-18) + tools/list 2 tools (suggest_aws_commands, call_aws; 0 empty descriptions), unknown tool -> 200 with `isError:true` `Unknown tool: 'nope_nope'`, GET /mcp -> 406, GET / -> 404)",
+   "host_origin_guard": "guard (two layers: FastMCP 3.4.17 HostOriginGuardMiddleware runs only on a loopback bind — rebound Host -> 421 Misdirected Request, foreign Origin / null -> 403 Forbidden Origin; the package's own HTTPHeaderValidationMiddleware runs on every HTTP bind and compares the port-stripped Host, and the Origin rebuilt as `scheme://hostname` (port dropped), against the raw `AWS_API_MCP_ALLOWED_HOSTS` / `AWS_API_MCP_ALLOWED_ORIGINS` strings — a mismatch is answered with HTTP 200 + JSON-RPC -32602 `Invalid request parameters`; measured: `ALLOWED_ORIGINS=http://localhost:3000` rejects its own Origin http://localhost:3000 and only `http://localhost` works (then any port on that host passes); `ALLOWED_HOSTS=127.0.0.1,localhost,<LAN-IP>:3429` rejects Host <LAN-IP>:3429, a bare LAN IP entry works; on `AWS_API_MCP_HOST=0.0.0.0` the FastMCP layer is off, every real Host (loopback, LAN IP, rebind) is rejected, and a spoofed `Host: 0.0.0.0` is accepted: initialize + tools/list 2 tools from the non-loopback IP with no credential. Reported as awslabs/mcp#5417)",
+   "cors": "no Access-Control-* header on any response (0 hits across all probes); OPTIONS /mcp with a foreign Origin -> 403 Forbidden Origin on the loopback bind, 200 + -32602 on the 0.0.0.0 bind",
+   "note": "clean overall (stdio clean in the ledger; HTTP is opt-in, refuses to start without AUTH_TYPE, loopback default, OAuth mode 401s with no token or a bad one, no CORS headers). Low-severity configuration bug reported upstream (awslabs/mcp#5417): the server's own Host/Origin middleware normalises the header but compares against the raw env value, so allowlist entries with a port (or a bare hostname) never match and the documented value is rejected; on a 0.0.0.0 bind the FastMCP guard is off, rejections come back as HTTP 200 + -32602, and the default allowlist '0.0.0.0' rejects real LAN Hosts while a spoofed Host: 0.0.0.0 passes. Ledger verdict stays clean",
+   "evidence": "findings/aws-api-mcp-server.transport.txt, findings/aws-api-mcp-server.guard.py",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 98078
   },
   {
    "server": "mcp-clickhouse",

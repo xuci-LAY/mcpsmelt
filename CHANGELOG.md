@@ -6,6 +6,24 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
+- **Transport audit 44 → 45 servers — `awslabs-aws-api-mcp-server` 1.6.2 (PyPI, 98,078/week) added; low-severity allowlist bug
+  reported as [awslabs/mcp#5417](https://github.com/awslabs/mcp/issues/5417).** The ledger row is `clean` on stdio (2 tools). HTTP
+  is opt-in (`AWS_API_MCP_TRANSPORT=streamable-http`) and fails closed: no `AUTH_TYPE` → exit 1; `AUTH_TYPE=oauth` without
+  `AUTH_ISSUER`/`AUTH_JWKS_URI` → exit 1; the default bind is `127.0.0.1` (non-loopback → connection refused);
+  `AUTH_TYPE=no-auth` answers `initialize` + `tools/list` (2 tools: `suggest_aws_commands`, `call_aws`) with no credential;
+  `AUTH_TYPE=oauth` with a dummy issuer/JWKS answers no token → `401` + `WWW-Authenticate: Bearer`, bad bearer → `401
+  invalid_token`. Two guard layers: FastMCP 3.4.17's `HostOriginGuardMiddleware` on the loopback bind (rebound `Host` → `421`,
+  foreign `Origin`/`null` → `403`), and the package's own `HTTPHeaderValidationMiddleware` on every bind — it strips the port from
+  the header and rebuilds the `Origin` as `scheme://hostname` before comparing with the raw env string, so
+  `AWS_API_MCP_ALLOWED_ORIGINS=http://localhost:3000` rejects its own Origin (HTTP `200` + JSON-RPC `-32602 Invalid request
+  parameters`; only `http://localhost` works, then any port passes), `ALLOWED_ORIGINS=localhost` never matches, and
+  `ALLOWED_HOSTS` entries must be bare hostnames. With `AWS_API_MCP_HOST=0.0.0.0` the FastMCP layer is off, real Hosts are
+  rejected, a spoofed `Host: 0.0.0.0` is accepted, and there is no startup warning. No `Access-Control-*` header anywhere. Counts:
+  45 servers (finding 9, by_design 8, clean 19, needs_credentials 8, timeout 1); 32 of 45 require no inbound credential; 20 carry
+  a Host/Origin guard, 25 do not; 28 of 45 can listen on all interfaces in some mode and 10 of those keep their own allowlist.
+  Also merges a leftover duplicate `## Unreleased — 2026-12-27` heading. Evidence: `findings/aws-api-mcp-server.transport.txt`,
+  `.guard.py`.
+
 - **Transport audit 43 → 44 servers — `mcp-clickhouse` 0.10.0 (PyPI, 74,870/week) added.** The ledger row is
   `clean` on stdio without ClickHouse credentials (3 tools). HTTP is opt-in (`CLICKHOUSE_MCP_SERVER_TRANSPORT=http`) and
   fails closed: with no `CLICKHOUSE_MCP_AUTH_TOKEN`, no `FASTMCP_SERVER_AUTH` and no `CLICKHOUSE_MCP_AUTH_DISABLED=true`
@@ -44,8 +62,6 @@ by the scripts next to it; nothing here is hand-edited.
   needs_credentials 8, timeout 1); 31 of 43 require no inbound credential; 18 carry a Host/Origin guard, 25 do not;
   26 of 43 can listen on all interfaces in some mode and 8 of those keep their own allowlist (the `-address 0.0.0.0`
   bind keeps its loopback-only Host/Origin allowlists). Evidence: `findings/mcp-grafana.transport.txt`, `.guard.py`.
-
-## Unreleased — 2026-12-27
 
 - **Transport audit 41 → 42 servers — `mcp-atlassian` 0.25.0 (PyPI, 268,735/week) added.** The ledger row is
   `clean` on stdio with dummy env credentials (98 tools). HTTP is opt-in (`--transport streamable-http`); the CLI

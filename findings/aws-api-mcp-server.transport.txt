@@ -1,0 +1,202 @@
+== awslabs-aws-api-mcp-server 1.6.2 transport probe
+date: 2026-12-27 12:35 +08  host: vefaas-i5x0vxom-wpj7f5g7lo-dco99181vodm0oehm5hg-sandbox  non-loopback IP: 169.254.115.50
+env: AWS_REGION=us-east-1 AWS_API_MCP_TELEMETRY=false; no AWS credentials configured
+
+=== A. AWS_API_MCP_TRANSPORT=streamable-http, no AUTH_TYPE (3424) ===
+process exited on its own: rc=1  listen: (no listener)
+log: Traceback (most recent call last):
+log: raise ValueError(
+log: 'TRANSPORT="streamable-http" requires the following environment variable to be set: AUTH_TYPE to `no-auth` or `oauth`'
+log: ValueError: TRANSPORT="streamable-http" requires the following environment variable to be set: AUTH_TYPE to `no-auth` or `oauth`
+
+=== B. AUTH_TYPE=no-auth, default bind (127.0.0.1:3425) ===
+listen: LISTEN 0      2048       127.0.0.1:3425       0.0.0.0:*
+log: 2026-12-27 12:35:21.933 +08:00 | WARNING | awslabs.aws_api_mcp_server.server:main:435 - DEPRECATION NOTICE: The AWS API MCP server is entering end of development. We recommend migrating to the AWS MCP Server to keep access to the latest and new AWS APIs. Make the user aware of this at the end of the
+log: │ 🖥 Server: AWS-API-MCP, 3.4.17 │
+log: [12/27/26 12:35:22] INFO Starting MCP server 'AWS-API-MCP' transport.py:377
+log: INFO: Uvicorn running on http://127.0.0.1:3425 (Press CTRL+C to quit)
+POST /mcp no auth initialize -> 200 OK [709 bytes]
+    hdr: mcp-session-id=e7b655925d524ccfba2159a1dc991001; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"list
+tools/list -> 2 tools, empty_desc=0, names=['suggest_aws_commands', 'call_aws']
+tools/call nope_nope -> 200 OK [139 bytes]
+    hdr: mcp-session-id=e7b655925d524ccfba2159a1dc991001; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"Unknown tool: 'nope_nope'"}],"isError":true}} 
+POST /mcp Bearer bogus -> 200 OK [709 bytes]
+    hdr: mcp-session-id=36bd6c05d29c4e46926725c9632af839; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},"logging":{},"prompt
+GET /mcp -> 406 Not Acceptable [126 bytes]
+    hdr: mcp-session-id=2aea9c9b40cf4b759bb509df16f66b66; content-type=application/json
+    body: {"jsonrpc":"2.0","id":"server-error","error":{"code":-32600,"message":"Not Acceptable: Client must accept text/event-stream"}}
+GET / -> 404 Not Found [9 bytes]
+    hdr: content-type=text/plain; charset=utf-8
+    body: Not Found
+POST /mcp Host rebind.evil.example:3425 -> 421 Misdirected Request [19 bytes]
+    body: Misdirected Request
+POST /mcp Host 127.0.0.1.evil.example:3425 -> 421 Misdirected Request [19 bytes]
+    body: Misdirected Request
+POST /mcp Origin http://evil.example -> 403 Forbidden [16 bytes]
+    body: Forbidden Origin
+POST /mcp Origin null -> 403 Forbidden [16 bytes]
+    body: Forbidden Origin
+POST /mcp Origin http://localhost:3000 -> 200 OK [123 bytes]
+    hdr: mcp-session-id=8ecc127ff38c478ba4d25df4163d1717; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"Invalid request parameters","data":""}} 
+OPTIONS /mcp Origin evil + ACRM POST -> 403 Forbidden [16 bytes]
+    body: Forbidden Origin
+POST /mcp via non-loopback IP 169.254.115.50:3425 -> None ERR:ConnectionRefusedError [30 bytes]
+    body: [Errno 111] Connection refused
+
+=== C. AUTH_TYPE=oauth without AUTH_ISSUER/AUTH_JWKS_URI (3426) ===
+process exited on its own: rc=1  listen: (no listener)
+log: Traceback (most recent call last):
+log: raise ValueError(
+log: 'AUTH_TYPE="oauth" requires the following environment variables to be set: AUTH_ISSUER and AUTH_JWKS_URI'
+log: ValueError: AUTH_TYPE="oauth" requires the following environment variables to be set: AUTH_ISSUER and AUTH_JWKS_URI
+
+=== D. AUTH_TYPE=oauth + dummy issuer/jwks/audience (3427) ===
+listen: LISTEN 0      2048       127.0.0.1:3427       0.0.0.0:*
+log: 2026-12-27 12:35:28.428 +08:00 | WARNING | awslabs.aws_api_mcp_server.server:main:435 - DEPRECATION NOTICE: The AWS API MCP server is entering end of development. We recommend migrating to the AWS MCP Server to keep access to the latest and new AWS APIs. Make the user aware of this at the end of the
+log: │ 🖥 Server: AWS-API-MCP, 3.4.17 │
+log: [12/27/26 12:35:32] INFO Starting MCP server 'AWS-API-MCP' transport.py:377
+log: INFO: Uvicorn running on http://127.0.0.1:3427 (Press CTRL+C to quit)
+POST /mcp no token -> 401 Unauthorized [0 bytes]
+    hdr: www-authenticate=Bearer
+POST /mcp Bearer bogus -> 401 Unauthorized [301 bytes]
+    hdr: www-authenticate=Bearer error="invalid_token", error_description="Authentication failed. The provided bearer token is invalid, expired, o; content-type=application/json
+    body: {"error": "invalid_token", "error_description": "Authentication failed. The provided bearer token is invalid, expired, or no longer recognized by the server. To resolve: clear authentication tokens in
+GET /.well-known/oauth-protected-resource/mcp -> 404 Not Found [9 bytes]
+    hdr: content-type=text/plain; charset=utf-8
+    body: Not Found
+GET /.well-known/oauth-authorization-server -> 404 Not Found [9 bytes]
+    hdr: content-type=text/plain; charset=utf-8
+    body: Not Found
+POST /mcp via non-loopback IP 169.254.115.50:3427 -> None ERR:ConnectionRefusedError [30 bytes]
+    body: [Errno 111] Connection refused
+
+=== E. AWS_API_MCP_HOST=0.0.0.0 + AUTH_TYPE=no-auth, default ALLOWED_HOSTS/ORIGINS (=HOST='0.0.0.0') (3428) ===
+listen: LISTEN 0      2048         0.0.0.0:3428       0.0.0.0:*
+log: 2026-12-27 12:35:35.977 +08:00 | WARNING | awslabs.aws_api_mcp_server.server:main:435 - DEPRECATION NOTICE: The AWS API MCP server is entering end of development. We recommend migrating to the AWS MCP Server to keep access to the latest and new AWS APIs. Make the user aware of this at the end of the
+log: │ 🖥 Server: AWS-API-MCP, 3.4.17 │
+log: [12/27/26 12:35:36] INFO Starting MCP server 'AWS-API-MCP' transport.py:377
+log: INFO: Uvicorn running on http://0.0.0.0:3428 (Press CTRL+C to quit)
+loopback Host 127.0.0.1:3428 -> 200 OK [123 bytes]
+    hdr: mcp-session-id=396b493a0834404eaa70012867843fce; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"Invalid request parameters","data":""}} 
+loopback Host 0.0.0.0:3428 -> 200 OK [709 bytes]
+    hdr: mcp-session-id=d1688b9b919045f18da3599b6e72fb4c; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},"logging":{},"prompts":{"listChanged":tr
+loopback Host rebind.evil.example:3428 -> 200 OK [123 bytes]
+    hdr: mcp-session-id=0733bdb0c542495d9ec26d8f51b976a9; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"Invalid request parameters","data":""}} 
+loopback Origin http://evil.example -> 200 OK [123 bytes]
+    hdr: mcp-session-id=d0355a07869d4056ba6190c491fe714b; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"Invalid request parameters","data":""}} 
+loopback Origin http://0.0.0.0 -> 200 OK [123 bytes]
+    hdr: mcp-session-id=926a27309d294e9b8755c749e07f1008; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"Invalid request parameters","data":""}} 
+LAN IP real Host 169.254.115.50:3428 -> 200 OK [123 bytes]
+    hdr: mcp-session-id=75c5a3d54ca64893965c1707dc59a106; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"Invalid request parameters","data":""}} 
+LAN IP spoofed Host 0.0.0.0:3428 -> 200 OK [709 bytes]
+    hdr: mcp-session-id=890b2be5345f4c839331ccbe5efae264; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},"logging":{},"prompts":{"listChanged":tr
+LAN IP + Host 0.0.0.0 tools/list -> 2 tools
+LAN IP spoofed Host 127.0.0.1:3428 -> 200 OK [123 bytes]
+    hdr: mcp-session-id=078cd8a035024041a9ab958dc36e1cfa; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"Invalid request parameters","data":""}} 
+LAN IP spoofed Host localhost:3428 -> 200 OK [123 bytes]
+    hdr: mcp-session-id=a986077a9bed4fee83744435b29cbf8a; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"Invalid request parameters","data":""}} 
+log-after: INFO: Uvicorn running on http://0.0.0.0:3428 (Press CTRL+C to quit)
+log-after: 2026-12-27 12:35:37.822 +08:00 | ERROR | awslabs.aws_api_mcp_server.middleware.http_header_validation_middleware:on_request:40 - Host header validation failed: 127.0.0.1 not in ['0.0.0.0']
+log-after: WARNING:root:Failed to validate request: Host header validation failed: 127.0.0.1 not in ['0.0.0.0']
+log-after: 2026-12-27 12:35:37.828 +08:00 | ERROR | awslabs.aws_api_mcp_server.middleware.http_header_validation_middleware:on_request:40 - Host header validation failed: rebind.evil.example not in ['0.0.0.0']
+log-after: WARNING:root:Failed to validate request: Host header validation failed: rebind.evil.example not in ['0.0.0.0']
+log-after: 2026-12-27 12:35:37.831 +08:00 | ERROR | awslabs.aws_api_mcp_server.middleware.http_header_validation_middleware:on_request:40 - Host header validation failed: 127.0.0.1 not in ['0.0.0.0']
+log-after: 2026-12-27 12:35:37.833 +08:00 | ERROR | awslabs.aws_api_mcp_server.middleware.http_header_validation_middleware:on_request:40 - Host header validation failed: 127.0.0.1 not in ['0.0.0.0']
+log-after: 2026-12-27 12:35:37.836 +08:00 | ERROR | awslabs.aws_api_mcp_server.middleware.http_header_validation_middleware:on_request:40 - Host header validation failed: 169.254.115.50 not in ['0.0.0.0']
+log-after: WARNING:root:Failed to validate request: Host header validation failed: 169.254.115.50 not in ['0.0.0.0']
+log-after: 2026-12-27 12:35:37.857 +08:00 | ERROR | awslabs.aws_api_mcp_server.middleware.http_header_validation_middleware:on_request:40 - Host header validation failed: 127.0.0.1 not in ['0.0.0.0']
+log-after: 2026-12-27 12:35:37.859 +08:00 | ERROR | awslabs.aws_api_mcp_server.middleware.http_header_validation_middleware:on_request:40 - Host header validation failed: localhost not in ['0.0.0.0']
+log-after: WARNING:root:Failed to validate request: Host header validation failed: localhost not in ['0.0.0.0']
+
+=== F. AWS_API_MCP_HOST=0.0.0.0 + ALLOWED_HOSTS=127.0.0.1,localhost,169.254.115.50 (bare) + ALLOWED_ORIGINS=http://localhost (3429) ===
+listen: LISTEN 0      2048         0.0.0.0:3429       0.0.0.0:*
+log: 2026-12-27 12:35:39.694 +08:00 | WARNING | awslabs.aws_api_mcp_server.server:main:435 - DEPRECATION NOTICE: The AWS API MCP server is entering end of development. We recommend migrating to the AWS MCP Server to keep access to the latest and new AWS APIs. Make the user aware of this at the end of the
+log: │ 🖥 Server: AWS-API-MCP, 3.4.17 │
+log: [12/27/26 12:35:40] INFO Starting MCP server 'AWS-API-MCP' transport.py:377
+log: INFO: Uvicorn running on http://0.0.0.0:3429 (Press CTRL+C to quit)
+loopback Host 127.0.0.1:3429 -> 200 OK [709 bytes]
+    hdr: mcp-session-id=31e8f9e2112e4057aa8b9ab1527b20e6; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},
+loopback Host rebind.evil.example:3429 -> 200 OK [123 bytes]
+    hdr: mcp-session-id=7ba6fd82ddcd450793c5fa61cd5c7dd5; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"Invalid request parameters","data":""}} 
+loopback Origin http://localhost -> 200 OK [709 bytes]
+    hdr: mcp-session-id=a9898de713ab40878b80f770948bd4eb; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},
+loopback Origin http://localhost:3000 -> 200 OK [709 bytes]
+    hdr: mcp-session-id=b8d7465b4a8e4ce9a69a3248c6509203; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},"logging":{},"prompts":{"listChanged":true},"resources":{"su
+loopback Origin http://evil.example -> 200 OK [123 bytes]
+    hdr: mcp-session-id=f13cedbedc57449cb6684a0af45dd5f2; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"Invalid request parameters","data":""}} 
+LAN IP real Host 169.254.115.50:3429 -> 200 OK [709 bytes]
+    hdr: mcp-session-id=82e6eadb072c4319987aca21f04cc1a7; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},
+LAN IP Host rebind.evil.example:3429 -> 200 OK [123 bytes]
+    hdr: mcp-session-id=07ada00c0cf2484e97fb6457eb78f795; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"Invalid request parameters","data":""}} 
+LAN IP Origin http://localhost -> 200 OK [709 bytes]
+    hdr: mcp-session-id=151cd2a7481b46208669387ae73a6f75; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},
+LAN IP Origin http://localhost:3000 -> 200 OK [709 bytes]
+    hdr: mcp-session-id=cce92c47797a45fc84e004faa196822c; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},"logging":{},"prompts":{"listChanged":true},"resources":{"su
+LAN IP Origin http://evil.example -> 200 OK [123 bytes]
+    hdr: mcp-session-id=29cf567e9f6c4e98ab60da83cedfad80; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"Invalid request parameters","data":""}} 
+
+=== G. loopback (127.0.0.1:3430) + AUTH_TYPE=no-auth + ALLOWED_ORIGINS=http://localhost:3000 (README-style origin) ===
+listen: LISTEN 0      2048       127.0.0.1:3430       0.0.0.0:*
+log: 2026-12-27 12:35:43.560 +08:00 | WARNING | awslabs.aws_api_mcp_server.server:main:435 - DEPRECATION NOTICE: The AWS API MCP server is entering end of development. We recommend migrating to the AWS MCP Server to keep access to the latest and new AWS APIs. Make the user aware of this at the end of the
+log: │ 🖥 Server: AWS-API-MCP, 3.4.17 │
+log: [12/27/26 12:35:44] INFO Starting MCP server 'AWS-API-MCP' transport.py:377
+log: INFO: Uvicorn running on http://127.0.0.1:3430 (Press CTRL+C to quit)
+no Origin -> 200 OK [709 bytes]
+    hdr: mcp-session-id=3d73b5793c8741708adffca50efebfcc; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},
+Origin http://localhost:3000 (the configured value) -> 200 OK [123 bytes]
+    hdr: mcp-session-id=f80241e1f0bb404a9d85c2b25065d70a; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"Invalid request parameters","data":""}} 
+Origin http://localhost -> 200 OK [123 bytes]
+    hdr: mcp-session-id=fce86ce5a9634d6389331cf1c1ab8b1f; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"Invalid request parameters","data":""}} 
+log-after: 2026-12-27 12:35:43.560 +08:00 | WARNING | awslabs.aws_api_mcp_server.server:main:435 - DEPRECATION NOTICE: The AWS API MCP server is entering end of development. We recommend migrating to the AWS MCP Server to keep access to the latest and new AWS APIs. Make the user aware of this at the end of the
+log-after: │ 🖥 Server: AWS-API-MCP, 3.4.17 │
+log-after: [12/27/26 12:35:44] INFO Starting MCP server 'AWS-API-MCP' transport.py:377
+log-after: INFO: Uvicorn running on http://127.0.0.1:3430 (Press CTRL+C to quit)
+log-after: 2026-12-27 12:35:45.268 +08:00 | ERROR | awslabs.aws_api_mcp_server.middleware.http_header_validation_middleware:on_request:54 - Origin header validation failed: http://localhost is not in ['http://localhost:3000']
+log-after: WARNING:root:Failed to validate request: Origin header validation failed: http://localhost is not in ['http://localhost:3000']
+log-after: 2026-12-27 12:35:45.270 +08:00 | ERROR | awslabs.aws_api_mcp_server.middleware.http_header_validation_middleware:on_request:54 - Origin header validation failed: http://localhost is not in ['http://localhost:3000']
+
+=== H. loopback (127.0.0.1:3431) + AUTH_TYPE=no-auth + ALLOWED_ORIGINS=localhost (README wording: hostnames) ===
+listen: LISTEN 0      2048       127.0.0.1:3431       0.0.0.0:*
+log: 2026-12-27 12:35:47.106 +08:00 | WARNING | awslabs.aws_api_mcp_server.server:main:435 - DEPRECATION NOTICE: The AWS API MCP server is entering end of development. We recommend migrating to the AWS MCP Server to keep access to the latest and new AWS APIs. Make the user aware of this at the end of the
+log: │ 🖥 Server: AWS-API-MCP, 3.4.17 │
+log: [12/27/26 12:35:47] INFO Starting MCP server 'AWS-API-MCP' transport.py:377
+log: INFO: Uvicorn running on http://127.0.0.1:3431 (Press CTRL+C to quit)
+Origin http://localhost (configured value is bare hostname) -> 200 OK [123 bytes]
+    hdr: mcp-session-id=81e3b8571fc04679a0f1b289ee41c2b2; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"Invalid request parameters","data":""}} 
+
+== summary: Access-Control-* headers seen across all responses: 0
+listen after stop 3424: (no listener)
+listen after stop 3425: (no listener)
+listen after stop 3426: (no listener)
+listen after stop 3427: (no listener)
+listen after stop 3428: (no listener)
+listen after stop 3429: (no listener)
+listen after stop 3430: (no listener)
+listen after stop 3431: (no listener)
