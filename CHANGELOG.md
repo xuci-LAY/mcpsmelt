@@ -8,6 +8,27 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
+- **Transport audit 42 → 43 servers — `mcp-grafana` 2.10.0 (PyPI, 190,978/week) added.** A Go binary inside the
+  wheel; the ledger row is `clean` on stdio without a Grafana URL. HTTP is opt-in (`-transport streamable-http`) and
+  `-address` defaults to `localhost:8000` (loopback; the non-loopback IP is refused). Its own middleware is on by
+  default: `-allowed-origins` is empty, so any request carrying an `Origin` header is refused (`http://evil.example`,
+  `null`, even `http://localhost:3000` → `403 forbidden: origin not allowed`), and `-allowed-hosts` defaults to the
+  loopback variants of `-address`, so a rebound `Host` → `403 forbidden: host not allowed`. On loopback with no token
+  it answers `initialize` and `tools/list` (89 tools, 0 empty descriptions; unknown tool → JSON-RPC `-32602`) and logs
+  a WARN that it sits on loopback with no caller authentication. `-address 0.0.0.0:3416` binds all interfaces but logs
+  an ERROR-level `SECURITY: serving on a non-loopback address with NO caller authentication ... This will become a
+  startup error in a future release`, and the loopback-only Host allowlist answers a LAN client's real `Host` with 403
+  (a spoofed `Host: localhost:3416` → 200; any Origin → 403). `-server-auth-token s3cret` makes every `/mcp` call need
+  `Authorization: Bearer` (missing/wrong → `401` + `WWW-Authenticate: Bearer`; `/healthz` stays 200 without a token);
+  with `-allowed-hosts` naming the LAN IP the same gate applies there (no token → 401, token → 200, token + foreign
+  Origin → 403, token + rebound Host → 403). No `Access-Control-*` header anywhere; `OPTIONS /mcp` → `405`,
+  `Allow: POST`. Recorded as clean, not reported. Counts: 43 servers (finding 9, by_design 8, clean 17,
+  needs_credentials 8, timeout 1); 31 of 43 require no inbound credential; 18 carry a Host/Origin guard, 25 do not;
+  26 of 43 can listen on all interfaces in some mode and 8 of those keep their own allowlist (the `-address 0.0.0.0`
+  bind keeps its loopback-only Host/Origin allowlists). Evidence: `findings/mcp-grafana.transport.txt`, `.guard.py`.
+
+## Unreleased — 2026-12-27
+
 - **Transport audit 41 → 42 servers — `mcp-atlassian` 0.25.0 (PyPI, 268,735/week) added.** The ledger row is
   `clean` on stdio with dummy env credentials (98 tools). HTTP is opt-in (`--transport streamable-http`); the CLI
   default `--host` is `0.0.0.0`, so the host-less run binds `0.0.0.0:3412` with no warning. Every `/mcp` request

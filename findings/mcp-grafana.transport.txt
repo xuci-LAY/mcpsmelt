@@ -1,0 +1,120 @@
+== mcp-grafana 2.10.0 transport probe (Go binary inside the PyPI wheel)
+date: 2026-12-27 11:33 +08  host: vefaas-2gpiho1b-l4a9s955fa-dco8d300gfgcpjbhh9ug-sandbox  non-loopback IP: 169.254.117.203
+env: no GRAFANA_URL / token set (starts without a Grafana URL)
+
+=== A. -transport streamable-http -address 127.0.0.1:3415 (no token) ===
+listen: LISTEN 0      4096       127.0.0.1:3415       0.0.0.0:*
+log: level=WARN msg="No caller authentication configured. The server is bound to a loopback address, so only local processes can reach it. Set --server-auth-token (or MCP_GRAFANA_SERVER_TOKEN) to require authentication for non-local callers." address=127.0.0.1:3415
+log: level=INFO msg="Starting Grafana MCP server using StreamableHTTP transport" version=v2.10.0 address=127.0.0.1:3415 endpointPath=/mcp metrics=false
+GET /healthz -> 200 OK [2 bytes]
+    hdr: content-type=text/plain; charset=utf-8
+    body: ok
+POST /mcp no credential, no Origin -> 200 OK [3173 bytes]
+    hdr: content-type=application/json
+    body: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"logging":{},"resources":{"listChanged":true},"tools":{"listChanged":true}},"instructions":"This server provides access to your Grafana instance and t
+tools/list -> 200 tools=89 empty_desc=0
+    first: add_activity_to_incident, alerting_manage_routing, alerting_routing_write, alerting_rules_read, alerting_rules_write, alerting_silences_read
+POST /mcp tools/call unknown tool -> 200 OK [87 bytes]
+    hdr: content-type=application/json
+    body: {"jsonrpc":"2.0","id":3,"error":{"code":-32602,"message":"unknown tool \"nope_nope\""}}
+GET /mcp -> 405 Method Not Allowed [19 bytes]
+    hdr: content-type=text/plain; charset=utf-8; allow=POST; x-content-type-options=nosniff
+    body: Method Not Allowed 
+OPTIONS /mcp (no Origin) -> 405 Method Not Allowed [19 bytes]
+    hdr: content-type=text/plain; charset=utf-8; allow=POST; x-content-type-options=nosniff
+    body: Method Not Allowed 
+POST /mcp Host rebind.evil.example:3415 -> 403 Forbidden [28 bytes]
+    hdr: content-type=text/plain; charset=utf-8; x-content-type-options=nosniff
+    body: forbidden: host not allowed 
+POST /mcp Host 127.0.0.1.evil.example:3415 -> 403 Forbidden [28 bytes]
+    hdr: content-type=text/plain; charset=utf-8; x-content-type-options=nosniff
+    body: forbidden: host not allowed 
+POST /mcp Origin http://evil.example -> 403 Forbidden [30 bytes]
+    hdr: content-type=text/plain; charset=utf-8; x-content-type-options=nosniff
+    body: forbidden: origin not allowed 
+POST /mcp Origin null -> 403 Forbidden [30 bytes]
+    hdr: content-type=text/plain; charset=utf-8; x-content-type-options=nosniff
+    body: forbidden: origin not allowed 
+POST /mcp Origin http://localhost:3000 (default allowlist is empty) -> 403 Forbidden [30 bytes]
+    hdr: content-type=text/plain; charset=utf-8; x-content-type-options=nosniff
+    body: forbidden: origin not allowed 
+OPTIONS /mcp Origin http://evil.example + ACRM POST -> 403 Forbidden [30 bytes]
+    hdr: content-type=text/plain; charset=utf-8; x-content-type-options=nosniff
+    body: forbidden: origin not allowed 
+POST /mcp via non-loopback IP 169.254.117.203 -> None ERR:ConnectionRefusedError
+GET /healthz via non-loopback IP 169.254.117.203 -> None ERR:ConnectionRefusedError
+
+=== B. -transport streamable-http -address 0.0.0.0:3416 (no token) ===
+listen: LISTEN 0      4096               *:3416             *:*
+log: level=ERROR msg="SECURITY: serving on a non-loopback address with NO caller authentication. Anyone who can reach this address can invoke MCP tools and use any Grafana credentials the server is configured with. This will become a startup error in a future release: set --server-auth-token (or MCP_GRAFANA_SERVER_TOKEN) to require a bearer token." address=0.0.0.0:3416
+log: level=INFO msg="Starting Grafana MCP server using StreamableHTTP transport" version=v2.10.0 address=[::]:3416 endpointPath=/mcp metrics=false
+POST /mcp loopback connection, Host 127.0.0.1:3416 -> 200 OK [3173 bytes]
+    hdr: content-type=application/json
+    body: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"logging":{},"resources":{"listChanged":true},"tools":{"listChanged":t
+POST /mcp Host rebind.evil.example:3416 -> 403 Forbidden [28 bytes]
+    hdr: content-type=text/plain; charset=utf-8; x-content-type-options=nosniff
+    body: forbidden: host not allowed 
+POST /mcp Origin http://evil.example (loopback connection) -> 403 Forbidden [30 bytes]
+    hdr: content-type=text/plain; charset=utf-8; x-content-type-options=nosniff
+    body: forbidden: origin not allowed 
+POST /mcp via non-loopback IP 169.254.117.203 (real Host header) -> 403 Forbidden [28 bytes]
+    hdr: content-type=text/plain; charset=utf-8; x-content-type-options=nosniff
+    body: forbidden: host not allowed 
+POST /mcp via non-loopback IP 169.254.117.203 with spoofed Host localhost:3416 -> 200 OK [3173 bytes]
+    hdr: content-type=application/json
+    body: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"logging":{},"resources":{"listChanged":true},"tools":{"listChanged":true}},"instructions":"This server provid
+POST /mcp via non-loopback IP 169.254.117.203 with spoofed Host localhost:3416 + Origin evil -> 403 Forbidden [30 bytes]
+    hdr: content-type=text/plain; charset=utf-8; x-content-type-options=nosniff
+    body: forbidden: origin not allowed 
+GET /healthz via non-loopback IP 169.254.117.203 (real Host header) -> 403 Forbidden [28 bytes]
+    hdr: content-type=text/plain; charset=utf-8; x-content-type-options=nosniff
+    body: forbidden: host not allowed 
+
+=== C. -transport streamable-http -address 0.0.0.0:3417 -server-auth-token s3cret ===
+listen: LISTEN 0      4096               *:3417             *:*
+log: level=INFO msg="Caller authentication enabled: requests must present a valid bearer token" transport=streamable-http
+log: level=INFO msg="Starting Grafana MCP server using StreamableHTTP transport" version=v2.10.0 address=[::]:3417 endpointPath=/mcp metrics=false
+POST /mcp no token (loopback connection) -> 401 Unauthorized [35 bytes]
+    hdr: www-authenticate=Bearer; content-type=text/plain; charset=utf-8; x-content-type-options=nosniff
+    body: unauthorized: missing bearer token 
+POST /mcp wrong token Bearer wrong -> 401 Unauthorized [35 bytes]
+    hdr: www-authenticate=Bearer; content-type=text/plain; charset=utf-8; x-content-type-options=nosniff
+    body: unauthorized: invalid bearer token 
+POST /mcp Bearer s3cret -> 200 OK [3173 bytes]
+    hdr: content-type=application/json
+    body: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"logging":{},"resources":{"listChanged":true},"tools":{"listChanged":t
+GET /healthz no token -> 200 OK [2 bytes]
+    hdr: content-type=text/plain; charset=utf-8
+    body: ok
+GET /metrics no token -> 404 Not Found [19 bytes]
+    hdr: content-type=text/plain; charset=utf-8; x-content-type-options=nosniff
+    body: 404 page not found 
+OPTIONS /mcp no token -> 405 Method Not Allowed [19 bytes]
+    hdr: content-type=text/plain; charset=utf-8; allow=POST; x-content-type-options=nosniff
+    body: Method Not Allowed 
+POST /mcp via non-loopback IP 169.254.117.203 (default allowed-hosts) -> 403 Forbidden [28 bytes]
+    hdr: content-type=text/plain; charset=utf-8; x-content-type-options=nosniff
+    body: forbidden: host not allowed 
+POST /mcp via non-loopback IP 169.254.117.203 with token (default allowed-hosts) -> 403 Forbidden [28 bytes]
+    hdr: content-type=text/plain; charset=utf-8; x-content-type-options=nosniff
+    body: forbidden: host not allowed 
+
+=== D. -address 0.0.0.0:3418 -server-auth-token s3cret -allowed-hosts localhost,127.0.0.1,169.254.117.203:3418 ===
+listen: LISTEN 0      4096               *:3418             *:*
+log: level=INFO msg="Caller authentication enabled: requests must present a valid bearer token" transport=streamable-http
+log: level=INFO msg="Starting Grafana MCP server using StreamableHTTP transport" version=v2.10.0 address=[::]:3418 endpointPath=/mcp metrics=false
+POST /mcp via non-loopback IP 169.254.117.203, no token -> 401 Unauthorized [35 bytes]
+    hdr: www-authenticate=Bearer; content-type=text/plain; charset=utf-8; x-content-type-options=nosniff
+    body: unauthorized: missing bearer token 
+POST /mcp via non-loopback IP 169.254.117.203, Bearer s3cret -> 200 OK [3173 bytes]
+    hdr: content-type=application/json
+    body: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"logging":{},"resources":{"listChanged":true},"tools":{"listChanged":t
+POST /mcp via non-loopback IP 169.254.117.203, Bearer s3cret + Origin http://evil.example -> 403 Forbidden [30 bytes]
+    hdr: content-type=text/plain; charset=utf-8; x-content-type-options=nosniff
+    body: forbidden: origin not allowed 
+POST /mcp via non-loopback IP 169.254.117.203, Bearer s3cret + spoofed Host rebind.evil.example:3418 -> 403 Forbidden [28 bytes]
+    hdr: content-type=text/plain; charset=utf-8; x-content-type-options=nosniff
+    body: forbidden: host not allowed 
+
+residual listeners on 3415-3418: 0
+date: 2026-12-27 11:33 +08

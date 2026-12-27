@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 42,
+ "audited_servers": 43,
  "by_ledger_verdict": {
   "finding": 9,
   "by_design": 8,
-  "clean": 16,
+  "clean": 17,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -320,6 +320,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 268735
+  },
+  {
+   "server": "mcp-grafana",
+   "ecosystem": "pypi",
+   "version": "2.10.0",
+   "listen": "127.0.0.1:3415 in the probe (`-transport streamable-http` is opt-in; the `-address` default is `localhost:8000`, so the default HTTP bind is loopback; non-loopback IP 169.254.117.203:3415 connection refused); `-address 0.0.0.0:3416` -> `*:3416` and the binary logs an ERROR-level `SECURITY: serving on a non-loopback address with NO caller authentication. Anyone who can reach this address can invoke MCP tools ... This will become a startup error in a future release: set --server-auth-token`",
+   "auth": "none on the default loopback bind (log WARN: `No caller authentication configured. The server is bound to a loopback address, so only local processes can reach it. Set --server-auth-token ...`; POST /mcp with no credential and no Origin -> 200 application/json initialize (mcp-grafana v2.10.0, protocol 2025-06-18) and tools/list 89 tools, 0 empty descriptions; unknown tool -> JSON-RPC error -32602 `unknown tool \"nope_nope\"`; GET /mcp -> 405, GET /healthz -> 200 `ok`; `-server-auth-token s3cret` turns it into credential_required: no token -> 401 `unauthorized: missing bearer token` + `WWW-Authenticate: Bearer`, wrong token -> 401 `unauthorized: invalid bearer token`, right token -> 200, /healthz still 200 without a token, /metrics -> 404)",
+   "host_origin_guard": "guard (Go binary's own middleware, on by default): `-allowed-hosts` defaults to the loopback variants of `-address` — Host rebind.evil.example:3415 / 127.0.0.1.evil.example:3415 -> 403 `forbidden: host not allowed`; `-allowed-origins` defaults to empty, i.e. any request that carries an Origin header is refused — Origin http://evil.example, null and even http://localhost:3000 -> 403 `forbidden: origin not allowed`; on `-address 0.0.0.0:3416` the same loopback-only Host allowlist answers the non-loopback IP's real Host with 403 (also /healthz) while a spoofed `Host: localhost:3416` -> 200, and Origin evil -> 403; `-server-auth-token s3cret -allowed-hosts localhost,127.0.0.1,<non-loopback-IP>:3418` lets the LAN IP through the Host check -> 401 without token, 200 with token, 403 origin not allowed for a foreign Origin, 403 host not allowed for a rebound Host",
+   "cors": "no Access-Control-* header on any response in any mode (0 hits); OPTIONS /mcp -> 405 Method Not Allowed with `Allow: POST` (with a foreign Origin -> 403 first)",
+   "note": "clean: HTTP is opt-in, the default bind is loopback, the Origin allowlist is empty by default (every Origin header is refused), the Host allowlist defaults to loopback variants of --address, the non-loopback bind logs an ERROR-severity SECURITY warning and `-server-auth-token` makes every /mcp call require `Authorization: Bearer` (401 + WWW-Authenticate: Bearer otherwise); no CORS headers are ever emitted. Ledger verdict stays clean.",
+   "evidence": "findings/mcp-grafana.transport.txt, findings/mcp-grafana.guard.py",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 190978
   },
   {
    "server": "@azure/mcp",
