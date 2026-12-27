@@ -1,0 +1,12 @@
+# tavily-mcp 0.2.22 (npm) — stdio-only check, 2026-12-28 (shift 224)
+# install: npm i tavily-mcp@0.2.22 (in /tmp/c224/run); bin `tavily-mcp` -> build/index.js (single 46,558 B file)
+# ledger row L149: 24,660/week at ledger time, 5 tools, clean (probed); api.npmjs.org last-week 2026-12-20..26 = 24,332
+# static: build/index.js imports only StdioServerTransport (2 hits) and yargs; no createServer(, no .listen(, no express(,
+#   no StreamableHTTP/SSE transport symbol; deps: @modelcontextprotocol/sdk 1.26.0, dotenv, axios, yargs
+# dynamic (TAVILY_API_KEY=tvly-dummy, node build/index.js):
+#   initialize -> serverInfo {'name': 'tavily-mcp', 'version': '0.2.22'} protocolVersion 2025-03-26, 0.3 s
+#   tools/list -> 5 tools: tavily_search, tavily_extract, tavily_crawl, tavily_map, tavily_research
+#   stderr: "Tavily MCP server running on stdio"
+#   ss -ltnp filter pid=<child> -> 0 listening sockets; no child processes
+#   stdin EOF -> exit code 0
+# verdict: stdio-only; no port opened, so not a transport_surface row (added to NOTES/npm-long-tail-is-stdio.md).

@@ -1,13 +1,13 @@
-# npm 长尾是 stdio：11 个高下载 server，0 个 HTTP 监听
+# npm 长尾是 stdio：13 个高下载 server，0 个 HTTP 监听
 
-**结论。** 11 个周下载量 1.5 万以上、账本里已有行的独立 npm MCP server，交付包里都没有 HTTP 监听器。
+**结论。** 13 个周下载量 1.5 万以上（其中 12 个账本里已有行）的独立 npm MCP server，交付包里都没有 HTTP 监听器。
 它们不在 `transport_surface.py` 里，因为除了 stdio 没有别的传输面可探。
 
 **方法（2026-12-27）。** 每个包 `npm pack <pkg>`，解包，再在交付的 `.js`/`.mjs` 里 grep 服务端
 HTTP 传输符号——`StreamableHTTPServerTransport`、`SSEServerTransport`、
 `WebStandardStreamableHTTPServerTransport`、`express(`、`http.createServer`、`.listen(`——
 并另外 grep stdio 传输构造器（`StdioServerTransport`、`StdioTransport`、`serveStdio`）。
-11 个包都有 `bin` 入口。周下载量同日取自 `api.npmjs.org/downloads/point/last-week/<pkg>`。
+13 个包都有 `bin` 入口。最后两行（`tavily-mcp`、`exa-mcp-server`）于 2026-12-28 补做运行时复核（npm 安装、stdio `initialize` + `tools/list`、`ss -ltnp` 0 监听、stdin EOF 退出码 0；证据 `findings/tavily-mcp.stdio.txt`、`findings/exa-mcp-server.stdio.txt`）。周下载量同日取自 `api.npmjs.org/downloads/point/last-week/<pkg>`。
 这是对已发布 tarball 的静态筛查，不是运行时探测。
 
 | 包 | 版本 | 周下载 | 找到的 stdio 构造器 | 账本判词 |
@@ -23,8 +23,10 @@ HTTP 传输符号——`StreamableHTTPServerTransport`、`SSEServerTransport`、
 | `@ui5/mcp-server` | 0.3.3 | 50,011 | `StdioServerTransport` | clean（已探） |
 | `@eslint/mcp` | 0.3.17 | 44,520 | `StdioServerTransport` | clean（已探） |
 | `@google-cloud/gcloud-mcp` | 0.5.3 | 15,952 | `StdioServerTransport` | 起不来（需 gcloud） |
+| `tavily-mcp` | 0.2.22 | 24,332 | `StdioServerTransport` | clean（已探） |
+| `exa-mcp-server` | 3.7.0 | 23,594 | `StdioServerTransport` | 尚未入账本 |
 
-11 个包，**合计 3,100,700 次/周**，0 个 HTTP 监听。其中 3 个
+13 个包，**合计 3,148,626 次/周**，0 个 HTTP 监听。其中 3 个
 （`@volcengine/kickart-open-mcp`、`@netlify/mcp`、`@kubb/mcp`）账本里早先已标过 "stdio only"，
 这轮从 tarball 复核并补了版本号。
 
@@ -35,11 +37,11 @@ HTTP 传输符号——`StreamableHTTPServerTransport`、`SSEServerTransport`、
 dsh-cua-mcp 交付的是供嵌入的 stdio 传输。没人把它们当监听 server 起，所以下载量
 跟"端口开在哪"无关。
 
-**为什么重要。** HTTP/SSE 传输是少数派。54 行传输面审计不是图省事的抽样：把 npm 上下载最高、
+**为什么重要。** HTTP/SSE 传输是少数派。传输面审计不是图省事的抽样：把 npm 上下载最高、
 传输面仍未测的独立 server 拎出来，交付代码大多是纯 stdio；真开端口的就是
 `transport_surface.py` 里已有的那些行。这也是指南给包作者的建议：stdio server 没有监听 socket，
 也就没有重绑定和 Origin 可以写错。
 
 **说明。** 对已发布 tarball 的静态 grep，间接构造的监听器可能漏；后续版本可能加 HTTP。
-版本与下载量为 2026-12-27 快照。`@unleash/mcp`（8,968/周）因拉到的 tarball（`0.5.0`）
+版本与下载量为 2026-12-27 快照（最后两行为 2026-12-28）。`@unleash/mcp`（8,968/周）因拉到的 tarball（`0.5.0`）
 与 latest dist-tag（`0.6.7`）不一致被排除。

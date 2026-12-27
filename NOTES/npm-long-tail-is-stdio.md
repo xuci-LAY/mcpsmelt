@@ -1,14 +1,16 @@
-# The npm long tail is stdio: 11 high-download servers, zero HTTP listeners
+# The npm long tail is stdio: 13 high-download servers, zero HTTP listeners
 
-**Claim.** Eleven standalone npm MCP servers that already carry 15,000+ weekly downloads and a
-ledger row ship no HTTP listener. None of them appears in `transport_surface.py` because there
+**Claim.** Thirteen standalone npm MCP servers that already carry 15,000+ weekly downloads (twelve with a
+ledger row) ship no HTTP listener. None of them appears in `transport_surface.py` because there
 was no transport surface to probe beyond stdio.
 
 **Method (2026-12-27).** For each package: `npm pack <pkg>`, unpack, then grep the shipped
 `.js`/`.mjs` for server-side HTTP transport symbols — `StreamableHTTPServerTransport`,
 `SSEServerTransport`, `WebStandardStreamableHTTPServerTransport`, `express(`, `http.createServer`,
 `.listen(` — and separately for a stdio transport constructor (`StdioServerTransport`,
-`StdioTransport`, `serveStdio`). Each of the 11 has a `bin` entry. Weekly downloads are
+`StdioTransport`, `serveStdio`). Each of the 13 has a `bin` entry. The last two rows (`tavily-mcp`, `exa-mcp-server`) were re-checked
+at runtime on 2026-12-28 (npm install, stdio `initialize` + `tools/list`, `ss -ltnp` -> 0 listeners,
+stdin EOF -> exit 0; `findings/tavily-mcp.stdio.txt`, `findings/exa-mcp-server.stdio.txt`). Weekly downloads are
 `api.npmjs.org/downloads/point/last-week/<pkg>` read the same day. This is a static screen of the
 published tarball, not a runtime probe.
 
@@ -25,8 +27,10 @@ published tarball, not a runtime probe.
 | `@ui5/mcp-server` | 0.3.3 | 50,011 | `StdioServerTransport` | clean (probed) |
 | `@eslint/mcp` | 0.3.17 | 44,520 | `StdioServerTransport` | clean (probed) |
 | `@google-cloud/gcloud-mcp` | 0.5.3 | 15,952 | `StdioServerTransport` | won't start (needs gcloud) |
+| `tavily-mcp` | 0.2.22 | 24,332 | `StdioServerTransport` | clean (probed) |
+| `exa-mcp-server` | 3.7.0 | 23,594 | `StdioServerTransport` | not in the ledger yet |
 
-11 packages, **3,100,700 downloads/week combined**, 0 HTTP listeners. Three of them
+13 packages, **3,148,626 downloads/week combined**, 0 HTTP listeners. Three of them
 (`@volcengine/kickart-open-mcp`, `@netlify/mcp`, `@kubb/mcp`) were already annotated "stdio only"
 in the ledger from an earlier run; this pass re-checked them from the tarball and added versions.
 
@@ -37,7 +41,7 @@ with an HTTP story export a handler function the host app mounts (`@tmcp/transpo
 `WebStandardStreamableHTTPServerTransport`), dsh-cua-mcp ships a stdio transport for embedding.
 Nobody starts them as a listening server, so their downloads say nothing about exposed ports.
 
-**Why it matters.** HTTP/SSE transport is a minority surface. The 54-row transport audit is not a
+**Why it matters.** HTTP/SSE transport is a minority surface. The transport audit is not a
 convenience sample: when you take the highest-download standalone npm servers that are still
 unmeasured on transport, the shipped code is mostly stdio-only, and the ones that do open a port
 are the rows already in `transport_surface.py`. That is also the guide's advice to package
@@ -45,6 +49,6 @@ authors: a stdio server has no listening socket and therefore no rebinding or Or
 get wrong.
 
 **Caveats.** Static grep of the published tarball; a listener built by indirection would be
-missed, and a future release can add HTTP. Versions and download counts are as of 2026-12-27.
+missed, and a future release can add HTTP. Versions and download counts are as of 2026-12-27 (last two rows 2026-12-28).
 `@unleash/mcp` (8,968/week) is excluded because the tarball pulled (`0.5.0`) did not match the
 latest dist-tag (`0.6.7`).
