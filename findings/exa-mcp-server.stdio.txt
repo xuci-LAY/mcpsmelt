@@ -1,6 +1,6 @@
 # exa-mcp-server 3.7.0 (npm) — stdio-only check, 2026-12-28 (shift 224)
 # install: npm i exa-mcp-server@3.7.0 (in /tmp/c224/run); bin `exa-mcp-server` -> dist/stdio.cjs (single 1,296,820 B bundle)
-# ledger: NOT in LEDGER.md yet (no ledger row); api.npmjs.org last-week 2026-12-20..26 = 23,594
+# ledger: added this shift (shift 225) — LEDGER.md row `exa-mcp-server` 23,594/week, 3 tools, clean (probed); api.npmjs.org last-week 2026-12-20..26 = 23,594
 # static: dist/stdio.cjs has StdioServerTransport (3 hits) + @modelcontextprotocol/sdk helpers; deps include mcp-handler and jose
 #   (bundled, unused at runtime here). The "express"/"/mcp" grep hits are substrings of words and of the hosted URL
 #   https://mcp.exa.ai/mcp in docs strings; no createServer(, no .listen(, no app.(get|post|use)( in the shipped bundle.

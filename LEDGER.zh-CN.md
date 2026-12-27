@@ -145,6 +145,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `malicious-mcp-server` | 30,580 | 7 | clean (probed) | 专为 e2e 测试造的“恶意 MCP server”（`e2e-purposes-malicious-server` 1.0.0）；所有行为探针都过了 |
 | `@circleci/mcp-server-circleci` | 25,788 | 13 | clean (probed) | 0.21.0（server 自报 1.0.0）；stderr 声明自托管版已**弃用**（改用托管版 MCP server）；clean，但已不维护 |
 | `tavily-mcp` | 24,660 | 5 | clean (probed) | 无 key 也能启动（`no TAVILY_API_KEY set; running in keyless mode`） |
+| `exa-mcp-server` | 23,594 | 3 | clean (probed) | 仅 stdio（2026-12-28 运行时复核：initialize、3 个工具 `web_search_exa`/`web_fetch_exa`/`agent_run`、0 监听）；任意 `EXA_API_KEY` 即可启动；README 里更多工具对应 Exa 托管地址 `https://mcp.exa.ai/mcp` |
 | `@browsermcp/mcp` | 21,542 | 1 | clean (probed) | 连本地 Browser MCP daemon（端口 9010）的 stdio 封装；探针期间没看到新监听端口 |
 | `@google-cloud/gcloud-mcp` | 18,385 | — | won't start (not tested) | 退出并报 `gcloud executable not found`；需要 gcloud CLI |
 | `backlog-mcp-server` | 18,172 | — | needs credentials (not tested) | 退出并报 `Configure either BACKLOG_ORG_<NAME>_DOMAIN and BACKLOG_ORG_<NAME>_API_KEY …`；假 org 会被拒（`does not match any configured organization`） |

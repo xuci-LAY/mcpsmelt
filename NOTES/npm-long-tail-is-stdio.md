@@ -1,7 +1,7 @@
 # The npm long tail is stdio: 13 high-download servers, zero HTTP listeners
 
-**Claim.** Thirteen standalone npm MCP servers that already carry 15,000+ weekly downloads (twelve with a
-ledger row) ship no HTTP listener. None of them appears in `transport_surface.py` because there
+**Claim.** Thirteen standalone npm MCP servers that carry 15,000+ weekly downloads and a
+ledger row ship no HTTP listener. None of them appears in `transport_surface.py` because there
 was no transport surface to probe beyond stdio.
 
 **Method (2026-12-27).** For each package: `npm pack <pkg>`, unpack, then grep the shipped
@@ -28,7 +28,7 @@ published tarball, not a runtime probe.
 | `@eslint/mcp` | 0.3.17 | 44,520 | `StdioServerTransport` | clean (probed) |
 | `@google-cloud/gcloud-mcp` | 0.5.3 | 15,952 | `StdioServerTransport` | won't start (needs gcloud) |
 | `tavily-mcp` | 0.2.22 | 24,332 | `StdioServerTransport` | clean (probed) |
-| `exa-mcp-server` | 3.7.0 | 23,594 | `StdioServerTransport` | not in the ledger yet |
+| `exa-mcp-server` | 3.7.0 | 23,594 | `StdioServerTransport` | clean (probed) |
 
 13 packages, **3,148,626 downloads/week combined**, 0 HTTP listeners. Three of them
 (`@volcengine/kickart-open-mcp`, `@netlify/mcp`, `@kubb/mcp`) were already annotated "stdio only"

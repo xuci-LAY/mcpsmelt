@@ -27,12 +27,12 @@ $ python3 check.py --cmd "node dist/index.js"    # 探针 + 传输，一条结�
 
 ## 账本现状（2026-12-28）
 
-按真实周下载量从 npm 和 PyPI 拉了 **981 个 MCP server**，全跑同一套本地只读探针。
+按真实周下载量从 npm 和 PyPI 拉了 **982 个 MCP server**，全跑同一套本地只读探针。
 每个判定都有可重放的原始报文留在 [`findings/`](findings/) 里。
 
 | 判定 | 数量 | 说明 |
 |---|---:|---|
-| **干净（已探测）** | **536** | 探针全过，不等于"安全" |
+| **干净（已探测）** | **537** | 探针全过，不等于"安全" |
 | **发现问题 — medium** | **18** | 可复现、有实际影响 |
 | **发现问题 — low** | **15** | 规范或描述问题 |
 | **不算问题（按设计）** | **30** | 行为与它的 schema 声明一致 |
@@ -130,7 +130,7 @@ $ python3 check.py --cmd "node dist/index.js"    # 探针 + 传输，一条结�
 
 - [x] harness：握手、工具枚举、探针集 + 传输层探针、可重放报文
 - [x] 真实下载量排名：按 npm / PyPI 实际下载数排 MCP server → `data/top-mcp-npm.csv`、`data/top-mcp-pypi.csv`
-- [x] 账本：981 个 server 的判定 + 证据 → [`LEDGER.md`](LEDGER.md)
+- [x] 账本：982 个 server 的判定 + 证据 → [`LEDGER.md`](LEDGER.md)
 - [x] 上游报告：20 条 issue + 1 个修法 PR，2 条已修，3 条主动撤回
 - [ ] 继续把剩余问题的报告递出去
 - [x] `mcpsmelt` 本身做成一个 MCP server，让 agent 在把钥匙交出去之前先验一下矿 → [`mcp_server.py`](mcp_server.py)

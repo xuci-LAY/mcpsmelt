@@ -22,15 +22,15 @@ The reports that exist stop at a grade; the code ships unchanged.
 
 ## 账本现状 · The ledger so far (2026-12-28)
 
-**EN** — 981 MCP servers pulled from npm and PyPI by real weekly downloads and run through
+**EN** — 982 MCP servers pulled from npm and PyPI by real weekly downloads and run through
 the same local, read-only probe harness. Every verdict has a replayable transcript on disk.
 
-**中文** — 按真实周下载量从 npm 和 PyPI 拉了 981 个 MCP server，全跑同一套本地只读探针。
+**中文** — 按真实周下载量从 npm 和 PyPI 拉了 982 个 MCP server，全跑同一套本地只读探针。
 每个判定都有可重放的原始报文留在仓库里。
 
 | verdict 判定 | servers | 说明 |
 |---|---:|---|
-| **clean (probed)** · 干净 | **536** | probes ran, nothing fired · 探针全过（不等于"安全"） |
+| **clean (probed)** · 干净 | **537** | probes ran, nothing fired · 探针全过（不等于"安全"） |
 | **finding — medium** | **18** | reproducible defect with real impact · 可复现、有实际影响 |
 | **finding — low** | **15** | hygiene / contract issues · 规范或描述问题 |
 | **not a finding (by design)** | **30** | behaves as its schema says · 按设计行事 |
@@ -193,7 +193,7 @@ harness 没人敢信。如果真有烂的地方，那它就在没人拿 CI 跑�
 
 - [x] harness: handshake, tool enumeration, 6 probe families + transport probes, replayable transcripts · 握手、枚举、探针、可重放报文
 - [x] ranking: the most-installed MCP servers by real download counts · 按真实下载量排名 → `data/top-mcp-npm.csv` (npm), `data/top-mcp-pypi.csv` (PyPI)
-- [x] ledger: 981 servers with verdict + evidence · 账本 → [`LEDGER.md`](LEDGER.md)
+- [x] ledger: 982 servers with verdict + evidence · 账本 → [`LEDGER.md`](LEDGER.md)
 - [x] upstream reports: 20 issues + 1 patch PR, 2 fixes landed, 3 false alarms retracted · 20 条上游报告，2 条已修，3 条主动撤回
 - [ ] more upstream fixes: hand over the remaining finding write-ups · 把剩余问题的报告递出去
 - [x] `mcpsmelt` as an MCP server, so an agent can check a tool before handing it its keys · 让 agent 先验矿再交钥匙 → [`mcp_server.py`](mcp_server.py)

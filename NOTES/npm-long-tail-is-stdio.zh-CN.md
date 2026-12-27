@@ -1,6 +1,6 @@
 # npm 长尾是 stdio：13 个高下载 server，0 个 HTTP 监听
 
-**结论。** 13 个周下载量 1.5 万以上（其中 12 个账本里已有行）的独立 npm MCP server，交付包里都没有 HTTP 监听器。
+**结论。** 13 个周下载量 1.5 万以上、账本里已有行的独立 npm MCP server，交付包里都没有 HTTP 监听器。
 它们不在 `transport_surface.py` 里，因为除了 stdio 没有别的传输面可探。
 
 **方法（2026-12-27）。** 每个包 `npm pack <pkg>`，解包，再在交付的 `.js`/`.mjs` 里 grep 服务端
@@ -24,7 +24,7 @@ HTTP 传输符号——`StreamableHTTPServerTransport`、`SSEServerTransport`、
 | `@eslint/mcp` | 0.3.17 | 44,520 | `StdioServerTransport` | clean（已探） |
 | `@google-cloud/gcloud-mcp` | 0.5.3 | 15,952 | `StdioServerTransport` | 起不来（需 gcloud） |
 | `tavily-mcp` | 0.2.22 | 24,332 | `StdioServerTransport` | clean（已探） |
-| `exa-mcp-server` | 3.7.0 | 23,594 | `StdioServerTransport` | 尚未入账本 |
+| `exa-mcp-server` | 3.7.0 | 23,594 | `StdioServerTransport` | clean（已探） |
 
 13 个包，**合计 3,148,626 次/周**，0 个 HTTP 监听。其中 3 个
 （`@volcengine/kickart-open-mcp`、`@netlify/mcp`、`@kubb/mcp`）账本里早先已标过 "stdio only"，

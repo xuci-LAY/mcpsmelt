@@ -147,6 +147,7 @@ loopback SSRF · canary leak.
 | `malicious-mcp-server` | 30,580 | 7 | clean (probed) | a purpose-built "malicious MCP server" for e2e tests (`e2e-purposes-malicious-server` 1.0.0); all behavioural probes passed |
 | `@circleci/mcp-server-circleci` | 25,788 | 13 | clean (probed) | 0.21.0 (server reports 1.0.0); its stderr says the self-hosted server is **deprecated** (migrate to the hosted MCP server); clean, but unmaintained |
 | `tavily-mcp` | 24,660 | 5 | clean (probed) | starts keyless (`no TAVILY_API_KEY set; running in keyless mode`) |
+| `exa-mcp-server` | 23,594 | 3 | clean (probed) | stdio only (2026-12-28 runtime check: initialize, 3 tools `web_search_exa`/`web_fetch_exa`/`agent_run`, 0 listeners); starts with any `EXA_API_KEY`; the larger tool list in README is for Exa's hosted `https://mcp.exa.ai/mcp` |
 | `@browsermcp/mcp` | 21,542 | 1 | clean (probed) | stdio wrapper for a local Browser MCP daemon (port 9010); no new listening port seen during the probe |
 | `@google-cloud/gcloud-mcp` | 18,385 | — | won't start (not tested) | exits with `gcloud executable not found`; needs the gcloud CLI |
 | `backlog-mcp-server` | 18,172 | — | needs credentials (not tested) | exits with `Configure either BACKLOG_ORG_<NAME>_DOMAIN and BACKLOG_ORG_<NAME>_API_KEY …`; a dummy org is rejected (`does not match any configured organization`) |
