@@ -608,7 +608,7 @@
    "verdict": "clean",
    "severity": "",
    "verdict_raw": "clean (probed)",
-   "note": "bare `npx -y` times out; with `GITLAB_PERSONAL_ACCESS_TOKEN` + `GITLAB_API_URL` set (dummy values) it handshakes (v3.4.2)"
+   "note": "bare `npx -y` times out; with `GITLAB_PERSONAL_ACCESS_TOKEN` + `GITLAB_API_URL` set (dummy values) it handshakes (v3.4.2); Streamable HTTP opt-in `STREAMABLE_HTTP=true` (3.5.3): `127.0.0.1:3002` default, static bearer 401 on `/mcp`, Host/Origin 403 guard, `HOST=0.0.0.0` needs `MCP_ALLOWED_HOSTS`/`MCP_SERVER_URL`, `/health` `/metrics` open; README remote-auth example doc bug filed (zereight/gitlab-mcp#1301)"
   },
   {
    "server": "@azure/mcp",

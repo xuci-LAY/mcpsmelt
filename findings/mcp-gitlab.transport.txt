@@ -1,0 +1,101 @@
+mcp-gitlab (@zereight/mcp-gitlab) 3.5.3 transport probe
+date=2026-12-27T14:07:06  host=vefaas-0jssvy9z-vytfv37mua-dcoaje01vodm0oejlvr0-sandbox  non-loopback IP=169.254.115.45  node=v22.24.0
+bin=/tmp/gl196/node_modules/.bin/mcp-gitlab
+
+== A. loopback 3455: STREAMABLE_HTTP=true HOST=127.0.0.1 PORT=3455 PAT + STREAMABLE_HTTP_AUTH_TOKEN=s3cret
+  listening=True
+  log: INFO [06:07:06.672] (1953): Configuration validation passed
+  log: INFO [06:07:06.673] (1953): Initializing server with transport mode
+  log: WARN [06:07:06.674] (1953): Starting GitLab MCP Server with Streamable HTTP transport
+  log: INFO [06:07:06.691] (1953): GitLab MCP Server running with Streamable HTTP transport
+  log: INFO [06:07:06.691] (1953): [32mEndpoint: http://127.0.0.1:3455/mcp[0m
+  POST /mcp no auth                                          401  {"error":"Streamable HTTP authentication required"}
+  POST /mcp wrong Bearer                                     401  {"error":"Streamable HTTP authentication required"}
+  POST /mcp Bearer s3cret                                    200  event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"l
+  initialize headers: content-type=text/event-stream mcp-session-id=9efae0c7-8def-43f8-8f85-71b5c074c677 rate-limit=60 x-powered-by=Express
+  serverInfo={'name': 'zereight-gitlab-mcp-server', 'version': '3.5.3', 'description': 'GitLab MCP server for projects, merge requests, issues, pipelines, wiki, releases, and more.', 'websiteUrl': 'https://zereight.github.io/gitlab-mcp/'} protocol=2025-06-18
+  tools/list -> 200  tools=40  empty_desc=0
+  tools: get_merge_request_approval_state, search_repositories, get_file_contents, create_issue, create_merge_request, get_branch, list_branches, get_merge_request, get_merge_request_diffs, list_merge_request_changed_files, list_merge_request_diffs, get_merge_request_file_diff, update_merge_request, create_merge_request_thread, resolve_merge_request_thread, mr_discussions, get_merge_request_discussion, get_merge_request_note, get_merge_request_notes, create_issue_note, list_issues, my_issues, get_issue, update_issue, update_issue_description_patch, list_issue_discussions, get_project, list_projects, list_project_members, list_labels, get_repository_tree, list_merge_requests, whoami, list_commits, get_commit, get_commit_diff, get_file_blame, health_check, discover_tools, help
+  tools/call unknown -> 200  event: message data: {"jsonrpc":"2.0","id":3,"error":{"code":-32603,"message":"Tool \"nope_nope\" is not available on this server"}}
+  POST /mcp Host rebind.evil.example:3455                    403  {"error":"Host header is not allowed","hint":"Set MCP_SERVER_URL or MCP_ALLOWED_HOSTS for 
+  POST /mcp Host 127.0.0.1:3455                              200  event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"l
+  POST /mcp Origin http://evil.example                       403  {"error":"Origin header is not allowed","hint":"Set MCP_SERVER_URL or MCP_ALLOWED_ORIGINS 
+  POST /mcp Origin null                                      403  {"error":"Origin header is not allowed","hint":"Set MCP_SERVER_URL or MCP_ALLOWED_ORIGINS 
+  POST /mcp Origin http://localhost:3455                     200  event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"l
+  POST /mcp Origin http://localhost:1234                     200  event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"l
+  OPTIONS /mcp Origin http://evil.example                    403  {"error":"Origin header is not allowed","hint":"Set MCP_SERVER_URL or MCP_ALLOWED_ORIGINS 
+  GET /mcp no auth                                           401  {"error":"Streamable HTTP authentication required"}
+  GET /mcp Bearer s3cret (no session)                        406  {"error":"Not Acceptable","message":"Client must accept text/event-stream for GET /mcp"}
+  GET /                                                      404  <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <title>Error</title> </head
+  POST /mcp unknown session                                  404  {"error":"Session not found"}
+  DELETE /mcp unknown session                                404  {"error":"Session not found"}
+  GET /downloads/foo no auth                                 401  {"error":"Authentication required"}
+  GET /downloads/foo?_token=abc                              401  {"error":"Invalid or expired download token"}
+  GET /health no auth                                        200  {"status":"healthy","version":"3.5.3","activeSessions":5,"maxSessions":1000,"uptime":0.572
+  GET /health Host rebind                                    200  {"status":"healthy","version":"3.5.3","activeSessions":5,"maxSessions":1000,"uptime":0.572
+  GET /metrics.json no auth -> 200  {"activeSessions":5,"totalSessions":5,"expiredSessions":0,"authFailures":0,"requestsProcessed":7,"rejectedByRateLimit":0,"rejectedByCapacity":0,"statelessRequests":0,"statelessAuthFromHeader":0,"statelessAuthFromSealedSid":0,"statelessAuthFailures":0,"statelessSidRotated":0,"authenticatedSessions":0
+  GET /metrics no auth -> 200  # HELP gitlab_mcp_requests_processed_total Total MCP requests processed # TYPE gitlab_mcp_requests_processed_total count
+  GET /metrics Host rebind                                   200  # HELP gitlab_mcp_requests_processed_total Total MCP requests processed # TYPE gitlab_mcp_
+  Access-Control-* headers across 5 responses: 0
+
+== B. HOST=0.0.0.0 3456: PAT + token, no MCP_ALLOWED_HOSTS
+  listening=True  bind=['0.0.0.0:3456']
+  log: WARN [06:07:07.248] (1967): Starting GitLab MCP Server with Streamable HTTP transport
+  log: INFO [06:07:07.266] (1967): [32mEndpoint: http://0.0.0.0:3456/mcp[0m
+  LAN 169.254.115.45:3456 POST /mcp Host=<lan> Bearer -> 403  {"error":"Host header is not allowed","hint":"Set MCP_SERVER_URL or MCP_ALLOWED_HOSTS for non-loopback /mcp hosts."}
+  LAN POST /mcp Host=<lan> no auth -> 403  {"error":"Host header is not allowed","hint":"Set MCP_SERVER_URL or MCP_ALLOWED_HOSTS for non-loopback /mcp hosts."}
+  loopback Host 127.0.0.1:3456 with Bearer                   200  event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"l
+  LAN GET /health no auth -> 200  {"status":"healthy","version":"3.5.3","activeSessions":1,"maxSessions":1000,"uptime":0.536306178}
+  LAN GET /metrics.json no auth -> 200  {"activeSessions":1,"totalSessions":1,"expiredSessions":0,"authFailures":0,"requestsProcessed":1,"rejectedByRateLimit":0,"rejectedByCapacity":0,"statelessReques
+  LAN GET /metrics no auth -> 200  # HELP gitlab_mcp_requests_processed_total Total MCP requests processed # TYPE gitlab_mcp_requests_processed_total count
+
+== C. HOST=0.0.0.0 3457: PAT + token + MCP_ALLOWED_HOSTS=169.254.115.45:3457 + MCP_ALLOWED_ORIGINS=https://ok.example
+  listening=True
+  LAN Host allowed, no auth -> 401  {"error":"Streamable HTTP authentication required"}
+  LAN Host allowed, Bearer -> 200  event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"p
+  LAN Host allowed, Bearer + Origin https://ok.example -> 200  event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"  ACAO=None
+  LAN Host allowed, Bearer + Origin https://evil.example -> 403  {"error":"Origin header is not allowed","hint":"Set MCP_SERVER_URL or MCP_ALLOWED_ORIGINS for non-loopback browser origins."}
+
+== D. HOST=0.0.0.0 3458: STREAMABLE_HTTP=true REMOTE_AUTHORIZATION=true (README 'Remote Authorization Setup' docker example; no MCP_ALLOWED_HOSTS)
+  listening=True
+  log: INFO [06:07:08.406] (1996): Remote authorization enabled: tokens will be read from HTTP headers
+  log: WARN [06:07:08.410] (1996): Starting GitLab MCP Server with Streamable HTTP transport
+  log: INFO [06:07:08.428] (1996): [32mEndpoint: http://0.0.0.0:3458/mcp[0m
+  LAN 169.254.115.45:3458 POST /mcp Host=<lan> Bearer <pat> -> 403  {"error":"Host header is not allowed","hint":"Set MCP_SERVER_URL or MCP_ALLOWED_HOSTS for non-loopback /mcp hosts."}
+  loopback Host localhost:3458 + Bearer <pat>                401  {"error":"Invalid GitLab authentication header","message":"The provided GitLab token was r
+  loopback Host 127.0.0.1:3458, no header                    401  {"error":"Missing Private-Token, JOB-TOKEN, or Authorization header","message":"Remote aut
+
+== E. loopback 3459: STREAMABLE_HTTP=true REMOTE_AUTHORIZATION=true (no server-side PAT; GITLAB_API_URL=https://gitlab.example.invalid)
+  listening=True
+  log: INFO [06:07:08.948] (2010): Remote authorization enabled: tokens will be read from HTTP headers
+  log: WARN [06:07:08.953] (2010): Starting GitLab MCP Server with Streamable HTTP transport
+  log: INFO [06:07:08.971] (2010): [32mEndpoint: http://127.0.0.1:3459/mcp[0m
+  POST /mcp no header                                        401  {"error":"Missing Private-Token, JOB-TOKEN, or Authorization header","message":"Remote aut
+  POST /mcp bogus Private-Token                              401  {"error":"Invalid GitLab authentication header","message":"The provided GitLab token was r
+  POST /mcp Origin http://evil.example (no auth)             403  {"error":"Origin header is not allowed","hint":"Set MCP_SERVER_URL or MCP_ALLOWED_ORIGINS 
+  POST /mcp Host rebind.evil.example:3459                    403  {"error":"Host header is not allowed","hint":"Set MCP_SERVER_URL or MCP_ALLOWED_HOSTS for 
+  GET /health no auth                                        200  {"status":"healthy","version":"3.5.3","activeSessions":0,"maxSessions":1000,"uptime":0.529
+
+== F. loopback 3460: REMOTE_AUTHORIZATION=true + GITLAB_ALLOW_UNAUTHENTICATED_TOOL_DISCOVERY=true
+  listening=True
+  initialize no auth -> 200  serverInfo={'name': 'zereight-gitlab-mcp-server', 'version': '3.5.3', 'description': 'GitLab MCP server for projects, merge requests, issues, pipelines, wiki, releases, and more.', 'websiteUrl': 'https://zereight.github.io/gitlab-mcp/'}  session=True
+  tools/list with session, no auth -> 200  tools=40
+  tools/call get_project with session, no auth -> 401  {"error":"Missing Private-Token, JOB-TOKEN, or Authorization header","message":"Remote authorization is enabled. Please provide Private-Token, JOB-TOK
+
+== G. loopback 3461: SSE=true SSE_AUTH_TOKEN=s3cret (legacy SSE, deprecated)
+  listening=True
+  log: WARN [06:07:10.043] (2038): SSE=true (the legacy SSE transport) is deprecated and will be removed in v4.0.0. Use STREAMABLE_HTTP=true instead: replace SSE_AUTH_TOKEN with STREAMABLE_HTTP_AUTH_TOKEN, and point clients at 
+  log: WARN [06:07:10.047] (2038): Starting GitLab MCP Server with SSE transport
+  log: INFO [06:07:10.066] (2038): [32mEndpoint: http://127.0.0.1:3461/sse[0m
+  GET /sse no auth                                           401  {"error":"SSE authentication required"}
+  GET /sse Bearer s3cret                                     None  ERR timed out
+  GET /sse Bearer + Origin evil                              403  {"error":"Invalid Origin header","hint":"Set MCP_SERVER_URL or MCP_ALLOWED_ORIGINS for non
+  GET /sse Bearer + Host rebind                              403  {"error":"Invalid Host header","hint":"Set MCP_SERVER_URL or MCP_ALLOWED_HOSTS for non-loo
+  GET /health no auth                                        200  {"status":"healthy","version":"3.5.3","transport":"sse","activeSessions":0,"maxSessions":1
+
+== H. startup validation (invalid configs must exit 1)
+  STREAMABLE_HTTP=true + PAT, no STREAMABLE_HTTP_AUTH_TOKEN  exit=1  ERROR [06:07:13.550] (2052): Configuration validation failed: | ERROR [06:07:13.551] (2052):   - STREAMABLE_HTTP=true/--streamable-http with server-side GitLab credentials requires REMOTE_AUTHORIZATION=true/--remote-auth=true, GITLAB_MCP_OAUTH=true/--mcp-oauth
+  STREAMABLE_HTTP=true, no credential at all                 exit=1  ERROR [06:07:13.845] (2060): GITLAB_PERSONAL_ACCESS_TOKEN environment variable is not set
+  SSE=true + PAT, no SSE_AUTH_TOKEN                          exit=1  ERROR [06:07:14.144] (2068): Configuration validation failed: | ERROR [06:07:14.144] (2068):   - SSE=true requires SSE_AUTH_TOKEN (or explicitly set SSE_DANGEROUSLY_ALLOW_UNAUTHENTICATED_REMOTE=true)
+
+done. residual listeners on 3455-3462: 0

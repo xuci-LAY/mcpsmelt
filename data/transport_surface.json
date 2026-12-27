@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 47,
+ "audited_servers": 48,
  "by_ledger_verdict": {
   "finding": 9,
   "by_design": 8,
-  "clean": 21,
+  "clean": 22,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -306,6 +306,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 300865
+  },
+  {
+   "server": "@zereight/mcp-gitlab",
+   "ecosystem": "npm",
+   "version": "3.5.3",
+   "listen": "127.0.0.1:3455 in the probe (Streamable HTTP is opt-in via `STREAMABLE_HTTP=true` / `--streamable-http`; default stdio; `HOST` default `127.0.0.1`, `PORT` default 3002, env/flag pairs `--host`/`--port`; `HOST=0.0.0.0` binds all interfaces with no warning; `SSE=true` is the deprecated legacy lane on the same HOST/PORT `/sse`). On the loopback bind a non-loopback IP gets connection refused; 3456-3458 bound `0.0.0.0`",
+   "auth": "credential_required: the HTTP lane refuses to run without an inbound credential. With a server-side PAT, `STREAMABLE_HTTP=true` but no `STREAMABLE_HTTP_AUTH_TOKEN` exits 1 at validation (`STREAMABLE_HTTP=true/--streamable-http with server-side GitLab credentials requires REMOTE_AUTHORIZATION=true/--remote-auth=true, GITLAB_MCP_OAUTH=true/--mcp-oauth=true, or STREAMABLE_HTTP_AUTH_TOKEN/--streamable-http-auth-token`); SSE without `SSE_AUTH_TOKEN` exits 1 as well; no credential source at all exits 1 (`GITLAB_PERSONAL_ACCESS_TOKEN environment variable is not set`). With `STREAMABLE_HTTP_AUTH_TOKEN=s3cret`: POST /mcp with no Authorization or `Bearer nope` -> 401 `Streamable HTTP authentication required`, `Bearer s3cret` -> 200 text/event-stream initialize (serverInfo zereight-gitlab-mcp-server 3.5.3, protocol 2025-06-18) + tools/list 40 tools (0 empty descriptions); unknown tool -> JSON-RPC -32603 `Tool \"nope_nope\" is not available on this server`; GET /mcp -> 401 without the token; `/downloads/foo` without a token or with a bad `_token` -> 401. Remote Authorization (`REMOTE_AUTHORIZATION=true`, no server credential): no `Private-Token`/`JOB-TOKEN`/`Authorization` header -> 401 `Missing Private-Token, JOB-TOKEN, or Authorization header`, dummy `Private-Token` -> 401 `Invalid GitLab authentication header`, Get project tools/call without a header -> 401 even after a session exists; `GITLAB_ALLOW_UNAUTHENTICATED_TOOL_DISCOVERY=true` is the explicit opt-in that returns 200 for bare initialize + 40-tool tools/list while tools/call stays 401",
+   "host_origin_guard": "guard: its own `requireMcpHostAndOrigin` middleware mounted on `/mcp` only. On loopback: `Host: rebind.evil.example:3455` -> 403 `Host header is not allowed` (`127.0.0.1:3455` -> 200); `Origin: http://evil.example` and `Origin: null` -> 403 `Origin header is not allowed`; loopback origins pass on any port (`http://localhost:3455`, `http://localhost:1234` -> 200); OPTIONS with a foreign Origin -> 403; a `Host` is accepted when it is loopback or in HOST:PORT + `MCP_SERVER_URL` + `MCP_ALLOWED_HOSTS`. On `HOST=0.0.0.0`: the LAN IP's real `Host` -> 403 until `MCP_ALLOWED_HOSTS=<lan>:<port>` (then no token -> 401, bearer -> 200, `Origin: https://ok.example` with `MCP_ALLOWED_ORIGINS` -> 200, `Origin: https://evil.example` -> 403); `/health`, `/metrics.json` and `/metrics` sit outside the `/mcp` middleware and answer 200 to a rebind Host and over the LAN with no credential (version, uptime, memory, counters, config booleans only). SSE lane: `/sse` bearer 401 without token, foreign Origin -> 403 `Invalid Origin header`, rebind Host -> 403 `Invalid Host header`",
+   "cors": "no Access-Control-* header on any response (0 hits across 5 responses: /mcp 200, /mcp 403, OPTIONS, /health, /metrics.json; also none when an Origin is in `MCP_ALLOWED_ORIGINS` and the request succeeds)",
+   "note": "clean: HTTP is opt-in, defaults to 127.0.0.1:3002, fails closed at startup without an inbound credential, and gates every `/mcp` method on a constant-time bearer token (401 otherwise); `REMOTE_AUTHORIZATION` rejects a missing or GitLab-rejected per-request token; `/mcp` carries a Host + Origin allowlist that holds on `HOST=0.0.0.0` too (LAN IP 403 until named); 0 CORS headers. Two loose ends, neither a server-side hole: `/health`, `/metrics.json`, `/metrics` are unauthenticated and outside the Host/Origin middleware (info-only, no secrets, no ACAO); and the README's Remote Authorization docker example sets HOST=0.0.0.0 without MCP_ALLOWED_HOSTS/MCP_SERVER_URL, so a remote client following it gets 403 Host header is not allowed - reported as zereight/gitlab-mcp#1301",
+   "evidence": "findings/mcp-gitlab.transport.txt, findings/mcp-gitlab.guard.py",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 271298
   },
   {
    "server": "mcp-atlassian",

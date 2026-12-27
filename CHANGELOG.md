@@ -6,6 +6,24 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
+- **Transport audit 47 → 48 servers — `@zereight/mcp-gitlab` 3.5.3 (npm, 271,298/week) added as `clean`; one doc bug
+  filed as zereight/gitlab-mcp#1301.** The ledger already had `@zereight/mcp-gitlab` `clean` over stdio (40 tools
+  at 3.4.2); the new row covers its opt-in Streamable HTTP lane (`STREAMABLE_HTTP=true`, default `127.0.0.1:3002`).
+  It fails closed: a server-side PAT with no `STREAMABLE_HTTP_AUTH_TOKEN` exits 1 at validation, and every `/mcp`
+  request without the matching static bearer gets `401`. Its own `requireMcpHostAndOrigin` middleware 403s a
+  rebound `Host` and any non-loopback `Origin` (or `Origin: null`), holds on `HOST=0.0.0.0` (the LAN IP's real
+  `Host` is 403 until `MCP_ALLOWED_HOSTS` / `MCP_SERVER_URL` names it), `REMOTE_AUTHORIZATION=true` needs no
+  server credential and 401s a missing or GitLab-rejected per-request `Private-Token`, and 0 `Access-Control-*`
+  headers are emitted. Two loose ends: `/health`, `/metrics.json` and `/metrics` are registered outside the `/mcp`
+  middleware (200 to anyone on the LAN on a `0.0.0.0` bind; version, uptime, memory, counters, config booleans —
+  no secrets, no ACAO); and the README "Remote Authorization Setup" docker example sets `HOST=0.0.0.0` without
+  `MCP_ALLOWED_HOSTS`/`MCP_SERVER_URL`, so a remote client following it gets `403 Host header is not allowed`
+  (reported; env-var doc already states the rule). Counts: 48 servers (finding 9, by_design 8, clean 22,
+  needs_credentials 8, timeout 1); 34 of 48 require no inbound credential, 13 do (1 not applicable); 23 carry a
+  Host/Origin guard, 25 do not; 31 of 48 can listen on all interfaces in some mode and 12 of those keep their own
+  allowlist. Ledger stays 982 rows (clean 540; the `@zereight/mcp-gitlab` note now records the HTTP probe).
+  Evidence: `findings/mcp-gitlab.transport.txt` (101 lines), `findings/mcp-gitlab.guard.py`.
+
 - **Transport audit 46 → 47 servers — `comfyui-mcp` 1.3.0 (npm, 69,312/week) added as `clean`.** The ledger
   already had `comfyui-mcp` `clean` over stdio (41 tools at 1.1.0); the new row covers its opt-in HTTP lane
   (`--http`, default `127.0.0.1:9100` / env `MCP_HOST` / `MCP_PORT`): 41 tools with no credential on loopback,
