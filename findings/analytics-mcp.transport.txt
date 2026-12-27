@@ -1,0 +1,56 @@
+analytics-mcp 1.1.1 (PyPI analytics-mcp, 33,252/week; Google Analytics MCP Server) - transport surface probe
+date: 2026-12-27 (CST) / host 169.254.115.234 (packaged from public index, no Google credentials)
+install: uv venv /tmp/c210/v && uv pip install --python /tmp/c210/v/bin/python analytics-mcp
+bins: analytics-mcp, google-analytics-mcp (both -> analytics_mcp.server:run_server)
+deps: mcp 2.4.1 (lowlevel Server.streamable_http_app), starlette + uvicorn; oauth.py 1063 lines (opt-in)
+
+CLI (--help / server.py:90-183):
+  --transport {stdio,http}        default stdio
+  --host                          default 127.0.0.1
+  --port                          default PORT env or 8000
+  --stateless-http / ANALYTICS_MCP_STATELESS_HTTP
+  --oauth / ANALYTICS_MCP_OAUTH   requires GOOGLE_OAUTH_CLIENT_ID + GOOGLE_OAUTH_CLIENT_SECRET
+  --issuer-url  --allowed-redirect-uris  --dcr-token  --allow-write
+
+SOURCE (server.py:186-281):
+  create_server(require_request_credentials=True) -> every tools/call demands a per-request Bearer token.
+  transport_security is built ONLY when explicit_issuer_url is set AND --host is loopback
+  (127.0.0.1 / localhost / ::1): allow-lists 127.0.0.1:* localhost:* [::1]:* + issuer netloc.
+  Otherwise passes transport_security=None; mcp 2.4.1 streamable_http_app auto-enables DNS-rebinding
+  protection only when host in (127.0.0.1, localhost, ::1) -> any explicit --host 0.0.0.0 / LAN IP
+  disables the Host/Origin guard completely. No auth middleware unless --oauth is passed.
+
+PROBE 1 - default loopback (--transport http, no --host; port 3591):
+  ss: LISTEN 127.0.0.1:3591
+  POST /mcp initialize (Host 127.0.0.1:3591) -> 200 text/event-stream + Mcp-Session-Id
+  Host: rebind.evil:3591 -> 421 (Invalid Host header)
+  Origin: http://evil.example -> 403 (Invalid Origin header)
+  same-origin initialize -> 200; OPTIONS preflight foreign Origin -> 403
+
+PROBE 2 - explicit all interfaces (--transport http --host 0.0.0.0 --port 3590):
+  ss: LISTEN 0.0.0.0:3590 ; non-loopback IP http://169.254.115.234:3590/mcp reachable
+  initialize no credential -> 200, serverInfo Google Analytics MCP Server, protocol 2025-06-18, Mcp-Session-Id
+  Host: rebind.evil:3590 -> 200 ; Origin: http://evil.example -> 200 ; non-loopback IP + both -> 200
+  tools/list (session, no auth) -> 10 tools:
+    get_account_summaries list_google_ads_links get_property_details list_property_annotations
+    list_key_events get_custom_dimensions_and_metrics run_report run_realtime_report
+    run_funnel_report run_conversions_report
+  tools/call get_account_summaries no Authorization ->
+    isError:true "Missing OAuth access token. Provide an 'Authorization: Bearer <token>' header or enable OAuth on the server."
+  tools/call with Authorization: Bearer demo-not-real -> forwarded to Google (503 TLS handshake failed: VM proxy CA, environment not defect)
+  bad JSON -> HTTP 200 {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}
+  unknown path /nope -> 404 ; GET / -> 404
+  no Access-Control-Allow-Origin header on any response; OPTIONS preflight foreign Origin -> 405
+  unknown tool name -> isError:true "Tool 'list_account_summaries' not implemented by this server."
+
+PROBE 3 - --oauth without env (port 3591, expects stderr + exit):
+  ValueError: --oauth requires GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET environment variables to be set.
+
+PROBE 4 - --stateless-http on 0.0.0.0:3592: initialize -> 200 text/event-stream (no session state kept)
+
+VERDICT: clean. stdio is the default; HTTP is opt-in and binds 127.0.0.1 with mcp 2.x DNS-rebinding guard
+(foreign Host 421, foreign Origin 403). The opt-in --host 0.0.0.0 path drops the Host/Origin guard
+and answers initialize + tools/list with no credential, but every tools/call refuses outright without
+an Authorization Bearer token ("Missing OAuth access token"), so there is nothing to drive
+unauthenticated; multi-tenant deployments are told to add --oauth. Not reported upstream;
+same shape as backlog-mcp-server / obsidian-mcp-server (positive default, documented opt-in gap).
