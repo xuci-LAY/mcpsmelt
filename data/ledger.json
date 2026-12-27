@@ -2348,7 +2348,7 @@
    "verdict": "clean",
    "severity": "",
    "verdict_raw": "clean (probed)",
-   "note": "starts without Google credentials"
+   "note": "starts without Google credentials; opt-in `streamable-http` binds 127.0.0.1 by default (rebound Host → 421, foreign Origin → 403), `WORKSPACE_MCP_HOST=0.0.0.0` keeps the Origin check, OAuth 2.1 opt-in requires a Google client id and enforces Bearer; evidence `findings/workspace-mcp.transport.txt`"
   },
   {
    "server": "unifi-network-mcp",

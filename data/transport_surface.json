@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 52,
+ "audited_servers": 53,
  "by_ledger_verdict": {
   "finding": 10,
   "by_design": 8,
-  "clean": 25,
+  "clean": 26,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -528,6 +528,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 41531
+  },
+  {
+   "server": "workspace-mcp",
+   "ecosystem": "pypi",
+   "version": "2.11.2",
+   "listen": "127.0.0.1:3530 in the probe (`--transport streamable-http` is opt-in, default stdio; no `--host` flag — the bind host comes from `WORKSPACE_MCP_HOST`, default `127.0.0.1` for the legacy HTTP lane and `0.0.0.0` only when `MCP_ENABLE_OAUTH21=true`; port from `WORKSPACE_MCP_PORT`/`PORT`, default 8000; non-loopback IP 169.254.114.6:3530 refused); `WORKSPACE_MCP_HOST=0.0.0.0` binds all interfaces (non-TTY logs carry no notice about it) and the LAN IP then gets initialize without a credential",
+   "auth": "none: the legacy streamable-http lane has no MCP-level auth provider (main.py: `Legacy streamable-http mode has no MCP-level auth provider`); initialize + tools/list 118 tools (0 empty descriptions; incl. send_gmail_message, create_drive_file, update_doc_headers_footers) without a credential; tools/call list_gmail_labels -> `Error calling tool ... OAuth client credentials not found: OAuth client secrets file not found at ...` (no Google client configured in the probe). OAuth 2.1 is opt-in (`MCP_ENABLE_OAUTH21=true` + `GOOGLE_OAUTH_CLIENT_ID`/`GOOGLE_OAUTH_CLIENT_SECRET`; without a client id it exits 1 in validate_streamable_http_auth): every `/mcp` request without a valid bearer -> 401 + `WWW-Authenticate: Bearer scope=... resource_metadata=...`, a made-up bearer -> 401 invalid_token",
+   "host_origin_guard": "guard: two layers on the loopback default — FastMCP 4.2.11's HostOriginGuardMiddleware in auto mode (`Host: rebind.evil:3530` -> 421 Misdirected Request, also on GET / and /health) and its own OriginValidationMiddleware (`Origin: http://evil.example` -> 403 Origin not allowed; `Host: rebind.evil` + same-origin Origin -> 403; `Origin: null` -> 403; OPTIONS preflight with a foreign Origin -> 403; `tools/list` with a foreign Origin -> 403; only loopback origins such as `http://localhost:9999` get 200). On `WORKSPACE_MCP_HOST=0.0.0.0` the Host check is off unless `WORKSPACE_MCP_ALLOWED_HOSTS` is set (then a name outside it -> 403 Host not allowed; a wildcard `*.example.com` is refused at startup, exit 1) while every foreign / null / LAN-IP Origin is still 403; in OAuth 2.1 mode (0.0.0.0 by design) a foreign Origin -> 403 and anything without a valid bearer -> 401",
+   "cors": "no Access-Control-* header on any response; OPTIONS /mcp with a foreign Origin -> 403, with a loopback Origin -> 405 JSON-RPC -32600 Method Not Allowed; GET /mcp without a session -> 400 Missing session ID; GET / and /health -> 200 JSON {status: healthy, service: workspace-mcp, version: 2.11.2} for any Host on the 0.0.0.0 bind (421 on the loopback bind)",
+   "note": "clean; not reported. Guard-first by default: the unauthenticated legacy HTTP lane binds 127.0.0.1 and answers a rebound Host with 421 and a foreign/null Origin (preflight included) with 403; the explicit WORKSPACE_MCP_HOST=0.0.0.0 bind keeps the Origin guard and only checks Host when WORKSPACE_MCP_ALLOWED_HOSTS names it; OAuth 2.1 refuses to start without GOOGLE_OAUTH_CLIENT_ID and then binds all interfaces behind a Bearer 401 on every /mcp request. Only wrinkle: the startup notice about binding 127.0.0.1 is printed to a TTY only (safe_print suppresses the banner in non-TTY logs, so a service log shows no notice). 118 tools in the default tool set, 0 empty descriptions",
+   "evidence": "findings/workspace-mcp.transport.txt, findings/workspace-mcp.guard.py",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 39115
   },
   {
    "server": "dbt-mcp",

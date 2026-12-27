@@ -6,6 +6,19 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
+- **Transport probe of `workspace-mcp` 2.11.2 (PyPI, 39,115/week) — transport total 52 → 53, clean 25 → 26; ledger stays 982 rows (clean 539), verdict clean, not reported.**
+  `--transport streamable-http` is opt-in (default stdio) and the legacy lane (no MCP-level auth) binds `127.0.0.1`
+  by default (`WORKSPACE_MCP_HOST` overrides; non-loopback → connection refused). On that loopback bind FastMCP 4.2.11's
+  guard answers a rebound `Host` with `421 Misdirected Request` and the server's own middleware answers a foreign `Origin`,
+  `Origin: null`, a same-origin rebound `Host`+`Origin` and a foreign preflight with `403` (`tools/list` → 118 tools,
+  0 empty descriptions; `tools/call` without a Google client errors `OAuth client credentials not found`).
+  `WORKSPACE_MCP_HOST=0.0.0.0` still 403s every foreign/null/LAN-IP Origin and drops the Host check unless
+  `WORKSPACE_MCP_ALLOWED_HOSTS` names the host (others → `403 Host not allowed`; wildcards refused at startup).
+  OAuth 2.1 (`MCP_ENABLE_OAUTH21=true` + `GOOGLE_OAUTH_CLIENT_ID`/`SECRET`, exit 1 without a client id) binds all
+  interfaces by design behind `401` + `WWW-Authenticate: Bearer` on every `/mcp` request. 0 `Access-Control-*` headers;
+  one wrinkle: the startup notice about binding 127.0.0.1 is printed to a TTY only. Counts: no-inbound-credential
+  36 → 37, guard 26 → 27, requires-credential 15 (unchanged), all-interface 33 → 34, own allowlist 13 → 14. Evidence:
+  `findings/workspace-mcp.guard.py`, `findings/workspace-mcp.transport.txt`.
 - **Transport probe of `opensearch-mcp-server-py` 0.12.0 (PyPI, 22,442/week; opensearch-project/opensearch-mcp-server-py) — transport total 51 → 52, clean 25 → 24, finding 9 → 10; ledger clean 540 → 539, findings 29 → 30 (low 11 → 12).**
   `--transport stream` is opt-in (default stdio) and binds `127.0.0.1:9900` by default (after #253), but 0.12.0 has
   no inbound auth of any kind and no Host/Origin check on either bind: `Host: rebind.evil:3520` → 200,

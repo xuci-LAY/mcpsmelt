@@ -1,0 +1,89 @@
+# workspace-mcp transport probe  date=2026-12-27 17:06:58 +0800  ip=169.254.114.6
+# binary: /tmp/ex202/venv/bin/workspace-mcp (workspace-mcp 2.11.2, fastmcp 4.2.11, mcp 2.4.1)
+
+## H. --help (rc=0)
+  usage: workspace-mcp [-h] [--single-user]
+  [--tool-tier {core,extended,complete}]
+  [--transport {stdio,streamable-http}] [--read-only]
+  [--permissions SERVICE:LEVEL [SERVICE:LEVEL ...]]
+  --single-user         Run in single-user mode - bypass session mapping and
+  --tool-tier {core,extended,complete}
+  WORKSPACE_MCP_DISABLED_TOOLS (comma-separated).
+  --transport {stdio,streamable-http}
+  WORKSPACE_MCP_TRANSPORT) or streamable-http
+  --read-only           Run in read-only mode - requests only read-only scopes
+  --permissions SERVICE:LEVEL [SERVICE:LEVEL ...]
+  service:level. Example: --permissions gmail:organize
+  host flag in --help: False
+  host env in --help: False
+  ALLOWED_HOSTS in --help: False
+
+## A. default bind: --transport streamable-http (no WORKSPACE_MCP_HOST), port 3530
+started=True  ss: LISTEN 0 2048 127.0.0.1:3530 0.0.0.0:* | pid 1263
+startup log tail: 'google_workspace' with transport / 'streamable-http' on / http://127.0.0.1:3530/mcp / INFO:     Started server process [1263] / INFO:     Waiting for application startup. / [INFO] [32mStreamableHTTP session manager started[0m / INFO:     Application startup complete. / INFO:     Uvicorn running on http://127.0.0.1:3530 (Press CTRL+C to quit)
+startup log mentions 127.0.0.1 notice: False; mentions 'no MCP-level auth': False
+[A POST /mcp plain] status=200 {'mcp-session-id': '1e94021603ee42e891346803979a4564'} body='event: message\r\ndata: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prompts":{"listChanged":true},"re'
+[A POST Host rebind.evil:3530] status=421 no ACAO/session/WWW-Authenticate body='Misdirected Request'
+[A POST Origin http://evil.example] status=403 no ACAO/session/WWW-Authenticate body='{"error":"Origin not allowed"}'
+[A POST Host+Origin rebind.evil same-origin] status=403 no ACAO/session/WWW-Authenticate body='{"error":"Origin not allowed"}'
+[A POST Origin http://localhost:9999 (loopback, other port)] status=200 {'mcp-session-id': 'a7206c7ca1d04020b933d095a40b5226'}
+[A OPTIONS /mcp Origin evil] status=403 no ACAO/session/WWW-Authenticate body='{"error":"Origin not allowed"}'
+[A OPTIONS /mcp Origin localhost:3000] status=405 {'mcp-session-id': '6e600995d1464daf897bda498acadece'} body='{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Method Not Allowed"'
+[A GET /mcp no session] status=400 {'mcp-session-id': 'e80522fa9555434d9d93934f5a2c2c54'} body='{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Bad Request: Missing session ID"}}'
+[A GET / Host rebind] status=421 no ACAO/session/WWW-Authenticate body='Misdirected Request'
+[A GET /health Host rebind] status=421 no ACAO/session/WWW-Authenticate body='Misdirected Request'
+[A GET /other Host rebind] status=421 no ACAO/session/WWW-Authenticate body='Misdirected Request'
+[A notifications/initialized] status=202
+[A tools/list] status=200 bytes=264370 tools=118 sample=['start_google_auth', 'search_gmail_messages', 'get_gmail_message_content', 'get_gmail_messages_content_batch', 'get_gmail_attachment_content', 'send_gmail_message', 'draft_gmail_message', 'get_gmail_thread_content']
+  empty descriptions: 0; write-ish tools present: ['send_gmail_message', 'create_drive_folder', 'create_drive_file', 'update_drive_file', 'get_drive_shareable_link', 'create_doc', 'update_doc_headers_footers', 'batch_update_doc', 'create_table_with_data', 'update_paragraph_style', 'create_spreadsheet', 'create_sheet']
+[A tools/call list_gmail_labels] status=200 body='event: message\r\ndata: {"jsonrpc":"2.0","id":3,"result":{"content":[{"text":"Error calling tool \'list_gmail_labels\': An unexpected error occurred in list_gmail_labels: OAuth client credentials not found: OAuth client secrets file not found at /tmp/ex202/venv/lib/python3.13/site-packages/client_secret'
+[A tools/list with foreign Origin] status=403 no ACAO/session/WWW-Authenticate body='{"error":"Origin not allowed"}'
+[A non-loopback IP 169.254.114.6:3530] -> ERR [Errno 111] Connection refused
+
+## B. WORKSPACE_MCP_HOST=0.0.0.0 (legacy, no MCP-level auth), port 3531
+started=True  ss: LISTEN 0 2048 0.0.0.0:3531 0.0.0.0:* | pid 1267
+startup log tail: 'google_workspace' with transport / 'streamable-http' on / http://0.0.0.0:3531/mcp / INFO:     Started server process [1267] / INFO:     Waiting for application startup. / [INFO] [32mStreamableHTTP session manager started[0m / INFO:     Application startup complete. / INFO:     Uvicorn running on http://0.0.0.0:3531 (Press CTRL+C to quit)
+startup log mentions warning/notice: False
+[B LAN IP 169.254.114.6:3531 initialize] status=200 {'mcp-session-id': 'ebdd7c9d74ca47d89dfdda2f819bf762'} body='event: message\r\ndata: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"pro'
+[B LAN IP Host rebind.evil:3531] status=200 {'mcp-session-id': 'c7af8da5a6074b6382e4e7364b1a711c'}
+[B loopback Host rebind.evil:3531] status=200 {'mcp-session-id': 'ac095ef7f4eb409783471e71b6e1d92c'}
+[B LAN IP Origin http://evil.example] status=403 no ACAO/session/WWW-Authenticate body='{"error":"Origin not allowed"}'
+[B LAN IP Origin null] status=403 no ACAO/session/WWW-Authenticate body='{"error":"Origin not allowed"}'
+[B LAN IP Origin http://rebind.evil:3531] status=403 no ACAO/session/WWW-Authenticate body='{"error":"Origin not allowed"}'
+[B LAN IP Origin http://169.254.114.6:3531] status=403 no ACAO/session/WWW-Authenticate body='{"error":"Origin not allowed"}'
+[B loopback Origin evil] status=403 no ACAO/session/WWW-Authenticate body='{"error":"Origin not allowed"}'
+
+## C. MCP_ENABLE_OAUTH21=true + demo GOOGLE_OAUTH_CLIENT_ID/SECRET, port 3532
+started=True  ss: LISTEN 0 2048 0.0.0.0:3532 0.0.0.0:* | pid 1270
+startup log mentions: [12/27/26 17:07:05] WARNING  Using non-secure cookies for           proxy.py:698 / INFO     Starting MCP server                transport.py:419 / http://0.0.0.0:3532/mcp / INFO:     Uvicorn running on http://0.0.0.0:3532 (Press CTRL+C to quit)
+[C plain] status=401 {'www-authenticate': 'Bearer scope="https://www.googleapis.com/auth/calendar https://www.goo...'} body=''
+[C Host rebind] status=401 {'www-authenticate': 'Bearer scope="https://www.googleapis.com/auth/calendar https://www.goo...'} body=''
+[C Host+Origin rebind same] status=401 {'www-authenticate': 'Bearer scope="https://www.googleapis.com/auth/calendar https://www.goo...'} body=''
+[C Origin evil] status=403 no ACAO/session/WWW-Authenticate body='{"error":"Origin not allowed"}'
+[C fake bearer] status=401 {'www-authenticate': 'Bearer error="invalid_token", error_description="Authentication failed...'} body='{"error": "invalid_token", "error_description": "Authentication failed. The provided bearer token is invalid, expired, or no longer recognized by the '
+[C LAN IP 169.254.114.6:3532 plain] status=401 {'www-authenticate': 'Bearer scope="https://www.googleapis.com/auth/calendar https://www.goo...'}
+
+## D. WORKSPACE_MCP_HOST=0.0.0.0 + WORKSPACE_MCP_ALLOWED_HOSTS=mcp.corp.example, port 3533
+started=True  ss: LISTEN 0 2048 0.0.0.0:3533 0.0.0.0:* | pid 1273
+[D Host mcp.corp.example] status=200 {'mcp-session-id': '57fc1953302e4f83a988d973f279ce6b'} body='event: message\r\ndata: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-'
+[D Host mcp.corp.example:3533] status=200 {'mcp-session-id': '21c826ebbbb94b738428de44fe0a7faa'} body='event: message\r\ndata: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-'
+[D Host evil.example] status=403 no ACAO/session/WWW-Authenticate body='{"error":"Host not allowed"}'
+[D Host 127.0.0.1:3533] status=200 {'mcp-session-id': '6b7d0094a38541519ad073b3855f4a4f'} body='event: message\r\ndata: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-'
+[D Host evil + Origin localhost] status=403 no ACAO/session/WWW-Authenticate body='{"error":"Host not allowed"}'
+
+## E. WORKSPACE_MCP_ALLOWED_HOSTS='*.example.com' (wildcard rejected?), port 3534
+rc=1 tail=[ERROR] [31mUnexpected error running server: WORKSPACE_MCP_ALLOWED_HOSTS must be a comma-separated list of hostnames without ports, got '*.example.com'[0m
+ss after exit: (no listener)
+
+## F. summary
+  transport opt-in (default stdio); no --host flag, bind host from WORKSPACE_MCP_HOST;
+  legacy streamable-http (no OAuth21): default 127.0.0.1 (resolve_bind_host_for_transport);
+  host+origin guard: FastMCP HostOriginGuardMiddleware (auto) -> Host rebind 421 when loopback-bound,
+  plus workspace OriginValidationMiddleware -> foreign/non-loopback Origin 403, null 403, OPTIONS preflight 403/405;
+  WORKSPACE_MCP_HOST=0.0.0.0: Host header not checked unless WORKSPACE_MCP_ALLOWED_HOSTS set (then 403 Host not allowed);
+  Origin check still 403 on all foreign origins; ALLOWED_HOSTS rejects wildcard at startup;
+  OAuth21 mode: requires GOOGLE_OAUTH_CLIENT_ID (exit 1 otherwise, code path validate_streamable_http_auth),
+  binds 0.0.0.0 by design with Bearer enforcement: plain/Host rebind/fake bearer -> 401 + WWW-Authenticate,
+  foreign Origin -> 403; credentials absent -> tools/call errors (OAuth client credentials not found)
+  tools/list without credentials: 118 tools incl. send_gmail_message/send_message (legacy 0.0.0.0 bind only)
+  0 CORS headers; OPTIONS -> 403 (foreign) / 405 (loopback); GET / and /health -> 200 JSON for any Host

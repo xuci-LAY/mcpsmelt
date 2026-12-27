@@ -244,7 +244,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `meilisearch-mcp` (PyPI) | 12,412 | 26 | clean（已探针） | 没连 Meilisearch 也能起 |
 | `langsmith-mcp-server` (PyPI) | 9,070 | 15 | clean（已探针） | |
 | `opensearch-mcp-server-py` (PyPI) | 22,442 | 9 | **finding (low)** | *需显式开启的 `--transport stream` 默认绑 `127.0.0.1:9900`（默认 stdio），但 0.12.0 既无入站鉴权也不校验 Host/Origin：`Host: rebind.evil` → 200、`Origin: http://evil.example` → 200，`/sse` 对任意 Host/Origin 发 session id；`--host 0.0.0.0`（帮助文案：`expose on all interfaces`）启动无告警、局域网 IP 可直接拿到 9 个工具；无 CORS 头、`text/plain` → 400，普通跨站读不到回复；属 DNS 重绑定前置条件 → opensearch-project/opensearch-mcp-server-py#384* — 见 `findings/opensearch-mcp-server.transport.txt` |
-| `workspace-mcp` (PyPI) | 39,115 | 118 | clean（已探针） | 没 Google 凭据也能起 |
+| `workspace-mcp` (PyPI) | 39,115 | 118 | clean（已探针） | 没 Google 凭据也能起；显式开 `streamable-http` 默认绑 127.0.0.1（重绑定 Host → 421，外来 Origin → 403），`WORKSPACE_MCP_HOST=0.0.0.0` 仍查 Origin，OAuth 2.1 需 Google client id 并要求 Bearer；证据 `findings/workspace-mcp.transport.txt` |
 | `unifi-network-mcp` (PyPI) | 20,170 | 1 | clean（已探针） | |
 | `astro-airflow-mcp` (PyPI) | 18,731 | 34 | clean（已探针） | |
 | `dbt-mcp` (PyPI) | 21,215 | 39 | clean（已探针） | 实际调用要 `DBT_HOST`；握手与探针干净。显式 HTTP（`MCP_TRANSPORT=streamable-http`）只绑 `127.0.0.1:8000`（FastMCP 默认值写死在代码里，`FASTMCP_HOST`/`FASTMCP_PORT` 不生效）；SDK 的 DNS 重绑定防护对外来 `Origin` 回 403、对重绑定 `Host` 回 421，无 CORS 头，无入站鉴权（`findings/dbt-mcp.transport.txt`） |
