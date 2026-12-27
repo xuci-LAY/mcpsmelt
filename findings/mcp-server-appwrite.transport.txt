@@ -1,0 +1,42 @@
+# mcp-server-appwrite transport probe  date=2026-12-27 19:34 +0800  ip=169.254.115.142
+# binary: /tmp/c207/v/bin/mcp-server-appwrite (PyPI mcp-server-appwrite 3.2.3, ELF 64-bit Rust binary; `--version` is an unexpected argument)
+# install: uv venv /tmp/c207/v && uv pip install --python /tmp/c207/v/bin/python mcp-server-appwrite
+
+## H. --help (rc=0)
+  Usage: mcp-server-appwrite [OPTIONS]
+    --transport <TRANSPORT>  [env: MCP_TRANSPORT=] [default: stdio] [possible values: stdio, http]
+    --host <HOST>            [env: HOST=] [default: 0.0.0.0]
+    --port <PORT>            [env: PORT=] [default: 8000]
+    --console-url <CONSOLE_URL> [env: MCP_CONSOLE_URL=] [default: ""]
+  (no token / auth flag, no allowed-host or allowed-origin option)
+
+## A. --transport http --port 3580 (no credential configured)
+started=True  ss: LISTEN 0 128 0.0.0.0:3580 0.0.0.0:* | pid 1058
+startup log: "Appwrite MCP ready on 0.0.0.0:3580"  (no warning about binding every interface)
+[GET /] status=401
+[GET /mcp] status=401
+[GET /sse] status=404
+[GET /health] status=404
+[POST /mcp no Authorization] status=401
+  www-authenticate: Bearer error="invalid_token", error_description="Authentication required", resource_metadata="http://localhost:8000/.well-known/oauth-protected-resource/mcp", scope="openid ... organization:alerts.write"
+  access-control-allow-origin: *
+  access-control-allow-methods: GET, POST, DELETE, OPTIONS
+  access-control-allow-headers: Authorization, Content-Type, Mcp-Session-Id, Mcp-Protocol-Version, Mcp-Method, Mcp-Name
+  access-control-expose-headers: Mcp-Session-Id, WWW-Authenticate, Link
+  body: {"error":"invalid_token","error_description":"Authentication required"}
+[POST /mcp Host: evil.example] status=401 (no Host check; the bearer gate answers first)
+[POST /mcp Host: localhost] status=401
+[OPTIONS /mcp Origin: https://evil.example, Access-Control-Request-Method: POST] status=204
+  access-control-allow-origin: *  (wildcard preflight from any origin; allow-headers includes Authorization)
+[GET /.well-known/oauth-protected-resource/mcp] status=200
+  {"resource":"http://localhost:8000/mcp","authorization_servers":["https://fra.cloud.appwrite.io/v1/oauth2/console"],"scopes_supported":[... ~130 scopes ...]}
+  note: resource + resource_metadata hardcode http://localhost:8000 even though --port 3580 was passed
+[GET /.well-known/oauth-authorization-server] status=200  issuer=https://fra.cloud.appwrite.io/v1/oauth2/console (register/token endpoints)
+[GET /.well-known/openid-configuration] status=200  same issuer
+
+## verdict
+  HTTP mode is opt-in (default stdio). Default bind is 0.0.0.0:8000 with no startup warning, and the
+  server has no Host/Origin check; but every /mcp call without a real Appwrite OAuth bearer gets 401
+  (WWW-Authenticate: Bearer resource_metadata=...), and CORS is a wildcard `*` on every response
+  including preflight. Auth-by-default on the transport boundary -> clean, not reported.
+  Minor, not security: OAuth metadata advertises resource http://localhost:8000/mcp regardless of --port.

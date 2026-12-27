@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 54,
+ "audited_servers": 55,
  "by_ledger_verdict": {
   "finding": 10,
   "by_design": 8,
-  "clean": 27,
+  "clean": 28,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -514,6 +514,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 66328
+  },
+  {
+   "server": "mcp-server-appwrite",
+   "ecosystem": "pypi",
+   "version": "3.2.3",
+   "listen": "0.0.0.0:3580 in the probe (opt-in `--transport http`; stdio is the default; `--host` default `0.0.0.0`, `--port` default 8000; startup log `Appwrite MCP ready on 0.0.0.0:3580` with no warning)",
+   "auth": "credential_required (bearer gate on every path: GET / and POST /mcp without Authorization -> 401 `{\"error\":\"invalid_token\",\"error_description\":\"Authentication required\"}` + WWW-Authenticate: Bearer resource_metadata=\"http://localhost:8000/.well-known/oauth-protected-resource/mcp\"; the protected-resource metadata and the authorization-server document (issuer https://fra.cloud.appwrite.io/v1/oauth2/console) are served 200 without a token; no token flag exists, so a real Appwrite OAuth bearer is the only way in and tools were not enumerated; the advertised resource hardcodes http://localhost:8000/mcp even when --port differs)",
+   "host_origin_guard": "none: a rebound Host (Host: evil.example) gets the same 401 bearer challenge, not a Host error; OPTIONS preflight from Origin https://evil.example -> 204. The guard is the bearer token",
+   "cors": "Access-Control-Allow-Origin: * on every response including the 401 and the OPTIONS 204 (allow-headers Authorization, Content-Type, Mcp-Session-Id, ...)",
+   "note": "auth-by-default on an all-interface bind: the wildcard CORS never exposes anything without a real Appwrite OAuth token, and no Host/Origin check exists. clean, not reported. Wrinkle: RFC 9728 resource is pinned to http://localhost:8000/mcp regardless of --port",
+   "evidence": "findings/mcp-server-appwrite.transport.txt, findings/mcp-server-appwrite.guard.py",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 49725
   },
   {
    "server": "excel-mcp-server",

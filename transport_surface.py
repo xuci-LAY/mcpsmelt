@@ -355,6 +355,13 @@ R = [
          cors="no Access-Control-* header on any response (200, 401, 403, 421; 0 hits); OPTIONS /mcp with a foreign Origin -> 403 Invalid Origin header; GET /mcp without a session -> 400 Missing session ID; GET / -> 404 Not Found",
          note="clean; not reported. HTTP is opt-in and stdio is the primary transport; the default HTTP bind is loopback with no inbound credential, the SDK Host/Origin guard is retained on the wildcard bind (unlike the FastMCP auto mode), and the optional bearer is fail-closed (min 32 printable ASCII, empty/short refuses startup, constant-time compare) but does not relax the Host/Origin checks. The 0.0.0.0 bind starts without a security warning; without a controller credential the server runs in setup mode with one meta tool. UNIFI_MCP_HTTP_TRANSPORT accepts streamable-http (default) or sse; probe ran streamable-http",
          evidence="findings/unifi-network-mcp.transport.txt, findings/unifi-network-mcp.guard.py"),
+    dict(server="mcp-server-appwrite", ecosystem="pypi", version="3.2.3",
+         listen="0.0.0.0:3580 in the probe (opt-in `--transport http`; stdio is the default; `--host` default `0.0.0.0`, `--port` default 8000; startup log `Appwrite MCP ready on 0.0.0.0:3580` with no warning)",
+         auth="credential_required (bearer gate on every path: GET / and POST /mcp without Authorization -> 401 `{\"error\":\"invalid_token\",\"error_description\":\"Authentication required\"}` + WWW-Authenticate: Bearer resource_metadata=\"http://localhost:8000/.well-known/oauth-protected-resource/mcp\"; the protected-resource metadata and the authorization-server document (issuer https://fra.cloud.appwrite.io/v1/oauth2/console) are served 200 without a token; no token flag exists, so a real Appwrite OAuth bearer is the only way in and tools were not enumerated; the advertised resource hardcodes http://localhost:8000/mcp even when --port differs)",
+         host_origin_guard="none: a rebound Host (Host: evil.example) gets the same 401 bearer challenge, not a Host error; OPTIONS preflight from Origin https://evil.example -> 204. The guard is the bearer token",
+         cors="Access-Control-Allow-Origin: * on every response including the 401 and the OPTIONS 204 (allow-headers Authorization, Content-Type, Mcp-Session-Id, ...)",
+         note="auth-by-default on an all-interface bind: the wildcard CORS never exposes anything without a real Appwrite OAuth token, and no Host/Origin check exists. clean, not reported. Wrinkle: RFC 9728 resource is pinned to http://localhost:8000/mcp regardless of --port",
+         evidence="findings/mcp-server-appwrite.transport.txt, findings/mcp-server-appwrite.guard.py"),
 ]
 
 
