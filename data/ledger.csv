@@ -151,7 +151,7 @@ tiny-stdio-mcp-server,npm,12200,,wont_start,,won't start (not tested),"library: 
 twelvelabs-mcp,npm,8063,24,clean,,clean (probed),"ships two bins; bare `npx -y twelvelabs-mcp` dies with a `sh` syntax error on `dist/index.js`, `npx -y -p twelvelabs-mcp twelvelabs-mcp-stdio` → 24 tools"
 @spacefast/mcp,npm,43962,584,clean,,clean (probed),stdio only
 @freee-mcp,npm,36994,,needs_credentials,,needs credentials (not tested),exits fatally: `認証情報が設定されていません` — run `freee-mcp configure` to set up credentials
-@antv/mcp-server-chart,npm,36900,27,clean,,clean (probed),stdio only; its negative reply is a log line `❌ Unknown tool: …`
+@antv/mcp-server-chart,npm,36900,27,finding,low,**finding (low)**,"*HTTP is opt-in (`--transport streamable`, `--host` default localhost -> 127.0.0.1:1122, stdio default; README documents both transports) but has no inbound credential, CORS `*` on real responses and its preflight, and no Host/Origin guard even on loopback: any web page can initialize, list 27 tools and run `tools/call` (`generate_pie_chart` answered 200 keyless); `--host 0.0.0.0` exposes the same on the network; no local file or secret reachable. Upstream issue antvis/mcp-server-chart#330 (2026-10-15, same 0.9.10 evidence) closed not_planned as expected design.*"
 @hasna/todos,npm,33494,,wont_start,,won't start (not tested),bare `npx -y @hasna/todos` prints a task-CLI manual and never handshakes; no MCP stdio subcommand found in `--help`
 davinci-resolve-mcp,npm,18257,37,clean,,clean (probed),npm bootstrapper for the DaVinci Resolve MCP Server; handshake ok with 37 tools
 @goke/mcp,npm,15638,,wont_start,,won't start (not tested),no `bin` on npm (`could not determine executable to run`)

@@ -163,7 +163,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `twelvelabs-mcp` | 8,063 | 24 | clean (probed) | 带两个 bin；裸 `npx -y twelvelabs-mcp` 在 `dist/index.js` 上 `sh` 语法错误，`npx -y -p twelvelabs-mcp twelvelabs-mcp-stdio` → 24 工具 |
 | `@spacefast/mcp` | 43,962 | 584 | clean (probed) | 仅 stdio |
 | `@freee-mcp` | 36,994 | — | needs credentials (not tested) | fatal 退出：`認証情報が設定されていません`，需先跑 `freee-mcp configure` 配置凭据 |
-| `@antv/mcp-server-chart` | 36,900 | 27 | clean (probed) | 仅 stdio；未知工具时打日志 `❌ Unknown tool: …` |
+| `@antv/mcp-server-chart` | 36,900 | 27 | **finding (low)** | *HTTP 需显式开启（`--transport streamable`，`--host` 默认 localhost → `127.0.0.1:1122`，默认 stdio；README 两种传输都写了），但没有任何入站凭据，真实响应与预检都带 CORS `*`，连回环绑定也没有 Host/Origin 守卫：任意网页都能 `initialize`、列 27 个工具并 `tools/call`（`generate_pie_chart` 无凭据回 200）；`--host 0.0.0.0` 时网络上同样可达；不触及本地文件或密钥。上游 issue antvis/mcp-server-chart#330（2026-10-15，同样在 0.9.10 上复现）被以「符合预期的设计」closed not_planned。* |
 | `@hasna/todos` | 33,494 | — | won't start (not tested) | 裸 `npx -y` 只打印任务 CLI 手册、不握手；`--help` 里没找到 MCP stdio 子命令 |
 | `davinci-resolve-mcp` | 18,257 | 37 | clean (probed) | DaVinci Resolve MCP 的 npm 引导包；握手成功，37 工具 |
 | `@goke/mcp` | 15,638 | — | won't start (not tested) | npm 上没有 `bin`（`could not determine executable to run`） |

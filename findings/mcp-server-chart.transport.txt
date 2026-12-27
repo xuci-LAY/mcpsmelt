@@ -1,0 +1,63 @@
+@antv/mcp-server-chart 0.9.10 (npm, 41,715/wk per api.npmjs.org last-week 2026-12-27; ledger row 36,900/wk) — transport probe, 2026-12-28 03:14 CST, VM IP 169.254.118.174
+Upstream: github.com/antvis/mcp-server-chart — issue #330 (opened 2026-10-15 by shinjiyu: same finding on 0.9.10 / git e2a8fb7;
+hustcc closed it 2026-10-15 as not_planned: "符合预期的设计，先暂不处理" = expected design, not handling for now). No new issue opened (one repo, already reported and closed).
+Install: mkdir /tmp/c222/antv && npm init -y && npm install @antv/mcp-server-chart@0.9.10   (tarball unpacked at /tmp/c222/s/_antv_mcp-server-chart/package)
+Entry point: bin `mcp-server-chart` = build/index.js; serverInfo {"name":"mcp-server-chart","version":"0.8.x"} (hard-coded string, not the package version)
+Deps: @modelcontextprotocol/sdk ^1.25.2, express ^5.1.0, cors ^2.8.5, axios ^1.11.0, zod ^4.3.5
+Ledger row: `@antv/mcp-server-chart` (npm) | 36,900/wk | 27 tools | was `clean (probed)` ("stdio only") -> changed to finding (low) by this row
+Repro: scripts in /tmp/c222/run/{stdio.py,http1.py,http2.py,http3.py}; streams re-run below.
+
+STATIC (build/index.js 73 lines, build/services/{streamable.js,sse.js}, build/utils/env.js):
+- build/index.js L9-37 parseArgs: `--transport`/`-t` default "stdio" (choices not enforced: any value other than sse/streamable falls
+  through to stdio), `--host`/`-h` default "localhost", `--port`/`-p` default "1122", `--endpoint`/`-e` default "" -> per transport
+  "/sse" or "/mcp". L54-68: sse -> runSSEServer(host, port, endpoint); streamable -> runHTTPStreamableServer(host, port, endpoint).
+- build/services/streamable.js L21-55: plain express app; `app.use(express.json())`; `app.use(cors({ origin: "*",
+  exposedHeaders: ["Mcp-Session-Id"] }))`; ONE route `app.post(endpoint, ...)` that builds a fresh
+  StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true }) per request (stateless); no auth
+  middleware, no Host/Origin check, no other routes (GET/DELETE -> express 404). `app.listen(port, host)`.
+- build/services/sse.js L18-57: express + express.json only (no cors middleware); `GET endpoint` opens SSEServerTransport("/messages");
+  `POST /messages` needs `?sessionId=`; `app.listen(port, host)`.
+- build/utils/env.js: outbound chart renderer URL `VIS_REQUEST_SERVER` default https://antv-studio.alipay.com/api/gpt-vis;
+  optional `SERVICE_ID`, `DISABLED_TOOLS`. No inbound credential of any kind exists (no token flag or env, no OAuth).
+- README L104-131 documents `mcp-server-chart --transport sse` and `--transport streamable` (default endpoint /mcp,
+  `http://localhost:1122/mcp`), L156-161 the flags (host default localhost); it does not mention CORS `*` or the missing Host/Origin check.
+
+PROBE 0 — no arguments (default stdio)
+- node build/index.js: initialize 0.32 s -> {"name":"mcp-server-chart","version":"0.8.x"}, protocol 2025-03-26, capabilities tools;
+  tools/list -> 27 tools (generate_area_chart .. generate_spreadsheet, 0 empty descriptions); stdin EOF -> rc 0; no listener.
+
+PROBE A — `--transport streamable --port 3631` (default host localhost; no flags)
+- LISTEN 127.0.0.1:3631 only (node).
+- POST /mcp initialize (no Origin) -> 200 application/json, ACAO `*`, Access-Control-Expose-Headers Mcp-Session-Id, no
+  WWW-Authenticate; serverInfo mcp-server-chart 0.8.x, protocol 2025-03-26.
+- POST /mcp tools/list with `Origin: https://evil.example` -> 200, ACAO `*`, **27 tools**.
+- Host: rebind.evil:3631 + initialize -> **200** (no Host check; DNS rebinding not blocked).
+- OPTIONS /mcp preflight (Origin https://evil.example, Access-Control-Request-Method POST, Request-Headers content-type) -> **204**
+  with ACAO `*`, Allow-Methods `GET,HEAD,PUT,PATCH,POST,DELETE`, Allow-Headers content-type, Expose-Headers Mcp-Session-Id.
+- Content-Type: text/plain simple request -> 406 "Client must accept both application/json and text/event-stream"; with Accept both
+  -> 415 "Unsupported Media Type: Content-Type must be application/json" (so a body is parsed only as JSON, which a browser sends
+  cross-origin after the preflight above is granted).
+- POST /mcp tools/call generate_pie_chart {"data":[{"category":"A","value":10},{"category":"B","value":20}]} with evil Origin,
+  no credential -> **200**, result content text = remote image URL `https://mdn.alipayobjects.com/one_clip/...` + _meta.spec
+  (the local server called the outbound alipay renderer for the foreign page).
+- SIGTERM -> port freed.
+
+PROBE B — `--transport streamable --host 0.0.0.0 --port 3632` (no flags)
+- LISTEN **0.0.0.0:3632**; initialize with evil Origin -> 200 ACAO `*`; Host: rebind.evil:3632 -> 200; text/plain + Accept both
+  -> 415. No warning printed about the open bind.
+
+PROBE C — `--transport sse --port 3633` (default host localhost)
+- LISTEN 127.0.0.1:3633; GET /sse with `Host: rebind.evil:3633` + `Origin: https://evil.example` -> **200 text/event-stream**
+  (stream opened, no 421/403, no CORS header on the stream).
+- OPTIONS /messages from evil Origin -> 200 `Allow: POST` with **no** Access-Control-Allow-Origin (so a browser fetch is blocked,
+  a non-browser client / DNS-rebound page is not); POST /messages without sessionId -> 400 "Missing sessionId parameter"
+  (same with rebind Host); GET / -> 404 express HTML.
+
+VERDICT — finding (low). HTTP is opt-in (default stdio; --host default localhost -> 127.0.0.1; --port default 1122; README documents
+both transport flags), but in streamable mode there is no inbound credential of any kind, CORS is `Access-Control-Allow-Origin: *`
+on actual responses (not just preflight) with the preflight granting any origin, and no Host/Origin guard exists even on the
+loopback bind: any web page the user visits (or a DNS-rebound page) can initialize, list all 27 tools and run `tools/call`
+(e.g. generate_pie_chart, keyless, answered 200) from http://localhost:1122/mcp; with `--host 0.0.0.0` the same is reachable from
+the network. Nothing local is read or written and no secret is reachable (tools only call the outbound alipay renderer), so low,
+same shape as duckduckgo-mcp-server 0.8.0 (finding low). Upstream already knows: antvis/mcp-server-chart#330 (2026-10-15, same
+0.9.10 evidence) was closed not_planned by hustcc as expected design; no new issue opened.

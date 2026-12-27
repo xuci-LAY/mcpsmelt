@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 65,
+ "audited_servers": 66,
  "by_ledger_verdict": {
-  "finding": 12,
+  "finding": 13,
   "by_design": 8,
   "clean": 36,
   "needs_credentials": 8,
@@ -36,6 +36,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "medium",
    "weekly_downloads": 463516
+  },
+  {
+   "server": "@antv/mcp-server-chart",
+   "ecosystem": "npm",
+   "version": "0.9.10",
+   "listen": "127.0.0.1:3631 in the probe (`--transport streamable` is opt-in, default stdio; `--host` default localhost -> loopback, `--port` default 1122, `--endpoint` default /mcp; `--transport sse` likewise, /sse + /messages); with `--host 0.0.0.0 --port 3632` it binds 0.0.0.0:3632 with no warning. README L104-131 documents both HTTP transports.",
+   "auth": "none: no inbound-auth option of any kind (no token flag or env, no OAuth; the only env knobs are VIS_REQUEST_SERVER, SERVICE_ID, DISABLED_TOOLS, all outbound). `initialize` -> 200 application/json (serverInfo mcp-server-chart 0.8.x, protocol 2025-03-26, no WWW-Authenticate); `tools/list` -> 27 tools with no credential; `tools/call generate_pie_chart` answers 200 keyless (returns a remote chart URL).",
+   "host_origin_guard": "none on either bind: plain express app with `app.listen(port, host)`, no Host or Origin check. `Host: rebind.evil:3631` + body -> 200 initialize (loopback) and `Host: rebind.evil:3632` -> 200 on 0.0.0.0; GET /sse with `Host: rebind.evil:3633` + `Origin: https://evil.example` -> 200 text/event-stream.",
+   "cors": "Access-Control-Allow-Origin: * on every streamable response (cors({origin: \"*\", exposedHeaders:[\"Mcp-Session-Id\"]})), including 200 initialize/tools/list/tools/call; OPTIONS /mcp preflight from a foreign Origin -> 204 with ACAO *, Allow-Methods GET,HEAD,PUT,PATCH,POST,DELETE, Allow-Headers content-type. SSE mode has no CORS middleware (OPTIONS /messages -> 200 Allow: POST, no ACAO).",
+   "note": "finding (low): HTTP is opt-in (stdio default; --host default localhost, README documents both transports) but the streamable mode has no inbound credential, CORS is `*` on real responses and the preflight grants any origin, and there is no Host/Origin guard even on loopback: any web page can initialize, list 27 tools and run tools/call (generate_pie_chart answered 200 keyless) against http://localhost:1122/mcp; `--host 0.0.0.0` exposes the same on the network. No local file or secret is reachable (tools only call the outbound renderer), so low. Upstream already reported on 0.9.10 as antvis/mcp-server-chart#330 (2026-10-15) and closed not_planned by hustcc as expected design; no new issue opened. Ledger verdict changed clean -> finding (low)",
+   "evidence": "findings/mcp-server-chart.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 36900
   },
   {
    "server": "duckduckgo-mcp-server",

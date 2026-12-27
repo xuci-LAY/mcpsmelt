@@ -165,7 +165,7 @@ loopback SSRF · canary leak.
 | `twelvelabs-mcp` | 8,063 | 24 | clean (probed) | ships two bins; bare `npx -y twelvelabs-mcp` dies with a `sh` syntax error on `dist/index.js`, `npx -y -p twelvelabs-mcp twelvelabs-mcp-stdio` → 24 tools |
 | `@spacefast/mcp` | 43,962 | 584 | clean (probed) | stdio only |
 | `@freee-mcp` | 36,994 | — | needs credentials (not tested) | exits fatally: `認証情報が設定されていません` — run `freee-mcp configure` to set up credentials |
-| `@antv/mcp-server-chart` | 36,900 | 27 | clean (probed) | stdio only; its negative reply is a log line `❌ Unknown tool: …` |
+| `@antv/mcp-server-chart` | 36,900 | 27 | **finding (low)** | *HTTP is opt-in (`--transport streamable`, `--host` default localhost -> 127.0.0.1:1122, stdio default; README documents both transports) but has no inbound credential, CORS `*` on real responses and its preflight, and no Host/Origin guard even on loopback: any web page can initialize, list 27 tools and run `tools/call` (`generate_pie_chart` answered 200 keyless); `--host 0.0.0.0` exposes the same on the network; no local file or secret reachable. Upstream issue antvis/mcp-server-chart#330 (2026-10-15, same 0.9.10 evidence) closed not_planned as expected design.* |
 | `@hasna/todos` | 33,494 | — | won't start (not tested) | bare `npx -y @hasna/todos` prints a task-CLI manual and never handshakes; no MCP stdio subcommand found in `--help` |
 | `davinci-resolve-mcp` | 18,257 | 37 | clean (probed) | npm bootstrapper for the DaVinci Resolve MCP Server; handshake ok with 37 tools |
 | `@goke/mcp` | 15,638 | — | won't start (not tested) | no `bin` on npm (`could not determine executable to run`) |

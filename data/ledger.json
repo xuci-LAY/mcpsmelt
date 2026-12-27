@@ -4,10 +4,10 @@
   "total_rows": 982,
   "servers": 981,
   "counts": {
-   "clean": 537,
-   "findings": 32,
+   "clean": 536,
+   "findings": 33,
    "findings_medium": 18,
-   "findings_low": 14,
+   "findings_low": 15,
    "by_design": 30,
    "untested": 382,
    "needs_credentials": 178,
@@ -1545,10 +1545,10 @@
    "ecosystem": "npm",
    "weekly_downloads": 36900,
    "tools": 27,
-   "verdict": "clean",
-   "severity": "",
-   "verdict_raw": "clean (probed)",
-   "note": "stdio only; its negative reply is a log line `❌ Unknown tool: …`"
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*HTTP is opt-in (`--transport streamable`, `--host` default localhost -> 127.0.0.1:1122, stdio default; README documents both transports) but has no inbound credential, CORS `*` on real responses and its preflight, and no Host/Origin guard even on loopback: any web page can initialize, list 27 tools and run `tools/call` (`generate_pie_chart` answered 200 keyless); `--host 0.0.0.0` exposes the same on the network; no local file or secret reachable. Upstream issue antvis/mcp-server-chart#330 (2026-10-15, same 0.9.10 evidence) closed not_planned as expected design.*"
   },
   {
    "server": "@hasna/todos",
