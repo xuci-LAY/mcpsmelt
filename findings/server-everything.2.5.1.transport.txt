@@ -1,0 +1,98 @@
+@modelcontextprotocol/server-everything 2.5.1 - transport surface (probed 2026-12-28; supersedes the 2026.8.31 run in findings/server-everything.transport.txt)
+
+Package:     @modelcontextprotocol/server-everything
+Version:     2.5.1 (npm latest; time.modified 2026-12-25T23:47:55Z; engines node >=24; ran on node 22.24.0 without complaint)
+Downloads:   api.npmjs.org last-week 2026-12-20..2026-12-26 = 323,651
+Ledger row:  LEDGER.md L18 (300,865 / 13 tools / clean (probed)); this probe counted 16 tools under the 2025-era stdio/HTTP list
+Install:     npm install --prefix /tmp/c232/i @modelcontextprotocol/server-everything@2.5.1
+             (npm pack without @version pulls a cached 2026.8.31 tarball; always pin the version)
+Bin:         mcp-server-everything -> dist/index.js
+Source read: dist/index.js (launcher), dist/transports/{stdio,sse,streamableHttp,listen,bearer-auth,idle-sessions}.js
+
+What changed since the 2026.8.31 run
+  - 2026.8.31: streamableHttp / sse called app.listen(PORT) with no host -> *:3001, no Host/Origin check, ACAO * on every response
+  - 2.5.1: listen.js (#5371) binds 127.0.0.1 by default (HOST env widens it deliberately); both HTTP transports install the SDK
+    localhostOriginValidation() BEFORE CORS and answer a foreign / null Origin 403; CORS is cors({origin:true}) behind that guard
+    so only localhost origins are reflected (no wildcard); optional bearer via env MCP_AUTH_TOKENS (#5687)
+  - 2026-07-28 protocol era added on /mcp (createMcpHandler per request); the deprecated sse mode is kept and now guarded too
+
+Transport selection
+  node dist/index.js [stdio|sse|streamableHttp]   (first POSITIONAL argument, default stdio)
+  - no argument        -> stdio (launcher prints "Starting default (STDIO) server...")
+  - sse                -> legacy HTTP+SSE (prints: "Warning: the HTTP+SSE transport is deprecated and serves 2025-era clients only. Use streamableHttp ...")
+  - streamableHttp     -> Streamable HTTP (one /mcp endpoint, serves 2025-era sessions and 2026-07-28 requests)
+  - any other arg      -> rc 1, "Unknown transport: <arg>", usage lists stdio / sse / streamableHttp
+  - `--transport http` -> rc 1 "Unknown transport: --transport"; there is no --transport / --port flag, only PORT and HOST env vars
+  - PORT=abc           -> rc 1 RangeError [ERR_SOCKET_BAD_PORT]
+  - HOST=256.1.1.1     -> rc 1 "getaddrinfo ENOTFOUND 256.1.1.1"
+  - PORT default 3001, HOST default 127.0.0.1 (DEFAULT_HOST; no host -> loopback, HOST widens it, e.g. HOST=0.0.0.0)
+  - failed bind -> prints "Failed to start: Port N is already in use on host" / error and exits 1
+
+Streamable HTTP (PORT=3633, default HOST=127.0.0.1)
+  "MCP Streamable HTTP Server listening on 127.0.0.1:3633"
+  - POST /mcp initialize (no Origin, Accept: application/json, text/event-stream)
+      -> 200 text/event-stream, mcp-session-id: <uuid>; result serverInfo Everything Server / protocolVersion 2025-06-18
+      capabilities prompts.listChanged, resources.subscribe/listChanged, logging, tools.listChanged, completions ...
+  - notifications/initialized -> 202
+  - tools/list (with Mcp-Session-Id) -> 200, 16 tools: echo, get-annotated-message, get-env, get-header-params,
+      get-resource-links, get-resource-reference, get-structured-content, get-sum, get-tiny-image,
+      gzip-file-as-resource, trigger-list-changed, trigger-log-messages, trigger-long-running-operation,
+      trigger-resource-update, toggle-simulated-logging, toggle-subscriber-updates
+    (the remaining tools are capability-gated and registered after initialize; prompts/list and resources/list also answer 200)
+  - DELETE /mcp with the session id -> 200; the session id then answers 404 {"code":-32001,"message":"Session not found"}
+  - GET /mcp without a session -> 400 {"code":-32000,"message":"Bad Request: No valid session ID provided"}
+  - GET /mcp with an unknown session -> 404 {"code":-32001,"message":"Session not found"}
+  - POST /mcp without a session, method server/discover -> 400 {"code":-32000,"message":"Bad Request: Server not initialized"} (2025-era path)
+  - POST /other -> 404 Cannot POST /other; GET / -> 404 Cannot GET / (no other routes)
+  - SIGTERM rc -15; SIGINT runs shutdown() and exits 0
+
+  Origin guard (SDK localhostOriginValidation, runs BEFORE routes and CORS; preflights included)
+  - Origin: https://evil.example        -> 403 {"code":-32000,"message":"Invalid Origin: evil.example"}, no CORS headers
+  - Origin: null                        -> 403 "Invalid Origin header: null"
+  - Origin: https://localhost.evil      -> 403 "Invalid Origin: localhost.evil"
+  - Origin: https://127.0.0.1.evil      -> 403 "Invalid Origin: 127.0.0.1.evil"
+  - Origin: http://localhost:9999       -> 200, ACAO: http://localhost:9999   (hostname-only, PORT-AGNOSTIC)
+  - Origin: http://[::1]:9999           -> 200, ACAO: http://[::1]:9999
+  - OPTIONS /mcp preflight from evil    -> 403 (no ACAO)
+  - OPTIONS /mcp preflight from http://localhost:3000 -> 204, ACAO: http://localhost:3000
+  - Host: rebind.evil (no Origin)       -> 200 streamable session, no Origin/CORS header in reply
+      (guard checks Origin only, never Host; a non-browser client sends no Origin and passes - same as the SDK default)
+  - CORS middleware is cors({origin:true}) but only reached after the Origin guard, so only localhost origins are reflected
+
+  0.0.0.0 bind (HOST=0.0.0.0 PORT=3635)
+  - POST /mcp initialize no Origin      -> 200 (documented deliberate widening: listen.js comment cites containers + #5371)
+  - POST /mcp Origin https://evil.example -> 403 Invalid Origin: evil.example
+  - No inbound credential by default: any local process or LAN host (non-browser) that reaches the port gets initialize + tools
+
+  Optional bearer (MCP_AUTH_TOKENS="alice:<16+ char token>" [,bob:<token>]; SHA-256 digests kept, malformed entry stops start)
+  - POST /mcp no Authorization          -> 401 {"error":"invalid_token","error_description":"Missing Authorization header"}
+  - wrong bearer                        -> 401 "Unknown token"
+  - right bearer                        -> 200 text/event-stream, session id issued
+  - right bearer + Origin evil          -> 403 Invalid Origin: evil.example (Origin guard still first)
+  - right bearer + Host: rebind.evil    -> 200 (Host never checked)
+  - tokens bind a 2025-era session to its principal (another principal's session id -> 404); idle sessions evicted after SESSION_IDLE_TIMEOUT_MILLIS
+  - OFF unless MCP_AUTH_TOKENS is set; no OAuth metadata, no scopes, no expiry
+  - MCP_AUTH_TOKENS is wired ONLY into streamableHttp.js createApp
+
+SSE (PORT=3634, deprecated opt-in, default HOST=127.0.0.1)
+  "Warning: the HTTP+SSE transport is deprecated ..." ; "Server is running on 127.0.0.1:3634"
+  - GET /sse -> 200 text/event-stream, first event: event: endpoint / data: /message?sessionId=<uuid>
+  - POST /message?sessionId=<uuid> {"jsonrpc":"2.0","id":1,"method":"initialize",...} -> 202 Accepted; the stream then
+      emits event: message / data: {"result":{"protocolVersion":"2025-06-18","capabilities":...}}
+  - Closing the GET /sse stream drops the session; a later POST /message for that id -> 404 Session not found
+  - POST /message with no sessionId -> 400 "Bad Request: sessionId query parameter is required"; unknown -> 404 Session not found
+  - GET /sse with Origin: https://evil.example -> 403 Invalid Origin: evil.example
+  - OPTIONS /sse preflight from evil -> 403
+  - POST /message?sessionId=x with Origin: https://evil.example -> 403 Invalid Origin: evil.example
+  - GET /sse with MCP_AUTH_TOKENS set and NO Authorization -> 200: the SSE app never calls parseAuthTokens / requireBearerToken
+      (optional bearer covers only the default Streamable HTTP transport; SSE is loopback-by-default and Origin-guarded)
+  - GET / -> 404 Cannot GET /
+
+stdio (no argument)
+  "Starting default (STDIO) server..." ; one server per connection via SDK serveStdio; 2025-era initialize or 2026-07-28 server/discover accepted, era picked by first message
+
+Verdict: clean. Explicit opt-in transports, loopback by default (HOST is a deliberate documented widening), foreign/null
+Origin refused 403 on both HTTP transports before CORS and before preflights, Host header not checked (same shape as the
+other SDK localhostOriginValidation servers), no credential unless MCP_AUTH_TOKENS is set (then every /mcp request needs a
+bearer and sessions are bound to the principal), no defect reported. Noted without a finding: deprecated sse path ignores
+MCP_AUTH_TOKENS; ledger row still records 13 tools / 300,865 downloads while 2.5.1 answers 16 tools in the 2025-era list.
