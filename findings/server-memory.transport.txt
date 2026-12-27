@@ -1,0 +1,39 @@
+# @modelcontextprotocol/server-memory 2.2.4 (npm) — transport-surface check, 2026-12-28 (shift 230)
+# install: npm i @modelcontextprotocol/server-memory@2.2.4 (in /tmp/c230/i; got @modelcontextprotocol/node 2.1.3, @modelcontextprotocol/server 2.6.0)
+#   bin `mcp-server-memory` -> dist/index.js (+ dist/http.js, dist/version.js). Published 2026-12-18.
+#   NOTE: plain `npm pack @modelcontextprotocol/server-memory` in this VM first returned the old cached 2026.8.31 tarball
+#   (SDK 1.x, stdio-only); registry dist-tags latest = 2.2.4 and `npm pack @modelcontextprotocol/server-memory@2.2.4` is the 2.x build.
+# ledger: existing row (L17) `@modelcontextprotocol/server-memory`, ecosystem npm, weekly_downloads empty ("—"), 9 tools, clean (probed)
+#   api.npmjs.org last-week 2026-12-20..26 = 207,507
+# static: dist/index.js serveStdio default; run() reads --transport; TRANSPORTS = ["stdio","streamable-http"];
+#   dist/http.js: createMcpHandler + toNodeHandler + localhostOriginValidation() from @modelcontextprotocol/node;
+#   DEFAULT_HOST 127.0.0.1, DEFAULT_PORT 3001, MCP_PATH /mcp; README "Streamable HTTP" section (L169-197) documents --transport streamable-http.
+# CLI errors (exit 1, `Fatal error running server: ...`):
+#   --transport bogus            -> Unknown transport "bogus": expected stdio or streamable-http
+#   --transport (no value)       -> --transport needs a value: stdio or streamable-http
+#   --transport=streamable-http PORT=abc -> Invalid PORT "abc": expected a whole number from 0 to 65535
+# stdio default (MEMORY_FILE_PATH=/tmp/c230/mem2/memory.jsonl, node 22.24.0):
+#   initialize 0.19 s -> memory-server 2.2.4, protocol 2025-06-18, caps tools(listChanged)+resources(listChanged,subscribe); tools/list 9;
+#   ss -ltnp / ss -lxnp on pid -> none; stdin EOF -> exit 0; stderr "Knowledge Graph MCP Server running on stdio"
+# HTTP default bind (no HOST/PORT; MEMORY_FILE_PATH=/tmp/c230/mem/memory.jsonl):
+#   ss -ltnp -> 127.0.0.1:3001
+#   initialize (no Origin, no credential) -> 200 text/event-stream, serverInfo {"name":"memory-server","version":"2.2.4"}, protocol 2025-06-18,
+#     caps tools{listChanged:true} resources{listChanged:true, subscribe:true}; no WWW-Authenticate, no Mcp-Session-Id, no Access-Control-* header
+#   tools/list -> 9 tools: create_entities, create_relations, add_observations, delete_entities, delete_observations, delete_relations,
+#     read_graph, search_nodes, open_nodes
+#   tools/call create_entities (no credential) -> 200, wrote /tmp/c230/mem/memory.jsonl (121 bytes:
+#     {"type":"entity","name":"assay-probe-entity","entityType":"probe","observations":["written with no inbound credential"]});
+#     tools/call read_graph -> 200 returns that entity
+#   GET /mcp -> 405 Allow: POST {"code":-32000,"message":"Method not allowed."}; DELETE /mcp -> 405; GET/POST /other -> 404 Not Found;
+#     POST /mcp?x=1 {} -> 400 -32600 "Bad Request: the request body is not a valid JSON-RPC message"; server/discover -> 200 SSE error -32601
+# Origin / Host matrix on 127.0.0.1:3001:
+#   Origin: https://evil.example -> 403 {"code":-32000,"message":"Invalid Origin: evil.example"}
+#   Origin: null                 -> 403 "Invalid Origin header: null"
+#   Origin http://localhost:3000 / http://127.0.0.1:3000 / https://localhost / HTTP://LOCALHOST:99 -> 200; no Origin -> 200
+#   Host: rebind.evil (no Origin) -> 200; Host rebind.evil + Origin localhost -> 200; Origin evil + Host 127.0.0.1:3001 -> 403
+#   OPTIONS Origin evil -> 403; OPTIONS Origin localhost -> 405 Allow: POST; no Access-Control-* on any response
+# HOST=0.0.0.0 PORT=3630 (--transport=streamable-http):
+#   ss -ltnp -> 0.0.0.0:3630; no Origin -> 200; Origin evil -> 403; Origin null -> 403; Host rebind.evil no Origin -> 200 (initialize + tools/list);
+#   Origin http://localhost:3000 -> 200; SIGTERM -> exit 0 (stderr "Knowledge Graph MCP Server running on Streamable HTTP at http://0.0.0.0:3630/mcp")
+# verdict: clean, added to transport_surface.py as row 70 (clean 40). Third official reference server in the same 2.x SDK shape as
+#   server-filesystem 2.6.0 and server-sequential-thinking 2.2.2. No defect reported; ledger verdict stays clean.

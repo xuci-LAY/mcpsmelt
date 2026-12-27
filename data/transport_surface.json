@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 69,
+ "audited_servers": 70,
  "by_ledger_verdict": {
   "finding": 13,
   "by_design": 8,
-  "clean": 39,
+  "clean": 40,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -836,6 +836,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 625
+  },
+  {
+   "server": "@modelcontextprotocol/server-memory",
+   "ecosystem": "npm",
+   "version": "2.2.4",
+   "listen": "127.0.0.1:3001 by default (`--transport streamable-http` is opt-in — added in 2.x `dist/http.js`, #576 — stdio is the default; `HOST`/`PORT` env, defaults `127.0.0.1` and `3001`, endpoint `/mcp`; invalid values exit 1 `Fatal error running server: Unknown transport \"bogus\": expected stdio or streamable-http`, `--transport needs a value: stdio or streamable-http`, `Invalid PORT \"abc\": expected a whole number from 0 to 65535`); with `HOST=0.0.0.0 PORT=3630` it binds `0.0.0.0:3630`. Stateless per request: no `Mcp-Session-Id`, `GET`/`DELETE /mcp` -> 405 `Method not allowed.`, `/other` -> 404, `/mcp?x=1` reaches the handler (400 for an empty JSON-RPC body), `server/discover` -> -32601.",
+   "auth": "none: no inbound-auth option of any kind (no token flag or env, no OAuth). `initialize` -> 200 text/event-stream (serverInfo memory-server 2.2.4, protocol 2025-06-18, capabilities tools + resources with subscribe; no WWW-Authenticate, no session id); `tools/list` -> 9 tools (`create_entities`, `create_relations`, `add_observations`, `delete_*`, `read_graph`, `search_nodes`, `open_nodes`); with no request header `tools/call create_entities` wrote the caller's entity to the `MEMORY_FILE_PATH` JSONL and `read_graph` read it back.",
+   "host_origin_guard": "guard on Origin only (SDK `localhostOriginValidation()` from @modelcontextprotocol/node 2.1.3, wraps only the `Origin` header): `Origin: https://evil.example` -> 403 `{\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32000,\"message\":\"Invalid Origin: evil.example\"},\"id\":null}`, `Origin: null` -> 403 `Invalid Origin header: null`, `Origin: http://localhost:3000` / `https://localhost` / `HTTP://LOCALHOST:99` -> 200, no `Origin` -> 200; OPTIONS preflight from a foreign Origin -> 403, from a localhost Origin -> 405 `Allow: POST`. No `Host` check: `Host: rebind.evil` (no Origin) -> 200 on loopback and on 0.0.0.0, but a browser page always carries the foreign Origin and gets 403. On `HOST=0.0.0.0:3630` the Origin guard still 403s every non-localhost Origin while a non-browser LAN client (no Origin) gets 200.",
+   "cors": "none: no Access-Control-* header on any response (200, 403, 404, 405)",
+   "note": "clean: HTTP is opt-in and off by default (`--transport streamable-http`, added in 2.x; stdio remains the default), the default bind is loopback-only 127.0.0.1:3001, and the SDK `localhostOriginValidation()` guard 403s any foreign or null `Origin` (preflight included) on loopback and on `HOST=0.0.0.0` alike; no CORS header anywhere. No inbound credential and no Host check, so a non-browser client on a widened 0.0.0.0 bind gets 200 (writes included) and a rebound Host alone is not refused; a browser is refused by the Origin check, which is the DNS-rebinding precondition. Third official reference server in the same 2.x SDK shape as the server-filesystem and server-sequential-thinking rows (all clean); ledger row carries no download figure (api.npmjs.org last-week 207,507); no defect reported, ledger verdict stays clean",
+   "evidence": "findings/server-memory.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": null
   },
   {
    "server": "netsapiens-mcp",
