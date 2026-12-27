@@ -1,0 +1,121 @@
+== mcp-clickhouse 0.10.0 transport probe
+date: 2026-12-27 12:08 +08  host: vefaas-x5g3p9dd-8l2fg4vqk2-dco8td01vodm0oeh63o0-sandbox  non-loopback IP: 169.254.115.10
+env: no CLICKHOUSE_HOST / CLICKHOUSE_USER set (starts without ClickHouse credentials)
+
+=== A. CLICKHOUSE_MCP_SERVER_TRANSPORT=http, no auth mode (3419) ===
+process exited on its own: rc=1  listen: (no listener)
+log: 2026-12-27 12:08:15,941 - mcp-clickhouse - INFO - ClickHouse tools registered
+log: File "/tmp/chvenv/bin/mcp-clickhouse", line 10, in <module>
+log: raise ValueError(
+log: ValueError: Authentication is required for HTTP/SSE transports. Configure exactly one of:
+
+=== B. CLICKHOUSE_MCP_AUTH_TOKEN=s3cret, default bind (127.0.0.1:3420) ===
+listen: LISTEN 0      2048       127.0.0.1:3420       0.0.0.0:*
+log: 2026-12-27 12:08:18,277 - mcp-clickhouse - INFO - ClickHouse tools registered
+log: 2026-12-27 12:08:18,285 - mcp-clickhouse - INFO - Authentication enabled for HTTP/SSE transport (static bearer token)
+log: 2026-12-27 12:08:18,286 - mcp-clickhouse - INFO - HTTP transport validation configured for 6 host(s) and 0 browser origin(s)
+log: │ 🖥 Server: mcp-clickhouse, 0.10.0 │
+log: [12/27/26 12:08:18] INFO Starting MCP server transport.py:419
+log: 'mcp-clickhouse' with transport
+log: INFO: Uvicorn running on http://127.0.0.1:3420 (Press CTRL+C to quit)
+POST /mcp no token -> 401 Unauthorized [0 bytes]
+    hdr: www-authenticate=Bearer
+POST /mcp Bearer wrong -> 401 Unauthorized [301 bytes]
+    hdr: www-authenticate=Bearer error="invalid_token", error_description="Authentication failed. The provided bearer token is invalid, expired, o; content-type=application/json
+    body: {"error": "invalid_token", "error_description": "Authentication failed. The provided bearer token is invalid, expired, o
+POST /mcp Bearer s3cret -> 200 OK [786 bytes]
+    hdr: mcp-session-id=2ecc859eab074b98a40103b1a5df8a9f; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true},"extensions":{
+tools/list -> 200 tools=3 empty_desc=0
+    tools: list_databases, list_tables, run_query
+POST /mcp tools/call unknown tool -> 200 OK [139 bytes]
+    hdr: mcp-session-id=2ecc859eab074b98a40103b1a5df8a9f; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":3,"result":{"content":[{"text":"Unknown tool: 'nope_nope'","type":"text"}],"isError":true}} 
+POST /mcp Bearer s3cret + Host rebind.evil.example:3420 -> 421 Misdirected Request [19 bytes]
+    hdr: content-type=text/plain; charset=utf-8
+    body: Invalid Host header
+POST /mcp Bearer s3cret + Host 127.0.0.1.evil.example:3420 -> 421 Misdirected Request [19 bytes]
+    hdr: content-type=text/plain; charset=utf-8
+    body: Invalid Host header
+POST /mcp Bearer s3cret + Origin http://evil.example -> 403 Forbidden [21 bytes]
+    hdr: content-type=text/plain; charset=utf-8
+    body: Invalid Origin header
+POST /mcp Bearer s3cret + Origin null -> 403 Forbidden [21 bytes]
+    hdr: content-type=text/plain; charset=utf-8
+    body: Invalid Origin header
+POST /mcp Bearer s3cret + Origin http://localhost:3000 (allowlist empty) -> 403 Forbidden [21 bytes]
+    hdr: content-type=text/plain; charset=utf-8
+    body: Invalid Origin header
+OPTIONS /mcp Origin http://evil.example + ACRM POST -> 403 Forbidden [21 bytes]
+    hdr: content-type=text/plain; charset=utf-8
+    body: Invalid Origin header
+GET /health -> 503 Service Unavailable [67 bytes]
+    hdr: content-type=text/plain; charset=utf-8
+    body: ERROR. ClickHouse connection failed. Check server logs for details.
+GET /health + Host rebind + Origin evil (exempt route) -> 503 Service Unavailable [67 bytes]
+    hdr: content-type=text/plain; charset=utf-8
+    body: ERROR. ClickHouse connection failed. Check server logs for details.
+GET /mcp no token -> 401 Unauthorized [0 bytes]
+    hdr: www-authenticate=Bearer
+POST /mcp via non-loopback IP 169.254.115.10 -> None ERR:ConnectionRefusedError
+GET /health via non-loopback IP 169.254.115.10 -> None ERR:ConnectionRefusedError
+
+=== C. CLICKHOUSE_MCP_BIND_HOST=0.0.0.0 + token, no CLICKHOUSE_MCP_ALLOWED_HOSTS (3421) ===
+process exited on its own: rc=1  listen: (no listener)
+log: 2026-12-27 12:08:21,515 - mcp-clickhouse - INFO - ClickHouse tools registered
+log: 2026-12-27 12:08:21,524 - mcp-clickhouse - INFO - Authentication enabled for HTTP/SSE transport (static bearer token)
+log: File "/tmp/chvenv/bin/mcp-clickhouse", line 10, in <module>
+log: raise ValueError(
+log: ValueError: CLICKHOUSE_MCP_ALLOWED_HOSTS must contain the public host name or address when CLICKHOUSE_MCP_BIND_HOST is a wildcard address
+
+=== D. CLICKHOUSE_MCP_BIND_HOST=0.0.0.0, port 3422, ALLOWED_HOSTS=localhost,127.0.0.1,169.254.115.10:3422, token s3cret ===
+listen: LISTEN 0      2048         0.0.0.0:3422       0.0.0.0:*
+log: 2026-12-27 12:08:24,156 - mcp-clickhouse - INFO - ClickHouse tools registered
+log: 2026-12-27 12:08:24,165 - mcp-clickhouse - INFO - Authentication enabled for HTTP/SSE transport (static bearer token)
+log: 2026-12-27 12:08:24,166 - mcp-clickhouse - INFO - HTTP transport validation configured for 3 host(s) and 0 browser origin(s)
+log: │ 🖥 Server: mcp-clickhouse, 0.10.0 │
+log: [12/27/26 12:08:24] INFO Starting MCP server transport.py:419
+log: 'mcp-clickhouse' with transport
+log: INFO: Uvicorn running on http://0.0.0.0:3422 (Press CTRL+C to quit)
+POST /mcp via non-loopback IP 169.254.115.10, no token -> 401 Unauthorized [0 bytes]
+    hdr: www-authenticate=Bearer
+POST /mcp via non-loopback IP 169.254.115.10, Bearer s3cret -> 200 OK [786 bytes]
+    hdr: mcp-session-id=b0bc5966edcf49159652eb0a20f211b4; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"
+POST /mcp via non-loopback IP, Bearer s3cret + Host rebind.evil.example:3422 -> 421 Misdirected Request [19 bytes]
+    hdr: content-type=text/plain; charset=utf-8
+    body: Invalid Host header
+POST /mcp via non-loopback IP, Bearer s3cret + Origin http://evil.example -> 403 Forbidden [21 bytes]
+    hdr: content-type=text/plain; charset=utf-8
+    body: Invalid Origin header
+GET /health via non-loopback IP 169.254.115.10 -> 503 Service Unavailable [67 bytes]
+    hdr: content-type=text/plain; charset=utf-8
+    body: ERROR. ClickHouse connection failed. Check server logs for details.
+POST /mcp via loopback, Bearer s3cret (Host 127.0.0.1:3422 allowed) -> 421 Misdirected Request [19 bytes]
+    hdr: content-type=text/plain; charset=utf-8
+    body: Invalid Host header
+
+=== E. 127.0.0.1:3423 + CLICKHOUSE_MCP_AUTH_DISABLED=true ===
+listen: LISTEN 0      2048       127.0.0.1:3423       0.0.0.0:*
+log: 2026-12-27 12:08:27,451 - mcp-clickhouse - INFO - ClickHouse tools registered
+log: 2026-12-27 12:08:27,460 - mcp-clickhouse - WARNING - WARNING: MCP SERVER AUTHENTICATION IS DISABLED
+log: 2026-12-27 12:08:27,460 - mcp-clickhouse - WARNING - Only use this for local development/testing.
+log: 2026-12-27 12:08:27,460 - mcp-clickhouse - WARNING - DO NOT expose to networks.
+log: 2026-12-27 12:08:27,461 - mcp-clickhouse - INFO - HTTP transport validation configured for 6 host(s) and 0 browser origin(s)
+log: │ 🖥 Server: mcp-clickhouse, 0.10.0 │
+log: [12/27/26 12:08:27] INFO Starting MCP server transport.py:419
+log: 'mcp-clickhouse' with transport
+log: INFO: Uvicorn running on http://127.0.0.1:3423 (Press CTRL+C to quit)
+POST /mcp no token -> 200 OK [786 bytes]
+    hdr: mcp-session-id=40489c80243b4bc69f51466f1c0da384; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"to
+POST /mcp + Origin http://evil.example -> 403 Forbidden [21 bytes]
+    hdr: content-type=text/plain; charset=utf-8
+    body: Invalid Origin header
+POST /mcp + Host rebind.evil.example:3423 -> 421 Misdirected Request [19 bytes]
+    hdr: content-type=text/plain; charset=utf-8
+    body: Invalid Host header
+
+total Access-Control-* headers seen on responses: 0
+residual listeners on 3419-3423: 0
+date: 2026-12-27 12:08 +08

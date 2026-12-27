@@ -7,15 +7,15 @@
 
 这两个要求都合理：读者想在文档里看到最小的、能跑起来的 streamable HTTP server。风险在于读者抄走的是什么。无鉴权示例绑在回环地址上并设了防护时没问题；一旦被当成部署配方粘贴，它就和账本里记为 finding 的那些 server 长得一模一样。
 
-## 开出端口的 42 个 server 是什么样
+## 开出端口的 44 个 server 是什么样
 
 `data/transport_surface.json` 为账本里每个在探测中开出端口的 server 记一行，含监听地址、入站鉴权、Host/Origin 防护与 CORS。按该文件计数：
 
 | 属性 | server 数 |
 |---|---|
-| 不要求入站凭据 | 30 / 42（有一个端口从未回应 MCP） |
-| 设有 Host/Origin 防护 | 17 / 42（其中一个拒了 Origin 后直接崩溃；`kubernetes-mcp-server` 只在回环 accept 上查 Host，非回环不查，故不计入；`backlog-mcp-server` 在默认回环绑定上两项都查，但 `--http-host 0.0.0.0` 且不配白名单时两项都丢；`google-mcp-suite` 在回环 `google-mcp-host` 绑定上两项都查，带 token 绑 `0.0.0.0` 后只保留 Origin 检查；`nx-mcp` 0.25.5 在默认回环绑定上两项都查，`--host 0.0.0.0` 后保留 Origin、去掉 Host；`@softeria/ms-365-mcp-server` 0.208.1 只在 `--http` 写明回环 host 时两项都查，文档默认的全网卡绑定两项都不查，故不计入；`mcp-atlassian` 0.25.0 只在回环绑定或设了 ALLOW_GLOBAL_CRED_FALLBACK 时才挂 FastMCP 守卫，默认全网卡绑定不查，故不计入） |
-| 无防护或未记录 | 25 / 42 |
+| 不要求入站凭据 | 31 / 44（有一个端口从未回应 MCP） |
+| 设有 Host/Origin 防护 | 19 / 44（其中一个拒了 Origin 后直接崩溃；`kubernetes-mcp-server` 只在回环 accept 上查 Host，非回环不查，故不计入；`backlog-mcp-server` 在默认回环绑定上两项都查，但 `--http-host 0.0.0.0` 且不配白名单时两项都丢；`google-mcp-suite` 在回环 `google-mcp-host` 绑定上两项都查，带 token 绑 `0.0.0.0` 后只保留 Origin 检查；`nx-mcp` 0.25.5 在默认回环绑定上两项都查，`--host 0.0.0.0` 后保留 Origin、去掉 Host；`@softeria/ms-365-mcp-server` 0.208.1 只在 `--http` 写明回环 host 时两项都查，文档默认的全网卡绑定两项都不查，故不计入；`mcp-atlassian` 0.25.0 只在回环绑定或设了 ALLOW_GLOBAL_CRED_FALLBACK 时才挂 FastMCP 守卫，默认全网卡绑定不查，故不计入；`mcp-grafana` 2.10.0 在默认回环绑定上对重绑定 `Host` 与任何 `Origin` 都回 403，`-address 0.0.0.0` 上仍保留只放行回环的 Host/Origin 白名单；`mcp-clickhouse` 0.10.0 给每个 HTTP/SSE 应用都挂自带 Host/Origin 中间件（421 / 403），在 `CLICKHOUSE_MCP_BIND_HOST=0.0.0.0` + `CLICKHOUSE_MCP_ALLOWED_HOSTS` 下照旧生效） |
+| 无防护或未记录 | 25 / 44 |
 
 四行数据能看出无鉴权示例在真实世界里会变成什么——三个失败的，一个值得抄的：
 
@@ -41,6 +41,8 @@
 - `mcp-atlassian` 0.25.0（PyPI，268,735/周；账本里 stdio 判词 clean；「按请求带凭据」形态）：`--transport streamable-http` 是显式 opt-in，CLI 的 `--host` 默认就是 `0.0.0.0`（端口默认 8000），不带 host 跑起来就绑 `0.0.0.0:3412` 且没有警告——但 `/mcp` 上任何不带 Atlassian 凭据的请求都在传输边界被回 `401` `{"error": "Authentication required: no Atlassian credentials were provided."}`（POST、GET、OPTIONS 都一样），只有显式设了 `ALLOW_GLOBAL_CRED_FALLBACK=true` 才会回退到运维的环境变量凭据。凭据按请求带（`Authorization: Bearer|Token|Basic`、`X-Atlassian-*-Token`/`-Url`、`X-Atlassian-Cloud-Id`）：`Bearer dummy` 能过 `initialize` 与 `tools/list`（98 个工具，0 条空描述），token 由 Atlassian 在第一次工具调用时校验。`0.0.0.0` 绑定下 `Host` 与 `Origin` 都不查（FastMCP 3.4.17 默认只对回环绑定开守卫）；`--host 127.0.0.1 --port 3413` 时重绑 Host → `421 Misdirected Request`、外来 Origin → `403 Forbidden Origin`；设了 `ALLOW_GLOBAL_CRED_FALLBACK=true` 后守卫变成 `auto` + 本地 Origin 白名单（Origin 为 evil/null → `403`，`http://localhost:3000` → `200`，同源 IP → `403`）。任何模式都没有 `Access-Control-*` 头。判 clean：默认绑定下 401 那道门成立。
 - `mcp-grafana` 2.10.0（PyPI，190,978/周；wheel 里是 Go 二进制；账本 stdio 判 clean；「守卫先行」形态）：`-transport streamable-http` 显式 opt-in，`-address` 默认 `localhost:8000` 只绑回环（非回环连接被拒）；自带中间件默认只放行 `-address` 的回环 Host（重绑定 `Host` → `403 forbidden: host not allowed`），Origin 白名单默认为空（任何 `Origin`，连 `http://localhost:3000` 和 `null` 都是 `403 forbidden: origin not allowed`）；回环且无 token 时 `initialize` 与 `tools/list` 200（89 个工具，0 空描述），只打一条 WARN；`-address 0.0.0.0:3416` 绑全网卡但打 ERROR 级 `SECURITY: serving on a non-loopback address with NO caller authentication ... This will become a startup error in a future release`，回环专用 Host 白名单仍把局域网真实 `Host` 回 403（伪造 `Host: localhost:3416` → 200；任何 Origin → 403）；`-server-auth-token` 后每个 `/mcp` 请求都要求 `Authorization: Bearer`（缺失/错误 → 401 + `WWW-Authenticate: Bearer`）；任何模式都没有 CORS 头，`OPTIONS /mcp` → 405 `Allow: POST`。
 
+- `mcp-clickhouse` 0.10.0（PyPI，74,870/周；账本里 stdio 不配 ClickHouse 凭据也判 clean；「不开鉴权就不启动」形态）：`CLICKHOUSE_MCP_SERVER_TRANSPORT=http` 是显式 opt-in，不配鉴权模式就不起 HTTP——没有 `CLICKHOUSE_MCP_AUTH_TOKEN`、没有 `FASTMCP_SERVER_AUTH`、没设 `CLICKHOUSE_MCP_AUTH_DISABLED=true` → exit 1 `ValueError: Authentication is required for HTTP/SSE transports. Configure exactly one of: ...`。绑定默认 `127.0.0.1`（`CLICKHOUSE_MCP_BIND_PORT` 默认 8000；非回环 → 连接被拒）；`CLICKHOUSE_MCP_BIND_HOST=0.0.0.0` 在没配 `CLICKHOUSE_MCP_ALLOWED_HOSTS` 时直接拒绝启动（`ValueError: CLICKHOUSE_MCP_ALLOWED_HOSTS must contain the public host name or address when CLICKHOUSE_MCP_BIND_HOST is a wildcard address`）。配 `CLICKHOUSE_MCP_AUTH_TOKEN=s3cret`：无 token → `401` + `WWW-Authenticate: Bearer`；错 token → `401 invalid_token`；对 token → `200` SSE `initialize`（mcp-clickhouse 0.10.0，协议 2025-06-18）+ `tools/list` 3 个工具（`list_databases`、`list_tables`、`run_query`；未知工具 → `isError: true`）。它自带的 `DNSRebindingProtectionMiddleware` 挂在每个 HTTP/SSE 应用上：重绑定 `Host` → `421 Invalid Host header`，`CLICKHOUSE_MCP_ALLOWED_ORIGINS` 为空（默认）时任何带 `Origin` 的请求 → `403 Invalid Origin header`——`http://evil.example`、`null`、连 `http://localhost:3000` 都拒，带不带 token 都一样。`CLICKHOUSE_MCP_AUTH_DISABLED=true` 会打 `WARNING: MCP SERVER AUTHENTICATION IS DISABLED ... DO NOT expose to networks.`，守卫照旧。任何响应都没有 CORS 头。
+
 
 ## 如果你要写那个示例
 
@@ -48,7 +50,7 @@
 
 1. 片段里绑 `127.0.0.1`，不要写 `0.0.0.0`。
 2. 打开 SDK 的 DNS 重绑定防护，并显式给允许的 hosts 与 origins 列表（Python SDK 里是 `TransportSecuritySettings`，经 transport security 设置传入；代码路径见 `NOTES/bind-address-is-the-policy.md`）。
-3. 如果确实需要绑非回环地址，先要求入站 bearer token —— 42 个里只有 11 个这么做（把 `mcp-teams` 的桥 token 也算上）：`firecrawl-mcp` 与 `@launchdarkly/mcp-server` 在账本里是 `clean`，`@aventurevc/mcp-server` 还对外来 `Origin` 回 403，`@upstash/context7-mcp` 要求带凭据头（只查有没有），但仍然绑所有网卡并带 `Access-Control-Allow-Origin: *`，`netsapiens-mcp` 则在其显式 `MCP_TRANSPORT=http` 模式下对每个 `/mcp` 调用校验真 token，同时绑 `0.0.0.0` 并带通配 CORS，`@azure/mcp` 默认在 `127.0.0.1:5000` 上就要求真 Entra bearer token，`ASPNETCORE_URLS` 放大绑定后依然如此，`freee-mcp` 0.43.0 的部署 bin `freee-remote-mcp` 用 `PORT` 绑所有网卡但每个 `/mcp` 请求都要求 HS256 bearer JWT（`alg=none`/RS256 的 token 回 `500` 而不是 `401`——freee/freee-mcp#559）。
+3. 如果确实需要绑非回环地址，先要求入站 bearer token —— 44 个里只有 12 个这么做（把 `mcp-teams` 的桥 token 也算上）：`firecrawl-mcp` 与 `@launchdarkly/mcp-server` 在账本里是 `clean`，`@aventurevc/mcp-server` 还对外来 `Origin` 回 403，`@upstash/context7-mcp` 要求带凭据头（只查有没有），但仍然绑所有网卡并带 `Access-Control-Allow-Origin: *`，`netsapiens-mcp` 则在其显式 `MCP_TRANSPORT=http` 模式下对每个 `/mcp` 调用校验真 token，同时绑 `0.0.0.0` 并带通配 CORS，`@azure/mcp` 默认在 `127.0.0.1:5000` 上就要求真 Entra bearer token，`ASPNETCORE_URLS` 放大绑定后依然如此，`freee-mcp` 0.43.0 的部署 bin `freee-remote-mcp` 用 `PORT` 绑所有网卡但每个 `/mcp` 请求都要求 HS256 bearer JWT（`alg=none`/RS256 的 token 回 `500` 而不是 `401`——freee/freee-mcp#559）。
 4. 如果就是要做**远程**的、无鉴权的在线示例，请标明：拿到 URL 的任何人都能调用每个工具，仅供阅读，不要照此部署。
 
 同一条规则也适用于把 `--host 0.0.0.0` 写成“让另一台机器连上来的便捷方式”的 README：这个参数改的是策略，不是网络细节。

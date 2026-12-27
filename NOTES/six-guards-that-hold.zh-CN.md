@@ -1,6 +1,6 @@
 # 六个站得住的守卫
 
-`data/transport_surface.json` 里在探测期间开过端口的 43 台 server 中，18 台有 `Host`/`Origin` 守卫，11 台要求入站凭据。大多数两样都没有：43 台里 31 台不要求入站凭据，25 台没有守卫或没有记录。
+`data/transport_surface.json` 里在探测期间开过端口的 44 台 server 中，19 台有 `Host`/`Origin` 守卫，12 台要求入站凭据。大多数两样都没有：44 台里 31 台不要求入站凭据，25 台没有守卫或没有记录。
 
 其中六个 clean 行值得放在一起读：每一家都关上了一扇失败样例留着的门。它们合计约 68.3 万下载/周（683,073）。下面按模式逐条写：探针实际看到了什么，以及它仍然没做什么。可以照抄的是模式，不是整个 server。
 
@@ -21,6 +21,8 @@
 
 后来新增：**`mcp-atlassian` 0.25.0**（PyPI，268,735/周）是「按请求带凭据」的近邻：`--transport streamable-http` 是显式 opt-in，不带 host 就跑 `0.0.0.0:3412` 且没有警告，但 `/mcp` 上任何不带 Atlassian 凭据的请求（POST、GET、OPTIONS）都在传输边界被自己的中间件回 `401` `{"error": "Authentication required: no Atlassian credentials were provided."}`；凭据按请求带（`Authorization: Bearer|Token|Basic`、`X-Atlassian-*-Token`），假 Bearer 能过 `initialize` + `tools/list`（98 个工具），由 Atlassian 在第一次工具调用时校验。Host/Origin：`0.0.0.0` 绑定下不查；`--host 127.0.0.1` 时重绑 Host → `421 Misdirected Request`、外来 Origin → `403 Forbidden Origin`（FastMCP 3.4.17 的 `auto` 守卫）；`ALLOW_GLOBAL_CRED_FALLBACK=true` 会把它切成 `auto` + 本地 Origin 白名单。没有 CORS 头。
 后来新增：**`mcp-grafana` 2.10.0**（PyPI，190,978/周；wheel 里是 Go 二进制）是「守卫先行」的近邻：`-transport streamable-http` 显式 opt-in，`-address` 默认 `localhost:8000` 只绑回环（非回环连接被拒）。起作用的是它自带中间件的两个默认值：`-allowed-origins` 为空，任何带 `Origin` 头的请求都拒（`http://evil.example`、`null`、连 `http://localhost:3000` 都是 `403 forbidden: origin not allowed`）；`-allowed-hosts` 默认是 `-address` 的回环变体，重绑定 `Host` → `403 forbidden: host not allowed`。回环且无 token 时 `initialize` + `tools/list` 200（89 个工具，0 空描述；未知工具 → JSON-RPC `-32602`），只打一条 WARN。`-address 0.0.0.0` 绑全网卡但打 ERROR 级 `SECURITY: serving on a non-loopback address with NO caller authentication ... This will become a startup error in a future release`，回环专用 Host 白名单把局域网客户端的真实 `Host` 回 403（伪造 `Host: localhost` → 200；任何 Origin → 403）。`-server-auth-token` 后每个 `/mcp` 请求都要求 `Authorization: Bearer`（否则 401 + `WWW-Authenticate: Bearer`；`/healthz` 不带 token 仍 200）。任何模式都没有 CORS 头；`OPTIONS /mcp` → `405 Allow: POST`。
+后来新增：**`mcp-clickhouse` 0.10.0**（PyPI，74,870/周）是「不开鉴权就不启动」的近邻：`CLICKHOUSE_MCP_SERVER_TRANSPORT=http` 是显式 opt-in，没设 `CLICKHOUSE_MCP_AUTH_TOKEN`、`FASTMCP_SERVER_AUTH` 或 `CLICKHOUSE_MCP_AUTH_DISABLED=true` 就 exit 1 `ValueError: Authentication is required for HTTP/SSE transports. Configure exactly one of: ...`；绑定默认 `127.0.0.1`，`CLICKHOUSE_MCP_BIND_HOST=0.0.0.0` 没配 `CLICKHOUSE_MCP_ALLOWED_HOSTS` 点名公网 host 就拒绝启动。配了静态 token 后每个 `/mcp` 请求都要 `Authorization: Bearer`（否则 `401` + `WWW-Authenticate: Bearer`；带上可 `initialize` + `tools/list` 3 个工具），自带的 `DNSRebindingProtectionMiddleware` 挂在每个 HTTP/SSE 应用上：重绑定 `Host` → `421 Invalid Host header`，`CLICKHOUSE_MCP_ALLOWED_ORIGINS` 为空（默认）时任何带 `Origin` 的请求 → `403 Invalid Origin header`。没有 CORS 头。证据：`findings/mcp-clickhouse.transport.txt`、`.guard.py`。
+
 后来新增：**`@softeria/ms-365-mcp-server` 0.208.1**（npm，110,250/周）是 OAuth 形态的近邻：`--http` 是显式 opt-in，不带 `Authorization` 头的 `/mcp` 请求一律 `401` + `WWW-Authenticate: Bearer resource_metadata=...`，CORS 是固定的 `http://localhost:3000`（从不是 `*`）。它没进这份名单的原因是守卫：`Host` 与 `Origin` 白名单只在 `--http` 写明回环 host 时才挂上（`403 Invalid Host` / `Invalid Origin`，含 `Origin: null`）；文档默认（`--http 3000`，全网卡）两项都不查、也没有警告；bearer 门本身只查有没有——任意非 JWT 字符串都能过 `initialize` 与 `tools/list`（196 个工具），第一次数据调用由 Microsoft Graph 拒绝并包装成 `401` challenge。证据：`findings/ms-365-mcp-server.transport.txt`、`.guard.py`。
 
 ## 1. `dbt-mcp` —— 回环 + SDK 守卫

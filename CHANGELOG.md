@@ -6,7 +6,25 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
-## Unreleased — 2026-12-27
+- **Transport audit 43 → 44 servers — `mcp-clickhouse` 0.10.0 (PyPI, 74,870/week) added.** The ledger row is
+  `clean` on stdio without ClickHouse credentials (3 tools). HTTP is opt-in (`CLICKHOUSE_MCP_SERVER_TRANSPORT=http`) and
+  fails closed: with no `CLICKHOUSE_MCP_AUTH_TOKEN`, no `FASTMCP_SERVER_AUTH` and no `CLICKHOUSE_MCP_AUTH_DISABLED=true`
+  the process exits 1 with `ValueError: Authentication is required for HTTP/SSE transports. Configure exactly one of: ...`.
+  The bind defaults to `127.0.0.1` (`CLICKHOUSE_MCP_BIND_PORT` 8000; non-loopback → connection refused), and
+  `CLICKHOUSE_MCP_BIND_HOST=0.0.0.0` refuses to start until `CLICKHOUSE_MCP_ALLOWED_HOSTS` names the public host. With
+  `CLICKHOUSE_MCP_AUTH_TOKEN=s3cret`: no token → `401` + `WWW-Authenticate: Bearer`; wrong token → `401 invalid_token`;
+  right token → `200` SSE `initialize` (mcp-clickhouse 0.10.0, protocol 2025-06-18) and `tools/list` 3 tools
+  (`list_databases`, `list_tables`, `run_query`; unknown tool → JSON-RPC error object `isError: true`). Its own
+  `DNSRebindingProtectionMiddleware` is on for every HTTP/SSE app: a Host outside `CLICKHOUSE_MCP_ALLOWED_HOSTS` → `421
+  Invalid Host header`, and any request carrying an `Origin` → `403 Invalid Origin header` while
+  `CLICKHOUSE_MCP_ALLOWED_ORIGINS` is empty (the default) — `http://evil.example`, `null` and `http://localhost:3000`
+  alike, token or not; entries match the full host:port (`host:*` form supported); `GET /health` is exempt (503 without a
+  database). `CLICKHOUSE_MCP_AUTH_DISABLED=true` logs `WARNING: MCP SERVER AUTHENTICATION IS DISABLED ... DO NOT expose to
+  networks.` and still keeps the guard. No `Access-Control-*` header anywhere. Recorded as clean, not reported. Counts:
+  44 servers (finding 9, by_design 8, clean 18, needs_credentials 8, timeout 1); 31 of 44 require no inbound credential;
+  19 carry a Host/Origin guard, 25 do not; 27 of 44 can listen on all interfaces in some mode and 9 of those keep their
+  own allowlist. Also fixes stale zh counts in `NOTES/zero-auth-is-a-demo.zh-CN.md` (30/42 → 31/44 etc.) and the en
+  header of `NOTES/six-guards-that-hold.md` (42 → 44). Evidence: `findings/mcp-clickhouse.transport.txt`, `.guard.py`.
 
 - **Transport audit 42 → 43 servers — `mcp-grafana` 2.10.0 (PyPI, 190,978/week) added.** A Go binary inside the
   wheel; the ledger row is `clean` on stdio without a Grafana URL. HTTP is opt-in (`-transport streamable-http`) and
