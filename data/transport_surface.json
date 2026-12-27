@@ -1,11 +1,11 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 38,
+ "audited_servers": 39,
  "by_ledger_verdict": {
   "finding": 9,
   "by_design": 8,
   "clean": 13,
-  "needs_credentials": 7,
+  "needs_credentials": 8,
   "timeout": 1
  },
  "note": "Transport exposure is judged against what the server told the user it would do. A gateway that documents listening on every interface is by_design here; a loopback-only tool that accepts a foreign Host header is a finding.",
@@ -514,6 +514,20 @@
    "ledger_verdict": "needs_credentials",
    "ledger_severity": null,
    "weekly_downloads": 9950
+  },
+  {
+   "server": "obsidian-mcp-server",
+   "ecosystem": "npm",
+   "version": "3.1.5",
+   "listen": "127.0.0.1:3404 in the probe (`MCP_TRANSPORT_TYPE=http` is opt-in, default transport stdio; `MCP_HTTP_HOST` default 127.0.0.1, `MCP_HTTP_PORT` default 3010; the non-loopback IP 169.254.115.13:3404 -> connection refused); `MCP_HTTP_HOST=0.0.0.0` binds all interfaces and then answers the non-loopback IP (still with auth off)",
+   "auth": "none (`MCP_AUTH_MODE` unset defaults to none: log `Authentication is disabled; MCP endpoint is unprotected`; POST /mcp with no Authorization header -> 200 text/event-stream initialize, serverInfo @cyanheads/mcp-ts-core 0.8.18, protocol 2025-06-18; tools/list -> 12 tools, 0 empty descriptions, the command-palette pair obsidian_list_commands / obsidian_execute_command is opt-in via OBSIDIAN_ENABLE_COMMANDS=true and then 14; unknown tool -> isError:true text `MCP error -32602: Tool no_such_tool not found`; `MCP_AUTH_MODE=jwt` without `MCP_AUTH_SECRET_KEY` refuses to start, exit 1)",
+   "host_origin_guard": "guard (loopback-only Origin regex in @cyanheads/mcp-ts-core 0.8.18): foreign Origin http://evil.example and http://localhost.evil.example -> 403 `Invalid origin. DNS rebinding protection.`; loopback Origins http://localhost:3404 and http://127.0.0.1:3404 -> 200; the Origin guard still holds on the MCP_HTTP_HOST=0.0.0.0 bind; the Host header is not checked: rebound Host rebind.evil.example:3404 with no Origin -> 200 initialize (on 127.0.0.1 and on the non-loopback IP); `MCP_ALLOWED_ORIGINS=*` disables the Origin guard with a startup warning",
+   "cors": "Access-Control-Allow-Origin: * on every response by default (wildcard CORS fallback when MCP_ALLOWED_ORIGINS is unset, warned at startup), including /healthz and the 403 Origin rejections; OPTIONS preflight -> 204 with ACAO * and allow-headers Content-Type, Authorization, Mcp-Session-Id, MCP-Protocol-Version",
+   "note": "a clean default from a reusable framework: HTTP is opt-in and binds 127.0.0.1:3010, and the core 403s foreign browser Origins (loopback-only fallback). Gaps: the Host header is never validated, wildcard ACAO rides on the 403s too, and an explicit MCP_HTTP_HOST=0.0.0.0 starts with auth off and only log lines (`Authentication is disabled; MCP endpoint is unprotected`); `/`, /healthz, /.well-known/mcp.json and the protected-resource metadata are open and advertise the framework name rather than the server; the ledger row stays needs_credentials because the stdio default exits 1 without OBSIDIAN_API_KEY",
+   "evidence": "findings/obsidian-mcp-server.transport.txt, findings/obsidian-mcp-server.guard.py",
+   "ledger_verdict": "needs_credentials",
+   "ledger_severity": null,
+   "weekly_downloads": 9289
   },
   {
    "server": "shadcn-mcp",

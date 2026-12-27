@@ -6,6 +6,23 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
+- **Transport audit 38 → 39 servers — `obsidian-mcp-server` 3.1.5 (npm, 9,289/week) added.** The
+  ledger row says `needs_credentials` (the stdio default exits 1 without `OBSIDIAN_API_KEY`), and
+  the README documents a second, opt-in Streamable HTTP transport (`MCP_TRANSPORT_TYPE=http`, built
+  on `@cyanheads/mcp-ts-core` 0.8.18). In HTTP mode with `MCP_AUTH_MODE` unset (default `none`) it
+  binds `127.0.0.1:3404` in the probe (default `MCP_HTTP_HOST` `127.0.0.1`, `MCP_HTTP_PORT` 3010;
+  non-loopback → connection refused) and answers `initialize` + `tools/list` (12 tools, 0 empty
+  descriptions; the command-palette pair is opt-in via `OBSIDIAN_ENABLE_COMMANDS=true`, then 14)
+  with no credential; unknown tool → `isError:true` text `MCP error -32602`. A foreign `Origin` →
+  `403 Invalid origin. DNS rebinding protection.` (loopback origins only; still enforced on
+  `MCP_HTTP_HOST=0.0.0.0`), but the `Host` header is never checked (rebound Host → `200`), the
+  default wildcard `Access-Control-Allow-Origin: *` rides on the 403s too, `MCP_HTTP_HOST=0.0.0.0`
+  starts with auth off and only log lines, `MCP_AUTH_MODE=jwt` without `MCP_AUTH_SECRET_KEY` refuses
+  to start (exit 1), and `MCP_ALLOWED_ORIGINS=*` disables the Origin guard with a warning. Counts:
+  39 servers (finding 9, by_design 8, clean 13, needs_credentials 8, timeout 1); 29 of 39 require
+  no inbound credential; 16 carry a Host/Origin guard, 23 do not; 22 of 39 can listen on all
+  interfaces in some mode and 6 of those keep their own allowlist. Evidence:
+  `findings/obsidian-mcp-server.transport.txt`, `.guard.py`.
 - **Transport audit 37 → 38 servers — `@scavio/mcp-server` 0.147.1 (npm, 9,950/week) added.** The
   ledger row says `needs_credentials` (the stdio default exits with `SCAVIO_API_KEY is required for
   stdio transport`). The package also has an opt-in HTTP transport (`TRANSPORT=http`; `PORT` only —

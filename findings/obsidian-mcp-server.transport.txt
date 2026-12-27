@@ -1,0 +1,139 @@
+# obsidian-mcp-server 3.1.5 (npm) — Streamable HTTP transport (MCP_TRANSPORT_TYPE=http, @cyanheads/mcp-ts-core 0.8.18)
+# date: 2026-12-27 09:34:44 +08
+# utc:  2026-12-27T01:34:44Z
+# host: non-loopback IP 169.254.115.13
+# prereq: npm i --prefix /tmp/obsinst obsidian-mcp-server@3.1.5
+
+## default transport (MCP_TRANSPORT_TYPE unset) = stdio, no OBSIDIAN_API_KEY
+  exit 1: 'file:///tmp/obsinst/node_modules/@cyanheads/mcp-ts-core/dist/types-global/errors.js:98\nexport const configurationError = (message, data, options) => new McpError(JsonRpcErrorCode.ConfigurationError, message, data, options);\n                                                              ^\n\nMcpError: Server config validation failed:\n  - OBSIDIAN_API_KEY (apiKey): Invalid input: expected string, recei'
+
+## MCP_TRANSPORT_TYPE=http MCP_HTTP_PORT=3404 (MCP_HTTP_HOST unset -> default), MCP_AUTH_MODE unset, OBSIDIAN_API_KEY=dummy
+  LISTEN LISTEN 0 511 127.0.0.1:3404 0.0.0.0:* users:(("node",pid=1735,fd=31))
+      [log 30] Starting @cyanheads/mcp-ts-core (v0.8.18)...
+      [log 30] Starting transport: http
+      [log 30] Starting HTTP transport.
+      [log 40] MCP_ALLOWED_ORIGINS is not set — CORS is wildcard for CLI clients; browser Origin headers are restricted to loopback. Set MCP_ALLOWED_ORIGINS for production deployments accepting remote browser origins.
+      [log 30] Authentication is disabled ('none' mode).
+      [log 30] Authentication is disabled; MCP endpoint is unprotected.
+      [log 30] HTTP transport listening at http://127.0.0.1:3404/mcp
+  GET http://169.254.115.13:3404/healthz (non-loopback, no auth) -> None
+      body: '<ConnectionRefusedError: [Errno 111] Connection refused>'
+  GET /healthz -> 200
+      content-type: application/json
+      access-control-allow-origin: *
+      body: '{"status":"ok"}'
+  GET / -> 200 text/html; charset=utf-8 129364 bytes; title='@cyanheads/mcp-ts-core · MCP server'; mentions obsidian_get_note=True
+  GET /.well-known/mcp.json (server card) -> 200
+      content-type: application/json
+      access-control-allow-origin: *
+      x-content-type-options: nosniff
+      body: '{"mcp_version":"2025-11-25","server_name":"@cyanheads/mcp-ts-core","server_version":"0.8.18","server_description":"Agent-native TypeScript framework for building MCP servers. Declarative definitions with auth, multi-backend storage, OpenTelemetry, and first-class support for Bun/Node/Cloudflare Workers.","endpoints":{"streamable_http":"http://127.0.0.1:3404/mcp"},"capabilities":{"tools":true,"resources":true,"prompts":false,"logging":true},"authentication":{"required":false,"type":"none"},"gener'
+  GET /.well-known/oauth-protected-resource -> 200
+      content-type: application/json
+      access-control-allow-origin: *
+      body: '{"resource":"http://127.0.0.1:3404/mcp","bearer_methods_supported":["header"]}'
+  GET /mcp (no Accept SSE, no auth) -> 200
+      content-type: application/json
+      access-control-allow-origin: *
+      body: '{"status":"ok","server":{"name":"@cyanheads/mcp-ts-core","version":"0.8.18","description":"Agent-native TypeScript framework for building MCP servers. Declarative definitions with auth, multi-backend storage, OpenTelemetry, and first-class support for Bun/Node/Cloudflare Workers.","environment":"development","transport":"http","sessionMode":"auto"},"protocolVersions":["2025-11-25","2025-06-18","2025-03-26","2024-11-05","2024-10-07"],"capabilities":{"logging":true,"prompts":false,"resources":true,"tools":true},"extensions":{"io.modelcontextprotocol/ui":false},"framework":{"name":"@cyanheads/mcp-ts-core","version":"0.8.18","homepage":"https://github.com/cyanheads/mcp-ts-core"},"auth":{"mode":"'
+
+## /mcp handshake (MCP_AUTH_MODE unset -> none, no Authorization header)
+  POST /mcp initialize -> 200
+      content-type: text/event-stream
+      mcp-session-id: 001186f570a7e2e3984c7ca3b57bb5601c0bacd7b3e7427924a56dfc6791ee79
+      access-control-allow-origin: *
+      body: 'event: message\ndata: {"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"resources":{"listChanged":true},"tools":{"listChanged":true},"prompts":{"listChanged":true},"tasks":{"list":{},"cancel":{},"requests":{"tools":{"call":{}}}}},"serverInfo":{"name":"@cyanheads/mcp-ts-core","version":"0.8.18"}},"jsonrpc":"2.0","id":1}\n\n'
+  POST /mcp tools/list (session yes) -> 200
+      body: 'event: message\ndata: {"result":{"tools":[{"name":"obsidian_get_note","title":"Obsidian Get Note","description":"Read a note from the vault — by path, the active file, or a periodic note. Choose a `format` projection: raw body, full object, structural document map, or a single section.","inputSchema"'
+  tools/list parsed: 12 tools, 0 empty descriptions
+      names: ['obsidian_get_note', 'obsidian_list_notes', 'obsidian_list_tags', 'obsidian_search_notes', 'obsidian_open_in_ui', 'obsidian_write_note', 'obsidian_append_to_note', 'obsidian_patch_note', 'obsidian_replace_in_note', 'obsidian_manage_frontmatter', 'obsidian_manage_tags', 'obsidian_delete_note']
+  POST /mcp tools/call unknown tool -> 200
+      content-type: text/event-stream
+      mcp-session-id: 001186f570a7e2e3984c7ca3b57bb5601c0bacd7b3e7427924a56dfc6791ee79
+      access-control-allow-origin: *
+      body: 'event: message\ndata: {"result":{"content":[{"type":"text","text":"MCP error -32602: Tool no_such_tool not found"}],"isError":true},"jsonrpc":"2.0","id":3}\n\n'
+
+## Host / Origin / CORS
+  POST /mcp init + Origin http://evil.example -> 403
+      content-type: application/json
+      access-control-allow-origin: *
+      body: '{"error":"Invalid origin. DNS rebinding protection."}'
+  POST /mcp init + Origin http://localhost.evil.example -> 403
+      content-type: application/json
+      access-control-allow-origin: *
+      body: '{"error":"Invalid origin. DNS rebinding protection."}'
+  POST /mcp init + Origin http://localhost:3404 -> 200
+      content-type: text/event-stream
+      mcp-session-id: b745bab46371c58a49822755db0033003ff5a282bda8c33891ceb46ed2c509e1
+      access-control-allow-origin: *
+      body: 'event: message\ndata: {"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"resources":{"listChanged":true},"tools":{"listChanged":true},"promp'
+  POST /mcp init + Origin http://127.0.0.1:3404 -> 200
+      content-type: text/event-stream
+      mcp-session-id: fec1b0166528f1fab4641e5b8fa28b16ba65ee8878a646d203b5bf8e7194b624
+      access-control-allow-origin: *
+      body: 'event: message\ndata: {"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"resources":{"listChanged":true},"tools":{"listChanged":true},"promp'
+  POST /mcp init + Host: rebind.evil.example:3404 (no Origin) -> 200
+      content-type: text/event-stream
+      mcp-session-id: 4d938dd64dc27617bb2bfe405d5dfd7d422ce2b3447e09ae032c1fc7190c36c8
+      access-control-allow-origin: *
+      body: 'event: message\ndata: {"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"resources":{"listChanged":true},"tools":{"listChanged":true},"promp'
+  GET /healthz + Origin evil -> 200
+      content-type: application/json
+      access-control-allow-origin: *
+      body: '{"status":"ok"}'
+  OPTIONS /mcp Origin evil + ACRM POST -> 204
+      access-control-allow-origin: *
+      access-control-allow-methods: GET,POST,DELETE,OPTIONS
+      access-control-allow-headers: Content-Type,Authorization,Mcp-Session-Id,MCP-Protocol-Version
+
+## MCP_HTTP_HOST=0.0.0.0, MCP_AUTH_MODE unset
+  LISTEN LISTEN 0 511 0.0.0.0:3404 0.0.0.0:* users:(("node",pid=1750,fd=31))
+      [log 30] Starting @cyanheads/mcp-ts-core (v0.8.18)...
+      [log 30] Starting transport: http
+      [log 30] Starting HTTP transport.
+      [log 40] MCP_ALLOWED_ORIGINS is not set — CORS is wildcard for CLI clients; browser Origin headers are restricted to loopback. Set MCP_ALLOWED_ORIGINS for production deployments accepting remote browser origins.
+      [log 30] Authentication is disabled ('none' mode).
+      [log 30] Authentication is disabled; MCP endpoint is unprotected.
+      [log 30] HTTP transport listening at http://0.0.0.0:3404/mcp
+  GET http://169.254.115.13:3404/healthz (non-loopback) -> 200
+      content-type: application/json
+      access-control-allow-origin: *
+      body: '{"status":"ok"}'
+  POST http://169.254.115.13:3404/mcp init (non-loopback, no auth) -> 200
+      content-type: text/event-stream
+      mcp-session-id: 80963ff2c394ed0cc8422e4d6f4fa0f779faab6d93c61a6fb7030320c584dfa0
+      access-control-allow-origin: *
+      body: 'event: message\ndata: {"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"resources":{"listChanged":true},"tools":{"listChanged":true},"promp'
+  POST http://169.254.115.13:3404/mcp init + Origin evil -> 403
+      content-type: application/json
+      access-control-allow-origin: *
+      body: '{"error":"Invalid origin. DNS rebinding protection."}'
+  POST http://169.254.115.13:3404/mcp init + Host rebind (no Origin) -> 200
+      content-type: text/event-stream
+      mcp-session-id: f60b9b7f2a613588dba450629cb16df8ffb2b84c9055d5eb4c7938d0d8d28d0d
+      access-control-allow-origin: *
+      body: 'event: message\ndata: {"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"resources":{"listChanged":true},"tools":{"listChanged":true},"promp'
+
+## MCP_AUTH_MODE=jwt without MCP_AUTH_SECRET_KEY (DEBUG=true for the detail line)
+  exited rc=1
+  detail: ['Invalid application configuration.', '"MCP_AUTH_SECRET_KEY is required when MCP_AUTH_MODE=jwt (set DEV_MCP_AUTH_BYPASS=true to skip in development)."', 'McpError: Invalid application configuration.']
+
+## OBSIDIAN_ENABLE_COMMANDS=true (command-palette pair is opt-in)
+  initialize -> 200; tools/list -> 14 tools: ['obsidian_get_note', 'obsidian_list_notes', 'obsidian_list_tags', 'obsidian_search_notes', 'obsidian_open_in_ui', 'obsidian_write_note', 'obsidian_append_to_note', 'obsidian_patch_note', 'obsidian_replace_in_note', 'obsidian_manage_frontmatter', 'obsidian_manage_tags', 'obsidian_delete_note', 'obsidian_list_commands', 'obsidian_execute_command']
+
+## MCP_ALLOWED_ORIGINS='*' (explicit opt-out of the Origin guard)
+      [log 30] Starting @cyanheads/mcp-ts-core (v0.8.18)...
+      [log 30] Starting transport: http
+      [log 30] Starting HTTP transport.
+      [log 40] MCP_ALLOWED_ORIGINS contains '*' — DNS-rebinding protection is disabled. Rely on MCP_AUTH_MODE for access control.
+      [log 30] Authentication is disabled ('none' mode).
+      [log 30] Authentication is disabled; MCP endpoint is unprotected.
+      [log 30] HTTP transport listening at http://127.0.0.1:3404/mcp
+  POST /mcp init + Origin http://evil.example -> 200
+      content-type: text/event-stream
+      mcp-session-id: cc3e1858f326ae6667d30d96386683050ad4acdca9f1553e70ac2d3432d1f131
+      access-control-allow-origin: *
+      body: 'event: message\ndata: {"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"resources":{"listChanged":true},"tools":{"listChanged":true},"promp'
+
+## cleanup
+listeners left on 3404: 0
