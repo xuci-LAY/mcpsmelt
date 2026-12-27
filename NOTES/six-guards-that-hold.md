@@ -1,6 +1,6 @@
 # Six guards that hold
 
-Across the 55 servers in `data/transport_surface.json` that opened a port during probing, 28 enforce a `Host`/`Origin` guard and 16 require an inbound credential. Most do neither: 38 of the 55 ask for no inbound credential, and 27 have no guard or none recorded.
+Across the 56 servers in `data/transport_surface.json` that opened a port during probing, 29 enforce a `Host`/`Origin` guard and 16 require an inbound credential. Most do neither: 39 of the 56 ask for no inbound credential, and 27 have no guard or none recorded.
 
 Six of the clean rows are worth reading as a set, because each one closes a door the failures leave open. Together they carry 683,073 weekly downloads. Copy the pattern; each entry says what the probe actually saw and what the server still does not do.
 

@@ -1,0 +1,70 @@
+freecad-mcp 0.1.35 (PyPI freecad-mcp, 23,126/week) - transport surface probe
+date: 2026-12-27 (CST) / host 169.254.119.204 (packaged from public index, no FreeCAD installed)
+install: uv venv /tmp/c208/v && uv pip install --python /tmp/c208/v/bin/python freecad-mcp
+
+CLI (--help):
+  --transport {stdio,streamable-http,sse}  default stdio
+  --listen-host (default 127.0.0.1)   --listen-port (default 8000)
+  --listen-token / FREECAD_MCP_LISTEN_TOKEN   --allowed-host HOST[:PORT] (repeatable)
+  --allow-insecure-remote   --auth-token / FREECAD_MCP_TOKEN (outbound FreeCAD RPC)   --restricted
+  HttpTransport docstring: "Refusing to listen on non-loopback address ... without a token"
+  except --allow-insecure-remote; also supports SSE transport.
+  Stack: starlette + uvicorn + mcp.server.transport_security TransportSecuritySettings
+  (enable_dns_rebinding_protection=True, allowed_hosts, allowed_origins).
+
+PROBE 1 - default loopback (--transport streamable-http --listen-port 3581):
+  ss: LISTEN 127.0.0.1:3581   (loopback only)
+  GET / -> 404
+  POST /mcp initialize (Host 127.0.0.1:3581) -> 200, Mcp-Session-Id issued,
+    InitializeResult capabilities prompts/resources/tools; no Authorization (loopback-only by design)
+  POST /mcp with Host: rebind.evil:3581 -> 421 Invalid Host header
+  POST /mcp with Origin: http://evil.example -> 403 Invalid Origin header
+  POST /mcp with Origin: http://127.0.0.1:3581 (same-origin) -> 200
+  POST /mcp tools/list -> 200, 23 tools:
+    create_document create_object create_spatial_comment delete_object delete_spatial_comment
+    edit_object execute_code execute_code_async execute_code_headless get_async_status
+    get_current_selection_anchor get_object get_objects get_parts_list get_rpc_status get_task_status
+    get_view insert_part_from_library list_documents list_spatial_comments
+    propose_spatial_comment_resolution reload_document run_fem_analysis
+  (tools/call would need a FreeCAD RPC peer; not attempted)
+
+PROBE 2 - --listen-host 0.0.0.0 --listen-port 3582 WITHOUT token:
+  process exits rc=2; stderr: "freecad-mcp: error: Refusing to listen on non-loopback address
+  '0.0.0.0' without a token. Set FREECAD_MCP_LISTEN_TOKEN (or --listen-token), or bind to 127.0.0.1..."
+  ss: no socket on 3582.
+
+PROBE 3 - --listen-host 0.0.0.0 --listen-port 3582 --listen-token demo:
+  ss: LISTEN 0.0.0.0:3582
+  POST /mcp no Authorization (Host 127.0.0.1:3582 or Host 169.254.119.204:3582) -> 401 Unauthorized, WWW-Authenticate: Bearer
+  POST /mcp Authorization: Bearer wrong -> 401
+  POST /mcp Bearer demo + Host: rebind.evil:3582 -> 421 Invalid Host header
+  POST /mcp Bearer demo + Origin: http://evil.example -> 403 Invalid Origin header
+  POST /mcp Bearer demo + Host 127.0.0.1:3582 -> 200 initialize ok
+  POST /mcp Bearer demo + Host 169.254.119.204:3582 -> 421 Invalid Host header
+    (allowed_hosts default = localhost, 127.0.0.1, [::1] with the listen port; LAN host must be
+     added explicitly with --allowed-host HOST:PORT)
+  with --allowed-host 169.254.119.204:3582 added:
+    Bearer demo + Host 169.254.119.204:3582 -> 200 initialize ok
+    Bearer demo + Host+Origin http://169.254.119.204:3582 -> 200 (same-origin allowed)
+    Bearer demo + Origin: http://evil.example -> 403
+    no auth -> 401
+
+PROBE 4 - --listen-host 0.0.0.0 --listen-port 3583 --allow-insecure-remote (no token):
+  ss: LISTEN 0.0.0.0:3583
+  log WARNING: "Listening on 0.0.0.0 with NO token (--allow-insecure-remote). Anyone who can
+    reach this port can run arbitrary code in FreeCAD."
+  POST /mcp Host 127.0.0.1:3583 -> 200 initialize ok
+  POST /mcp Host 169.254.119.204:3583 -> 421 Invalid Host header (must still pass --allowed-host;
+    log "mcp.server.transport_security - WARNING - Invalid Host header: '169.254.119.204:3583'")
+
+PROBE 5 - --transport sse --listen-port 3584 (default host):
+  ss: LISTEN 127.0.0.1:3584 (loopback only); GET /sse keeps an SSE stream open (timeout on read).
+
+VERDICT: clean - guards hold on every path tried.
+  loopback by default; non-loopback bind refused without token (rc 2, no socket);
+  with token: 401 without/with wrong bearer, 421 on foreign Host even with valid token,
+  403 on foreign Origin, same-origin allowed only when explicitly allow-listed;
+  --allow-insecure-remote still enforces Host allow-list and logs a warning.
+  No upstream report (nothing to fix). Optional ergonomics notes (not defects):
+  a LAN deployment on 0.0.0.0 needs BOTH --listen-token and --allowed-host IP:PORT;
+  tools/list enumerates 23 tools (incl. execute_code) before any FreeCAD connection is made.
