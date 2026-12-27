@@ -20,19 +20,19 @@ The reports that exist stop at a grade; the code ships unchanged.
 
 ---
 
-## 账本现状 · The ledger so far (2026-12-26)
+## 账本现状 · The ledger so far (2026-12-27)
 
-**EN** — 980 MCP servers pulled from npm and PyPI by real weekly downloads and run through
+**EN** — 981 MCP servers pulled from npm and PyPI by real weekly downloads and run through
 the same local, read-only probe harness. Every verdict has a replayable transcript on disk.
 
-**中文** — 按真实周下载量从 npm 和 PyPI 拉了 980 个 MCP server，全跑同一套本地只读探针。
+**中文** — 按真实周下载量从 npm 和 PyPI 拉了 981 个 MCP server，全跑同一套本地只读探针。
 每个判定都有可重放的原始报文留在仓库里。
 
 | verdict 判定 | servers | 说明 |
 |---|---:|---|
-| **clean (probed)** · 干净 | **539** | probes ran, nothing fired · 探针全过（不等于"安全"） |
+| **clean (probed)** · 干净 | **538** | probes ran, nothing fired · 探针全过（不等于"安全"） |
 | **finding — medium** | **18** | reproducible defect with real impact · 可复现、有实际影响 |
-| **finding — low** | **11** | hygiene / contract issues · 规范或描述问题 |
+| **finding — low** | **13** | hygiene / contract issues · 规范或描述问题 |
 | **not a finding (by design)** | **30** | behaves as its schema says · 按设计行事 |
 | **untested** · 未测成 | **382** | 178 needs credentials · 182 won't start · 22 timeout |
 
@@ -41,7 +41,7 @@ Raw evidence: [`findings/`](findings/). Two deep dives: [`CASES.md`](CASES.md).
 
 Machine-readable: [`data/ledger.csv`](data/ledger.csv) · [`data/ledger.json`](data/ledger.json) (regenerate with `python3 export_ledger.py`). Pattern write-up: [`ANALYSIS.md`](ANALYSIS.md) · [`ANALYSIS.zh-CN.md`](ANALYSIS.zh-CN.md). Tool-surface counts (541 servers, 20,334 tools): [`data/tool_surface.json`](data/tool_surface.json) (`python3 tool_surface.py`). Protocol, capabilities and tool-hint counts: [`data/capability_surface.json`](data/capability_surface.json) (`python3 capability_surface.py`); download-weighted annotation coverage: [`data/annotation_weight.json`](data/annotation_weight.json) (`python3 annotation_weight.py`). Server-provided `instructions` counts: [`data/instructions_surface.json`](data/instructions_surface.json) (`python3 instructions_surface.py`). What servers call themselves in `initialize` (`serverInfo`, 544 replies): [`data/serverinfo_surface.json`](data/serverinfo_surface.json) (`python3 serverinfo_surface.py`). Do tool names agree with `readOnlyHint`? [`data/annotation_plausibility.json`](data/annotation_plausibility.json) (`python3 annotation_plausibility.py`). Input-schema counts (81,041 parameters): [`data/schema_surface.json`](data/schema_surface.json) (`python3 schema_surface.py`). `tools/list` payload size: [`data/list_payload.json`](data/list_payload.json) (`python3 list_payload.py`). Note: [`NOTES/annotations-and-instructions.md`](NOTES/annotations-and-instructions.md) · [中文](NOTES/annotations-and-instructions.zh-CN.md). More data notes (index: [`NOTES/README.md`](NOTES/README.md)): download-rank gap [`data/top_coverage.json`](data/top_coverage.json) (`python3 top_coverage.py`) · PyPI top list [`data/pypi_coverage.json`](data/pypi_coverage.json) (`python3 pypi_coverage.py`) · transport surfaces [`data/transport_surface.json`](data/transport_surface.json) (`python3 transport_surface.py`).
 
-**What the 29 findings look like · 29 个问题长什么样**
+**What the findings look like · 问题长什么样**
 
 - **Case 007 — thirteen servers, one broken contract** (~53.5k downloads/week combined): an
   unknown tool name is answered with a *successful* `tools/call` instead of a JSON-RPC error.
@@ -193,7 +193,7 @@ harness 没人敢信。如果真有烂的地方，那它就在没人拿 CI 跑�
 
 - [x] harness: handshake, tool enumeration, 6 probe families + transport probes, replayable transcripts · 握手、枚举、探针、可重放报文
 - [x] ranking: the most-installed MCP servers by real download counts · 按真实下载量排名 → `data/top-mcp-npm.csv` (npm), `data/top-mcp-pypi.csv` (PyPI)
-- [x] ledger: 980 servers with verdict + evidence · 账本 → [`LEDGER.md`](LEDGER.md)
+- [x] ledger: 981 servers with verdict + evidence · 账本 → [`LEDGER.md`](LEDGER.md)
 - [x] upstream reports: 20 issues + 1 patch PR, 2 fixes landed, 3 false alarms retracted · 20 条上游报告，2 条已修，3 条主动撤回
 - [ ] more upstream fixes: hand over the remaining finding write-ups · 把剩余问题的报告递出去
 - [x] `mcpsmelt` as an MCP server, so an agent can check a tool before handing it its keys · 让 agent 先验矿再交钥匙 → [`mcp_server.py`](mcp_server.py)
@@ -202,9 +202,9 @@ harness 没人敢信。如果真有烂的地方，那它就在没人拿 CI 跑�
 
 ## Use the ledger from your agent · 让 agent 先查账本
 
-**EN** — `mcp_server.py` is a zero-dependency MCP server (stdio) over the same ledger, so an agent can check a server **before** installing it or handing over keys. Seven read-only tools: `ledger_summary`, `lookup_server`, `search_servers`, `list_findings`, `get_evidence` (findings detail + raw JSON-RPC transcript), `transport_surface` (listen address, auth, Host/Origin guard and CORS for the 29 servers that opened a port), and `download_rank_gap` (how much of the npm top 100 and PyPI top 83 download lists was actually probed, and what the unprobed remainder is). It lists no credentials, launches nothing, and only reads `data/ledger.json`, `data/transport_surface.json`, `data/top_coverage.json`, `data/pypi_coverage.json`, `data/evidence_pack.json` and `findings/`.
+**EN** — `mcp_server.py` is a zero-dependency MCP server (stdio) over the same ledger, so an agent can check a server **before** installing it or handing over keys. Seven read-only tools: `ledger_summary`, `lookup_server`, `search_servers`, `list_findings`, `get_evidence` (findings detail + raw JSON-RPC transcript), `transport_surface` (listen address, auth, Host/Origin guard and CORS for the 61 servers that opened a port), and `download_rank_gap` (how much of the npm top 100 and PyPI top 83 download lists was actually probed, and what the unprobed remainder is). It lists no credentials, launches nothing, and only reads `data/ledger.json`, `data/transport_surface.json`, `data/top_coverage.json`, `data/pypi_coverage.json`, `data/evidence_pack.json` and `findings/`.
 
-**中文** — `mcp_server.py` 是一个零依赖的 MCP server（stdio），直接读同一本账：让 agent 在**安装或交钥匙之前**先查一下。七个只读工具：`ledger_summary`、`lookup_server`、`search_servers`、`list_findings`、`get_evidence`（发现详情 + 原始 JSON-RPC 报文）、`transport_surface`（29 个开过端口的 server 的监听地址、鉴权、Host/Origin 守卫与 CORS）、`download_rank_gap`（npm 前 100 与 PyPI 前 83 下载榜里实际测过多少、未测的剩下什么）。不需要任何凭据，不拉起别的进程，只读 `data/ledger.json`、`data/transport_surface.json`、`data/top_coverage.json`、`data/pypi_coverage.json`、`data/evidence_pack.json` 和 `findings/`。
+**中文** — `mcp_server.py` 是一个零依赖的 MCP server（stdio），直接读同一本账：让 agent 在**安装或交钥匙之前**先查一下。七个只读工具：`ledger_summary`、`lookup_server`、`search_servers`、`list_findings`、`get_evidence`（发现详情 + 原始 JSON-RPC 报文）、`transport_surface`（61 个开过端口的 server 的监听地址、鉴权、Host/Origin 守卫与 CORS）、`download_rank_gap`（npm 前 100 与 PyPI 前 83 下载榜里实际测过多少、未测的剩下什么）。不需要任何凭据，不拉起别的进程，只读 `data/ledger.json`、`data/transport_surface.json`、`data/top_coverage.json`、`data/pypi_coverage.json`、`data/evidence_pack.json` 和 `findings/`。
 
 ```json
 {
