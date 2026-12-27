@@ -1,0 +1,45 @@
+# @modelcontextprotocol/server-sequential-thinking 2.2.2 (npm) — Streamable HTTP transport probe, 2026-12-28 (shift 228)
+# GitHub: modelcontextprotocol/servers (official reference server). Ledger row: clean (probed) over the 1.x stdio build, 1 tool;
+#   api.npmjs.org last-week (2026-12-20..26) = 187,651; ledger weekly 243,866. 2.2.2 (published 2026-12-18) = same 2.x SDK as server-filesystem 2.6.0
+#   (@modelcontextprotocol/server ^2.3.1 -> installed 2.6.0, @modelcontextprotocol/node ^2.1.3 installed, zod ^4.2.0, chalk ^6.0.1).
+# install: npm i @modelcontextprotocol/server-sequential-thinking@2.2.2 (in /tmp/c228/i); bin mcp-server-sequential-thinking -> dist/index.js (ESM)
+# static:
+#   dist/index.js: TRANSPORTS = ["stdio","streamable-http"]; parseTransport: `--transport <name>` or `--transport=<name>`, default "stdio".
+#   dist/http.js (#576): DEFAULT_HOST "127.0.0.1", DEFAULT_PORT 3001, MCP_PATH "/mcp"; HOST/PORT env; invalid PORT -> Error "Invalid PORT ...";
+#   createMcpHandler(() => createServer(thinking), {onerror}) with one SequentialThinkingServer shared by every request; toNodeHandler(handler, {onerror});
+#   localhostOriginValidation() from @modelcontextprotocol/node; path checked on req.url.split("?")[0] !== "/mcp" -> 404 "Not Found" before the Origin check.
+#   No inbound-auth option anywhere (no token flag/env, no OAuth).
+# dynamic C — defaults (HOST and PORT unset), argv: --transport streamable-http
+#   stderr: "Sequential Thinking MCP Server running on Streamable HTTP at http://127.0.0.1:3001/mcp"; SIGTERM -> rc 0
+# dynamic D — argument errors (rc 1, stderr):
+#   --transport bogus -> 'Fatal error running server: Unknown transport "bogus": expected stdio or streamable-http'
+#   --transport       -> 'Fatal error running server: --transport needs a value: stdio or streamable-http'
+#   PORT=abc          -> 'Fatal error running server: Invalid PORT "abc": expected a whole number from 0 to 65535'
+# dynamic A — default bind (HOST unset, PORT=3630):
+#   ss -ltnp: 127.0.0.1:3630  LISTEN node
+#   POST /mcp initialize, no Origin            -> 200 text/event-stream (0.03 s) -> serverInfo sequential-thinking-server 2.2.2, protocol 2025-06-18,
+#                                                 caps tools (listChanged); no WWW-Authenticate, no Mcp-Session-Id, no ACAO
+#   tools/list                                 -> 200, 1 tool: sequentialthinking
+#   tools/call sequentialthinking {thoughtNumber 1,totalThoughts 2,nextThoughtNeeded true} -> 200 JSON text
+#                                                 {"thoughtNumber":1,"totalThoughts":2,"nextThoughtNeeded":true,"branches":[],"thoughtHistoryLength":1}
+#   tools/call again on a fresh connection (thoughtNumber 2) -> thoughtHistoryLength 2  (history is process-wide, shared across connections;
+#                                                 the reply carries only branch names + history length, never another client's thought text)
+#   Origin: https://evil.example               -> 403 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Origin: evil.example"},"id":null}
+#   Origin: null                               -> 403 "Invalid Origin header: null"
+#   Origin: http://localhost:3000              -> 200; Origin: http://127.0.0.1:3000 -> 200; Origin: https://localhost -> 200; Origin: HTTP://LOCALHOST:99 -> 200
+#   Host: rebind.evil (no Origin)              -> 200  (no Host check)
+#   Host: rebind.evil + Origin: http://localhost -> 200; Origin evil.example + Host localhost -> 403 Invalid Origin: evil.example
+#   OPTIONS /mcp Origin evil.example + ACRM POST -> 403 Invalid Origin: evil.example (no Allow, no ACAO)
+#   OPTIONS /mcp Origin http://localhost:3000    -> 405 {"code":-32000,"message":"Method not allowed."} (no ACAO)
+#   GET /mcp -> 405 Method not allowed; DELETE /mcp -> 405 Method not allowed; POST /other -> 404 "Not Found";
+#   POST /mcp?x=1 with body {} -> 400 -32600 "Bad Request: the request body is not a valid JSON-RPC message" (path matched, query ignored)
+#   server/discover -> 200 event-stream {"error":{"code":-32601,"message":"Method not found"}} (2025-era fallback only)
+#   No Access-Control-* header on any response.
+# dynamic B — HOST=0.0.0.0 PORT=3631:
+#   ss -ltn: 0.0.0.0:3631 LISTEN
+#   no Origin -> 200; Host: rebind.evil (no Origin) -> 200; Origin: https://evil.example -> 403 Invalid Origin: evil.example
+# verdict: clean (probed), ledger verdict stays clean. Opt-in flag; default bind 127.0.0.1:3001 (loopback is the policy);
+#   Origin guard (SDK localhostOriginValidation) 403s any foreign or null Origin on loopback and on 0.0.0.0, preflight included; no Host check,
+#   but a browser always sends the foreign Origin and is refused; no CORS header anywhere; no inbound credential, so a non-browser LAN client
+#   with no Origin gets 200 on HOST=0.0.0.0 — same posture as mcp-server-time and @modelcontextprotocol/server-filesystem 2.6.0 (both clean).
+#   Ports 3001/3630/3631 used (now closed). Probes: /tmp/c228/probe.py.
