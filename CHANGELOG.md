@@ -6,6 +6,20 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
+- **Transport audit 49 → 50 servers — `@drawio/mcp` 1.15.4 (npm, 78,082/week, jgraph/drawio-mcp) added as `clean`;
+  no upstream report.** The ledger already had it `clean` over stdio (9 tools, "stdio only"); the new row covers the
+  live-editor bridge the package opens when `DRAWIO_LIVE_EDITOR=on`: an HTTP listener hard-coded to `127.0.0.1` (random
+  free port unless `DRAWIO_LIVE_EDITOR_PORT` is set), off by default (nothing listens, `get_editor_selection` is not
+  listed). `GET /` is a static editor page with CSP `frame-ancestors 'none'` + `X-Frame-Options: DENY` and no token in
+  the HTML; the API (`/events`, `/reply`, `/activity`, `/state`, `/ping`) needs the per-start 48-hex `?token=`
+  (`randomBytes(24)`, timing-safe compare, `403` otherwise), every request must carry `Host: 127.0.0.1:<port>` or
+  `localhost:<port>` (`403` on a rebind `Host`, wrong port or bare hostname), and the API 403s any other `Origin` and any
+  `Sec-Fetch-Site` other than `same-origin`; 0 `Access-Control-*` headers. With the bridge on: 10 tools, 0 empty
+  descriptions. Counts: 50 servers (finding 9, by_design 8, clean 24, needs_credentials 8, timeout 1); 34 of 50 require
+  no inbound credential, 15 do (1 not applicable); 25 carry a Host/Origin guard, 25 do not; 32 of 50 can listen on all
+  interfaces in some mode and 13 of those keep their own allowlist. Ledger stays 982 rows (clean 540; the `@drawio/mcp`
+  note now records the bridge). Evidence: `findings/drawio-mcp.transport.txt` (71 lines), `findings/drawio-mcp.guard.py`.
+
 - **Transport audit 48 → 49 servers — `@supabase/mcp-server-supabase` 0.23.0 (npm, 179,937/week) added as
   `clean`; no upstream report.** The ledger already had it `clean` over stdio (28 tools at 0.22.0/0.23.0); the new
   row covers its opt-in HTTP lane (`--http`, default `127.0.0.1:3111`). It fails closed: a non-loopback

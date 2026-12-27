@@ -1308,7 +1308,7 @@
    "verdict": "clean",
    "severity": "",
    "verdict_raw": "clean (probed)",
-   "note": "stdio only"
+   "note": "stdio for MCP; opt-in live-editor bridge (`DRAWIO_LIVE_EDITOR=on`) binds 127.0.0.1 only, 9 → 10 tools, per-start `?token=` on the API plus `Host:<port>` / loopback `Origin` guard (transport #50)"
   },
   {
    "server": "mcp-echo-server",

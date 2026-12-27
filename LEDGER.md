@@ -141,7 +141,7 @@ loopback SSRF · canary leak.
 | `mcp-server-linear` | 1,698 | 24 | clean (probed) | stdio only |
 | `bitrix24-tasks-mcp-server` | 1,225 | 49 | **finding (medium)** | `tools/call` for a tool that is not in `tools/list` returns a JSON-RPC **result** whose text is `{"success": false, "error": "Tool is not exposed by the active profile: …"}` with no `isError` instead of a `-32602` protocol error; npm metadata has no repository or homepage (maintainer `chrome-consulting`), so there is no public tracker to file against; `findings/bitrix24-tasks-mcp.check.json` |
 | `@shopify/dev-mcp` | 90,914 | 5 | clean (probed) | bare `npx -y` timed out at 35 s; clean at a 75 s timeout (first-run install) — `shopify-dev-mcp` 1.19.8 |
-| `@drawio/mcp` | 66,328 | 9 | clean (probed) | stdio only |
+| `@drawio/mcp` | 66,328 | 9 | clean (probed) | stdio for MCP; opt-in live-editor bridge (`DRAWIO_LIVE_EDITOR=on`) binds 127.0.0.1 only, 9 → 10 tools, per-start `?token=` on the API plus `Host:<port>` / loopback `Origin` guard (transport #50) |
 | `mcp-echo-server` | 36,377 | 1 | clean (probed) | stdio only — an echo server |
 | `@reaatech/media-pipeline-mcp-server` | 32,982 | — | won't start (not tested) | recheck 2026-12-26 (90 s window): exits rc=0, stderr only npm notices |
 | `malicious-mcp-server` | 30,580 | 7 | clean (probed) | a purpose-built "malicious MCP server" for e2e tests (`e2e-purposes-malicious-server` 1.0.0); all behavioural probes passed |

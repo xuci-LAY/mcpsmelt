@@ -1,0 +1,71 @@
+@drawio/mcp 1.15.4 transport probe (live editor bridge)
+date=2026-12-27T15:07:23  host=vefaas-u9uesfsh-k3n27damvb-dcobgfg0lnfj8dbl1t2g-sandbox  non-loopback IP=169.254.115.80  node=v22.24.0
+bin=/tmp/dm198/node_modules/.bin/drawio-mcp
+
+== A. DRAWIO_LIVE_EDITOR=on DRAWIO_LIVE_EDITOR_PORT=3480 — listener, page, gates
+  pid=1840  parsed port=3480  token_len=48  url=http://127.0.0.1:3480/#token=d7838323dfef959...
+  stderr: Draw.io MCP server running on stdio
+  stderr: draw.io live editor: http://127.0.0.1:3480/#token=d7838323dfef9594597c01c4e0d239f423513925b95d09ab
+  listening sockets of pid: [('127.0.0.1', '3480')]
+  GET /  Host 127.0.0.1:3480                                         200  <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" conte
+    headers: x-frame-options=DENY x-content-type-options=nosniff referrer-policy=no-referrer cache=no-store acao=[]
+    csp: default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src https://embed.diagrams.net; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
+    page embeds: embed.diagrams.net=True  token in page html=False
+  GET /  Host localhost:3480                                         200  <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" conte
+  GET /  Host evil.example:3480 (rebind, same socket)                403  Forbidden
+  GET /  Host 127.0.0.1:3481 (right name, wrong port)                403  Forbidden
+  GET /  Host 127.0.0.1 (no port)                                    403  Forbidden
+  GET /  Origin: http://evil.example (page path)                     200  <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <meta name="viewport" conte
+  GET /page.js                                                       200  // The live editor page (see ../live-editor.js): embeds the draw.io editor and // answers 
+  GET /nope                                                          404  Not found
+
+  GET /ping (no token)                                               403  This link is no longer valid: ask the assistant for the current live editor link.
+  GET /ping?token=deadbeef                                           403  This link is no longer valid: ask the assistant for the current live editor link.
+  GET /ping?token=<tok>                                              204  
+  GET /ping?token=<tok>  Host evil.example:3480                      403  Forbidden
+  GET /ping  X-Live-Token: <tok> (token in header, not query)        403  This link is no longer valid: ask the assistant for the current live editor link.
+  GET /ping?token=<tok>  Origin http://evil.example                  403  Forbidden
+  GET /ping?token=<tok>  Origin null                                 403  Forbidden
+  GET /ping?token=<tok>  Origin http://localhost:3480                204  
+  GET /ping?token=<tok>  Origin http://localhost:3000                403  Forbidden
+  GET /ping?token=<tok>  Sec-Fetch-Site: cross-site                  403  Forbidden
+  GET /ping?token=<tok>  Sec-Fetch-Site: same-origin                 204  
+  GET /ping?token=<tok>  Origin + Sec-Fetch-Site same-origin + Host ok 204  
+  OPTIONS /ping?token=<tok>  (no Origin)                             405  Method not allowed
+  OPTIONS /ping?token=<tok>  Origin http://evil.example              403  Forbidden
+  GET /ping?token=<tok>  CORS preflight-style: Access-Control-Request-Method 204  
+
+  GET /reply?token=<tok> (GET on POST-only API)                      405  Method not allowed
+  POST /reply?token=<tok>  Content-Type: text/plain                  405  Method not allowed
+  POST /reply?token=<tok>  application/json {}                       404  {"error":"unknown session"}
+  POST /reply?token=<tok>  application/json  bad json                400  {"error":"invalid JSON"}
+  POST /state?token=<tok>  application/json {session:x}              404  {"error":"unknown session"}
+  POST /events?token=<tok>  (POST on GET SSE)                        404  {"error":"unknown session"}
+  GET /events?token=<tok> (SSE)                                      200  content-type=text/event-stream; charset=utf-8  (stream held open; closed)
+    events headers: cache=no-store acao=[]
+  GET http://169.254.115.80:3480/ (non-loopback IP, real Host)       refused ([Errno 111] Connection refused)
+
+== B. stdio with live editor on (DRAWIO_LIVE_EDITOR=on, port 3481): MCP over stdio + tool
+  initialize serverInfo={'name': 'drawio-mcp', 'version': '1.15.4'} protocol=2025-06-18
+  tools=10  get_editor_selection=True  empty_desc=0
+  names=create_drawio_file, get_drawio_reference, get_editor_selection, get_page, list_pages, open_drawio_csv, open_drawio_mermaid, open_drawio_xml, search_shapes, set_page
+  tools/call get_editor_selection -> isError=None  token_in_result=True  text=Editor session unavailable: no live draw.io editor is connected. Nothing was read from a saved file. To connect an editor, the user opens openUrl in a browser, opens or draws the diagram there (Open f
+
+== C. stdio default (no DRAWIO_LIVE_EDITOR): nothing listens, tool absent
+  initialize ok=True  log=Draw.io MCP server running on stdio
+  listening sockets of pid: []
+  tools=9  get_editor_selection=False
+  tools/call get_editor_selection (absent) -> {"result": {"content": [{"type": "text", "text": "Error: content parameter is required"}], "isError": true}, "jsonrpc": "2.0", "id": 3}
+
+== D. DRAWIO_LIVE_EDITOR=on, DRAWIO_LIVE_EDITOR_PORT unset -> random free loopback port
+  parsed port=36129  token_len=48  sockets=[('127.0.0.1', '36129')]
+  stderr: Draw.io MCP server running on stdio
+  stderr: draw.io live editor: http://127.0.0.1:36129/#token=<tok>
+
+== E. DRAWIO_LIVE_EDITOR=on, DRAWIO_LIVE_EDITOR_PORT=3482, DRAWIO_BASE_URL=ftp://drawio.example (not embeddable)
+  log=live editor off: DRAWIO_BASE_URL is not an absolute http(s) URL (ftp://drawio.example): the live editor needs it with https:// or http:// in front Draw.io MCP server running on stdio
+  listening sockets of pid: []
+  initialize ok=True
+  tools=10  get_editor_selection=True
+  tools/call -> isError=None  text=Editor session unavailable: DRAWIO_BASE_URL is not an absolute http(s) URL (ftp://drawio.example): the live editor needs it with https:// or http:// in front. Nothing was read from a saved file. {"sta
+

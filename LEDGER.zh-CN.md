@@ -139,7 +139,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `mcp-server-linear` | 1,698 | 24 | clean（已探针） | 仅 stdio |
 | `bitrix24-tasks-mcp-server` | 1,225 | 49 | **finding (medium)** | 对不在 `tools/list` 里的工具名 `tools/call` 返回 JSON-RPC **result**（文本 `{"success": false, "error": "Tool is not exposed by the active profile: …"}`），没有 `isError`，也不是 `-32602` 协议错误；npm 元数据没有 repository/homepage（维护者 `chrome-consulting`），没有公开仓库可提 issue；证据 `findings/bitrix24-tasks-mcp.check.json` |
 | `@shopify/dev-mcp` | 90,914 | 5 | clean (probed) | 裸 `npx -y` 在 35 秒内超时；75 秒超时下 clean（首次安装慢）——`shopify-dev-mcp` 1.19.8 |
-| `@drawio/mcp` | 66,328 | 9 | clean (probed) | 仅 stdio |
+| `@drawio/mcp` | 66,328 | 9 | clean (probed) | MCP 走 stdio；显式开启的 live-editor 桥（`DRAWIO_LIVE_EDITOR=on`）只绑 127.0.0.1，工具 9 → 10 个，API 要每次启动新生成的 `?token=`，并有 `Host:<端口>` / 回环 `Origin` 守卫（传输面第 50 台） |
 | `mcp-echo-server` | 36,377 | 1 | clean (probed) | 仅 stdio——回声 server |
 | `@reaatech/media-pipeline-mcp-server` | 32,982 | — | won't start（未测） | 2026-12-26 复跑（90 秒窗口）：rc=0 退出，stderr 只有 npm 提示 |
 | `malicious-mcp-server` | 30,580 | 7 | clean (probed) | 专为 e2e 测试造的“恶意 MCP server”（`e2e-purposes-malicious-server` 1.0.0）；所有行为探针都过了 |
