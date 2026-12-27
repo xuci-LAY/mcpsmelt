@@ -1,0 +1,16 @@
+# awslabs-redshift-mcp-server 0.1.6 (PyPI) — stdio-only check, 2026-12-28 (shift 220)
+# install: uv venv /tmp/c220/v --python 3.13 && uv pip install --python /tmp/c220/v/bin/python awslabs-redshift-mcp-server==0.1.6
+# version: 0.1.6 (latest on PyPI at 2026-12-28 02:13 +08, uploaded 2026-12-03T11:07:25Z; mcp>=2.1,<3 -> mcp 2.4.1); ledger row L280: 26,412/week, 9 tools, clean (probed)
+# static (37 files in the wheel): grep for transport|streamable_http|uvicorn|0.0.0.0|--host|HOST|PORT|Origin|CORS over awslabs/redshift_mcp_server/*.py
+#   finds no transport code; the only "0.0.0.0" is in the bundled skill guide ("do not open port 5439 to 0.0.0.0/0").
+#   Entry point: awslabs.redshift-mcp-server = awslabs.redshift_mcp_server.server:main; main() calls mcp.run() with no arguments.
+#   mcp (SDK) 2.4.1 MCPServer.run signature: run(self, transport: Literal['stdio','sse','streamable-http'] = 'stdio', **kwargs) — no env var is read.
+# dynamic 1 (bare `awslabs.redshift-mcp-server`): stdio JSON-RPC only. initialize -> protocolVersion 2025-06-18,
+#   serverInfo {'name': 'awslabs.redshift-mcp-server', 'version': ''}, capabilities prompts/resources/tools; instructions include resolved settings
+#   (ACCESS_MODE read-only, UNSAFE_SKIP_WRITE_CONFIRMATION false, SESSION_KEEPALIVE 600, MAX_OPEN_TRANSACTIONS_PER_TARGET 10, MAX_RESULT_ROWS 1000).
+#   tools/list -> 9 tools: retrieve_skill_file, list_clusters, list_catalogs, list_databases, list_schemas, list_tables, list_columns, execute_query, review_cluster
+#   tools/call list_clusters {} (no AWS credentials) -> isError:true "Error executing tool list_clusters: Unable to locate credentials" (stderr logs the tool error)
+#   stderr: MCPDeprecationWarning MCPServer(dependencies=...) is deprecated (cosmetic); stdin EOF -> exit 0; `ss -ltnp` filtered by child pid -> no listening socket.
+# dynamic 2 (fake CLI transport flags `--transport streamable-http --host 0.0.0.0 --port 3638`): flags are ignored — same stdio handshake, 9 tools,
+#   same list_clusters result, no socket on 3638 or any port. The argv is never parsed.
+# verdict: stdio-only; no port can be opened by the shipped binary, so not a transport_surface row (see NOTES/awslabs-stdio-only.md).

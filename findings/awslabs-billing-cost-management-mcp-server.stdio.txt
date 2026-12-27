@@ -1,0 +1,11 @@
+# awslabs-billing-cost-management-mcp-server 0.0.49 (PyPI) — stdio-only check, 2026-12-28 (shift 220)
+# install: uv venv /tmp/c220/v_bill --python 3.13 && uv pip install --python /tmp/c220/v_bill/bin/python awslabs-billing-cost-management-mcp-server==0.0.49
+# version: 0.0.49 (latest on PyPI at 2026-12-28 02:14 +08); ledger row L283: 13,764/week, 50 tools, clean (probed)
+# static (60 .py files in the wheel): transport grep hits only a docstring word ("transport metadata") in tools/enterprise_support_operations.py;
+#   no streamable-http/sse/uvicorn/host/port code. Entry point: awslabs.billing-cost-management-mcp-server = awslabs.billing_cost_management_mcp_server.server:main;
+#   main() runs setup() then calls mcp.run() with no arguments (from fastmcp import FastMCP; default transport stdio).
+# dynamic: stdio JSON-RPC only. initialize (3.7 s) -> protocolVersion 2025-06-18,
+#   serverInfo {'name': 'billing-cost-management-mcp', 'version': '4.2.11'} (the FastMCP version, not the package version), capabilities logging/prompts/tools/resources + extensions ui.
+#   tools/list -> 50 tools (first: cost-explorer, compute-optimizer, ..., cost-anomaly; count matches the ledger row's 50).
+#   stderr: info logs of registered prompts (cosmetic); stdin EOF -> exit 0; `ss -ltnp` filtered by child pid -> no listening socket.
+# verdict: stdio-only; no port opened, so not a transport_surface row (see NOTES/awslabs-stdio-only.md).

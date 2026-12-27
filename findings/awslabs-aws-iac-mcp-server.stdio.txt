@@ -1,0 +1,13 @@
+# awslabs-aws-iac-mcp-server 1.0.27 (PyPI) — stdio-only check, 2026-12-28 (shift 220)
+# install: uv venv /tmp/c220/v_iac --python 3.13 && uv pip install --python /tmp/c220/v_iac/bin/python awslabs-aws-iac-mcp-server==1.0.27
+# version: 1.0.27 (latest on PyPI at 2026-12-28 02:14 +08); ledger row L257: 29,847/week, 9 tools, clean (probed)
+# static (16 .py files in the wheel): transport grep hits only fastmcp.server.proxy.FastMCP.as_proxy in client/mcp_proxy.py (an outbound stdio proxy client,
+#   not a listener); no streamable-http/sse/uvicorn/host/port code. Entry point: awslabs.aws-iac-mcp-server = awslabs.aws_iac_mcp_server.server:main;
+#   main() creates the read tool proxy then calls mcp.run() with no arguments (from fastmcp import FastMCP; default transport stdio).
+# dynamic: stdio JSON-RPC only. initialize (8.7 s, includes the proxy setup) -> protocolVersion 2025-06-18,
+#   serverInfo {'name': 'aws-iac-mcp-server', 'version': '3.4.17'} (the FastMCP version, not the package version), capabilities include extensions io.modelcontextprotocol/ui.
+#   tools/list -> 9 tools: validate_cloudformation_template, check_cloudformation_template_compliance, troubleshoot_cloudformation_deployment,
+#   get_cloudformation_pre_deploy_validation_instructions, search_cdk_documentation, search_cloudformation_documentation,
+#   search_cdk_samples_and_constructs, cdk_best_practices, read_iac_documentation_page
+#   stderr: FastMCPDeprecationWarning for fastmcp.server.proxy (cosmetic); stdin EOF -> exit 0; `ss -ltnp` filtered by child pid -> no listening socket.
+# verdict: stdio-only; no port opened, so not a transport_surface row (see NOTES/awslabs-stdio-only.md).

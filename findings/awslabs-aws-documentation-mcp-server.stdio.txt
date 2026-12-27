@@ -1,0 +1,12 @@
+# awslabs-aws-documentation-mcp-server 1.2.8 (PyPI) — stdio-only check, 2026-12-28 (shift 216)
+# install: uv venv /tmp/c216/v && uv pip install --python /tmp/c216/v/bin/python awslabs-aws-documentation-mcp-server
+# version: 1.2.8 (latest on PyPI at 2026-12-28 00:00 +08); ledger row L253: 63,466/week, 5 tools, clean (probed)
+# static: package has NO transport/HTTP code — grep for transport|streamable|uvicorn|0.0.0.0|--host|fastmcp|FastMCP over
+#   awslabs/aws_documentation_mcp_server/*.py matches only a docstring "transport errors"; entry point is
+#   awslabs.aws-documentation-mcp-server = awslabs.aws_documentation_mcp_server.server:main, and main() takes no CLI transport args.
+# dynamic: binary started with no arguments, stdio JSON-RPC handshake only:
+#   initialize -> serverInfo {'name': 'awslabs.aws-documentation-mcp-server', 'version': ''} protocolVersion 2025-06-18
+#   tools/list -> 5 tools: read_documentation, read_sections, search_table, search_documentation, recommend (all with descriptions)
+#   stderr: MCPDeprecationWarning MCPServer(dependencies=...) is deprecated (cosmetic)
+#   exit 0 on stdin EOF; `ss -ltnp | grep awslabs` -> 0 listening sockets.
+# verdict: stdio-only; no port opened, so not a transport_surface row (same as other stdio-only high-download packages).
