@@ -2228,7 +2228,7 @@
    "verdict": "clean",
    "severity": "",
    "verdict_raw": "clean (probed)",
-   "note": "`uvx excel-mcp-server stdio`"
+   "note": "`uvx excel-mcp-server stdio`; also `excel-mcp-server streamable-http` on 127.0.0.1:8017 (46 tools) with the SDK Host/Origin guard, refuses a non-loopback host without EXCEL_MCP_AUTH_TOKEN; in the transport table"
   },
   {
    "server": "blender-mcp",

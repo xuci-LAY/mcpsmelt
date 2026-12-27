@@ -1,0 +1,47 @@
+excel-mcp-server transport probe  2026-12-27 15:46   IP=169.254.113.105
+excel-mcp-server 2.6.1
+
+== A. 3510 default: streamable-http (host 127.0.0.1, no token)
+  started=True listen=['127.0.0.1:3510']
+  GET /mcp (no body)
+  GET /mcp                                                       400 {'content-type': 'application/json'} | {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Bad Request: Missing session ID"}}
+  POST /mcp initialize (no Origin)                               200 {'mcp-session-id': 'd0779f0eb56a48ffab605c0d52d4c9c8', 'content-type': 'text/event-stream', 'server': 'uvicorn'} | event: message data: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"prompts":{"listChanged":false},"resources":{"listChanged":false,"subscribe":fa
+  tools/list -> 46 tools: create_workbook, describe_workbook, set_workbook_settings, list_workbooks, export_workbook, import_workbook, import_csv, export_csv, describe_sheet, create_sheet, rename_sheet, copy_sheet, delete_sheet, insert_rows_or_columns, delete_rows_or_columns, read_range, write_range, clear_range, copy_range, sort_range, transform_range, find_cells, replace_cells, trace_formula, goal_seek, format_range, merge_cells, set_sheet_layout, add_conditional_format, add_data_validation
+  POST tools/list with Host: rebind.evil:3510                    421 {} | Invalid Host header
+  POST tools/list with Origin: http://evil.example               403 {} | Invalid Origin header
+  POST initialize text/plain body                                400 {} | Invalid Content-Type header
+  OPTIONS /mcp Origin evil + Access-Control-Request-Method POST  403 {} | Invalid Origin header
+  POST /other (unknown path)                                     404 {'content-type': 'text/plain; charset=utf-8'} | Not Found
+  non-loopback 169.254.113.105:3510 connect -> ConnectionRefusedError [Errno 111] Connection refused
+
+== B. startup refusals (non-loopback host without token)
+  --host 0.0.0.0 (no token)                                  rc=1  Refusing to listen on 0.0.0.0 without authentication. Set EXCEL_MCP_AUTH_TOKEN, or pass --allow-unauthenticated if a proxy handles it.
+  --host 0.0.0.0 EXCEL_MCP_AUTH_TOKEN='' (empty)             rc=1  Refusing to listen on 0.0.0.0 without authentication. Set EXCEL_MCP_AUTH_TOKEN, or pass --allow-unauthenticated if a proxy handles it.
+  --host 127.0.0.2 (loopback literal, not in set)            rc=1  Refusing to listen on 127.0.0.2 without authentication. Set EXCEL_MCP_AUTH_TOKEN, or pass --allow-unauthenticated if a proxy handles it.
+  --host localhost (in LOOPBACK_HOSTS, no token)             TIMEOUT(6s, still running)  
+
+== C. 3511 --host 0.0.0.0 --allow-unauthenticated (explicitly no token)
+  started=True listen=['0.0.0.0:3511']
+  POST initialize via loopback Host 127.0.0.1:3511               200 {'mcp-session-id': '394a87970926414c8d6f3d57d6e7d30e', 'content-type': 'text/event-stream', 'server': 'uvicorn'} | event: message data: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"prompts":{"listChanged":false},"resources":{"listChanged":false,"subscribe":fa
+  POST initialize via 169.254.113.105:3511 (Host: 169.254.113.105:3511) 200 {'mcp-session-id': '727cef3dbcb94a8692019d308947df51', 'content-type': 'text/event-stream', 'server': 'uvicorn'} | event: message data: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"prompts":{"listChanged":false},"resources":{"listChanged":false,"subscribe":fa
+  POST initialize via 169.254.113.105, Host: evil.example        200 {'mcp-session-id': '02519af21e29435abe31556782cb74d7', 'content-type': 'text/event-stream', 'server': 'uvicorn'} | event: message data: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"prompts":{"listChanged":false},"resources":{"listChanged":false,"subscribe":fa
+  POST initialize Host: rebind.evil:3511 (loopback)              200 {'mcp-session-id': 'c7169411ef6e4906b47ce0d2a0734049', 'content-type': 'text/event-stream', 'server': 'uvicorn'} | event: message data: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"prompts":{"listChanged":false},"resources":{"listChanged":false,"subscribe":fa
+  OPTIONS /mcp Origin http://evil.example                        405 {'allow': 'GET, POST, DELETE'} | {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Method Not Allowed"}}
+
+== D. 3512 --host 0.0.0.0 + EXCEL_MCP_AUTH_TOKEN=sekret
+  started=True listen=['0.0.0.0:3512']
+  POST initialize, no Authorization                              401 {'www-authenticate': 'Bearer', 'content-type': 'application/json'} | {"error":"unauthorized"}
+  POST initialize, Bearer wrong                                  401 {'www-authenticate': 'Bearer', 'content-type': 'application/json'} | {"error":"unauthorized"}
+  POST initialize, Basic sekret (not Bearer)                     401 {'www-authenticate': 'Bearer', 'content-type': 'application/json'} | {"error":"unauthorized"}
+  GET /mcp no auth                                               401 {'www-authenticate': 'Bearer'} | {"error":"unauthorized"}
+  POST initialize Bearer sekret (loopback)                       200 {'mcp-session-id': '5e53651bdb244d629ea7dac43c1a9237', 'content-type': 'text/event-stream', 'server': 'uvicorn'} | event: message data: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"prompts":{"listChanged":false},"resources":{"listChanged":false,"subscribe":fa
+  tools/list with token -> 46 tools
+  POST tools/list with token, no Mcp-Session-Id                  400 {'content-type': 'application/json'} | {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Bad Request: Missing session ID"}}
+  POST tools/list with token, Host evil + Origin evil            200 {'mcp-session-id': '313f9c8f83cb4cbf9671b5bb1f1dddac', 'content-type': 'text/event-stream', 'server': 'uvicorn'} | event: message data: {"jsonrpc":"2.0","id":2,"result":{"tools":[{"annotations":{"destructiveHint":true,"idempotentHint":false,"openWorldHint":false,"r
+  POST initialize via 169.254.113.105, no auth                   401 {'www-authenticate': 'Bearer', 'content-type': 'application/json'} | {"error":"unauthorized"}
+  POST initialize via 169.254.113.105, Bearer sekret             200 {'mcp-session-id': '32b258ae1d57421982c57a622e641d8a', 'content-type': 'text/event-stream', 'server': 'uvicorn'} | event: message data: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"prompts":{"listChanged":false},"resources":{"listChanged":false,"subscribe":fa
+  OPTIONS /mcp Origin evil, no auth                              401 {'www-authenticate': 'Bearer'} | {"error":"unauthorized"}
+
+== E. stdio mode (default) stderr note
+  stderr: excel-mcp-server: any Excel file on this computer can be opened. Pass --allow-dir DIR to limit access to one folder.
+

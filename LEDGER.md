@@ -234,7 +234,7 @@ loopback SSRF · canary leak.
 
 | `mcp-server-time` (PyPI) | 128,768 | 3 | clean (probed) | official reference server; `uvx mcp-server-time` |
 | `duckduckgo-mcp-server` (PyPI) | 22,742 | 3 | clean (probed) | |
-| `excel-mcp-server` (PyPI) | 41,531 | 46 | clean (probed) | `uvx excel-mcp-server stdio` |
+| `excel-mcp-server` (PyPI) | 41,531 | 46 | clean (probed) | `uvx excel-mcp-server stdio`; also `excel-mcp-server streamable-http` on 127.0.0.1:8017 (46 tools) with the SDK Host/Origin guard, refuses a non-loopback host without EXCEL_MCP_AUTH_TOKEN; in the transport table |
 | `blender-mcp` (PyPI) | 80,222 | 14 | clean (probed) | starts without a running Blender |
 | `arxiv-mcp-server` (PyPI) | 12,801 | 19 | clean (probed) | |
 | `mcp-grafana` (PyPI) | 190,978 | 88 | clean (probed) | starts without a Grafana URL |

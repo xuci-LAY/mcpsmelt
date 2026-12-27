@@ -232,7 +232,7 @@ English: [`LEDGER.md`](LEDGER.md)
 
 | `mcp-server-time` (PyPI) | 128,768 | 3 | clean（已探针） | 官方参考实现；`uvx mcp-server-time` |
 | `duckduckgo-mcp-server` (PyPI) | 22,742 | 3 | clean（已探针） | |
-| `excel-mcp-server` (PyPI) | 41,531 | 46 | clean（已探针） | `uvx excel-mcp-server stdio` |
+| `excel-mcp-server` (PyPI) | 41,531 | 46 | clean（已探针） | `uvx excel-mcp-server stdio`；另有 `excel-mcp-server streamable-http` 绑 127.0.0.1:8017（46 个工具），带 SDK 的 Host/Origin 守卫，绑非回环不配 EXCEL_MCP_AUTH_TOKEN 拒绝启动；已入传输面表 |
 | `blender-mcp` (PyPI) | 80,222 | 14 | clean（已探针） | 没开 Blender 也能起 |
 | `arxiv-mcp-server` (PyPI) | 12,801 | 19 | clean（已探针） | |
 | `mcp-grafana` (PyPI) | 190,978 | 88 | clean（已探针） | 没给 Grafana URL 也能起 |

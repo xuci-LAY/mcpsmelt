@@ -6,6 +6,16 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
+- **Transport probe of `excel-mcp-server` 2.6.1 (PyPI, 41,531/week) — transport total 50 → 51, clean 24 → 25.**
+  `excel-mcp-server streamable-http` is opt-in (default stdio; `sse` is rejected as an invalid choice), listens on
+  `127.0.0.1:8017` only (non-loopback → connection refused) with the MCP SDK transport guard (rebound `Host` → 421,
+  foreign `Origin` → 403, `text/plain` → 400), and answers `initialize` + `tools/list` (46 tools) with no credential.
+  Any non-loopback `--host` without `EXCEL_MCP_AUTH_TOKEN` (or the explicit `--allow-unauthenticated`) exits 1; with the
+  token every request needs `Authorization: Bearer` (hmac.compare_digest; 401 + `WWW-Authenticate: Bearer` otherwise)
+  and the SDK Host/Origin guard is off — the header-only bearer is the guard. 0 `Access-Control-*` headers. Counts:
+  no-inbound-credential 34 → 35, guard 25 → 26, requires-credential 15 (unchanged); ledger stays 982 rows (clean 540),
+  the `excel-mcp-server` row note now mentions the streamable-http lane. Evidence:
+  `findings/excel-mcp-server.guard.py`, `findings/excel-mcp-server.transport.txt` — clean, not reported.
 - **Transport probe of `slack-mcp-server` 1.3.0 (npm, 68,649/week, korotovsky/slack-mcp-server) — no counts moved:
   the row stays `needs credentials`.** Ledger note extended: besides stdio it ships `-transport sse|http` (default
   `127.0.0.1:13080`, `SLACK_MCP_HOST`/`SLACK_MCP_PORT`), 18 tools over either, and a `SLACK_MCP_XOXP_TOKEN=demo`
