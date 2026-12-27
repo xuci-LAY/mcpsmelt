@@ -1,0 +1,58 @@
+# @notionhq/notion-mcp-server 2.7.0 (npm) — transport-surface check, 2026-12-28 (shift 231)
+# install: npm i @notionhq/notion-mcp-server@2.7.0 (in /tmp/c231/i); bin `notion-mcp-server` -> bin/cli.mjs (esbuild bundle) ; published 2026-12-18 (npm dist-tags latest 2.7.0)
+# ledger: existing row (L72) `@notionhq/notion-mcp-server`, ecosystem npm, 416,373/week, 24 tools, clean (probed)
+#   api.npmjs.org last-week 2026-12-20..26 = 393,046
+# static (package scripts/start-server.ts, scripts/server-options.ts):
+#   --transport stdio (default) | http ; --port (default 3000) ; --host (default 127.0.0.1) ; --auth-token / env AUTH_TOKEN
+#   --unsafe-disable-auth (alias --disable-auth, deprecated) ; --enable-token-passthrough (per-request `Notion-Token` header)
+#   HTTP mode: express + StreamableHTTPServerTransport (SDK), session map by mcp-session-id, POST/GET/DELETE /mcp, GET /health
+#   bearer middleware on /mcp: `Authorization: Bearer <token>` compared with `!==`; no token auto-generated unless --auth-token/AUTH_TOKEN
+#   auto token = randomBytes(32).toString('hex') written to os.tmpdir()/.notion-mcp-auth-token-<pid> mode 0600
+#   DNS-rebinding options (allowedHosts/allowedOrigins from ['localhost','127.0.0.1','[::1]',host] + port) passed to SDK ONLY when unsafeDisableAuth
+# CLI: --help -> usage above ; --transport bogus -> exit 1 `Error: Error: Unsupported transport: bogus. Use 'stdio' or 'http'.`
+#   --transport http --port abc --unsafe-disable-auth -> exit 1 RangeError [ERR_SOCKET_BAD_PORT]
+# stdio default (NOTION_TOKEN=ntn_dummy_assay_token, node 22.24.0):
+#   initialize + tools/list in 0.19 s -> serverInfo {"name":"Notion API","version":"1.0.0"}, protocol 2025-06-18, caps tools
+#   24 tools: API-get-user, API-get-users, API-get-self, API-post-search, API-get-block-children, API-patch-block-children, API-retrieve-a-block,
+#     API-update-a-block, ... (same 24 as ledger) ; stdin EOF -> exit 0 ; stderr empty
+# A. default HTTP: `--transport http --port 3630`, no --auth-token (NOTION_TOKEN dummy):
+#   listen 0.21 s, 127.0.0.1:3630 ; stdout: Generated auth token written to: /tmp/.notion-mcp-auth-token-<pid> | MCP Server listening on 127.0.0.1:3630 |
+#     Endpoint: http://127.0.0.1:3630/mcp | Health check: http://127.0.0.1:3630/health | Authentication: Bearer token required |
+#     Read your auth token from: /tmp/.notion-mcp-auth-token-<pid>
+#   token file: exists, mode 0600, 64 hex chars ; file remains in /tmp after SIGTERM
+#   GET /health -> 200 {"status":"healthy","timestamp":...,"transport":"http","port":3630} (no auth) ; with Host: rebind.evil -> 200
+#   POST /mcp initialize, no Authorization -> 401 {"error":{"code":-32001,"message":"Unauthorized: Missing bearer token"}}
+#   POST /mcp wrong bearer -> 403 {"error":{"code":-32002,"message":"Forbidden: Invalid bearer token"}}
+#   OPTIONS /mcp preflight (Origin https://evil.example, ACRM POST, ACRH authorization,content-type) -> 401, no Access-Control-* header, no Allow
+#   GET /mcp with valid bearer, no session -> 400 `Invalid or missing session ID`
+#   POST /other -> 404 `Cannot POST /other`
+#   valid bearer + Origin: https://evil.example + initialize -> 200 text/event-stream, mcp-session-id issued
+#     serverInfo {"name":"Notion API","version":"1.0.0"}, protocol 2025-06-18, caps {"tools":{}}
+#   notifications/initialized -> 202 ; tools/list (valid bearer, evil Origin) -> 24 tools, 0 empty descriptions
+#   valid bearer + Host: rebind.evil + initialize -> 200
+#   tools/call API-post-search (dummy NOTION_TOKEN) -> 200 SSE result content text {"status":401,...,"message":"API token is invalid."} (upstream Notion rejects the dummy)
+#   CORS: no Access-Control-* header on any response
+#   SIGTERM -> rc -15 (no graceful handler)
+# B. `--transport http --port 3631 --unsafe-disable-auth` (NOTION_TOKEN dummy):
+#   stdout: WARNING: --unsafe-disable-auth disables bearer token authentication. A malicious website may be able to reach this server via DNS rebinding. Only use this on an isolated network. |
+#     MCP Server listening on 127.0.0.1:3631 | Authentication: Disabled (unsafe) | DNS rebinding protection: Enabled
+#   initialize matrix (POST /mcp):
+#     no headers                                   -> 200 SSE
+#     Origin: https://evil.example                 -> 403 -32000 `Invalid Origin header: https://evil.example`
+#     Origin: null                                 -> 403 -32000 `Invalid Origin header: null`
+#     Origin: http://localhost:3631                -> 200
+#     Origin: http://127.0.0.1:3631                -> 200
+#     Origin: http://[::1]:3631                    -> 200
+#     Origin: https://localhost:3631               -> 403 Invalid Origin header
+#     Origin: http://localhost:9999                -> 403 Invalid Origin header
+#     Host: rebind.evil                            -> 403 -32000 `Invalid Host header: rebind.evil`
+#     Host: rebind.evil:3631                       -> 403 Invalid Host header
+#     Host: 0.0.0.0:3631                           -> 403 Invalid Host header
+#     Host: LOCALHOST:3631                         -> 403 Invalid Host header (allowlist compare is case-sensitive)
+#     Host: 127.0.0.1                              -> 200
+#     Host: 127.0.0.1:3631                         -> 200
+#   tools/list -> 24 tools ; GET /health -> 200 ; SIGTERM rc -15
+# C. `--transport http --host 0.0.0.0 --port 3632` (auth on):
+#   ss -ltnp -> 0.0.0.0:3632 ; stdout `MCP Server listening on 0.0.0.0:3632` + `Authentication: Bearer token required`
+#   POST /mcp no auth -> 401 -32001 ; GET /health -> 200 ; POST /mcp valid bearer + evil Origin -> 200 SSE
+# verdict: clean (bearer required by default with a random per-start token, loopback default bind, DNS-rebinding guard on the explicit unsafe flag, 0 CORS) — not reported

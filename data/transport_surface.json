@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 70,
+ "audited_servers": 71,
  "by_ledger_verdict": {
   "finding": 13,
   "by_design": 8,
-  "clean": 40,
+  "clean": 41,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -362,6 +362,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 457477
+  },
+  {
+   "server": "@notionhq/notion-mcp-server",
+   "ecosystem": "npm",
+   "version": "2.7.0",
+   "listen": "127.0.0.1:3000 by default (`--transport http` is opt-in, stdio is the default; `--port` default 3000, `--host` default `127.0.0.1`, endpoint `/mcp` plus unauthenticated `GET /health`; `--host 0.0.0.0 --port 3632` binds all interfaces and still answers 401 without the bearer; the CLI ignores unknown args silently)",
+   "auth": "credential_required (bearer gate on every `/mcp` request by default: without `--auth-token` / `AUTH_TOKEN` the server generates a random 64-hex token at start (`randomBytes(32)`) and writes it to `/tmp/.notion-mcp-auth-token-<pid>` mode 0600 (the file stays behind after SIGTERM), printing the path to stdout; no Authorization -> 401 {\"error\":{\"code\":-32001,\"message\":\"Unauthorized: Missing bearer token\"}}, a wrong bearer -> 403 {\"code\":-32002,\"message\":\"Forbidden: Invalid bearer token\"}, `OPTIONS /mcp` preflight -> 401; with the right bearer: `initialize` -> 200 text/event-stream (serverInfo Notion API 1.0.0, protocol 2025-06-18, capabilities tools), `mcp-session-id` issued, `notifications/initialized` -> 202, `tools/list` -> 24 tools (0 empty descriptions: API-get-user, API-get-users, API-get-self, API-post-search, API-get-block-children, API-patch-block-children, ...), `tools/call API-post-search` reaches api.notion.com (dummy NOTION_TOKEN -> structured upstream 401 inside the result); GET /mcp without a session -> 400 `Invalid or missing session ID`; POST /other -> 404; GET /health -> 200 `{\"status\":\"healthy\",\"transport\":\"http\",\"port\":...}` with no credential; the gate is a plain string compare (`token !== authToken`))",
+   "host_origin_guard": "none: no Host or Origin check while the bearer gate is on — with a valid bearer `Origin: https://evil.example` and `Host: rebind.evil` still get 200, and `/health` answers `Host: rebind.evil` with 200 and no credential at all; harmless here because every `/mcp` request needs the random per-start bearer, 0 `Access-Control-*` headers are sent and the preflight gets 401, so a web page can neither read nor send the token. The SDK DNS-rebinding allowlist (`enableDnsRebindingProtection`, allowedHosts/allowedOrigins built from localhost/127.0.0.1/[::1]/bind host + port) is switched on only together with the explicitly unsafe `--unsafe-disable-auth` (logs `WARNING: --unsafe-disable-auth disables bearer token authentication...` and `DNS rebinding protection: Enabled`): then `Origin: https://evil.example`, `null`, `https://localhost:3631` and `http://localhost:9999` -> 403 `Invalid Origin header` while `http://localhost:3631`, `http://127.0.0.1:3631` and `http://[::1]:3631` pass; `Host: rebind.evil`, `rebind.evil:3631`, `0.0.0.0:3631` and `LOCALHOST:3631` -> 403 `Invalid Host header` while `127.0.0.1` and `127.0.0.1:3631` pass",
+   "cors": "none: no Access-Control-* header on any response; OPTIONS preflight from a foreign Origin -> 401",
+   "note": "clean: HTTP is opt-in and off by default, the default bind is loopback-only 127.0.0.1:3000, and every /mcp call needs a bearer token that is random per start unless --auth-token/AUTH_TOKEN is supplied (auto token file 0600 in /tmp; a wrong bearer is rejected 403); the SDK Host/Origin allowlist only turns on with the explicit --unsafe-disable-auth flag, and with auth on there is no Host/Origin check — harmless because of the mandatory bearer and zero CORS headers. Ledger row L72 stays clean (24 tools, 416,373/wk); api.npmjs.org last-week 2026-12-20..26 = 393,046. `--transport bogus` exits 1; `--port abc` exits 1 RangeError ERR_SOCKET_BAD_PORT.",
+   "evidence": "findings/notion-mcp-server.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 416373
   },
   {
    "server": "@modelcontextprotocol/server-everything",
