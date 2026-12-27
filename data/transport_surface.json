@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 58,
+ "audited_servers": 59,
  "by_ledger_verdict": {
   "finding": 10,
   "by_design": 8,
-  "clean": 31,
+  "clean": 32,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -626,6 +626,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 20170
+  },
+  {
+   "server": "lean-lsp-mcp",
+   "ecosystem": "pypi",
+   "version": "0.33.0",
+   "listen": "127.0.0.1:8000 by default in the opt-in `--transport streamable-http` mode (stdio is the default transport; `--host` default 127.0.0.1, `--port` default 8000; the same defaults apply to `--transport sse` on /sse; non-loopback IP connection refused on the loopback bind). `--host 0.0.0.0` binds all interfaces (0.0.0.0:3613, non-loopback IP 169.254.117.53:3613 reachable) with no warning of any kind; HTTP/SSE without LEAN_PROJECT_PATH exit 3 before opening a socket (`ValueError: LEAN_PROJECT_PATH is required when using streamable-http transport.`)",
+   "auth": "none unless LEAN_LSP_MCP_TOKEN is set. Loopback or 0.0.0.0 with no token: `initialize` -> 200 text/event-stream (serverInfo Lean LSP 0.33.0, protocol 2025-06-18, Mcp-Session-Id) and `tools/list` -> 22 tools (lean_build, lean_run_code, lean_multi_attempt, lean_verify, lean_profile_proof, lean_local_search, ...) with no Authorization, and `tools/call lean_local_search` runs with no credential (returned the hit in Proj.lean, isError:false). With LEAN_LSP_MCP_TOKEN set, every request without or with a wrong `Authorization: Bearer` -> 401 + WWW-Authenticate: Bearer (including OPTIONS and GET); the correct bearer -> 200 initialize + 22 tools",
+   "host_origin_guard": "guard on the default loopback bind only (mcp 2.2.0 lowlevel `streamable_http_app` auto-enables TransportSecuritySettings DNS-rebinding protection when host is 127.0.0.1/localhost/::1; lean-lsp-mcp passes no transport_security): Host: rebind.evil:3612 -> 421 Misdirected Request, Host: localhost:3612 -> 200, Origin: http://evil.example -> 403 Forbidden, same-origin http://127.0.0.1:3612 -> 200, OPTIONS foreign preflight -> 403; SSE on 127.0.0.1:3615: GET /sse Host rebind -> 421, foreign Origin -> 403. On an explicit `--host 0.0.0.0` transport_security stays None and the guard is off: rebind Host -> 200, foreign Origin -> 200, SSE rebind/foreign Origin -> 200; with a valid LEAN_LSP_MCP_TOKEN the same 200s come back (auth is the only gate)",
+   "cors": "no Access-Control-Allow-Origin header on any response (foreign-Origin initialize -> 200 with no ACAO); OPTIONS foreign preflight -> 403 on the loopback bind, 405 Method Not Allowed (Allow: GET, POST, DELETE) on the 0.0.0.0 bind, 401 when a token is set",
+   "note": "clean: stdio is the default; HTTP/SSE are opt-in, refuse to start without LEAN_PROJECT_PATH (exit 3, no socket), bind 127.0.0.1 with the MCP SDK 2.2.0 auto Host/Origin guard (rebind 421, foreign Origin 403, preflight 403, no CORS), and LEAN_LSP_MCP_TOKEN (documented bearer on every request: 401 without it incl. OPTIONS, 401 on a wrong or empty bearer) is the documented remedy for any wider bind. The gap is `--host 0.0.0.0` with no token: the SDK guard vanishes, there is no warning, and all 22 tools answer with no credential — including lean_run_code / lean_build, which the README says execute project or supplied Lean code with host I/O effects. Recorded as clean, not reported (nothing exposed on the documented loopback default); same shape as analytics-mcp and mcp-server-motherduck. Protocol clean: bad JSON -> 400 -32700 Parse error, unknown path -> 404, GET /mcp without SSE Accept -> 406, unknown tool -> isError:true",
+   "evidence": "findings/lean-lsp-mcp.transport.txt, findings/lean-lsp-mcp.guard.py",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 14125
   },
   {
    "server": "tiny-http-mcp-server",

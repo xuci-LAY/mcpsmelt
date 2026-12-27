@@ -1,0 +1,89 @@
+lean-lsp-mcp 0.33.0 (PyPI, 14,125/wk) — transport probe, 2026-12-27 22:00 CST, VM IP 169.254.117.53
+Install: uv venv /tmp/c212/v && uv pip install --python /tmp/c212/v/bin/python lean-lsp-mcp
+Entry point: lean-lsp-mcp = lean_lsp_mcp:main
+Deps: mcp 2.2.0 (MCPServer in mcp/server/mcpserver/server.py), fastmcp 4.1.3, uvicorn 0.58.0, starlette 1.11.2
+Fake project used so HTTP mode gets past the startup check: lean-toolchain (any text) + lakefile.toml + Proj.lean
+(no Lean toolchain is installed on the VM; tools/list and the local-search tool work without one).
+
+STATIC (lean_lsp_mcp/__init__.py 197 lines, config.py 262 lines, server.py 470 lines, utils.py 497 lines):
+- __init__.py: --transport {stdio,streamable-http,sse} default "stdio"; --host default "127.0.0.1"; --port default 8000.
+  L178-181: stdio -> mcp.run(transport="stdio"); else mcp.run(transport=args.transport, host=args.host, port=args.port)
+  (no transport_security argument is passed).
+- config.py L24: AUTH_TOKEN_ENV = "LEAN_LSP_MCP_TOKEN"; L58-59: auth_token() reads it (None when unset).
+- server.py L416-425: if auth_token: kwargs["auth"] = AuthSettings(issuer_url="http://localhost/dummy-issuer",
+  resource_server_url="http://localhost/dummy-resource", validate_token_resource=False);
+  kwargs["token_verifier"] = PreSharedTokenVerifier(auth_token).
+- utils.py L155-165: PreSharedTokenVerifier.verify_token -> secrets.compare_digest(token, expected),
+  AccessToken(token=token, client_id="lean-lsp-mcp", scopes=[]).
+- server.py L291-299 (app_lifespan): active_transport from LEAN_LSP_MCP_ACTIVE_TRANSPORT; for non-stdio
+  project switching is off, and with no LEAN_PROJECT_PATH it raises
+  ValueError("`LEAN_PROJECT_PATH` is required when using `streamable-http` transport.") at startup.
+- mcp 2.2.0 lowlevel server.py L741-747 (streamable_http_app) and mcpserver/server.py L1155-1159:
+  if transport_security is None and host in ("127.0.0.1","localhost","::1"):
+      TransportSecuritySettings(enable_dns_rebinding_protection=True,
+        allowed_hosts=["127.0.0.1:*","localhost:*","[::1]:*"],
+        allowed_origins=["http://127.0.0.1:*","http://localhost:*","http://[::1]:*"])
+  For any other host the setting stays None and TransportSecurityMiddleware falls back to
+  enable_dns_rebinding_protection=False (mcp/server/transport_security.py L55-58) -> no Host/Origin check.
+- README (PyPI description): documents `--transport`, bearer auth via LEAN_LSP_MCP_TOKEN ("If set, bearer auth is
+  required for every request"), recommends loopback for tunnels, warns "Build and analysis tools execute project or
+  supplied Lean code, which can have I/O effects even when scratch documents leave source files unchanged."
+  No mention of `--host 0.0.0.0` / non-loopback binds and no startup warning for them.
+
+PROBE 1 — loopback default (LEAN_PROJECT_PATH set): --transport streamable-http --port 3612
+- Listener: 127.0.0.1:3612 only (ss).
+- initialize -> 200 text/event-stream, serverInfo {"name":"Lean LSP","version":"0.33.0"}, protocol 2025-06-18,
+  mcp-session-id header.
+- Host: rebind.evil:3612 -> 421 Misdirected Request; Host: localhost:3612 -> 200
+- Origin: http://evil.example -> 403 Forbidden; Origin: http://127.0.0.1:3612 -> 200
+- OPTIONS foreign preflight -> 403; no Access-Control-Allow-Origin on any response.
+- tools/list (session) -> 200, 22 tools: lean_build, lean_code_actions, lean_completions, lean_declaration_file,
+  lean_diagnostic_messages, lean_file_outline, lean_get_widget_source, lean_get_widgets, lean_goal,
+  lean_hammer_premise, lean_hover_info, lean_leanfinder, lean_leansearch, lean_local_search, lean_loogle,
+  lean_minimal_hypotheses, lean_multi_attempt, lean_profile_proof, lean_references, lean_run_code,
+  lean_term_goal, lean_verify.
+- Malformed JSON -> 400 -32700 "Parse error: key must be a string at line 1 column 2"; unknown path /nope -> 404;
+  GET / -> 404; GET /mcp without text/event-stream Accept -> 406 -32600.
+- Unknown tool -> 200 isError:true "Unknown tool: lean_version".
+
+PROBE 2 — --transport streamable-http --host 0.0.0.0 --port 3613, NO token (LEAN_PROJECT_PATH set)
+- Listener: 0.0.0.0:3613 (ss). Log: only "Uvicorn running on http://0.0.0.0:3613 (Press CTRL+C to quit)" —
+  no warning of any kind about the non-loopback bind.
+- initialize via 169.254.117.53:3613 -> 200, session id issued.
+- Host: rebind.evil:3613 -> 200; Origin: http://evil.example -> 200; OPTIONS foreign preflight -> 405
+  (Allow: GET, POST, DELETE; no CORS middleware; no ACAO); guard is off off-loopback.
+- tools/list with no credential -> 200, the same 22 tools.
+- tools/call lean_local_search {"query":"hello"} with no credential -> 200 isError:false
+  {"items":[{"name":"hello","kind":"def","file":"Proj.lean"}], ...} — the tool ran on the operator's project.
+  (lean_build / lean_run_code / lean_multi_attempt / lean_verify / lean_profile_proof are in the same list and
+  execute project or supplied Lean code per README; no Lean toolchain is installed here to call them.)
+
+PROBE 3 — --transport streamable-http --host 0.0.0.0 --port 3614 + LEAN_LSP_MCP_TOKEN=<token>
+- No Authorization -> 401 {"error":"invalid_token","error_description":"Authentication required"} with
+  WWW-Authenticate: Bearer error="invalid_token", ... resource_metadata="http://localhost/.well-known/oauth-protected-resource/dummy-resource"
+- Wrong bearer -> 401; "Bearer " (empty) -> 401; OPTIONS /mcp with no auth -> 401; GET /mcp with no auth -> 401.
+- Correct Bearer -> 200 initialize; tools/list -> 200, 22 tools.
+- With the correct Bearer + Host: rebind.evil:3614 -> 200; with the correct Bearer + Origin: http://evil.example -> 200
+  (no Host/Origin guard off-loopback; auth is the only gate).
+
+PROBE 4 — --transport sse
+- loopback default, port 3615: GET /sse Host: 127.0.0.1:3615 -> 200; Host: rebind.evil:3615 -> 421;
+  Origin: http://evil.example -> 403.
+- --host 0.0.0.0, port 3616, no token: listens 0.0.0.0:3616; GET /sse -> 200; rebind Host -> 200; foreign Origin -> 200.
+- --host 0.0.0.0, port 3617, LEAN_LSP_MCP_TOKEN set: no auth -> 401; correct Bearer -> 200.
+
+PROBE 5 — streamable-http with LEAN_PROJECT_PATH unset (port 3618)
+- rc=3 before opening a socket; stderr ends "ValueError: `LEAN_PROJECT_PATH` is required when using
+  `streamable-http` transport." then "ERROR: Application startup failed. Exiting."
+
+VERDICT: clean. stdio is the default; HTTP/SSE are opt-in, refuse to start without LEAN_PROJECT_PATH (exit 3, no
+socket), bind 127.0.0.1 by default with the MCP SDK 2.2.0 auto DNS-rebinding guard (rebind Host 421, foreign Origin
+403, foreign preflight 403, no CORS). The explicit `--host 0.0.0.0` path turns that SDK guard off and binds all
+interfaces with no warning and no auth, leaving all 22 tools — including lean_run_code / lean_build, which the
+README says execute Lean code with host I/O effects — reachable by any network client; the documented remedy is the
+opt-in LEAN_LSP_MCP_TOKEN bearer check, which then covers every request (401 without it, including OPTIONS, on
+HTTP and SSE alike). Same shape as analytics-mcp (clean) and mcp-server-motherduck (clean), recorded as clean, not
+reported: the documented default is loopback and nothing is exposed unless the operator passes --host 0.0.0.0.
+
+guard.py: findings/lean-lsp-mcp.guard.py (ports 3612-3617 + 3618 exit check; LEAN_LSP_MCP_BIN override; creates
+its own temp fake Lean project)
