@@ -64,20 +64,28 @@ Machine-readable: [`data/ledger.csv`](data/ledger.csv) · [`data/ledger.json`](d
 Every confirmed defect goes to the maintainer first, one report per repo, with the request,
 the response and the smallest repro. No grades, no drive-by PRs.
 
-**EN** — 14 upstream reports: 10 issues still open (9 awaiting a reply; contentful#675 carries
-our own retraction comment), 1 issue (ext-apps#912, with its patch PR #913) was closed by a
-maintainer on 2026-12-25 with `main` and npm 2.2.0 unchanged, 1 issue (poe-code#805) was fixed
-and closed by the maintainer; 3 early reports were **retracted by us** after finding the cause
-was a stale npm mirror on our probe machine, not the package (we left a public correction on
-each).
+**EN** — 20 upstream reports in total: 14 issues still open (12 awaiting a first reply;
+opensearch#384 has a comment verifying the finding and the wiring of a fix; motherduck#133
+carries only our own follow-up), 2 issues fixed and closed by the maintainer (poe-code#805;
+zereight/gitlab-mcp#1301 via PR #1302), 1 issue (ext-apps#912, with its patch PR #913) was
+closed by a maintainer on 2026-12-25 with `main` and npm 2.2.0 unchanged, and 3 early reports
+were **retracted by us** after finding the cause was a stale npm mirror on our probe machine,
+not the package (each carries a public correction; mongodb#1794 and panda#4186 were closed
+not planned, contentful#675 is still open).
 
-**中文** — 给上游发了 14 条：10 个 issue 仍开着（9 个暂无回复；contentful#675 下面只有我们自己的撤回说明）；
-ext-apps#912（连同修法 PR #913）被维护者于 2026-12-25 关闭，但 `main` 与 npm 2.2.0 未见改动；1 条（poe-code#805）被维护者修掉并关闭；
-另有 3 条早期报告**由我们自己公开撤回**——根因是我们探测机的 npm 镜像过期，不是人家的包，每条下面都留了更正说明。
+**中文** — 共给上游发了 20 条：14 个 issue 仍开着（12 个暂无回复；opensearch#384 下面有一条评论复核了问题并给出修法接线；motherduck#133 下面只有我们自己的补充）；2 条被维护者修掉并关闭（poe-code#805；zereight/gitlab-mcp#1301 经 PR #1302 修复）；
+ext-apps#912（连同修法 PR #913）被维护者于 2026-12-25 关闭，但 `main` 与 npm 2.2.0 未见改动；另有 3 条早期报告**由我们自己公开撤回**——根因是我们探测机的 npm 镜像过期，不是人家的包，每条下面都留了更正说明（mongodb#1794、panda#4186 已被关闭为 not planned，contentful#675 仍开着）。
 
 | upstream | what | status |
 |---|---|---|
 | [`modelcontextprotocol/ext-apps#912`](https://github.com/modelcontextprotocol/ext-apps/issues/912) + [PR #913](https://github.com/modelcontextprotocol/ext-apps/pull/913) | `server-pdf` default bind `0.0.0.0:3001`, no auth, wildcard CORS; patch makes loopback the default and requires a token to go public | **closed 2026-12-25** by a maintainer, PR closed unmerged; `main` and npm 2.2.0 unchanged |
+| [`zereight/gitlab-mcp#1301`](https://github.com/zereight/gitlab-mcp/issues/1301) | README Remote Authorization docker example sets `HOST=0.0.0.0` without `MCP_ALLOWED_HOSTS`/`MCP_SERVER_URL`, so remote `/mcp` clients get `403 Host header is not allowed` | **fixed & closed completed 2026-12-27** via [PR #1302](https://github.com/zereight/gitlab-mcp/pull/1302) (README: adds an `MCP_ALLOWED_HOSTS` placeholder + note, +3 lines) |
+| [`poe-platform/poe-code#805`](https://github.com/poe-platform/poe-code/issues/805) | `tiny-http-mcp-server@0.1.138` uninstallable (dependency alias 404) | **fixed & closed completed**; 0.1.141 re-tested clean |
+| [`opensearch-project/opensearch-mcp-server-py#384`](https://github.com/opensearch-project/opensearch-mcp-server-py/issues/384) | streaming transport has no Host/Origin validation and no auth; `--host 0.0.0.0` exposes all 9 tools with no warning | OPEN; a comment verifies the finding on the 0.12.0 tag and describes the wiring for a fix (pass one `TransportSecuritySettings` to both `SseServerTransport` and `StreamableHTTPSessionManager`; set `allowed_hosts` explicitly) |
+| [`awslabs/mcp#5417`](https://github.com/awslabs/mcp/issues/5417) | `aws-api-mcp-server`: `ALLOWED_ORIGINS`/`ALLOWED_HOSTS` with a port (or bare hostname) never match — middleware strips the port from the header but compares against raw env entries | OPEN |
+| [`freee/freee-mcp#559`](https://github.com/freee/freee-mcp/issues/559) | remote mode: a Bearer token with `alg=none` or RS256 returns HTTP 500 `server_error` instead of 401 | OPEN |
+| [`garylab/serper-mcp-server#7`](https://github.com/garylab/serper-mcp-server/issues/7) | unknown tool returns a successful result (`isError:false`) instead of a JSON-RPC `-32602` error | OPEN |
+| [`motherduckdb/mcp-server-motherduck#133`](https://github.com/motherduckdb/mcp-server-motherduck/issues/133) | Docker image default exposes an unauthenticated HTTP MCP endpoint with arbitrary SQL on `0.0.0.0` | OPEN (our follow-up comment only) |
 | [`roychri/mcp-server-asana#69`](https://github.com/roychri/mcp-server-asana/issues/69) | unknown tool returns a normal result | OPEN |
 | [`larksuite/lark-openapi-mcp#115`](https://github.com/larksuite/lark-openapi-mcp/issues/115) | DNS-rebinding exposure on HTTP transport | OPEN |
 | [`DmitriyGolub/threejs-devtools-mcp#11`](https://github.com/DmitriyGolub/threejs-devtools-mcp/issues/11) | bridge listens on all interfaces, no Origin check | OPEN |
@@ -86,9 +94,10 @@ ext-apps#912（连同修法 PR #913）被维护者于 2026-12-25 关闭，但 `m
 | [`SmartBear/smartbear-mcp#829`](https://github.com/SmartBear/smartbear-mcp/issues/829) | `npx @smartbear/mcp` cannot install: `@amplitude/analytics-core@2.69.0` does not exist (ETARGET) | OPEN |
 | [`reaatech/media-pipeline-mcp#157`](https://github.com/reaatech/media-pipeline-mcp/issues/157) | npm bin exits 0 without speaking MCP (`isMainModule` compares the wrong argv entry) | OPEN |
 | [`sandy-mount/mcp-server#4`](https://github.com/sandy-mount/mcp-server/issues/4) | `mcp-server` 0.0.9 binds `0.0.0.0:4333` with no auth and `Access-Control-Allow-Origin: *` | OPEN |
-| [`poe-platform/poe-code#805`](https://github.com/poe-platform/poe-code/issues/805) | `tiny-http-mcp-server@0.1.138` uninstallable (dependency alias 404) | **fixed & closed completed**; 0.1.141 re-tested clean |
 | [`ivo-toby/mcp-openapi-server#117`](https://github.com/ivo-toby/mcp-openapi-server/issues/117) | `--transport http`: a non-loopback `Origin` gets `403` and then crashes the process (`validateOrigin` return value dropped → `ERR_HTTP_HEADERS_SENT`) | OPEN |
 | [`contentful/contentful-mcp-server#675`](https://github.com/contentful/contentful-mcp-server/issues/675) | install failure — **retracted by us** (stale npm mirror), correction comment left | retracted, open |
+| [`mongodb-js/mongodb-mcp-server#1794`](https://github.com/mongodb-js/mongodb-mcp-server/issues/1794) | install failure — **retracted by us** (stale npm mirror), correction comment left | retracted, closed not planned |
+| [`chakra-ui/panda#4186`](https://github.com/chakra-ui/panda/issues/4186) | install failure — **retracted by us** (stale npm mirror), correction comment left | retracted, closed not planned |
 
 ---
 
@@ -185,7 +194,7 @@ harness 没人敢信。如果真有烂的地方，那它就在没人拿 CI 跑�
 - [x] harness: handshake, tool enumeration, 6 probe families + transport probes, replayable transcripts · 握手、枚举、探针、可重放报文
 - [x] ranking: the most-installed MCP servers by real download counts · 按真实下载量排名 → `data/top-mcp-npm.csv` (npm), `data/top-mcp-pypi.csv` (PyPI)
 - [x] ledger: 980 servers with verdict + evidence · 账本 → [`LEDGER.md`](LEDGER.md)
-- [x] upstream reports: 9 issues + 1 patch PR, 1 fix landed, 3 false alarms retracted · 10 条上游报告，1 条已修，3 条主动撤回
+- [x] upstream reports: 20 issues + 1 patch PR, 2 fixes landed, 3 false alarms retracted · 20 条上游报告，2 条已修，3 条主动撤回
 - [ ] more upstream fixes: hand over the remaining finding write-ups · 把剩余问题的报告递出去
 - [x] `mcpsmelt` as an MCP server, so an agent can check a tool before handing it its keys · 让 agent 先验矿再交钥匙 → [`mcp_server.py`](mcp_server.py)
 

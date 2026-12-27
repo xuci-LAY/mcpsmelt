@@ -52,13 +52,21 @@ $ python3 check.py --cmd "node dist/index.js"    # 探针 + 传输，一条结�
 
 每条确认的缺陷先给维护者，一个仓库只报一次，附请求、响应和最小复现。不打分，不顺手提 PR。
 
-- 已发 **14 条**上游报告：10 个 issue 仍开着（9 个暂无回复；contentful#675 下面只有我们自己的撤回说明）；ext-apps#912 与 PR #913 已被维护者于 2026-12-25 关闭（`main` 与 npm 2.2.0 未改）；
-- **1 条（poe-code#805）被维护者真正修掉**并关闭（`tiny-http-mcp-server` 0.1.141 复测干净）；
-- 另有 3 条早期报告**由我们自己公开撤回**：根因是探测机的 npm 镜像过期，不是人家的包，每条下面都留了更正说明。
+- 共给上游发了 **20 条**：14 个 issue 仍开着（12 个暂无回复；opensearch#384 下面有一条评论复核了问题并给出修法接线；motherduck#133 下面只有我们自己的补充）；
+- **2 条被维护者真正修掉**并关闭：poe-code#805（`tiny-http-mcp-server` 0.1.141 复测干净）、zereight/gitlab-mcp#1301（经 [PR #1302](https://github.com/zereight/gitlab-mcp/pull/1302) 修复 README 远程鉴权示例，+3 行）；
+- ext-apps#912 与 PR #913 已被维护者于 2026-12-25 关闭（`main` 与 npm 2.2.0 未改）；
+- 另有 3 条早期报告**由我们自己公开撤回**：根因是探测机的 npm 镜像过期，不是人家的包，每条下面都留了更正说明（mongodb#1794、panda#4186 已被关闭为 not planned，contentful#675 仍开着）。
 
 | 上游 | 内容 | 状态 |
 |---|---|---|
 | [`modelcontextprotocol/ext-apps#912`](https://github.com/modelcontextprotocol/ext-apps/issues/912) + [PR #913](https://github.com/modelcontextprotocol/ext-apps/pull/913) | `server-pdf` 默认绑 `0.0.0.0:3001`、无鉴权、通配 CORS；PR 改成默认回环、对外监听必须带 token | **2026-12-25 被维护者关闭**，PR 未合并；`main` 与 npm 2.2.0 未改 |
+| [`zereight/gitlab-mcp#1301`](https://github.com/zereight/gitlab-mcp/issues/1301) | README 远程鉴权 docker 示例设了 `HOST=0.0.0.0` 却没设 `MCP_ALLOWED_HOSTS`/`MCP_SERVER_URL`，远端 `/mcp` 客户端一律吃 `403 Host header is not allowed` | **2026-12-27 修复并关闭**（[PR #1302](https://github.com/zereight/gitlab-mcp/pull/1302)：README 加 `MCP_ALLOWED_HOSTS` 占位与说明，+3 行） |
+| [`poe-platform/poe-code#805`](https://github.com/poe-platform/poe-code/issues/805) | `tiny-http-mcp-server@0.1.138` 装不上（依赖别名 404） | **已修复关闭**；0.1.141 复测干净 |
+| [`opensearch-project/opensearch-mcp-server-py#384`](https://github.com/opensearch-project/opensearch-mcp-server-py/issues/384) | 流式传输既无 Host/Origin 校验也无鉴权；`--host 0.0.0.0` 无告警就暴露全部 9 个工具 | OPEN；有评论在 0.12.0 tag 上复核了问题并给出修法接线（同一个 `TransportSecuritySettings` 要传给 `SseServerTransport` 和 `StreamableHTTPSessionManager` 两处，且 `allowed_hosts` 必须显式给） |
+| [`awslabs/mcp#5417`](https://github.com/awslabs/mcp/issues/5417) | `aws-api-mcp-server`：`ALLOWED_ORIGINS`/`ALLOWED_HOSTS` 带端口（或裸主机名）永远匹配不上——中间件把 header 的端口剥了，却拿原始 env 值比较 | OPEN |
+| [`freee/freee-mcp#559`](https://github.com/freee/freee-mcp/issues/559) | 远程模式：`alg=none` 或 RS256 的 Bearer 返回 HTTP 500 `server_error` 而不是 401 | OPEN |
+| [`garylab/serper-mcp-server#7`](https://github.com/garylab/serper-mcp-server/issues/7) | 未知工具返回成功结果（`isError:false`）而不是 JSON-RPC `-32602` 错误 | OPEN |
+| [`motherduckdb/mcp-server-motherduck#133`](https://github.com/motherduckdb/mcp-server-motherduck/issues/133) | Docker 镜像默认在 `0.0.0.0` 暴露免鉴权 HTTP MCP 端点，可执行任意 SQL | OPEN（只有我们自己的补充评论） |
 | [`roychri/mcp-server-asana#69`](https://github.com/roychri/mcp-server-asana/issues/69) | 未知工具返回正常结果 | OPEN |
 | [`larksuite/lark-openapi-mcp#115`](https://github.com/larksuite/lark-openapi-mcp/issues/115) | HTTP 传输的 DNS rebinding 暴露 | OPEN |
 | [`DmitriyGolub/threejs-devtools-mcp#11`](https://github.com/DmitriyGolub/threejs-devtools-mcp/issues/11) | bridge 监听所有网卡、不校验 Origin | OPEN |
@@ -67,9 +75,10 @@ $ python3 check.py --cmd "node dist/index.js"    # 探针 + 传输，一条结�
 | [`SmartBear/smartbear-mcp#829`](https://github.com/SmartBear/smartbear-mcp/issues/829) | `npx @smartbear/mcp` 装不上：`@amplitude/analytics-core@2.69.0` 不存在（ETARGET） | OPEN |
 | [`reaatech/media-pipeline-mcp#157`](https://github.com/reaatech/media-pipeline-mcp/issues/157) | npm bin 直接退出 0、不说 MCP（`isMainModule` 比错了 argv 项） | OPEN |
 | [`sandy-mount/mcp-server#4`](https://github.com/sandy-mount/mcp-server/issues/4) | `mcp-server` 0.0.9 默认绑 `0.0.0.0:4333`、无鉴权、`Access-Control-Allow-Origin: *` | OPEN |
-| [`poe-platform/poe-code#805`](https://github.com/poe-platform/poe-code/issues/805) | `tiny-http-mcp-server@0.1.138` 装不上（依赖别名 404） | **已修复关闭**；0.1.141 复测干净 |
 | [`ivo-toby/mcp-openapi-server#117`](https://github.com/ivo-toby/mcp-openapi-server/issues/117) | `--transport http`：外来 `Origin` 回 403 后进程崩溃（丢了 `validateOrigin` 的返回值 → `ERR_HTTP_HEADERS_SENT`） | OPEN |
 | [`contentful/contentful-mcp-server#675`](https://github.com/contentful/contentful-mcp-server/issues/675) | 装不上——**已由我们撤回**（npm 镜像滞后），留了更正说明 | 已撤回，仍开着 |
+| [`mongodb-js/mongodb-mcp-server#1794`](https://github.com/mongodb-js/mongodb-mcp-server/issues/1794) | 装不上——**已由我们撤回**（npm 镜像滞后），留了更正说明 | 已撤回，not planned 关闭 |
+| [`chakra-ui/panda#4186`](https://github.com/chakra-ui/panda/issues/4186) | 装不上——**已由我们撤回**（npm 镜像滞后），留了更正说明 | 已撤回，not planned 关闭 |
 
 ## 为什么做这个
 
@@ -122,7 +131,7 @@ $ python3 check.py --cmd "node dist/index.js"    # 探针 + 传输，一条结�
 - [x] harness：握手、工具枚举、探针集 + 传输层探针、可重放报文
 - [x] 真实下载量排名：按 npm / PyPI 实际下载数排 MCP server → `data/top-mcp-npm.csv`、`data/top-mcp-pypi.csv`
 - [x] 账本：980 个 server 的判定 + 证据 → [`LEDGER.md`](LEDGER.md)
-- [x] 上游报告：9 个 issue + 1 个修法 PR，1 条已修，3 条主动撤回
+- [x] 上游报告：20 条 issue + 1 个修法 PR，2 条已修，3 条主动撤回
 - [ ] 继续把剩余问题的报告递出去
 - [x] `mcpsmelt` 本身做成一个 MCP server，让 agent 在把钥匙交出去之前先验一下矿 → [`mcp_server.py`](mcp_server.py)
 

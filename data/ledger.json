@@ -608,7 +608,7 @@
    "verdict": "clean",
    "severity": "",
    "verdict_raw": "clean (probed)",
-   "note": "bare `npx -y` times out; with `GITLAB_PERSONAL_ACCESS_TOKEN` + `GITLAB_API_URL` set (dummy values) it handshakes (v3.4.2); Streamable HTTP opt-in `STREAMABLE_HTTP=true` (3.5.3): `127.0.0.1:3002` default, static bearer 401 on `/mcp`, Host/Origin 403 guard, `HOST=0.0.0.0` needs `MCP_ALLOWED_HOSTS`/`MCP_SERVER_URL`, `/health` `/metrics` open; README remote-auth example doc bug filed (zereight/gitlab-mcp#1301)"
+   "note": "bare `npx -y` times out; with `GITLAB_PERSONAL_ACCESS_TOKEN` + `GITLAB_API_URL` set (dummy values) it handshakes (v3.4.2); Streamable HTTP opt-in `STREAMABLE_HTTP=true` (3.5.3): `127.0.0.1:3002` default, static bearer 401 on `/mcp`, Host/Origin 403 guard, `HOST=0.0.0.0` needs `MCP_ALLOWED_HOSTS`/`MCP_SERVER_URL`, `/health` `/metrics` open; README remote-auth example doc bug filed (zereight/gitlab-mcp#1301) → **fixed upstream** 2026-12-27: closed completed, PR #1302 (README adds `MCP_ALLOWED_HOSTS` to the docker example + note, +3 lines)"
   },
   {
    "server": "@azure/mcp",
@@ -2338,7 +2338,7 @@
    "verdict": "finding",
    "severity": "low",
    "verdict_raw": "**finding (low)**",
-   "note": "*opt-in `--transport stream` binds `127.0.0.1:9900` by default (stdio default), but 0.12.0 has no inbound auth and no Host/Origin check on either bind: `Host: rebind.evil` -> 200, `Origin: http://evil.example` -> 200, and `/sse` gives a session id to any Host/Origin; `--host 0.0.0.0` (help: `expose on all interfaces`) starts with no warning and serves 9 tools to the LAN IP; no CORS header, `text/plain` -> 400 so no plain cross-site read; DNS-rebinding precondition -> opensearch-project/opensearch-mcp-server-py#384* — see `findings/opensearch-mcp-server.transport.txt`"
+   "note": "*opt-in `--transport stream` binds `127.0.0.1:9900` by default (stdio default), but 0.12.0 has no inbound auth and no Host/Origin check on either bind: `Host: rebind.evil` -> 200, `Origin: http://evil.example` -> 200, and `/sse` gives a session id to any Host/Origin; `--host 0.0.0.0` (help: `expose on all interfaces`) starts with no warning and serves 9 tools to the LAN IP; no CORS header, `text/plain` -> 400 so no plain cross-site read; DNS-rebinding precondition -> opensearch-project/opensearch-mcp-server-py#384* (thread comment 2026-12-27 verifies on the 0.12.0 tag and gives fix wiring: one TransportSecuritySettings on both SseServerTransport and StreamableHTTPSessionManager, allowed_hosts set explicitly) — see `findings/opensearch-mcp-server.transport.txt`"
   },
   {
    "server": "workspace-mcp",
