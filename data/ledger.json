@@ -4,10 +4,10 @@
   "total_rows": 982,
   "servers": 981,
   "counts": {
-   "clean": 539,
-   "findings": 30,
+   "clean": 538,
+   "findings": 31,
    "findings_medium": 18,
-   "findings_low": 12,
+   "findings_low": 13,
    "by_design": 30,
    "untested": 382,
    "needs_credentials": 178,
@@ -2215,10 +2215,10 @@
    "ecosystem": "pypi",
    "weekly_downloads": 22742,
    "tools": 3,
-   "verdict": "clean",
-   "severity": "",
-   "verdict_raw": "clean (probed)",
-   "note": ""
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*HTTP is opt-in (`--transport sse` / `streamable-http`, default `127.0.0.1:8000`, stdio default): on the loopback bind the MCP 2.4.1 SDK Host/Origin guard holds (`Host: rebind.evil` -> 421, `Origin: http://evil.example` -> 403), but CORS is `Access-Control-Allow-Origin: *` on every response (the 403 included) and the README's own `--host 0.0.0.0` example starts with no warning, guard off (`rebind` Host -> 200, foreign Origin -> 200 + ACAO *), foreign preflight granted, no inbound auth at all (3 tools: search, fetch_content, expand_link), `/sse` hands a session to any Host/Origin, `/health` ignores Host/Origin on every bind; with 0.0.0.0 bound (includes loopback) any website can drive the tools cross-site -> nickclyde/duckduckgo-mcp-server#89 (open; third-party report 2026-12-24, our 2.4.1 verification comment 2026-12-25)* — see `findings/duckduckgo-mcp-server.transport.txt`"
   },
   {
    "server": "excel-mcp-server",

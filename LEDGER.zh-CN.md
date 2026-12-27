@@ -231,7 +231,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@arizeai/phoenix-mcp` | 2,048 | 27 | clean (probed) | 仅 stdio |
 
 | `mcp-server-time` (PyPI) | 128,768 | 3 | clean（已探针） | 官方参考实现；`uvx mcp-server-time` |
-| `duckduckgo-mcp-server` (PyPI) | 22,742 | 3 | clean（已探针） | |
+| `duckduckgo-mcp-server` (PyPI) | 22,742 | 3 | **finding (low)** | *HTTP 需显式开启（`--transport sse` / `streamable-http`，默认 `127.0.0.1:8000`，默认 stdio）：回环绑定下 MCP 2.4.1 SDK 的 Host/Origin 守卫有效（`Host: rebind.evil` → 421，`Origin: http://evil.example` → 403），但所有响应（包括那个 403）都带 `Access-Control-Allow-Origin: *`；README 自己给的 `--host 0.0.0.0` 示例启动无告警、守卫关闭（重绑定 Host → 200，外来 Origin → 200 + ACAO *），外来预检放行，没有任何入站鉴权（3 个工具：search、fetch_content、expand_link），`/sse` 对任意 Host/Origin 发 session，`/health` 在任何绑定下都不看 Host/Origin；绑 0.0.0.0（含回环）时任意网页都能跨站驱动这些工具 → nickclyde/duckduckgo-mcp-server#89（open；第三方 2026-12-24 报告，我方 2026-12-25 评论补 2.4.1 复测）* —— 见 `findings/duckduckgo-mcp-server.transport.txt` |
 | `excel-mcp-server` (PyPI) | 41,531 | 46 | clean（已探针） | `uvx excel-mcp-server stdio`；另有 `excel-mcp-server streamable-http` 绑 127.0.0.1:8017（46 个工具），带 SDK 的 Host/Origin 守卫，绑非回环不配 EXCEL_MCP_AUTH_TOKEN 拒绝启动；已入传输面表 |
 | `blender-mcp` (PyPI) | 80,222 | 14 | clean（已探针） | 没开 Blender 也能起 |
 | `arxiv-mcp-server` (PyPI) | 12,801 | 19 | clean（已探针） | |

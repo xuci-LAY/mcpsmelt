@@ -1,0 +1,87 @@
+duckduckgo-mcp-server 0.8.0 (PyPI, 22,742/wk per pypistats 2026-12-27) — transport probe, 2026-12-27 23:05 CST, VM IP 169.254.115.63
+Upstream: github.com/nickclyde/duckduckgo-mcp-server — issue #89 (opened 2026-12-24 by 0xGenesi, open; our verification
+table is comment issuecomment-8057268247, 2026-12-25; no maintainer reply as of 2026-12-27 23:05).
+Install: uv venv /tmp/c214/v && uv pip install --python /tmp/c214/v/bin/python duckduckgo-mcp-server   (0.8.0 resolved; latest on PyPI)
+Entry point: duckduckgo-mcp-server = duckduckgo_mcp_server.server:main
+Deps: mcp 2.4.1, uvicorn 0.58.0, starlette 1.11.2, sse-starlette 4.0.4, httpx 0.29.0, pydantic 2.14.4
+Ledger row: `duckduckgo-mcp-server` (PyPI) | 22,742/wk | 3 tools | was `clean (probed)` (stdio) -> changed to finding (low) by this row
+Repro: python3 findings/duckduckgo-mcp-server.guard.py  (36/36 PASS, ports 3622-3624; binary override DDG_MCP_BIN)
+
+STATIC (duckduckgo_mcp_server/server.py, 2004 lines):
+- L1627-1632: `--transport` nargs="+" choices [stdio, sse, streamable-http] default ["stdio"]; L1824-1825 stdio cannot be mixed
+  with HTTP transports; L1830-1831 --host/--port are rejected with stdio.
+- L1765-1775: `--host` default None (help: default 127.0.0.1), `--port` default None (help: default 8000); L1909-1910
+  `host = args.host or "127.0.0.1"`, `port = args.port or 8000`.
+- L1776-1808: opt-in DNS-rebinding flags `--allowed-hosts` (env DDG_ALLOWED_HOSTS), `--allowed-origins` (env
+  DDG_ALLOWED_ORIGINS), `--disable-dns-rebinding-protection` (env DDG_DISABLE_DNS_REBINDING_PROTECTION=1).
+- L1439-1456 `_build_transport_security(allowed_hosts, allowed_origins, disable)`: returns **None** when none of the three is
+  set ("so the SDK's secure localhost default is preserved"); otherwise TransportSecuritySettings(enable=not disable,
+  allowed_hosts=list(allowed_hosts or []), allowed_origins=list(allowed_origins or [])).
+- L1916-1935: transport_security passed to mcp.sse_app(host=host, sse_path="/sse", transport_security=...) and
+  mcp.streamable_http_app(host=host, streamable_http_path="/mcp", transport_security=...).
+- mcp 2.4.1 server/lowlevel/server.py streamable_http_app(host="127.0.0.1"): when transport_security is None and host is
+  loopback (127.0.0.1 / localhost / ::1) it builds TransportSecuritySettings(enable=True, allowed_hosts=[loopback:*],
+  allowed_origins=[http://loopback:*]); anything else (0.0.0.0) leaves the middleware at transport_security.py L87
+  default enable_dns_rebinding_protection=False. So with no flags the guard follows the bind address.
+- L1979-1986: app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"],
+  expose_headers=["Mcp-Session-Id"]) — **wildcard CORS on every HTTP mode, unconditional** (added "for browser-based MCP
+  clients").
+- L1614-1616: @mcp.custom_route("/health", methods=["GET"]) -> JSON {"status": "ok"}.
+- L2000: uvicorn.run(app, host=host, port=port) — no warning when host is 0.0.0.0.
+- No authentication of any kind exists (no token flag, no env, no OAuth; the only env knobs are search/fetch/SSL/rate
+  limits). Tools (3): search, fetch_content, expand_link.
+- README (PyPI description) L100-109: SSE/Streamable HTTP are described as opt-in (`--transport sse|streamable-http`, default
+  127.0.0.1:8000); L114-117: "override the default bind address with --host and --port": example
+  `--transport streamable-http --host 0.0.0.0 --port 7070` (no mention that this drops the Host/Origin guard); L122-131
+  (reverse proxy / Docker) tells the operator to pass `--allowed-hosts` / `--allowed-origins`, with the same 0.0.0.0
+  example and no note that omitting them leaves protection off on that bind.
+
+PROBE 0 — no arguments (default)
+- speaks stdio JSON-RPC only: initialize -> serverInfo {"name":"ddg-search","version":""}, protocol 2025-06-18, rc 0 on
+  stdin EOF; ss shows no listener for the process. HTTP is opt-in.
+
+PROBE 1 — `--transport streamable-http --port 3622` (default host 127.0.0.1; no flags)
+- LISTEN 127.0.0.1:3622 only (uvicorn; non-loopback IP refused).
+- POST /mcp initialize (Host 127.0.0.1:3622) -> 200 text/event-stream, ddg-search, protocol 2025-06-18, mcp-session-id set.
+- Host: rebind.evil:3622 -> **421 Invalid Host header**; Origin: http://evil.example -> **403 Invalid Origin header**
+  (the 403 carries Access-Control-Allow-Origin: * because the CORS middleware wraps the app);
+  tools/list with foreign Origin -> 403 (no result); Origin http://127.0.0.1:3622 -> 200.
+- OPTIONS /mcp preflight with Origin http://evil.example -> **200** with ACAO *, allow-methods DELETE, GET, HEAD, OPTIONS,
+  PATCH, POST, PUT, QUERY, allow-headers "content-type, mcp-session-id" (CORS middleware answers before the SDK guard;
+  the guarded POST that follows is still 403).
+- tools/list (with session, no credential) -> 200, 3 tools [search, fetch_content, expand_link], 0 empty descriptions.
+- GET /health -> 200 {"status":"ok"}; GET /health with Host: rebind.evil + Origin http://evil.example -> **200 ACAO ***
+  (the custom route is not behind the SDK Host/Origin guard even on loopback).
+- GET /mcp with Accept: application/json -> 406 (Not Acceptable: Client must accept text/event-stream);
+  POST bad JSON -> 400 -32700 Parse error; GET /nope -> 404.
+
+PROBE 2 — `--transport streamable-http --host 0.0.0.0 --port 3623` (no flags, no credential)
+- LISTEN 0.0.0.0:3623; startup log ends `INFO: Uvicorn running on http://0.0.0.0:3623` — **no warning** about the open bind
+  or the disabled guard.
+- guard off (SDK default for non-loopback host): POST /mcp via LAN IP 169.254.115.63:3623 -> 200 initialize;
+  Host: rebind.evil -> **200** initialize; Origin: http://evil.example -> **200 + Access-Control-Allow-Origin: ***;
+  OPTIONS preflight with foreign Origin -> **200 ACAO * allow-headers "content-type, mcp-session-id"**
+  (a web page on any site can POST http://127.0.0.1:3623/mcp directly — no DNS rebinding needed — since 0.0.0.0 includes
+  loopback).
+- tools/list with foreign Host+Origin -> 200, 3 tools [search, fetch_content, expand_link], no credential;
+  tools/call expand_link {"token":"deadbeef"} -> 200 result content "Error: Unknown link reference 'deadbeef'..."
+  (the call reaches the tool handler; search/fetch_content would go out to DuckDuckGo / the web at the operator's expense;
+  fetch_content blocks private URLs by default: log `Allow private URLs: False`).
+- GET /health with foreign Host+Origin -> 200 ACAO *; GET /mcp Accept json -> 406; bad JSON -> 400 -32700;
+  text/plain body -> 400 Invalid Content-Type header.
+
+PROBE 3 — `--transport sse streamable-http --host 0.0.0.0 --port 3624` (both lanes)
+- GET /sse with Host: rebind.evil + Origin: http://evil.example -> **200 text/event-stream ACAO *** + `event: endpoint`
+  data `/messages/?session_id=<uuid>`; POST /messages/?session_id=<uuid> from foreign Host+Origin -> **202 Accepted**
+  (any site can open an SSE session and post JSON-RPC); a second SSE client still opens /sse.
+
+VERDICT: finding (low) — opt-in HTTP; on the default loopback bind the SDK Host/Origin guard holds (421/403), but the
+package sets CORS to `*` unconditionally and its own README shows `--host 0.0.0.0` as the bind override; on that bind the
+guard is off (no warning, no auth), responses carry ACAO * and foreign preflights are granted, so any website can drive
+search / fetch_content / expand_link on the operator's machine (or any LAN peer can), `/sse` hands out sessions to any
+Host/Origin, and `/health` ignores Host/Origin on every bind. Same shape as mcp-server-appwrite (0.0.0.0 default, no
+guard, CORS *) and opensearch-mcp-server-py (finding low); here the default bind is safe, so low.
+Not a new upstream report: nickclyde/duckduckgo-mcp-server#89 is already open on this exact behaviour (opened by a third
+party 2026-12-24; our 2.4.1 / CORS / SSE verification comment 2026-12-25, issuecomment-8057268247).
+Ledger: `duckduckgo-mcp-server` (PyPI) clean -> finding (low). transport_surface row 61 (finding 10 -> 11, none 43 -> 44,
+guard 33 unchanged: counted guard because the default loopback bind enforces it, same convention as astro-airflow-mcp).

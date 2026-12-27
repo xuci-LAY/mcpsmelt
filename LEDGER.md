@@ -233,7 +233,7 @@ loopback SSRF · canary leak.
 | `@arizeai/phoenix-mcp` | 2,048 | 27 | clean (probed) | stdio only |
 
 | `mcp-server-time` (PyPI) | 128,768 | 3 | clean (probed) | official reference server; `uvx mcp-server-time` |
-| `duckduckgo-mcp-server` (PyPI) | 22,742 | 3 | clean (probed) | |
+| `duckduckgo-mcp-server` (PyPI) | 22,742 | 3 | **finding (low)** | *HTTP is opt-in (`--transport sse` / `streamable-http`, default `127.0.0.1:8000`, stdio default): on the loopback bind the MCP 2.4.1 SDK Host/Origin guard holds (`Host: rebind.evil` -> 421, `Origin: http://evil.example` -> 403), but CORS is `Access-Control-Allow-Origin: *` on every response (the 403 included) and the README's own `--host 0.0.0.0` example starts with no warning, guard off (`rebind` Host -> 200, foreign Origin -> 200 + ACAO *), foreign preflight granted, no inbound auth at all (3 tools: search, fetch_content, expand_link), `/sse` hands a session to any Host/Origin, `/health` ignores Host/Origin on every bind; with 0.0.0.0 bound (includes loopback) any website can drive the tools cross-site -> nickclyde/duckduckgo-mcp-server#89 (open; third-party report 2026-12-24, our 2.4.1 verification comment 2026-12-25)* — see `findings/duckduckgo-mcp-server.transport.txt` |
 | `excel-mcp-server` (PyPI) | 41,531 | 46 | clean (probed) | `uvx excel-mcp-server stdio`; also `excel-mcp-server streamable-http` on 127.0.0.1:8017 (46 tools) with the SDK Host/Origin guard, refuses a non-loopback host without EXCEL_MCP_AUTH_TOKEN; in the transport table |
 | `blender-mcp` (PyPI) | 80,222 | 14 | clean (probed) | starts without a running Blender |
 | `arxiv-mcp-server` (PyPI) | 12,801 | 19 | clean (probed) | |
