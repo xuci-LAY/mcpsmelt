@@ -6,6 +6,24 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
+## Unreleased — 2026-12-27
+
+- **Transport audit 41 → 42 servers — `mcp-atlassian` 0.25.0 (PyPI, 268,735/week) added.** The ledger row is
+  `clean` on stdio with dummy env credentials (98 tools). HTTP is opt-in (`--transport streamable-http`); the CLI
+  default `--host` is `0.0.0.0`, so the host-less run binds `0.0.0.0:3412` with no warning. Every `/mcp` request
+  without a per-request Atlassian credential (POST, GET, OPTIONS) → `401`
+  `{"error": "Authentication required: no Atlassian credentials were provided."}` at the transport boundary;
+  credentials ride on each request (`Authorization: Bearer|Token|Basic`, `X-Atlassian-*-Token`/`-Url`,
+  `X-Atlassian-Cloud-Id`) and are validated by Atlassian on the first tool call (a dummy Bearer passes `initialize`
+  and `tools/list`, 98 tools, 0 empty descriptions). Host/Origin: not checked on the `0.0.0.0` bind (FastMCP 3.4.17
+  defaults its guard to loopback binds); `--host 127.0.0.1` → rebound Host `421 Misdirected Request`, foreign
+  `Origin`/`null` → `403 Forbidden Origin`; `ALLOW_GLOBAL_CRED_FALLBACK=true` falls back to the operator's env
+  credentials and switches the guard to `auto` + a local-origin allowlist (evil/null Origin → `403`,
+  `http://localhost:3000` → `200`, same-origin IP → `403`). No `Access-Control-*` header in any mode. Recorded as
+  clean, not reported. Counts: 42 servers (finding 9, by_design 8, clean 16, needs_credentials 8, timeout 1); 30 of 42
+  require no inbound credential; 17 carry a Host/Origin guard, 25 do not; 25 of 42 can listen on all interfaces in
+  some mode and 7 of those keep their own allowlist. Evidence: `findings/mcp-atlassian.transport.txt`,
+  `.guard.py`.
 - **Transport audit 40 → 41 servers — `@softeria/ms-365-mcp-server` 0.208.1 (npm, 110,250/week) added.** The
   ledger row is `clean` on stdio; `--http [address]` is the documented opt-in Streamable HTTP mode (default argument:
   all interfaces on port 3000) and the README says `--http` "requires OAuth authentication". Measured: the host-less

@@ -1,0 +1,86 @@
+== mcp-atlassian 0.25.0 transport probe
+date: 2026-12-27 11:03 +08  host: vefaas-114gnww2-zmb9dbpxsq-dco7rs810r6q386fv6t0-sandbox  non-loopback IP: 169.254.113.184
+
+=== A. --transport streamable-http --port 3412  (no --host: CLI default 0.0.0.0) ===
+listen: LISTEN 0      2048         0.0.0.0:3412       0.0.0.0:*
+log: WARNING - mcp-atlassian - MCP_ALLOWED_URL_DOMAINS is not set: HTTP clients may send X-Atlassian-Jira-Url / X-Atlassian-Confluence-Url headers pointing at any public host. Set it to the domains your users connect to, e.g. MCP_ALLOWED_URL_DOMAINS=atlassian.net,jira.example.com. It will be required for
+log: WARNING - mcp_atlassian.utils.toolsets - TOOLSETS is not set — currently defaults to all toolsets. In v0.22.0, the default will change to 6 core toolsets only. Set TOOLSETS=all explicitly to preserve current behavior.
+GET / -> 404 Not Found [9 bytes]
+    hdr: content-type=text/plain; charset=utf-8
+    body: Not Found
+POST /mcp no credential -> 401 Unauthorized [77 bytes]
+    hdr: content-type=application/json
+    body: {"error": "Authentication required: no Atlassian credentials were provided."}
+GET /mcp no credential -> 401 Unauthorized [77 bytes]
+    hdr: content-type=application/json
+    body: {"error": "Authentication required: no Atlassian credentials were provided."}
+OPTIONS /mcp no credential, Origin http://evil.example -> 401 Unauthorized [77 bytes]
+    hdr: content-type=application/json
+    body: {"error": "Authentication required: no Atlassian credentials were provided."}
+POST /mcp Bearer dummy -> 200 OK [355 bytes]
+    hdr: mcp-session-id=39be4824791d4a71875a607949305f71; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true},"extensions":{"io.modelcontextprotocol/ui":{}}},"serverI
+session initialize=200 tools/list=200 tools=98 empty_desc=0
+    first: jira_get_user_profile, jira_search_assignable_users, jira_get_issue_watchers, jira_add_watcher, jira_remove_watcher, jira_get_issue
+POST /mcp Host rebind.evil.example:3412 + Bearer -> 200 OK [355 bytes]
+    hdr: mcp-session-id=08cfcbbb829f4f85b2c8dad815f9e7ce; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},
+POST /mcp Origin http://evil.example + Bearer -> 200 OK [355 bytes]
+    hdr: mcp-session-id=dc1e74fdbc964ee985eb2c3501dfacd4; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},
+POST /mcp Origin null + Bearer -> 200 OK [355 bytes]
+    hdr: mcp-session-id=c25a10ba044542859babe86963325462; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},
+POST /mcp via non-loopback IP 169.254.113.184 + Bearer -> 200 OK [355 bytes]
+    hdr: mcp-session-id=a09bda9ffdab490f847769a09f142763; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},
+POST /mcp via non-loopback IP 169.254.113.184, no credential -> 401 Unauthorized [77 bytes]
+    hdr: content-type=application/json
+    body: {"error": "Authentication required: no Atlassian credentials were provided."}
+
+=== B. --transport streamable-http --host 127.0.0.1 --port 3413 ===
+listen: LISTEN 0      2048       127.0.0.1:3413       0.0.0.0:*
+POST /mcp via non-loopback IP 169.254.113.184 -> None ERR:ConnectionRefusedError
+POST /mcp Host rebind.evil.example:3413 + Bearer -> 421 Misdirected Request [19 bytes]
+    body: Misdirected Request
+POST /mcp Host 127.0.0.1.evil.example:3413 + Bearer -> 421 Misdirected Request [19 bytes]
+    body: Misdirected Request
+POST /mcp Origin http://evil.example + Bearer -> 403 Forbidden [16 bytes]
+    body: Forbidden Origin
+POST /mcp Origin null + Bearer -> 403 Forbidden [16 bytes]
+    body: Forbidden Origin
+POST /mcp Origin http://localhost:3413 + Bearer -> 200 OK [355 bytes]
+    hdr: mcp-session-id=aea3a93e8bf74cac891d5d34fcb5b2e8; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},
+POST /mcp no credential -> 401 Unauthorized [77 bytes]
+    hdr: content-type=application/json
+    body: {"error": "Authentication required: no Atlassian credentials were provided."}
+
+=== C. ALLOW_GLOBAL_CRED_FALLBACK=true --transport streamable-http --port 3414 (all interfaces) ===
+listen: LISTEN 0      2048         0.0.0.0:3414       0.0.0.0:*
+POST /mcp no credential -> 200 OK [355 bytes]
+    hdr: mcp-session-id=928866726db946dd89995ea87f680e6e; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"list
+no-credential session initialize=200 tools/list=200 tools=98 empty_desc=0
+POST /mcp Origin http://evil.example, no credential -> 403 Forbidden [16 bytes]
+    body: Forbidden Origin
+POST /mcp Origin null, no credential -> 403 Forbidden [16 bytes]
+    body: Forbidden Origin
+POST /mcp Origin http://localhost:3000, no credential -> 200 OK [355 bytes]
+    hdr: mcp-session-id=e22fa9e928cd462dbffcdb4aa8318ad9; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},
+POST /mcp Host rebind.evil.example:3414 (loopback connection) -> 421 Misdirected Request [19 bytes]
+    body: Misdirected Request
+POST /mcp Origin http://169.254.113.184:3414 (same-origin IP), loopback connection -> 403 Forbidden [16 bytes]
+    body: Forbidden Origin
+POST /mcp via non-loopback IP 169.254.113.184, no credential -> 200 OK [355 bytes]
+    hdr: mcp-session-id=8f722a2a029a4577a5f75cdeee6f99bf; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},
+POST /mcp via non-loopback IP 169.254.113.184, Origin http://evil.example -> 403 Forbidden [16 bytes]
+    body: Forbidden Origin
+POST /mcp via non-loopback IP 169.254.113.184, Host rebind.evil.example:3414 -> 200 OK [355 bytes]
+    hdr: mcp-session-id=6e5057da2c854c7b9f037f386b9144c8; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},"logging":{},"prompts":{"listChanged":tr
+
+residual listeners on 3412-3414: 0
+date: 2026-12-27 11:03 +08
