@@ -30,7 +30,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@modelcontextprotocol/server-git` / `server-sqlite` (npm) | — | — | 不存在 | npm 上 404；真包在 PyPI（`mcp-server-git`、`mcp-server-sqlite`） |
 | `@knip/mcp` | 21,525 | 2 | clean（已探针） | 中小样本 |
 | `@eslint/mcp` | 55,302 | 1 | clean（已探针） | 中小样本 |
-| `mcp-server-kubernetes` | 13,522 | 23 | clean（已探针） | 无集群也能启动；真调用需要 kubeconfig |
+| `mcp-server-kubernetes` | 13,522 | 23 | clean（已探针） | 无集群也能启动；真调用需要 kubeconfig。HTTP 显式 opt-in（`ENABLE_UNSAFE_STREAMABLE_HTTP_TRANSPORT` / `ENABLE_UNSAFE_SSE_TRANSPORT`，4.2.5，23 个工具）：默认 127.0.0.1:3000（`HOST` 默认 localhost），DNS 重绑定 Host 守卫默认开（重绑定 `Host` → 403），可选 `MCP_AUTH_TOKEN`（`X-MCP-AUTH`，401/403），无 CORS 头；`findings/mcp-server-kubernetes.transport.txt` |
 | `@cap-js/mcp-server` | 45,514 | 2 | clean（已探针） | 无 SAP 凭据也能启动 |
 | `dataforseo-mcp-server` | 10,658 | 4 | clean（已探针） | 无 API 凭据也能启动 |
 | `mcp-hello-world` | 32,601 | 3 | clean（已探针） | 中小样本 |

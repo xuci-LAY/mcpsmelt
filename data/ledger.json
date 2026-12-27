@@ -218,7 +218,7 @@
    "verdict": "clean",
    "severity": "",
    "verdict_raw": "clean (probed)",
-   "note": "started without a cluster; real tool calls need kubeconfig"
+   "note": "started without a cluster; real tool calls need kubeconfig. HTTP is opt-in (`ENABLE_UNSAFE_STREAMABLE_HTTP_TRANSPORT` / `ENABLE_UNSAFE_SSE_TRANSPORT`, 4.2.5, 23 tools): default 127.0.0.1:3000 (`HOST` default localhost), DNS-rebinding Host guard on by default (rebound `Host` -> 403), optional `MCP_AUTH_TOKEN` (`X-MCP-AUTH`, 401/403), no CORS headers; `findings/mcp-server-kubernetes.transport.txt`"
   },
   {
    "server": "@cap-js/mcp-server",

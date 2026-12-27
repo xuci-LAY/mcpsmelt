@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 66,
+ "audited_servers": 67,
  "by_ledger_verdict": {
   "finding": 13,
   "by_design": 8,
-  "clean": 36,
+  "clean": 37,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -724,6 +724,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 14125
+  },
+  {
+   "server": "mcp-server-kubernetes",
+   "ecosystem": "npm",
+   "version": "4.2.5",
+   "listen": "127.0.0.1:3631 in the probe (HTTP is opt-in: `ENABLE_UNSAFE_STREAMABLE_HTTP_TRANSPORT=1` or `ENABLE_UNSAFE_SSE_TRANSPORT=1`, the npm bin `mcp-server-kubernetes` = dist/index.js speaks stdio otherwise and opens no socket; `HOST` default `localhost`, `PORT` default 3000; with `HOST=0.0.0.0 PORT=3632` it binds 0.0.0.0:3632 and logs a NOTE that only a localhost Host header is accepted until `DNS_REBINDING_ALLOWED_HOST` names the hostname)",
+   "auth": "none: the default stdio and loopback bind ask for no credential; an opt-in token exists — with `MCP_AUTH_TOKEN` set, `/mcp` and `/sse` without `X-MCP-AUTH` -> 401 `Unauthorized: X-MCP-AUTH header is required`, a wrong value -> 403 `Forbidden: Invalid authentication token` (constant-time compare), the right value -> 200 initialize + 23 tools; `/health` and `/ready` stay open (`{'status':'ok'}` / ready + timestamp). `initialize` answers with no credential on the loopback bind and on 0.0.0.0 (localhost Host): serverInfo kubernetes 4.2.5, protocol 2025-03-26, 23 tools (cleanup, kubectl_get, kubectl_apply, kubectl_delete, kubectl_logs, kubectl_scale, kubectl_patch, kubectl_rollout, kubectl_context, install_helm_chart, port_forward, exec_in_pod, kubectl_generic, ...)",
+   "host_origin_guard": "guard on by default (`DNS_REBINDING_PROTECTION !== 'false'`): allowedHosts = 127.0.0.1/localhost/::1 with and without :port, plus `HOST` when it is not an all-interfaces bind (0.0.0.0/::/::0/0 excluded); `DNS_REBINDING_ALLOWED_HOST` replaces the list (Host `svc.internal` -> 200, `svc.internal:3634` -> 403, `localhost:3634` -> 403). On 127.0.0.1:3631 and on HOST=0.0.0.0:3632 alike: `Host: rebind.evil:<port>` -> 403 Invalid Host header on POST /mcp and on POST /messages; a foreign `Origin` with a localhost Host passes the Host check (200) but gets no CORS header. `DNS_REBINDING_PROTECTION=false` on 0.0.0.0 lets a rebound Host through (200) and prints a WARNING. SSE wrinkle: `GET /sse` with a rebound Host -> 200 text/event-stream + session id, because SDK 1.32.0 validates the Host only in `handlePostMessage`, but every `POST /messages` with that Host -> 403.",
+   "cors": "none: no Access-Control-Allow-Origin on any response (200, 401, 403, 405 or OPTIONS); OPTIONS /mcp from a foreign Origin -> 200 `Allow: POST,GET,HEAD,DELETE` with no Access-Control-* header (express default; a browser preflight is not granted); OPTIONS /messages -> 200 `Allow: POST`, no ACAO",
+   "note": "clean: HTTP is opt-in behind `ENABLE_UNSAFE_*` env vars (the npm bin is stdio-only, no listener), the default bind is localhost:3000, DNS-rebinding protection is on by default (rebound Host -> 403 Invalid Host header on POST /mcp and POST /messages, on loopback and on HOST=0.0.0.0; only an explicit `DNS_REBINDING_PROTECTION=false` drops it and warns), an opt-in `MCP_AUTH_TOKEN` gates /mcp and /sse with 401/403 timing-safe, and no CORS header is emitted anywhere. Open by design: `/health` -> {'status':'ok'} and `/ready` -> ready + timestamp on any Host. SDK wrinkle recorded, not a way to send a message: `GET /sse` with a rebound Host answers 200 + session id, yet POST /messages with that Host is 403. Evidence: findings/mcp-server-kubernetes.transport.txt.",
+   "evidence": "findings/mcp-server-kubernetes.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 13522
   },
   {
    "server": "arxiv-mcp-server",

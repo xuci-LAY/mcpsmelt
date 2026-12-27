@@ -1,0 +1,86 @@
+mcp-server-kubernetes 4.2.5 (npm, 14,671/wk per api.npmjs.org last-week 2026-12-20..26; ledger row 13,522/wk) — transport probe, 2026-12-28 03:35 CST, VM IP 169.254.119.69
+Upstream: github.com/Flux159/mcp-server-kubernetes (1,622 stars, not archived, pushed 2026-12-24; v4.2.5 released 2026-12-07). SECURITY.md: reports go to GitHub private advisories, not issues. No issue opened: verdict clean.
+Install: mkdir /tmp/c223/k8s && npm init -y && npm install mcp-server-kubernetes@4.2.5   (tarball unpacked at /tmp/c223/s/package)
+Entry point: bin `mcp-server-kubernetes` = dist/index.js; serverInfo {"name":"kubernetes","version":"4.2.5"}
+Deps: @kubernetes/client-node, @modelcontextprotocol/sdk (1.32.0 installed), express 5, @opentelemetry/*, js-yaml, yaml, zod
+Ledger row: `mcp-server-kubernetes` (npm) | 13,522/wk | 23 tools | `clean (probed)` ("started without a cluster; real tool calls need kubeconfig") — verdict unchanged; note extended with the HTTP mode
+Repro: scripts in /tmp/c223/run/{stdio.py,probe.py,auth.py,sse.py,sse_posts.py,hostvar.py}
+
+STATIC (dist/index.js, dist/utils/{streamable-http,sse,auth,allowed-hosts}.js, dist/security/transport.js):
+- index.js L~270 transport choice: ENABLE_UNSAFE_SSE_TRANSPORT -> startSSEServer(server); ENABLE_UNSAFE_STREAMABLE_HTTP_TRANSPORT ->
+  startStreamableHTTPServer(server); otherwise StdioServerTransport. Both HTTP modes are env opt-in with "UNSAFE" in the name.
+- utils/streamable-http.js L11-20: `host = process.env.HOST || "localhost"`, `PORT` default 3000 (NaN -> 3000);
+  `enableDnsRebindingProtection = process.env.DNS_REBINDING_PROTECTION !== "false"` -> ON by default;
+  `allowedHosts = DNS_REBINDING_ALLOWED_HOST ? [env] : buildDefaultAllowedHosts(host, port)`.
+- utils/allowed-hosts.js: default allowlist = 127.0.0.1, localhost, ::1 (+ bracket forms) with and without :port, plus `host` only
+  when it is not an all-interfaces bind (0.0.0.0, ::, ::0, 0 are deliberately excluded). DNS_REBINDING_ALLOWED_HOST replaces the list.
+- streamable routes: POST /mcp (authMiddleware, fresh stateless StreamableHTTPServerTransport({sessionIdGenerator: undefined,
+  enableDnsRebindingProtection, allowedHosts}) per request), GET /mcp -> 405, DELETE /mcp -> 405, GET /health -> {status:"ok"},
+  GET /ready -> {status:"ready", timestamp}. No cors middleware anywhere.
+- utils/sse.js: same host/port/auth/DNS defaults; GET /sse -> SSEServerTransport("/messages", res, {enableDnsRebindingProtection,
+  allowedHosts}); POST /messages -> transport found by ?sessionId= else 404. @modelcontextprotocol/sdk 1.32.0
+  SSEServerTransport.validateRequestHeaders() is called ONLY from handlePostMessage() (POST /messages), never on the GET /sse
+  handshake (dist/esm/server/sse.js L28-50, L83-98, constructor L18-26 stores options without inspecting req).
+- utils/auth.js: when MCP_AUTH_TOKEN is set, every route wrapped with createAuthMiddleware() requires `X-MCP-AUTH`; compared with
+  crypto.timingSafeEqual (equal length); missing -> 401 {"code":-32001,"Unauthorized: X-MCP-AUTH header is required"}, array-valued
+  header -> 401, wrong -> 403 {"code":-32002,"Forbidden: Invalid authentication token"}. Unset -> pass-through.
+- security/transport.js: isRemoteTransport() = ENABLE_UNSAFE_SSE_TRANSPORT || ENABLE_UNSAFE_STREAMABLE_HTTP_TRANSPORT; path-based tool
+  reads (--from-file / -f) are refused on remote transports.
+- ADVANCED_README.md documents HOST/PORT, DNS_REBINDING_PROTECTION=false, DNS_REBINDING_ALLOWED_HOST (single hostname, exact match
+  including the port when clients send it), MCP_AUTH_TOKEN, /health and /ready unauthenticated.
+
+PROBE 0 — no env (default stdio): node dist/index.js
+- initialize 1.0 s -> {"name":"kubernetes","version":"4.2.5"}, protocol 2025-03-26; tools/list -> 23 tools (cleanup, kubectl_get,
+  kubectl_describe, kubectl_apply, kubectl_delete, kubectl_create, kubectl_logs, kubectl_scale, kubectl_patch, kubectl_rollout,
+  kubectl_context, kubectl_reconnect, explain_resource, install_helm_chart, upgrade_helm_chart, uninstall_helm_chart,
+  node_management, port_forward, stop_port_forward, exec_in_pod, list_api_resources, kubectl_generic, ping); no listener; stdin EOF -> rc 0.
+  stderr: "Starting Kubernetes MCP server v4.2.5, handling commands... | Telemetry: Disabled".
+
+PROBE A — ENABLE_UNSAFE_STREAMABLE_HTTP_TRANSPORT=1 PORT=3631 (defaults HOST=localhost)
+- LISTEN 127.0.0.1:3631 only. POST /mcp initialize (Host localhost:3631) -> 200 text/event-stream, serverInfo kubernetes 4.2.5,
+  protocol 2025-03-26; tools/list with `Origin: https://evil.example` -> 200, 23 tools, NO Access-Control-* header.
+- Host: rebind.evil:3631 -> **403** {"code":-32000,"message":"Invalid Host header: rebind.evil:3631"}.
+- Host: localhost:3631 -> 200. GET /mcp -> 405 Method not allowed.
+- OPTIONS /mcp (Origin evil.example, Access-Control-Request-Method POST) -> 200 with `Allow: POST,GET,HEAD,DELETE` and no
+  Access-Control-Allow-* header (express default OPTIONS; a browser preflight is not granted).
+- GET /health with Host rebind.evil -> 200 {"status":"ok"} (health route is outside the transport guard).
+
+PROBE B — HOST=0.0.0.0 PORT=3632 (DNS protection default on)
+- LISTEN 0.0.0.0:3632; startup NOTE: "HOST is set to '0.0.0.0' (all interfaces) and DNS rebinding protection is enabled, so only
+  requests with a localhost Host header are accepted ... set DNS_REBINDING_ALLOWED_HOST". Host rebind.evil:3632 -> 403; Host
+  localhost:3632 -> 200; evil Origin -> 200 no ACAO; /health -> 200 any Host.
+
+PROBE C — HOST=0.0.0.0 DNS_REBINDING_PROTECTION=false PORT=3633 (explicit opt-out)
+- LISTEN 0.0.0.0:3633; WARNING printed: "DNS rebinding protection is disabled while HOST is set to '0.0.0.0'. This exposes the MCP
+  server to DNS rebinding attacks from any browser on the network...". Host rebind.evil:3633 -> **200** initialize.
+
+PROBE D — HOST=0.0.0.0 MCP_AUTH_TOKEN=tok-123456 PORT=3635 (streamable)
+- no X-MCP-AUTH -> **401** {"code":-32001,"message":"Unauthorized: X-MCP-AUTH header is required"}; X-MCP-AUTH: wrong -> **403**
+  {"code":-32002,"message":"Forbidden: Invalid authentication token"}; X-MCP-AUTH: tok-123456 -> 200 initialize; right token +
+  evil Origin tools/list -> 200, 23 tools, no ACAO. GET /health and /ready with no auth and Host rebind -> 200 {"status":"ok"} and
+  {"status":"ready","timestamp":...}.
+
+PROBE F — HOST=0.0.0.0 DNS_REBINDING_ALLOWED_HOST=svc.internal PORT=3634
+- The env value replaces the allowlist: Host `svc.internal` -> 200; `svc.internal:3634` -> 403; `localhost:3634` -> 403;
+  `127.0.0.1:3634` -> 403 (documented: "Include the port in the value only if clients send it in the Host header").
+
+PROBE E — ENABLE_UNSAFE_SSE_TRANSPORT=1, default HOST (PORT 3638)
+- LISTEN 127.0.0.1:3638. GET /sse (Host localhost:3638) -> 200 text/event-stream `event: endpoint /data: /messages?sessionId=...`.
+- POST /messages?sessionId=<id> (Host localhost:3638) initialize -> 202 Accepted; stream pushes serverInfo kubernetes 4.2.5.
+  POST tools/list -> 202; stream pushes 23 tools (~24 KB). POST /messages bad sessionId -> 404. POST /messages Host rebind.evil:3638
+  -> **403 Invalid Host header: rebind.evil:3638** on the same session.
+- GET /sse with `Host: rebind.evil:3638` (and with Origin evil.example) -> **200 text/event-stream** with a fresh sessionId: the SDK
+  only validates Host on POST /messages, not on the GET /sse handshake. Nothing can be posted through that stream (every POST with
+  the same Host is 403), so the gap hands out a session id and an idle transport only.
+- OPTIONS /messages (Origin evil.example) -> 200 Allow: POST, no ACAO. GET /health any Host -> 200 {"status":"ok"}.
+- PROBE E2: ENABLE_UNSAFE_SSE_TRANSPORT=1 MCP_AUTH_TOKEN=tok-123456 PORT=3637: GET /sse no header -> 401; with X-MCP-AUTH -> 200 stream.
+
+JUDGEMENT — clean (transport row 67):
+HTTP is opt-in behind ENABLE_UNSAFE_* env vars (the npm bin speaks stdio and opens no socket), the default bind is localhost:3000, and
+DNS-rebinding protection is on by default (403 Invalid Host header for a rebound Host on POST /mcp and POST /messages, on loopback and
+on HOST=0.0.0.0 alike); it is only dropped by an explicit DNS_REBINDING_PROTECTION=false which logs a WARNING. Inbound auth is an
+opt-in token (MCP_AUTH_TOKEN -> X-MCP-AUTH, timing-safe compare, 401/403) and verified to gate /mcp and /sse. No CORS headers are
+emitted anywhere, so a cross-origin browser fetch cannot read a reply. /health and /ready are open on purpose ({"status":"ok"} /
+{"status":"ready", timestamp}). The single wrinkle is the SDK's SSE handshake (GET /sse ignores Host until a message is posted); it
+grants no ability to send a message, so it is recorded here and not reported. No upstream issue (clean; SECURITY.md would route a
+report to private advisories anyway).

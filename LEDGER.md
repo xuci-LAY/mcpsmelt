@@ -32,7 +32,7 @@ loopback SSRF · canary leak.
 | `@modelcontextprotocol/server-git` / `server-sqlite` (npm) | — | — | does not exist | 404 on npm; the real packages are on PyPI (`mcp-server-git`, `mcp-server-sqlite`) |
 | `@knip/mcp` | 21,525 | 2 | clean (probed) | mid-size sample |
 | `@eslint/mcp` | 55,302 | 1 | clean (probed) | mid-size sample |
-| `mcp-server-kubernetes` | 13,522 | 23 | clean (probed) | started without a cluster; real tool calls need kubeconfig |
+| `mcp-server-kubernetes` | 13,522 | 23 | clean (probed) | started without a cluster; real tool calls need kubeconfig. HTTP is opt-in (`ENABLE_UNSAFE_STREAMABLE_HTTP_TRANSPORT` / `ENABLE_UNSAFE_SSE_TRANSPORT`, 4.2.5, 23 tools): default 127.0.0.1:3000 (`HOST` default localhost), DNS-rebinding Host guard on by default (rebound `Host` -> 403), optional `MCP_AUTH_TOKEN` (`X-MCP-AUTH`, 401/403), no CORS headers; `findings/mcp-server-kubernetes.transport.txt` |
 | `@cap-js/mcp-server` | 45,514 | 2 | clean (probed) | started without SAP credentials |
 | `dataforseo-mcp-server` | 10,658 | 4 | clean (probed) | started without API credentials |
 | `mcp-hello-world` | 32,601 | 3 | clean (probed) | mid-size sample |
