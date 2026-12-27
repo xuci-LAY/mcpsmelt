@@ -6,6 +6,21 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
+- **Transport audit 39 → 40 servers — `nx-mcp` 0.25.5 (npm, 137,472/week) added.** The ledger row is
+  `clean` on stdio; the README also documents `--transport http` (default port 9921), "no
+  authentication, so it only listens on loopback (`127.0.0.1` and `::1`) and rejects requests whose
+  `Host` or `Origin` header isn't a local address. ... pass `--host 0.0.0.0`". Measured: the default
+  bind is `127.0.0.1:3405` plus `[::1]:3405` (non-loopback → connection refused); `initialize` and
+  `tools/list` work with no credential (1 tool `nx_docs` in the default minimal mode, 2 with
+  `--no-minimal`, no Nx workspace present; unknown tool → SSE error `-32602`); its own middleware
+  403s a rebind `Host`, a foreign `Origin` and `Origin: null`, and no `Access-Control-Allow-Origin`
+  header is emitted on 200, 403 or OPTIONS. `--host 0.0.0.0` prints a warning that there is no
+  authentication, drops the `Host` check (`allowedHostnames=undefined` for `0.0.0.0`/`::`) and keeps
+  the `Origin` allowlist loopback-only; `--host <lan-ip>` keeps both allowlists as loopback + that
+  IP. No report: the documented default behaves as the README says. Counts: 40 servers (finding 9,
+  by_design 8, clean 14, needs_credentials 8, timeout 1); 30 of 40 require no inbound credential;
+  17 carry a Host/Origin guard, 23 do not; 23 of 40 can listen on all interfaces in some mode and 7
+  of those keep their own allowlist. Evidence: `findings/nx-mcp.transport.txt`, `.guard.py`.
 - **Transport audit 38 → 39 servers — `obsidian-mcp-server` 3.1.5 (npm, 9,289/week) added.** The
   ledger row says `needs_credentials` (the stdio default exits 1 without `OBSIDIAN_API_KEY`), and
   the README documents a second, opt-in Streamable HTTP transport (`MCP_TRANSPORT_TYPE=http`, built

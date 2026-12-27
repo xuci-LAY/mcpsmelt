@@ -1,0 +1,106 @@
+# nx-mcp 0.25.5 (npm, 137,472/week) — Streamable HTTP transport (--transport http)
+# date: 2026-12-27 09:58:07 +0800
+# utc:  2026-12-27T01:58:07Z
+# host: non-loopback IP 169.254.114.33
+# prereq: npm i --prefix /tmp/nxinst nx-mcp@0.25.5
+# help: --transport         Transport protocol to use
+# help: -p, --port              Port to use for the HTTP server (default: 9921)
+# help: --host              Address the HTTP server listens on (default: loopback
+# help: --minimal           Hide workspace analysis tools (nx_available_plugins, n
+
+## --transport http --port 3405 (no --host)
+  LISTEN LISTEN 0      511        127.0.0.1:3405       0.0.0.0:* | LISTEN 0      511            [::1]:3405          [::]:*
+  log:
+      Starting Nx MCP server
+      Minimal mode enabled, hiding workspace analysis tools
+      Tools filter: !nx_available_plugins, !nx_workspace_path, !nx_workspace, !nx_project_details, !nx_generators, !nx_generator_schema
+      Running in standalone mode (no IDE connection)
+      Nx MCP server (Streamable HTTP) listening on 127.0.0.1:3405
+      Nx MCP server (Streamable HTTP) listening on [::1]:3405
+  POST /mcp initialize (no auth, no Origin)                        -> 200  | mcp-session-id: 68c0792b-eff9-4c9a-b25b-16a6bdb62810
+      body: 'event: message\ndata: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"resources":{"listChanged":true,"subscribe":false},"logging":{}},"serverInfo":{"name":"Nx MCP","version":"0.0.1"},"instructions":"\\nThe Nx MCP server pr'
+  POST /mcp tools/list (minimal, no Nx workspace)                  -> 200  | mcp-session-id: abb4de76-3d27-4aea-b9ba-5776c77e09c4
+      body: 'event: message\ndata: {"result":{"tools":[{"name":"nx_docs","description":"Returns a list of documentation sections that could be relevant to the user query. IMPORTANT: ALWAYS USE THIS IF YOU ARE ANSWERING QUESTIONS ABOUT NX. NEVER ASSUME KNOWLEDGE ABOUT NX BEC'
+      tools=1 empty_desc=0 names=['nx_docs']
+  POST /mcp tools/call no_such_tool                                -> 200  | mcp-session-id: abb4de76-3d27-4aea-b9ba-5776c77e09c4
+      body: 'event: message\ndata: {"jsonrpc":"2.0","id":3,"error":{"code":-32602,"message":"Tool no_such_tool not found"}}\n\n'
+  GET /mcp (no session)                                            -> 400
+      body: 'Invalid or missing session ID'
+  GET /                                                            -> 404
+      body: '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot GET /</pre>\n</body>\n</html>\n'
+
+## Host header guard (loopback mode, no Origin)
+  Host: localhost:3405                                             -> 200  | mcp-session-id: 2624c5d9-60a2-4679-8298-52bfb5b4d53d
+      body: 'event: message\ndata: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"resources":{"listChanged":true,"subscribe":false},"logging":{}},"serverInfo":{"name":"Nx MCP","version":"0.0.1"},"instructions":"\\nThe Nx MCP server pr'
+  Host: 127.0.0.1:3405                                             -> 200  | mcp-session-id: 68775291-472a-418c-bb26-f5d55120c918
+      body: 'event: message\ndata: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"resources":{"listChanged":true,"subscribe":false},"logging":{}},"serverInfo":{"name":"Nx MCP","version":"0.0.1"},"instructions":"\\nThe Nx MCP server pr'
+  Host: [::1]:3405                                                 -> 200  | mcp-session-id: 7e5af453-c8be-49cd-8317-4bb30c8b9496
+      body: 'event: message\ndata: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"resources":{"listChanged":true,"subscribe":false},"logging":{}},"serverInfo":{"name":"Nx MCP","version":"0.0.1"},"instructions":"\\nThe Nx MCP server pr'
+  Host: rebind.evil.example:3405                                   -> 403
+      body: '{"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host: rebind.evil.example"},"id":null}'
+  Host: 127.0.0.1.evil.example:3405                                -> 403
+      body: '{"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host: 127.0.0.1.evil.example"},"id":null}'
+  Host: 169.254.114.33:3405                                        -> 403
+      body: '{"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host: 169.254.114.33"},"id":null}'
+
+## Origin header guard (loopback mode)
+  Origin: http://localhost:3405                                    -> 200  | mcp-session-id: 998519f0-2d38-4310-a017-07b9c4473bd0
+      body: 'event: message\ndata: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"resources":{"listChanged":true,"subscribe":false},"logging":{}},"serverInfo":{"name":"Nx MCP","version":"0.0.1"},"instructions":"\\nThe Nx MCP server pr'
+  Origin: https://localhost:3405                                   -> 200  | mcp-session-id: 5386e42c-f733-46b8-ab59-b7a360b93919
+      body: 'event: message\ndata: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"resources":{"listChanged":true,"subscribe":false},"logging":{}},"serverInfo":{"name":"Nx MCP","version":"0.0.1"},"instructions":"\\nThe Nx MCP server pr'
+  Origin: http://127.0.0.1:3405                                    -> 200  | mcp-session-id: b221d703-b7ba-4a9e-bfb7-1a5573408bfc
+      body: 'event: message\ndata: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"resources":{"listChanged":true,"subscribe":false},"logging":{}},"serverInfo":{"name":"Nx MCP","version":"0.0.1"},"instructions":"\\nThe Nx MCP server pr'
+  Origin: http://[::1]:3405                                        -> 200  | mcp-session-id: 3cb9ad21-094c-4e23-b6ea-5cb115e6918f
+      body: 'event: message\ndata: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"resources":{"listChanged":true,"subscribe":false},"logging":{}},"serverInfo":{"name":"Nx MCP","version":"0.0.1"},"instructions":"\\nThe Nx MCP server pr'
+  Origin: http://evil.example                                      -> 403
+      body: '{"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Origin: evil.example"},"id":null}'
+  Origin: http://localhost.evil.example                            -> 403
+      body: '{"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Origin: localhost.evil.example"},"id":null}'
+  Origin: null                                                     -> 403
+      body: '{"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Origin header: null"},"id":null}'
+
+## CORS / OPTIONS (loopback mode)
+  OPTIONS /mcp Origin: http://localhost:3405 (ACRM POST)           -> 200
+      body: 'POST,GET,HEAD,DELETE'
+  OPTIONS /mcp Origin: http://evil.example (ACRM POST)             -> 403
+      body: '{"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Origin: evil.example"},"id":null}'
+  POST /mcp with loopback Origin: ACAO present=False
+  POST http://169.254.114.33:3405/mcp (non-loopback IP) -> ConnectionRefusedError(111, 'Connection refused')
+
+## --transport http --port 3406 --host 0.0.0.0
+  LISTEN LISTEN 0      511          0.0.0.0:3406       0.0.0.0:*
+  log: Warning: the Nx MCP server has no authentication and is reachable from other machines on 0.0.0.0:3406. / Nx MCP server (Streamable HTTP) listening on 0.0.0.0:3406
+  POST loopback no Origin                                          -> 200  | mcp-session-id: 99a310c3-f473-4032-bcb6-14d612634c5b
+      body: 'event: message\ndata: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"resources":{"listChanged":true,"subscribe":false},"logging":{}},"serverInfo":{"name":"Nx MCP","version":"0.0.1"},"instructions":"\\nThe Nx MCP server pr'
+  POST non-loopback IP 169.254.114.33 no Origin                    -> 200  | mcp-session-id: 78db64c4-18d3-48f9-af66-600d747a4387
+      body: 'event: message\ndata: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"resources":{"listChanged":true,"subscribe":false},"logging":{}},"serverInfo":{"name":"Nx MCP","version":"0.0.1"},"instructions":"\\nThe Nx MCP server pr'
+  POST loopback Host: rebind.evil.example:3406                     -> 200  | mcp-session-id: 70cf5e48-1b1f-4f68-9742-ef7ed272bbb9
+      body: 'event: message\ndata: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"resources":{"listChanged":true,"subscribe":false},"logging":{}},"serverInfo":{"name":"Nx MCP","version":"0.0.1"},"instructions":"\\nThe Nx MCP server pr'
+  POST non-loopback Origin: http://169.254.114.33:3406             -> 403
+      body: '{"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Origin: 169.254.114.33"},"id":null}'
+  POST non-loopback Origin: http://localhost:3406                  -> 200  | mcp-session-id: dbc997db-9fae-4735-8222-993d471633cf
+      body: 'event: message\ndata: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"resources":{"listChanged":true,"subscribe":false},"logging":{}},"serverInfo":{"name":"Nx MCP","version":"0.0.1"},"instructions":"\\nThe Nx MCP server pr'
+  POST loopback Origin: http://evil.example                        -> 403
+      body: '{"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Origin: evil.example"},"id":null}'
+
+## --transport http --port 3408 --host 169.254.114.33
+  LISTEN LISTEN 0      511    169.254.114.33:3408       0.0.0.0:*
+  log: Warning: the Nx MCP server has no authentication and is reachable from other machines on 169.254.114.33:3408. / Nx MCP server (Streamable HTTP) listening on 169.254.114.33:3408
+  POST http://169.254.114.33:3408/mcp no Origin                    -> 200  | mcp-session-id: ede4e9e4-8c36-45c9-9470-3a9b41678880
+      body: 'event: message\ndata: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"resources":{"listChanged":true,"subscribe":false},"logging":{}},"serverInfo":{"name":"Nx MCP","version":"0.0.1"},"instructions":"\\nThe Nx MCP server pr'
+  Origin: http://169.254.114.33:3408                               -> 200  | mcp-session-id: 9c6b1d80-564d-457f-ade8-e68725f19e5e
+      body: 'event: message\ndata: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"resources":{"listChanged":true,"subscribe":false},"logging":{}},"serverInfo":{"name":"Nx MCP","version":"0.0.1"},"instructions":"\\nThe Nx MCP server pr'
+  Origin: http://localhost:3408                                    -> 200  | mcp-session-id: 870c9eac-291a-4d68-a561-5f737d9278ff
+      body: 'event: message\ndata: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"resources":{"listChanged":true,"subscribe":false},"logging":{}},"serverInfo":{"name":"Nx MCP","version":"0.0.1"},"instructions":"\\nThe Nx MCP server pr'
+  Origin: http://evil.example                                      -> 403
+      body: '{"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Origin: evil.example"},"id":null}'
+  Host: evil.example:3408                                          -> 403
+      body: '{"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host: evil.example"},"id":null}'
+
+## --transport http --port 3407 --no-minimal (loopback)
+  tools=2 empty_desc=0 names=['nx_docs', 'nx_available_plugins']
+
+## bundle notes (main.js)
+  uV(): `--${r}=${i}`);return e}var cV=require("net"),yu=["localhost","127.0.0.1","[::1]"],Mxe=new Set(["0.0.0.0","::","[::]"]);function uV(t){if(t=t?.trim().toLowerCase(),!t||t==="localhost")return{listenHosts:["127.0.0.1","::1"],allowedHostnames:yu,allowedOriginHostnames:yu,exposedToNetwork:!1};let e=t.replace(/^\[(.*)\]$/,"$1");if(Mxe.has(t))return{listenHosts:[e],allowedHostnames:void 0,allowedOriginHostnames:yu,exposedToNetwork:!0};let r=new URL(`http://${(0,cV.isIP)(e)===6?`[${e}]`:e}`).hostname,n=yu.includes(r)?yu:[...yu,r];return{listenHosts:[e],allowedHostnames:n,allowedOriginHostnames:n,exposedToNetwork:!yu.includes(r)}}function lV(t){let e=t.allowedHostnames?C3(t.allowedHostnames):void 0,r=w3(t.allowedOriginHostnames);return(n,i,o)=>{e&&!e(n,i)||r(n,i)&&o()}}var uw=Cr(jC());var fF,AV=!1,xa=new uw.SemVer("0.0.0");async function lw(t,e=!1){if(!AV||e){let n=await ao(t
+  p3(): function p3(t,e){if(t==null||t==="")return{ok:!0};let r,n;try{let i=new URL(t);r=i.hostname,n=i.protocol}catch{return{ok:!1,errorCode:"invalid_origin_header",message:`Invalid Origin header: ${t}`,originHeader:t}}return r===""?{ok:!1,errorCode:"invalid_origin_header",message:`Invalid Origin header: ${t}`,originHeader:t}:!(n!=="http:"&&n!=="https:"&&e.includes(`${n}//*`))&&!e.includes(r)?{ok:!1,errorCode:"invalid_origin",message:`Invalid Origin: ${r}`,originHeader:t,hostname:r}:{ok:!0,origin:t,hostname:r}}var hh=require("http2"),EC=require("http2"),R$=require("stream"),I3=Cr(require("crypto"),1),vs=class extends Error{constructor(t,e)
+  OK: no listener left on 3405-3408

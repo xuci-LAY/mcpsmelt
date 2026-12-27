@@ -1,6 +1,6 @@
 # Six guards that hold
 
-Across the 39 servers in `data/transport_surface.json` that opened a port during probing, 16 enforce a `Host`/`Origin` guard and 9 require an inbound credential. Most do neither: 29 of the 39 ask for no inbound credential, and 23 have no guard or none recorded.
+Across the 40 servers in `data/transport_surface.json` that opened a port during probing, 17 enforce a `Host`/`Origin` guard and 9 require an inbound credential. Most do neither: 30 of the 40 ask for no inbound credential, and 23 have no guard or none recorded.
 
 Six of the clean rows are worth reading as a set, because each one closes a door the failures leave open. Together they carry 683,073 weekly downloads. Copy the pattern; each entry says what the probe actually saw and what the server still does not do.
 
@@ -16,6 +16,8 @@ Six of the clean rows are worth reading as a set, because each one closes a door
 Added after this note was written: **`postgres-mcp` 0.4.0** (PyPI, 166,631/week) is the newest clean row and the strongest guard shape so far — `--transport streamable-http` is opt-in and binds `127.0.0.1:8000` only; foreign `Origin` → `403 Invalid Origin header`, rebound `Host` → `421 Invalid Host header`, no CORS header, no inbound credential (`initialize` + `tools/list` 9 tools); and after `--streamable-http-host 0.0.0.0` moves the bind to all interfaces **both guards still hold** (a non-loopback IP with its own `Host` → `421`; more names only through `--allowed-hosts`). That is the one thing the six below do not combine: a wide bind with the Host allowlist still on. Evidence: `findings/postgres-mcp.transport.txt`, `.guard.py`. The counter-example is the official reference server: `@modelcontextprotocol/server-everything` 2026.8.31 (npm, 300,865/week) binds `*:3001` with `Access-Control-Allow-Origin: *`, no auth and any `Host` in its opt-in `streamableHttp`/`sse` modes (`findings/server-everything.transport.txt`).
 
 Added later: **`obsidian-mcp-server` 3.1.5** (npm, 9,289/week) is another clean default: `MCP_TRANSPORT_TYPE=http` is opt-in and binds `127.0.0.1:3404` in the probe; with `MCP_AUTH_MODE` unset it answers `initialize` and `tools/list` (12 tools) with no credential, a foreign `Origin` → `403 Invalid origin. DNS rebinding protection.` (loopback origins only; still enforced on `MCP_HTTP_HOST=0.0.0.0`), and `MCP_ALLOWED_ORIGINS` replaces the fallback list. What it lacks: no `Host` check (a rebound Host with no Origin → `200`), wildcard `Access-Control-Allow-Origin: *` on every response including the 403s, and `MCP_HTTP_HOST=0.0.0.0` starts with auth off and only log lines. Evidence: `findings/obsidian-mcp-server.transport.txt`, `.guard.py`.
+
+Added later: **`nx-mcp` 0.25.5** (npm, 137,472/week) is `clean` on both transports: `--transport http` is opt-in and binds `127.0.0.1:3405` + `[::1]:3405` by default, with its own middleware allowing only the loopback names in `Host` and `Origin` (rebind Host → `403 Invalid Host`, foreign Origin → `403 Invalid Origin`), and no CORS headers at all. `--host 0.0.0.0` warns that there is no authentication, drops the Host check and keeps the Origin allowlist loopback-only; `--host <ip>` keeps both for loopback + that IP. Evidence: `findings/nx-mcp.transport.txt`, `.guard.py`.
 
 ## 1. `dbt-mcp` — loopback plus the SDK guard
 
