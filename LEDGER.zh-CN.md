@@ -241,11 +241,11 @@ English: [`LEDGER.md`](LEDGER.md)
 | `mcp-server-appwrite` (PyPI) | 49,725 | 9 | clean（已探针） | |
 | `freecad-mcp` (PyPI) | 23,126 | 23 | clean（已探针） | |
 | `lean-lsp-mcp` (PyPI) | 14,125 | 22 | clean（已探针） | 没装 Lean 工具链也能起 |
-| `meilisearch-mcp` (PyPI) | 12,412 | 26 | clean（已探针） | 没连 Meilisearch 也能起 |
+| `meilisearch-mcp` (PyPI) | 12,412 | 26 | clean（已探针） | 没连 Meilisearch 也能起；仅 stdio（`self.mcp.run(transport="stdio")` 写死，无 HTTP 监听） |
 | `langsmith-mcp-server` (PyPI) | 9,070 | 15 | clean（已探针） | |
 | `opensearch-mcp-server-py` (PyPI) | 22,442 | 9 | **finding (low)** | *需显式开启的 `--transport stream` 默认绑 `127.0.0.1:9900`（默认 stdio），但 0.12.0 既无入站鉴权也不校验 Host/Origin：`Host: rebind.evil` → 200、`Origin: http://evil.example` → 200，`/sse` 对任意 Host/Origin 发 session id；`--host 0.0.0.0`（帮助文案：`expose on all interfaces`）启动无告警、局域网 IP 可直接拿到 9 个工具；无 CORS 头、`text/plain` → 400，普通跨站读不到回复；属 DNS 重绑定前置条件 → opensearch-project/opensearch-mcp-server-py#384* — 见 `findings/opensearch-mcp-server.transport.txt` |
 | `workspace-mcp` (PyPI) | 39,115 | 118 | clean（已探针） | 没 Google 凭据也能起；显式开 `streamable-http` 默认绑 127.0.0.1（重绑定 Host → 421，外来 Origin → 403），`WORKSPACE_MCP_HOST=0.0.0.0` 仍查 Origin，OAuth 2.1 需 Google client id 并要求 Bearer；证据 `findings/workspace-mcp.transport.txt` |
-| `unifi-network-mcp` (PyPI) | 20,170 | 1 | clean（已探针） | |
+| `unifi-network-mcp` (PyPI) | 20,170 | 1 | clean（已探针） | HTTP 为显式开启（`UNIFI_MCP_HTTP_ENABLED=true`；stdio 为主通道）；默认 `127.0.0.1:3000`，可选 fail-closed Bearer（`UNIFI_MCP_HTTP_AUTH_TOKEN`，至少 32 个可打印 ASCII；过短/空值拒绝启动）；SDK `TransportSecuritySettings` 在回环和 `0.0.0.0` 绑定上都保留 Host/Origin 守卫（重绑定 Host → 421，外来/null Origin → 403；局域网 Host 须在 `UNIFI_MCP_ALLOWED_HOSTS` 点名，局域网 IP 的 Origin 仍 403）；设 token 不会解除守卫；无 CORS 头；无控制器凭据的 setup 模式只列 1 个工具 — 见 `findings/unifi-network-mcp.transport.txt` |
 | `astro-airflow-mcp` (PyPI) | 18,731 | 34 | clean（已探针） | |
 | `dbt-mcp` (PyPI) | 21,215 | 39 | clean（已探针） | 实际调用要 `DBT_HOST`；握手与探针干净。显式 HTTP（`MCP_TRANSPORT=streamable-http`）只绑 `127.0.0.1:8000`（FastMCP 默认值写死在代码里，`FASTMCP_HOST`/`FASTMCP_PORT` 不生效）；SDK 的 DNS 重绑定防护对外来 `Origin` 回 403、对重绑定 `Host` 回 421，无 CORS 头，无入站鉴权（`findings/dbt-mcp.transport.txt`） |
 | `awslabs-aws-documentation-mcp-server` (PyPI) | 63,466 | 5 | clean（已探针） | `uvx --from awslabs-aws-documentation-mcp-server awslabs.aws-documentation-mcp-server` |

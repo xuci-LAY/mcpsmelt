@@ -1,0 +1,71 @@
+# unifi-network-mcp transport probe  date=2026-12-27 17:37:04 +0800  ip=169.254.114.200
+# binary: /tmp/ex203/bin/unifi-network-mcp (unifi-network-mcp 0.64.1; mcp 2.4.1, starlette 1.11.2, uvicorn 0.58.0)
+
+## H. --help (rc=0)
+  argparse/help text present: False
+  boot messages: 2026-12-27 17:37:05,201 - unifi-network-mcp - INFO - Loaded configuration globally. / 2026-12-27 17:37:05,204 - unifi-network-mcp - WARNING - [setup] The unifi-network MCP server is not configured: no
+
+## A. HTTP enabled, default UNIFI_MCP_HOST=127.0.0.1, no token, port 3540
+started=True  ss: LISTEN 0 2048 127.0.0.1:3540 0.0.0.0:* | pid 2552
+startup log tail: 2026-12-27 17:37:06,170 - unifi-network-mcp - INFO - Starting FastMCP Streamable HTTP server on 127.0.0.1:3540 ... / INFO:     Started server process [2552] / INFO:     Waiting for application startup. / 2026-12-27 17:37:06,181 - mcp.server.streamable_http_manager - INFO - StreamableHTTP session manager started / INFO:     Application startup complete. / INFO:     Uvicorn running on http://127.0.0.1:3540 (Press CTRL+C to quit)
+[A POST /mcp plain] status=200 {'mcp-session-id': '060e34e35dfe4744ac2d155f91eef83d'} body='event: message\r\ndata: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"prompts":{"listChanged":false},"resources":{"listChanged":false,"su'
+[A POST Host rebind.evil:3540] status=421 no ACAO/session/WWW-Authenticate body='Invalid Host header'
+[A POST Origin http://evil.example] status=403 no ACAO/session/WWW-Authenticate body='Invalid Origin header'
+[A POST Host+Origin rebind same-origin] status=421 no ACAO/session/WWW-Authenticate body='Invalid Host header'
+[A POST Origin null] status=403 no ACAO/session/WWW-Authenticate body='Invalid Origin header'
+[A POST Origin http://localhost:3000 (loopback, other port)] status=403 no ACAO/session/WWW-Authenticate body='Invalid Origin header'
+[A OPTIONS /mcp Origin evil] status=403 no ACAO/session/WWW-Authenticate body='Invalid Origin header'
+[A GET /mcp no session] status=400 {'mcp-session-id': '47042f0e2ea54ee9b47c06bf38ac803a'} body='{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Bad Request: Missing session '
+[A GET /] status=404 no ACAO/session/WWW-Authenticate body='Not Found'
+[A tools/list] status=200 bytes=1511 tools=1 sample=['unifi_setup_status']
+  empty descriptions: 0
+[A non-loopback IP 169.254.114.200:3540] -> ERR ConnectionRefusedError(111, 'Connection refused')
+
+## B. UNIFI_MCP_HOST=0.0.0.0, no token, port 3541
+started=True  ss: LISTEN 0 2048 0.0.0.0:3541 0.0.0.0:* | pid 2554
+startup log tail: 2026-12-27 17:37:07,303 - unifi-network-mcp - INFO - Starting FastMCP Streamable HTTP server on 0.0.0.0:3541 ... / INFO:     Started server process [2554] / INFO:     Waiting for application startup. / 2026-12-27 17:37:07,314 - mcp.server.streamable_http_manager - INFO - StreamableHTTP session manager started / INFO:     Application startup complete. / INFO:     Uvicorn running on http://0.0.0.0:3541 (Press CTRL+C to quit)
+startup log mentions security/no-auth warning: False
+[B LAN plain] status=421 no ACAO/session/WWW-Authenticate body='Invalid Host header'
+[B LAN Host rebind] status=421 no ACAO/session/WWW-Authenticate body='Invalid Host header'
+[B LAN Origin evil] status=421 no ACAO/session/WWW-Authenticate body='Invalid Host header'
+[B LAN Origin null] status=421 no ACAO/session/WWW-Authenticate body='Invalid Host header'
+[B LAN Origin LAN-IP] status=421 no ACAO/session/WWW-Authenticate body='Invalid Host header'
+[B loopback Host rebind] status=421 no ACAO/session/WWW-Authenticate body='Invalid Host header'
+[B loopback Origin evil] status=403 no ACAO/session/WWW-Authenticate body='Invalid Origin header'
+[B loopback plain] status=200 {'mcp-session-id': 'a74f5b2499e445a9b4cb8ae4f6afaeb5'} body='event: message\r\ndata: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"prompts":{"listCh'
+
+## C. loopback bind + UNIFI_MCP_HTTP_AUTH_TOKEN (32 hex), port 3542
+started=True  ss: LISTEN 0 2048 127.0.0.1:3542 0.0.0.0:* | pid 2556
+[C no token] status=401 {'www-authenticate': 'Bearer realm="unifi-mcp"'} body='{"error": "unauthorized"}'
+[C wrong bearer] status=401 {'www-authenticate': 'Bearer realm="unifi-mcp", error="invalid_token"'} body='{"error": "invalid_token"}'
+[C right bearer] status=200 {'mcp-session-id': '28f9d2f5b1f04b63a6417973aa977ba0'} body='event: message\r\ndata: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"prompts":{"listChanged":false},"resou'
+[C right bearer + Origin evil] status=403 no ACAO/session/WWW-Authenticate body='Invalid Origin header'
+[C right bearer + Host rebind] status=421 no ACAO/session/WWW-Authenticate body='Invalid Host header'
+
+## D. 0.0.0.0 + UNIFI_MCP_ALLOWED_HOSTS=localhost,127.0.0.1,<LAN IP>, port 3545
+started=True  ss: LISTEN 0 2048 0.0.0.0:3545 0.0.0.0:* | pid 2558
+[D LAN plain] status=200 {'mcp-session-id': '488e772f563346829567eb6fa5a0d080'} body='event: message\r\ndata: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"prompts":{"listCh'
+[D LAN Host evil] status=421 no ACAO/session/WWW-Authenticate body='Invalid Host header'
+[D LAN Origin evil] status=403 no ACAO/session/WWW-Authenticate body='Invalid Origin header'
+[D LAN Origin LAN-IP] status=403 no ACAO/session/WWW-Authenticate body='Invalid Origin header'
+
+## E. startup refusal: short and empty UNIFI_MCP_HTTP_AUTH_TOKEN
+  [short token 'short16chars' (12 chars)] rc=6  tail=2026-12-27 17:37:10,589 - unifi-network-mcp - WARNING - [setup] Any other UniFi plugin you have installed needs its own setup. Network, Protect and Access setup also migrate settings an older plugin version saved. / 2026-12-27 17:37:10,593 - unifi-network-mcp - ERROR - [credentials] The HTTP auth token is 12 characters; use at least 32 (for example `openssl rand -hex 32`). Refusing to start until it is fixed. / 2026-12-27 17:37:10,593 - unifi-network-mcp - INFO - Server process exiting.
+  ss after exit: (no listener)
+  [empty token] rc=6  tail=2026-12-27 17:37:11,635 - unifi-network-mcp - WARNING - [setup] Any other UniFi plugin you have installed needs its own setup. Network, Protect and Access setup also migrate settings an older plugin version saved. / 2026-12-27 17:37:11,639 - unifi-network-mcp - ERROR - [credentials] UNIFI_MCP_HTTP_AUTH_TOKEN is set but empty. Set a token or unset the variable. Refusing to start until it is fixed. / 2026-12-27 17:37:11,639 - unifi-network-mcp - INFO - Server process exiting.
+  ss after exit: (no listener)
+
+## F. summary
+  HTTP is opt-in (UNIFI_MCP_HTTP_ENABLED=true; PID-1 container skip bypassed with UNIFI_MCP_HTTP_FORCE=true);
+  stdio is primary; UNIFI_MCP_STDIO_ENABLED=false runs HTTP-only, otherwise stdio EOF cancels the HTTP listener.
+  default UNIFI_MCP_HOST=127.0.0.1:3000; UNIFI_MCP_HOST=0.0.0.0 binds all interfaces (no startup warning in non-TTY log).
+  optional bearer: UNIFI_MCP_HTTP_AUTH_TOKEN; without it HTTP answers initialize with no credential (none on loopback).
+  token fail-closed: short (<32 printable ASCII) or empty token refuses startup; present-but-wrong bearer -> 401 invalid_token.
+  SDK transport_security (TransportSecuritySettings) is explicit: allowed_hosts default localhost,127.0.0.1;
+  enable_dns_rebinding_protection on by default (UNIFI_MCP_ENABLE_DNS_REBINDING_PROTECTION=false disables).
+  Host rebind -> 421 Invalid Host header on loopback and on the 0.0.0.0 bind; foreign Origin / null -> 403 Invalid Origin header.
+  On the 0.0.0.0 bind the LAN IP's real Host is 421 until UNIFI_MCP_ALLOWED_HOSTS names it; the Origin allowlist
+  stays loopback-only: a LAN-IP Origin is still 403 even once the LAN Host is allowed.
+  Setting a bearer token does not disable the Host/Origin gates (403/421 still apply). 0 CORS headers observed.
+  setup mode (no controller credentials): 1 tool (unifi_setup_status), 0 empty descriptions; tools/call needs a controller.
+  transport config accepts streamable-http (default) or sse (UNIFI_MCP_HTTP_TRANSPORT); probe ran streamable-http.

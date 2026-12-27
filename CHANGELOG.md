@@ -6,6 +6,8 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
+- **Transport probe of `unifi-network-mcp` 0.64.1 (PyPI, 20,170/week) — transport total 53 → 54, clean 26 → 27; ledger stays 982 rows (clean 539), verdict clean, not reported.**
+  HTTP is opt-in (`UNIFI_MCP_HTTP_ENABLED=true`; stdio primary), default `127.0.0.1:3000`, and the SDK `TransportSecuritySettings` keeps the Host/Origin guard on loopback and on the `0.0.0.0` bind (rebind Host → 421, foreign/null Origin → 403; LAN Host must be named in `UNIFI_MCP_ALLOWED_HOSTS`, LAN-IP Origin still 403). The optional bearer is fail-closed (min 32 printable ASCII; short/empty refuses startup; wrong bearer → 401) and does not disable the gates; 0 CORS headers; setup mode with no controller credentials lists 1 tool. Evidence: `findings/unifi-network-mcp.transport.txt`, `.guard.py`.
 - **Transport probe of `workspace-mcp` 2.11.2 (PyPI, 39,115/week) — transport total 52 → 53, clean 25 → 26; ledger stays 982 rows (clean 539), verdict clean, not reported.**
   `--transport streamable-http` is opt-in (default stdio) and the legacy lane (no MCP-level auth) binds `127.0.0.1`
   by default (`WORKSPACE_MCP_HOST` overrides; non-loopback → connection refused). On that loopback bind FastMCP 4.2.11's

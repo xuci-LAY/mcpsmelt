@@ -2318,7 +2318,7 @@
    "verdict": "clean",
    "severity": "",
    "verdict_raw": "clean (probed)",
-   "note": "starts without a Meilisearch instance"
+   "note": "starts without a Meilisearch instance; stdio only (`self.mcp.run(transport=\"stdio\")` hardcoded, no HTTP listener)"
   },
   {
    "server": "langsmith-mcp-server",
@@ -2358,7 +2358,7 @@
    "verdict": "clean",
    "severity": "",
    "verdict_raw": "clean (probed)",
-   "note": ""
+   "note": "HTTP is opt-in (`UNIFI_MCP_HTTP_ENABLED=true`; stdio primary); default `127.0.0.1:3000`, optional fail-closed bearer (`UNIFI_MCP_HTTP_AUTH_TOKEN`, min 32 printable ASCII; short/empty refuses startup); SDK `TransportSecuritySettings` keeps the Host/Origin guard on loopback and on the `0.0.0.0` bind (rebind Host → 421, foreign/null Origin → 403; LAN Host must be named in `UNIFI_MCP_ALLOWED_HOSTS`, LAN-IP Origin still 403); a token does not disable the gates; 0 CORS headers; setup mode with no controller credentials lists 1 tool — `findings/unifi-network-mcp.transport.txt`"
   },
   {
    "server": "astro-airflow-mcp",
