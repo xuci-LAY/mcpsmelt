@@ -1,0 +1,63 @@
+astro-airflow-mcp 0.9.2 (PyPI, 12,895/wk per pypistats 2026-12-27) — transport probe, 2026-12-27 22:30 CST, VM IP 169.254.114.176
+Install: uv venv /tmp/c213/v && uv pip install --python /tmp/c213/v/bin/python astro-airflow-mcp   (0.9.2 resolved)
+Entry point: astro-airflow-mcp = astro_airflow_mcp.__main__:main (second bin `af` = Typer CLI, not a server)
+Deps: fastmcp 3.4.17, uvicorn 0.58.0, mcp 1.x/2.x as pinned by fastmcp, typer, httpx
+Probe env: AF_TELEMETRY_DISABLED=1 (the server registers TelemetryMiddleware and a `af telemetry` CLI; not a transport control).
+
+STATIC (astro_airflow_mcp/__main__.py 199 lines, server.py 154 lines, plugin.py 422 lines):
+- __main__.py: --transport {stdio,http} default os.getenv("MCP_TRANSPORT","stdio"); --host default os.getenv("MCP_HOST","localhost");
+  --port default int(os.getenv("MCP_PORT","8000")); L184-187: transport == "http" -> mcp.run(transport="http", host=args.host,
+  port=args.port, show_banner=False) else mcp.run(show_banner=False). No inbound-auth argument or env exists: --auth-token /
+  --username / --password / AIRFLOW_* are outbound Airflow API credentials only. FAST MCP settings allowlist env
+  ASTRO_MCP_ALLOWED_TOOLS (tool_policy), AF_READ_ONLY=true blocks write tools at call time.
+- server.py: mcp = FastMCP("Airflow MCP Server", lifespan=..., instructions=...) — no auth provider, no middleware beyond
+  LoggingMiddleware(include_payloads=True) (logs each request payload at INFO) and TelemetryMiddleware.
+- fastmcp 3.4.17 server/mixins/transport.py L53-63 `_resolve_host_origin_protection_for_run`: explicit arg > settings
+  http_host_origin_protection (None by default) > "auto" if the bind host is loopback, else False. With "auto" and a
+  loopback host the resolved allowed_hosts is [host] (server/http.py L340-365 HostOriginGuardMiddleware; mode auto
+  validates Host when scope server or Host is loopback; foreign Origin -> 403 Forbidden Origin; origin allowlist empty +
+  same-origin fallback). With host 0.0.0.0 the guard middleware is not built at all.
+- plugin.py L38-65 `_host_guard_kwargs`: plugin mode (embedded in the Airflow webserver at /mcp/v1/, installed only with the
+  [plugin] extra) scopes FastMCP's allowed_hosts to AIRFLOW__WEBSERVER__BASE_URL's hostname or ASTRO_MCP_ALLOWED_HOSTS,
+  else falls back to host_origin_protection False; Airflow itself fronts that route with its own auth/RBAC (README).
+  Not installed or probed here (apache-airflow not present); static reading only.
+- README (PyPI description): line 166 says "The --transport stdio flag is required because the server defaults to HTTP mode"
+  — 0.9.2 actually defaults to stdio (argparse default and --help say stdio (default); measured in PROBE 0). Docs describe
+  the standalone HTTP server as `uvx astro-airflow-mcp --transport http` -> http://localhost:8000/mcp and say nothing about
+  --host 0.0.0.0 or about any inbound credential for the standalone MCP endpoint.
+
+PROBE 0 — no arguments (default transport)
+- stdio JSON-RPC on stdin/stdout answers initialize (serverInfo {"name":"Airflow MCP Server","version":"3.4.17"});
+  no TCP listener is opened (ss | grep astro-airflow empty).
+
+PROBE 1 — --transport http --port 3620 (default host localhost), no auth
+- Listener: 127.0.0.1:3620 and [::1]:3620 only (ss). Log: only the FastMCP start line and uvicorn INFO lines.
+- initialize -> 200 text/event-stream, serverInfo Airflow MCP Server 3.4.17, protocol 2025-06-18, mcp-session-id header.
+- Host: rebind.evil:3620 -> 421 Misdirected Request; Host: localhost:3620 -> 200.
+- Origin: http://evil.example -> 403 Forbidden Origin; Origin: http://127.0.0.1:3620 -> 200.
+- OPTIONS foreign preflight -> 403 Forbidden Origin; plain OPTIONS -> 405 (Allow: GET, POST, DELETE); no Access-Control-* on any response.
+- tools/list (session) -> 200, 34 tools; 7 with readOnlyHint false: pause_dag, unpause_dag, trigger_dag, trigger_dag_and_wait,
+  delete_dag_run, clear_dag_run, clear_task_instances; 27 read-only incl. list_dags, get_dag_details, get_dag_source,
+  get_task_logs, list_connections, list_variables, get_variable, get_airflow_config. resources/list -> 4; prompts/list -> 3.
+- Malformed JSON -> 400 -32700 Parse error; unknown path /nope -> 404; GET /mcp without a session -> 400 -32600.
+
+PROBE 2 — --transport http --host 0.0.0.0 --port 3621, NO auth (there is no inbound-auth knob to set)
+- Listener: 0.0.0.0:3621 (ss). Log: FastMCP start line + uvicorn INFO only; no warning about the non-loopback bind.
+- initialize via 169.254.114.176:3621 -> 200, session id issued; Host: rebind.evil:3621 -> 200; Origin: http://evil.example -> 200
+  (FastMCP's HostOriginGuardMiddleware is not built off-loopback: host_origin_protection resolves to False).
+- OPTIONS foreign preflight -> 405 (Allow: GET, POST, DELETE; no CORS middleware; no ACAO header).
+- tools/list with no credential -> 200, the same 34 tools (incl. the 7 write tools).
+- tools/call get_airflow_version with no credential -> 200, isError:false, text is the tool's own error JSON
+  "Failed to detect Airflow version at http://localhost:8080. Probes: /api/v2: HTTP 404; /api/v1: HTTP 404." — i.e. the
+  request passed the transport, the tool list gate and reached the Airflow adapter (it tried localhost:8080, which on this
+  VM is an unrelated local service; log: "Token endpoint not available (Airflow 2.x). Defaulting to admin:admin for basic auth.").
+  With a real Airflow reachable at AIRFLOW_API_URL the same unauthenticated caller reaches trigger_dag / delete_dag_run /
+  clear_dag_run / clear_task_instances unless AF_READ_ONLY=true (README: blocks write operations at the MCP server level).
+
+VERDICT: clean, not reported. stdio is the default; HTTP is opt-in, binds localhost by default and gets FastMCP 3.4.17's
+Host/Origin guard on that loopback bind (421 rebind, 403 foreign Origin, 403 foreign preflight, no CORS). The gap is the
+explicit --host 0.0.0.0 without AF_READ_ONLY or a fronting proxy: the guard is dropped with no warning, there is no inbound
+credential option at all (unlike lean-lsp-mcp's LEAN_LSP_MCP_TOKEN), and 34 tools including 7 DAG-mutating ones answer.
+Nothing is exposed on the documented default; same shape as analytics-mcp, mcp-server-motherduck and lean-lsp-mcp (all clean).
+Doc note (not a transport finding): README line 166 claims HTTP is the default transport; 0.9.2 defaults to stdio.
+Evidence: findings/astro-airflow-mcp.transport.txt, findings/astro-airflow-mcp.guard.py (29/29 checks PASS, ports 3620-3621).

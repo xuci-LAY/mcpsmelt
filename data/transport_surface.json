@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 59,
+ "audited_servers": 60,
  "by_ledger_verdict": {
   "finding": 10,
   "by_design": 8,
-  "clean": 32,
+  "clean": 33,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -626,6 +626,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 20170
+  },
+  {
+   "server": "astro-airflow-mcp",
+   "ecosystem": "pypi",
+   "version": "0.9.2",
+   "listen": "localhost:8000 by default in the opt-in `--transport http` mode (`--transport {stdio,http}` defaults to stdio, measured: no arguments speaks stdio and opens no listener; `--host` default localhost via MCP_HOST, `--port` default 8000 via MCP_PORT; the loopback bind listens on 127.0.0.1 and [::1], non-loopback IP connection refused). `--host 0.0.0.0` binds all interfaces (0.0.0.0:3621, non-loopback IP 169.254.114.176:3621 reachable) with no warning in the log",
+   "auth": "none, and there is no inbound-auth option at all (`--auth-token`/`--username`/`--password`/`AIRFLOW_*` are outbound Airflow API credentials; AF_READ_ONLY=true only blocks write tools at call time). Loopback or 0.0.0.0: `initialize` -> 200 text/event-stream (serverInfo Airflow MCP Server 3.4.17, protocol 2025-06-18, mcp-session-id), `tools/list` -> 34 tools with 7 write tools (pause_dag, unpause_dag, trigger_dag, trigger_dag_and_wait, delete_dag_run, clear_dag_run, clear_task_instances) and 27 read-only, resources/list -> 4, prompts/list -> 3, with no Authorization; on 0.0.0.0 `tools/call get_airflow_version` with no credential reached the Airflow adapter and returned its own error JSON (isError:false, localhost:8080 not an Airflow here)",
+   "host_origin_guard": "guard on the default loopback bind only (fastmcp 3.4.17 `_resolve_host_origin_protection_for_run`: explicit arg > settings.http_host_origin_protection (unset) > auto if the bind host is loopback else False; HostOriginGuardMiddleware with an empty origin allowlist + same-origin fallback): Host: rebind.evil:3620 -> 421 Misdirected Request, Host: localhost:3620 -> 200, Origin: http://evil.example -> 403 Forbidden Origin, same-origin http://127.0.0.1:3620 -> 200, OPTIONS foreign preflight -> 403. On an explicit `--host 0.0.0.0` the guard middleware is not built: rebind Host -> 200, foreign Origin -> 200",
+   "cors": "no Access-Control-Allow-Origin header on any response; OPTIONS foreign preflight -> 403 on the loopback bind and 405 Method Not Allowed (Allow: GET, POST, DELETE) on the 0.0.0.0 bind",
+   "note": "clean: stdio is the actual default (PROBE 0); HTTP is opt-in, binds localhost (127.0.0.1 + ::1) with FastMCP 3.4.17's auto Host/Origin guard (421/403/403, no CORS). The gap is `--host 0.0.0.0`: the guard is dropped with no warning, there is no inbound credential option at all, and 34 tools including 7 DAG-mutating write tools answer to any reachable caller (AF_READ_ONLY=true is the documented read-only knob) — nothing exposed on the documented default, same shape as analytics-mcp, mcp-server-motherduck and lean-lsp-mcp, so recorded as clean, not reported. Protocol clean: malformed JSON -> 400 -32700, unknown path -> 404, GET /mcp without a session -> 400 -32600. Doc note: README line 166 says the server defaults to HTTP mode; 0.9.2 defaults to stdio. README documents no --host 0.0.0.0 guidance and the standalone endpoint has no auth doc",
+   "evidence": "findings/astro-airflow-mcp.transport.txt, findings/astro-airflow-mcp.guard.py",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 18731
   },
   {
    "server": "lean-lsp-mcp",
