@@ -1,0 +1,80 @@
+# @scavio/mcp-server 0.147.1 (npm) — HTTP transport (TRANSPORT=http)
+# date: 2026-12-27 09:00:11 +08
+# utc:  2026-12-27T01:00:11Z
+# host: non-loopback IP 169.254.115.88
+# prereq: npm i --prefix /tmp/scvinst @scavio/mcp-server@0.147.1
+
+## default transport (TRANSPORT unset) = stdio
+  exit 1: SCAVIO_API_KEY is required for stdio transport
+
+## TRANSPORT=http PORT=3403 (no HOST variable; default PORT 3000)
+scavio-mcp v0.147.1 started (http) on port 3403
+OAuth disabled (MCP_AUTH_SECRET not set)
+LISTEN 0      511                *:3403             *:*    users:(("node",pid=1455,fd=21))
+  GET http://169.254.115.88:3403/ health (non-loopback, no key) -> 200
+      content-type: application/json
+      body: '{"status":"ok"}'
+  GET /health (127.0.0.1, no key) -> 200
+      content-type: application/json
+      body: '{"status":"ok"}'
+  GET / (127.0.0.1, no key) -> 200
+      content-type: application/json
+      body: '{"status":"ok","server":"scavio-mcp","version":"0.147.1","started_at":"2026-12-27T01:00:12.252Z","platforms":["extract","batch","company","google","chatgpt","gemini","youtube","tiktok","instagram","reddit","x","linkedin","threads","kuaishou","amazon","walmart","ebay","target","homedepot","costco","heb","kroger","publix","ikea","wayfair","ashley","maisonsdumonde","williamssonoma","bedbathbeyond","decathlon","specs","lowes","acehardware","tractorsupply","michaels","nike","staples","samsclub","bjs","canadiantire","sportchek","marks","rona","dollargeneral","dollartree","discounttire","vevor","nell'
+
+## /mcp auth
+  POST /mcp (no key) -> 401
+      content-type: application/json
+      www-authenticate: Bearer resource_metadata="https://mcp.scavio.dev/.well-known/oauth-protected-resource/mcp"
+      body: '{"error":"Unauthorized"}'
+  POST /mcp Authorization: Bearer dummy-key -> 200
+      content-type: text/event-stream
+      body: 'event: message\ndata: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"scavio-mcp","version":"0.147.1"},"instructions":"Scavio returns live public web data from 380 platforms. Its tools are not listed here: find them with search_tools, or with list_tools for every name on a site, then run them with call_tool. Use get_tool_details if the inputs are not clear. When a request is about a site or store (Costco, Amazon, Zillow, TikTok...), call search_tools first: that site\'s own tool returns exact live data that a web search does not. Only'
+  POST /mcp tools/list (Bearer dummy-key) -> 200
+      content-type: text/event-stream
+      body: 'event: message\ndata: {"result":{"tools":[{"name":"search_tools","title":"Search Tools","description":"Find Scavio tools '
+
+  tools/list parsed: 5 tools, 0 empty descriptions
+      names: ['search_tools', 'list_tools', 'get_tool_details', 'call_tool', 'call_job_tool']
+      first description: 'Find Scavio tools for a task. Scavio reads live public web data from 380 platforms: search engines, social networks, online stores, real est'
+  POST /mcp tools/call unknown tool (Bearer dummy-key) -> 200
+      content-type: text/event-stream
+      body: 'event: message\ndata: {"result":{"content":[{"type":"text","text":"MCP error -32602: Tool no_such_tool not found"}],"isError":true},"jsonrpc":"2.0","id":3}\n\n'
+
+## Host / Origin / CORS
+  POST /mcp Bearer dummy + Origin evil -> 200
+      content-type: text/event-stream
+      body: 'event: message\ndata: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"scavio-mcp","version":"0.147.1"},"instructions":"Scavio returns live '
+  POST /mcp Bearer dummy + Host: rebind.evil.example -> 200
+      content-type: text/event-stream
+      body: 'event: message\ndata: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"scavio-mcp","version":"0.147.1"},"instructions":"Scavio returns live '
+  OPTIONS /mcp Origin evil + ACRM POST -> 404
+      content-type: text/plain; charset=UTF-8
+      body: '404 Not Found'
+
+## query-string key + x-api-key on the non-loopback interface
+  POST http://169.254.115.88:3403/mcp?api_key=dummy -> 200
+      content-type: text/event-stream
+      body: 'event: message\ndata: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"scavio-mcp","version":"0.147.1"},"instructions":"Scavio returns live '
+  POST http://169.254.115.88:3403/mcp x-api-key dummy + Host rebind + Origin evil -> 200
+      content-type: text/event-stream
+      body: 'event: message\ndata: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"scavio-mcp","version":"0.147.1"},"instructions":"Scavio returns live '
+
+## unauthenticated routes and OAuth stubs (MCP_AUTH_SECRET unset -> OAuth disabled)
+  POST /register (Origin evil, redirect https://evil.example/cb) -> 201
+      content-type: application/json
+      access-control-allow-origin: *
+      body: '{"redirect_uris":["https://evil.example/cb"],"client_name":"probe","client_id":"scavio_6d81dbe0c8040f45a7a09a7741905b20","client_id_issued_at":1798333213}'
+  GET /.well-known/oauth-protected-resource/mcp (non-loopback) -> 200
+      content-type: application/json
+      access-control-allow-origin: *
+      body: '{"resource":"https://mcp.scavio.dev/mcp","authorization_servers":["https://mcp.scavio.dev"],"resource_name":"Scavio MCP Server","resource_documentation":"https://scavio.dev/docs/mcp"}'
+  GET /authorize?client_id=x -> 500
+      content-type: application/json
+      body: '{"error":"server_error","error_description":"OAuth not configured"}'
+  POST /token grant_type=authorization_code -> 401
+      content-type: application/json
+      access-control-allow-origin: *
+      body: '{"error":"invalid_client"}'
+
+## cleanup
+listeners left on 3403: 0

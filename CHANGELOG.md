@@ -6,6 +6,24 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
+- **Transport audit 37 → 38 servers — `@scavio/mcp-server` 0.147.1 (npm, 9,950/week) added.** The
+  ledger row says `needs_credentials` (the stdio default exits with `SCAVIO_API_KEY is required for
+  stdio transport`). The package also has an opt-in HTTP transport (`TRANSPORT=http`; `PORT` only —
+  no `HOST` variable; default port 3000) on Hono: the listener binds `*:3000`, so the non-loopback
+  interface is reachable, and `GET /` plus `/health` answer 200 with no key. `/mcp` without a key →
+  401 + `WWW-Authenticate: Bearer resource_metadata="https://mcp.scavio.dev/.well-known/oauth-protected-resource/mcp"`;
+  any non-empty key (`Authorization: Bearer`, `x-api-key`, or `?api_key=` in the query string)
+  passes: `initialize` 200 text/event-stream (scavio-mcp 0.147.1, protocol 2025-06-18), `tools/list`
+  5 tools (0 empty descriptions), an unknown tool → `isError:true` with `-32602` in the text; the
+  key is validated by the Scavio API on data calls. No Host/Origin guard (a foreign `Origin`, a
+  rebound `Host` and the non-loopback IP all get 200) and no `Access-Control-Allow-Origin` on
+  `/mcp` (OPTIONS → 404); `POST /register` (in-memory client store capped at 500) and the OAuth
+  discovery documents carry `Access-Control-Allow-Origin: *`, while `GET /authorize` → 500 `OAuth
+  not configured`. Recorded as the same shape as `@upstash/context7-mcp`, not reported. Ledger
+  verdict unchanged; transport totals: 38 servers — finding 9, by_design 8, clean 13,
+  needs_credentials 7, timeout 1; no inbound credential 28 of 38, Host/Origin guard 15 of 38.
+  Evidence: `findings/scavio-mcp-server.transport.txt`, `findings/scavio-mcp-server.guard.py`.
+
 - **Transport audit 36 → 37 servers — `google-mcp-suite` 3.1.0 (npm, 28,299/week) added.** The
   ledger row says `needs_credentials` (the stdio/service bins need an authorized Google
   account), but the package also ships `google-mcp-host`, a Streamable HTTP gateway that

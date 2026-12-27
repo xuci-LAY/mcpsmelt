@@ -1,11 +1,11 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 37,
+ "audited_servers": 38,
  "by_ledger_verdict": {
   "finding": 9,
   "by_design": 8,
   "clean": 13,
-  "needs_credentials": 6,
+  "needs_credentials": 7,
   "timeout": 1
  },
  "note": "Transport exposure is judged against what the server told the user it would do. A gateway that documents listening on every interface is by_design here; a loopback-only tool that accepts a foreign Host header is a finding.",
@@ -500,6 +500,20 @@
    "ledger_verdict": "needs_credentials",
    "ledger_severity": null,
    "weekly_downloads": 16946
+  },
+  {
+   "server": "@scavio/mcp-server",
+   "ecosystem": "npm",
+   "version": "0.147.1",
+   "listen": "*:3000 (`TRANSPORT=http` opt-in, default transport stdio; PORT default 3000; Hono `serve({fetch, port})` names no hostname and the env schema has no HOST variable); probe used PORT=3403; non-loopback IP 169.254.115.88:3403 reachable",
+   "auth": "credential_required (presence check only: POST /mcp with no key -> 401 + `WWW-Authenticate: Bearer resource_metadata=\"https://mcp.scavio.dev/.well-known/oauth-protected-resource/mcp\"`; any non-empty key passes — Authorization: Bearer dummy-key, x-api-key: dummy, or `?api_key=dummy` in the query string -> initialize 200 text/event-stream (scavio-mcp 0.147.1, protocol 2025-06-18); tools/list -> 5 tools, 0 empty descriptions; unknown tool -> isError:true, `MCP error -32602: Tool no_such_tool not found`; the key is validated by the Scavio API on data calls. GET / and GET /health are unauthenticated 200 (GET / prints the version and the platform list). OAuth stubs with MCP_AUTH_SECRET unset: POST /register -> 201 (in-memory client store capped at 500), GET /authorize -> 500 OAuth not configured, POST /token -> 401 invalid_client)",
+   "host_origin_guard": "none: with a dummy key, foreign Origin http://evil.example -> 200 initialize, rebound Host rebind.evil.example:3403 -> 200, and the non-loopback IP with both headers -> 200; OPTIONS /mcp -> 404 (no preflight route)",
+   "cors": "no Access-Control-Allow-Origin on /mcp (OPTIONS -> 404 text/plain); POST /register and /.well-known/oauth-protected-resource/mcp answer access-control-allow-origin: *",
+   "note": "a hosted-gateway shape run self-hosted: HTTP is opt-in and stdio is the default, and in HTTP mode auth is a presence check that any non-empty string passes (the key is forwarded to the Scavio API, which rejects a dummy key on data calls) — the same shape as @upstash/context7-mcp. The listener has no host option and binds all interfaces; no Host/Origin check, no ACAO on /mcp; the `?api_key=` query-string form puts the key in URLs. Recorded, not reported upstream",
+   "evidence": "findings/scavio-mcp-server.transport.txt, findings/scavio-mcp-server.guard.py",
+   "ledger_verdict": "needs_credentials",
+   "ledger_severity": null,
+   "weekly_downloads": 9950
   },
   {
    "server": "shadcn-mcp",
