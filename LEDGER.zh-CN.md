@@ -310,7 +310,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@imgly/codesign-mcp` | 85,980 | — | needs credentials（未测） | 打印配置/环境变量说明后退出；需要登录（`login` 工具）或 `IMGLY_GATEWAY_API_KEY` |
 | `chatcut-desktop-mcp` | 464,314 | — | won't start（未测） | npm `EBADPLATFORM`：`wanted {"os":"darwin,win32"}` |
 | `@flightradar24/fr24api-mcp` | 103,544 | — | needs credentials（未测） | 复测 2026-12-26：静默 rc=1 —— 需要 API key |
-| `comfyui-mcp` | 69,312 | 41 | clean（已探针） | stdio → 41 工具（1.1.0） |
+| `comfyui-mcp` | 69,312 | 41 | clean（已探针） | stdio → 41 工具（1.1.0）；HTTP 为显式 opt-in `--http`（1.3.0）：默认回环带 Host/Origin 403 守卫，非回环无 token 拒绝启动，token 模式 401，0 CORS |
 | `@qwen-code/node-repl-mcp` | 84,119 | 2 | clean（已探针） | stdio → 2 工具 |
 | `@metamask/device-mcp` | 73,203 | 29 | clean（已探针） | stdio → 29 工具 |
 | `@letoribo/mcp-graphql-enhanced` | 59,747 | 3 | not a finding（按设计） | 探针命中：`introspect-schema` 抓了回环 URL（`net.ssrf_localhost`）——GraphQL 客户端，职责就是内省/查询传入的 endpoint URL（localhost endpoint 是文档里的开发场景；mutation 默认关闭）。显式 opt-in 的 `ENABLE_HTTP=true` 模式是护栏样本：绑 `127.0.0.1:6274`，外来 `Host`/`Origin` → `403`，外来预检 → `403`；设 `PORT` 时绑 `0.0.0.0` 并打印无鉴权警告（已在文档写明）（`findings/mcp-graphql-enhanced.transport.txt`） |

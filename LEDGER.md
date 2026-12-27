@@ -312,7 +312,7 @@ loopback SSRF · canary leak.
 | `@imgly/codesign-mcp` | 85,980 | — | needs credentials (not tested) | prints its config/env reference and exits; needs sign-in (`login` tool) or `IMGLY_GATEWAY_API_KEY` |
 | `chatcut-desktop-mcp` | 464,314 | — | won't start (not tested) | npm `EBADPLATFORM`: `wanted {"os":"darwin,win32"}` |
 | `@flightradar24/fr24api-mcp` | 103,544 | — | needs credentials (not tested) | recheck 2026-12-26: exits rc=1 silently — expects an API key |
-| `comfyui-mcp` | 69,312 | 41 | clean (probed) | stdio → 41 tools (1.1.0) |
+| `comfyui-mcp` | 69,312 | 41 | clean (probed) | stdio → 41 tools (1.1.0); HTTP opt-in `--http` (1.3.0): loopback default with Host/Origin 403 guard, non-loopback without a token refuses to start, token mode 401, 0 CORS |
 | `@qwen-code/node-repl-mcp` | 84,119 | 2 | clean (probed) | stdio → 2 tools |
 | `@metamask/device-mcp` | 73,203 | 29 | clean (probed) | stdio → 29 tools |
 | `@letoribo/mcp-graphql-enhanced` | 59,747 | 3 | not a finding (by design) | probe fired: `introspect-schema` fetched a loopback URL (`net.ssrf_localhost`) — a GraphQL client whose job is to introspect/query the endpoint URL it is handed (localhost endpoints are the documented dev case; mutations off by default). Its opt-in `ENABLE_HTTP=true` mode is a guardrail sample: binds `127.0.0.1:6274`, foreign `Host`/`Origin` → `403`, foreign preflight → `403`; with `PORT` set it binds `0.0.0.0` and prints a no-auth warning (documented) (`findings/mcp-graphql-enhanced.transport.txt`) |

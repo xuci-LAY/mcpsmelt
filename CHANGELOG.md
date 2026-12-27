@@ -6,6 +6,20 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
+- **Transport audit 46 → 47 servers — `comfyui-mcp` 1.3.0 (npm, 69,312/week) added as `clean`.** The ledger
+  already had `comfyui-mcp` `clean` over stdio (41 tools at 1.1.0); the new row covers its opt-in HTTP lane
+  (`--http`, default `127.0.0.1:9100` / env `MCP_HOST` / `MCP_PORT`): 41 tools with no credential on loopback,
+  any `Origin` and any non-loopback `Host` → 403 there, and `--host 0.0.0.0` without a token **refuses to start**
+  (exit 1). With `--token` / `COMFYUI_MCP_HTTP_TOKEN`, every request needs `Bearer` or `X-API-Key` (401
+  otherwise) and the Origin/Host gate is skipped by design; `--allow-unauthenticated-non-loopback` is the
+  explicit WARN-logged opt-in that still 403s any Origin. 0 `Access-Control-*` headers anywhere. Not reported.
+  Counts: 47 servers (finding 9, by_design 8, clean 21, needs_credentials 8, timeout 1); 34 of 47 require no
+  inbound credential, 12 do (1 not applicable); 22 carry a Host/Origin guard, 25 do not; 30 of 47 can listen on
+  all interfaces in some mode and 11 of those keep their own allowlist. Ledger stays 982 rows (clean 540; the
+  `comfyui-mcp` note now records the HTTP probe). Evidence: `findings/comfyui-mcp.transport.txt` (150 lines),
+  `findings/comfyui-mcp.guard.py`.
+
+
 - **Transport audit 45 → 46 servers and ledger 981 → 982 rows — `mcp-server-motherduck` 1.1.1 (PyPI, 8,542/week) added
   as `clean` (4 tools over HTTP without a credential).** New ledger row (never probed before; the package was only mentioned
   in a comment on motherduckdb/mcp-server-motherduck#133). `--transport http` is opt-in and binds `127.0.0.1` in the probe
