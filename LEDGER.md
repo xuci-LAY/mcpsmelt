@@ -239,6 +239,7 @@ loopback SSRF · canary leak.
 | `arxiv-mcp-server` (PyPI) | 12,801 | 19 | clean (probed) | |
 | `mcp-grafana` (PyPI) | 190,978 | 88 | clean (probed) | starts without a Grafana URL |
 | `mcp-clickhouse` (PyPI) | 74,870 | 3 | clean (probed) | starts without ClickHouse credentials |
+| `mcp-server-motherduck` (PyPI) | 8,542 | 4 | clean (probed) | starts without a MotherDuck token (`--db-path :memory: --read-write`); opt-in `--transport http` binds 127.0.0.1 with FastMCP's Host/Origin guard, `--host 0.0.0.0` or `MCP_HOST=0.0.0.0` binds all interfaces with no auth, no guard and no warning (`findings/mcp-server-motherduck.transport.txt`) |
 | `mcp-server-appwrite` (PyPI) | 49,725 | 9 | clean (probed) | |
 | `freecad-mcp` (PyPI) | 23,126 | 23 | clean (probed) | |
 | `lean-lsp-mcp` (PyPI) | 14,125 | 22 | clean (probed) | starts without a Lean toolchain |

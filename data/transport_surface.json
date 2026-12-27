@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 45,
+ "audited_servers": 46,
  "by_ledger_verdict": {
   "finding": 9,
   "by_design": 8,
-  "clean": 19,
+  "clean": 20,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -472,6 +472,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 12088
+  },
+  {
+   "server": "mcp-server-motherduck",
+   "ecosystem": "pypi",
+   "version": "1.1.1",
+   "listen": "127.0.0.1:3432 in the probe (`--transport http` is opt-in, default stdio; `--host` default `127.0.0.1`, `--port` default 8000, env `MCP_HOST` / `MCP_PORT`; non-loopback IP 169.254.119.253:3432 -> connection refused; the deprecated `--transport sse` alias just switches to http with a warning and `/sse` -> 404); `--host 0.0.0.0` or env `MCP_HOST=0.0.0.0` alone binds `0.0.0.0` on 3433/3435 with no warning (this is the setting the upstream Docker image ships — motherduckdb/mcp-server-motherduck#133); `--stateless-http` keeps the loopback bind",
+   "auth": "none (no auth option at all; `--db-path :memory:` refuses to start without `--read-write`: `In-memory databases require the --read-write flag`; POST /mcp with no Authorization header -> 200 text/event-stream initialize (serverInfo mcp-server-motherduck, protocol 2025-06-18; `mcp-session-id` header with stateful http, none with `--stateless-http`) and tools/list 4 tools (execute_query, list_databases, list_tables, list_columns; 0 empty descriptions), unknown tool -> 200 `isError:true` `Unknown tool: 'nope_nope'`; `Authorization: Bearer bogus` is ignored -> 200; GET /mcp without an SSE Accept -> 406, GET / -> 404; with `--host 0.0.0.0 --db-path :memory: --read-write` a non-loopback caller with no credential runs `execute_query`: `SELECT 42 AS answer` -> `rows [[42]]`, `CREATE TABLE probe_t(x INT); INSERT ...; SELECT * FROM probe_t` -> `rows [[7]]`)",
+   "host_origin_guard": "guard on the loopback bind only (FastMCP 4.2.11 `_resolve_host_origin_protection_for_run`: `auto` only for a loopback host, `False` for every other bind — the package calls `mcp.run(transport=\"http\", host=host, port=port, ...)` without `host_origin_protection`): on 127.0.0.1 a rebound `Host` (rebind.evil.example:3432, 127.0.0.1.evil.example:3432) -> 421 Misdirected Request, foreign `Origin` http://evil.example and `Origin: null` -> 403 Forbidden Origin, same-origin `Origin: http://localhost:3432` -> 200, OPTIONS with a foreign Origin -> 403, same fresh session for `--stateless-http`; on `--host 0.0.0.0` via the non-loopback IP the guard is off: rebound `Host`, `Host: localhost:3433`, foreign `Origin`, `Origin: null` all -> 200 initialize, and the loopback Host is accepted too",
+   "cors": "no Access-Control-* header on any response (0 hits across all probes); OPTIONS /mcp with a foreign Origin -> 403 Forbidden Origin on loopback, 405 Method Not Allowed (Allow: GET, POST, DELETE) on the 0.0.0.0 bind",
+   "note": "clean: HTTP is opt-in, the default bind is 127.0.0.1 with FastMCP's 421/403 Host/Origin guard, and no CORS header is ever emitted. The gap is the explicit all-interface bind: `--host 0.0.0.0` (or env `MCP_HOST=0.0.0.0`, which is what the Docker image sets per motherduckdb/mcp-server-motherduck#133) disables the guard and there is no auth and no startup warning, so any reachable client can run SQL with `execute_query` (`:memory:` is writable; file/MotherDuck databases need `--read-write` for writes). Recorded as clean, not reported (the upstream issue already covers the Docker default and we commented there once)",
+   "evidence": "findings/mcp-server-motherduck.transport.txt, findings/mcp-server-motherduck.guard.py",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 8542
   },
   {
    "server": "mcp-teams",

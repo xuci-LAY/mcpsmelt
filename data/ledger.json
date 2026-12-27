@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 981,
-  "servers": 980,
+  "total_rows": 982,
+  "servers": 981,
   "counts": {
-   "clean": 539,
+   "clean": 540,
    "findings": 29,
    "findings_medium": 18,
    "findings_low": 11,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 46551579,
-  "weekly_downloads_median": 2731,
+  "weekly_downloads_sum_of_listed_rows": 46560121,
+  "weekly_downloads_median": 2745.0,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -2269,6 +2269,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "starts without ClickHouse credentials"
+  },
+  {
+   "server": "mcp-server-motherduck",
+   "ecosystem": "pypi",
+   "weekly_downloads": 8542,
+   "tools": 4,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "starts without a MotherDuck token (`--db-path :memory: --read-write`); opt-in `--transport http` binds 127.0.0.1 with FastMCP's Host/Origin guard, `--host 0.0.0.0` or `MCP_HOST=0.0.0.0` binds all interfaces with no auth, no guard and no warning (`findings/mcp-server-motherduck.transport.txt`)"
   },
   {
    "server": "mcp-server-appwrite",

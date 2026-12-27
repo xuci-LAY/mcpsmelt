@@ -237,6 +237,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `arxiv-mcp-server` (PyPI) | 12,801 | 19 | clean（已探针） | |
 | `mcp-grafana` (PyPI) | 190,978 | 88 | clean（已探针） | 没给 Grafana URL 也能起 |
 | `mcp-clickhouse` (PyPI) | 74,870 | 3 | clean（已探针） | 没凭据也能起 |
+| `mcp-server-motherduck` (PyPI) | 8,542 | 4 | clean（已探针） | 没配 MotherDuck token 也能起（`--db-path :memory: --read-write`）；显式 `--transport http` 默认绑 127.0.0.1 并带 FastMCP 的 Host/Origin 守卫，`--host 0.0.0.0` 或 `MCP_HOST=0.0.0.0` 则绑全网卡、无鉴权、无守卫、无警告（`findings/mcp-server-motherduck.transport.txt`） |
 | `mcp-server-appwrite` (PyPI) | 49,725 | 9 | clean（已探针） | |
 | `freecad-mcp` (PyPI) | 23,126 | 23 | clean（已探针） | |
 | `lean-lsp-mcp` (PyPI) | 14,125 | 22 | clean（已探针） | 没装 Lean 工具链也能起 |

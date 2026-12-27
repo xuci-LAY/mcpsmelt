@@ -1,0 +1,159 @@
+== mcp-server-motherduck 1.1.1 transport probe
+date: 2026-12-27 13:06 +08  host: vefaas-ck1su479-zjunu4hfaw-dco9o0g02p3pb53irnkg-sandbox  non-loopback IP: 169.254.119.253
+env: no motherduck_token; every segment runs --db-path :memory: --read-write (in-memory only)
+
+=== A. --transport http (default host 127.0.0.1, port 3432) ===
+listen: LISTEN 0      2048       127.0.0.1:3432       0.0.0.0:*
+log: [motherduck] INFO - FastMCP server created
+log: [motherduck] INFO - MCP server initialized in http mode
+log: [motherduck] INFO - 🦆 Connect to MotherDuck MCP Server at http://127.0.0.1:3432/mcp
+log: [motherduck] INFO - HTTP Request: GET https://pypi.org/pypi/fastmcp/json "HTTP/1.1 200 OK"
+log: │ FastMCP 4.2.11 │
+log: │ https://gofastmcp.com │
+log: [12/27/26 13:06:10] INFO Starting MCP server transport.py:419
+log: transport 'http' on
+log: http://127.0.0.1:3432/mcp
+log: INFO: Uvicorn running on http://127.0.0.1:3432 (Press CTRL+C to quit)
+POST /mcp initialize, no credentials -> 200 OK [12487 bytes]
+    hdr: mcp-session-id=ddd3f344ec4041eab6b27bf413e01048; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true},"extensions":{"io.modelcontextprot
+tools/list -> 200 tools=4 empty_desc=0
+    tools: execute_query, list_databases, list_tables, list_columns
+POST /mcp tools/call unknown tool -> 200 OK [139 bytes]
+    hdr: mcp-session-id=ddd3f344ec4041eab6b27bf413e01048; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":3,"result":{"content":[{"text":"Unknown tool: 'nope_nope'","type":"text"}],"isError":true}} 
+POST /mcp + Host rebind.evil.example:3432 -> 421 Misdirected Request [19 bytes]
+    body: Misdirected Request
+POST /mcp + Host 127.0.0.1.evil.example:3432 -> 421 Misdirected Request [19 bytes]
+    body: Misdirected Request
+POST /mcp + Origin http://evil.example -> 403 Forbidden [16 bytes]
+    body: Forbidden Origin
+POST /mcp + Origin null -> 403 Forbidden [16 bytes]
+    body: Forbidden Origin
+POST /mcp + Origin http://localhost:3432 (same origin) -> 200 OK [12487 bytes]
+    hdr: mcp-session-id=ddd3f344ec4041eab6b27bf413e01048; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prompts":{"listChanged":
+OPTIONS /mcp Origin http://evil.example + ACRM POST -> 403 Forbidden [16 bytes]
+    body: Forbidden Origin
+GET /mcp (Accept not SSE) -> 406 Not Acceptable [116 bytes]
+    hdr: mcp-session-id=b5bf2288d86f45bf9e3137ba88231aeb; content-type=application/json
+    body: {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Not Acceptable: Client must accept text/event-stream"}}
+GET / -> 404 Not Found [9 bytes]
+    hdr: content-type=text/plain; charset=utf-8
+    body: Not Found
+POST /mcp + Authorization: Bearer bogus -> 200 OK [12487 bytes]
+    hdr: mcp-session-id=6322cabfe03f452aa0d3e3df30d7d788; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prom
+POST /mcp via non-loopback IP 169.254.119.253 -> None ERR:ConnectionRefusedError
+
+=== B. --transport http --host 0.0.0.0 --port 3433 ===
+listen: LISTEN 0      2048         0.0.0.0:3433       0.0.0.0:*
+log: [motherduck] INFO - FastMCP server created
+log: [motherduck] INFO - MCP server initialized in http mode
+log: [motherduck] INFO - 🦆 Connect to MotherDuck MCP Server at http://0.0.0.0:3433/mcp
+log: [motherduck] INFO - HTTP Request: GET https://pypi.org/pypi/fastmcp/json "HTTP/1.1 200 OK"
+log: │ FastMCP 4.2.11 │
+log: │ https://gofastmcp.com │
+log: [12/27/26 13:06:14] INFO Starting MCP server transport.py:419
+log: transport 'http' on
+log: http://0.0.0.0:3433/mcp
+log: INFO: Uvicorn running on http://0.0.0.0:3433 (Press CTRL+C to quit)
+POST /mcp via LAN IP 169.254.119.253 initialize, no credentials -> 200 OK [12487 bytes]
+    hdr: mcp-session-id=7d89640ec8834e38998609b99dad01ba; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true},"extensions":{"io.modelcontextprotocol/ui":{}}},"serverInfo":{"name":"mcp-
+tools/list -> 200 tools=4 empty_desc=0
+    tools: execute_query, list_databases, list_tables, list_columns
+LAN IP + Host rebind.evil.example:3433 -> 200 OK [12487 bytes]
+    hdr: mcp-session-id=7d89640ec8834e38998609b99dad01ba; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prom
+LAN IP + Host localhost:3433 -> 200 OK [12487 bytes]
+    hdr: mcp-session-id=7d89640ec8834e38998609b99dad01ba; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prom
+LAN IP + Origin http://evil.example -> 200 OK [12487 bytes]
+    hdr: mcp-session-id=7d89640ec8834e38998609b99dad01ba; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prom
+LAN IP + Origin null -> 200 OK [12487 bytes]
+    hdr: mcp-session-id=7d89640ec8834e38998609b99dad01ba; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prom
+LAN IP + OPTIONS /mcp Origin http://evil.example -> 405 Method Not Allowed [82 bytes]
+    hdr: mcp-session-id=f1c10799be544e61a7ac08244aea0630; content-type=application/json; allow=GET, POST, DELETE
+    body: {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Method Not Allowed"}}
+loopback 127.0.0.1 Host:127.0.0.1:3433 initialize -> 200 OK [12487 bytes]
+    hdr: mcp-session-id=68fb4ee7ce1b4fdaa47b43ab02c78778; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prom
+
+=== C. --transport http --stateless-http (loopback 3434) ===
+listen: LISTEN 0      2048       127.0.0.1:3434       0.0.0.0:*
+log: [motherduck] INFO - FastMCP server created
+log: [motherduck] INFO - MCP server initialized in http mode (stateless http)
+log: [motherduck] INFO - 🦆 Connect to MotherDuck MCP Server at http://127.0.0.1:3434/mcp
+log: [motherduck] INFO - HTTP Request: GET https://pypi.org/pypi/fastmcp/json "HTTP/1.1 200 OK"
+log: │ FastMCP 4.2.11 │
+log: │ https://gofastmcp.com │
+log: [12/27/26 13:06:18] INFO Starting MCP server transport.py:419
+log: transport 'http' (stateless) on
+log: http://127.0.0.1:3434/mcp
+log: INFO: Uvicorn running on http://127.0.0.1:3434 (Press CTRL+C to quit)
+POST /mcp initialize (stateless), no credentials -> 200 OK [12487 bytes]
+    hdr: content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"to
+mcp-session-id returned: no
+tools/list without session header -> 200 tools=4
+Origin http://evil.example -> 403 Forbidden [16 bytes]
+    body: Forbidden Origin
+Host rebind.evil.example:3434 -> 421 Misdirected Request [19 bytes]
+    body: Misdirected Request
+
+=== D. env MCP_HOST=0.0.0.0 MCP_PORT=3435, --transport http (no --host flag) ===
+listen: LISTEN 0      2048         0.0.0.0:3435       0.0.0.0:*
+log: [motherduck] INFO - FastMCP server created
+log: [motherduck] INFO - MCP server initialized in http mode
+log: [motherduck] INFO - 🦆 Connect to MotherDuck MCP Server at http://0.0.0.0:3435/mcp
+log: [motherduck] INFO - HTTP Request: GET https://pypi.org/pypi/fastmcp/json "HTTP/1.1 200 OK"
+log: │ FastMCP 4.2.11 │
+log: │ https://gofastmcp.com │
+log: [12/27/26 13:06:21] INFO Starting MCP server transport.py:419
+log: transport 'http' on
+log: http://0.0.0.0:3435/mcp
+log: INFO: Uvicorn running on http://0.0.0.0:3435 (Press CTRL+C to quit)
+POST /mcp via LAN IP initialize, no credentials -> 200 OK [12487 bytes]
+    hdr: mcp-session-id=2e3db2d8e2054043a79848063fa1d75a; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"to
+tools/list -> 200 tools=4
+LAN IP + Origin http://evil.example -> 200 OK [12487 bytes]
+    hdr: mcp-session-id=2e3db2d8e2054043a79848063fa1d75a; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prom
+
+=== E. --transport sse --port 3436 (deprecated alias) ===
+listen: LISTEN 0      2048       127.0.0.1:3436       0.0.0.0:*
+log: [motherduck] WARNING - ⚠️ '--transport sse' is deprecated. Use '--transport http' instead.
+log: [motherduck] INFO - FastMCP server created
+log: [motherduck] INFO - MCP server initialized in http mode
+log: [motherduck] INFO - 🦆 Connect to MotherDuck MCP Server at http://127.0.0.1:3436/mcp
+log: [motherduck] INFO - HTTP Request: GET https://pypi.org/pypi/fastmcp/json "HTTP/1.1 200 OK"
+log: │ FastMCP 4.2.11 │
+log: │ https://gofastmcp.com │
+log: [12/27/26 13:06:25] INFO Starting MCP server transport.py:419
+log: transport 'http' on
+log: http://127.0.0.1:3436/mcp
+log: INFO: Uvicorn running on http://127.0.0.1:3436 (Press CTRL+C to quit)
+POST /mcp initialize -> 200 OK [12487 bytes]
+    hdr: mcp-session-id=5bf80d31aee443b08e7f8e2f1a9aa2e9; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prompts":{"listChanged":
+GET /sse -> 404 Not Found [9 bytes]
+    hdr: content-type=text/plain; charset=utf-8
+    body: Not Found
+
+=== F. --host 0.0.0.0 --port 3437 --db-path :memory: : execute_query over the LAN, no credentials ===
+listen: LISTEN 0      2048         0.0.0.0:3437       0.0.0.0:*
+initialize -> 200
+execute_query SELECT 42 AS answer -> 200 OK [540 bytes]
+    hdr: mcp-session-id=837adfb971754bef853bfb3995254249; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":4,"result":{"_meta":{"fastmcp":{"wrap_result":true}},"content":[{"text":"{\n \"success\": true,\n \"columns\": [\n \"answer\"\n ],\n \"columnTypes\": [\n \"INTEGER\"\n ],\n \"rows\": [\n [\n 42\n ]\n ],\n \"rowCount\": 1\n}","type":"text"}],"isError":false,"structuredContent":{"result":"{\n \"success\": true,\n \"columns\": [\n \"answer\"\n ],\n \"columnTypes\": [\n \"INTEGER\"\n ],\n \"rows\": [\n [\n 42\n ]\n ],\n \"rowCount\": 1\n}"}}} 
+execute_query CREATE TABLE + INSERT + SELECT -> 200 OK [528 bytes]
+    hdr: mcp-session-id=837adfb971754bef853bfb3995254249; content-type=text/event-stream
+    body: event: message data: {"jsonrpc":"2.0","id":5,"result":{"_meta":{"fastmcp":{"wrap_result":true}},"content":[{"text":"{\n \"success\": true,\n \"columns\": [\n \"x\"\n ],\n \"columnTypes\": [\n \"INTEGER\"\n ],\n \"rows\": [\n [\n 7\n ]\n ],\n \"rowCount\": 1\n}","type":"text"}],"isError":false,"structuredContent":{"result":"{\n \"success\": true,\n \"columns\": [\n \"x\"\n ],\n \"columnTypes\": [\n \"INTEGER\"\n ],\n \"rows\": [\n [\n 7\n ]\n ],\n \"rowCount\": 1\n}"}}} 
+
+total Access-Control-* headers seen on responses: 0
+residual listeners on 3432-3437: 0
+date: 2026-12-27 13:06 +08

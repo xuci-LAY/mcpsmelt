@@ -6,6 +6,25 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
+- **Transport audit 45 → 46 servers and ledger 981 → 982 rows — `mcp-server-motherduck` 1.1.1 (PyPI, 8,542/week) added
+  as `clean` (4 tools over HTTP without a credential).** New ledger row (never probed before; the package was only mentioned
+  in a comment on motherduckdb/mcp-server-motherduck#133). `--transport http` is opt-in and binds `127.0.0.1` in the probe
+  (`--host` default `127.0.0.1`, `--port` 8000, env `MCP_HOST`/`MCP_PORT`; non-loopback → connection refused);
+  `--db-path :memory:` refuses to start without `--read-write`; no auth option at all (`Authorization: Bearer bogus` → `200`);
+  loopback answers `initialize` + `tools/list` 4 tools (`execute_query`, `list_databases`, `list_tables`, `list_columns`;
+  0 empty descriptions), unknown tool → `200 isError:true`; the deprecated `--transport sse` alias switches to http and
+  `/sse` → `404`. Guard: FastMCP 4.2.11 turns its Host/Origin guard on only for loopback hosts, so on `127.0.0.1` a rebound
+  `Host` → `421 Misdirected Request` and a foreign `Origin` / `null` → `403 Forbidden Origin`, while `--host 0.0.0.0` — or
+  env `MCP_HOST=0.0.0.0` alone, which is what the Docker image ships per #133 — binds all interfaces with no warning, no auth
+  and no guard: from the non-loopback IP a rebound `Host`, foreign `Origin` and `Origin: null` all get `200` and
+  `execute_query` runs SQL (`SELECT 42` → `rows [[42]]`; `CREATE TABLE` + `INSERT` + `SELECT` → `rows [[7]]` on
+  `:memory: --read-write`). No `Access-Control-*` header anywhere. Recorded as clean, not reported (the upstream issue
+  already covers the Docker default and we commented there once). Counts: 46 servers (finding 9, by_design 8, clean 20,
+  needs_credentials 8, timeout 1); 33 of 46 require no inbound credential, 12 do (1 not applicable); 21 carry a Host/Origin
+  guard, 24 do not; 29 of 46 can listen on all interfaces in some mode and 10 of those keep their own allowlist. Also fixes
+  the Chinese ANALYSIS guard-remainder count (23 → 24) to match the English. Evidence: `findings/mcp-server-motherduck.transport.txt`,
+  `.guard.py`.
+
 - **Transport audit 44 → 45 servers — `awslabs-aws-api-mcp-server` 1.6.2 (PyPI, 98,078/week) added; low-severity allowlist bug
   reported as [awslabs/mcp#5417](https://github.com/awslabs/mcp/issues/5417).** The ledger row is `clean` on stdio (2 tools). HTTP
   is opt-in (`AWS_API_MCP_TRANSPORT=streamable-http`) and fails closed: no `AUTH_TYPE` → exit 1; `AUTH_TYPE=oauth` without

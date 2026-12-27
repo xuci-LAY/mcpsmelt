@@ -224,6 +224,7 @@ blender-mcp,pypi,80222,14,clean,,clean (probed),starts without a running Blender
 arxiv-mcp-server,pypi,12801,19,clean,,clean (probed),
 mcp-grafana,pypi,190978,88,clean,,clean (probed),starts without a Grafana URL
 mcp-clickhouse,pypi,74870,3,clean,,clean (probed),starts without ClickHouse credentials
+mcp-server-motherduck,pypi,8542,4,clean,,clean (probed),"starts without a MotherDuck token (`--db-path :memory: --read-write`); opt-in `--transport http` binds 127.0.0.1 with FastMCP's Host/Origin guard, `--host 0.0.0.0` or `MCP_HOST=0.0.0.0` binds all interfaces with no auth, no guard and no warning (`findings/mcp-server-motherduck.transport.txt`)"
 mcp-server-appwrite,pypi,49725,9,clean,,clean (probed),
 freecad-mcp,pypi,23126,23,clean,,clean (probed),
 lean-lsp-mcp,pypi,14125,22,clean,,clean (probed),starts without a Lean toolchain
