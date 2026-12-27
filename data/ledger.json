@@ -4,10 +4,10 @@
   "total_rows": 982,
   "servers": 981,
   "counts": {
-   "clean": 538,
-   "findings": 31,
+   "clean": 537,
+   "findings": 32,
    "findings_medium": 18,
-   "findings_low": 13,
+   "findings_low": 14,
    "by_design": 30,
    "untested": 382,
    "needs_credentials": 178,
@@ -2445,10 +2445,10 @@
    "ecosystem": "pypi",
    "weekly_downloads": 10584,
    "tools": 54,
-   "verdict": "clean",
-   "severity": "",
-   "verdict_raw": "clean (probed)",
-   "note": "`uvx --from office-word-mcp-server word_mcp_server`"
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*HTTP is opt-in (`MCP_TRANSPORT=streamable-http` / `sse`, default stdio; undocumented in the packaged README), but switched on it defaults to `0.0.0.0:8000` (`MCP_HOST` default `0.0.0.0`, `MCP_PORT` 8000) with no inbound auth and FastMCP 4.2.11's auto Host/Origin guard off (it only protects loopback hosts), so a rebound `Host` or foreign `Origin` gets initialize + 54 tools (`create_document`, `add_paragraph`, `add_picture`, `convert_to_pdf`, `protect_document`, ...; `tools/call get_document_info` / `list_available_documents` answer `isError:false`, no credential); `MCP_HOST=127.0.0.1` keeps the guard (rebind Host → 421, foreign Origin → 403); `/sse` on 0.0.0.0 hands a session endpoint to any Host/Origin; no CORS header and `text/plain` → 400, so DNS-rebinding precondition only; upstream repo GongRzhe/Office-Word-MCP-Server archived read-only (2025-12-31), no issue filed; workaround `FASTMCP_HTTP_HOST_ORIGIN_PROTECTION=true`. Ledger verdict changed clean → finding (low)* — see `findings/office-word-mcp-server.transport.txt`"
   },
   {
    "server": "notebooklm-mcp-cli",

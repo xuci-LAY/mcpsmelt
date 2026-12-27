@@ -20,7 +20,7 @@ The reports that exist stop at a grade; the code ships unchanged.
 
 ---
 
-## 账本现状 · The ledger so far (2026-12-27)
+## 账本现状 · The ledger so far (2026-12-28)
 
 **EN** — 981 MCP servers pulled from npm and PyPI by real weekly downloads and run through
 the same local, read-only probe harness. Every verdict has a replayable transcript on disk.
@@ -30,9 +30,9 @@ the same local, read-only probe harness. Every verdict has a replayable transcri
 
 | verdict 判定 | servers | 说明 |
 |---|---:|---|
-| **clean (probed)** · 干净 | **538** | probes ran, nothing fired · 探针全过（不等于"安全"） |
+| **clean (probed)** · 干净 | **537** | probes ran, nothing fired · 探针全过（不等于"安全"） |
 | **finding — medium** | **18** | reproducible defect with real impact · 可复现、有实际影响 |
-| **finding — low** | **13** | hygiene / contract issues · 规范或描述问题 |
+| **finding — low** | **14** | hygiene / contract issues · 规范或描述问题 |
 | **not a finding (by design)** | **30** | behaves as its schema says · 按设计行事 |
 | **untested** · 未测成 | **382** | 178 needs credentials · 182 won't start · 22 timeout |
 

@@ -1,0 +1,136 @@
+office-word-mcp-server 1.1.11 — transport surface transcript
+================================================================
+
+PyPI: office-word-mcp-server 1.1.11 (released 2025, wheel 67,149 B), weekly downloads
+10,668 (pypistats last_week, 2026-12-28) / 10,584 in the ledger; 54 tools; requires
+Python >=3.11; dependency `fastmcp>=2.8.1` (unpinned). Upstream: GongRzhe/Office-Word-MCP-Server
+(GitHub, 2,113 stars, **archived read-only**, last push 2025-12-31T13:23:05Z, 66 open issues;
+no SECURITY.md). Because the repo is archived, no upstream issue can be filed.
+
+REPRODUCE
+---------
+  uv venv /tmp/c218/v --python 3.13
+  uv pip install --python /tmp/c218/v/bin/python office-word-mcp-server==1.1.11
+  # resolved: fastmcp 4.2.11, mcp 2.4.1, uvicorn 0.58.0
+  HOME=/tmp/c218/home MCP_TRANSPORT=streamable-http MCP_PORT=3632 /tmp/c218/v/bin/word_mcp_server
+  HOME=/tmp/c218/home MCP_TRANSPORT=streamable-http MCP_HOST=127.0.0.1 MCP_PORT=3633 /tmp/c218/v/bin/word_mcp_server
+  HOME=/tmp/c218/home MCP_TRANSPORT=sse MCP_PORT=3634 /tmp/c218/v/bin/word_mcp_server
+  HOME=/tmp/c218/home MCP_TRANSPORT=streamable-http MCP_PORT=3635 FASTMCP_HTTP_HOST_ORIGIN_PROTECTION=true /tmp/c218/v/bin/word_mcp_server
+
+STATIC (wheel word_document_server/main.py)
+-------------------------------------------
+entry point: word_mcp_server = word_document_server.main:run_server
+get_transport_config():
+  config = {'transport': 'stdio', 'host': '0.0.0.0', 'port': 8000, 'path': '/mcp', 'sse_path': '/sse'}
+  transport = os.getenv('MCP_TRANSPORT', 'stdio').lower()      # valid: stdio, streamable-http, sse
+  config['host'] = os.getenv('MCP_HOST', '0.0.0.0')
+  config['port'] = int(os.getenv('PORT', os.getenv('MCP_PORT', 8000)))
+  config['path'] = os.getenv('MCP_PATH', '/mcp'); config['sse_path'] = os.getenv('MCP_SSE_PATH', '/sse')
+run_server():
+  mcp = FastMCP("Word Document Server")
+  mcp.run(transport='streamable-http', host=config['host'], port=config['port'], path=config['path'])
+  mcp.run(transport='sse', host=config['host'], port=config['port'], path=config['sse_path'])
+  -> no host_origin_protection argument, no auth/token code anywhere in the wheel (grep), no CORS middleware.
+METADATA description (the README shipped on PyPI) never mentions MCP_TRANSPORT / MCP_HOST / MCP_PORT / MCP_PATH.
+fastmcp 4.2.11, server/mixins/transport.py:
+  _resolve_host_origin_protection_for_run(): explicit arg -> configured setting -> "auto" if _is_loopback_host(host) else False
+  server/http.py: HostOriginGuardMiddleware "auto" validates Host/Origin only when the host/scope is loopback;
+  settings.http_host_origin_protection (env FASTMCP_HTTP_HOST_ORIGIN_PROTECTION, prefix FASTMCP_)
+  The SDK TransportSecuritySettings is always built with enable_dns_rebinding_protection=False (FastMCP owns the guard).
+
+PROBE 1 — MCP_TRANSPORT=streamable-http, MCP_PORT=3632, MCP_HOST default (0.0.0.0)
+--------------------------------------------------------------------------------
+log: Starting Word Document MCP Server with streamable-http transport...
+     Server running on streamable-http transport at http://0.0.0.0:3632/mcp
+     FastMCP 4.2.11 | Uvicorn running on http://0.0.0.0:3632
+ss: LISTEN 0.0.0.0:3632 (pid word_mcp_server)
+POST /mcp  Host: 127.0.0.1:3632  initialize ->
+  200 text/event-stream, mcp-session-id: <hex>, serverInfo {"name":"Word Document Server","version":"4.2.11"}
+  protocolVersion 2025-06-18, capabilities: logging, prompts, resources, tools, extensions io.modelcontextprotocol/ui
+notifications/initialized -> 202
+tools/list (with Mcp-Session-Id) -> 200, 54 tools, 0 empty descriptions:
+  create_document, copy_document, get_document_info, get_document_text, get_document_outline,
+  list_available_documents, get_document_xml, insert_header_near_text, insert_line_or_paragraph_near_text,
+  insert_numbered_list_near_text, add_paragraph, add_heading, add_picture, add_table, add_page_break,
+  delete_paragraph, search_and_replace, create_custom_style, format_text, format_table,
+  set_table_cell_shading, apply_table_alternating_rows, highlight_table_header, merge_table_cells,
+  merge_table_cells_horizontal, merge_table_cells_vertical, set_table_cell_alignment, set_table_alignment_all,
+  protect_document, unprotect_document, add_footnote_to_document, add_footnote_after_text, add_footnote_before_text,
+  add_footnote_enhanced, add_endnote_to_document, customize_footnote_style, delete_footnote_from_document,
+  add_footnote_robust, validate_document_footnotes, delete_footnote_robust, get_paragraph_text_from_document,
+  find_text_in_document, convert_to_pdf, replace_paragraph_block_below_header, replace_block_between_manual_anchors,
+  get_all_comments, get_comments_by_author, get_comments_for_paragraph, set_table_column_width,
+  set_table_column_widths, set_table_width, auto_fit_table_columns, format_table_cell_text, set_table_cell_padding
+tools/call get_document_info {filename:/tmp/c218/nonexistent.docx} ->
+  200 {"content":[{"text":"Document /tmp/c218/nonexistent.docx does not exist","type":"text"}],"isError":false}
+tools/call list_available_documents {} -> 200 {"content":[{"text":"No Word documents found in .","type":"text"}],"isError":false}
+  (no credential sent at any point)
+
+Host / Origin matrix on 0.0.0.0:3632 (POST /mcp, initialize body):
+  Host: 127.0.0.1:3632 -> 200      Host: localhost:3632 -> 200      Host: 169.254.112.79:3632 (LAN IP) -> 200
+  Host: rebind.evil -> 200         Host: 127.0.0.1.evil.example -> 200     Host: evil.example -> 200
+  Origin: http://evil.example (Host 127.0.0.1:3632) -> 200
+  Origin: null -> 200              Origin: http://localhost:3632 -> 200
+  OPTIONS /mcp (Origin evil, ACRM POST, ACRH content-type, mcp-session-id) -> 405 {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Method Not Allowed"}}
+  OPTIONS /mcp (Host rebind.evil, Origin evil) -> 405
+  Content-Type: text/plain + Origin: http://evil.example, tools/list -> 400 "Invalid Content-Type header"
+  Content-Type: text/plain + Host: rebind.evil + Origin evil, initialize -> 400 "Invalid Content-Type header"
+  GET /, /health, /docs, /openapi.json -> 404 "Not Found"
+  no Access-Control-* header on any response (200, 400, 405, 404)
+
+PROBE 2 — MCP_TRANSPORT=streamable-http, MCP_HOST=127.0.0.1, MCP_PORT=3633 (loopback bind keeps the guard)
+-----------------------------------------------------------------------------------------------------------
+ss: LISTEN 127.0.0.1:3633
+POST /mcp Host: 127.0.0.1:3633 initialize -> 200 (serverInfo as above, 54 tools via tools/list, same tools/call results)
+  Host: rebind.evil -> 421 body "Misdirected Request"
+  Host: 127.0.0.1.evil.example -> 421
+  Host: evil.example -> 421
+  Host: 169.254.112.79:3633 -> 421
+  Host: localhost:3633 -> 200
+  Origin: http://evil.example -> 403 body "Forbidden Origin"
+  Origin: null -> 403
+  Origin: http://localhost:3633 -> 200
+  OPTIONS preflight Origin evil -> 403 "Forbidden Origin"; OPTIONS Host rebind.evil -> 421 "Misdirected Request"
+  GET /, /health, /docs, /openapi.json with Host rebind.evil -> 421
+
+PROBE 3 — MCP_TRANSPORT=sse, MCP_PORT=3634, MCP_HOST default (0.0.0.0)
+---------------------------------------------------------------------
+log: Server running on SSE transport at http://0.0.0.0:3634/sse ; Uvicorn running on http://0.0.0.0:3634
+ss: LISTEN 0.0.0.0:3634
+GET /sse:
+  Host: 127.0.0.1:3634 -> 200 text/event-stream, "event: endpoint" "data: /messages/?session_id=<uuid>"
+  Host: rebind.evil -> 200 + session endpoint
+  Origin: http://evil.example -> 200 + session endpoint
+  Host: rebind.evil + Origin: http://evil.example -> 200 + session endpoint
+  Host: 169.254.112.79:3634 (LAN IP) -> 200 + session endpoint
+Full drive with Host: rebind.evil + Origin: http://evil.example on the GET /sse stream:
+  GET /sse -> 200, data: /messages/?session_id=b9a27d8c...
+  POST /messages/?session_id=... (initialize, Content-Type: application/json, Host: rebind.evil, Origin: http://evil.example)
+    -> 202 Accepted
+  stream then delivers: data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18",...,"serverInfo":{"name":"Word Document Server","version":"4.2.11"}}}
+  no Access-Control-* header.
+
+PROBE 4 — workaround: MCP_TRANSPORT=streamable-http, MCP_PORT=3635, FASTMCP_HTTP_HOST_ORIGIN_PROTECTION=true
+-------------------------------------------------------------------------------------------------------------
+ss: LISTEN 0.0.0.0:3635
+  Host: 127.0.0.1:3635 -> 200 initialize ; Host: localhost:3635 -> 200
+  Host: rebind.evil -> 421 "Misdirected Request" ; Host: 127.0.0.1.evil.example -> 421 ; Host: evil.example -> 421
+  Host: 169.254.112.79:3635 (LAN IP) -> 421 (needs FASTMCP_HTTP_ALLOWED_HOSTS to name it)
+  Origin: http://evil.example -> 403 "Forbidden Origin" ; Origin: null -> 403 ; Origin: http://localhost:3635 -> 200
+  OPTIONS preflight Origin evil -> 403 ; OPTIONS preflight Host rebind.evil -> 421
+
+VERDICT
+-------
+finding (low). HTTP is opt-in (MCP_TRANSPORT, default stdio; undocumented in the packaged README),
+but the moment it is switched on the default bind is 0.0.0.0:8000 (MCP_HOST default 0.0.0.0) with
+no inbound auth and FastMCP's auto Host/Origin guard off (auto only protects loopback hosts):
+on 0.0.0.0:3632 a rebound Host, Host: evil.example, a foreign Origin, Origin: null and the LAN IP
+all get 200 initialize, tools/list (54 tools incl. create_document / add_paragraph / add_picture /
+convert_to_pdf / protect_document) and tools/call with no credential; the sse lane on 0.0.0.0:3634
+hands event: endpoint + a session id to any Host/Origin and answers initialize on the stream.
+MCP_HOST=127.0.0.1 keeps the guard (421 rebind / 403 foreign Origin / 403 preflight). No
+Access-Control-* header anywhere, text/plain -> 400 and foreign preflight -> 405 on 0.0.0.0, so a
+plain cross-site read is not possible — the DNS-rebinding precondition is met, not a drive-by
+web page. Workaround without code changes: FASTMCP_HTTP_HOST_ORIGIN_PROTECTION=true (+
+FASTMCP_HTTP_ALLOWED_HOSTS for the real hostname). Upstream GongRzhe/Office-Word-MCP-Server is
+archived read-only (2025-12-31), no issue filed. Ledger verdict changed clean -> finding (low).

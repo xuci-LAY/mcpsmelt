@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 62,
+ "audited_servers": 63,
  "by_ledger_verdict": {
-  "finding": 11,
+  "finding": 12,
   "by_design": 8,
   "clean": 34,
   "needs_credentials": 8,
@@ -104,6 +104,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "medium",
    "weekly_downloads": 12398
+  },
+  {
+   "server": "office-word-mcp-server",
+   "ecosystem": "pypi",
+   "version": "1.1.11",
+   "listen": "0.0.0.0:3632 in the probe (`MCP_TRANSPORT=streamable-http` is opt-in, default stdio; `MCP_HOST` default 0.0.0.0, `MCP_PORT` default 8000, `PORT` overrides it, `MCP_PATH` default /mcp; `MCP_TRANSPORT=sse` is opt-in too and binds 0.0.0.0:3634 on /sse with the same host default); `MCP_HOST=127.0.0.1` binds 127.0.0.1:3633",
+   "auth": "none: no inbound auth option at all (no token flag or env, no OAuth; the tools are local Word document operations). `initialize` -> 200 text/event-stream (serverInfo name Word Document Server, version 4.2.11 = the FastMCP version, protocol 2025-06-18, Mcp-Session-Id set), `tools/list` -> 54 tools (0 empty descriptions; create_document, add_paragraph, add_table, convert_to_pdf, protect_document, ...), `tools/call get_document_info` -> 200 isError:false ('Document /tmp/c218/nonexistent.docx does not exist'), `tools/call list_available_documents` -> 200 isError:false; the same with no credential over SSE (GET /sse -> `event: endpoint /messages/?session_id=...`, POST /messages -> 202 Accepted, then initialize is answered on the stream)",
+   "host_origin_guard": "none on the default 0.0.0.0 bind; guard on the loopback bind only: FastMCP 4.2.11's HostOriginGuardMiddleware runs in auto mode, which validates only when the host is loopback (`_resolve_host_origin_protection_for_run` returns auto for loopback, False otherwise), so with `MCP_HOST=127.0.0.1` (127.0.0.1:3633) `Host: rebind.evil` -> 421 Misdirected Request, `Host: 127.0.0.1.evil.example` -> 421, `Origin: http://evil.example` -> 403 Forbidden Origin, `Origin: null` -> 403, foreign preflight -> 403, loopback Origin -> 200; on the default `MCP_HOST=0.0.0.0` (0.0.0.0:3632) there is no Host or Origin check at all -> `Host: rebind.evil` 200, `Host: 127.0.0.1.evil.example` 200, `Host: evil.example` 200, `Origin: http://evil.example` 200, `Origin: null` 200, LAN-IP Host 200, each answering initialize; SSE on 0.0.0.0:3634 hands `event: endpoint /messages/?session_id=...` to `Host: rebind.evil` + `Origin: http://evil.example` and accepts the POST -> 202 + initialize answered; `FASTMCP_HTTP_HOST_ORIGIN_PROTECTION=true` (FastMCP env) on 0.0.0.0:3635 turns the guard back on (rebind 421, foreign Origin 403), but the LAN-IP Host then 421s too until `FASTMCP_HTTP_ALLOWED_HOSTS` names it",
+   "cors": "none: no Access-Control-Allow-Origin header on any response (200, 403, 421 or OPTIONS); OPTIONS preflight from a foreign Origin -> 405 Method Not Allowed on 0.0.0.0 (403 Forbidden Origin on loopback); `Content-Type: text/plain` -> 400 Invalid Content-Type header on both binds, so a plain cross-site form/fetch cannot read a reply",
+   "note": "finding (low): HTTP is opt-in (`MCP_TRANSPORT` env, default stdio; not documented in the packaged README), but the moment it is switched on the default bind is 0.0.0.0:8000 (`MCP_HOST` default 0.0.0.0) with no inbound auth and FastMCP's auto Host/Origin guard off (it only protects loopback hosts), so a rebound `Host` or foreign `Origin` gets initialize + 54 tools (create_document, add_paragraph, add_picture, add_table, convert_to_pdf, protect_document, ...); `MCP_HOST=127.0.0.1` keeps the guard (421/403); no CORS header and `text/plain` -> 400, so no plain cross-site read (DNS-rebinding precondition only). The upstream repo (GongRzhe/Office-Word-MCP-Server) is archived read-only since 2025-12-31, so no issue was filed; workaround: `FASTMCP_HTTP_HOST_ORIGIN_PROTECTION=true` (+ `FASTMCP_HTTP_ALLOWED_HOSTS`). Ledger verdict changed clean -> finding (low)",
+   "evidence": "findings/office-word-mcp-server.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 10584
   },
   {
    "server": "threejs-devtools-mcp",
