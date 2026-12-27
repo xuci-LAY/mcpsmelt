@@ -1,0 +1,50 @@
+# The npm long tail is stdio: 11 high-download servers, zero HTTP listeners
+
+**Claim.** Eleven standalone npm MCP servers that already carry 15,000+ weekly downloads and a
+ledger row ship no HTTP listener. None of them appears in `transport_surface.py` because there
+was no transport surface to probe beyond stdio.
+
+**Method (2026-12-27).** For each package: `npm pack <pkg>`, unpack, then grep the shipped
+`.js`/`.mjs` for server-side HTTP transport symbols — `StreamableHTTPServerTransport`,
+`SSEServerTransport`, `WebStandardStreamableHTTPServerTransport`, `express(`, `http.createServer`,
+`.listen(` — and separately for a stdio transport constructor (`StdioServerTransport`,
+`StdioTransport`, `serveStdio`). Each of the 11 has a `bin` entry. Weekly downloads are
+`api.npmjs.org/downloads/point/last-week/<pkg>` read the same day. This is a static screen of the
+published tarball, not a runtime probe.
+
+| package | version | weekly downloads | stdio constructor found | ledger verdict |
+|---|---|---:|---|---|
+| `@processon/mcp-server-processon-node` | 1.0.10 | 1,830,780 | `StdioServerTransport` | clean (probed) |
+| `@volcengine/kickart-open-mcp` | 1.3.0 | 355,922 | `StdioServerTransport` | clean (probed) |
+| `@pandacss/mcp` | 2.8.0 | 242,684 | `StdioServerTransport` | clean (probed) |
+| `@netlify/mcp` | 1.23.0 | 156,910 | `serveStdio` | clean (probed) |
+| `@flightradar24/fr24api-mcp` | 1.0.2 | 111,267 | `StdioServerTransport` | needs credentials |
+| `@azure-devops/mcp` | 2.11.1 | 110,660 | `StdioServerTransport` | clean (probed) |
+| `@kubb/mcp` | 5.31.0 | 94,088 | `StdioTransport` | clean (probed) |
+| `mcp-server-axiom` | 1.1.0 | 87,906 | `StdioServerTransport` | clean (probed) |
+| `@ui5/mcp-server` | 0.3.3 | 50,011 | `StdioServerTransport` | clean (probed) |
+| `@eslint/mcp` | 0.3.17 | 44,520 | `StdioServerTransport` | clean (probed) |
+| `@google-cloud/gcloud-mcp` | 0.5.3 | 15,952 | `StdioServerTransport` | won't start (needs gcloud) |
+
+11 packages, **3,100,700 downloads/week combined**, 0 HTTP listeners. Three of them
+(`@volcengine/kickart-open-mcp`, `@netlify/mcp`, `@kubb/mcp`) were already annotated "stdio only"
+in the ledger from an earlier run; this pass re-checked them from the tarball and added versions.
+
+**Three big numbers that are not standalone servers.** `@storybook/mcp` 11.1.0 (2,477,671/week),
+`@deepseek-ai/dsh-cua-mcp` 0.2.3-alpha.1 (291,888/week) and `@vouchington/mcp-server` 0.3.0
+(170,587/week) have no `bin` (the ledger lists them as won't start). They are libraries: the two
+with an HTTP story export a handler function the host app mounts (`@tmcp/transport-http`;
+`WebStandardStreamableHTTPServerTransport`), dsh-cua-mcp ships a stdio transport for embedding.
+Nobody starts them as a listening server, so their downloads say nothing about exposed ports.
+
+**Why it matters.** HTTP/SSE transport is a minority surface. The 54-row transport audit is not a
+convenience sample: when you take the highest-download standalone npm servers that are still
+unmeasured on transport, the shipped code is mostly stdio-only, and the ones that do open a port
+are the rows already in `transport_surface.py`. That is also the guide's advice to package
+authors: a stdio server has no listening socket and therefore no rebinding or Origin problem to
+get wrong.
+
+**Caveats.** Static grep of the published tarball; a listener built by indirection would be
+missed, and a future release can add HTTP. Versions and download counts are as of 2026-12-27.
+`@unleash/mcp` (8,968/week) is excluded because the tarball pulled (`0.5.0`) did not match the
+latest dist-tag (`0.6.7`).

@@ -1,0 +1,45 @@
+# npm 长尾是 stdio：11 个高下载 server，0 个 HTTP 监听
+
+**结论。** 11 个周下载量 1.5 万以上、账本里已有行的独立 npm MCP server，交付包里都没有 HTTP 监听器。
+它们不在 `transport_surface.py` 里，因为除了 stdio 没有别的传输面可探。
+
+**方法（2026-12-27）。** 每个包 `npm pack <pkg>`，解包，再在交付的 `.js`/`.mjs` 里 grep 服务端
+HTTP 传输符号——`StreamableHTTPServerTransport`、`SSEServerTransport`、
+`WebStandardStreamableHTTPServerTransport`、`express(`、`http.createServer`、`.listen(`——
+并另外 grep stdio 传输构造器（`StdioServerTransport`、`StdioTransport`、`serveStdio`）。
+11 个包都有 `bin` 入口。周下载量同日取自 `api.npmjs.org/downloads/point/last-week/<pkg>`。
+这是对已发布 tarball 的静态筛查，不是运行时探测。
+
+| 包 | 版本 | 周下载 | 找到的 stdio 构造器 | 账本判词 |
+|---|---|---:|---|---|
+| `@processon/mcp-server-processon-node` | 1.0.10 | 1,830,780 | `StdioServerTransport` | clean（已探） |
+| `@volcengine/kickart-open-mcp` | 1.3.0 | 355,922 | `StdioServerTransport` | clean（已探） |
+| `@pandacss/mcp` | 2.8.0 | 242,684 | `StdioServerTransport` | clean（已探） |
+| `@netlify/mcp` | 1.23.0 | 156,910 | `serveStdio` | clean（已探） |
+| `@flightradar24/fr24api-mcp` | 1.0.2 | 111,267 | `StdioServerTransport` | 需凭据 |
+| `@azure-devops/mcp` | 2.11.1 | 110,660 | `StdioServerTransport` | clean（已探） |
+| `@kubb/mcp` | 5.31.0 | 94,088 | `StdioTransport` | clean（已探） |
+| `mcp-server-axiom` | 1.1.0 | 87,906 | `StdioServerTransport` | clean（已探） |
+| `@ui5/mcp-server` | 0.3.3 | 50,011 | `StdioServerTransport` | clean（已探） |
+| `@eslint/mcp` | 0.3.17 | 44,520 | `StdioServerTransport` | clean（已探） |
+| `@google-cloud/gcloud-mcp` | 0.5.3 | 15,952 | `StdioServerTransport` | 起不来（需 gcloud） |
+
+11 个包，**合计 3,100,700 次/周**，0 个 HTTP 监听。其中 3 个
+（`@volcengine/kickart-open-mcp`、`@netlify/mcp`、`@kubb/mcp`）账本里早先已标过 "stdio only"，
+这轮从 tarball 复核并补了版本号。
+
+**三个大数字不是独立 server。** `@storybook/mcp` 11.1.0（2,477,671/周）、
+`@deepseek-ai/dsh-cua-mcp` 0.2.3-alpha.1（291,888/周）和 `@vouchington/mcp-server` 0.3.0
+（170,587/周）没有 `bin`（账本都记为 won't start）。它们是库：其中两个的 HTTP 入口是给宿主
+挂载的 handler 函数（`@tmcp/transport-http`；`WebStandardStreamableHTTPServerTransport`），
+dsh-cua-mcp 交付的是供嵌入的 stdio 传输。没人把它们当监听 server 起，所以下载量
+跟"端口开在哪"无关。
+
+**为什么重要。** HTTP/SSE 传输是少数派。54 行传输面审计不是图省事的抽样：把 npm 上下载最高、
+传输面仍未测的独立 server 拎出来，交付代码大多是纯 stdio；真开端口的就是
+`transport_surface.py` 里已有的那些行。这也是指南给包作者的建议：stdio server 没有监听 socket，
+也就没有重绑定和 Origin 可以写错。
+
+**说明。** 对已发布 tarball 的静态 grep，间接构造的监听器可能漏；后续版本可能加 HTTP。
+版本与下载量为 2026-12-27 快照。`@unleash/mcp`（8,968/周）因拉到的 tarball（`0.5.0`）
+与 latest dist-tag（`0.6.7`）不一致被排除。
