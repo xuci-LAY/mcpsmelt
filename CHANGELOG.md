@@ -6,6 +6,13 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
+- **Transport probe of `slack-mcp-server` 1.3.0 (npm, 68,649/week, korotovsky/slack-mcp-server) — no counts moved:
+  the row stays `needs credentials`.** Ledger note extended: besides stdio it ships `-transport sse|http` (default
+  `127.0.0.1:13080`, `SLACK_MCP_HOST`/`SLACK_MCP_PORT`), 18 tools over either, and a `SLACK_MCP_XOXP_TOKEN=demo`
+  provider that runs with no Slack account. The SSE transport has an origin/auth problem; a security report was
+  emailed privately to the maintainer per the repo's SECURITY.md on 2026-12-27 and the details are withheld until a
+  fix ships. Transport totals stay 50 servers (finding 9 / by_design 8 / clean 24 / needs_credentials 8 / timeout 1)
+  and the ledger stays 982 rows (clean 540).
 - **Transport audit 49 → 50 servers — `@drawio/mcp` 1.15.4 (npm, 78,082/week, jgraph/drawio-mcp) added as `clean`;
   no upstream report.** The ledger already had it `clean` over stdio (9 tools, "stdio only"); the new row covers the
   live-editor bridge the package opens when `DRAWIO_LIVE_EDITOR=on`: an HTTP listener hard-coded to `127.0.0.1` (random

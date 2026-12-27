@@ -394,11 +394,11 @@
    "server": "slack-mcp-server",
    "ecosystem": "npm",
    "weekly_downloads": 68649,
-   "tools": null,
+   "tools": 18,
    "verdict": "needs_credentials",
    "severity": "",
    "verdict_raw": "needs credentials (not tested)",
-   "note": "exits with `Authentication required: Either SLACK_MCP_XOXP_TOKEN, SLACK_MCP_XOXB_TOKEN, or both …`"
+   "note": "exits with `Authentication required: Either SLACK_MCP_XOXP_TOKEN, SLACK_MCP_XOXB_TOKEN, or both …`; also `-transport sse|http` on `127.0.0.1:13080` (`SLACK_MCP_HOST`/`SLACK_MCP_PORT`), 18 tools, and `SLACK_MCP_XOXP_TOKEN=demo` runs with no Slack account; a security report on the SSE transport went privately to the maintainer on 2026-12-27 — details withheld"
   },
   {
    "server": "mcps-logger",
