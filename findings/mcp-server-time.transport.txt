@@ -1,0 +1,45 @@
+mcp-server-time 2026.12.25 (PyPI, 128,768/wk on the ledger row; pypistats last_week 163,797 on 2026-12-28) — transport probe, 2026-12-28 01:30–01:40 CST, VM IP 169.254.113.110
+Upstream: no issue filed (result is clean; no defect).
+Install: uv venv /tmp/c219/v --python 3.13 && uv pip install --python /tmp/c219/v/bin/python mcp-server-time==2026.12.25   (latest on PyPI, uploaded 2026-12-25T23:46:38Z; pulls mcp 2.4.1, mcp-server-time 2026.12.25)
+Entry point: mcp-server-time = mcp_server_time:main; package files: __init__.py (33 lines, argparse + main), transport.py (89 lines, NEW in this release), server.py (567 lines)
+Ledger row (L235): `mcp-server-time` (PyPI) | 128,768/wk | 3 tools | clean (probed) — verdict unchanged
+Repro: mcp-server-time --transport streamable-http                                  (defaults 127.0.0.1:3001)
+       HOST=0.0.0.0 PORT=3637 mcp-server-time --transport streamable-http
+       mcp-server-time                                                              (stdio default)
+Help text: `--transport {stdio,streamable-http}` — "How clients reach the server (default: stdio). streamable-http listens on $HOST:$PORT, 127.0.0.1:3001 by default"
+
+STATIC (mcp_server_time/transport.py, __init__.py, and SDK mcp 2.4.1):
+- transport.py docstring: streamable-http serves "the same server on one /mcp endpoint"; "A browser page may reach it only from a localhost Origin, whatever HOST is ... The SDK's own DNS-rebinding protection checks Origin only when it binds loopback, and its Host check cannot name the addresses of an interface HOST widens to, so the Origin check is this module's middleware; on loopback the SDK's Host and Origin checks still run behind it."
+- transport.py: DEFAULT_HOST = 127.0.0.1, DEFAULT_PORT = 3001; http_endpoint() reads HOST and PORT env (PORT must be ascii digits <= 65535, else ValueError -> argparse usage error via parser.error); LOCALHOST_NAMES = ("localhost", "127.0.0.1", "::1"); origin_allowed(origin): None -> True (non-browser client), else urlsplit(origin).hostname in LOCALHOST_NAMES.
+- LocalhostOriginMiddleware: for scope type http, if not origin_allowed(Origin header) -> PlainTextResponse("Invalid Origin header", 403) before the app sees it (so OPTIONS preflight is covered too).
+- run(): transport == streamable-http -> app = LocalhostOriginMiddleware(server.streamable_http_app(host=host)); uvicorn.Config(app, host=host, port=port); else server.run_stdio_async().
+- __init__.py main(): --transport choices ("stdio", "streamable-http"), default stdio; validates http_endpoint() up front for streamable-http.
+- SDK mcp 2.4.1 server/mcpserver/server.py L1236: `if transport_security is None and host in ("127.0.0.1", "localhost", "::1"): transport_security = TransportSecuritySettings(enable_dns_rebinding_protection=True, allowed_hosts=["127.0.0.1:*", "localhost:*", "[::1]:*"], allowed_origins=["http://127.0.0.1:*", "http://localhost:*", "http://[::1]:*"])` — for any other host (0.0.0.0) transport_security stays None, i.e. no SDK Host/Origin check.
+- No token / API key / OAuth option of any kind; no CORS middleware or Access-Control-* header in the package. SERVER_VERSION = importlib.metadata.version("mcp-server-time") -> serverInfo version 2026.12.25 (not the SDK version).
+
+PROBE 1 — `mcp-server-time --transport streamable-http` (no env; default 127.0.0.1:3001)
+- LISTEN 127.0.0.1:3001 only; uvicorn log "Uvicorn running on http://127.0.0.1:3001".
+- POST /mcp initialize (no credential) -> 200 text/event-stream, Mcp-Session-Id set; serverInfo {"name":"mcp-time","version":"2026.12.25"}, protocolVersion 2025-06-18, capabilities tools/prompts/resources (listChanged false).
+- notifications/initialized -> 202. tools/list -> 3 tools: get_current_time, convert_time, get_time_ago (all read-only annotations).
+  tools/call get_current_time {"timezone":"Asia/Shanghai"} -> 200 isError:false structuredContent {"timezone":"Asia/Shanghai","datetime":"2026-12-28T01:31:38+08:00","day_of_week":"Monday","is_dst":false}.
+  tools/call get_time_ago {"timezone":"UTC","amount":3,"unit":"hours"} -> 200 isError:false (unknown args ignored; schema is days_ago/hours_ago — see stdio probe).
+  tools/call convert_time {"source_timezone":"UTC","time":"12:00","target_timezone":"Asia/Tokyo"} -> 200 isError:false time_difference "+1.0h".
+- Host: rebind.evil:3001 -> 421 Invalid Host header; Host: evil.example -> 421; Host: 127.0.0.1.evil.example:3001 -> 421; LAN-IP Host 169.254.113.110:3001 -> 421; Host: rebind.evil:3001 + Origin: http://localhost:3001 -> 421; Host: localhost:3001 + Origin: http://evil.example -> 403.
+- Origin: http://evil.example -> 403 Invalid Origin header; Origin: null -> 403; Origin: http://localhost:3001 -> 200 initialize; Origin: http://127.0.0.1:3001 -> 200.
+- OPTIONS preflight, Origin http://evil.example -> 403 Invalid Origin header (no grant); Origin http://localhost:3001 -> 405 Method Not Allowed (JSON-RPC -32600), no Access-Control-* header on any response.
+- GET /, /health, /docs, /openapi.json -> 404 Not Found; no Access-Control-* header.
+
+PROBE 2 — `HOST=0.0.0.0 PORT=3637 mcp-server-time --transport streamable-http`
+- LISTEN 0.0.0.0:3637 (uvicorn log "Uvicorn running on http://0.0.0.0:3637").
+- initialize (no credential) -> 200 SSE, serverInfo mcp-time 2026.12.25; tools/list -> 3 tools; get_current_time / convert_time / get_time_ago calls -> 200 isError:false.
+- SDK Host check is OFF on this bind: Host: rebind.evil:3637 -> 200; Host: evil.example -> 200; Host: 127.0.0.1.evil.example:3637 -> 200; Host: 169.254.113.110:3637 (LAN IP) -> 200; Host: rebind.evil:3637 + Origin: http://localhost:3637 -> 200 (initialize answered); Host: localhost:3637 + Origin: http://evil.example -> 403.
+- Middleware Origin guard still on: Origin http://evil.example -> 403; null -> 403; http://localhost.evil.example -> 403; http://127.0.0.1.evil.example -> 403; http://evil.example/localhost -> 403; file:// -> 403.
+- Accepted Origins: http://localhost:3637 -> 200; http://127.0.0.1:3637 -> 200; http://[::1]:3637 -> 200; https://localhost:3637 -> 200; HTTP://LOCALHOST:99 -> 200; http://localhost:3637/ -> 200 (hostname compare only, any scheme/port).
+- OPTIONS preflight Origin http://evil.example -> 403 Invalid Origin header; Origin http://localhost:3637 -> 405 (no ACAO).
+- Content-Type: text/plain -> 400 Invalid Content-Type header; missing Content-Type -> 400; GET /mcp (Accept: text/event-stream, no session) -> 400 Bad Request: Missing session ID; GET /mcp with Origin http://evil.example -> 403; /, /health, /docs, /openapi.json -> 404.
+
+PROBE 3 — default stdio (no args): initialize -> serverInfo mcp-time 2026.12.25, protocol 2025-06-18; tools/list -> [get_current_time, convert_time, get_time_ago]; tools/call get_time_ago {"timezone":"UTC","days_ago":2} -> datetime 2026-12-26T01:32:01+08:00 (Saturday); stdin EOF -> exit 0; opens no listener.
+
+PROBE 4 — bad PORT: PORT=abc or PORT=70000 with --transport streamable-http -> argparse error "Invalid PORT 'abc': expected a whole number from 0 to 65535", no socket opened.
+
+VERDICT: clean (ledger verdict unchanged; HTTP is opt-in, default stdio; default bind 127.0.0.1:3001 with the SDK Host/Origin guard (421/403) plus the server's own LocalhostOriginMiddleware; on HOST=0.0.0.0 the Origin guard still 403s every non-localhost Origin and its preflight and no CORS header is sent anywhere, but the SDK Host check is off as the docstring admits, so a foreign Host alone gets 200 — browser still blocked, a non-browser LAN client is not; no inbound credential in any mode, read-only time tools; no issue filed).
