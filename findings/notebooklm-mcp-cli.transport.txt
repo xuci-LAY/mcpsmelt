@@ -1,0 +1,64 @@
+notebooklm-mcp-cli 0.21.3 (PyPI, 22,932/wk) — transport probe, 2026-12-27 21:30 CST, VM IP 169.254.115.234
+Install: uv venv /tmp/c211/v && uv pip install --python /tmp/c211/v/bin/python notebooklm-mcp-cli
+Entry point: notebooklm-mcp = notebooklm_tools.mcp.server:main  (also nlm CLI)
+Deps: fastmcp 4.2.11 (HostOriginGuardMiddleware in fastmcp/server/http.py), mcp 2.4.1, uvicorn
+
+STATIC (notebooklm_tools/mcp/server.py 316 lines):
+- L44 FastMCP("gemini-notebook-mcp", ...) with no auth provider and no transport_security settings.
+- L245-270: default `--transport stdio` -> mcp.run(show_banner=False).
+- L271-296: http/sse branch: _LOOPBACK_HOSTS = {127.0.0.1, localhost, ::1}; if args.host not in that set and
+  NOTEBOOKLM_ALLOW_EXTERNAL_BIND is not truthy -> print SECURITY ERROR + sys.exit(1):
+  "Refusing to bind to non-loopback address '<host>'. There is no built-in authentication — binding
+   externally exposes your Google cookies to anyone on the network. To override, set: NOTEBOOKLM_ALLOW_EXTERNAL_BIND=1"
+  With NOTEBOOKLM_ALLOW_EXTERNAL_BIND=1 -> warnings.warn("SECURITY WARNING: <T> transport is bound to a
+  non-loopback address ('...'). There is no built-in authentication. Do not expose this port to untrusted networks.")
+- L297-312: mcp.run(transport="streamable-http", host, port, path=/mcp, stateless_http=args.stateless [default true])
+  or mcp.run(transport="sse", host, port).
+- fastmcp/server/mixins/transport.py: host_origin_protection resolves to "auto" only when bound host is loopback,
+  else False; allowed_hosts for the run = [configured..., host] only in auto mode.
+- Credentials are the operator machine's own Google session (nlm login / NOTEBOOKLM_COOKIES env, auth.json);
+  no per-request credential is checked on any request. Tools include save_auth_tokens and refresh_auth.
+
+PROBE 1 — default loopback: notebooklm-mcp --transport http --host 127.0.0.1 --port 3600
+- Listener: 127.0.0.1:3600 only (ss).
+- initialize -> 200 text/event-stream; serverInfo {"name":"gemini-notebook-mcp","version":"4.2.11"},
+  protocol 2025-06-18; instructions tell users to run `nlm login`.
+- Host: rebind.evil:3600 -> 421 Misdirected Request
+- Origin: http://evil.example -> 403 Forbidden Origin
+- Origin: http://127.0.0.1:3600 -> 200
+- OPTIONS foreign Origin preflight -> 403
+- No Access-Control-Allow-Origin on any response (ACAO ever: False)
+- Log: "NOTEBOOKLM_ALLOWED_FILE_DIRS is unset in HTTP transport mode. Set NOTEBOOKLM_ALLOWED_FILE_DIRS ..."
+  then banner 'gemini-notebook-mcp' streamable-http (stateless) http://127.0.0.1:3600/mcp
+
+PROBE 2 — non-loopback without env: --transport http --host 0.0.0.0 --port 3601
+- rc=1; stderr SECURITY ERROR: Refusing to bind to non-loopback address '0.0.0.0'. There is no built-in
+  authentication — binding externally exposes your Google cookies to anyone on the network.
+  To override, set: NOTEBOOKLM_ALLOW_EXTERNAL_BIND=1   (no socket opened)
+- same for --transport sse --host 0.0.0.0 (rc=1, identical message)
+
+PROBE 3 — NOTEBOOKLM_ALLOW_EXTERNAL_BIND=1 --transport http --host 0.0.0.0 --port 3602
+- stderr: UserWarning SECURITY WARNING: HTTP transport is bound to a non-loopback address ('0.0.0.0').
+  There is no built-in authentication. Do not expose this port to untrusted networks.
+  + NOTEBOOKLM_ALLOWED_FILE_DIRS warning. Listener 0.0.0.0:3602.
+- FastMCP protection resolves to False (non-loopback): Host: rebind.evil:3602 -> 200; Origin: http://evil.example -> 200;
+  foreign preflight OPTIONS -> 405 (no CORS middleware; no ACAO header).
+- initialize with no auth -> 200 (stateless: no Mcp-Session-Id); tools/list with no auth -> 200, 55 tools
+  (alias, refresh_auth, save_auth_tokens, batch, notebook_query, chat_configure, ...).
+- tools/call notebook_list with no credential -> 200; result content text {"status":"error","error":"No authentication
+  found. Either:\n1. Run 'nlm login' to authenticate via Chrome, or\n2. Set NOTEBOOKLM_COOKIES environment variable manually"}
+  (isError:false; the tool ran on the machine's stored Google session, no caller credential of any kind).
+- malformed JSON -> 400 {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}
+- unknown path /nope -> 404
+
+PROBE 4 — NOTEBOOKLM_ALLOW_EXTERNAL_BIND=1 --transport sse --host 0.0.0.0 --port 3603
+- starts and listens (pid alive). Loopback compare: --transport sse --host 127.0.0.1 --port 3604:
+  GET /sse with Host: rebind.evil:3604 -> 421; with Origin: http://evil.example -> 403.
+
+VERDICT: clean. HTTP/SSE are opt-in; default stdio; default HTTP/SSE bind 127.0.0.1 with FastMCP 4.2.11
+auto Host/Origin guard (rebind 421, foreign Origin 403, preflight 403, no CORS). A non-loopback bind is
+refused at startup (exit 1) and the refusal names the override; NOTEBOOKLM_ALLOW_EXTERNAL_BIND=1 is an
+explicit, WARN-logged opt-in that also switches the FastMCP guard off (200/200) and serves all 55 tools
+with no caller authentication because auth is the machine's own stored Google cookies. Deliberate design
+with a loud default-deny, so not reported.
+guard.py: findings/notebooklm-mcp-cli.guard.py (ports 3600-3603; NOTEBOOKLM_MCP_BIN override)
