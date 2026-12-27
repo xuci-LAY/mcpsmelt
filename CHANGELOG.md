@@ -6,6 +6,24 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
+- **Transport audit 48 → 49 servers — `@supabase/mcp-server-supabase` 0.23.0 (npm, 179,937/week) added as
+  `clean`; no upstream report.** The ledger already had it `clean` over stdio (28 tools at 0.22.0/0.23.0); the new
+  row covers its opt-in HTTP lane (`--http`, default `127.0.0.1:3111`). It fails closed: a non-loopback
+  `--bind-address` exits 1 without `--http-token`, `--http-token` exits 1 without a server PAT, `--http` with
+  `--project-ref` / `--read-only` exits 1, and every request on every path (loopback included, POST/GET/OPTIONS)
+  needs `Authorization: Bearer` (`401 missing bearer token`). Without `--http-token` the bearer is the caller's
+  Supabase PAT passed through per request (a dummy PAT still gets `initialize` + 37 tools: the catalog is local);
+  with `--http-token` a wrong token or the raw PAT gets `401 invalid bearer token`. `hostHeaderValidationResponse`
+  runs before the auth gate: a `Host` outside `localhost` / `127.0.0.1` / `[::1]` + `--allowed-host` gets
+  `403 Invalid Host` (also on `0.0.0.0`, where the LAN IP must be named — hostname only, a value with a port never
+  matches). No `Origin` check, but every request needs a bearer and 0 `Access-Control-*` headers are sent; stateless,
+  GET/DELETE `405`; documented in CONTRIBUTING.md and `docs/decisions/0004-http-entry-is-a-local-server.md`. Counts:
+  49 servers (finding 9, by_design 8, clean 23, needs_credentials 8, timeout 1); 34 of 49 require no inbound
+  credential, 14 do (1 not applicable); 24 carry a Host/Origin guard, 25 do not; 32 of 49 can listen on all
+  interfaces in some mode and 13 of those keep their own allowlist. Ledger stays 982 rows (clean 540; the
+  `@supabase/mcp-server-supabase` note now records the HTTP probe). Evidence:
+  `findings/supabase-mcp-server.transport.txt` (76 lines), `findings/supabase-mcp-server.guard.py`.
+
 - **Transport audit 47 → 48 servers — `@zereight/mcp-gitlab` 3.5.3 (npm, 271,298/week) added as `clean`; one doc bug
   filed as zereight/gitlab-mcp#1301.** The ledger already had `@zereight/mcp-gitlab` `clean` over stdio (40 tools
   at 3.4.2); the new row covers its opt-in Streamable HTTP lane (`STREAMABLE_HTTP=true`, default `127.0.0.1:3002`).

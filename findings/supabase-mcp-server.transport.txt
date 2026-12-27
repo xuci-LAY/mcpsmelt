@@ -1,0 +1,76 @@
+supabase-mcp-server (@supabase/mcp-server-supabase) 0.23.0 transport probe
+date=2026-12-27T14:33:09  host=vefaas-cp4ufl66-jvem3oyahu-dcoavqg10r6q386ki1s0-sandbox  non-loopback IP=169.254.114.98  node=v22.24.0
+bin=/tmp/sb197/node_modules/.bin/mcp-server-supabase
+
+== A. loopback 3470: --http only (no PAT, no --http-token) — pass-through PAT mode
+  listening=True
+  log: Supabase MCP server listening on http://127.0.0.1:3470/mcp
+  POST /mcp no auth                                              401  {"error":"missing bearer token"}
+  POST /mcp Bearer sbp_dummy                                     200  event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{}},"serverIn
+  init headers: content-type=text/event-stream mcp-session-id=None x-powered-by=None access-control=[]
+  serverInfo={'name': 'supabase', 'title': 'Supabase', 'version': '0.23.0'} protocol=2025-06-18
+  tools/list -> 200  tools=37  empty_desc=0
+  tools: search_docs, list_organizations, get_organization, list_projects, get_project, get_cost, confirm_cost, create_project, pause_project, restore_project, list_tables, list_extensions, list_migrations, apply_migration, execute_sql, query_logs, get_issues, get_advisors, get_project_url, get_publishable_keys, generate_typescript_types, list_edge_functions, get_edge_function, deploy_edge_function, create_branch, list_branches, delete_branch, merge_branch, reset_branch, rebase_branch, create_notebook, list_notebooks, get_notebook, run_notebook, delete_notebook, submit_feedback, delete_feedback
+  POST /mcp Host evil.example:3470 (no auth)                     403  {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host: evil.example"},"id":null}
+  POST /mcp Host evil.example:3470 + Bearer                      403  {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host: evil.example"},"id":null}
+  POST /mcp Host localhost:3470 + Bearer                         200  event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{}},"serverIn
+  POST /mcp Origin http://evil.example + Bearer                  200  event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{}},"serverIn  acao=[]
+  POST /mcp Origin null + Bearer                                 200  event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{}},"serverIn  acao=[]
+  OPTIONS /mcp Origin evil (preflight)                           401  {"error":"missing bearer token"}
+  GET / no auth                                                  401  {"error":"missing bearer token"}
+  GET / Bearer (no Accept)                                       405  {"jsonrpc":"2.0","error":{"code":-32000,"message":"Method not allowed."},"id":null}
+  GET /mcp Bearer + Accept text/event-stream                     405  {"jsonrpc":"2.0","error":{"code":-32000,"message":"Method not allowed."},"id":null}
+  DELETE /mcp Bearer                                             405  {"jsonrpc":"2.0","error":{"code":-32000,"message":"Method not allowed."},"id":null}
+  POST /foo Bearer (path ignored?)                               200  event: message data: {"result":{"tools":[{"name":"search_docs","description":"Search the Supabase do
+  POST /mcp?project_ref=abc Bearer                               200  event: message data: {"result":{"tools":[{"name":"search_docs","description":"Search the Supabase do
+  POST /mcp?read_only=true Bearer                                200  event: message data: {"result":{"tools":[{"name":"search_docs","description":"Search the Supabase do
+  POST /mcp?read_only=bogus Bearer                               400  {"error":"✖ Invalid option: expected one of \"true\"|\"1\"|\"yes\"|\"on\"|\"y\"|\"enabled\"|\"false\
+  POST /mcp tools/call unknown                                   200  event: message data: {"result":{"content":[{"type":"text","text":"{\"error\":{\"name\":\"Error\",\"m
+  POST /mcp notifications/initialized                            202  
+
+== B. 3471 0.0.0.0 + --http-token s3cret + SUPABASE_ACCESS_TOKEN (no --allowed-host)
+  listening=True
+  log: Supabase MCP server listening on http://127.0.0.1:3471/mcp
+  LAN POST /mcp no auth (Host 169.254.114.98:3471)               403  {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host: 169.254.114.98"},"id":null}
+  LAN POST /mcp Bearer s3cret (Host 169.254.114.98:3471)         403  {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host: 169.254.114.98"},"id":null}
+  LAN POST /mcp Bearer s3cret + Host 127.0.0.1:3471              200  event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{}},"serverIn
+  loopback POST /mcp Bearer s3cret                               200  event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{}},"serverIn
+  loopback POST /mcp wrong Bearer                                401  {"error":"invalid bearer token"}
+  loopback POST /mcp no auth                                     401  {"error":"missing bearer token"}
+
+== C. 3472 0.0.0.0 + --http-token s3cret + --allowed-host 169.254.114.98 (hostname only)
+  listening=True
+  log: Supabase MCP server listening on http://127.0.0.1:3472/mcp
+  LAN POST /mcp Bearer s3cret (Host 169.254.114.98:3472)         200  event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{}},"serverIn
+  LAN POST /mcp no auth                                          401  {"error":"missing bearer token"}
+  LAN POST /mcp wrong Bearer                                     401  {"error":"invalid bearer token"}
+  LAN POST /mcp Origin evil + Bearer                             200  event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{}},"serverIn  acao=[]
+  LAN POST /mcp Host evil.example:3472 + Bearer                  403  {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host: evil.example"},"id":null}
+  LAN tools/list -> 200  tools=37
+
+== D. 3473 0.0.0.0 + --http-token s3cret + --allowed-host 169.254.114.98:3473 (with port — hostname compare)
+  listening=True
+  log: Supabase MCP server listening on http://127.0.0.1:3473/mcp
+  LAN POST /mcp Bearer s3cret (Host 169.254.114.98:3473)         403  {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host: 169.254.114.98"},"id":null}
+
+== E. loopback 3474 + --http-token s3cret + SUPABASE_ACCESS_TOKEN
+  listening=True
+  log: Supabase MCP server listening on http://127.0.0.1:3474/mcp
+  POST /mcp no auth                                              401  {"error":"missing bearer token"}
+  POST /mcp wrong Bearer                                         401  {"error":"invalid bearer token"}
+  POST /mcp Bearer s3cret                                        200  event: message data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{}},"serverIn
+  serverInfo={'name': 'supabase', 'title': 'Supabase', 'version': '0.23.0'}
+  POST /mcp Bearer s3cret + Host rebind.evil:3474                403  {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host: rebind.evil"},"id":null}
+  POST /mcp Bearer PAT directly (not the token)                  401  {"error":"invalid bearer token"}
+
+== F. startup refusals (flag combinations)
+  --http --bind-address 0.0.0.0 (no --http-token)          rc=1  Error: A non-loopback --bind-address requires --http-token. at Y (file:///tmp/sb197/node_modules/@supabase/mcp-server-supabase/dist/cli.js:2
+  --http --http-token tk (no PAT env)                      rc=1  Error: A non-empty --http-token requires --access-token or SUPABASE_ACCESS_TOKEN. at Y (file:///tmp/sb197/node_modules/@supabase/mcp-server-
+  --http --project-ref abc                                 rc=1  --project-ref is not supported with --http. Set project_ref in the URL instead, e.g. /mcp?project_ref=<project-ref>.
+  --http --read-only                                       rc=1  --read-only is not supported with --http. Set read_only in the URL instead, e.g. /mcp?read_only=true.
+  --allowed-host x without --http                          rc=1  --allowed-host requires --http.
+  --bind-address 127.0.0.1 without --http                  rc=1  --bind-address requires --http.
+  --port 3475 without --http (falls to stdio path)         rc=1  Please provide a personal access token (PAT) with the --access-token flag or set the SUPABASE_ACCESS_TOKEN environment variable
+  --http-token empty string                                rc=1  Error: A non-empty --http-token requires --access-token or SUPABASE_ACCESS_TOKEN. at Y (file:///tmp/sb197/node_modules/@supabase/mcp-server-
+  --http --bind-address 127.0.0.2 --http-token tk (non-loopback literal) TIMEOUT(6s, still running)  
+

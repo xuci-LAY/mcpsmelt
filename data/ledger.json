@@ -628,7 +628,7 @@
    "verdict": "clean",
    "severity": "",
    "verdict_raw": "clean (probed)",
-   "note": "bare `npx -y` times out; starts with `--access-token <token> --project-ref <ref>` (dummy values were enough; v0.22.0 and v0.23.0); stdio only — no listening port seen in 20 s after initialize + tools/list (re-probed 2026-12-27; earlier \"opens a port\" was a concurrent-probe artifact)"
+   "note": "bare `npx -y` times out; starts with `--access-token <token> --project-ref <ref>` (dummy values were enough; v0.22.0 and v0.23.0); stdio only — no listening port seen in 20 s after initialize + tools/list (re-probed 2026-12-27; earlier \"opens a port\" was a concurrent-probe artifact). HTTP probe 2026-12-27 (v0.23.0, transport surface #49): `--http` is a second, documented lane (`127.0.0.1:3111` default; refuses a non-loopback `--bind-address` without `--http-token`; a bearer on every request on every path, `401` otherwise; `Host` allowlist 403 `Invalid Host`; 0 CORS headers; 37 tools at 0.23.0) — clean, evidence `findings/supabase-mcp-server.transport.txt`, `.guard.py`"
   },
   {
    "server": "@azure-devops/mcp",
