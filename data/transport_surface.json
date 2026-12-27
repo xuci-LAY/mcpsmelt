@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 64,
+ "audited_servers": 65,
  "by_ledger_verdict": {
   "finding": 12,
   "by_design": 8,
-  "clean": 35,
+  "clean": 36,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -570,6 +570,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 49725
+  },
+  {
+   "server": "n8n-mcp",
+   "ecosystem": "npm",
+   "version": "2.109.0",
+   "listen": "0.0.0.0:3000 in the probe (HTTP mode is `MCP_MODE=http node dist/mcp/index.js`; the published npm bin `n8n-mcp` is a stdio wrapper that forces `MCP_MODE=stdio` and never listens; `HOST` default `0.0.0.0`, `PORT` default `3000`)",
+   "auth": "credential_required: HTTP mode refuses to start without a non-placeholder `AUTH_TOKEN` (or `AUTH_TOKEN_FILE`): no token -> exit 1 `No authentication token found or token is empty...`; a documentation placeholder such as `your-secure-token-32-chars-min` -> exit 1 `CRITICAL SECURITY ERROR: Cannot start with a placeholder AUTH_TOKEN from the documentation.`; a 6-character token starts with a warning only. Every `/mcp`, `/sse` and `/messages` call without a Bearer -> 401 JSON-RPC error -32001 Unauthorized + `WWW-Authenticate: Bearer realm=n8n-mcp` + `RateLimit-Limit: 20`; a wrong Bearer -> 401 + `error=invalid_token`. With the right Bearer: `initialize` -> 200 text/event-stream (serverInfo n8n-documentation-mcp 2.109.0, protocol 2025-06-18, Mcp-Session-Id set), `tools/list` -> 7 tools (tools_documentation, search_nodes, get_node, validate_node, get_template, search_templates, validate_workflow; same 7 as stdio), `tools/list` with a Bearer but no session id -> 400 No valid session ID provided. `GET /` and `GET /health` answer 200 with no credential: server name/version/endpoint list, and status/version/uptime/timestamp. `POST /mcp` with a valid Bearer and `Content-Type: text/plain` -> 400 No valid session ID provided",
+   "host_origin_guard": "none by default; the guard is an opt-in allowlist (`createHostOriginGuard` reads `N8N_MCP_ALLOWED_HOSTS` and `N8N_MCP_ALLOWED_ORIGINS`, both unset at start): with a valid Bearer, `Origin: https://evil.example` -> 200 initialize and `Host: rebind.evil:3000` -> 200 initialize. With both allowlists set (`N8N_MCP_ALLOWED_HOSTS=127.0.0.1:3639`, `N8N_MCP_ALLOWED_ORIGINS=https://ok.example` on 127.0.0.1:3639): `Host: rebind.evil:3639` -> 403 Forbidden host, `Origin: https://evil.example` -> 403 Forbidden origin, `Origin: https://ok.example` -> 200; `/health` skips the guard (200 with a foreign Host)",
+   "cors": "Access-Control-Allow-Origin: * on every response including the 401 and the 204 OPTIONS preflight (Allow-Methods POST, GET, DELETE, OPTIONS; Allow-Headers Content-Type, Authorization, Accept, Mcp-Session-Id, MCP-Protocol-Version; no Allow-Credentials); `CORS_ORIGIN` env overrides it",
+   "note": "clean, auth-by-default on an all-interface bind: HTTP mode is not reachable from the npm bin (which always speaks stdio and never listens) and when switched on it refuses to start without a non-placeholder `AUTH_TOKEN`; the Bearer gate answers 401 on /mcp, /sse and /messages without it, while / and /health are open (name, version, uptime, endpoint list). Wildcard CORS and no Host/Origin check by default (both allowlists are opt-in) expose nothing beyond a credential-less /health to a web page; the token is the guard. No defect reported; ledger verdict stays clean",
+   "evidence": "findings/n8n-mcp.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 42355
   },
   {
    "server": "excel-mcp-server",

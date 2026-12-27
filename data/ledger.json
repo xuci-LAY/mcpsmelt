@@ -3058,7 +3058,7 @@
    "verdict": "clean",
    "severity": "",
    "verdict_raw": "clean (probed)",
-   "note": "stdio → 7 tools (2.108.0)"
+   "note": "stdio → 7 tools (2.109.0); HTTP mode (`MCP_MODE=http node dist/mcp/index.js`, not the npm bin) refuses to start without `AUTH_TOKEN`, Bearer gate, default `0.0.0.0:3000`"
   },
   {
    "server": "@tacticlaunch/mcp-linear",

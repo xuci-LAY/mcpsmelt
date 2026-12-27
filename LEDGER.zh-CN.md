@@ -315,7 +315,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@metamask/device-mcp` | 73,203 | 29 | clean（已探针） | stdio → 29 工具 |
 | `@letoribo/mcp-graphql-enhanced` | 59,747 | 3 | not a finding（按设计） | 探针命中：`introspect-schema` 抓了回环 URL（`net.ssrf_localhost`）——GraphQL 客户端，职责就是内省/查询传入的 endpoint URL（localhost endpoint 是文档里的开发场景；mutation 默认关闭）。显式 opt-in 的 `ENABLE_HTTP=true` 模式是护栏样本：绑 `127.0.0.1:6274`，外来 `Host`/`Origin` → `403`，外来预检 → `403`；设 `PORT` 时绑 `0.0.0.0` 并打印无鉴权警告（已在文档写明）（`findings/mcp-graphql-enhanced.transport.txt`） |
 | `mcp-vision-server` | 46,926 | — | needs credentials（未测） | `Fatal error: 缺少配置项 apiBaseUrl`——要配置视觉模型 endpoint |
-| `n8n-mcp` | 42,355 | 7 | clean（已探针） | stdio → 7 工具（2.108.0） |
+| `n8n-mcp` | 42,355 | 7 | clean（已探针） | stdio → 7 工具（2.109.0）；HTTP 模式（`MCP_MODE=http node dist/mcp/index.js`，不是 npm bin）缺 `AUTH_TOKEN` 拒绝启动，Bearer 门，默认 `0.0.0.0:3000` |
 | `@tacticlaunch/mcp-linear` | 36,900 | — | clean（已探针） | 仅需占位凭据 `LINEAR_API_TOKEN`（dummy）即可握手 → 198 工具
 | `resend-mcp` | 36,671 | — | not a finding（按设计） | 探针命中：`create-contact-import` 抓了回环 URL（`net.ssrf_localhost`）——批量导入联系人工具，允许通过 `url` 传 CSV，职责所在；其余探针干净（145 工具，占位 `RESEND_API_KEY` 握手）
 | `@google-cloud/cloud-run-mcp` | 25,516 | 8 | clean（已探针） | stdio → 8 工具（1.0.0）；不需要 gcloud 认证即可启动 |

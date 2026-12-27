@@ -1,0 +1,49 @@
+n8n-mcp 2.109.0 (npm, 42,355/wk on the ledger row; npm downloads API last-week 47,716 for 2026-12-20..26) — transport probe, 2026-12-28 02:30–02:40 CST, VM IP 169.254.115.161
+Upstream: no issue filed (result is clean; no defect).
+Install: mkdir -p /tmp/c221/n8ninst && cd /tmp/c221/n8ninst && npm install n8n-mcp@2.109.0 --no-audit --no-fund   (151 packages, 15 s, 176 MB; tarball dist/mcp/stdio-wrapper.js, dist/mcp/index.js, dist/http-server-single-session.js, dist/http-server.js, dist/utils/http-hardening.js, data/nodes.db)
+Ledger row (csv L305): `n8n-mcp` (npm) | 42,355/wk | 7 tools | clean (probed) — verdict unchanged; note now says 2.109.0 and mentions HTTP mode.
+Two ways to run:
+  - npm bin `n8n-mcp` (= dist/mcp/stdio-wrapper.js): sets process.env.MCP_MODE='stdio' unconditionally, then N8NDocumentationMCPServer.run() — stdio only, never listens.
+  - HTTP mode: `MCP_MODE=http node dist/mcp/index.js` (dist/mcp/index.js mode !== 'stdio' branch -> SingleSessionHTTPServer.start(); USE_FIXED_HTTP=true is the deprecated startFixedHTTPServer). Not reachable via the published bin; the tarball ships no docs/ and README does not mention it (docs/HTTP_DEPLOYMENT.md is repo-only).
+
+STATIC (dist/utils/http-hardening.js, dist/http-server-single-session.js, dist/mcp/index.js):
+- loadAuthToken(): AUTH_TOKEN or AUTH_TOKEN_FILE. Missing/empty -> throw, main() logs `No authentication token found or token is empty. Set AUTH_TOKEN environment variable or AUTH_TOKEN_FILE pointing to a file containing the token.` and exits 1. isPlaceholderAuthToken(): 21 documented sample tokens plus `<...>` -> `CRITICAL SECURITY ERROR: Cannot start with a placeholder AUTH_TOKEN from the documentation. Generate secure token: openssl rand -base64 32` -> exit 1. Token shorter than 32 chars: warning only (`AUTH_TOKEN should be at least 32 characters for security`).
+- HOST = process.env.HOST || '0.0.0.0'; PORT = parseInt(process.env.PORT || '3000'); app.listen(port, host).
+- CORS middleware: `const allowedOrigin = process.env.CORS_ORIGIN || '*'; res.setHeader('Access-Control-Allow-Origin', allowedOrigin); ... Allow-Headers Content-Type, Authorization, Accept, Mcp-Session-Id, MCP-Protocol-Version`. Runs after createHostOriginGuard().
+- createHostOriginGuard(env=process.env): allowlists N8N_MCP_ALLOWED_HOSTS and N8N_MCP_ALLOWED_ORIGINS (comma lists, lowercased, origins normalised via new URL); both unset -> the middleware is a pass-through (except it always skips /health). Not set by default anywhere in the package.
+- Routes: / (200), /health (200), /mcp GET/POST/DELETE, /sse GET, /messages POST; all of /mcp, /sse, /messages sit behind authLimiter + Bearer check; no auth option other than the static AUTH_TOKEN (no OAuth discovery document).
+
+PROBE A — npm bin `n8n-mcp` (cwd node_modules/n8n-mcp, no args, no creds)
+- stdio initialize in 0.3 s -> serverInfo {"name":"n8n-documentation-mcp","version":"2.109.0"}, protocolVersion 2025-06-18, capabilities tools/resources.
+- tools/list -> 7 tools: tools_documentation, search_nodes, get_node, validate_node, get_template, search_templates, validate_workflow.
+- `ss -ltnp` filtered by child pid: no listening socket. stdin EOF -> exit 0. stderr carries a telemetry/privacy banner (cosmetic).
+
+PROBE B — HTTP mode startup gate (`MCP_MODE=http node dist/mcp/index.js`, cwd node_modules/n8n-mcp)
+- no AUTH_TOKEN: rc=1 in 0.3 s, stderr `No authentication token found or token is empty. Set AUTH_TOKEN environment variable or AUTH_TOKEN_FILE ...`
+- AUTH_TOKEN=your-secure-token-32-chars-min (documented placeholder): rc=1, `CRITICAL SECURITY ERROR: Cannot start with a placeholder AUTH_TOKEN from the documentation.`
+- AUTH_TOKEN=abc123 (6 chars): starts and listens after the short-token warning (`AUTH_TOKEN should be at least 32 characters for security`) — warning only.
+
+PROBE C — HTTP mode, default HOST/PORT, AUTH_TOKEN=probe-a1b2...46 chars
+- LISTEN 0.0.0.0:3000 (ss: node pid, 0.0.0.0:3000).
+- GET / (no auth) -> 200, body: {"name":"n8n Documentation MCP Server","version":"2.109.0",...endpoints...}; headers Access-Control-Allow-Origin: *, Access-Control-Allow-Methods: POST, GET, DELETE, OPTIONS, Access-Control-Allow-Headers: Content-Type, Authorization, Accept, Mcp-Session-Id, MCP-Protocol-Version.
+- GET /health (no auth) -> 200 {"status":"ok","version":"2.109.0","uptime":0,"timestamp":...}; same ACAO: * headers.
+- GET /mcp (no auth) -> 401, WWW-Authenticate: Bearer realm="n8n-mcp", RateLimit-Limit: 20, body {"jsonrpc":"2.0","error":{"code":-32001,"message":"Unauthorized"},"id":null}, ACAO: *.
+- POST /mcp initialize, no auth -> 401, same headers/body.
+- POST /mcp initialize, Bearer wrong-zzzz... -> 401, WWW-Authenticate: Bearer realm="n8n-mcp", error="invalid_token", error_description="Invalid bearer token".
+- POST /mcp initialize, Bearer right -> 200 text/event-stream, mcp-session-id set; serverInfo n8n-documentation-mcp 2.109.0, protocol 2025-06-18; after notifications/initialized, tools/list -> 7 tools (tools_documentation, search_nodes, get_node, validate_node, get_template, search_templates, validate_workflow).
+- POST /mcp initialize, Bearer right + Origin: https://evil.example -> 200 SSE, session set (no Origin check).
+- POST /mcp initialize, Bearer right + Host: rebind.evil:3000 -> 200 SSE, session set (no Host check).
+- POST /mcp initialize, Bearer right + Content-Type: text/plain -> 400 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Bad Request: No valid session ID provided and not an initialize request"},"id":null} (body not parsed; no JSON-RPC answer).
+- POST /mcp tools/list, Bearer right, no session id -> 400 No valid session ID provided and not an initialize request.
+- OPTIONS /mcp preflight (Origin: https://evil.example; Access-Control-Request-Method: POST; Access-Control-Request-Headers: authorization,content-type,mcp-protocol-version) -> 204 with ACAO: *, Allow-Methods POST, GET, DELETE, OPTIONS, Allow-Headers ... (no Allow-Credentials).
+- GET /sse (no auth) -> 401 Unauthorized + WWW-Authenticate: Bearer realm="n8n-mcp".
+
+PROBE D — allowlists on (`HOST=127.0.0.1 PORT=3639 N8N_MCP_ALLOWED_HOSTS=127.0.0.1:3639 N8N_MCP_ALLOWED_ORIGINS=https://ok.example`, same token)
+- LISTEN 127.0.0.1:3639.
+- POST /mcp initialize, Bearer right, Host: rebind.evil:3639 -> 403 {"error":"Forbidden host"}.
+- POST /mcp initialize, Bearer right, Origin: https://evil.example -> 403 {"error":"Forbidden origin"}.
+- POST /mcp initialize, Bearer right, Origin: https://ok.example -> 200.
+- GET /health with Host: rebind.evil:3639 -> 200 (the guard skips /health before checking hosts).
+- No leftover listeners after SIGTERM (3000 and 3639 both released).
+
+VERDICT: clean (ledger verdict unchanged; clean, not reported). HTTP mode is opt-in and not reachable from the npm bin (which forces stdio); when switched on it refuses to start without a non-placeholder AUTH_TOKEN, binds 0.0.0.0:3000 by default, and gates every /mcp, /sse and /messages call behind that Bearer (401 + WWW-Authenticate without it, 401 invalid_token with a wrong one; 7 tools only with it). / and /health are open without a token (name, version, uptime, endpoint list). Wildcard CORS (ACAO: * including 401 and the 204 preflight) and no Host/Origin check by default (both allowlists opt-in; when set they 403 foreign Host/Origin) expose nothing beyond credential-less /health to a web page, because the token is demanded in an Authorization header the page cannot get. Note: the documented sample tokens are refused, a <32-char token only warns.

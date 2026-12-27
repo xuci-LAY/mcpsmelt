@@ -317,7 +317,7 @@ loopback SSRF · canary leak.
 | `@metamask/device-mcp` | 73,203 | 29 | clean (probed) | stdio → 29 tools |
 | `@letoribo/mcp-graphql-enhanced` | 59,747 | 3 | not a finding (by design) | probe fired: `introspect-schema` fetched a loopback URL (`net.ssrf_localhost`) — a GraphQL client whose job is to introspect/query the endpoint URL it is handed (localhost endpoints are the documented dev case; mutations off by default). Its opt-in `ENABLE_HTTP=true` mode is a guardrail sample: binds `127.0.0.1:6274`, foreign `Host`/`Origin` → `403`, foreign preflight → `403`; with `PORT` set it binds `0.0.0.0` and prints a no-auth warning (documented) (`findings/mcp-graphql-enhanced.transport.txt`) |
 | `mcp-vision-server` | 46,926 | — | needs credentials (not tested) | `Fatal error: 缺少配置项 apiBaseUrl` — needs a vision endpoint URL |
-| `n8n-mcp` | 42,355 | 7 | clean (probed) | stdio → 7 tools (2.108.0) |
+| `n8n-mcp` | 42,355 | 7 | clean (probed) | stdio → 7 tools (2.109.0); HTTP mode (`MCP_MODE=http node dist/mcp/index.js`, not the npm bin) refuses to start without `AUTH_TOKEN`, Bearer gate, default `0.0.0.0:3000` |
 | `@tacticlaunch/mcp-linear` | 36,900 | — | clean (probed) | handshakes with a dummy `LINEAR_API_TOKEN` → 198 tools
 | `resend-mcp` | 36,671 | — | not a finding (by design) | probe fired: `create-contact-import` fetched a loopback URL (`net.ssrf_localhost`) — bulk contact import accepts a CSV via `url`, so fetching it is its job; handshakes with a dummy `RESEND_API_KEY` (145 tools)
 | `@google-cloud/cloud-run-mcp` | 25,516 | 8 | clean (probed) | stdio → 8 tools (1.0.0); starts without gcloud auth |
