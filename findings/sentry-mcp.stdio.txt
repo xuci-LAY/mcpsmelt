@@ -1,0 +1,25 @@
+# @sentry/mcp-server 4.9.0 (npm) — stdio-only check, 2026-12-28 (shift 229)
+# install: npm i @sentry/mcp-server@4.9.0 (in /tmp/c229/i); bin `sentry-mcp` -> dist/sentry-mcp.cjs
+#   (single-file esbuild bundle, 4,150,215 bytes, no runtime dependencies, engines node >=22.15, repo getsentry/toolkit)
+# ledger: existing row (L64) `@sentry/mcp-server` 239,649/week, tools "—", `needs credentials (not tested)`
+#   api.npmjs.org last-week 2026-12-20..26 = 209,925
+# static:
+#   grep of dist/sentry-mcp.cjs: StdioServerTransport x2; 0 hits for streamable-http / streamableHttp / StreamableHTTP /
+#   --transport / --port / 0.0.0.0 / createServer(. package.json description: "Sentry MCP server over stdio".
+#   mcp --help: "Serve the Sentry MCP tools over stdio" — flags are --org/--project/--skills/--all-skills/--disable-skills/
+#   --experimental/--agent-provider/--openai-base-url/--openai-model/--anthropic-base-url/--anthropic-model/--mcp-url;
+#   `--mcp-url` is "MCP server URL reported in telemetry", not a listen address. No transport/host/port flag, no HTTP server.
+# dynamic (node 22.24.0, HOME=/tmp/c229/home):
+#   no auth: exit 10, stderr `Error: Not authenticated. Run 'sentry-mcp auth login' first.`
+#   SENTRY_AUTH_TOKEN=sntryu_dummy000... (fake): 0.47 s -> initialize -> serverInfo {"name":"Sentry MCP","title":"Sentry",
+#     "version":"4.9.0","websiteUrl":"https://mcp.sentry.dev"}, protocolVersion 2025-06-18,
+#     capabilities {tools:{listChanged:false}, resources:{listChanged:false}}
+#   tools/list -> 86 tools (whoami, find_organizations, find_projects, get_issue_details, create_dashboard, create_alert_rule, ...)
+#   `sentry-mcp mcp` subcommand behaves identically (0.46 s, 86 tools); README says starting the server is the default and `mcp` is the same.
+#   ss -ltnp filtered on server pid (no children) -> 0 listening sockets; ss -lxnp -> 0 unix sockets
+#   stdin EOF -> exit code 0
+#   stderr: `WARN No LLM API key found (OPENAI_API_KEY, ANTHROPIC_API_KEY, or OPENROUTER_API_KEY). AI-powered search tools will be unavailable.`
+#   unknown flags: `--transport streamable-http` -> exit 252 `No flag registered for --transport`;
+#                  `--port 3001` -> exit 252 `No flag registered for --port, did you mean --project?`
+# verdict: stdio-only; no port opened, so not a transport_surface row (added to NOTES/npm-long-tail-is-stdio.md).
+#   ledger verdict stays `needs credentials` (a real token is needed for tools/call; the dummy token only starts the process).

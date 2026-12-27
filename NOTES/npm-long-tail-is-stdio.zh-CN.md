@@ -1,13 +1,13 @@
-# npm 长尾是 stdio：14 个高下载 server，0 个 HTTP 监听
+# npm 长尾是 stdio：15 个高下载 server，0 个 HTTP 监听
 
-**结论。** 14 个周下载量 1.5 万以上、账本里已有行的独立 npm MCP server，交付包里都没有 HTTP 监听器。
+**结论。** 15 个周下载量 1.5 万以上、账本里已有行的独立 npm MCP server，交付包里都没有 HTTP 监听器。
 它们不在 `transport_surface.py` 里，因为除了 stdio 没有别的传输面可探。
 
 **方法（2026-12-27）。** 每个包 `npm pack <pkg>`，解包，再在交付的 `.js`/`.mjs` 里 grep 服务端
 HTTP 传输符号——`StreamableHTTPServerTransport`、`SSEServerTransport`、
 `WebStandardStreamableHTTPServerTransport`、`express(`、`http.createServer`、`.listen(`——
 并另外 grep stdio 传输构造器（`StdioServerTransport`、`StdioTransport`、`serveStdio`）。
-14 个包都有 `bin` 入口。最后三行（`tavily-mcp`、`exa-mcp-server`、`chrome-devtools-mcp`）于 2026-12-28 补做运行时复核（npm 安装、stdio `initialize` + `tools/list`、`ss -ltnp` 0 监听、stdin EOF 退出码 0；证据 `findings/tavily-mcp.stdio.txt`、`findings/exa-mcp-server.stdio.txt`、`findings/chrome-devtools-mcp.stdio.txt`）。`chrome-devtools-mcp` 的 `daemon/daemon.js` 里确有 `node:net` 的 `createServer(...).listen({path: socketPath})`，但那是只给它另一个 `chrome-devtools` CLI 入口用的 **unix socket** daemon；MCP 入口（`chrome-devtools-mcp-main.js`）只引入 `StdioServerTransport`，`--transport/--port/--host` 会被判为未知参数。周下载量同日取自 `api.npmjs.org/downloads/point/last-week/<pkg>`。
+所有包都有 `bin` 入口。最后四行（`tavily-mcp`、`exa-mcp-server`、`chrome-devtools-mcp`、`@sentry/mcp-server`）于 2026-12-28 补做运行时复核（npm 安装、stdio `initialize` + `tools/list`、`ss -ltnp` 0 监听、stdin EOF 退出码 0；证据 `findings/tavily-mcp.stdio.txt`、`findings/exa-mcp-server.stdio.txt`、`findings/chrome-devtools-mcp.stdio.txt`、`findings/sentry-mcp.stdio.txt`）。`@sentry/mcp-server` 是 4.15 MB 单文件 bundle，唯一的传输构造器是 `StdioServerTransport`，`mcp --help` 写着 "Serve the Sentry MCP tools over stdio"，`--transport`/`--port` 被拒（退出码 252 `No flag registered for --transport`）；给一个假 `SENTRY_AUTH_TOKEN` 后 0.47 秒应答 `initialize`（`Sentry MCP` 4.9.0，86 个工具），0 监听；完全不给 token 则退出码 10 `Not authenticated`。它的 `--mcp-url` 只是遥测上报用的 URL。`chrome-devtools-mcp` 的 `daemon/daemon.js` 里确有 `node:net` 的 `createServer(...).listen({path: socketPath})`，但那是只给它另一个 `chrome-devtools` CLI 入口用的 **unix socket** daemon；MCP 入口（`chrome-devtools-mcp-main.js`）只引入 `StdioServerTransport`，`--transport/--port/--host` 会被判为未知参数。周下载量同日取自 `api.npmjs.org/downloads/point/last-week/<pkg>`。
 这是对已发布 tarball 的静态筛查，不是运行时探测。
 
 | 包 | 版本 | 周下载 | 找到的 stdio 构造器 | 账本判词 |
@@ -16,6 +16,7 @@ HTTP 传输符号——`StreamableHTTPServerTransport`、`SSEServerTransport`、
 | `@processon/mcp-server-processon-node` | 1.0.10 | 1,830,780 | `StdioServerTransport` | clean（已探） |
 | `@volcengine/kickart-open-mcp` | 1.3.0 | 355,922 | `StdioServerTransport` | clean（已探） |
 | `@pandacss/mcp` | 2.8.0 | 242,684 | `StdioServerTransport` | clean（已探） |
+| `@sentry/mcp-server` | 4.9.0 | 209,925 | `StdioServerTransport` | 需凭据（已实测；假 token 可起 86 个工具） |
 | `@netlify/mcp` | 1.23.0 | 156,910 | `serveStdio` | clean（已探） |
 | `@flightradar24/fr24api-mcp` | 1.0.2 | 111,267 | `StdioServerTransport` | 需凭据 |
 | `@azure-devops/mcp` | 2.11.1 | 110,660 | `StdioServerTransport` | clean（已探） |
@@ -27,7 +28,7 @@ HTTP 传输符号——`StreamableHTTPServerTransport`、`SSEServerTransport`、
 | `tavily-mcp` | 0.2.22 | 24,332 | `StdioServerTransport` | clean（已探） |
 | `exa-mcp-server` | 3.7.0 | 23,594 | `StdioServerTransport` | clean（已探） |
 
-14 个包，**合计 6,121,781 次/周**，0 个 HTTP 监听。其中 3 个
+15 个包，**合计 6,331,706 次/周**，0 个 HTTP 监听。其中 3 个
 （`@volcengine/kickart-open-mcp`、`@netlify/mcp`、`@kubb/mcp`）账本里早先已标过 "stdio only"，
 这轮从 tarball 复核并补了版本号。
 
@@ -44,5 +45,5 @@ dsh-cua-mcp 交付的是供嵌入的 stdio 传输。没人把它们当监听 ser
 也就没有重绑定和 Origin 可以写错。
 
 **说明。** 对已发布 tarball 的静态 grep，间接构造的监听器可能漏；后续版本可能加 HTTP。
-版本与下载量为 2026-12-27 快照（最后三行为 2026-12-28；`chrome-devtools-mcp` 取自 api.npmjs.org 为 2,973,155/周，其账本行写的是 3,710,601/周）。`@unleash/mcp`（8,968/周）因拉到的 tarball（`0.5.0`）
+版本与下载量为 2026-12-27 快照（最后四行为 2026-12-28；`chrome-devtools-mcp` 取自 api.npmjs.org 为 2,973,155/周，其账本行写的是 3,710,601/周；`@sentry/mcp-server` 取自 api.npmjs.org 为 209,925/周，其账本行写的是 239,649/周）。`@unleash/mcp`（8,968/周）因拉到的 tarball（`0.5.0`）
 与 latest dist-tag（`0.6.7`）不一致被排除。
