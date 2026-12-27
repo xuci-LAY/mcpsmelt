@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 40,
+ "audited_servers": 41,
  "by_ledger_verdict": {
   "finding": 9,
   "by_design": 8,
-  "clean": 14,
+  "clean": 15,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -374,6 +374,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 128874
+  },
+  {
+   "server": "@softeria/ms-365-mcp-server",
+   "ecosystem": "npm",
+   "version": "0.208.1",
+   "listen": "*:3409 in the probe (`--http [address]` is opt-in, default transport stdio; the host-less form `--http 3409` — the documented default for the argument, 'Default: all interfaces on port 3000' — calls app.listen(port) with no hostname and logs `Server listening on all interfaces ([::]:3409)` with no warning; `--http 127.0.0.1:3410` -> `127.0.0.1:3410` only, non-loopback IP 169.254.114.59:3410 connection refused; `--http 0.0.0.0:3411` -> `0.0.0.0:3411`",
+   "auth": "credential_required (presence check only: POST /mcp with no Authorization -> 401 + `WWW-Authenticate: Bearer resource_metadata=\"http://127.0.0.1:3409/.well-known/oauth-protected-resource\"`; any non-JWT bearer string passes the middleware — `Bearer bogus` -> 200 initialize (Microsoft365MCP 0.208.1, protocol 2025-06-18) and tools/list 196 tools, 0 empty descriptions — and the first data call is refused by Microsoft Graph, wrapped into a 401 challenge (WWW-Authenticate `The access token was rejected by Microsoft Graph`; body is a JSON-RPC result with `_meta.http_status` 401 / `InvalidAuthenticationToken`); a 3-part JWT with exp in the past -> 401 `The access token has expired`; OPTIONS /mcp -> 200 before the auth check; /.well-known/oauth-authorization-server, /.well-known/oauth-protected-resource, /health and / are unauthenticated 200, GET /mcp -> 405",
+   "host_origin_guard": "none on the documented default (all-interface bind): Host rebind.evil.example:3409 -> 200 on /health and 401 from the auth middleware on /mcp without a token, Origin http://evil.example -> 200 on /health and 200 initialize with any bearer string, and via the non-loopback IP 169.254.114.59:3409 -> 200 initialize (same on `--http 0.0.0.0:3411`); guard present only when --http names an explicit loopback host (`--http 127.0.0.1:3410`, isLoopbackOnlyHttp()): Host rebind.evil.example:3410 / 127.0.0.1.evil.example:3410 -> 403 `Invalid Host: ...`, Origin http://evil.example / http://localhost.evil.example / null -> 403 `Invalid Origin: ...` (also on OPTIONS, before the CORS middleware), loopback Origin and Host -> 200",
+   "cors": "Access-Control-Allow-Origin: http://localhost:3000 (hard-coded default, MS365_MCP_CORS_ORIGIN overrides) on every response in every bind mode (200 initialize, 401, 405, OPTIONS), never `*` and never the caller's Origin; Allow-Methods GET, POST, PUT, DELETE, OPTIONS; Allow-Headers include Authorization, mcp-protocol-version, mcp-method, mcp-name; OPTIONS /mcp -> 200 OK sent before auth and before rate limit; no Allow-Credentials; helmet headers (HSTS, X-Content-Type-Options, X-Frame-Options SAMEORIGIN, CORP same-origin) on every response; /register -> 400 (DCR off by default), /authorize -> 302 to login.microsoftonline.com, /token with a bogus code -> 400 invalid_grant",
+   "note": "clean: HTTP is opt-in and every /mcp request needs an Authorization bearer header (401 + WWW-Authenticate resource_metadata otherwise); the token is only checked when Microsoft Graph answers, so any bearer string gets initialize and tools/list, and the first data call is turned into a 401 challenge. The Host allowlist and the loopback Origin allowlist are attached only when --http names a loopback host; the documented default (`--http 3000`) binds all interfaces with no warning and skips both, but /mcp still requires a bearer header and CORS is a fixed origin (not *). Ledger verdict stays clean.",
+   "evidence": "findings/ms-365-mcp-server.transport.txt, findings/ms-365-mcp-server.guard.py",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 110250
   },
   {
    "server": "dbt-mcp",

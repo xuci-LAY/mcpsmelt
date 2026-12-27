@@ -1,0 +1,117 @@
+== ms-365-mcp-server 0.208.1 transport probe
+date: 2026-12-27 10:35 +08  host: vefaas-u9uesfsh-k3n27damvb-dco7h9g0lnfj8dbgn3e0-sandbox  non-loopback IP: 169.254.114.59
+
+=== A. --http 3409  (no host: documented default 'all interfaces on port 3000') ===
+listen: LISTEN 0      511                *:3409             *:*
+log: 2026-12-27 10:35:21 INFO: Account routing disabled: requests use the OAuth bearer [REDACTED], so the "account" parameter is not injected into tool schemas
+log: 2026-12-27 10:35:21 INFO: Secrets Check:
+log: 2026-12-27 10:35:21 INFO: Server listening on all interfaces ([::]:3409)
+log: 2026-12-27 10:35:21 INFO:   - MCP endpoint: http://localhost:3409/mcp
+log: 2026-12-27 10:35:21 INFO:   - OAuth endpoints: http://localhost:3409/auth/*
+log: 2026-12-27 10:35:21 INFO:   - OAuth discovery: http://localhost:3409/.well-known/oauth-authorization-server
+GET / -> 200 OK [35 bytes]
+    hdr: access-control-allow-origin=http://localhost:3000; access-control-allow-methods=GET, POST, PUT, DELETE, OPTIONS; access-control-allow-headers=Origin, X-Requested-With, Content-Type, Accept, Authorization, mcp-protocol-version, mcp-method, mcp-name; strict-transport-security=max-age=31536000; includeSubDomains; preload; x-content-type-options=nosniff; x-frame-options=SAMEORIGIN; cross-origin-resource-policy=same-origin; content-type=text/html; charset=utf-8
+    body: Microsoft 365 MCP Server is running
+GET /health -> 200 OK [85 bytes]
+    hdr: access-control-allow-origin=http://localhost:3000; access-control-allow-methods=GET, POST, PUT, DELETE, OPTIONS; access-control-allow-headers=Origin, X-Requested-With, Content-Type, Accept, Authorization, mcp-protocol-version, mcp-method, mcp-name; strict-transport-security=max-age=31536000; includeSubDomains; preload; x-content-type-options=nosniff; x-frame-options=SAMEORIGIN; cross-origin-resource-policy=same-origin; content-type=application/json; charset=utf-8
+    body: {"status":"ok","version":"0.208.1","credentialCheck":{"ok":null,"verdict":"not run"}}
+GET /.well-known/oauth-authorization-server -> 200 keys=['issuer', 'authorization_endpoint', 'token_endpoint', 'response_types_supported', 'response_modes_supported', 'grant_types_supported', 'token_endpoint_auth_methods_supported', 'code_challenge_methods_supported', 'scopes_supported', 'client_id_metadata_document_supported']
+    issuer=http://127.0.0.1:3409 authorization_endpoint=http://127.0.0.1:3409/authorize token_endpoint=http://127.0.0.1:3409/token registration_endpoint=None
+    scopes_supported=['Calendars.ReadWrite', 'Contacts.ReadWrite', 'Files.ReadWrite', 'Mail.ReadWrite', 'Mail.Send', 'MailboxSettings.Read', 'MailboxSettings.ReadWrite', 'Notes.Create']
+GET /.well-known/oauth-protected-resource -> 200 {"resource": "http://127.0.0.1:3409/mcp", "authorization_servers": ["http://127.0.0.1:3409"], "scopes_supported": ["Calendars.ReadWrite", "Contacts.ReadWrite", "Files.ReadWrite", "Mail.ReadWrite", "Mail.Send", "MailboxSettings.Read", "MailboxSettings.ReadWrite", "Notes.Create", "Notes.Read", "Notes.ReadWrite", "Tasks.ReadWrite", "User.Read", "User.ReadWrite"
+GET /mcp -> 405 Method Not Allowed [83 bytes]
+    hdr: access-control-allow-origin=http://localhost:3000; access-control-allow-methods=GET, POST, PUT, DELETE, OPTIONS; access-control-allow-headers=Origin, X-Requested-With, Content-Type, Accept, Authorization, mcp-protocol-version, mcp-method, mcp-name; ratelimit=limit=120, remaining=119, reset=60; ratelimit-policy=120;w=60; strict-transport-security=max-age=31536000; includeSubDomains; preload; x-content-type-options=nosniff; x-frame-options=SAMEORIGIN; cross-origin-resource-policy=same-origin; content-type=application/json; charset=utf-8
+    body: {"jsonrpc":"2.0","error":{"code":-32000,"message":"Method not allowed."},"id":null}
+OPTIONS /mcp (Origin http://evil.example, ACRM POST, ACRH authorization,content-type) -> 200 OK [2 bytes]
+    hdr: access-control-allow-origin=http://localhost:3000; access-control-allow-methods=GET, POST, PUT, DELETE, OPTIONS; access-control-allow-headers=Origin, X-Requested-With, Content-Type, Accept, Authorization, mcp-protocol-version, mcp-method, mcp-name; strict-transport-security=max-age=31536000; includeSubDomains; preload; x-content-type-options=nosniff; x-frame-options=SAMEORIGIN; cross-origin-resource-policy=same-origin; content-type=text/plain; charset=utf-8
+    body: OK
+POST /mcp no Authorization -> 401 Unauthorized [89 bytes]
+    hdr: www-authenticate=Bearer resource_metadata="http://127.0.0.1:3409/.well-known/oauth-protected-resource", error="invalid_token", error_description="Missing or malformed Authorization header"; access-control-allow-origin=http://localhost:3000; access-control-allow-methods=GET, POST, PUT, DELETE, OPTIONS; access-control-allow-headers=Origin, X-Requested-With, Content-Type, Accept, Authorization, mcp-protocol-version, mcp-method, mcp-name; ratelimit=limit=120, remaining=118, reset=60; ratelimit-policy=120;w=60; strict-transport-security=max-age=31536000; includeSubDomains; preload; x-content-type-options=nosniff; x-frame-options=SAMEORIGIN; cross-origin-resource-policy=same-origin; content-type=application/json; charset=utf-8
+    body: {"error":"invalid_token","error_description":"Missing or malformed Authorization header"}
+POST /mcp no Authorization, Origin http://evil.example -> 401 Unauthorized [89 bytes]
+    hdr: www-authenticate=Bearer resource_metadata="http://127.0.0.1:3409/.well-known/oauth-protected-resource", error="invalid_token", error_description="Missing or malformed Authorization header"; access-control-allow-origin=http://localhost:3000; access-control-allow-methods=GET, POST, PUT, DELETE, OPTIONS; access-control-allow-headers=Origin, X-Requested-With, Content-Type, Accept, Authorization, mcp-protocol-version, mcp-method, mcp-name; ratelimit=limit=120, remaining=117, reset=60; ratelimit-policy=120;w=60; strict-transport-security=max-age=31536000; includeSubDomains; preload; x-content-type-options=nosniff; x-frame-options=SAMEORIGIN; cross-origin-resource-policy=same-origin; content-type=application/json; charset=utf-8
+    body: {"error":"invalid_token","error_description":"Missing or malformed Authorization header"}
+POST /mcp no Authorization, Host rebind.evil.example:3409 -> 401 Unauthorized [89 bytes]
+    hdr: www-authenticate=Bearer resource_metadata="http://rebind.evil.example:3409/.well-known/oauth-protected-resource", error="invalid_token", error_description="Missing or malformed Authorization header"; access-control-allow-origin=http://localhost:3000; access-control-allow-methods=GET, POST, PUT, DELETE, OPTIONS; access-control-allow-headers=Origin, X-Requested-With, Content-Type, Accept, Authorization, mcp-protocol-version, mcp-method, mcp-name; ratelimit=limit=120, remaining=116, reset=60; ratelimit-policy=120;w=60; strict-transport-security=max-age=31536000; includeSubDomains; preload; x-content-type-options=nosniff; x-frame-options=SAMEORIGIN; cross-origin-resource-policy=same-origin; content-type=application/json; charset=utf-8
+    body: {"error":"invalid_token","error_description":"Missing or malformed Authorization header"}
+-- presence check: any non-JWT bearer string passes the middleware --
+POST /mcp Bearer bogus -> 200 OK [2215 bytes]
+    hdr: access-control-allow-origin=http://localhost:3000; access-control-allow-methods=GET, POST, PUT, DELETE, OPTIONS; access-control-allow-headers=Origin, X-Requested-With, Content-Type, Accept, Authorization, mcp-protocol-version, mcp-method, mcp-name; ratelimit=limit=120, remaining=115, reset=60; ratelimit-policy=120;w=60; strict-transport-security=max-age=31536000; includeSubDomains; preload; x-content-type-options=nosniff; x-frame-options=SAMEORIGIN; cross-origin-resource-policy=same-origin; content-type=application/json
+    body: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":false}},"serverInfo":{"name":"Microsoft365MCP","version":"0.208.1"},"instructions":"Microsoft 365 MCP exposes Microsoft
+POST /mcp Bearer bogus + Origin http://evil.example -> 200 ACAO=http://localhost:3000 serverInfo={"name": "Microsoft365MCP", "version": "0.208.1"}
+POST /mcp Bearer bogus via non-loopback 169.254.114.59:3409 -> 200 ACAO=http://localhost:3000 serverInfo={"name": "Microsoft365MCP", "version": "0.208.1"} protocol=2025-06-18
+POST /mcp Bearer bogus tools/list -> 200 tools=196 empty_desc=0 first=['graph-batch', 'get-drive-item', 'move-rename-onedrive-item', 'delete-onedrive-file', 'list-folder-files', 'create-onedrive-folder']
+POST /mcp Bearer bogus tools/call list-mail-folders (Graph answers 401) -> 401 Unauthorized [580 bytes]
+    hdr: www-authenticate=Bearer resource_metadata="http://127.0.0.1:3409/.well-known/oauth-protected-resource", error="invalid_token", error_description="The access token was rejected by Microsoft Graph"; access-control-allow-origin=http://localhost:3000; access-control-allow-methods=GET, POST, PUT, DELETE, OPTIONS; access-control-allow-headers=Origin, X-Requested-With, Content-Type, Accept, Authorization, mcp-protocol-version, mcp-method, mcp-name; ratelimit=limit=120, remaining=112, reset=60; ratelimit-policy=120;w=60; strict-transport-security=max-age=31536000; includeSubDomains; preload; x-content-type-options=nosniff; x-frame-options=SAMEORIGIN; cross-origin-resource-policy=same-origin; content-type=application/json
+    body: {"result":{"_meta":{"http_status":401,"error_code":"InvalidAuthenticationToken"},"content":[{"type":"text","text":"{\"error\":\"Microsoft Graph API error: 401 Unauthorized - {\\\"error\\\":{\\\"code\\\":\\\"InvalidAuthenticationToken\\\",\\\"message\\\":\\\"Protocol 'Bearer' failed to validate because The token could not be read.\\\",\\\"innerError\\\":{\\\"date\\\":\\\"2026-12-27T02:35:24\\\",\\\"request-id\\\":\\\"
+POST /mcp expired exp JWT -> 401 hdr: www-authenticate=Bearer resource_metadata="http://127.0.0.1:3409/.well-known/oauth-protected-resource", error="invalid_token", error_description="The access token has expired"; access-control-allow-origin=http://localhost:3000; access-control-allow-methods=GET, POST, PUT, DELETE, OPTIONS; access-control-allow-headers=Origin, X-Requested-With, Content-Type, Accept, Authorization, mcp-protocol-version, mcp-method, mcp-name; ratelimit=limit=120, remaining=111, reset=59; ratelimit-policy=120;w=60; strict-transport-security=max-age=31536000; includeSubDomains; preload; x-content-type-options=nosniff; x-frame-options=SAMEORIGIN; cross-origin-resource-policy=same-origin; content-type=application/json; charset=utf-8 body: {"error":"invalid_token","error_description":"The access token has expired"}
+POST /register (DCR default off) -> 400 Bad Request [252 bytes]
+    hdr: access-control-allow-origin=http://localhost:3000; access-control-allow-methods=GET, POST, PUT, DELETE, OPTIONS; access-control-allow-headers=Origin, X-Requested-With, Content-Type, Accept, Authorization, mcp-protocol-version, mcp-method, mcp-name; ratelimit=limit=30, remaining=29, reset=60; ratelimit-policy=30;w=60; strict-transport-security=max-age=31536000; includeSubDomains; preload; x-content-type-options=nosniff; x-frame-options=SAMEORIGIN; cross-origin-resource-policy=same-origin; content-type=application/json; charset=utf-8
+    body: {"error":"invalid_client_metadata","error_description":"Dynamic Client Registration is off on this server. Use a client that supports Client ID Metadata Documents, or start the server with --enable-dynamic-registration (or MS365_MCP_ENABLE_DCR=true)."}
+GET /authorize?response_type=code&client_id=probe&redirect_uri=http%3A%2F%2Flocalhost%3A1%2Fcb&state=x (no follow) -> 302 Found [432 bytes]
+    hdr: access-control-allow-origin=http://localhost:3000; access-control-allow-methods=GET, POST, PUT, DELETE, OPTIONS; access-control-allow-headers=Origin, X-Requested-With, Content-Type, Accept, Authorization, mcp-protocol-version, mcp-method, mcp-name; ratelimit=limit=30, remaining=28, reset=60; ratelimit-policy=30;w=60; strict-transport-security=max-age=31536000; includeSubDomains; preload; x-content-type-options=nosniff; x-frame-options=SAMEORIGIN; cross-origin-resource-policy=same-origin; content-type=text/plain; charset=utf-8
+    body: Found. Redirecting to https://login.microsoftonline.com/common/oauth2/v2.0/authorize?response_type=code&redirect_uri=http%3A%2F%2Flocalhost%3A1%2Fcb&state=x&cli
+POST /token grant_type=authorization_code bogus -> 400 Bad Request [244 bytes]
+    hdr: access-control-allow-origin=http://localhost:3000; access-control-allow-methods=GET, POST, PUT, DELETE, OPTIONS; access-control-allow-headers=Origin, X-Requested-With, Content-Type, Accept, Authorization, mcp-protocol-version, mcp-method, mcp-name; ratelimit=limit=30, remaining=27, reset=60; ratelimit-policy=30;w=60; strict-transport-security=max-age=31536000; includeSubDomains; preload; x-content-type-options=nosniff; x-frame-options=SAMEORIGIN; cross-origin-resource-policy=same-origin; content-type=application/json; charset=utf-8
+    body: {"error":"invalid_grant","error_description":"AADSTS9002313: Invalid request. Request is malformed or invalid. Trace ID: acae152d-a3c6-46dd-a821-f444b448c300 Correlation ID: 412f2468-aadc-44c4-9fd0-e02ee3298bc0 Timestamp: 2026-12-27 02:35:2
+
+=== B. --http 127.0.0.1:3410  (explicit loopback host) ===
+listen: LISTEN 0      511        127.0.0.1:3410       0.0.0.0:*
+log: 2026-12-27 10:35:25 INFO: Account routing disabled: requests use the OAuth bearer [REDACTED], so the "account" parameter is not injected into tool schemas
+log: 2026-12-27 10:35:25 INFO: Secrets Check:
+log: 2026-12-27 10:35:25 INFO: Server listening on 127.0.0.1:3410
+log: 2026-12-27 10:35:25 INFO:   - MCP endpoint: http://127.0.0.1:3410/mcp
+log: 2026-12-27 10:35:25 INFO:   - OAuth endpoints: http://127.0.0.1:3410/auth/*
+log: 2026-12-27 10:35:25 INFO:   - OAuth discovery: http://127.0.0.1:3410/.well-known/oauth-authorization-server
+GET /health via non-loopback 169.254.114.59:3410 -> None ERR:ConnectionRefusedError
+GET /health Host localhost:3410 -> 200 OK [85 bytes]
+    hdr: access-control-allow-origin=http://localhost:3000; access-control-allow-methods=GET, POST, PUT, DELETE, OPTIONS; access-control-allow-headers=Origin, X-Requested-With, Content-Type, Accept, Authorization, mcp-protocol-version, mcp-method, mcp-name; strict-transport-security=max-age=31536000; includeSubDomains; preload; x-content-type-options=nosniff; x-frame-options=SAMEORIGIN; cross-origin-resource-policy=same-origin; content-type=application/json; charset=utf-8
+    body: {"status":"ok","version":"0.208.1","credentialCheck":{"ok":null,"verdict":"not run"}}
+GET /health Host rebind.evil.example:3410 -> 403 Forbidden [97 bytes]
+    hdr: content-type=application/json
+    body: {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host: rebind.evil.example"},"id":null}
+GET /health Host 127.0.0.1.evil.example:3410 -> 403 Forbidden [100 bytes]
+    hdr: content-type=application/json
+    body: {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host: 127.0.0.1.evil.example"},"id":null}
+GET /health Origin http://evil.example -> 403 Forbidden [99 bytes]
+    hdr: content-type=application/json; charset=utf-8
+    body: {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Origin: http://evil.example"},"id":null}
+GET /health Origin http://localhost.evil.example -> 403 Forbidden [109 bytes]
+    hdr: content-type=application/json; charset=utf-8
+    body: {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Origin: http://localhost.evil.example"},"id":null}
+GET /health Origin null -> 403 Forbidden [84 bytes]
+    hdr: content-type=application/json; charset=utf-8
+    body: {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Origin: null"},"id":null}
+GET /health Origin http://localhost:3410 -> 200 OK [85 bytes]
+    hdr: access-control-allow-origin=http://localhost:3000; access-control-allow-methods=GET, POST, PUT, DELETE, OPTIONS; access-control-allow-headers=Origin, X-Requested-With, Content-Type, Accept, Authorization, mcp-protocol-version, mcp-method, mcp-name; strict-transport-security=max-age=31536000; includeSubDomains; preload; x-content-type-options=nosniff; x-frame-options=SAMEORIGIN; cross-origin-resource-policy=same-origin; content-type=application/json; charset=utf-8
+    body: {"status":"ok","version":"0.208.1","credentialCheck":{"ok":null,"verdict":"not run"}}
+OPTIONS /mcp Origin http://evil.example -> 403 Forbidden [99 bytes]
+    hdr: content-type=application/json; charset=utf-8
+    body: {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Origin: http://evil.example"},"id":null}
+OPTIONS /mcp Origin http://localhost:3410 -> 200 OK [2 bytes]
+    hdr: access-control-allow-origin=http://localhost:3000; access-control-allow-methods=GET, POST, PUT, DELETE, OPTIONS; access-control-allow-headers=Origin, X-Requested-With, Content-Type, Accept, Authorization, mcp-protocol-version, mcp-method, mcp-name; strict-transport-security=max-age=31536000; includeSubDomains; preload; x-content-type-options=nosniff; x-frame-options=SAMEORIGIN; cross-origin-resource-policy=same-origin; content-type=text/plain; charset=utf-8
+    body: OK
+POST /mcp no Authorization (loopback Origin) -> 401 Unauthorized [89 bytes]
+    hdr: www-authenticate=Bearer resource_metadata="http://127.0.0.1:3410/.well-known/oauth-protected-resource", error="invalid_token", error_description="Missing or malformed Authorization header"; access-control-allow-origin=http://localhost:3000; access-control-allow-methods=GET, POST, PUT, DELETE, OPTIONS; access-control-allow-headers=Origin, X-Requested-With, Content-Type, Accept, Authorization, mcp-protocol-version, mcp-method, mcp-name; ratelimit=limit=120, remaining=119, reset=60; ratelimit-policy=120;w=60; strict-transport-security=max-age=31536000; includeSubDomains; preload; x-content-type-options=nosniff; x-frame-options=SAMEORIGIN; cross-origin-resource-policy=same-origin; content-type=application/json; charset=utf-8
+    body: {"error":"invalid_token","error_description":"Missing or malformed Authorization header"}
+POST /mcp Bearer bogus + Origin http://evil.example -> 403 Forbidden [99 bytes]
+    hdr: content-type=application/json; charset=utf-8
+    body: {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Origin: http://evil.example"},"id":null}
+POST /mcp Bearer bogus + Host rebind.evil.example:3410 -> 403 Forbidden [97 bytes]
+    hdr: content-type=application/json
+    body: {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host: rebind.evil.example"},"id":null}
+POST /mcp Bearer bogus + Origin http://localhost:3410 -> 200 ACAO=http://localhost:3000 serverInfo={"name": "Microsoft365MCP", "version": "0.208.1"}
+POST /mcp Bearer bogus tools/list (loopback Origin) -> 200 tools=196
+
+=== C. --http 0.0.0.0:3411  (explicit wildcard) ===
+listen: LISTEN 0      511          0.0.0.0:3411       0.0.0.0:*
+GET /health Host rebind.evil.example:3411 -> 200 OK [85 bytes]
+    hdr: access-control-allow-origin=http://localhost:3000; access-control-allow-methods=GET, POST, PUT, DELETE, OPTIONS; access-control-allow-headers=Origin, X-Requested-With, Content-Type, Accept, Authorization, mcp-protocol-version, mcp-method, mcp-name; strict-transport-security=max-age=31536000; includeSubDomains; preload; x-content-type-options=nosniff; x-frame-options=SAMEORIGIN; cross-origin-resource-policy=same-origin; content-type=application/json; charset=utf-8
+    body: {"status":"ok","version":"0.208.1","credentialCheck":{"ok":null,"verdict":"not run"}}
+GET /health Origin http://evil.example -> 200 OK [85 bytes]
+    hdr: access-control-allow-origin=http://localhost:3000; access-control-allow-methods=GET, POST, PUT, DELETE, OPTIONS; access-control-allow-headers=Origin, X-Requested-With, Content-Type, Accept, Authorization, mcp-protocol-version, mcp-method, mcp-name; strict-transport-security=max-age=31536000; includeSubDomains; preload; x-content-type-options=nosniff; x-frame-options=SAMEORIGIN; cross-origin-resource-policy=same-origin; content-type=application/json; charset=utf-8
+    body: {"status":"ok","version":"0.208.1","credentialCheck":{"ok":null,"verdict":"not run"}}
+GET /health via non-loopback 169.254.114.59:3411 -> 200 {"status":"ok","version":"0.208.1","credentialCheck":{"ok":null,"verdict":"not run"}}
+
+residual listeners on 3409-3411: 0
+date: 2026-12-27 10:35 +08

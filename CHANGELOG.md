@@ -6,6 +6,22 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-27
 
+- **Transport audit 40 → 41 servers — `@softeria/ms-365-mcp-server` 0.208.1 (npm, 110,250/week) added.** The
+  ledger row is `clean` on stdio; `--http [address]` is the documented opt-in Streamable HTTP mode (default argument:
+  all interfaces on port 3000) and the README says `--http` "requires OAuth authentication". Measured: the host-less
+  `--http 3409` binds `*:3409` (`Server listening on all interfaces ([::]:3409)`, no warning); `/mcp` without an
+  `Authorization` header → `401` + `WWW-Authenticate: Bearer resource_metadata=...`, while any non-JWT bearer string
+  passes `initialize` (Microsoft365MCP 0.208.1) and `tools/list` (196 tools, 0 empty descriptions) and Microsoft Graph
+  turns the first data call into a `401` challenge; an expired-`exp` JWT → `401` at the door. Host and Origin
+  allowlists are attached only when `--http` names an explicit loopback host (`--http 127.0.0.1:3410`: rebind Host and
+  foreign Origin/`null` → `403 Invalid Host` / `Invalid Origin`, non-loopback → connection refused); the documented
+  default and `--http 0.0.0.0:3411` skip both. CORS is a fixed `Access-Control-Allow-Origin: http://localhost:3000`
+  (hard-coded default, `MS365_MCP_CORS_ORIGIN` overrides) on every response, never `*`; `OPTIONS /mcp` → `200` before
+  auth; `/health`, `/` and the discovery documents are unauthenticated; `/register` → `400` (DCR off by default).
+  Recorded as clean, not reported. Counts: 41 servers (finding 9, by_design 8, clean 15, needs_credentials 8,
+  timeout 1); 30 of 41 require no inbound credential; 17 carry a Host/Origin guard, 24 do not; 24 of 41 can listen on
+  all interfaces in some mode and 7 of those keep their own allowlist. Evidence: `findings/ms-365-mcp-server.transport.txt`,
+  `.guard.py`.
 - **Transport audit 39 → 40 servers — `nx-mcp` 0.25.5 (npm, 137,472/week) added.** The ledger row is
   `clean` on stdio; the README also documents `--transport http` (default port 9921), "no
   authentication, so it only listens on loopback (`127.0.0.1` and `::1`) and rejects requests whose

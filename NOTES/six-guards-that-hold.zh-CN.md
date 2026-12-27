@@ -1,6 +1,6 @@
 # 六个站得住的守卫
 
-`data/transport_surface.json` 里在探测期间开过端口的 40 台 server 中，17 台有 `Host`/`Origin` 守卫，9 台要求入站凭据。大多数两样都没有：40 台里 30 台不要求入站凭据，23 台没有守卫或没有记录。
+`data/transport_surface.json` 里在探测期间开过端口的 41 台 server 中，17 台有 `Host`/`Origin` 守卫，10 台要求入站凭据。大多数两样都没有：41 台里 30 台不要求入站凭据，24 台没有守卫或没有记录。
 
 其中六个 clean 行值得放在一起读：每一家都关上了一扇失败样例留着的门。它们合计约 68.3 万下载/周（683,073）。下面按模式逐条写：探针实际看到了什么，以及它仍然没做什么。可以照抄的是模式，不是整个 server。
 
@@ -18,6 +18,8 @@
 后来新增：**`obsidian-mcp-server` 3.1.5**（npm，9,289/周）是另一个干净默认：`MCP_TRANSPORT_TYPE=http` 显式开启，探针里只绑 `127.0.0.1:3404`；`MCP_AUTH_MODE` 未设时不要求凭据即可 `initialize` 与 `tools/list`（12 个工具），外来 `Origin` → `403 Invalid origin. DNS rebinding protection.`（只放行回环，`MCP_HTTP_HOST=0.0.0.0` 下仍生效），`MCP_ALLOWED_ORIGINS` 可替换回退白名单。仍缺：不校验 `Host`（无 Origin 的重绑 Host → `200`）、通配 `Access-Control-Allow-Origin: *` 连 403 都带、`MCP_HTTP_HOST=0.0.0.0` 时鉴权关闭只打日志。证据：`findings/obsidian-mcp-server.transport.txt`、`.guard.py`。
 
 后来新增：**`nx-mcp` 0.25.5**（npm，137,472/周）两种传输都是 clean：`--transport http` 显式开启，默认只绑 `127.0.0.1:3405` + `[::1]:3405`，自带中间件只放行回环名的 `Host` 与 `Origin`（重绑定 Host → `403 Invalid Host`，外来 Origin → `403 Invalid Origin`），且完全不发 CORS 头。`--host 0.0.0.0` 会警告无鉴权、去掉 Host 校验并保留只放行回环的 Origin 白名单；`--host <IP>` 时两份白名单为回环加该 IP。证据：`findings/nx-mcp.transport.txt`、`.guard.py`。
+
+后来新增：**`@softeria/ms-365-mcp-server` 0.208.1**（npm，110,250/周）是 OAuth 形态的近邻：`--http` 是显式 opt-in，不带 `Authorization` 头的 `/mcp` 请求一律 `401` + `WWW-Authenticate: Bearer resource_metadata=...`，CORS 是固定的 `http://localhost:3000`（从不是 `*`）。它没进这份名单的原因是守卫：`Host` 与 `Origin` 白名单只在 `--http` 写明回环 host 时才挂上（`403 Invalid Host` / `Invalid Origin`，含 `Origin: null`）；文档默认（`--http 3000`，全网卡）两项都不查、也没有警告；bearer 门本身只查有没有——任意非 JWT 字符串都能过 `initialize` 与 `tools/list`（196 个工具），第一次数据调用由 Microsoft Graph 拒绝并包装成 `401` challenge。证据：`findings/ms-365-mcp-server.transport.txt`、`.guard.py`。
 
 ## 1. `dbt-mcp` —— 回环 + SDK 守卫
 

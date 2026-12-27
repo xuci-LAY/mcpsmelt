@@ -7,15 +7,15 @@
 
 这两个要求都合理：读者想在文档里看到最小的、能跑起来的 streamable HTTP server。风险在于读者抄走的是什么。无鉴权示例绑在回环地址上并设了防护时没问题；一旦被当成部署配方粘贴，它就和账本里记为 finding 的那些 server 长得一模一样。
 
-## 开出端口的 40 个 server 是什么样
+## 开出端口的 41 个 server 是什么样
 
 `data/transport_surface.json` 为账本里每个在探测中开出端口的 server 记一行，含监听地址、入站鉴权、Host/Origin 防护与 CORS。按该文件计数：
 
 | 属性 | server 数 |
 |---|---|
-| 不要求入站凭据 | 30 / 40（有一个端口从未回应 MCP） |
-| 设有 Host/Origin 防护 | 17 / 40（其中一个拒了 Origin 后直接崩溃；`kubernetes-mcp-server` 只在回环 accept 上查 Host，非回环不查，故不计入；`backlog-mcp-server` 在默认回环绑定上两项都查，但 `--http-host 0.0.0.0` 且不配白名单时两项都丢；`google-mcp-suite` 在回环 `google-mcp-host` 绑定上两项都查，带 token 绑 `0.0.0.0` 后只保留 Origin 检查；`nx-mcp` 0.25.5 在默认回环绑定上两项都查，`--host 0.0.0.0` 后保留 Origin、去掉 Host） |
-| 无防护或未记录 | 23 / 40 |
+| 不要求入站凭据 | 30 / 41（有一个端口从未回应 MCP） |
+| 设有 Host/Origin 防护 | 17 / 41（其中一个拒了 Origin 后直接崩溃；`kubernetes-mcp-server` 只在回环 accept 上查 Host，非回环不查，故不计入；`backlog-mcp-server` 在默认回环绑定上两项都查，但 `--http-host 0.0.0.0` 且不配白名单时两项都丢；`google-mcp-suite` 在回环 `google-mcp-host` 绑定上两项都查，带 token 绑 `0.0.0.0` 后只保留 Origin 检查；`nx-mcp` 0.25.5 在默认回环绑定上两项都查，`--host 0.0.0.0` 后保留 Origin、去掉 Host；`@softeria/ms-365-mcp-server` 0.208.1 只在 `--http` 写明回环 host 时两项都查，文档默认的全网卡绑定两项都不查，故不计入） |
+| 无防护或未记录 | 24 / 41 |
 
 四行数据能看出无鉴权示例在真实世界里会变成什么——三个失败的，一个值得抄的：
 
@@ -37,13 +37,15 @@
 
 - `obsidian-mcp-server` 3.1.5（npm，9,289/周；框架给出的干净默认）：`MCP_TRANSPORT_TYPE=http` 是显式开启，探针里只绑 `127.0.0.1:3404`（非回环 → 连接被拒）；`MCP_AUTH_MODE` 未设时不要求凭据即可 `initialize` 与 `tools/list`（12 个工具），而外来 `Origin` → `403 Invalid origin. DNS rebinding protection.`（回环 Origin 放行，`MCP_HTTP_HOST=0.0.0.0` 下仍生效）。仍缺的：不校验 `Host`（重绑 Host → `200`）、默认 `Access-Control-Allow-Origin: *` 连 403 都带、显式 `MCP_HTTP_HOST=0.0.0.0` 时鉴权关闭只打日志。
 
+- `@softeria/ms-365-mcp-server` 0.208.1（npm，110,250/周；账本里 stdio 判词 clean）：`--http` 是显式 opt-in，参数的文档默认值是端口 3000 上所有网卡——不带 host 的写法绑 `*:3000`，日志打 `Server listening on all interfaces`，没有警告。它算是 OAuth 形态里做得比较对的：不带 `Authorization` 头的 `/mcp` 请求一律 `401` + `WWW-Authenticate: Bearer resource_metadata=...`，OAuth 发现文档在 `/.well-known/*`，CORS 是固定的 `http://localhost:3000`（从不是 `*`）。两个坑：bearer 门只查有没有（任意非 JWT 字符串都能过 `initialize` 与 `tools/list`；Microsoft Graph 拒绝第一次数据调用后，server 把它包装成 `401` challenge）；`Host` + `Origin` 白名单只在 `--http` 写明回环 host 时挂上——默认全网卡绑定两项都不查（外来 `Origin` 配任意 bearer → `200`，重绑 `Host` 访问 `/health` → `200`）。因为 `/mcp` 仍然要求 bearer 头，这不构成 finding；它适合作为「不能只绑回环时」的参照：有意绑全网卡的 OAuth server 也应保留 Host/Origin 守卫，而这家只在回环时才保留。
+
 ## 如果你要写那个示例
 
 不改变示例能说明的问题，但让它安全：
 
 1. 片段里绑 `127.0.0.1`，不要写 `0.0.0.0`。
 2. 打开 SDK 的 DNS 重绑定防护，并显式给允许的 hosts 与 origins 列表（Python SDK 里是 `TransportSecuritySettings`，经 transport security 设置传入；代码路径见 `NOTES/bind-address-is-the-policy.md`）。
-3. 如果确实需要绑非回环地址，先要求入站 bearer token —— 40 个里只有 9 个这么做（把 `mcp-teams` 的桥 token 也算上）：`firecrawl-mcp` 与 `@launchdarkly/mcp-server` 在账本里是 `clean`，`@aventurevc/mcp-server` 还对外来 `Origin` 回 403，`@upstash/context7-mcp` 要求带凭据头（只查有没有），但仍然绑所有网卡并带 `Access-Control-Allow-Origin: *`，`netsapiens-mcp` 则在其显式 `MCP_TRANSPORT=http` 模式下对每个 `/mcp` 调用校验真 token，同时绑 `0.0.0.0` 并带通配 CORS，`@azure/mcp` 默认在 `127.0.0.1:5000` 上就要求真 Entra bearer token，`ASPNETCORE_URLS` 放大绑定后依然如此，`freee-mcp` 0.43.0 的部署 bin `freee-remote-mcp` 用 `PORT` 绑所有网卡但每个 `/mcp` 请求都要求 HS256 bearer JWT（`alg=none`/RS256 的 token 回 `500` 而不是 `401`——freee/freee-mcp#559）。
+3. 如果确实需要绑非回环地址，先要求入站 bearer token —— 41 个里只有 10 个这么做（把 `mcp-teams` 的桥 token 也算上）：`firecrawl-mcp` 与 `@launchdarkly/mcp-server` 在账本里是 `clean`，`@aventurevc/mcp-server` 还对外来 `Origin` 回 403，`@upstash/context7-mcp` 要求带凭据头（只查有没有），但仍然绑所有网卡并带 `Access-Control-Allow-Origin: *`，`netsapiens-mcp` 则在其显式 `MCP_TRANSPORT=http` 模式下对每个 `/mcp` 调用校验真 token，同时绑 `0.0.0.0` 并带通配 CORS，`@azure/mcp` 默认在 `127.0.0.1:5000` 上就要求真 Entra bearer token，`ASPNETCORE_URLS` 放大绑定后依然如此，`freee-mcp` 0.43.0 的部署 bin `freee-remote-mcp` 用 `PORT` 绑所有网卡但每个 `/mcp` 请求都要求 HS256 bearer JWT（`alg=none`/RS256 的 token 回 `500` 而不是 `401`——freee/freee-mcp#559）。
 4. 如果就是要做**远程**的、无鉴权的在线示例，请标明：拿到 URL 的任何人都能调用每个工具，仅供阅读，不要照此部署。
 
 同一条规则也适用于把 `--host 0.0.0.0` 写成“让另一台机器连上来的便捷方式”的 README：这个参数改的是策略，不是网络细节。

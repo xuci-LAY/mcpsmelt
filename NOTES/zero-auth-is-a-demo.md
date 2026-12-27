@@ -7,15 +7,15 @@ On 2026-12-20 two projects opened the same docs request within hours of each oth
 
 Both asks are reasonable: a reader wants the smallest working streamable-HTTP server in the docs. The risk is what the reader copies. A zero-auth example is fine when it is bound to loopback and guarded; pasted as a deployment recipe, it is exactly the shape of the servers our ledger records as findings.
 
-## What the 40 servers that open a port look like
+## What the 41 servers that open a port look like
 
 `data/transport_surface.json` has one row for every server in the ledger that opened a port during probing, with listen address, inbound auth, Host/Origin guard and CORS. Counts from that file:
 
 | property | servers |
 |---|---|
-| require no inbound credential | 30 of 40 (one port never answered MCP) |
-| enforce a Host/Origin guard | 17 of 40 (one of them rejects the Origin and then crashes; `kubernetes-mcp-server` checks Host on a loopback accept only and not over its non-loopback interface, so it is not counted; `backlog-mcp-server` passes both checks on its default loopback bind but drops them on `--http-host 0.0.0.0` without an allowlist; `google-mcp-suite` passes both on its loopback `google-mcp-host` bind and keeps Origin — not Host — on a token-gated `0.0.0.0` bind; `nx-mcp` 0.25.5 checks both on its loopback default and keeps Origin, not Host, on `--host 0.0.0.0`) |
-| guard absent or not recorded | 23 of 40 |
+| require no inbound credential | 30 of 41 (one port never answered MCP) |
+| enforce a Host/Origin guard | 17 of 41 (one of them rejects the Origin and then crashes; `kubernetes-mcp-server` checks Host on a loopback accept only and not over its non-loopback interface, so it is not counted; `backlog-mcp-server` passes both checks on its default loopback bind but drops them on `--http-host 0.0.0.0` without an allowlist; `google-mcp-suite` passes both on its loopback `google-mcp-host` bind and keeps Origin — not Host — on a token-gated `0.0.0.0` bind; `nx-mcp` 0.25.5 checks both on its loopback default and keeps Origin, not Host, on `--host 0.0.0.0`; `@softeria/ms-365-mcp-server` 0.208.1 attaches both checks only when `--http` names a loopback host, and skips them on its documented all-interface default, so it is not counted) |
+| guard absent or not recorded | 24 of 41 |
 
 Four rows show what a zero-auth example becomes in the wild — three failures and one shape to copy:
 
@@ -37,13 +37,15 @@ Four rows show what a zero-auth example becomes in the wild — three failures a
 
 - `obsidian-mcp-server` 3.1.5 (npm, 9,289/week; clean default from a framework): `MCP_TRANSPORT_TYPE=http` is opt-in and binds `127.0.0.1:3404` in the probe (non-loopback → connection refused); with `MCP_AUTH_MODE` unset it answers `initialize` and `tools/list` (12 tools) with no credential, while a foreign `Origin` → `403 Invalid origin. DNS rebinding protection.` (loopback Origins pass; still on `MCP_HTTP_HOST=0.0.0.0`). What it still lacks: no `Host` check (rebound Host → `200`), default `Access-Control-Allow-Origin: *` on every response including the 403, and an explicit `MCP_HTTP_HOST=0.0.0.0` starts with auth off and only log lines.
 
+- `@softeria/ms-365-mcp-server` 0.208.1 (npm, 110,250/week; clean on stdio in the ledger): `--http` is opt-in and the documented default for the argument is all interfaces on port 3000 — the host-less form binds `*:3000` and logs `Server listening on all interfaces` with no warning. It is the OAuth shape done mostly right: every `/mcp` request without an `Authorization` header gets `401` + `WWW-Authenticate: Bearer resource_metadata=...`, the OAuth discovery documents live at `/.well-known/*`, and CORS is a fixed `http://localhost:3000` (never `*`). Two catches: the bearer gate is a presence check (any non-JWT string passes `initialize` and `tools/list`; Microsoft Graph refuses the first data call and the server turns that into a `401` challenge), and the `Host` + `Origin` allowlists are attached only when `--http` names a loopback host (`--http 127.0.0.1:3400`-style) — the default all-interface bind skips both (a foreign `Origin` gets `200` with any bearer string, a rebound `Host` answers `/health` with `200`). Because `/mcp` still requires a bearer header, this is not a finding; it is the example to point at when you cannot bind loopback: an OAuth server that binds wide on purpose should also keep its Host/Origin guard on, as this one does only on loopback.
+
 ## If you write that example
 
 Keep the example safe without changing what it demonstrates:
 
 1. Bind `127.0.0.1`, never `0.0.0.0`, in the snippet.
 2. Turn on the SDK's DNS-rebinding protection with an explicit allowed-hosts and allowed-origins list (in the Python SDK, `TransportSecuritySettings` passed through the transport-security setting; our `NOTES/bind-address-is-the-policy.md` has the code paths).
-3. If a non-loopback bind is required, require an inbound bearer token first — nine of the 40 servers do (counting `mcp-teams`' bridge token): `firecrawl-mcp` and `@launchdarkly/mcp-server` are `clean` in the ledger, `@aventurevc/mcp-server` also rejects a foreign `Origin` with 403, and `@upstash/context7-mcp` checks for a credential header (presence only) while still binding all interfaces with `Access-Control-Allow-Origin: *`, `netsapiens-mcp` checks a real token on every `/mcp` call in its opt-in `MCP_TRANSPORT=http` mode while binding `0.0.0.0` with wildcard CORS, and `@azure/mcp` requires a real Entra bearer token by default on `127.0.0.1:5000` and still does after `ASPNETCORE_URLS` widens the bind, and `freee-mcp` 0.43.0's deployment bin `freee-remote-mcp` binds all interfaces on `PORT` but demands an HS256 bearer JWT on every `/mcp` request (`alg=none`/RS256 tokens get `500` instead of `401` — freee/freee-mcp#559).
+3. If a non-loopback bind is required, require an inbound bearer token first — ten of the 41 servers do (counting `mcp-teams`' bridge token): `firecrawl-mcp` and `@launchdarkly/mcp-server` are `clean` in the ledger, `@aventurevc/mcp-server` also rejects a foreign `Origin` with 403, and `@upstash/context7-mcp` checks for a credential header (presence only) while still binding all interfaces with `Access-Control-Allow-Origin: *`, `netsapiens-mcp` checks a real token on every `/mcp` call in its opt-in `MCP_TRANSPORT=http` mode while binding `0.0.0.0` with wildcard CORS, and `@azure/mcp` requires a real Entra bearer token by default on `127.0.0.1:5000` and still does after `ASPNETCORE_URLS` widens the bind, and `freee-mcp` 0.43.0's deployment bin `freee-remote-mcp` binds all interfaces on `PORT` but demands an HS256 bearer JWT on every `/mcp` request (`alg=none`/RS256 tokens get `500` instead of `401` — freee/freee-mcp#559).
 4. If the point is a *remote* live example with no auth, label it: anyone with the URL can call every tool, and it is for reading, not deploying.
 
 The same rule applies to READMEs that advertise `--host 0.0.0.0` as the convenient way to reach the server from another machine: that flag is a policy change, not a networking detail.
