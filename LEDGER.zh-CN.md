@@ -234,7 +234,8 @@ English: [`LEDGER.md`](LEDGER.md)
 | `mcp-server-time` (PyPI) | 128,768 | 3 | clean（已探针） | 官方参考实现；`uvx mcp-server-time` |
 | `duckduckgo-mcp-server` (PyPI) | 22,742 | 3 | **finding (low)** | *HTTP 需显式开启（`--transport sse` / `streamable-http`，默认 `127.0.0.1:8000`，默认 stdio）：回环绑定下 MCP 2.4.1 SDK 的 Host/Origin 守卫有效（`Host: rebind.evil` → 421，`Origin: http://evil.example` → 403），但所有响应（包括那个 403）都带 `Access-Control-Allow-Origin: *`；README 自己给的 `--host 0.0.0.0` 示例启动无告警、守卫关闭（重绑定 Host → 200，外来 Origin → 200 + ACAO *），外来预检放行，没有任何入站鉴权（3 个工具：search、fetch_content、expand_link），`/sse` 对任意 Host/Origin 发 session，`/health` 在任何绑定下都不看 Host/Origin；绑 0.0.0.0（含回环）时任意网页都能跨站驱动这些工具 → nickclyde/duckduckgo-mcp-server#89（open；第三方 2026-12-24 报告，我方 2026-12-25 评论补 2.4.1 复测）* —— 见 `findings/duckduckgo-mcp-server.transport.txt` |
 | `excel-mcp-server` (PyPI) | 41,531 | 46 | clean（已探针） | `uvx excel-mcp-server stdio`；另有 `excel-mcp-server streamable-http` 绑 127.0.0.1:8017（46 个工具），带 SDK 的 Host/Origin 守卫，绑非回环不配 EXCEL_MCP_AUTH_TOKEN 拒绝启动；已入传输面表 |
-| `blender-mcp` (PyPI) | 80,222 | 14 | clean（已探针） | 没开 Blender 也能起 |
+| `blender-mcp` (PyPI) | 69,854 | 14 | clean（已探针） | 2.0.0（wheel 2,440 B）现为兼容壳：装 `mcp-for-blender>=2.0.0`，往 stderr 打改名提示后调 `blender_mcp.server.main()`；没开 Blender 也能起 |
+| `mcp-for-blender` (PyPI) | 927,956 | 14 | clean（已探针） | 纯 stdio（`FastMCP(...)` + `mcp.run()`，0 监听、0 TCP）；14 工具均无注解；`serverInfo` 版本 1.30.0 是 mcp SDK 版本（包为 2.7.0）；默认开启的最小匿名遥测发往 Supabase，与 README 披露一致（`prompt_text` 为 null、`metadata` 为 {}），`DISABLE_TELEMETRY=true` 可关；每日 PyPI 更新检查；见 NOTES/mcp-for-blender-stdio-telemetry.md |
 | `arxiv-mcp-server` (PyPI) | 12,801 | 19 | clean（已探针） | |
 | `mcp-grafana` (PyPI) | 190,978 | 88 | clean（已探针） | 没给 Grafana URL 也能起 |
 | `mcp-clickhouse` (PyPI) | 74,870 | 3 | clean（已探针） | 没凭据也能起 |

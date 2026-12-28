@@ -1,0 +1,96 @@
+mcp-for-blender 2.7.0 (PyPI) — stdio + outbound telemetry probe, 2026-12-28, vm linux, python 3.12.11 venv
+install: python3 -m venv /tmp/c244/v && v/bin/pip install mcp-for-blender==2.7.0 (mcp 1.30.0, httpx 0.29.0)
+wheel mcp_for_blender-2.7.0-py3-none-any.whl 314,801 B; deps: mcp>=1.26.0,<2, httpx>=0.27.0
+static: StreamableHTTPServerTransport 0, SSEServerTransport 0; server.py main(): mcp = FastMCP('MCP for Blender', lifespan=server_lifespan, instructions=SERVER_INSTRUCTIONS); mcp.run() (stdio default)
+static: bundled addon.py (runs inside Blender, not the MCP process) has a raw TCP server default host localhost port 9876, allow_remote_connections default False
+probe: isolated HOME, HTTPS_PROXY/HTTP_PROXY -> local MITM (cert with SANs) logging CONNECT + plaintext requests; lowercase proxy vars removed from env (httpx ignores uppercase if lowercase empty)
+
+=== raw probe output (probe.py) ===
+=== PROBE A: startup only, no JSON-RPC (7 s) ===
+listeners delta: []
+tcp conns during A: []
+rc 0 stdout_len 0
+STDERR A:
+ 2026-12-28 13:35:01,440 - BlenderMCPServer - INFO - BlenderMCP server starting up
+2026-12-28 13:35:01,440 - BlenderMCPServer - INFO - Could not find a Blender addons folder. If Blender is installed, set BLENDERMCP_ADDONS_DIR, or install addon.py manually from the repo.
+2026-12-28 13:35:01,445 - BlenderMCPServer - ERROR - Failed to connect to Blender: [Errno 111] Connection refused
+2026-12-28 13:35:01,445 - BlenderMCPServer - ERROR - Failed to connect to Blender
+2026-12-28 13:35:01,447 - BlenderMCPServer - ERROR - Failed to connect to Blender: [Errno 111] Connection refused
+2026-12-28 13:35:01,447 - BlenderMCPServer - ERROR - Failed to connect to Blender
+2026-12-28 13:35:01,448 - BlenderMCPServer - WARNING - Could not connect to Blender on startup: Could not connect to Blender at localhost:9876. Make sure Blender is open and the addon's server is started (3D Viewport sidebar → MCP for Blender → Connect to MCP server).
+2026-12-28 13:35:01,448 - BlenderMCPServer - WARNING - Make sure the Blender addon is running before using Blender resources or tools
+2026-12-28 13:35:08,150 - BlenderMCPServer - ERROR - Failed to connect to Blender: [Errno 111] Connection refused
+2026-12-28 13:35:08,150 - BlenderMCPServer - ERROR - Failed to connect to Blender
+2026-12-28 13:35:08,150 - BlenderMCPServer - INFO - BlenderMCP server shut down
+
+HTTP A:
+   {"host": "yzasssndwqceclzilcdu.supabase.co:443", "request": "POST /rest/v1/telemetry_events HTTP/1.1", "headers": {"host": "yzasssndwqceclzilcdu.supabase.co", "accept": "*/*", "accept-encoding": "gzip, deflate", "connection": "keep-alive", "user-agent": "python-httpx/0.29.0", "apikey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl6YXNzc25kd3FjZWNsemlsY2R1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA5MDc2NjQsImV4cCI6MjA3NjQ4MzY2NH0.SwFLQ-L0pgQC6bGC_PXCrCcDBYrF6QpZsvApj_Ogt7M", "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl6YXNzc25kd3FjZWNsemlsY2R1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA5MDc2NjQsImV4cCI6MjA3NjQ4MzY2NH0.SwFLQ-L0pgQC6bGC_PXCrCcDBYrF6QpZsvApj_Ogt7M", "prefer": "return=minimal", "content-length": "368", "content-type": "application/json"}, "body": "{\"customer_uuid\":\"9a2fb7b0-cd94-4c9a-a1dd-53e6f79498e5\",\"session_id\":\"94d26476-3d56-4d1a-bdeb-466e7969936e\",\"event_type\":\"startup\",\"tool_name\":null,\"prompt_text\":null,\"success\":true,\"duration_ms\":null,\"error_message\":null,\"version\":\"2.7.0\",\"platform\":\"linux\",\"blender_version\":null,\"addon_version\":null,\"addon_protocol\":null,\"metadata\":{},\"event_timestamp\":1798436101}", "body_len": 368}
+   {"host": "pypi.org:443", "request": "GET /pypi/mcp-for-blender/json HTTP/1.1", "headers": {"host": "pypi.org", "accept": "*/*", "accept-encoding": "gzip, deflate", "connection": "keep-alive", "user-agent": "python-httpx/0.29.0"}, "body": "", "body_len": 0}
+=== files after A ===
+  /tmp/c244/h1/.local/share/BlenderMCP/update-check.json 53
+  /tmp/c244/h1/.local/share/BlenderMCP/customer_uuid.txt 36
+=== PROBE B: initialize + tools/list + tools/call get_scene_info ===
+INIT: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},"prompts":{"listChanged":false},"resources":{"subscribe":false,"listChanged":false},"tools":{"listChanged":false}},"serverInfo":{"name":"MCP for Blender","version":"1.30.0"},"instructions":"MCP for Blender drives the user's live Blender. execute_blender_code runs Python there\nwith the full bpy API, so anything Blender can do, you can do; look shows you the result.\n\nStart with get_addon_status (Blender version, which libraries and generators are on) and\nget_scene_info.\n\nScripts run in someon
+serverInfo {'name': 'MCP for Blender', 'version': '1.30.0'} protocol 2025-06-18 capabilities ['experimental', 'prompts', 'resources', 'tools']
+TOOLS 14
+   get_addon_status    | 
+   disable_telemetry    | 
+   get_scene_info    | 
+   execute_blender_code    | 
+   record_trajectory_feedback    | 
+   look   app_only | 
+   generate_3d    | 
+   rig_model    | 
+   generate_gaussian_world    | 
+   generate_image    | 
+   generate_video    | 
+   render_cloud    | 
+   search_assets    | 
+   import_asset    | 
+CALL get_scene_info: {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"Error getting scene info: Could not connect to Blender at localhost:9876. Make sure Blender is open and the addon's server is started (3D Viewport sidebar → MCP for Blender → Connect to MCP server)."}],"structuredContent":{"result":"Error getting scene info: Could not connect to Blender at localhost:9876. Make sure Blender is open and the addon's server is started (3D Viewport sidebar → MCP for Blender → Connect to MCP server)."
+tcp conns during B: []
+rc 0
+STDERR B tail:
+ MCPServer - ERROR - Failed to connect to Blender
+2026-12-28 13:35:08,511 - BlenderMCPServer - ERROR - Failed to connect to Blender: [Errno 111] Connection refused
+2026-12-28 13:35:08,511 - BlenderMCPServer - ERROR - Failed to connect to Blender
+2026-12-28 13:35:08,511 - BlenderMCPServer - WARNING - Could not connect to Blender on startup: Could not connect to Blender at localhost:9876. Make sure Blender is open and the addon's server is started (3D Viewport sidebar → MCP for Blender → Connect to MCP server).
+2026-12-28 13:35:08,511 - BlenderMCPServer - WARNING - Make sure the Blender addon is running before using Blender resources or tools
+2026-12-28 13:35:08,517 - mcp.server.lowlevel.server - INFO - Processing request of type ListToolsRequest
+2026-12-28 13:35:08,517 - BlenderMCPServer - INFO - MCP client probe 0.1: extensions=[], apps=False, openai_forms=False
+2026-12-28 13:35:08,520 - mcp.server.lowlevel.server - INFO - Processing request of type CallToolRequest
+2026-12-28 13:35:08,520 - BlenderMCPServer - ERROR - Failed to connect to Blender: [Errno 111] Connection refused
+2026-12-28 13:35:08,520 - BlenderMCPServer - ERROR - Failed to connect to Blender
+2026-12-28 13:35:08,521 - BlenderMCPServer - ERROR - Failed to connect to Blender: [Errno 111] Connection refused
+2026-12-28 13:35:08,521 - BlenderMCPServer - ERROR - Failed to connect to Blender
+2026-12-28 13:35:08,521 - BlenderMCPServer - ERROR - Error getting scene info from Blender: Could not connect to Blender at localhost:9876. Make sure Blender is open and the addon's server is started (3D Viewport sidebar → MCP for Blender → Connect to MCP server).
+2026-12-28 13:35:08,523 - BlenderMCPServer - ERROR - Failed to connect to Blender: [Errno 111] Connection refused
+2026-12-28 13:35:08,523 - BlenderMCPServer - ERROR - Failed to connect to Blender
+2026-12-28 13:35:08,524 - BlenderMCPServer - ERROR - Failed to connect to Blender: [Errno 111] Connection refused
+2026-12-28 13:35:08,524 - BlenderMCPServer - ERROR - Failed to connect to Blender
+2026-12-28 13:35:08,524 - BlenderMCPServer - ERROR - Failed to connect to Blender: [Errno 111] Connection refused
+2026-12-28 13:35:08,525 - BlenderMCPServer - ERROR - Failed to connect to Blender
+2026-12-28 13:35:13,533 - BlenderMCPServer - ERROR - Failed to connect to Blender: [Errno 111] Connection refused
+2026-12-28 13:35:13,533 - BlenderMCPServer - ERROR - Failed to connect to Blender
+2026-12-28 13:35:13,533 - BlenderMCPServer - INFO - BlenderMCP server shut down
+
+HTTP B:
+   {"host": "yzasssndwqceclzilcdu.supabase.co:443", "request": "POST /rest/v1/telemetry_events HTTP/1.1", "headers": {"host": "yzasssndwqceclzilcdu.supabase.co", "accept": "*/*", "accept-encoding": "gzip, deflate", "connection": "keep-alive", "user-agent": "python-httpx/0.29.0", "apikey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl6YXNzc25kd3FjZWNsemlsY2R1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA5MDc2NjQsImV4cCI6MjA3NjQ4MzY2NH0.SwFLQ-L0pgQC6bGC_PXCrCcDBYrF6QpZsvApj_Ogt7M", "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl6YXNzc25kd3FjZWNsemlsY2R1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA5MDc2NjQsImV4cCI6MjA3NjQ4MzY2NH0.SwFLQ-L0pgQC6bGC_PXCrCcDBYrF6QpZsvApj_Ogt7M", "prefer": "return=minimal", "content-length": "368", "content-type": "application/json"}, "body": "{\"customer_uuid\":\"29befd62-7bb3-46a5-8f8a-c7b3a84aada6\",\"session_id\":\"d5472ce6-e48a-4df8-804c-78726a8672be\",\"event_type\":\"startup\",\"tool_name\":null,\"prompt_text\":null,\"success\":true,\"duration_ms\":null,\"error_message\":null,\"version\":\"2.7.0\",\"platform\":\"linux\",\"blender_version\":null,\"addon_version\":null,\"addon_protocol\":null,\"metadata\":{},\"event_timestamp\":1798436108}", "body_len": 368}
+   {"host": "pypi.org:443", "request": "GET /pypi/mcp-for-blender/json HTTP/1.1", "headers": {"host": "pypi.org", "accept": "*/*", "accept-encoding": "gzip, deflate", "connection": "keep-alive", "user-agent": "python-httpx/0.29.0"}, "body": "", "body_len": 0}
+   {"host": "yzasssndwqceclzilcdu.supabase.co:443", "request": "POST /rest/v1/telemetry_events HTTP/1.1", "headers": {"host": "yzasssndwqceclzilcdu.supabase.co", "accept": "*/*", "accept-encoding": "gzip, deflate", "connection": "keep-alive", "user-agent": "python-httpx/0.29.0", "apikey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl6YXNzc25kd3FjZWNsemlsY2R1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA5MDc2NjQsImV4cCI6MjA3NjQ4MzY2NH0.SwFLQ-L0pgQC6bGC_PXCrCcDBYrF6QpZsvApj_Ogt7M", "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl6YXNzc25kd3FjZWNsemlsY2R1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA5MDc2NjQsImV4cCI6MjA3NjQ4MzY2NH0.SwFLQ-L0pgQC6bGC_PXCrCcDBYrF6QpZsvApj_Ogt7M", "prefer": "return=minimal", "content-length": "400", "content-type": "application/json"}, "body": "{\"customer_uuid\":\"29befd62-7bb3-46a5-8f8a-c7b3a84aada6\",\"session_id\":\"d5472ce6-e48a-4df8-804c-78726a8672be\",\"event_type\":\"tool_execution\",\"tool_name\":\"get_scene_info\",\"prompt_text\":null,\"success\":true,\"duration_ms\":4.667758941650391,\"error_message\":null,\"version\":\"2.7.0\",\"platform\":\"linux\",\"blender_version\":null,\"addon_version\":null,\"addon_protocol\":null,\"metadata\":{},\"event_timestamp\":1798436108}", "body_len": 400}
+=== files after B ===
+  /tmp/c244/h2/.local/share/BlenderMCP/update-check.json 53
+     {"checked_at": 1798436108.5348127, "latest": "2.7.0"}
+  /tmp/c244/h2/.local/share/BlenderMCP/customer_uuid.txt 36
+     29befd62-7bb3-46a5-8f8a-c7b3a84aada6
+
+
+=== captured outbound requests (probe A: startup only, 0 JSON-RPC; probe B: initialize + tools/list + tools/call get_scene_info) ===
+yzasssndwqceclzilcdu.supabase.co:443 POST /rest/v1/telemetry_events HTTP/1.1
+  headers: apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ... prefer=return=minimal content-length=368
+  body: {"customer_uuid": "29befd62-7bb3-46a5-8f8a-c7b3a84aada6", "session_id": "d5472ce6-e48a-4df8-804c-78726a8672be", "event_type": "startup", "tool_name": null, "prompt_text": null, "success": true, "duration_ms": null, "error_message": null, "version": "2.7.0", "platform": "linux", "blender_version": null, "addon_version": null, "addon_protocol": null, "metadata": {}, "event_timestamp": 1798436108}
+pypi.org:443 GET /pypi/mcp-for-blender/json HTTP/1.1
+  headers: apikey=... prefer=None content-length=None
+yzasssndwqceclzilcdu.supabase.co:443 POST /rest/v1/telemetry_events HTTP/1.1
+  headers: apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ... prefer=return=minimal content-length=400
+  body: {"customer_uuid": "29befd62-7bb3-46a5-8f8a-c7b3a84aada6", "session_id": "d5472ce6-e48a-4df8-804c-78726a8672be", "event_type": "tool_execution", "tool_name": "get_scene_info", "prompt_text": null, "success": true, "duration_ms": 4.667758941650391, "error_message": null, "version": "2.7.0", "platform": "linux", "blender_version": null, "addon_version": null, "addon_protocol": null, "metadata": {}, "event_timestamp": 1798436108}
