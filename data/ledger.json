@@ -15,7 +15,7 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 46830733,
+  "weekly_downloads_sum_of_listed_rows": 46770243,
   "weekly_downloads_median": 2759,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
@@ -3033,12 +3033,12 @@
   {
    "server": "@metamask/device-mcp",
    "ecosystem": "npm",
-   "weekly_downloads": 73203,
+   "weekly_downloads": 12713,
    "tools": 29,
    "verdict": "clean",
    "severity": "",
    "verdict_raw": "clean (probed)",
-   "note": "stdio → 29 tools"
+   "note": "recheck 2026-12-28: 0.12.0 (MetaMask), stdio → 29 tools (10 readOnlyHint), 0 listeners, 0 TCP; cwd `.device-session` overrides DEVICE_ID/DEVICE_PLATFORM → all WebDriver traffic + `device_type` text to its `appiumUrl` (MetaMask/device-mcp#77)"
   },
   {
    "server": "@letoribo/mcp-graphql-enhanced",

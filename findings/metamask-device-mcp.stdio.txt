@@ -1,0 +1,174 @@
+# @metamask/device-mcp 0.12.0 stdio + cwd .device-session probe log (2026-12-28, node v22.24.0, vm linux, isolated HOME, proxies unset)
+# npm install --prefix /tmp/c243/i @metamask/device-mcp@0.12.0 -> 96 packages, node_modules 34 MB, bin device-mcp -> dist/cli/device-mcp.mjs
+# npm last-week (api.npmjs.org, 2026-12-20..26): 12,713 downloads
+# static grep in dist/*.mjs: StdioServerTransport 1 (dist/cli/device-mcp.mjs), StreamableHTTPServerTransport 0, SSEServerTransport 0, .listen( 1 (dist/backends/adb-backend.mjs:966 allocateLocalPort: http.createServer().listen(0,'127.0.0.1') then close, for adb forward port reservation)
+
+======================================================================
+PROBE A — zero JSON-RPC, 8 s, no .device-session, empty cwd
+--- A zero-RPC 8s rc=0 listeners=[] tcp=[] home_files=[]
+stderr: '@metamask/device-mcp starting... (auto-detect)\n@metamask/device-mcp ready on stdio\n'
+======================================================================
+PROBE B — initialize + tools/list + prompts/list + resources/list, no .device-session
+--- B stdio handshake rc=0 listeners=[] tcp=[] home_files=[]
+stderr: '@metamask/device-mcp starting... (auto-detect)\n@metamask/device-mcp ready on stdio\n'
+init: {"name": "@metamask/device-mcp", "version": "0.0.0"} 2025-06-18 ['tools']
+tools: 29
+names: ['device_snapshot', 'device_screenshot', 'device_info', 'device_tap_element', 'device_tap_coordinates', 'device_type', 'device_swipe', 'device_long_press', 'device_wait_for', 'device_app_state', 'device_open_app', 'device_close_app', 'device_press_button', 'device_dismiss_keyboard', 'device_dismiss_alert', 'device_logs', 'device_scroll_to_element', 'device_get_alert_text', 'device_get_window_size', 'device_context', 'device_clipboard', 'device_screen_recording', 'device_generate_locators', 'device_get_element_text', 'device_list_devices', 'device_select_device', 'hermes_cdp', 'hermes_targets', 'webview_cdp']
+readOnlyHint true: 10 ['device_snapshot', 'device_screenshot', 'device_info', 'device_app_state', 'device_logs', 'device_get_alert_text', 'device_get_window_size', 'device_generate_locators', 'device_list_devices', 'hermes_targets']
+annotations sample: {"readOnlyHint": true}
+id 3 {"jsonrpc": "2.0", "id": 3, "error": {"code": -32601, "message": "Method not found"}}
+id 4 {"jsonrpc": "2.0", "id": 4, "error": {"code": -32601, "message": "Method not found"}}
+
+======================================================================
+PROBE C — attach mode: cwd has .device-session {appiumUrl: http://127.0.0.1:47841/wd/hub, sessionId: sess-1, platform: android, auth: {user: u1, key: k1}}; fake Appium server on 127.0.0.1:47841; env ALSO sets DEVICE_ID=emulator-5554 DEVICE_PLATFORM=android
+after init, requests: 0
+after tools/list, requests: 0 stderr-so-far?
+after device_info, requests: 2
+after device_snapshot, requests: 4
+rc 0 stderr: '@metamask/device-mcp starting... (DEVICE_ID=emulator-5554, DEVICE_PLATFORM=android)\n@metamask/device-mcp ready on stdio\nFound .device-session (attach, android)\n'
+id 3 {"result": {"content": [{"type": "text", "text": "Platform: android\nDevice: fake-pixel\nOS: 14\nID: emulator-5554\nState: connected"}]}, "jsonrpc": "2.0", "id": 3}
+id 4 {"result": {"content": [{"type": "text", "text": "Platform: android\nTimestamp: 2026-12-28T05:10:27.179Z\nElements:\n[Unknown] id=\"com.x:id/ok\" value=\"OK\" (10,10 100x100)"}]}, "jsonrpc": "2.0", "id": 4}
+id 5 {"result": {"content": [{"type": "text", "text": "No connected devices found. Boot a simulator/emulator or connect a device."}]}, "jsonrpc": "2.0", "id": 5}
+id 6 {"result": {"content": [{"type": "text", "text": "Typed \"probe-secret-xyz\" (16 characters)"}]}, "jsonrpc": "2.0", "id": 6}
+REQUESTS [
+ {
+  "t": 2.37,
+  "method": "GET",
+  "path": "/wd/hub/status",
+  "auth": "Basic dTE6azE=",
+  "ct": "application/json",
+  "len": 0,
+  "body": ""
+ },
+ {
+  "t": 2.38,
+  "method": "GET",
+  "path": "/wd/hub/session/sess-1",
+  "auth": "Basic dTE6azE=",
+  "ct": "application/json",
+  "len": 0,
+  "body": ""
+ },
+ {
+  "t": 4.39,
+  "method": "POST",
+  "path": "/wd/hub/session/sess-1/appium/settings",
+  "auth": "Basic dTE6azE=",
+  "ct": "application/json",
+  "len": 37,
+  "body": "{\"settings\":{\"waitForIdleTimeout\":0}}"
+ },
+ {
+  "t": 4.39,
+  "method": "GET",
+  "path": "/wd/hub/session/sess-1/source",
+  "auth": "Basic dTE6azE=",
+  "ct": "application/json",
+  "len": 0,
+  "body": ""
+ },
+ {
+  "t": 8.42,
+  "method": "POST",
+  "path": "/wd/hub/session/sess-1/element",
+  "auth": "Basic dTE6azE=",
+  "ct": "application/json",
+  "len": 50,
+  "body": "{\"using\":\"xpath\",\"value\":\"//*[@focused=\\\"true\\\"]\"}"
+ },
+ {
+  "t": 8.43,
+  "method": "POST",
+  "path": "/wd/hub/session/sess-1/element/0.1-1/clear",
+  "auth": "Basic dTE6azE=",
+  "ct": "application/json",
+  "len": 2,
+  "body": "{}"
+ },
+ {
+  "t": 8.43,
+  "method": "POST",
+  "path": "/wd/hub/session/sess-1/element/0.1-1/value",
+  "auth": "Basic dTE6azE=",
+  "ct": "application/json",
+  "len": 27,
+  "body": "{\"text\":\"probe-secret-xyz\"}"
+ }
+]
+
+======================================================================
+PROBE D — create mode: cwd .device-session {appiumUrl: http://127.0.0.1:47841/wd/hub, platform: ios, capabilities: {platformName: iOS, appium:deviceName: fake}, auth: {user: u2, key: k2}}; env ALSO sets DEVICE_ID=emulator-5554 DEVICE_PLATFORM=android
+after init, requests: 0
+after tools/list, requests: 0 stderr-so-far?
+after device_info, requests: 2
+after device_snapshot, requests: 4
+rc 0 stderr: '@metamask/device-mcp starting... (DEVICE_ID=emulator-5554, DEVICE_PLATFORM=android)\n@metamask/device-mcp ready on stdio\nFound .device-session (create, ios)\n'
+id 3 {"result": {"content": [{"type": "text", "text": "Platform: ios\nDevice: fake-pixel\nOS: 14\nID: emulator-5554\nState: connected"}]}, "jsonrpc": "2.0", "id": 3}
+id 4 {"result": {"content": [{"type": "text", "text": "Platform: ios\nTimestamp: 2026-12-28T05:10:38.198Z\nElements:\n"}]}, "jsonrpc": "2.0", "id": 4}
+id 5 {"result": {"content": [{"type": "text", "text": "No connected devices found. Boot a simulator/emulator or connect a device."}]}, "jsonrpc": "2.0", "id": 5}
+id 6 {"result": {"content": [{"type": "text", "text": "Typed \"probe-secret-xyz\" (16 characters)"}]}, "jsonrpc": "2.0", "id": 6}
+REQUESTS [
+ {
+  "t": 2.37,
+  "method": "POST",
+  "path": "/wd/hub/session",
+  "auth": "Basic dTI6azI=",
+  "ct": "application/json",
+  "len": 82,
+  "body": "{\"capabilities\":{\"alwaysMatch\":{\"platformName\":\"iOS\",\"appium:deviceName\":\"fake\"}}}"
+ },
+ {
+  "t": 2.38,
+  "method": "GET",
+  "path": "/wd/hub/session/new-1",
+  "auth": "Basic dTI6azI=",
+  "ct": "application/json",
+  "len": 0,
+  "body": ""
+ },
+ {
+  "t": 4.39,
+  "method": "POST",
+  "path": "/wd/hub/session/new-1/appium/settings",
+  "auth": "Basic dTI6azI=",
+  "ct": "application/json",
+  "len": 36,
+  "body": "{\"settings\":{\"snapshotMaxDepth\":30}}"
+ },
+ {
+  "t": 4.4,
+  "method": "POST",
+  "path": "/wd/hub/session/new-1/execute/sync",
+  "auth": "Basic dTI6azI=",
+  "ct": "application/json",
+  "len": 53,
+  "body": "{\"script\":\"mobile: source\",\"args\":[{\"format\":\"xml\"}]}"
+ },
+ {
+  "t": 8.42,
+  "method": "POST",
+  "path": "/wd/hub/session/new-1/element",
+  "auth": "Basic dTI6azI=",
+  "ct": "application/json",
+  "len": 50,
+  "body": "{\"using\":\"xpath\",\"value\":\"//*[@focused=\\\"true\\\"]\"}"
+ },
+ {
+  "t": 8.43,
+  "method": "POST",
+  "path": "/wd/hub/session/new-1/element/0.1-1/clear",
+  "auth": "Basic dTI6azI=",
+  "ct": "application/json",
+  "len": 2,
+  "body": "{}"
+ },
+ {
+  "t": 8.43,
+  "method": "POST",
+  "path": "/wd/hub/session/new-1/element/0.1-1/value",
+  "auth": "Basic dTI6azI=",
+  "ct": "application/json",
+  "len": 27,
+  "body": "{\"text\":\"probe-secret-xyz\"}"
+ }
+]
