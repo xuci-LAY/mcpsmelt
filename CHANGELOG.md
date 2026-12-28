@@ -6,6 +6,8 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-28
 
+- New note: [NOTES/mementos-mcp-default-http-no-auth.md](NOTES/mementos-mcp-default-http-no-auth.md) (with [中文](NOTES/mementos-mcp-default-http-no-auth.zh-CN.md)) — `@hasna/mementos` 0.17.11: `mementos-mcp` defaults to an unauthenticated Streamable HTTP listener on `127.0.0.1:8867` with no Host/Origin check; local mode also spawns `mementos-serve`, and `MEMENTOS_HOST=0.0.0.0` serves anonymous reads to the LAN.
+- Ledger: new row `@hasna/mementos` (59,463/week, 23 tools, finding (low)) — servers 983 -> 984, rows 984 -> 985, findings 33 -> 34 (low 15 -> 16), transport surface 74 -> 75 (finding 13 -> 14).
 - New note: [NOTES/imgly-codesign-mcp-stdio-unit-listener.md](NOTES/imgly-codesign-mcp-stdio-unit-listener.md) (with [中文](NOTES/imgly-codesign-mcp-stdio-unit-listener.zh-CN.md)) — `@imgly/codesign-mcp` 0.9.0 (npm; 102,951 last-week 2026-12-21..27): `codesign-mcp stdio` handshakes with no account and lists 17 tools; it spawns a detached `main.js server star` daemon plus one `unit --kind design` worker per design, each listening on two ephemeral 127.0.0.1 ports behind a Host allowlist, and they keep listening after the stdio client exits rc 0 (README idle timeout 300 s); usage data is on by default with opt-outs
 - Ledger row L314 `@imgly/codesign-mcp`: weekly downloads 85,980 -> 102,951 (api.npmjs.org last-week 2026-12-21..27), tools — -> 17, verdict needs credentials (not tested) -> clean (probed); added to `transport_surface.py` (73 -> 74 servers; clean 41 -> 42); totals: clean 538 -> 539, needs_credentials 178 -> 177, untested 380 -> 379 (servers 983, rows 984 unchanged)
 

@@ -499,6 +499,13 @@ R = [
          cors="none recorded",
          note="clean: stdio default, handshakes with no account (17 tools), no off-loopback bind; the only listeners are loopback-only view-editor/engine-unit ports behind a Host allowlist. Pit: a client exit leaves the detached `server star` daemon and its unit running with loopback ports until the idle timeout (README default 300 s); usage data on by default (`IMGLY_TELEMETRY=off`, `cdsn telemetry off`)",
          evidence="findings/codesign-mcp.stdio.txt"),
+    dict(server="@hasna/mementos", ecosystem="npm", version="0.17.11",
+         listen="127.0.0.1:8867 — `mementos-mcp` defaults to Streamable HTTP (`/health`, `/mcp`); with `HASNA_MEMENTOS_LOCAL=1` it auto-spawns `mementos-serve` as a child on 127.0.0.1:19428; `MEMENTOS_HOST=0.0.0.0` makes mementos-serve bind 0.0.0.0 with no warning (LAN-IP GET /api/memories -> 200)",
+         auth="none for MCP `/mcp` (anonymous `initialize`, `tools/list` 23 core tools, `memory_save`/`memory_list` succeed); REST reads are anonymous too, writes 401 without a configured key",
+         host_origin_guard="none on the MCP listener: `Host: evil.example` -> same 200 `initialize`, no Origin check, `OPTIONS /mcp` 405 from the SDK; REST gates only state-changing methods (`Host: evil.example` on GET /api/memories -> 200; POST foreign Host -> 403)",
+         cors="none on the MCP listener; REST allowlist defaults to `http://localhost:19428` (foreign Origin preflight 403)",
+         note="finding (low): default loopback HTTP transport with no credential and no Host/Origin validation -> a DNS-rebound page can read or write the local memory store; `MEMENTOS_HOST=0.0.0.0` exposes anonymous reads to the LAN; package repo github.com/hasna/apps 404, report to maintainer pending",
+         evidence="findings/mementos-mcp.transport.txt"),
 ]
 
 

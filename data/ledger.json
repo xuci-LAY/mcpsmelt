@@ -1,13 +1,13 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 984,
-  "servers": 983,
+  "total_rows": 985,
+  "servers": 984,
   "counts": {
    "clean": 539,
-   "findings": 33,
+   "findings": 34,
    "findings_medium": 18,
-   "findings_low": 15,
+   "findings_low": 16,
    "by_design": 32,
    "untested": 379,
    "needs_credentials": 177,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 47728764,
-  "weekly_downloads_median": 2762.0,
+  "weekly_downloads_sum_of_listed_rows": 47788227,
+  "weekly_downloads_median": 2765,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -9859,6 +9859,16 @@
    "severity": "",
    "verdict_raw": "timeout (not tested)",
    "note": "recheck 2026-12-26 (90 s window): still no initialize, stderr empty"
+  },
+  {
+   "server": "@hasna/mementos",
+   "ecosystem": "npm",
+   "weekly_downloads": 59463,
+   "tools": 23,
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*0.17.11: `mementos-mcp` defaults to Streamable HTTP on `127.0.0.1:8867` (stdio only with `--stdio`; fails closed without a credential or `HASNA_MEMENTOS_LOCAL=1`) with no inbound auth and no Host/Origin check: `Host: evil.example` -> same 200 `initialize`, anonymous `memory_save`/`memory_list` read and wrote the local SQLite store, 23 core tools; in local mode it auto-spawns `mementos-serve` on `127.0.0.1:19428` whose `GET /api/memories` is anonymous for any Host, writes 401 without a key / 403 on foreign Host, CORS allowlist `http://localhost:19428`; `MEMENTOS_HOST=0.0.0.0` binds all interfaces with no warning and serves anonymous reads to the LAN; DNS-rebinding precondition; package repo github.com/hasna/apps 404, report to maintainer pending (mailbox send blocked) — see `findings/mementos-mcp.transport.txt`*"
   }
  ]
 }

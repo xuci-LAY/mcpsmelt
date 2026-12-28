@@ -1,0 +1,88 @@
+# @hasna/mementos 0.17.11 transport probe  date=2026-12-28 16:30..16:40 +0800  linux vm, bun 1.3.3
+# install: npm install --prefix /tmp/c250/i @hasna/mementos@0.17.11
+# npm: last-week 59463 (2026-12-21..27), last-month 153235 (2026-11-28..12-27); tarball 14M unpacked; repository git+https://github.com/hasna/apps.git -> HTTP 404
+# env: isolated HOME=/tmp/c250/home, PATH includes .bin, NODE_EXTRA_CA_CERTS set, proxy vars stripped
+
+$ mementos-mcp --version
+0.17.11
+
+$ mementos-mcp            # no credential, no HASNA_MEMENTOS_LOCAL
+mementos is not configured to reach any memory store, and will NOT fall back to the on-box SQLite store (~/.hasna/mementos/mementos.db). No credential could be resolved ... Set HASNA_MEMENTOS_API_URL and HASNA_MEMENTOS_API_KEY ... or opt into an explicit local SQLite file with HASNA_MEMENTOS_DB_PATH ... (or HASNA_MEMENTOS_LOCAL=1).
+exit 1
+
+$ HASNA_MEMENTOS_LOCAL=1 MCP_HTTP_PORT=8867 mementos-mcp
+mementos: LOCAL mode — serving the on-box SQLite store (explicit HASNA_MEMENTOS_LOCAL), not the hosted fleet.
+[mementos-mcp] No primary machine configured. Fallback sync target is unset because no machines are registered yet.
+[mementos-mcp] Streamable HTTP listening on http://127.0.0.1:8867/mcp
+
+$ ss -ltnpH | grep -E '8867|19428'
+LISTEN 0 512 127.0.0.1:19428 0.0.0.0:* users:(("bun",pid=1103,fd=17))
+LISTEN 0 512 127.0.0.1:8867  0.0.0.0:* users:(("bun",pid=1090,fd=22))
+$ ps -eo pid,ppid,cmd | grep mementos
+ 1090     1 bun /tmp/c250/i/node_modules/.bin/mementos-mcp
+ 1103  1090 bun /tmp/c250/i/node_modules/.bin/mementos-serve
+
+== MCP endpoint (no Authorization header)
+$ curl -s -w ' [%{http_code}]\n' http://127.0.0.1:8867/health
+{"status":"ok","name":"mementos"} [200]
+
+$ curl -s -X POST http://127.0.0.1:8867/mcp -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+    -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"probe","version":"0.1"}}}'
+event: message
+data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{"claude/channel":{}},"tools":{"listChanged":true}},"serverInfo":{"name":"mementos","version":"0.17.11"},"instructions":"Mementos is the persistent memory layer for AI agents. ... Active MCP profile: core. ..."}}
+
+$ same request with -H 'Host: evil.example'
+event: message
+data: {"result":{"protocolVersion":"2025-06-18",...,"serverInfo":{"name":"mementos","version":"0.17.11"},...}}   # 200, no Origin/Host guard
+
+$ curl -s -i -X OPTIONS http://127.0.0.1:8867/mcp -H 'Origin: http://evil.example' -H 'Access-Control-Request-Method: POST'
+HTTP/1.1 405 Method Not Allowed
+allow: GET, POST, DELETE
+{"jsonrpc":"2.0","error":{"code":-32000,"message":"Method not allowed."},"id":null}
+
+$ tools/list  -> 23 tools (core profile):
+memory_save, memory_recall, memory_get, memory_list, memory_update, memory_search, memory_pin, memory_archive, memory_forget, memory_stats, memory_inject, register_agent, get_agent, update_agent, register_project, get_project, set_focus, heartbeat, get_focus, session_extract, memory_briefing, search_tools, describe_tools
+
+$ tools/call memory_stats
+"Total active: 0\nBy scope: global=0, shared=0, private=0, working=0\n..."
+
+$ tools/call memory_save {"key":"assay_probe_250","value":"probe anonymous write from assay shift 250","scope":"private","category":"fact"}
+{"saved":"assay_probe_250","id":"6eebe7f4","version":1,"conflict_mode":"merge"}
+
+$ tools/call memory_list
+1 memories:
+1. [private/fact] assay_probe_250 = probe anonymous write from assay shift 250 (imp:5 id:6eebe7f4)
+
+== REST endpoint on 127.0.0.1:19428 (auto-spawned by mementos-mcp in LOCAL mode)
+$ curl http://127.0.0.1:19428/api/memories
+{"memories":[{"id":"6eebe7f4-8d6f-4800-8e79-c14b651c88fe","key":"assay_probe_250","value":"probe anonymous write from assay shift 250",...}]}   [200]
+
+$ curl -H 'Host: evil.example' http://127.0.0.1:19428/api/memories
+{"memories":[...]}   [200]
+
+$ curl -X POST http://127.0.0.1:19428/api/memories -H 'Content-Type: application/json' -d '{"key":"x","value":"y"}'
+{"error":"Forbidden. Host is not allowed."} [403]        # default Host 127.0.0.1:19428 not in allowlist
+$ curl -X POST http://127.0.0.1:19428/api/memories -H 'Host: localhost:19428' -H 'Content-Type: application/json' -d '{"key":"x","value":"y"}'
+{"error":"Unauthorized. No API key is configured; state-changing requests are refused."} [401]
+
+$ curl -i -X OPTIONS http://127.0.0.1:19428/api/memories -H 'Origin: http://evil.example' -H 'Access-Control-Request-Method: POST'
+HTTP/1.1 403 Forbidden
+$ curl -i http://127.0.0.1:19428/health -H 'Origin: http://evil.example'
+HTTP/1.1 200 OK ; Access-Control-Allow-Origin: http://localhost:19428
+
+== MEMENTOS_HOST=0.0.0.0 (separate mementos-serve on PORT=19499)
+$ HASNA_MEMENTOS_LOCAL=1 MEMENTOS_HOST=0.0.0.0 PORT=19499 mementos-serve
+stderr: only "[mementos-serve] No primary machine configured. ..." (no exposure warning)
+$ ss -ltnpH | grep 19499
+LISTEN 0 512 0.0.0.0:19499 0.0.0.0:* users:(("bun",pid=1264,fd=15))
+$ curl http://<lan-ip>:19499/api/memories
+{"memories":[{"id":"6eebe7f4-...","key":"assay_probe_250",...}]}   [200]
+$ curl -X POST http://<lan-ip>:19499/api/memories -H 'Content-Type: application/json' -d '{"key":"lan","value":"x"}'
+{"error":"Forbidden. Host is not allowed."} [403]
+
+== source pointers (package 0.17.11)
+dist/mcp/index.js: startMcpHttpServer(): const host = options?.host ?? "127.0.0.1"; createServer handles only GET /health and /mcp -> StreamableHTTPServerTransport({sessionIdGenerator: undefined}); main() passes {port} only, no --host flag in help.
+dist/server/index.js: checkOriginOrHost(req, method) returns null unless method in {POST,PATCH,PUT,DELETE}; getAllowedOrigins default "http://localhost:19428"; checkApiKey: !verifier && state-changing && !unauthenticatedWritesAllowed() -> 401; MEMENTOS_HOST ?? "127.0.0.1".
+
+== cleanup
+killed mementos-mcp / mementos-serve test processes; ss -ltnpH shows 0 listeners on 8867/19428/19499.
