@@ -631,6 +631,13 @@ R = [
          cors="Socket.IO: `cors: {origin:\"*\"}` -> `Access-Control-Allow-Origin: *` on handshake, polls and 204 preflight (probed with Origin http://evil.example); Express routes send no CORS headers (loopback Host + evil Origin -> 200, no ACAO)",
          note="finding (medium): default loopback mode; any web page can read the observer stream — cross-origin + foreign Host allowed on /socket.io/, replay/live events include tool name, args, summarized result, activeSessions and (per bus.js) screenshot frames `images[].pngBase64`; read-only (no client->server io.on handlers); issue https://github.com/monteslu/romdev/issues/39",
          evidence="findings/romdevtools.transport.txt"),
+    dict(server="@hypothesi/tauri-mcp-server", ecosystem="npm", version="0.13.3",
+         listen="none — stdio-only MCP server; probed: `ss -ltnpH` 19 before / 19 while alive (no bridge) / 19 after, 0 TCP entries for the node pid; 0 hits for createServer/.listen(/StreamableHTTP in dist/; with a fake bridge on 127.0.0.1:9223 the only socket is an outbound WS client to ws://localhost:9223 (ss 20 = 19 + the fake bridge's own listener)",
+         auth="no inbound surface; the outbound WS handshake carries no Origin, no Authorization and no Cookie (probed headers: host, sec-websocket-key, sec-websocket-version, connection, upgrade, sec-websocket-extensions); host = MCP_BRIDGE_HOST || TAURI_DEV_HOST || localhost, port = MCP_BRIDGE_PORT || 9223",
+         host_origin_guard="not applicable (stdio-only); companion Rust crate tauri-plugin-mcp-bridge 0.13.3 (same repo, read from source) rejects ANY handshake with Origin or Sec-WebSocket-Origin -> 403 (validate_origin in accept_hdr_async; unit tests rejects_origin_before_command_dispatch, rejects_legacy_origin_header), default bind 0.0.0.0:9223 documented for remote devices, no shared secret",
+         cors="not applicable (stdio-only)",
+         note="clean (probed): stdio-only MCP server for Tauri v2 apps; 19 tools; connects out to localhost:9223 only; repo has no SECURITY.md; bridge-side LAN default is documented/by-design, not reported",
+         evidence="findings/tauri-mcp-server.transport.txt"),
 ]
 
 

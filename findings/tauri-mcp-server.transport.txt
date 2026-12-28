@@ -1,0 +1,67 @@
+# tauri-mcp-server (@hypothesi/tauri-mcp-server) 0.13.3 — transport surface evidence
+# date: 2026-12-29 (vm linux, node v22.24.0, npm 10.9.9, HOME=/tmp/c269/home, proxies unset)
+# package: @hypothesi/tauri-mcp-server@0.13.3 (npm; MIT; unpacked 329,388 B, 60 files, 7 runtime deps; bin mcp-server-tauri -> dist/index.js; no engines field)
+# weekly downloads: 244,072 (2026-12-21..27, https://api.npmjs.org/downloads/point/last-week/@hypothesi/tauri-mcp-server)
+# published: 0.13.3 at 2026-12-03T22:51:51.531Z (package created 2025-11-27); npm shasum 1818aaf924934906a9be4ed9a08bf6cf67a348c6
+# repo: https://github.com/hypothesi/mcp-server-tauri (348 stars, 20 open issues, pushed 2026-12-10, MIT, not archived, default branch main)
+# repo root: no SECURITY.md (GET contents/SECURITY.md -> 404), .github holds workflows only (no issue templates)
+# monorepo packages: cli, mcp-server, tauri-plugin-mcp-bridge, test-app
+# tgz sha256 (t.tgz): f5ad48451de7cc4738a8cceef31943109d9072ee9304b16dc128a3be00d2e31c
+
+## static scan of the npm tarball (dist/, 60 files, 358,060 B)
+grep -rnE 'node:http|node:net|createServer|\.listen\(|tungstenite' dist -> 0 hits
+grep -rnE 'StreamableHTTP|SSEServerTransport|hostHeaderValidation' dist -> 0 hits
+dist/server.js:2 imports StdioServerTransport from '@modelcontextprotocol/sdk/server/stdio.js'
+dist/server.js:108  const transport = new StdioServerTransport(), server = createMcpServer(info);
+dist/index.js:720 B: main() -> startStdioServer({ name: 'mcp-server-tauri', version: VERSION })
+dist/config.js: host = process.env.MCP_BRIDGE_HOST || process.env.TAURI_DEV_HOST || 'localhost'
+                 port = process.env.MCP_BRIDGE_PORT ? parseInt(env) : 9223
+dist/driver/plugin-client.js:71  this._ws = new WebSocket(this._url)  // outbound client only (ws 8.23.0)
+dist/constants.js:66 setup text: "The WebSocket server binds to 0.0.0.0:9223 by default"
+  + "For localhost-only access, use Builder::new().bind_address(\"127.0.0.1\").build()"
+(deps: ws 8.23.0, zod 3.25.76, execa 9.6.0, aria-api 0.8.0, html2canvas-pro 1.6.6, zod-to-json-schema 3.25.0, @modelcontextprotocol/sdk 1.32.2)
+
+## runtime probe A — no bridge running (tmp/c269/probe.py, node dist/index.js, stdio pipes)
+ss -ltnpH | wc -l before: 19
+initialize -> {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{},"prompts":{}},"serverInfo":{"name":"mcp-server-tauri","version":"0.13.3"}},"jsonrpc":"2.0","id":1}
+tools/list   -> 19 tools: get_setup_instructions, list_devices, driver_session, webview_find_element, read_logs,
+                webview_interact, webview_screenshot, webview_keyboard, webview_wait_for, webview_execute_js,
+                webview_dom_snapshot, webview_select_element, webview_get_pointed_element, ipc_execute_command,
+                ipc_monitor, ipc_get_captured, ipc_emit_event, ipc_get_backend_state, manage_window
+ss -ltnpH | wc -l while alive: 19 (0 new listeners) | node pid alive | ss -tnpH | grep -c node: 0
+tools/call driver_session {"action":"status"} ->
+  {"connected":false,"app":null,"identifier":null,"host":null,"port":null,"pluginVersion":null,"serverVersion":"0.13.3","versionWarning":"The connected app cannot report its plugin version. Update tauri-plugin-mcp-bridge to 0.13 and rebuild the app."}
+close stdin -> rc 0, stderr empty
+ss -ltnpH | wc -l after: 19
+
+## runtime probe B — fake WebSocket bridge (node ws, 127.0.0.1:9223, tmp/c269/fakebridge.mjs)
+fakebridge: LISTENING 9223
+initialize -> serverInfo mcp-server-tauri 0.13.3, protocol 2025-06-18
+tools/call driver_session {"action":"start"} ->
+  "The connected app cannot report its plugin version. Update tauri-plugin-mcp-bridge to 0.13 and rebuild the app.\n\nSession started with app: Tauri App (localhost:9223) (localhost:9223) [DEFAULT]"
+ss -ltnpH | wc -l while alive: 20  (= 19 baseline + the fake bridge's own 9223 listener; the MCP server added none)
+fake bridge saw the MCP server connect as a plain WebSocket client, twice:
+  CONN headers: {"host":"localhost:9223","sec-websocket-key":"...","sec-websocket-version":"13","connection":"Upgrade","upgrade":"websocket","sec-websocket-extensions":"..."}
+  -> NO Origin, NO Sec-WebSocket-Origin, NO Authorization, NO Cookie
+  MSG {"command":"get_backend_state","args":{},"id":"req_1798481769946_weqnng95r"}
+  MSG {"command":"invoke_tauri","args":{"command":"plugin:mcp-bridge|get_backend_state","args":{}},"id":"req_1798481769950_pq9zlks47"}
+tools/call driver_session {"action":"stop"} -> "All sessions stopped" | stderr: [MCP][SESSION][INFO] ... (info lines only)
+close stdin -> rc 0 | ss -ltnpH | wc -l after: 19
+(earlier run without a bridge: driver_session start -> "Session start failed - no Tauri app found at localhost or localhost:9223")
+(attempt to start without a bridge also printed: Session start failed - no Tauri app found at localhost or localhost:9223)
+
+## the bridge side (same repo, packages/tauri-plugin-mcp-bridge, Rust crate tauri-plugin-mcp-bridge 0.13.3, read from source — NOT built/run here)
+config.rs: default bind_address "0.0.0.0", base_port 9223 ("all interfaces, for remote device support"); Builder::bind_address("127.0.0.1") for localhost-only
+discovery.rs: find_available_port scans base_port..base_port+99 on the bind address
+lib.rs:191-212: plugin start -> find_available_port -> WebSocketServer::new(port, &bind_address, app_handle, event_tx)
+websocket.rs:27 LEGACY_ORIGIN_HEADER = "sec-websocket-origin"
+websocket.rs:675 validate_origin(request, response): if the handshake has neither Origin nor Sec-WebSocket-Origin -> Ok; otherwise -> Err(403 FORBIDDEN)
+websocket.rs:689 accept_hdr_async(stream, validate_origin) — every connection goes through this check
+websocket.rs:1004 unit test `rejects_origin_before_command_dispatch`; :1049 `rejects_legacy_origin_header`
+websocket.rs:133 TcpListener::bind(&self.addr); :95 addr = "{bind_address}:{port}"
+CHANGELOG 0.13.3 (2026-12-03) "Security": reject WebSocket handshakes that send Origin or Sec-WebSocket-Origin with HTTP 403, so that web pages cannot control the app. Node and native MCP clients are not affected.
+-> no token / shared secret / auth on the bridge WebSocket; any non-browser client that can reach <host>:9223 (LAN by default) can send commands (webview_execute_js, webview_screenshot, read_logs, ...). That is the documented design (0.0.0.0 default for remote device support; docs point to bind_address("127.0.0.1")); browser pages are blocked by the Origin check.
+
+## verdict
+clean (probed) for @hypothesi/tauri-mcp-server: stdio-only MCP server (19 tools, 1 StdioServerTransport, no HTTP/SSE code, 0 listeners, 0 inbound ports, outbound ws client to localhost:9223 only).
+NOTE (not a finding on this package): companion Rust bridge plugin in the same monorepo defaults to 0.0.0.0:9223 without client auth; Origin-bearing handshakes are rejected (403) since 0.13.3, so the browser vector is closed; LAN access is documented/by-design. Not reported.
