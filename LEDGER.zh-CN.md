@@ -138,7 +138,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@memberjunction/ai-mcp-server` | 1,757 | — | timeout（未测） | 2026-12-26 复跑（90 秒窗口）：仍无 initialize，stderr 为空 |
 | `mcp-server-linear` | 1,698 | 24 | clean（已探针） | 仅 stdio |
 | `bitrix24-tasks-mcp-server` | 1,225 | 49 | **finding (medium)** | 对不在 `tools/list` 里的工具名 `tools/call` 返回 JSON-RPC **result**（文本 `{"success": false, "error": "Tool is not exposed by the active profile: …"}`），没有 `isError`，也不是 `-32602` 协议错误；npm 元数据没有 repository/homepage（维护者 `chrome-consulting`），没有公开仓库可提 issue；证据 `findings/bitrix24-tasks-mcp.check.json` |
-| `@shopify/dev-mcp` | 90,914 | 5 | clean (probed) | 裸 `npx -y` 在 35 秒内超时；75 秒超时下 clean（首次安装慢）——`shopify-dev-mcp` 1.19.8 |
+| `@shopify/dev-mcp` | 74,131 | 5 | clean（已探针） | 复测 2026-12-28：1.19.8，纯 stdio，0 监听，5 工具（feedback、learn_shopify_api、search_docs_chunks、validate、validate_theme）；启动 0 套接字、HOME 无写入；每次 tools/call 向 shopify.dev/mcp/usage POST 用量（载荷可含工具入参/结果；README 已披露；3 种关闭方式实测 → 0 套接字）；见 NOTES/shopify-dev-mcp-usage-ping-per-tool-call.md |
 | `@drawio/mcp` | 66,328 | 9 | clean (probed) | MCP 走 stdio；显式开启的 live-editor 桥（`DRAWIO_LIVE_EDITOR=on`）只绑 127.0.0.1，工具 9 → 10 个，API 要每次启动新生成的 `?token=`，并有 `Host:<端口>` / 回环 `Origin` 守卫（传输面第 50 台） |
 | `mcp-echo-server` | 36,377 | 1 | clean (probed) | 仅 stdio——回声 server |
 | `@reaatech/media-pipeline-mcp-server` | 32,982 | — | won't start（未测） | 2026-12-26 复跑（90 秒窗口）：rc=0 退出，stderr 只有 npm 提示 |

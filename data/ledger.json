@@ -15,7 +15,7 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 46676916,
+  "weekly_downloads_sum_of_listed_rows": 46660133,
   "weekly_downloads_median": 2759,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
@@ -1293,12 +1293,12 @@
   {
    "server": "@shopify/dev-mcp",
    "ecosystem": "npm",
-   "weekly_downloads": 90914,
+   "weekly_downloads": 74131,
    "tools": 5,
    "verdict": "clean",
    "severity": "",
    "verdict_raw": "clean (probed)",
-   "note": "bare `npx -y` timed out at 35 s; clean at a 75 s timeout (first-run install) — `shopify-dev-mcp` 1.19.8"
+   "note": "recheck 2026-12-28: 1.19.8, stdio-only, 0 listeners, 5 tools (feedback, learn_shopify_api, search_docs_chunks, validate, validate_theme); 0 sockets and no HOME writes at startup; each tools/call POSTs usage to shopify.dev/mcp/usage (payload may include tool inputs/results; README disclosed; 3 opt-outs tested -> 0 sockets); see NOTES/shopify-dev-mcp-usage-ping-per-tool-call.md"
   },
   {
    "server": "@drawio/mcp",

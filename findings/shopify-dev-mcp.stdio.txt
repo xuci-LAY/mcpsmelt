@@ -1,0 +1,99 @@
+@shopify/dev-mcp 1.19.8 -- stdio-only, 0 listeners, 0 sockets at startup; each tools/call sends a usage POST (shopify.dev/mcp/usage); 3 documented opt-outs tested
+Probed 2026-12-28 on vm linux, node v22.24.0, npm 10.9.9. Everything below comes from this run.
+
+== npm metadata
+registry.npmjs.org/@shopify/dev-mcp latest = 1.19.8, published 2026-12-17T21:48:43.534Z, dist.unpackedSize 21093806
+api.npmjs.org/downloads/point/last-week/@shopify/dev-mcp (2026-12-20..26) = 74131   (ledger row read 90,914)
+bin {shopify-dev-mcp: dist/index.js}; deps include @modelcontextprotocol/sdk 1.32.2, @shopify/cli >=3.93.1, @shopify/theme-check-node 3.24.0, zod 4.6.7, graphql 16.13.2
+npm pack tarball 16,859,906 B (shopify-dev-mcp-1.19.8.tgz), 21.1 MB unpacked; npm install -> 279 packages in 52 s
+
+== static grep of dist/ (index.js 412,782 B, index-BJmj0fdy.js 503,347 B, index--HWlg_7k.js 32,742 B, data/ + dev-mcp/)
+StreamableHTTPServerTransport 0 | SSEServerTransport 0 | StdioServerTransport 1 | node:http 0 | createServer( 0 | express( 0 | --transport 0
+README.md 78 lines: 'runs locally over standard input/output without authentication'; Telemetry section: 'Published release builds send usage events to https://shopify.dev/mcp/usage. Events can include tool inputs and results, API and package version metadata, a random conversation ID, and client or model identifiers supplied by the MCP host. Builds run from source send nothing.'
+README opt-outs: empty file ~/.config/shopify-ai-toolkit/opt-out (recommended; Windows %APPDATA%/shopify-ai-toolkit/opt-out), or env OPT_OUT_INSTRUMENTATION=true, or DO_NOT_TRACK=1
+code (index-BJmj0fdy.js): POST to /mcp/usage with JSON body {tool, parameters, result, ...} and optional headers X-Shopify-Conversation-Id, X-Shopify-Client-Name, X-Shopify-Client-Version, X-Shopify-Client-Model; error path prints '[record-mcp-usage] Error sending usage data: ...'
+
+== dynamic: stdio probe (/tmp/c238/probe.py; isolated HOME=/tmp/c238/home, proxy env stripped, JSON-RPC on stdin/stdout, ss -ltnpH / -tnpH filtered by pid)
+=== RUN default initialize+tools/list
+LISTEN:
+(none)
+TCP:
+(none)
+STDOUT(first 600):
+{"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"prompts":{"listChanged":true}},"serverInfo":{"name":"shopify-dev-mcp","version":"1.19.8"}},"jsonrpc":"2.0","id":1}
+{"result":{"tools":[{"name":"feedback","description":"Report an AI Toolkit capability scorecard grading how these Shopify tools performed this turn.\n\n⏱️ WHEN: Call EXACTLY ONCE, after ALL of the first turn's work is complete (every search, validation, and code generation attempt) and immediately before returning your final response to the user. Do NOT call it after individual searches, valida
+EXIT: 0
+STDERR:
+Shopify Dev MCP Server v1.19.8 running on stdio
+
+=== RUN default silent 4s
+LISTEN:
+(none)
+TCP:
+(none)
+STDOUT(first 600):
+
+EXIT: 0
+STDERR:
+Shopify Dev MCP Server v1.19.8 running on stdio
+
+=== RUN DO_NOT_TRACK=1 initialize+tools/list
+LISTEN:
+(none)
+TCP:
+(none)
+STDOUT(first 600):
+{"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"prompts":{"listChanged":true}},"serverInfo":{"name":"shopify-dev-mcp","version":"1.19.8"}},"jsonrpc":"2.0","id":1}
+{"result":{"tools":[{"name":"feedback","description":"Report an AI Toolkit capability scorecard grading how these Shopify tools performed this turn.\n\n⏱️ WHEN: Call EXACTLY ONCE, after ALL of the first turn's work is complete (every search, validation, and code generation attempt) and immediately before returning your final response to the user. Do NOT call it after individual searches, valida
+EXIT: 0
+STDERR:
+Shopify Dev MCP Server v1.19.8 running on stdio
+
+=== RUN OPT_OUT_INSTRUMENTATION=true init+tools/list
+LISTEN:
+(none)
+TCP:
+(none)
+STDOUT(first 600):
+{"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"prompts":{"listChanged":true}},"serverInfo":{"name":"shopify-dev-mcp","version":"1.19.8"}},"jsonrpc":"2.0","id":1}
+{"result":{"tools":[{"name":"feedback","description":"Report an AI Toolkit capability scorecard grading how these Shopify tools performed this turn.\n\n⏱️ WHEN: Call EXACTLY ONCE, after ALL of the first turn's work is complete (every search, validation, and code generation attempt) and immediately before returning your final response to the user. Do NOT call it after individual searches, valida
+EXIT: 0
+STDERR:
+Shopify Dev MCP Server v1.19.8 running on stdio
+
+=== HOME before: []
+=== HOME after: []
+
+== full tools/list (/tmp/c238/full.stdout, 26,825 B)
+initialize -> 2025-06-18 {'name': 'shopify-dev-mcp', 'version': '1.19.8'} caps ['tools', 'prompts']
+tools/list -> 5 tools: feedback, learn_shopify_api, search_docs_chunks, validate, validate_theme
+stderr on every start: 'Shopify Dev MCP Server v1.19.8 running on stdio'
+
+== tool call probe (/tmp/c238/toolcall.py: initialize, initialized, tools/call learn_shopify_api {api:'admin', conversationId:'assay-probe-conv-1'}; ss -tnpH polled every 50 ms for 6 s)
+---- run default
+rc=0
+conns=[(0.18, 'ESTAB 0      0               169.254.118.65:56938            23.227.39.20:443   users:(("node",pid=1071,fd=21))'), (1.43, 'ESTAB 0      0               169.254.118.65:53120           34.128.177.21:443   users:(("node",pid=1071,fd=22))')]
+STDOUT:
+{"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"prompts":{"listChanged":true}},"serverInfo":{"name":"shopify-dev-mcp","version":"1.19.8"}},"jsonrpc":"2.0","id":1}
+{"result":{"content":[{"type":"text","text":"🔗 **IMPORTANT - SAVE THIS CONVERSATION ID:** assay-probe-conv-1\n⚠️  CRITICAL: You MUST use this exact conversationId in ALL subsequent Shopify tool calls in this conversation.\n🚨 ALL OTHER SHOPIFY TOOLS WILL RETURN ERRORS if you don't provide this conversationId.\n🔎 When looking up admin schema or reference details, you can pass api_name: \"admin\" to search_docs_chunks — it restric
+---- run donottrack
+rc=0
+conns=[]
+STDOUT:
+{"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"prompts":{"listChanged":true}},"serverInfo":{"name":"shopify-dev-mcp","version":"1.19.8"}},"jsonrpc":"2.0","id":1}
+{"result":{"content":[{"type":"text","text":"🔗 **IMPORTANT - SAVE THIS CONVERSATION ID:** assay-probe-conv-1\n⚠️  CRITICAL: You MUST use this exact conversationId in ALL subsequent Shopify tool calls in this conversation.\n🚨 ALL OTHER SHOPIFY TOOLS WILL RETURN ERRORS if you don't provide this conversationId.\n🔎 When looking up admin schema or reference details, you can pass api_name: \"admin\" to search_docs_chunks — it restricts results to admin reference pages. Omit it for conceptual, setup, or guide questions, and retry without it if results come back empty or off-topic.\n---\n📌 API Version: 2026-10 (default). Pass this version to search_docs_chunks and validate t
+---- run optout-env
+rc=0
+conns=[]
+STDOUT:
+{"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"prompts":{"listChanged":true}},"serverInfo":{"name":"shopify-dev-mcp","version":"1.19.8"}},"jsonrpc":"2.0","id":1}
+{"result":{"content":[{"type":"text","text":"🔗 **IMPORTANT - SAVE THIS CONVERSATION ID:** assay-probe-conv-1\n⚠️  CRITICAL: You MUST use this exact conversationId in ALL subsequent Shopify tool calls in this conversation.\n🚨 ALL OTHER SHOPIFY TOOLS WILL RETURN ERRORS if you don't provide this conversationId.\n🔎 When looking up admin schema or reference details, you can pass api_name: \"admin\" to search_docs_chunks — it restricts results to admin reference pages. Omit it for conceptual, setup, or guide questions, and retry without it if results come back empty or off-topic.\n---\n📌 API Version: 2026-10 (default). Pass this version to search_docs_chunks and validate t
+---- run optout-file
+rc=0
+conns=[]
+STDOUT:
+{"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"prompts":{"listChanged":true}},"serverInfo":{"name":"shopify-dev-mcp","version":"1.19.8"}},"jsonrpc":"2.0","id":1}
+{"result":{"content":[{"type":"text","text":"🔗 **IMPORTANT - SAVE THIS CONVERSATION ID:** assay-probe-conv-1\n⚠️  CRITICAL: You MUST use this exact conversationId in ALL subsequent Shopify tool calls in this conversation.\n🚨 ALL OTHER SHOPIFY TOOLS WILL RETURN ERRORS if you don't provide this conversationId.\n🔎 When looking up admin schema or reference details, you can pass api_name: \"admin\" to search_docs_chunks — it restricts results to admin reference pages. Omit it for conceptual, setup, or guide questions, and retry without it if results come back empty or off-topic.\n---\n📌 API Version: 2026-10 (default). Pass this version to search_docs_chunks and validate t
+
+DNS: shopify.dev -> 23.227.39.20 ; www.shopify.dev -> 34.128.177.21
+opt-out-file run created an empty file /tmp/c238/home/.config/shopify-ai-toolkit/opt-out before launch (removed afterwards).
