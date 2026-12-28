@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-29
+- New note: [NOTES/infimind-image-mcp-cli-stdio-only-mcp-token.md](NOTES/infimind-image-mcp-cli-stdio-only-mcp-token.md) (with [中文](NOTES/infimind-image-mcp-cli-stdio-only-mcp-token.zh-CN.md)) — `@infimind/image-mcp-cli` 1.0.9 (npm; 51,555/week; no `repository` field): stdio-only MCP CLI speaking newline JSON-RPC over `readline`; 0 listeners / 0 TCP / 0 UDP for its pid; refuses to start without `MCP_TOKEN` (rc 1); every method except `initialize` verified by `POST ${API_URL}/api/mcp/verify`; 17 tools; clean (probed).
+- Ledger: new row `@infimind/image-mcp-cli` (51,555/week, 17 tools, clean (probed)) — servers 999 -> 1000, rows 1000 -> 1001, clean 548 -> 549, transport surface 90 -> 91 (clean 51 -> 52).
 
 - New note: [NOTES/mcp-wordpress-remote-stdio-only-oauth-callback-loopback.md](NOTES/mcp-wordpress-remote-stdio-only-oauth-callback-loopback.md) (with [中文](NOTES/mcp-wordpress-remote-stdio-only-oauth-callback-loopback.zh-CN.md)) — `@automattic/mcp-wordpress-remote` 0.5.6 (npm; 16,768/week): stdio-only MCP proxy; only listener is the OAuth callback server on `127.0.0.1` (default `OAUTH_HOST`), ephemeral port, one authorization attempt, Host/Origin/state checked (403/403/400). clean (probed).
 - Ledger: new row `@automattic/mcp-wordpress-remote` (16,768/week, — tools, clean (probed)) — servers 998 -> 999, rows 999 -> 1000, clean 547 -> 548, transport surface 89 -> 90 (clean 50 -> 51).

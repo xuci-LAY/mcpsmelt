@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 90,
+ "audited_servers": 91,
  "by_ledger_verdict": {
   "finding": 20,
   "by_design": 10,
-  "clean": 51,
+  "clean": 52,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -766,6 +766,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 66328
+  },
+  {
+   "server": "@infimind/image-mcp-cli",
+   "ecosystem": "npm",
+   "version": "1.0.9",
+   "listen": "none — stdio-only; probed: 0 listeners, 0 TCP, 0 UDP for its pid at every point; no HTTP server in dist/ (0 hits for `.listen(` / `createServer`)",
+   "auth": "`MCP_TOKEN` env required to start (rc 1 without); every JSON-RPC method except `initialize` is verified by an outbound `POST ${API_URL}/api/mcp/verify` with `{token}` in the JSON body; `API_URL` defaults to `http://localhost:3000`",
+   "host_origin_guard": "not applicable (stdio-only)",
+   "cors": "not applicable (stdio-only)",
+   "note": "clean (probed): stdio-only MCP CLI (hand-rolled newline JSON-RPC over readline, not the MCP SDK); 17 tools; no `repository` field on npm so no upstream channel",
+   "evidence": "findings/infimind-image-mcp-cli.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 51555
   },
   {
    "server": "mcp-server-appwrite",

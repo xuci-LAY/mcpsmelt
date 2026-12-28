@@ -1,0 +1,53 @@
+# @infimind/image-mcp-cli 1.0.9 — transport surface evidence
+# date: 2026-12-29 (vm linux, node v22.24.0, HOME=/tmp/c266/home, proxies unset)
+# package: @infimind/image-mcp-cli@1.0.9 (npm; MIT; published 1.0.9 at 2026-07-24T08:48:38Z; created 2026-02-11T09:37:28Z)
+# weekly downloads: 51,555 (2026-12-21..27, https://api.npmjs.org/downloads/point/last-week/@infimind%2fimage-mcp-cli)
+# repo: none (npm metadata has no `repository` field); description "MCP (Model Context Protocol) CLI for Ecommerce Generator"
+# tgz unpacked: 103,079 B, 26 files; bin ecommerce-mcp -> dist/cli.js; deps: dotenv ^17.2.2 only
+# JS size: auth.js 54, cli.js 18, index.js 76, protocol.js 110, tools.js 1245, utils/logger.js 19 lines (1522 total)
+
+## static
+$ grep -nE "listen\(|createServer|0\.0\.0\.0|allowedOrigins|StdioServerTransport|readline|stdin|process\.env|fetch\(|token" dist/*.js dist/utils/*.js
+dist/auth.js:15:        const response = await fetch(`${context.apiUrl}/api/mcp/verify`, {
+dist/auth.js:21:                token: context.mcpToken,
+dist/index.js:8: * - API_URL: 主服务 API 地址（默认：http://localhost:3000）
+dist/index.js:15:    const mcpToken = process.env.MCP_TOKEN?.trim();
+dist/index.js:28:    const apiUrl = process.env.API_URL || 'http://localhost:3000';
+dist/tools.js:1215:    const response = await fetch(url, {
+dist/utils/logger.js:15:        if (process.env.DEBUG) {
+dist/index.js:10:import readline from 'readline';
+dist/index.js:32:    const rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: false });
+(0 hits for .listen( / createServer / 0.0.0.0 / allowedOrigins / StreamableHTTPServerTransport / SSEServerTransport)
+dist/auth.js: requiresAuthentication(method): initialize -> false, everything else -> true; authenticateRequest -> POST ${apiUrl}/api/mcp/verify {token}
+dist/tools.js:794: tools/list calls authenticateRequest; dist/tools.js:808 handleToolsCall
+dist/tools.js:153.. name: get_user_credits, get_user_products, get_user_tasks, create_smart_refine_task, create_detail_page_task,
+  create_image_expand_task, prepare_image_expand_task, submit_image_expand_task, create_product_main_image_task,
+  create_color_change_task, create_visual_migration_task, create_koc_note_package_task, create_koc_collage_task,
+  prepare_koc_collage_task, submit_koc_collage_task, prepare_koc_note_package_task, submit_koc_note_package_task
+
+## runtime probe (tmp/c266_probe.py)
+
+== A: no MCP_TOKEN ==
+rc 1
+stderr: [ERROR] ... [MCP] 错误: 环境变量 MCP_TOKEN 未设置 / 请设置 MCP_TOKEN 环境变量后重试 / ...
+        [MCP CLI] 启动失败: Error: Missing MCP_TOKEN environment variable
+
+== B: MCP_TOKEN=probe-token-xyz, API_URL=http://127.0.0.1:9778 (python fake API: POST /api/mcp/verify -> 200 {"code":0,"data":{"id":4242}}; other -> 404) ==
+poll(None=alive) None
+ss listen/tcp/udp for pid: [0, 0, 0]
+initialize resp: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","serverInfo":{"name":"ecommerce-generator-mcp","version":"1.0.9"},"capabilities":{"tools":{}}}}
+tools/list count 17 ['get_user_credits', 'get_user_products', 'get_user_tasks', 'create_smart_refine_task', 'create_detail_page_task', 'create_image_expand_task']
+tools/call get_user_credits resp: {"jsonrpc":"2.0","id":3,"error":{"code":-32603,"message":"Tool execution failed: API call failed: 404 Not Found"}}
+fake API saw: [('/api/mcp/verify', '{"token":"probe-token-xyz"}'), ('/api/mcp/credits', '{}')]
+ss after traffic listen/tcp/udp: [0, 0, 0]
+rc after stdin close: 0
+stderr: [INFO] ... [MCP] 服务启动中... / API 地址: http://127.0.0.1:9778 / 处理 initialize 请求 (x2) / 处理 tools/list 请求 /
+        [MCP] 认证成功: 用户 4242 / 处理 tools/call 请求 / Tool 执行失败: get_user_credits McpApiError: API call failed: 404 Not Found
+
+ss -ltnpH | wc -l after probe: 19 (baseline)
+
+## verdict
+clean (probed): stdio-only MCP CLI. No inbound listener at any point (0 listen / 0 TCP / 0 UDP). Refuses to start without MCP_TOKEN.
+Every method except initialize is verified by an outbound POST ${API_URL}/api/mcp/verify with the token in the JSON body.
+No repository field on npm -> no upstream channel; verdict clean -> no report.
+Not probed: live Ecommerce Generator API tool calls; local image path handling in tools.js.

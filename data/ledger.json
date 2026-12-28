@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1000,
-  "servers": 999,
+  "total_rows": 1001,
+  "servers": 1000,
   "counts": {
-   "clean": 548,
+   "clean": 549,
    "findings": 40,
    "findings_medium": 19,
    "findings_low": 21,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50071327,
-  "weekly_downloads_median": 2817.0,
+  "weekly_downloads_sum_of_listed_rows": 50122882,
+  "weekly_downloads_median": 2819,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10019,6 +10019,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*0.5.6: Automattic's stdio↔HTTP pass-through proxy for a WordPress MCP endpoint (npm; MIT; repo `Automattic/mcp-wordpress-remote`, 191 stars, 8 open issues, pushed 2026-12-26; published 2026-12-02; single bundled `dist/proxy.js`, 6.3 MB unpacked, 10 runtime deps; bin `mcp-wordpress-remote`; node >=18); MCP is stdio-only — `StdioServerTransport` locally + `StreamableHTTPClientTransport` to the remote site; the only `.listen(` in own code is the OAuth callback server (`app.listen(port, OAUTH_HOST)`), default `OAUTH_HOST=127.0.0.1`, ephemeral port, alive only during one authorization attempt: `node dist/proxy.js` (default) → **0 listeners, 0 TCP, 0 UDP** for its pid; with a fake authorization server + `OAUTH_ENABLED=true`, `initialize` triggers 401 → discovery → `POST /register` → listener `127.0.0.1:45273` (ephemeral); `GET /oauth/health` Host `evil.example` → 403, Host `localhost` → 403, `GET /oauth/health` own Host → 200; `POST /oauth/callback` foreign Origin → 403; wrong `state` (with or without Origin) → 400 `Invalid callback state`; `POST /oauth/tokens` (implicit-only) → 404; server stopped with the flow.*"
+  },
+  {
+   "server": "@infimind/image-mcp-cli",
+   "ecosystem": "npm",
+   "weekly_downloads": 51555,
+   "tools": 17,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*1.0.9: `infimind` Ecommerce Generator MCP CLI (npm; MIT; **no `repository` field**; 103,079 B / 26 files; single runtime dep `dotenv`; bin `ecommerce-mcp` → `dist/cli.js`); stdio-only — hand-rolled newline JSON-RPC over `readline(process.stdin)` (not the MCP SDK), 0 hits for `.listen(`/`createServer`; refuses to start without `MCP_TOKEN` (rc 1); with a token + fake API: pid **0 listeners, 0 TCP, 0 UDP**; `initialize` → `ecommerce-generator-mcp` 1.0.9 (protocol 2025-06-18), `tools/list` 17 tools after one outbound `POST ${API_URL}/api/mcp/verify` (`{token}` in the JSON body); `tools/call get_user_credits` → `POST /api/mcp/credits` → 404 → `-32603`; closing stdin → rc 0 — see `findings/infimind-image-mcp-cli.transport.txt`*"
   }
  ]
 }

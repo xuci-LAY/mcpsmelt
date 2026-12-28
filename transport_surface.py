@@ -610,6 +610,13 @@ R = [
          cors="not applicable to the MCP surface (stdio); no CORS headers on the callback server",
          note="clean (probed): stdio-only MCP proxy — nothing listens until an OAuth authorization attempt starts; that listener is loopback-literal by default, ephemeral, one-shot, and guarded by Host + Origin + state (probed 403/403/400); default flow disables `/oauth/tokens` (404)",
          evidence="findings/mcp-wordpress-remote.transport.txt"),
+    dict(server="@infimind/image-mcp-cli", ecosystem="npm", version="1.0.9",
+         listen="none — stdio-only; probed: 0 listeners, 0 TCP, 0 UDP for its pid at every point; no HTTP server in dist/ (0 hits for `.listen(` / `createServer`)",
+         auth="`MCP_TOKEN` env required to start (rc 1 without); every JSON-RPC method except `initialize` is verified by an outbound `POST ${API_URL}/api/mcp/verify` with `{token}` in the JSON body; `API_URL` defaults to `http://localhost:3000`",
+         host_origin_guard="not applicable (stdio-only)",
+         cors="not applicable (stdio-only)",
+         note="clean (probed): stdio-only MCP CLI (hand-rolled newline JSON-RPC over readline, not the MCP SDK); 17 tools; no `repository` field on npm so no upstream channel",
+         evidence="findings/infimind-image-mcp-cli.transport.txt"),
 ]
 
 
