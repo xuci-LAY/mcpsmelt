@@ -541,7 +541,7 @@ mcp-tenant-isolation,npm,14531,,wont_start,,won't start (not tested),"bin `mti` 
 mcp-tool-allowlist,npm,2550,,wont_start,,won't start (not tested),no executable after install — `npm error could not determine executable to run`
 mcp2scripts,npm,28,,wont_start,,won't start (not tested),"prints CLI usage (`servers`, `generate`, `tools`) and exits"
 mcpcac,npm,31,,wont_start,,won't start (not tested),no executable after install — `npm error could not determine executable to run`
-mcporter,npm,331510,,wont_start,,won't start (not tested),default command prints CLI usage and exits — it is a CLI that auto-loads `./config/mcporter.json`; not a stdio server without arguments
+mcporter,npm,332977,,by_design,,not a finding (by design),"`latest` 0.20.1: default command is a CLI (prints usage); `serve --http <port>` is an opt-in Streamable HTTP bridge over daemon-managed keep-alive servers (`/mcp`, `/mcp/<server>`), default bind 127.0.0.1; no client auth of any kind, foreign `Host`/`Origin` -> 403, but with `--host 0.0.0.0` a raw-IP `Host` (LAN address) is accepted without `--allow-host` and an unauthenticated `initialize`/`tools/list`/`tools/call` all return 200 (no exposure warning printed); upstream docs/cli-reference.md states the checks do not authenticate clients and to keep the loopback bind; `findings/mcporter.transport.txt`, NOTE `mcporter-serve-http-bridge.md`"
 mcpprobe,npm,18,,wont_start,,won't start (not tested),exits before handshake with no stderr
 mcpgrader,npm,901,,wont_start,,won't start (not tested),prints `usage: mcpgrader [OPTIONS] <URL>` (or `-- <command> [args...]`) and exits
 mews-mcp,npm,77,,wont_start,,won't start (not tested),prints `[DEBUG] Running as imported module - skipping stdio server initialization` and exits

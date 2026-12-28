@@ -484,6 +484,14 @@ R = [
          cors="none unless `--cors-origin` / `TRANSCEND_MCP_CORS_ORIGINS` is set (then credentials:true); foreign Origin preflight -> 200 no ACAO",
          note="by design (documented): HTTP is opt-in, loopback default is guarded, public hosted mode enforces OAuth and fails closed; DEPLOYMENT.md documents the auth-free sidecar init and the TRANSCEND_API_KEY env fallback, and its Docker example pairs `TRANSCEND_HTTP_HOST=0.0.0.0` with `-e TRANSCEND_API_KEY=...`. Pit: that combination without `--public-url` exposes the operator key to any caller on the network. Shared base 5.1.1 powers the sibling `@transcend-io/mcp-server-*` packages. No upstream issue.",
          evidence="findings/transcend-inventory.transport.txt"),
+
+    dict(server="mcporter", ecosystem="npm", version="0.20.1",
+         listen="127.0.0.1:47830/mcp by default (`mcporter serve --http <port>` is opt-in, stdio is the default `serve` mode; `--host` default 127.0.0.1; `--host 0.0.0.0` binds 0.0.0.0 and prints only `MCPorter serve HTTP bridge http://0.0.0.0:47830/mcp`, no exposure warning; routes `/mcp` (all pooled servers, tools named `server__tool`) and `/mcp/<server>` (bare), everything else 404)",
+         auth="none: no token, bearer, session id or OAuth anywhere in `dist/serve.js`; stateless (no `mcp-session-id`); `initialize` -> 200 text/event-stream (serverInfo mcporter-serve 0.20.1, protocol 2025-06-18); `tools/list` -> 1 bridged tool (`fake__echo`); `tools/call fake__echo` -> `ECHO:hello-from-lan-ip` — over the LAN-IP `Host` with no credential",
+         host_origin_guard="Host + Origin check, no credential: `Host: evil.example` -> 403 `Refused Host 'evil.example'. To allow it, use --allow-host evil.example`; present `Origin` must equal the request origin or an allowed host -> `Origin: http://evil.example` -> 403 `Refused Origin 'http://evil.example'...`; but `localhost`, any IPv4 literal and any bracketed IPv6 literal are always-allowed Hosts on any port, so on `--host 0.0.0.0` the LAN address works with no `--allow-host`; duplicate Host/Origin headers -> 403",
+         cors="none recorded on the 200/403 responses (no Access-Control-* header); foreign Origin is refused 403 before any handler",
+         note="by design (documented): HTTP is opt-in, stdio is the default `serve` mode, default bind is loopback, foreign Host/Origin get 403; upstream docs/cli-reference.md L110-142 states the Host/Origin checks 'do not authenticate clients. Keep the loopback bind unless you control access to the listener' and that IP literals are accepted on any port. Pit: a widened bind (`--host 0.0.0.0`) prints no warning and any LAN client using the raw IP as Host can list and call every tool on the bridged keep-alive servers without a credential. No upstream issue. README command table does not list `serve`.",
+         evidence="findings/mcporter.transport.txt"),
 ]
 
 

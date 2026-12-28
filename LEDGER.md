@@ -556,7 +556,7 @@ loopback SSRF · canary leak.
 | `mcp-tool-allowlist` | 2,550 | — | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
 | `mcp2scripts` | 28 | — | won't start (not tested) | prints CLI usage (`servers`, `generate`, `tools`) and exits |
 | `mcpcac` | 31 | — | won't start (not tested) | no executable after install — `npm error could not determine executable to run` |
-| `mcporter` | 331,510 | — | won't start (not tested) | default command prints CLI usage and exits — it is a CLI that auto-loads `./config/mcporter.json`; not a stdio server without arguments |
+| `mcporter` | 332,977 | — | not a finding (by design) | `latest` 0.20.1: default command is a CLI (prints usage); `serve --http <port>` is an opt-in Streamable HTTP bridge over daemon-managed keep-alive servers (`/mcp`, `/mcp/<server>`), default bind 127.0.0.1; no client auth of any kind, foreign `Host`/`Origin` -> 403, but with `--host 0.0.0.0` a raw-IP `Host` (LAN address) is accepted without `--allow-host` and an unauthenticated `initialize`/`tools/list`/`tools/call` all return 200 (no exposure warning printed); upstream docs/cli-reference.md states the checks do not authenticate clients and to keep the loopback bind; `findings/mcporter.transport.txt`, NOTE `mcporter-serve-http-bridge.md` |
 | `mcpprobe` | 18 | — | won't start (not tested) | exits before handshake with no stderr |
 | `mcpgrader` | 901 | — | won't start (not tested) | prints `usage: mcpgrader [OPTIONS] <URL>` (or `-- <command> [args...]`) and exits |
 | `mews-mcp` | 77 | — | won't start (not tested) | prints `[DEBUG] Running as imported module - skipping stdio server initialization` and exits |

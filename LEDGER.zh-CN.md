@@ -554,7 +554,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `mcp-tool-allowlist` | 2,550 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
 | `mcp2scripts` | 28 | — | won't start（未测） | 打印 CLI 用法（`servers`、`generate`、`tools`）后退出 |
 | `mcpcac` | 31 | — | won't start（未测） | 安装后无可执行入口——`npm error could not determine executable to run` |
-| `mcporter` | 331,510 | — | won't start（未测） | 默认命令只打印 CLI 用法后退出——它是自动加载 `./config/mcporter.json` 的 CLI，不带参数不会起 stdio server |
+| `mcporter` | 332,977 | — | not a finding（按设计） | `latest` 0.20.1：默认命令是 CLI（只打印用法）；`serve --http <端口>` 是可选 Streamable HTTP 网桥，把守护进程托管的 keep-alive server 暴露在 `/mcp` 与 `/mcp/<server>`，默认绑定 127.0.0.1；没有任何客户端鉴权，异 `Host`/`Origin` 返回 403，但 `--host 0.0.0.0` 时纯 IP `Host`（局域网地址）无需 `--allow-host` 即通过，匿名 `initialize`/`tools/list`/`tools/call` 全部 200（启动时不打印暴露警告）；上游 docs/cli-reference.md 明说这些检查不鉴权并建议保持回环绑定；`findings/mcporter.transport.txt`、NOTE `mcporter-serve-http-bridge.md` |
 | `mcpprobe` | 18 | — | won't start（未测） | 握手前退出，无 stderr |
 | `mcpgrader` | 901 | — | won't start（未测） | 打印 `usage: mcpgrader [OPTIONS] <URL>`（或 `-- <command> [args...]`）后退出 |
 | `mews-mcp` | 77 | — | won't start（未测） | 打印 `[DEBUG] Running as imported module - skipping stdio server initialization` 后退出 |

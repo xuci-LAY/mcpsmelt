@@ -1,0 +1,59 @@
+mcporter 0.20.1 — transport-surface probe (2026-12-28, vm linux, node 22.24.0)
+npm: mcporter@0.20.1, tgz 3,966,142 B; api.npmjs.org last-week 2026-12-21..27 = 332,977; last-month 1,523,729 (2026-11-28..12-27)
+repo: https://github.com/openclaw/mcporter ; bin: mcporter -> dist/cli.js
+ledger before: L559 | mcporter | 331,510 | — | won't start (not tested)
+
+$ mcporter --version
+0.20.1
+$ mcporter serve --help
+Usage: mcporter serve [--servers a,b,c] [--stdio | --http <port>]
+Expose daemon-managed keep-alive MCP servers as one MCP server.
+  --servers <csv>  Restrict the bridge to the listed keep-alive server names.
+  --stdio          Serve MCP over stdio (default).
+  --http <port>    Serve MCP Streamable HTTP on /mcp and /mcp/<server>.
+  --host <host>    Host for --http (default: 127.0.0.1).
+  --allow-host <name[:port]>  Allow an HTTP host or origin (repeatable).
+
+Setup: /tmp/c248/proj/config/mcporter.json -> {"mcpServers":{"fake":{"command":"node","args":["/tmp/c248/fake.js"],"lifecycle":"keep-alive"}}}
+(fake: raw JSON-RPC stdio server with one tool `echo`); HOME=/tmp/c248/home, MCPORTER_DAEMON_DIR=/tmp/c248/daemon.
+
+RUN 1 — wildcard bind:
+$ mcporter serve --http 47830 --host 0.0.0.0
+stdout: MCPorter serve HTTP bridge http://0.0.0.0:47830/mcp
+stderr: only node: ExperimentalWarning SQLite (no exposure warning)
+ss: LISTEN 0 511 0.0.0.0:47830 0.0.0.0:* users:(("node",pid=1297,fd=22))
+
+Requests (curl, no Authorization/cookie, no session id):
+A) POST /mcp  Host: 127.0.0.1:47830  initialize
+   -> 200 text/event-stream {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"mcporter-serve","version":"0.20.1"},"instructions":"MCPorter bridge exposing daemon-managed MCP servers. Tool names are namespaced as server__tool."}}
+B) POST /mcp  Host: 169.254.117.254:47830 (the VM's interface IP; request sent to http://169.254.117.254:47830/mcp)  initialize
+   -> 200, same result; no --allow-host needed
+C) POST /mcp  Host: evil.example -> 403 "Refused Host 'evil.example'. To allow it, use --allow-host evil.example"
+D) POST /mcp  Host: 127.0.0.1:47830  Origin: http://evil.example -> 403 "Refused Origin 'http://evil.example'. To allow it, use --allow-host evil.example:80"
+E) GET / (Host 127.0.0.1:47830) -> 404 "Not found"
+F) POST /mcp  Host: 169.254.117.254:47830  tools/list -> 200 [{"name":"fake__echo","description":"[fake] echo text","inputSchema":{...}}]
+G) POST /mcp  Host: 169.254.117.254:47830  tools/call {"name":"fake__echo","arguments":{"text":"hello-from-lan-ip"}}
+   -> 200 {"result":{"content":[{"type":"text","text":"ECHO:hello-from-lan-ip"}]}}
+   (no mcp-session-id header issued = stateless)
+
+RUN 2 — default bind:
+$ mcporter serve --http 47831
+ss: LISTEN 0 511 127.0.0.1:47831 0.0.0.0:* users:(("node",pid=1405,fd=22))
+POST http://127.0.0.1:47831/mcp initialize -> 200
+$ mcporter daemon stop -> "Daemon stopped (if it was running)."; ports 47830/47831 closed
+
+Source (dist/serve.js):
+- DEFAULT_SERVE_HTTP_HOST = '127.0.0.1'; serveHttp: host = options.host ?? DEFAULT; httpServer.listen(options.port, host)
+- bridgeRequestUrl(): Host must parse; rejected if two Host/Origin headers; direct = name==='localhost' || isIPv4(name) || name.startsWith('['); bound = name===bindName && port===localPort; allowed = allowedHosts; !direct && !bound && !allowed -> 403
+- Origin (if present) must equal Host origin or be in allowedHosts -> else 403
+- no token / bearer / auth check anywhere in serve.js (routes only /mcp and /mcp/<name>)
+- createBridgeServer: tools/list fans out to daemon-managed keep-alive servers (namespaced server__tool); tools/call -> runtime.callTool
+
+Docs (upstream main, 2026-12-28):
+- docs/cli-reference.md L110-118: "--http <port> – serve MCP Streamable HTTP on /mcp and /mcp/<server>, bound to 127.0.0.1 by default."; "--host <host> – override the HTTP bind host when you intentionally need a non-local listener."
+- docs/cli-reference.md L120-142 "Forwarded ports and host names": "The bridge accepts localhost and IPv4 or bracketed IPv6 addresses on any port, plus the configured bind name on its listening port. Other names need an exact --allow-host entry." ... "Clients may omit Origin. When present, it must match the HTTP request's origin..." ... "The automatic IP and localhost rule applies only to Host. These checks do not authenticate clients. Keep the loopback bind unless you control access to the listener."
+- docs/daemon.md L111-118 "Serve and generated entrypoints" points to that section.
+- README.md does not list `serve` in its command table (grep "serve" 0 hits in README.md).
+
+Verdict: not a finding (by design) — HTTP bridge is opt-in (stdio is default), default bind is loopback, Host/Origin guard refuses foreign names/origins (403), and upstream docs explicitly state the checks do not authenticate clients and to keep the loopback bind unless the listener is access-controlled.
+Pit (documented but worth quoting): with --host 0.0.0.0 there is no start-up exposure warning, and the Host rule accepts any IP-literal Host (e.g. the LAN address) without --allow-host, so any host that can reach the port can initialize, list and call every tool on the bridged keep-alive servers with no credential.

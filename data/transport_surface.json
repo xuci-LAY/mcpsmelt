@@ -1,9 +1,9 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 72,
+ "audited_servers": 73,
  "by_ledger_verdict": {
   "finding": 13,
-  "by_design": 9,
+  "by_design": 10,
   "clean": 41,
   "needs_credentials": 8,
   "timeout": 1
@@ -201,6 +201,20 @@
    "ledger_verdict": "by_design",
    "ledger_severity": null,
    "weekly_downloads": 877414
+  },
+  {
+   "server": "mcporter",
+   "ecosystem": "npm",
+   "version": "0.20.1",
+   "listen": "127.0.0.1:47830/mcp by default (`mcporter serve --http <port>` is opt-in, stdio is the default `serve` mode; `--host` default 127.0.0.1; `--host 0.0.0.0` binds 0.0.0.0 and prints only `MCPorter serve HTTP bridge http://0.0.0.0:47830/mcp`, no exposure warning; routes `/mcp` (all pooled servers, tools named `server__tool`) and `/mcp/<server>` (bare), everything else 404)",
+   "auth": "none: no token, bearer, session id or OAuth anywhere in `dist/serve.js`; stateless (no `mcp-session-id`); `initialize` -> 200 text/event-stream (serverInfo mcporter-serve 0.20.1, protocol 2025-06-18); `tools/list` -> 1 bridged tool (`fake__echo`); `tools/call fake__echo` -> `ECHO:hello-from-lan-ip` — over the LAN-IP `Host` with no credential",
+   "host_origin_guard": "Host + Origin check, no credential: `Host: evil.example` -> 403 `Refused Host 'evil.example'. To allow it, use --allow-host evil.example`; present `Origin` must equal the request origin or an allowed host -> `Origin: http://evil.example` -> 403 `Refused Origin 'http://evil.example'...`; but `localhost`, any IPv4 literal and any bracketed IPv6 literal are always-allowed Hosts on any port, so on `--host 0.0.0.0` the LAN address works with no `--allow-host`; duplicate Host/Origin headers -> 403",
+   "cors": "none recorded on the 200/403 responses (no Access-Control-* header); foreign Origin is refused 403 before any handler",
+   "note": "by design (documented): HTTP is opt-in, stdio is the default `serve` mode, default bind is loopback, foreign Host/Origin get 403; upstream docs/cli-reference.md L110-142 states the Host/Origin checks 'do not authenticate clients. Keep the loopback bind unless you control access to the listener' and that IP literals are accepted on any port. Pit: a widened bind (`--host 0.0.0.0`) prints no warning and any LAN client using the raw IP as Host can list and call every tool on the bridged keep-alive servers without a credential. No upstream issue. README command table does not list `serve`.",
+   "evidence": "findings/mcporter.transport.txt",
+   "ledger_verdict": "by_design",
+   "ledger_severity": null,
+   "weekly_downloads": 332977
   },
   {
    "server": "agentation-mcp",

@@ -8,14 +8,14 @@
    "findings": 33,
    "findings_medium": 18,
    "findings_low": 15,
-   "by_design": 31,
-   "untested": 381,
+   "by_design": 32,
+   "untested": 380,
    "needs_credentials": 178,
-   "wont_start": 181,
+   "wont_start": 180,
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 47710326,
+  "weekly_downloads_sum_of_listed_rows": 47711793,
   "weekly_downloads_median": 2762.0,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
@@ -5443,12 +5443,12 @@
   {
    "server": "mcporter",
    "ecosystem": "npm",
-   "weekly_downloads": 331510,
+   "weekly_downloads": 332977,
    "tools": null,
-   "verdict": "wont_start",
+   "verdict": "by_design",
    "severity": "",
-   "verdict_raw": "won't start (not tested)",
-   "note": "default command prints CLI usage and exits — it is a CLI that auto-loads `./config/mcporter.json`; not a stdio server without arguments"
+   "verdict_raw": "not a finding (by design)",
+   "note": "`latest` 0.20.1: default command is a CLI (prints usage); `serve --http <port>` is an opt-in Streamable HTTP bridge over daemon-managed keep-alive servers (`/mcp`, `/mcp/<server>`), default bind 127.0.0.1; no client auth of any kind, foreign `Host`/`Origin` -> 403, but with `--host 0.0.0.0` a raw-IP `Host` (LAN address) is accepted without `--allow-host` and an unauthenticated `initialize`/`tools/list`/`tools/call` all return 200 (no exposure warning printed); upstream docs/cli-reference.md states the checks do not authenticate clients and to keep the loopback bind; `findings/mcporter.transport.txt`, NOTE `mcporter-serve-http-bridge.md`"
   },
   {
    "server": "mcpprobe",
