@@ -1,0 +1,58 @@
+### date
+2026-12-28T12:33Z–12:40Z (VM linux, node 22.24.0, npm 10.9.9, isolated HOME=/tmp/c258/home, proxy env unset)
+### command
+TENCENTCLOUD_SECRET_ID=AKIDdummy TENCENTCLOUD_SECRET_KEY=dummykey node .../cls-mcp-server/dist/index.js                                   (no TRANSPORT -> stdio)
+TENCENTCLOUD_SECRET_ID=AKIDdummy TENCENTCLOUD_SECRET_KEY=dummykey TRANSPORT=http PORT=8872 node .../cls-mcp-server/dist/index.js           (no MCP_AUTH_TOKEN)
+TENCENTCLOUD_SECRET_ID=AKIDdummy TENCENTCLOUD_SECRET_KEY=dummykey TRANSPORT=http PORT=8873 MCP_AUTH_TOKEN=secret-token-abc node .../dist/index.js
+TENCENTCLOUD_SECRET_ID=AKIDdummy TENCENTCLOUD_SECRET_KEY=dummykey TRANSPORT=sse  PORT=8874 node .../cls-mcp-server/dist/index.js           (no MCP_AUTH_TOKEN)
+### version
+cls-mcp-server 1.4.1 (npm latest, published 2026-12-25; last-week 1,845, 2026-12-21..27; Apache-2.0; repo github.com/Tencent/cls-mcp-server, 21 stars, 5 closed issues, 0 open before this report, pushed 2026-12-28T02:19Z; root has no SECURITY.md; bin `cls-mcp-server` -> dist/index.js; installed 42M)
+env: TRANSPORT (stdio default | http | sse; `streamable-http` accepted with deprecation warning), PORT (default 3000), MCP_AUTH_TOKEN (optional; unset -> no auth with a one-line warning), TZ; TENCENTCLOUD_SECRET_ID / TENCENTCLOUD_SECRET_KEY supply the outbound CLS API credential
+### stdio default (no TRANSPORT)
+stdin initialize -> stdout {"result":{"protocolVersion":"2025-03-26","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"cls-mcp-server","version":"1.4.1"}},"jsonrpc":"2.0","id":1}
+stderr: [MCP] Started cls-mcp-server in stdio transport.  (no listener opened; `ss` baseline 19 ports unchanged)
+### ss / bind
+port 8872 (TRANSPORT=http): LISTEN 0 511 *:8872 *:* users:(("node",pid=1040,fd=21))
+port 8874 (TRANSPORT=sse):  LISTEN 0 511 *:8874 *:* users:(("node",pid=1059,fd=21))
+port 8875 (TRANSPORT=http): GET http://<non-loopback address>:8875/health -> 200 {"status":"ok"}   (reachable off loopback)
+### startup log, TRANSPORT=http PORT=8872, no MCP_AUTH_TOKEN
+[MCP] MCP_AUTH_TOKEN is not set. The HTTP/SSE endpoint is NOT authenticated. Do not expose it to the public internet; restrict access via network/gateway controls.
+Started cls-mcp-server in streamable-http transport on port 8872.
+### port 8872 probing (no MCP_AUTH_TOKEN)
+GET  /health                                               -> 200 {"status":"ok"}
+OPTIONS /mcp (Origin: http://evil.example, ACRM: POST)    -> 200 text/plain `DELETE, GET, HEAD, POST`  (express default; no ACAO, no ACAC/ACAM headers)
+GET  /mcp                                                  -> 405 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Method not allowed in stateless mode."},"id":null}
+DELETE /mcp                                                -> 405 same body
+POST /mcp initialize (Accept: application/json, text/event-stream) -> 200 content-type: text/event-stream, `event: message` + serverInfo cls-mcp-server 1.4.1, protocol 2025-03-26
+POST /mcp initialize with Mcp-Session-Id: 1234             -> 200 (stateless; session header ignored)
+POST /mcp tools/list, Origin: http://evil.example          -> 200, full 20-tool list (no 403, no ACAO)
+POST /mcp tools/list, Host: evil.example                   -> 200, full 20-tool list
+POST /mcp initialize, Authorization: Bearer wrong          -> 200 (header ignored when no token configured)
+POST /other                                                -> 404 HTML `Cannot POST /other`
+GET  /                                                     -> 404 HTML `Cannot GET /`
+POST /mcp >4MB body                                        -> 413 HTML PayloadTooLargeError page including a Node stack trace (`at readStream (/tmp/c258/i/node_modules/raw-body/index.js:163:17)`) -> absolute install path disclosed in dev default error handler
+GET  /sse on the http-mode app                             -> 404 HTML
+### port 8873 probing (MCP_AUTH_TOKEN=secret-token-abc)
+GET  /health                                               -> 200 {"status":"ok"} (always open, as documented)
+POST /mcp initialize, no Authorization                     -> 401, WWW-Authenticate: Bearer realm="cls-mcp-server", {"jsonrpc":"2.0","error":{"code":-32000,"message":"Unauthorized: missing or invalid bearer token."},"id":null}
+POST /mcp tools/list, Authorization: Bearer secret-token-abc -> 200 text/event-stream (20 tools; no ACAO)
+OPTIONS /mcp preflight, no auth                            -> 401 (auth middleware runs before any CORS handling; there is no CORS handling)
+POST /messages, no auth                                    -> 401
+### port 8874 probing (TRANSPORT=sse, no MCP_AUTH_TOKEN)
+GET  /health                                               -> 200 {"status":"ok","activeSessions":0}
+POST /messages (no sessionId)                              -> 400 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Session not found. The SSE connection may have been closed. Please reconnect to /sse."},"id":null}
+POST /messages?sessionId=deadbeef                          -> 400 same
+GET  /sse (Accept: text/event-stream)                      -> opens the stream, first event `event: endpoint`; server log `[MCP] Session created: <uuid>, total: 1` (no credential required)
+### tools (POST /mcp tools/list -> 20)
+SearchLog, DescribeLogContext, TextToSearchLogQuery, DescribeIndex, DescribeLogHistogram, QueryMetric, QueryRangeMetric, DescribeAlarms, DescribeAlertRecordHistory, GetAlarmLog, DescribeAlarmNotices, DescribeAlarmShields, DescribeNoticeContents, DescribeWebCallbacks, GetAlarmDetail, DescribeTopics, DescribeLogsets, GetRegionCodeByName, ConvertTimeStringToTimestamp, ConvertTimestampToTimeString
+### source (dist/index.js, 1.4.1)
+createAuthMiddleware(): const token = (process.env.MCP_AUTH_TOKEN || '').trim(); if (!token) { console.warn('[MCP] MCP_AUTH_TOKEN is not set. ...'); } ... if (!token) return next(); /health passes always; provided && safeEqual(provided, token) (crypto.timingSafeEqual); else 401 + WWW-Authenticate
+createHttpApp(): app.use(createAuthMiddleware()); app.post('/mcp', express.json({limit:'4mb'}), stateless StreamableHTTPServerTransport(sessionIdGenerator: undefined)); app.get/delete('/mcp') -> 405; app.get('/health')
+startHttpServer(): const httpServer = app.listen(resolvedPort);   (no host argument; resolvedPort from PORT, default 3000; no HOST env, no --host flag)
+createSseApp(): app.use(createAuthMiddleware()); GET /sse -> new SSEServerTransport('/messages', res) + createMcpServer(); POST /messages -> session lookup, 400 when absent; /health; 5 min idle timeout, 30 s heartbeat
+main() SSE branch: app.listen(port);   (no host argument)
+No cors() dependency, no Origin check, no Host check anywhere in dist/index.js (express ^5.1.0, @modelcontextprotocol/sdk ^1.32.2)
+### README (1.4.1)
+Security section: "This server runs with a single set of Tencent Cloud credentials ... Anyone who can reach the http / sse endpoint can invoke every tool and read all logs those credentials are allowed to access. Authentication and network isolation are therefore the deployer's responsibility." Bearer Token (minimum safeguard) subsection documents MCP_AUTH_TOKEN. Option 2 (.env sample): `# Optional: enable the built-in Bearer token (recommended, see Security section)` / `# MCP_AUTH_TOKEN=<A_LONG_RANDOM_STRING>` (commented out); client sample url http://localhost:3000/mcp. Option 5 Docker: `docker run -d -p 3000:3000 ... cls-mcp-server` with TENCENTCLOUD_SECRET_ID/KEY only; token shown as an opt-in `-e MCP_AUTH_TOKEN=...` note.
+### verdict
+finding (low): opt-in http/sse transports bind all interfaces (`app.listen(port)`), MCP_AUTH_TOKEN is off unless set (warning only), no Origin/Host validation (MCP 2026-07-28 Streamable HTTP: servers MUST validate Origin and answer 403 on an invalid one); 20 tools that use the process-wide Tencent Cloud credential are reachable from the LAN (non-loopback /health 200) and from DNS-rebinding browser requests; stdio default opens nothing; token mode works (401 + WWW-Authenticate on every route except /health); no CORS headers at all (cross-origin fetch blocked by preflight, unlike hostinger's `*`). Upstream report: Tencent/cls-mcp-server#29 (public issue; repo has no SECURITY.md and no open issues at filing time).

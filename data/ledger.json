@@ -1,13 +1,13 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 992,
-  "servers": 991,
+  "total_rows": 993,
+  "servers": 992,
   "counts": {
    "clean": 542,
-   "findings": 38,
+   "findings": 39,
    "findings_medium": 18,
-   "findings_low": 20,
+   "findings_low": 21,
    "by_design": 32,
    "untested": 379,
    "needs_credentials": 177,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50017401,
-  "weekly_downloads_median": 2785.5,
+  "weekly_downloads_sum_of_listed_rows": 50019246,
+  "weekly_downloads_median": 2784,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -9939,6 +9939,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*3.1.1: stdio default; opt-in `TRANSPORT_MODE=http` (only `PORT` configurable, default 3000; `const HOST = '127.0.0.1'` hard-coded, no host flag/env) binds `127.0.0.1:8871` and enforces an Origin allowlist (localhost/127.0.0.1/[::1], any port) -> 403 `Invalid origin for MCP server` for foreign `Origin`, `Origin: null` and `localhost.evil.com`-style prefixes on `initialize`, `tools/list` and `OPTIONS` preflight; no inbound credential (bogus `Authorization` ignored; tools run with the env Atlassian token: anonymous `bb_get /user` reached `api.bitbucket.org` and got 401 from the dummy token); `Host` not validated (foreign Host + no Origin -> 200); CORS reflects only loopback origins that passed the guard; 6 tools (bb_get/post/put/patch/delete/clone); 1 MB body -> 413; session TTL 30 min; note `NOTES/bitbucket-mcp-origin-guarded.md`"
+  },
+  {
+   "server": "cls-mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 1845,
+   "tools": 20,
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*1.4.1: stdio default (opens nothing); opt-in `TRANSPORT=http` / `TRANSPORT=sse` call `app.listen(port)` with no host (no `HOST` env, no `--host`; `PORT` default 3000) -> `ss` `*:8872` / `*:8874`, non-loopback `/health` 200; `MCP_AUTH_TOKEN` optional: unset -> one warning line, then anonymous `POST /mcp` `initialize`/`tools/list` 200 (20 tools: `SearchLog`, `DescribeLogContext`, `QueryMetric`, `DescribeAlarms`, ...) that run with env `TENCENTCLOUD_SECRET_ID`/`SECRET_KEY`; `Host: evil.example` -> 200, `Origin: http://evil.example` -> 200 (no 403); no CORS headers at all (`OPTIONS` -> Express default 200 `DELETE, GET, HEAD, POST`, cross-origin fetch blocked by preflight); with `MCP_AUTH_TOKEN` set -> 401 + `WWW-Authenticate: Bearer realm=\"cls-mcp-server\"` on every route except `/health` (`OPTIONS` included); stateless `POST /mcp` (session header ignored), `GET`/`DELETE /mcp` -> 405; SSE `GET /sse` opens anonymously; 4 MB body -> 413 HTML with stack trace/install path; issue Tencent/cls-mcp-server#29 — see `findings/cls-mcp-server.transport.txt`*"
   }
  ]
 }

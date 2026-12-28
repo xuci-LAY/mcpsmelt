@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 82,
+ "audited_servers": 83,
  "by_ledger_verdict": {
-  "finding": 18,
+  "finding": 19,
   "by_design": 10,
   "clean": 45,
   "needs_credentials": 8,
@@ -229,6 +229,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 5033
+  },
+  {
+   "server": "cls-mcp-server",
+   "ecosystem": "npm",
+   "version": "1.4.1",
+   "listen": "0.0.0.0:3000 / *:3000 — `app.listen(port)` with no host in both `TRANSPORT=http` and `TRANSPORT=sse` (opt-in; default stdio); `PORT` default 3000, no `HOST` env, no `--host` flag; probed `ss` `*:8872` / `*:8874`, non-loopback `/health` 200",
+   "auth": "optional: `MCP_AUTH_TOKEN` unset -> one warning line, then anonymous `initialize`/`tools/list` 200 (20 tools using env `TENCENTCLOUD_SECRET_ID`/`SECRET_KEY`); set -> 401 + `WWW-Authenticate: Bearer realm=\"cls-mcp-server\"` on everything except `/health` (OPTIONS included); SSE `GET /sse` also anonymous when unset",
+   "host_origin_guard": "none: `Host: evil.example` -> 200; `Origin: http://evil.example` -> 200 (no 403); no Origin/Host middleware in dist/index.js",
+   "cors": "none (no CORS headers; OPTIONS -> Express default 200 `DELETE, GET, HEAD, POST`)",
+   "note": "finding (low): opt-in http/sse bind all interfaces with no way to select loopback, token off unless set, no Origin/Host validation (MCP Streamable HTTP says servers MUST 403 an invalid Origin) -> LAN/DNS-rebinding callers reach 20 tools holding the env Tencent Cloud credential; stdio default opens nothing; token mode is sound (401 + WWW-Authenticate, timingSafeEqual); 4 MB body -> 413 HTML with stack trace; issue Tencent/cls-mcp-server#29",
+   "evidence": "findings/cls-mcp-server.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 1845
   },
   {
    "server": "mcp-server",

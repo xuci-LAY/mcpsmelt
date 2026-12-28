@@ -554,6 +554,13 @@ R = [
          cors="reflects only loopback origins that passed the guard (`Access-Control-Allow-Origin: http://localhost:9999` / `http://127.0.0.1:3000`); no ACAO on the 403",
          note="clean (probed): stdio default (opens no port); HTTP is opt-in and bound to loopback with no way to widen it; the foreign-Origin browser/DNS-rebinding path is closed on every route and on preflight; 6 tools (bb_get/post/put/patch/delete/clone); 1 MB body -> 413; session TTL 30 min; hardening notes: Host not checked, no inbound auth for local processes, no session cap, README does not show the TRANSPORT_MODE=http switch",
          evidence="findings/bitbucket-mcp.transport.txt"),
+    dict(server="cls-mcp-server", ecosystem="npm", version="1.4.1",
+         listen="0.0.0.0:3000 / *:3000 — `app.listen(port)` with no host in both `TRANSPORT=http` and `TRANSPORT=sse` (opt-in; default stdio); `PORT` default 3000, no `HOST` env, no `--host` flag; probed `ss` `*:8872` / `*:8874`, non-loopback `/health` 200",
+         auth="optional: `MCP_AUTH_TOKEN` unset -> one warning line, then anonymous `initialize`/`tools/list` 200 (20 tools using env `TENCENTCLOUD_SECRET_ID`/`SECRET_KEY`); set -> 401 + `WWW-Authenticate: Bearer realm=\"cls-mcp-server\"` on everything except `/health` (OPTIONS included); SSE `GET /sse` also anonymous when unset",
+         host_origin_guard="none: `Host: evil.example` -> 200; `Origin: http://evil.example` -> 200 (no 403); no Origin/Host middleware in dist/index.js",
+         cors="none (no CORS headers; OPTIONS -> Express default 200 `DELETE, GET, HEAD, POST`)",
+         note="finding (low): opt-in http/sse bind all interfaces with no way to select loopback, token off unless set, no Origin/Host validation (MCP Streamable HTTP says servers MUST 403 an invalid Origin) -> LAN/DNS-rebinding callers reach 20 tools holding the env Tencent Cloud credential; stdio default opens nothing; token mode is sound (401 + WWW-Authenticate, timingSafeEqual); 4 MB body -> 413 HTML with stack trace; issue Tencent/cls-mcp-server#29",
+         evidence="findings/cls-mcp-server.transport.txt"),
 ]
 
 
