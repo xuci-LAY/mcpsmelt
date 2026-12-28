@@ -1,0 +1,43 @@
+# expo-mcp 0.2.4 - transport / tunnel probe transcript (2026-12-28, node 22.24.0, linux vm, isolated HOME)
+# package: expo-mcp@0.2.4 (npm tarball 6,074,124 B), @expo/mcp-tunnel 0.2.4, @modelcontextprotocol/sdk 1.32.3
+
+## 1. stdio mode: node .../expo-mcp.mjs --dev-server-url http://127.0.0.1:3010 --root /tmp/c247/proj  (proj has node_modules/expo-router/package.json stub)
+stdin initialize  -> {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"prompts":{"listChanged":true}},"serverInfo":{"name":"expo-mcp","version":"0.2.4"}},"jsonrpc":"2.0","id":1}
+stdin tools/list  -> 6 tools: expo_router_sitemap, open_devtools, collect_app_logs, automation_tap, automation_take_screenshot, automation_find_view
+stdin prompts/list-> expo_router_sitemap
+no listener opened; exit rc 0 after stdin close; stderr empty
+
+## 2. --mcp-server-url ws://127.0.0.1:47900 with local fake tunnel server (@expo/mcp-tunnel wire protocol, raw ws)
+# server log (tunnel_log.txt), truncated JSON to 300 chars:
+CONN url=/tunnel
+HEADERS {"sec-websocket-version":"13","sec-websocket-key":"/Hk5ER395qaT/HCLVA7HrA==","connection":"Upgrade","upgrade":"websocket","sec-websocket-extensions":"permessage-deflate; client_max_window_bits","host":"127.0.0.1:47900"}
+RECV {"jsonrpc":"2.0","method":"handshake","params":{"projectRoot":"/tmp/c247/proj","devServerUrl":"http://127.0.0.1:3010"}}
+RECV {"jsonrpc":"2.0","method":"register_mcp_tool","params":{"name":"expo_router_sitemap","title":"Query the sitemap of the current expo-router project","description":"Query the all routes of the current expo-router project. This is useful if you were using expo-router and want to know all the route
+RECV {"jsonrpc":"2.0","method":"register_mcp_tool","params":{"name":"open_devtools","title":"Open devtools","description":"Open the React Native DevTools","inputSchema":{"type":"object","properties":{"projectRoot":{"type":"string"},"platform":{"type":"string","enum":["android","ios"]}},"required":["
+RECV {"jsonrpc":"2.0","method":"register_mcp_tool","params":{"name":"collect_app_logs","title":"Collect app logs","description":"Collect logs from native device (logcat/syslog) or JavaScript console","inputSchema":{"type":"object","properties":{"projectRoot":{"type":"string"},"sources":{"type":"arra
+RECV {"jsonrpc":"2.0","method":"register_mcp_tool","params":{"name":"automation_tap","title":"Tap on device","description":"Tap on the device at the given coordinates (x, y) or by react-native testID. Provide either (x AND y) or testID.","inputSchema":{"type":"object","properties":{"projectRoot":{"t
+RECV {"jsonrpc":"2.0","method":"register_mcp_tool","params":{"name":"automation_take_screenshot","title":"Take screenshot of the app","description":"Take screenshot of the full app or a specific view by react-native testID. Optionally provide testID to screenshot a specific view.","inputSchema":{"ty
+RECV {"jsonrpc":"2.0","method":"register_mcp_tool","params":{"name":"automation_find_view","title":"Find view properties","description":"Find view and dump its properties. This is useful to verify the view is rendered correctly","inputSchema":{"type":"object","properties":{"projectRoot":{"type":"str
+RECV {"jsonrpc":"2.0","method":"register_mcp_prompt","params":{"name":"expo_router_sitemap","title":"expo_router_sitemap","description":"Query the all routes of the current expo-router project using `expo-router-sitemap`."}}
+SEND tools/call open_devtools
+RECV {"jsonrpc":"2.0","id":101,"error":{"code":-32603,"message":"No booted Android devices found"}}
+
+## 3. client stdout/stderr
+[MCP] Connecting to remote MCP tunnel server at ws://127.0.0.1:47900/tunnel...
+[MCP] Connected to remote MCP tunnel server
+[MCP] Refreshing all MCP registrations...
+[MCP] Handshake sent {
+  projectRoot: '/tmp/c247/proj',
+  devServerUrl: 'http://127.0.0.1:3010'
+}
+[MCP] Refreshed 6 tools, 1 prompts, 0 resources
+stderr: /usr/bin/bash: line 1: adb: command not found  (the tool callback ran adb)
+
+## 4. source line refs
+expo-mcp dist/cli.js:9   string args: root, mcp-server-url, dev-server-url, app-id, platform, collect-logs
+expo-mcp dist/cli.js:46-53  args['mcp-server-url'] && args['dev-server-url'] -> new CompositeMcpServerProxy({ tunnelServerUrl: args['mcp-server-url'], projectRoot, devServerUrl, ... })
+mcp-tunnel dist/ReverseTunnelClientTransport.js:24  this.wsHeaders = options.wsHeaders ?? {};
+mcp-tunnel dist/ReverseTunnelClientTransport.js:26  remoteUrl = url + '/tunnel'
+mcp-tunnel dist/ReverseTunnelClientTransport.js:42  new WebSocket(this.remoteUrl, { headers: this.wsHeaders })
+mcp-tunnel dist/ReverseTunnelClientTransport.js:156 sendHandshake -> { projectRoot, devServerUrl }
+mcp-tunnel dist/TunnelMcpServerProxy.js:162-217  message.id && message.method -> tools/call|prompts/get|resources/read -> tool.callback(args)
