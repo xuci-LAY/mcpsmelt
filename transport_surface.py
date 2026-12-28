@@ -477,6 +477,13 @@ R = [
          note="clean: HTTP is opt-in and off by default, the default bind is loopback-only 127.0.0.1:3000, and every /mcp call needs a bearer token that is random per start unless --auth-token/AUTH_TOKEN is supplied (auto token file 0600 in /tmp; a wrong bearer is rejected 403); the SDK Host/Origin allowlist only turns on with the explicit --unsafe-disable-auth flag, and with auth on there is no Host/Origin check — harmless because of the mandatory bearer and zero CORS headers. Ledger row L72 stays clean (24 tools, 416,373/wk); api.npmjs.org last-week 2026-12-20..26 = 393,046. `--transport bogus` exits 1; `--port abc` exits 1 RangeError ERR_SOCKET_BAD_PORT.",
          evidence="findings/notion-mcp-server.transport.txt"),
 
+    dict(server="@transcend-io/mcp-server-inventory", ecosystem="npm", version="1.6.1",
+         listen="127.0.0.1:3000/mcp by default (`--transport http` is opt-in, stdio is the default; `--host`/`TRANSCEND_HTTP_HOST` default 127.0.0.1, `--port`/`TRANSCEND_HTTP_PORT` default 3000, path /mcp; `--host 0.0.0.0` binds all interfaces, matching the DEPLOYMENT.md Docker example)",
+         auth="none by default (no credential: `initialize` 200 + session, `tools/list` 26 tools, `/health` 200; with env `TRANSCEND_API_KEY` set, anonymous callers' `tools/call` goes upstream with `Authorization: Bearer <env key>` — verified with a local capture at `TRANSCEND_API_URL`; `--public-url` mode requires OAuth Bearer introspection: 401 without token, PRM metadata served, 503 when introspection unreachable)",
+         host_origin_guard="SDK guard on loopback bind: `Host: evil.example` -> 403 Invalid Host on loopback; none on 0.0.0.0 (MCP SDK prints a DNS-rebinding warning at start; remote `Host: evil.example` -> 200 initialize); foreign Origin -> 200 initialize, no ACAO",
+         cors="none unless `--cors-origin` / `TRANSCEND_MCP_CORS_ORIGINS` is set (then credentials:true); foreign Origin preflight -> 200 no ACAO",
+         note="by design (documented): HTTP is opt-in, loopback default is guarded, public hosted mode enforces OAuth and fails closed; DEPLOYMENT.md documents the auth-free sidecar init and the TRANSCEND_API_KEY env fallback, and its Docker example pairs `TRANSCEND_HTTP_HOST=0.0.0.0` with `-e TRANSCEND_API_KEY=...`. Pit: that combination without `--public-url` exposes the operator key to any caller on the network. Shared base 5.1.1 powers the sibling `@transcend-io/mcp-server-*` packages. No upstream issue.",
+         evidence="findings/transcend-inventory.transport.txt"),
 ]
 
 

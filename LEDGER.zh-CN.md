@@ -305,7 +305,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@transcend-io/mcp-server-custom-functions` | 11,402 | 5 | clean（已探针） | 假 `TRANSCEND_API_KEY` → 5 工具 |
 | `@transcend-io/mcp-server-privacy-center` | 11,265 | 6 | clean（已探针） | 假 `TRANSCEND_API_KEY` → 6 工具 |
 | `@transcend-io/mcp-server-docs` | 10,706 | 3 | clean（已探针） | 假 `TRANSCEND_API_KEY` → 3 工具 |
-| `@transcend-io/mcp-server-inventory` | 116,510 | — | clean（已探针） | 仅需占位凭据 `TRANSCEND_API_KEY`（dummy）即可握手 → 24 工具
+| `@transcend-io/mcp-server-inventory` | 15,516 | 26 | 非缺陷（按设计） | `latest` 1.6.1（共享 base 5.1.1）：默认 stdio，26 工具（均带注解）；可选 `--transport http` 来自 base——默认 `127.0.0.1:3000/mcp` 带 MCP SDK Host 守卫（异 Host → 403），免凭据可 init/tools-list，`/health` 开放；`--public-url` 模式要求 OAuth Bearer introspection（无 token 401，introspection 异常 503）；DEPLOYMENT.md 写明免凭据 init 与 env key 回退，但 `--host 0.0.0.0` + 环境变量 `TRANSCEND_API_KEY` 且不设 `--public-url` 时只打一行 SDK 警告，任何网络调用方都能用 env key 跑工具；`findings/transcend-inventory.transport.txt`
 | `@transcend-io/mcp-server-dsr` | 16,320 | — | needs credentials（未测） | 复测 2026-12-26：rc=1 —— 缺 TRANSCEND_API_KEY |
 | `expo-mcp` | 285,619 | — | won't start（未测） | `Error: required option '--dev-server-url <devServerUrl>' not specified` |
 | `netsapiens-mcp` | 87,563 | — | needs credentials（未测） | stdio 需要 `NETSAPIENS_API_URL`（和 token）；HTTP 模式显式开启（`MCP_TRANSPORT=http`，`NETSAPIENS_AUTH_MODE=token`）：不设 `MCP_HOST` 时绑 `0.0.0.0:18926`（非回环网卡可达），所有响应带 `Access-Control-Allow-Origin: *`，无 Host/Origin 校验，预检返回 204；`/mcp` 的 POST/GET/DELETE 无有效 token 一律 401 + `WWW-Authenticate: Bearer`，假 Bearer 被拒（`Invalid access token`）；未鉴权的 `/health`（模式、版本、authMode、store）与 `/.well-known/oauth-protected-resource/mcp` 返回 200（`findings/netsapiens-mcp.transport.txt`） |

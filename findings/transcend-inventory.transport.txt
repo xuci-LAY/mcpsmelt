@@ -1,0 +1,72 @@
+@transcend-io/mcp-server-inventory 1.6.1 + @transcend-io/mcp-server-base 5.1.1
+probe date 2026-12-28, node 22.24.0, vm linux, isolated HOME
+tarballs: npm pack @transcend-io/mcp-server-inventory@1.6.1 (31,930 B) / @transcend-io/mcp-server-base@5.1.1 (199,719 B)
+downloads api.npmjs.org 2026-12-20..26: inventory 15,516 (last-month 201,318); base 28,812; config 18,759; admin 15,899
+
+== STATIC (base dist/index.mjs, 284,433 B) ==
+imports: StdioServerTransport (L13), StreamableHTTPServerTransport (L21), WebStandardStreamableHTTPServerTransport (L23), createMcpExpressApp (L20)
+constants L6127-6130: DEFAULT_PORT=3000, DEFAULT_HOST="127.0.0.1", DEFAULT_MCP_PATH="/mcp", DEFAULT_SESSION_TTL_MS=1800000
+parseTransportArgs L6176: --transport stdio|http (default stdio), --port, --host, --mcp-path, --cors-origin (repeatable), --public-url
+env: TRANSCEND_HTTP_PORT, TRANSCEND_HTTP_HOST, TRANSCEND_MCP_CORS_ORIGINS, TRANSCEND_MCP_SESSION_TTL_MS, TRANSCEND_MCP_PUBLIC_URL,
+     TRANSCEND_MCP_INTROSPECTION_CLIENT_ID/SECRET (required when public url set: readIntrospectionClientFromEnv L6156-6164)
+runMcpHttp L6637: createMcpExpressApp({host: config.host}) L6648; app.listen(config.port, config.host) L6825
+  - /health L6664 (registered before the public-url auth middleware -> always unauthenticated)
+  - public-url branch L6670-6700: PRM metadata at /.well-known/oauth-protected-resource[/mcp], requireVerifiedBearerToken on mcpPath,
+    only Authorization: Bearer accepted; API key headers, cookies and TRANSCEND_API_KEY fallback ignored (docs DEPLOYMENT.md L74)
+  - non-public: resolveRequestAuth = tryResolveAuth(req.headers) (L6650); tryResolveAuth L4485-4514 falls back to process.env.TRANSCEND_API_KEY when no cookie+org or API key header
+  - cors middleware only when corsOrigins.length>0 (L6656), credentials:true
+  - per-session Server + StreamableHTTPServerTransport, session TTL sweep; POST/GET/DELETE <mcpPath>
+createMCPServer L6900: runOAuthLoginCommand, parseTransportArgs, stdio default; HTTP starts runMcpHttp
+inventory dist/cli.mjs 854 B -> createMCPServer({name:"transcend-mcp-inventory", version:"1.6.1", ...})
+
+== A. stdio, TRANSCEND_API_KEY=dummy-key-assay ==
+initialize -> protocolVersion 2025-06-18, serverInfo {name:"transcend-mcp-inventory", version:"1.6.1"}
+tools/list -> 26 tools (stderr log: "Returning 26 tools"); all 26 carry annotations
+sample names: inventory_list_data_silos, inventory_get_data_silo, inventory_list_catalog_integrations, inventory_write_data_silo, inventory_list_vendors
+exit code 0; no listener owned by the process
+
+== B. --transport http, NO TRANSCEND_API_KEY, default bind ==
+ss: LISTEN 127.0.0.1:3000
+GET /health -> 200 {"status":"ok","name":"transcend-mcp-inventory","version":"1.6.1"}
+POST /mcp initialize, no Authorization, Host 127.0.0.1:3000 -> 200 text/event-stream + Mcp-Session-Id
+notifications/initialized -> 202
+POST /mcp tools/list -> 200, 26 tools
+POST /mcp initialize, Host: evil.example -> 403 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host: evil.example"},"id":null}
+GET /health, Host: evil.example -> 403 Invalid Host
+POST /mcp initialize, Origin: https://evil.example -> 200; Access-Control-Allow-Origin: none
+OPTIONS /mcp preflight, Origin: https://evil.example -> 200; Access-Control-Allow-Origin: none
+
+== C. --transport http --host 0.0.0.0 --port 3001, NO TRANSCEND_API_KEY ==
+stderr warning (MCP SDK): Warning: Server is binding to 0.0.0.0 without DNS rebinding protection. Consider using the allowedHosts option ...
+ss: LISTEN 0.0.0.0:3001
+remote POST http://<vm-ip>:3001/mcp initialize with Host: evil.example -> 200 (protocol 2025-06-18)
+remote POST initialize Host <vm-ip>:3001 -> 200; tools/list -> 200, 26 tools, no credential
+
+== D. --transport http --host 0.0.0.0 --port 3002, TRANSCEND_API_KEY=dummy-ENVKEY-123, TRANSCEND_API_URL=http://127.0.0.1:4999 ==
+unauthenticated initialize -> 200 + session; tools/list -> 26 tools
+tools/call inventory_list_data_silos {} (no credential) -> 200 result success true
+local capture at 127.0.0.1:4999 received POST /graphql with header:
+  Authorization: Bearer dummy-ENVKEY-123
+  (no X-Transcend-Api-Key, no Cookie)
+=> anonymous HTTP caller inherits the server process env key
+
+== E. --transport http --port 3003 --public-url http://127.0.0.1:3003 + dummy introspection client id/secret ==
+POST /mcp initialize, no token -> 401; WWW-Authenticate: Bearer resource_metadata="http://127.0.0.1:3003/.well-known/oauth-protected-resource/mcp"
+  body {"jsonrpc":"2.0","error":{"code":-32001,"message":"Unauthorized: authentication required"},"id":null}
+GET /.well-known/oauth-protected-resource/mcp -> 200 {"resource":"http://127.0.0.1:3003/mcp","authorization_servers":["https://api.transcend.io"],"bearer_methods_supported":["header"],"scopes_supported":[...]}
+GET /health -> 200 (no auth)
+POST /mcp Bearer fake-token -> 503 {"code":-32603,"message":"Access token verification is temporarily unavailable"} (introspection 401 -> fails closed)
+
+== DOCS (transcend-io/tools main, 2026-12-28) ==
+packages/mcp/DEPLOYMENT.md: HTTP mode guide; L29 --host default 127.0.0.1; L32 --public-url enables public hosted mode;
+  L62 "This mode is opt-in. When TRANSCEND_MCP_PUBLIC_URL / --public-url is unset, nothing below applies and the server behaves exactly as before (including auth-free session initialization for the sidecar pattern)."
+  Authentication section: 1) session cookie + x-transcend-active-organization-id, 2) Authorization: Bearer <api-key> / X-Transcend-Api-Key,
+  3) "Environment variable fallback: If no auth headers are present in HTTP mode, the server falls back to TRANSCEND_API_KEY"
+  Docker example: ENV TRANSCEND_HTTP_HOST=0.0.0.0 + CMD --transport http; docker run -p 3000:3000 -e TRANSCEND_API_KEY=your-key
+packages/mcp/README.md L199: "Remote hosting / multi-user deployment | Any server with --transport http";
+  L206 example: TRANSCEND_API_KEY=your-api-key npx @transcend-io/mcp --transport http --port 3000
+No root SECURITY.md and no .github/SECURITY.md (both 404 at probe time).
+
+== VERDICT ==
+not a finding (by design, documented): HTTP transport is opt-in; default bind is 127.0.0.1 with MCP SDK Host validation; public hosted mode (--public-url) enforces OAuth Bearer introspection and fails closed; auth-free init + env-key fallback are documented in DEPLOYMENT.md.
+Caveat recorded in ledger/note: with --host 0.0.0.0 and no --public-url, the process only prints the SDK warning, so every network client that can reach the port runs tools with the operator's TRANSCEND_API_KEY (probe D). No upstream issue filed.

@@ -4,18 +4,18 @@
   "total_rows": 984,
   "servers": 983,
   "counts": {
-   "clean": 538,
+   "clean": 537,
    "findings": 33,
    "findings_medium": 18,
    "findings_low": 15,
-   "by_design": 30,
+   "by_design": 31,
    "untested": 382,
    "needs_credentials": 178,
    "wont_start": 182,
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 47831083,
+  "weekly_downloads_sum_of_listed_rows": 47730089,
   "weekly_downloads_median": 2762.0,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
@@ -2953,12 +2953,12 @@
   {
    "server": "@transcend-io/mcp-server-inventory",
    "ecosystem": "npm",
-   "weekly_downloads": 116510,
-   "tools": null,
-   "verdict": "clean",
+   "weekly_downloads": 15516,
+   "tools": 26,
+   "verdict": "by_design",
    "severity": "",
-   "verdict_raw": "clean (probed)",
-   "note": "handshakes with a dummy `TRANSCEND_API_KEY` → 24 tools"
+   "verdict_raw": "not a finding (by design)",
+   "note": "`latest` 1.6.1 (shared base 5.1.1): stdio default, 26 tools (all annotated); opt-in `--transport http` comes from the base — default `127.0.0.1:3000/mcp` with MCP SDK Host guard (foreign Host → 403), auth-free init/tools-list, `/health` open; `--public-url` mode requires OAuth Bearer introspection (401 without token, 503 on introspection outage); DEPLOYMENT.md documents auth-free init + env-key fallback, but `--host 0.0.0.0` + env `TRANSCEND_API_KEY` without `--public-url` only prints the SDK warning and lets any network caller run tools on the env key; `findings/transcend-inventory.transport.txt`"
   },
   {
    "server": "@transcend-io/mcp-server-dsr",
