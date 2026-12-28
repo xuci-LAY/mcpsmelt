@@ -1,0 +1,137 @@
+@olaservo/forge-mcp-server 0.7.0 — transport surface probe
+==========================================================
+Package : @olaservo/forge-mcp-server 0.7.0 (npm, MIT; repo github.com/olaservo/forge-mcp-server;
+          1 star, 1 fork; pushed 2026-12-27T20:20:18Z; default branch main; not archived;
+          no SECURITY.md in repo root; 5 open issues at probe time, latest #80 closed)
+Published: 2026-12-27T20:21:59Z (npm registry)
+Weekly  : 4,230 downloads (api.npmjs.org, 2026-12-21..2026-12-27)
+Size    : tarball 454,914 bytes; 93 files; npm install 67M (node_modules)
+Bins    : forge-mcp-server -> dist/index.js   (engines: node >=24.0.0)
+Deps    : @anthropic-ai/sdk ^1.21.0, @modelcontextprotocol/node ^2.1.3, @modelcontextprotocol/server ^2.6.0,
+          pngjs ^7.0.0, zod ^4.2.0
+Docs    : README "Security": "The HTTP endpoint has no authentication unless FORGE_MCP_TOKEN is set.
+          It binds to 127.0.0.1 by default. Without a token, do not set FORGE_MCP_HOST to an address
+          reachable from outside a network you trust ..."; also documents forge_host (Forge host listens on
+          every interface, no password), FORGE_DECKS_READONLY, FORGE_HOSTING, FORGE_SKILLS_DIR.
+Env     : 2026-12-28, node v24.24.0 (/opt/fnm/node-versions/v24.24.0), vm linux, HOME=/tmp/c261/home
+          (isolated), proxies unset, no Forge installed, no bridge jar started.
+
+1. Static read (unpacked package: dist/index.js, dist/transports/*.js, launcher/page.ps1, README.md)
+-----------------------------------------------------------------------------------------
+- index.js: transport = argv[2] ?? "stdio"; cases stdio, streamableHttp | http (-> transports/streamableHttp.js),
+  copilot, copilot-chat, helper. "http" is an alias of streamableHttp.
+- transports/streamableHttp.js: listenHttp({ bridge, skills, events,
+  port: Number(process.env.FORGE_MCP_PORT ?? 3080) }); port fixed by env, no --port/--host CLI flags.
+- transports/http.js listenHttp:
+    host = process.env.FORGE_MCP_HOST ?? "127.0.0.1"
+    allowedHosts = [host, "localhost", "127.0.0.1", ...FORGE_MCP_ALLOWED_HOSTS.split(",")]
+    guard = hostHeaderValidation(allowedHosts)      (from @modelcontextprotocol/node)
+    handler = createMcpHandler(...)                  (from @modelcontextprotocol/server; per-request server)
+    nodeHandler = toNodeHandler({ fetch: ... })
+    http = createHttpServer((req,res) => {
+      if (!guard(req,res)) return;                   // Host header allowlist first, before routing/auth
+      if (!/^\/mcp\/?(\?|$)/.test(req.url ?? "")) { 404 "forge-mcp-server: POST /mcp" }
+      auth = authenticate(req); if (auth === false) { 401 WWW-Authenticate: Bearer }
+      nodeHandler(Object.assign(req, { auth }), res)
+    })
+    http.listen(port, host)
+  - authenticate(req): Authorization: Bearer <x> (case-insensitive scheme); compares sha256 digests with
+    timingSafeEqual. proxyToken + x-forge-principal -> principal = that header; token -> tokenAuth;
+    registryToken -> tokenAuth; else return (token || proxyToken) ? false : undefined
+    (i.e. anonymous is allowed ONLY when neither FORGE_MCP_TOKEN nor FORGE_MCP_PROXY_TOKEN is set).
+  - Registry token (randomBytes(24).hex) only when opts.registry is set: stdio mode with FORGE_MCP_PORT.
+  - EADDRINUSE + fallbackToFreePort (stdio mode): token ??= registryToken; listen(0, host) — fallback port
+    never open without a token.
+  - Startup log: "forge-mcp-server on http://<host>:<port>/mcp (bearer token required | no authentication)".
+  - Webhooks offered to authenticated callers only when a token is configured; FORGE_MCP_WEBHOOK_INSECURE=1 opt-in.
+- transports/stdio.js: stdio by default opens NO port; if FORGE_MCP_PORT is set, also calls listenHttp(..., port)
+  on the same guarded handler (registry file under registryDir()).
+- launcher/page.ps1 (Windows only, not run here): Net.HttpListener on http://127.0.0.1:<random port>/<32-hex token>/
+  with a random path token ("another site's page cannot post to it"); code in repo, Windows launcher example.
+
+2. Dynamic probes (python http.client raw requests to 127.0.0.1:<port>, Content-Type: application/json unless noted)
+-----------------------------------------------------------------------------------------
+A. node dist/index.js http, FORGE_MCP_PORT=8865, no FORGE_MCP_TOKEN (log: "no authentication")
+   ss: LISTEN 127.0.0.1:8865   (loopback only; NOT 0.0.0.0)
+   POST /mcp initialize (no auth)                        -> 200 text/event-stream (SSE "event: message")
+       result.serverInfo {name:"forge-mcp-server", version:"0.7.0"}; protocolVersion "2025-11-25"
+       capabilities: resources/subscribe/listChanged, extensions io.modelcontextprotocol/events and skills, tools
+   POST /mcp tools/list (no auth)                        -> 200; 28 tools:
+       forge_status, forge_connect, forge_disconnect, forge_lobby_ready, forge_lobby_name, forge_lobby_avatars,
+       forge_lobby_avatar, forge_lobby_deck, forge_decks, forge_deck_search, forge_deck_save, forge_name_ideas,
+       forge_host, forge_copilot_view, forge_host_stop, forge_chat, forge_draft_pack, forge_draft_pick,
+       forge_draft_table, forge_draft_move, forge_draft_pool, forge_draft_deck, forge_game_state,
+       forge_game_log, forge_game_act, forge_game_decide, forge_game_stops, forge_wait
+   Origin: http://evil.example  initialize                 -> 200 (no Access-Control-Allow-Origin header)
+   Origin: null                  initialize                -> 200 (no ACAO)
+   Host: evil.example            initialize                -> 403 {"jsonrpc":"2.0","error":{"code":-32000,
+                                                               "message":"Invalid Host: evil.example"},"id":null}
+   Host: evil.example:8865       initialize                -> 403 Invalid Host: evil.example
+   Host: 127.0.0.1.evil.example:8865                      -> 403 Invalid Host: 127.0.0.1.evil.example
+   Host: 127.0.0.1@evil.example                           -> 403 Invalid Host: evil.example
+   Host: [::1]:8865                                       -> 403 Invalid Host: [::1]   (not in allowlist)
+   Host: localhost:8865                                  -> 200
+   Host: 127.0.0.1 (no port)                             -> 200
+   Content-Type: text/plain + Origin evil  (a "simple" cross-origin POST, no preflight)
+                                                          -> 415 "Unsupported Media Type: Content-Type must be application/json"
+   Content-Type: application/x-www-form-urlencoded         -> 415 same
+   no Content-Type                                        -> 415 same
+   OPTIONS /mcp (Origin evil, Access-Control-Request-Method: POST) -> 405, Allow: POST, no ACAO
+   GET /mcp (Accept: text/event-stream)                   -> 405 {"error":{"code":-32000,"message":"Method not allowed."}}
+   DELETE /mcp                                            -> 405 same
+   GET /                                                  -> 404 "forge-mcp-server: POST /mcp"
+   POST /mcp?x=1                                          -> 200 (query string tolerated)
+   POST /mcp/ (trailing slash)                            -> 200
+   POST /mcp/../mcp                                       -> 404 (raw path, not normalised to /mcp)
+   POST /mcpXYZ                                           -> 404
+
+B. FORGE_MCP_PORT=8866, FORGE_MCP_TOKEN=secret-token-1234 (log: "bearer token required")
+   ss: LISTEN 127.0.0.1:8866
+   POST /mcp initialize no Authorization                  -> 401, WWW-Authenticate: Bearer, body "missing or wrong bearer token"
+   Authorization: Bearer nope                             -> 401
+   Authorization: Bearer x  (wrong length)                -> 401 (digest compare, no length oracle/crash)
+   Authorization: bearer secret-token-1234 (lowercase)    -> 200 SSE
+   Authorization: Bearer secret-token-1234                -> 200 SSE
+   right token + Host: evil.example                       -> 403 Invalid Host (guard runs before auth)
+   x-forge-principal: admin, no token                     -> 401 (principal header ignored without proxy token)
+   OPTIONS /mcp without token                             -> 401 (preflight also gated)
+
+C. FORGE_MCP_PORT=8867, FORGE_MCP_HOST=0.0.0.0, no token (log: "no authentication")
+   ss: LISTEN 0.0.0.0:8867
+   Host: evil.example -> 403; Host: localhost:8867 -> 200 (no other foreign name tested)
+   => even when bound to all interfaces, a caller reaching it by LAN IP/DNS name is rejected by the Host
+      allowlist unless that name is added explicitly via FORGE_MCP_ALLOWED_HOSTS (documented knob).
+
+D. FORGE_MCP_PORT=8868, FORGE_MCP_HOST=0.0.0.0, FORGE_MCP_TOKEN=secret-token-1234
+   ss: LISTEN 0.0.0.0:8868
+   Host: evil.example (even with right token) -> 403; OPTIONS without token -> 401.
+
+3. Verdict
+-----------------------------------------------------------------------------------------
+clean (probed).
+- Default transport stdio opens nothing; HTTP only when the operator runs `forge-mcp-server http` or sets
+  FORGE_MCP_PORT.
+- Default bind is 127.0.0.1 (FORGE_MCP_HOST default), so no all-interfaces by default; binding 0.0.0.0 still
+  rejects any Host not in [host, localhost, 127.0.0.1, FORGE_MCP_ALLOWED_HOSTS].
+- Host header validation runs before routing and auth; foreign Host -> 403 (trailing-dot, @-userinfo, prefix
+  and suffix look-alikes all rejected).
+- Token mode (FORGE_MCP_TOKEN): every /mcp request incl. OPTIONS needs a valid bearer (sha256 + timingSafeEqual),
+  else 401 + WWW-Authenticate: Bearer; x-forge-principal alone is ignored.
+- No CORS headers at all; OPTIONS -> 405; only application/json accepted (text/plain, form-urlencoded -> 415),
+  so a cross-origin browser page cannot send a "simple" POST without a preflight that the server refuses, and
+  DNS rebinding is blocked by the Host guard.
+- Origin is not compared against an allowlist (any Origin gets 200 when Host is 127.0.0.1/localhost), which is
+  acceptable here because there are no CORS headers and JSON content type is enforced. README states the
+  no-token loopback posture and warns not to expose FORGE_MCP_HOST; it also documents that tool callers can start
+  a Forge host listening on all interfaces (forge_host) and read/write deck folders (FORGE_DECKS_READONLY,
+  FORGE_HOSTING, FORGE_SKILLS_DIR knobs).
+- Compatibility notes, not defects: `Host: [::1]:port` is rejected (IPv6 loopback not in the allowlist);
+  an initialize asking for protocolVersion "2026-07-28" (the revision the README says the server speaks) is
+  answered "2025-11-25" (a request for 2025-11-25 is echoed; 2024-11-05 is echoed).
+
+4. Not probed
+-----------------------------------------------------------------------------------------
+Real Forge / bridge (Java) interactions, forge_host / forge_connect tool behaviour, copilot / copilot-chat /
+helper transports (helper = stdio), webhook delivery (FORGE_MCP_SUBSCRIPTIONS / FORGE_MCP_WEBHOOK_INSECURE=1),
+launcher/page.ps1 (Windows PowerShell HttpListener, code read only: 127.0.0.1 + random 32-hex path token,
+no Host/Origin check), EADDRINUSE fallback-to-free-port path in stdio mode (static only).

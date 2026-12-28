@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 85,
+ "audited_servers": 86,
  "by_ledger_verdict": {
   "finding": 20,
   "by_design": 10,
-  "clean": 46,
+  "clean": 47,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1018,6 +1018,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 4966
+  },
+  {
+   "server": "@olaservo/forge-mcp-server",
+   "ecosystem": "npm",
+   "version": "0.7.0",
+   "listen": "127.0.0.1 by default — `forge-mcp-server http` (alias streamableHttp) or `FORGE_MCP_PORT` in stdio mode calls `http.listen(port, host)` with `host = FORGE_MCP_HOST ?? \"127.0.0.1\"`, port `FORGE_MCP_PORT ?? 3080`; probed `ss` `127.0.0.1:8865` / `127.0.0.1:8866`; `FORGE_MCP_HOST=0.0.0.0` -> `ss` `0.0.0.0:8867` / `0.0.0.0:8868` (still Host-guarded, README warns)",
+   "auth": "none by default, opt-in bearer: `FORGE_MCP_TOKEN` unset -> anonymous `initialize` 200 SSE + `tools/list` 200 (28 tools), startup log `(no authentication)`; `FORGE_MCP_TOKEN` set -> every `/mcp` request incl. `OPTIONS` is 401 + `WWW-Authenticate: Bearer` without/with wrong bearer (`Bearer nope`, wrong length, `x-forge-principal` alone ignored), 200 with `Bearer <token>` (sha256 + timingSafeEqual); anonymous allowed only when neither `FORGE_MCP_TOKEN` nor `FORGE_MCP_PROXY_TOKEN` is set",
+   "host_origin_guard": "Host allowlist (`hostHeaderValidation([host, \"localhost\", \"127.0.0.1\", ...FORGE_MCP_ALLOWED_HOSTS])`) runs before routing and auth: `Host: evil.example`, `Host: evil.example:8865`, `Host: 127.0.0.1.evil.example:8865`, `Host: 127.0.0.1@evil.example`, `Host: [::1]:8865` -> 403 `Invalid Host`; `Host: localhost:8865` / `Host: 127.0.0.1` -> 200; `Origin: http://evil.example` / `null` -> 200 (Origin not allowlisted, but no CORS headers)",
+   "cors": "none (no Access-Control-* headers; `OPTIONS /mcp` -> 405 `Allow: POST` without token, 401 with token; `text/plain`, form and no Content-Type -> 415 `Content-Type must be application/json`)",
+   "note": "clean (probed): stdio default opens nothing; opt-in HTTP binds 127.0.0.1 by default; Host allowlist rejects foreign and look-alike Host headers before auth (403) and keeps a 0.0.0.0 bind restricted to allowlisted names; token mode gates every /mcp request including preflight with a timing-safe digest compare; no CORS and JSON-only bodies block the cross-origin browser path; README Security section states the no-token loopback posture and warns on FORGE_MCP_HOST; compat notes: Origin not checked, IPv6 loopback Host [::1] 403, initialize asking 2026-07-28 answered 2025-11-25; Windows launcher page.ps1 is loopback + random path token (read only); 28 tools; no issue",
+   "evidence": "findings/forge-mcp-server.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 4230
   },
   {
    "server": "mcp-teams",
