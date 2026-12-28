@@ -15,7 +15,7 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 46693264,
+  "weekly_downloads_sum_of_listed_rows": 46695976,
   "weekly_downloads_median": 2759,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
@@ -73,12 +73,12 @@
   {
    "server": "@mastra/mcp-docs-server",
    "ecosystem": "npm",
-   "weekly_downloads": 124258,
+   "weekly_downloads": 126970,
    "tools": 8,
    "verdict": "clean",
    "severity": "",
    "verdict_raw": "clean (probed)",
-   "note": ""
+   "note": "1.4.3 stdio only: no transport flag, 0 listeners, 8 tools; single bin `mcp-docs-server` peeks the first stdin line and serves the 2026-07-28 revision (per-request `_meta` envelope) unless the first line is a legacy `initialize`; see NOTES/mastra-mcp-docs-server-two-era-stdio.md; not in transport_surface.py (no socket)"
   },
   {
    "server": "@processon/mcp-server-processon-node",

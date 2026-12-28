@@ -4,7 +4,7 @@ server,ecosystem,weekly_downloads,tools,verdict,severity,verdict_raw,note
 @modelcontextprotocol/server-everything,npm,300865,13,clean,,clean (probed),protocol showcase
 mcp-server-fetch,pypi,,1,clean,,clean (probed),http loopback refused by the server
 @modelcontextprotocol/server-sequential-thinking,npm,243866,1,clean,,clean (probed),
-@mastra/mcp-docs-server,npm,124258,8,clean,,clean (probed),
+@mastra/mcp-docs-server,npm,126970,8,clean,,clean (probed),"1.4.3 stdio only: no transport flag, 0 listeners, 8 tools; single bin `mcp-docs-server` peeks the first stdin line and serves the 2026-07-28 revision (per-request `_meta` envelope) unless the first line is a legacy `initialize`; see NOTES/mastra-mcp-docs-server-two-era-stdio.md; not in transport_surface.py (no socket)"
 @processon/mcp-server-processon-node,npm,1745308,2,clean,,clean (probed),stdio only
 @upstash/context7-mcp,npm,1592988,2,clean,,clean (probed),"needs an API key for real calls; HTTP is opt-in (`--transport http` 4.9.20): binds all interfaces (`*:port`), `ACAO: *`, no Host/Origin check, but a request without any credential header → 401; the gate is presence-only — any non-empty Bearer passes `initialize` and `tools/list` (2 tools), the key is validated by the Context7 API on data calls (`findings/context7-mcp.transport.txt`)"
 mcp-server-git,pypi,,15,clean,,clean (probed),`uvx mcp-server-git --repository <repo>`

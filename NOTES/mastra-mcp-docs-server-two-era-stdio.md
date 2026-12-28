@@ -1,0 +1,22 @@
+# One binary, two protocol eras on the same stdin: @mastra/mcp-docs-server 1.4.3
+
+**Claim.** `@mastra/mcp-docs-server` 1.4.3 (npm, 126,970 downloads/week last-week 2026-12-20..26) is stdio-only — no `--transport`, no `--port`, no `listen()`, 0 listeners — but its single bin (`mcp-docs-server` -> `dist/stdio.js`) serves **two protocol eras** from the same stdin. It peeks at the first line: a well-formed legacy `initialize` gets the 1.x `@mastra/mcp` server (protocol 2025-06-18), anything else gets the 2.x `@mastra/mcp` server for the **2026-07-28** revision, which rejects envelope-less requests with `-32022` and lists `supported: ["2026-07-28"]`.
+
+**What we ran (2026-12-28, node v22.24.0, vm linux).** Unpacked the tarball (10.5 MB, 1,166 files) and grepped `dist/*.js` for `StreamableHTTP`, `SSEServerTransport`, `.listen(`, `--transport`, `--port`, `--http`, `createServer(` — 0 hits. Then `npm install @mastra/mcp-docs-server@1.4.3` (251 packages, 189 MB) and started `mcp-docs-server` twice with an isolated `HOME`, each time filtering `ss -ltnp` by the probe pid and its children.
+
+| run | first stdin line | server answer | tools | listeners | HOME files |
+|---|---|---|---:|---|---|
+| legacy | `initialize` (protocolVersion 2025-06-18) | `protocolVersion` 2025-06-18, serverInfo `Mastra Documentation Server` 1.4.3, capabilities tools(logging, prompts) | 8 | 0 | none |
+| modern | `server/discover` with `_meta` envelope | `supportedVersions: ["2026-07-28"]`, `capabilities` tools + logging + prompts, `resultType: "complete"`, `_meta["io.modelcontextprotocol/serverInfo"]` 1.4.3 | 8 | 0 | none |
+| modern, no envelope | `server/discover` without `_meta` | error `-32022 Unsupported protocol version: the request did not name a protocol version`, `data.supported: ["2026-07-28"]` | — | 0 | none |
+
+Both eras list the same 8 tools (`mastraDocs`, `mastraMigration`, `getMastraHelp`, `listMastraPackages`, `getMastraExports`, `getMastraExportDetails`, `readMastraDocs`, `searchMastraDocs`) and 2 prompts (`upgrade-to-v1`, `migration-checklist`). Stdin EOF -> exit 0, no child processes, no files written under `HOME` (the error logger at `~/.cache/mastra/mcp-docs-server-logs/` is only touched on error/critical paths). `logger.info` writes a single JSON line to stderr (`Started Mastra Docs MCP Server`, with `data.protocol` naming the era).
+
+**How the era switch works.** `dist/src-*.js` lines 1427–1433: `const era = detectProtocolEra(await peekFirstLine(process.stdin)); await createDocsServer(era).startStdio();`. `detectProtocolEra` returns `"legacy"` only when the first line parses to a JSON-RPC object with `method === "initialize"`; everything else — including an empty first line, a batch array, or a non-JSON byte — goes to the 2026-07-28 server. `peekFirstLine` pushes the bytes back with `stream.unshift` so the transport sees the untouched stream. The 2.x server then requires the per-request `_meta` envelope (`io.modelcontextprotocol/protocolVersion`, `io.modelcontextprotocol/clientCapabilities`) on every request; the HTTP-only `MCP-Protocol-Version` header has no stdio equivalent that we could find.
+
+**Why it matters for the guide.**
+- This is the first server in our sweep that actually ships the 2026-07-28 revision, and it does it without adding a port: the era is chosen per process from the client's first message, not by a flag or an env var. A transport audit that only reads READMEs or looks for `--transport` would file this as "just stdio" and miss the second protocol surface entirely.
+- The sniff is one line deep. A legacy client whose first line is not `initialize` (a batch, a stray blank line, a client that speaks first with `tools/list`) is routed to the modern-era server and gets a protocol-version error instead of a 2025-06-18 session. Whether that matters in practice is the host's first-message habit; it is worth knowing when debugging "works in one editor, not another".
+- No socket, no Origin, no CORS, no credential in play — the same reason the ledger verdict stays `clean (probed)` and the row is not in `transport_surface.py`.
+
+**Not exercised.** `tools/call` (the tools only read local docs/source maps; nothing network-facing), older clients that batch the handshake, and Windows line endings. Evidence: [findings/mastra-mcp-docs-server.stdio.txt](../findings/mastra-mcp-docs-server.stdio.txt). Also added to [npm-long-tail-is-stdio.md](npm-long-tail-is-stdio.md) as the 16th stdio-only package.

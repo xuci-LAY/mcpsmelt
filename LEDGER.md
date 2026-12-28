@@ -18,7 +18,7 @@ loopback SSRF · canary leak.
 | `@modelcontextprotocol/server-everything` | 300,865 | 13 | clean (probed) | protocol showcase |
 | `mcp-server-fetch` (PyPI) | — | 1 | clean (probed) | http loopback refused by the server |
 | `@modelcontextprotocol/server-sequential-thinking` | 243,866 | 1 | clean (probed) | |
-| `@mastra/mcp-docs-server` | 124,258 | 8 | clean (probed) | |
+| `@mastra/mcp-docs-server` | 126,970 | 8 | clean (probed) | 1.4.3 stdio only: no transport flag, 0 listeners, 8 tools; single bin `mcp-docs-server` peeks the first stdin line and serves the 2026-07-28 revision (per-request `_meta` envelope) unless the first line is a legacy `initialize`; see NOTES/mastra-mcp-docs-server-two-era-stdio.md; not in transport_surface.py (no socket) |
 | `@processon/mcp-server-processon-node` | 1,745,308 | 2 | clean (probed) | stdio only |
 | `@upstash/context7-mcp` | 1,592,988 | 2 | clean (probed) | needs an API key for real calls; HTTP is opt-in (`--transport http` 4.9.20): binds all interfaces (`*:port`), `ACAO: *`, no Host/Origin check, but a request without any credential header → 401; the gate is presence-only — any non-empty Bearer passes `initialize` and `tools/list` (2 tools), the key is validated by the Context7 API on data calls (`findings/context7-mcp.transport.txt`) |
 | `mcp-server-git` (PyPI, 2026.12.18) | — | 15 | clean (probed) | `uvx mcp-server-git --repository <repo>` |

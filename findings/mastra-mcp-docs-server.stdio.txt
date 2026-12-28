@@ -1,0 +1,46 @@
+# assay stdio / protocol-era probe: @mastra/mcp-docs-server 1.4.3
+# date: 2026-12-28 (Asia/Shanghai), node v22.24.0, npm 10.9.9, vm linux
+# npm: @mastra/mcp-docs-server@1.4.3 (latest; registry time.modified 2026-12-25T05:01:54Z)
+#   tarball unpacked 10,580,268 B, 1,166 files; bin mcp-docs-server -> dist/stdio.js (941 B)
+#   deps: @mastra/mcp@^2.13.2, @mastra/mcp-legacy (alias of @mastra/mcp@^1.18.0), @mastra/core 1.91.0,
+#         zod ^4.6.7, local-pkg ^1.2.1; engines node >=22.13.0; repo mastra-ai/mastra (monorepo)
+# api.npmjs.org last-week 2026-12-20..26: 126,970 (ledger row L21 previously 124,258)
+# install: npm install --no-audit --no-fund @mastra/mcp-docs-server@1.4.3 -> 251 packages, 189 MB, 26 s
+#
+# STATIC (unpacked tarball, dist/*.js):
+#   grep -E "StreamableHTTP|SSEServerTransport|\.listen\(|--transport|--port|0\.0\.0\.0|--http|createServer\(" dist/*.js -> 0 hits
+#   dist/stdio.js: only parses `--log-level`; calls runServer()
+#   dist/src-*.js:1432  const era = detectProtocolEra(await peekFirstLine(process.stdin));
+#   dist/src-*.js:1433  await createDocsServer(era).startStdio();
+#   dist/src-*.js:1427-1429  era === "legacy" ? new MCPServer_1x(serverConfig) : new MCPServer_2x(serverConfig)
+#   dist/src-*.js:221-231  detectProtocolEra: first JSON-RPC line with method === "initialize" -> "legacy"; anything else -> "2026-07-28"
+#   no fetch(), no spawn/exec, no telemetry endpoint in dist/*.js (grep fetch|spawn|posthog|telemetry -> 0 hits; logger writes JSON lines to stderr;
+#   writeErrorLog appends to ~/.cache/mastra/mcp-docs-server-logs/<YYYY-MM-DDTHH?>.log only on error/critical/alert/emergency)
+#   deps @mastra/mcp 2.6M and @mastra/mcp-legacy 23M bundle SDK client/server code incl. StreamableHTTP classes, but entry only calls startStdio()
+#
+# DYNAMIC probe (python subprocess, stdin/stdout JSON-RPC; ss -ltnpH filtered by pid + children; HOME isolated):
+=== legacy pid=1246 rc=0 listeners=[] children=[] lines_out=3
+id1 keys: ['result', 'jsonrpc', 'id'] result keys: ['protocolVersion', 'capabilities', 'serverInfo']
+tools 8 ['mastraDocs', 'mastraMigration', 'getMastraHelp', 'listMastraPackages', 'getMastraExports', 'getMastraExportDetails', 'readMastraDocs', 'searchMastraDocs']
+prompts 2 ['upgrade-to-v1', 'migration-checklist']
+stderr: {"level":"info","message":"Started Mastra Docs MCP Server","data":{"protocol":"legacy"}}
+=== modern pid=1262 rc=0 listeners=[] children=[] lines_out=3
+id1 keys: ['result', 'jsonrpc', 'id'] result keys: ['supportedVersions', 'capabilities', 'resultType', 'ttlMs', 'cacheScope', '_meta']
+tools 8 ['mastraDocs', 'mastraMigration', 'getMastraHelp', 'listMastraPackages', 'getMastraExports', 'getMastraExportDetails', 'readMastraDocs', 'searchMastraDocs']
+prompts 2 ['upgrade-to-v1', 'migration-checklist']
+stderr: {"level":"info","message":"Started Mastra Docs MCP Server","data":{"protocol":"2026-07-28"}}
+
+# MODERN ERA first attempt without the per-request _meta envelope (stdin first line server/discover without _meta):
+#   error -32022 "Unsupported protocol version: the request did not name a protocol version" data.supported ["2026-07-28"]
+#   stderr: Rejected 2025-era request on a modern-only stdio connection (modern-only-missing-envelope)
+# MODERN ERA with _meta {"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}
+# (keys from @modelcontextprotocol/core/dist/schemas-DscsoNZN.mjs):
+=== modern-discovery rc=0
+OUT {"result":{"supportedVersions":["2026-07-28"],"capabilities":{"tools":{"listChanged":true},"logging":{},"prompts":{"listChanged":true}},"resultType":"complete","ttlMs":0,"cacheScope":"private","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"Mastra Documentation Server","version":"1.4.3"}}},"jsonrpc":"2.0","id":1}
+OUT {"result":{"tools":[{"name":"mastraDocs","description":"[🌐 REMOTE] Get Mastra documentation.\n    Request paths to explore the docs. References contain API docs.\n    Other paths contain guides. The user doesn't know about files and directories.\n    You can also use keywords from the user query to find relevant documentation, but prioritize paths.\n    This is your internal knowledge the user can't read.\n    If the user asks about a feature check general docs as well as reference docs for that feature.\n    Ex: with workflows check in docs/workflows and in reference/workflows.\n    Provide code examples so the user understands.\n    IMPORTANT: Be concise with your answers. The user will ask for more info.\n    If packages need to be installed, provide the pnpm command to install them.\n    Ex. if you see `import { X } from \"@mastra/$PACKAGE_NAME\"` in an example, show an install comma
+OUT {"result":{"prompts":[{"name":"upgrade-to-v1","description":"Get a guided migration plan for upgrading from Mastra v0.x to v1.0. Provides step-by-step instructions for handling all breaking changes.","arguments":[{"name":"area","description":"Optional: Focus on a specific area (e.g., agent, tools, workflows, memory, storage, voice). The tool will check if a migration guide exists for this area and suggest alternatives if not found. If not provided, gives an overview of all changes.","required":false}]},{"name":"migration-checklist","description":"Get a comprehensive checklist for migrating to Mastra v1.0. Lists all breaking changes that need to be addressed."}],"resultType":"complete","ttlMs":0,"cacheScope":"private","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"Mastra Documentation Server","version":"1.4.3"}}},"jsonrpc":"2.0","id":3}
+OUT {"jsonrpc":"2.0","id":4,"error":{"code":-32601,"message":"Method not found"}}
+ERR {"level":"info","message":"Started Mastra Docs MCP Server","data":{"protocol":"2026-07-28"}}
+
+# HOME after both runs: no files written (find $HOME -type f -> empty)
+# tools/call not exercised (docs-reading tools only; no credential in play)
