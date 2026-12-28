@@ -1,0 +1,24 @@
+# `@2kw/ai-mcp-server` 8.10.2：显式 HTTP 只绑 `127.0.0.1`，非回环地址不设令牌直接拒绝启动，回环请求必须带回环 `Host`（周 7,432）
+
+**结论。** `@2kw/ai-mcp-server` 8.10.2 是 2kw.ai 的 MCP 前端（npm；2026-12-21..27 周下载 7,432；许可证 "SEE LICENSE IN LICENSE"；主页 `2kw.ai`，**没有 `repository` 字段**；4 个文件、tgz 60,968 字节；`engines.node >=18.20.8`；bin `2kw-mcp`、`backbone-mcp`）。默认 stdio，不开任何端口。HTTP 需显式开启（`MCP_TRANSPORT=http`，`MCP_HTTP_PORT` 默认 3100），绑 `MCP_HTTP_HOST`（默认 `127.0.0.1`）：`ss` 为 `127.0.0.1:8871`。不设 `MCP_HTTP_TOKEN` 时，每个 `/mcp` 请求的 `Host` 必须恰为 `localhost`、`127.0.0.1` 或 `[::1]` **并带上实际绑定的端口**——`Host: evil.example`、`Host: evil.example:8871`、`Host: localhost`（无端口）、`Host: 127.0.0.1:9999`、`Host: 127.0.0.1.evil.example:8871`、`Host: 127.0.0.1@evil.example:8871` 全部 403 `Forbidden`；若带 `Origin`，必须是回环 http(s) 源（`Origin: http://evil.example`、`Origin: null` → 403）。设 `MCP_HTTP_HOST=0.0.0.0` 又不给令牌时进程**直接退出 rc 1**：`MCP_HTTP_HOST=0.0.0.0 is not a loopback address: set MCP_HTTP_TOKEN so every /mcp request needs a bearer token`。设了 `MCP_HTTP_TOKEN` 后，每个 `/mcp` 请求——`POST`、`GET`、`DELETE`、`OPTIONS`——没有精确的 `Authorization: Bearer <token>` 头都 401 + `WWW-Authenticate: Bearer`（sha256 后 `timingSafeEqual`；query 里带 token 不接受）；带令牌且 `MCP_HTTP_HOST=0.0.0.0` 时监听 `0.0.0.0:8874`，只剩 bearer 门禁。全程不发 CORS 头（过了鉴权的 `OPTIONS` → 405 `Allow: POST`），非 JSON 请求体 415，`Accept` 不全 406。`tools/list` 返回 **210 个工具**（npm 描述写 199）。判定：**clean (probed)**；未提 issue。
+
+**实测（2026-12-28，node v22.24.0，vm linux，隔离 `HOME=/tmp/c262/home`，清代理；进程缺 `AI_2KW_API_KEY` 会 exit 1，故给 `sk-dummy-for-local-test`；未依赖任何上游 API 调用）。**
+
+| 运行 | 观察 |
+|---|---|
+| 静态：`dist/index.js`（约 L211-320，`src/http.ts`） | `host = MCP_HTTP_HOST \|\| "127.0.0.1"`、`port = parseInt(MCP_HTTP_PORT \|\| "3100")`、`token = MCP_HTTP_TOKEN \|\| undefined`；`if (!LOOPBACK_BINDS.has(host) && !token) throw`；处理 `/mcp`：有令牌 → `timingSafeEqual(sha256(req.headers.authorization ?? ""), sha256("Bearer "+token))`，无令牌 → `isLoopbackRequest(req)`（`Host` 必须是 `localhost\|127.0.0.1\|[::1]` + `req.socket.localPort`；带 `Origin` 则必须解析为回环 http(s) 源）→ 否则 403；`/health` → 200 `{"status":"ok"}` 无鉴权；其余 404；非 POST → 405 `Allow: POST`（在鉴权之后） |
+| 静态：`main()` | `MCP_TRANSPORT ?? "stdio"`；`http` → `http.createServer(createHttpHandler).listen(port, host)`；否则 `StdioServerTransport` |
+| A：`MCP_HTTP_PORT=8871`，无令牌 | `ss` `127.0.0.1:8871`；日志 `listening on http://127.0.0.1:8871/mcp (loopback only)`；`initialize` 200 SSE（请求 2025-06-18 / 2024-11-05 均原样回），`tools/list` 200——**210 个工具**；`Host: localhost:8871`、`Host: [::1]:8871` → 200；`Host: evil.example`、`evil.example:8871`、`localhost`、`127.0.0.1:9999`、`127.0.0.1.evil.example:8871`、`127.0.0.1@evil.example:8871` → 403；`Origin: http://evil.example`、`null` → 403；`Origin: http://localhost:8871`、`http://localhost`、`https://127.0.0.1` → 200；`Authorization: Bearer whatever`（服务端无令牌）→ 200，头被忽略 |
+| A：跨站形状与路由 | `OPTIONS /mcp`（Origin evil）→ 403；`OPTIONS /mcp`（Origin localhost）→ 405 `Allow: POST`，无 ACAO；`GET`/`DELETE /mcp` → 405；`text/plain`、表单、无 Content-Type → 415；`Accept: */*` → 406；`GET /` → 404；`/mcpXYZ` → 404；`/mcp/` → 404；`/mcp?x=1` → 200；`GET /health` 与 `POST /health` → 200 无鉴权 |
+| B：端口 8872，`MCP_HTTP_TOKEN=secret-token-1234` | `ss` `127.0.0.1:8872`；日志 `(bearer token required)`；无头 → 401 `WWW-Authenticate: Bearer`；`Bearer nope` → 401；`bearer secret-token-1234`（小写 scheme）→ 401；`Bearer secret-token-1234` → 200 SSE；`?token=` → 401；无令牌 `OPTIONS`/`GET /mcp` → 401；`/health` → 200；带正确令牌 + `Host: evil.example` 或 `Origin: http://evil.example` → 200（令牌模式不校验 Host/Origin） |
+| C：端口 8873，`MCP_HTTP_HOST=0.0.0.0`，无令牌 | 退出 rc 1，无监听：`MCP_HTTP_HOST=0.0.0.0 is not a loopback address: set MCP_HTTP_TOKEN so every /mcp request needs a bearer token` |
+| D：端口 8874，`0.0.0.0` + 令牌 | `ss` `0.0.0.0:8874`；无令牌 → 401；正确令牌 → 200 SSE；正确令牌 + `Host: evil.example` → 200；`/health` → 200 无鉴权 |
+| 默认（不设 `MCP_TRANSPORT`） | 进程运行，`ss -ltnpH` 里没有它的监听套接字——只走 stdio |
+
+**为什么算 clean。** 默认 stdio；HTTP 显式开启，且除非运维设了令牌，只绑回环——非回环地址无令牌是启动即拒绝，不是打条警告。回环模式下 `Host` 精确到"主机名 + 绑定端口"，`Origin` 拒绝 `null` 和外来源（403），DNS 重绑定和浏览器跨源请求都走不通；有令牌时 `/mcp` 上所有方法都过常量时间 sha256 比较，且依旧不发 CORS 头，外来页面读不到响应。`/health` 无鉴权但只回 `{"status":"ok"}`。README 环境变量表写的规则与代码一致。
+
+**加固/兼容备注（非缺陷）。** ① 令牌模式会关掉 Host/Origin 回环校验（设计如此——bearer 就是门禁；默认绑定仍是回环）。② 小写 `bearer <token>` 被拒：比较的是精确前缀 `Bearer `，而 RFC 7235 规定 scheme 大小写不敏感。③ `/health` 对 GET 与 POST 都 200 无鉴权。④ npm 描述写 199 个工具，`tools/list` 实为 210。⑤ `package.json` 无 `repository` 字段（主页 `2kw.ai`），没有公开仓库可提 issue。⑥ 未测：210 个工具本身（都用调用方的 `AI_2KW_API_KEY` 打 `api.2kw.ai`）、旧版 `BACKBONE_*` 环境变量名、`AI_2KW_MEMORY`。
+
+**上游。** 未发现公开仓库 / 无 `SECURITY.md`；结论 clean，无可报。未提 issue。
+
+**证据。** `findings/2kw-ai-mcp-server.transport.txt`；探针脚本 `/tmp/c262/probe.py`（临时）。

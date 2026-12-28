@@ -1,0 +1,131 @@
+@2kw/ai-mcp-server 8.10.2 — transport surface probe
+====================================================
+Package : @2kw/ai-mcp-server 8.10.2 (npm; license: SEE LICENSE IN LICENSE; no repository field,
+          homepage https://2kw.ai; tarball 60,968 bytes, 4 files, unpacked 314,630 bytes;
+          npm install 30M / 98 packages; engines node >=18.20.8; bins 2kw-mcp, backbone-mcp -> dist/index.js)
+Published: 2026-12-28T00:28:27Z (npm registry)
+Weekly  : 7,432 downloads (api.npmjs.org, 2026-12-21..2026-12-27)
+Deps    : @modelcontextprotocol/sdk ^1.27.1, openapi-fetch ^0.13.5
+Desc    : "MCP server for 2kw.ai — EU-hosted AI platform: OpenAI-compatible LLM gateway, schema-driven
+          document extraction, transcription, agents with a knowledge base, and cost observability.
+          199 tools for Claude Code, Cursor, and Windsurf."
+Docs    : README env table: MCP_TRANSPORT (stdio|http, default stdio), MCP_HTTP_PORT (default 3100),
+          MCP_HTTP_HOST (default 127.0.0.1; "Any address other than 127.0.0.1 or ::1 needs
+          MCP_HTTP_TOKEN, or the server refuses to start"), MCP_HTTP_TOKEN ("When set, every /mcp
+          request needs Authorization: Bearer <token>. Without it, /mcp answers only requests whose
+          Host (and Origin, if sent) is localhost, 127.0.0.1 or [::1]. Behind a reverse proxy,
+          always set M...").
+Env     : 2026-12-28, node v22.24.0 (/opt/fnm/node-versions/v22.24.0), vm linux, HOME=/tmp/c262/home
+          (isolated), proxies unset, AI_2KW_API_KEY=sk-dummy-for-local-test (required or exit 1).
+          No upstream API calls were relied on (2kw_list_models returned "Error: fetch failed").
+
+1. Static read (unpacked package: dist/index.js is the whole build, 7,908 lines, plus README.md)
+--------------------------------------------------------------------------------------------
+- src/http.ts (inlined in dist/index.js ~L211-320):
+    const host = env.MCP_HTTP_HOST || "127.0.0.1";
+    const port = parseInt(env.MCP_HTTP_PORT || "3100", 10);
+    const token = env.MCP_HTTP_TOKEN || undefined;
+    if (!LOOPBACK_BINDS.has(host) && !token) throw new Error(
+      `MCP_HTTP_HOST=${host} is not a loopback address: set MCP_HTTP_TOKEN so every /mcp request needs a bearer token`);
+    LOOPBACK_BINDS = new Set(["127.0.0.1", "::1"]); LOOPBACK_NAMES = ["localhost","127.0.0.1","[::1]"];
+    isLoopbackRequest(req):
+      allowed = LOOPBACK_NAMES.map(n => `${n}:${req.socket.localPort}`)
+      if (!allowed.includes((req.headers.host ?? "").toLowerCase())) return false
+      origin = req.headers.origin; if (origin === undefined) return true
+      url = new URL(origin); return (http:/https:) && LOOPBACK_NAMES.includes(url.hostname) && url.origin === origin
+    createHttpHandler (request order):
+      pathname === "/mcp":
+        if (expected) { if (!timingSafeEqual(sha256(authorization ?? ""), sha256("Bearer "+token))) 401 WWW-Authenticate: Bearer }
+        else if (!isLoopbackRequest(req)) 403 "Forbidden"
+        then handleMcp
+      pathname === "/health": 200 {"status":"ok"} (no auth)
+      else 404 "Not found"
+    createStatelessMcpHandler: method !== POST -> 405 JSON-RPC error, Allow: POST
+      (StreamableHTTPServerTransport({ sessionIdGenerator: undefined }), one server per request)
+- src/index.ts main(): transport = process.env.MCP_TRANSPORT ?? "stdio";
+    MCP_TRANSPORT=http -> resolveHttpConfig -> http.createServer(createHttpHandler) -> listen(port, host)
+      log: `Backbone MCP server listening on http://${shown}:${bound}/mcp` + (token ? " (bearer token required)" : " (loopback only)")
+    else -> StdioServerTransport (no listener)
+- No CORS headers anywhere; no express; no OPTIONS handling (falls through to 405 after the auth gate).
+
+2. Dynamic (probe.py; logs A.log B.log C.log D.log E.log in /tmp/c262, ephemeral)
+----------------------------------------------------------------------------
+A: MCP_TRANSPORT=http, MCP_HTTP_PORT=8871, no token
+  ss -> 127.0.0.1:8871 ; log "Backbone MCP server listening on http://127.0.0.1:8871/mcp (loopback only)"
+  POST /mcp initialize (Host 127.0.0.1:8871, Accept json+SSE) -> 200 text/event-stream
+     result.protocolVersion 2025-06-18 (echoes requested 2025-06-18 and 2024-11-05), capabilities.tools.listChanged true
+  POST /mcp tools/list -> 200, 210 tools (2kw_chat, 2kw_create_response, ..., 2kw_list_api_doc_sections, 2kw_get_api_docs)
+  Host: evil.example -> 403 Forbidden
+  Host: evil.example:8871 -> 403 Forbidden
+  Host: localhost:8871 -> 200 SSE
+  Host: localhost (no port) -> 403 Forbidden
+  Host: 127.0.0.1:9999 (wrong port) -> 403 Forbidden
+  Host: [::1]:8871 -> 200 SSE
+  Host: 127.0.0.1.evil.example:8871 -> 403 Forbidden
+  Host: 127.0.0.1@evil.example:8871 -> 403 Forbidden
+  Origin: http://evil.example -> 403 Forbidden
+  Origin: null -> 403 Forbidden
+  Origin: http://localhost:8871 -> 200 SSE
+  Origin: http://localhost -> 200 SSE
+  Origin: https://127.0.0.1 -> 200 SSE
+  Origin: http://evil.example + Host: evil.example -> 403
+  GET /mcp -> 405 Allow: POST {"jsonrpc":"2.0","error":{"code":-32000,"message":"Method not allowed."},"id":null}
+  DELETE /mcp -> 405 Allow: POST (same)
+  OPTIONS /mcp (Origin evil) -> 403 (blocked before method check)
+  OPTIONS /mcp (Origin http://localhost) -> 405 Allow: POST (no ACAO)
+  GET /health -> 200 {"status":"ok"} ; POST /health -> 200 {"status":"ok"} (no auth)
+  GET / -> 404 "Not found" ; POST /mcpXYZ -> 404 ; POST /mcp/ -> 404
+  POST /mcp?x=1 -> 200 SSE
+  GET /mcp/../health -> 200 {"status":"ok"} (new URL() normalizes to /health, which is public anyway)
+  POST /mcp Content-Type: text/plain -> 415 (SDK: "Unsupported Media Type: Content-Type must be application/json...")
+  POST /mcp no Content-Type -> 415 ; application/x-www-form-urlencoded -> 415
+  POST /mcp Accept: */* -> 406 ("Not Acceptable: Client must accept both application/json and text/event-stream")
+  POST /mcp with "Authorization: Bearer whatever" (server has no token) -> 200 SSE (header ignored when token unset)
+B: MCP_TRANSPORT=http, MCP_HTTP_PORT=8872, MCP_HTTP_TOKEN=secret-token-1234
+  ss -> 127.0.0.1:8872 ; log "... (bearer token required)"
+  no Authorization -> 401 WWW-Authenticate: Bearer
+  Bearer nope -> 401 ; bearer secret-token-1234 (lowercase scheme) -> 401
+  Bearer secret-token-1234 -> 200 SSE
+  right bearer + Host: evil.example -> 200 (Host/Origin checks are off in token mode, by design: the token is the gate)
+  right bearer + Origin: http://evil.example -> 200 (no ACAO sent)
+  no auth OPTIONS /mcp -> 401 ; no auth GET /mcp -> 401 ; no auth GET /health -> 200
+  POST /mcp?token=secret-token-1234 (no header) -> 401 (token only accepted in the Authorization header)
+C: MCP_TRANSPORT=http, MCP_HTTP_PORT=8873, MCP_HTTP_HOST=0.0.0.0, no token
+  process exits rc 1, nothing listening:
+  "Fatal error: Error: MCP_HTTP_HOST=0.0.0.0 is not a loopback address: set MCP_HTTP_TOKEN so every /mcp request needs a bearer token"
+D: MCP_TRANSPORT=http, MCP_HTTP_PORT=8874, MCP_HTTP_HOST=0.0.0.0, MCP_HTTP_TOKEN=secret-token-1234
+  ss -> 0.0.0.0:8874
+  no auth (Host 127.0.0.1:8874) -> 401 WWW-Authenticate: Bearer
+  right bearer (Host 127.0.0.1:8874) -> 200 SSE
+  right bearer + Host: evil.example -> 200 SSE (token mode does not check Host)
+  no auth GET /health -> 200 {"status":"ok"}
+E: misc
+  initialize requesting protocolVersion 2024-11-05 -> answered 2024-11-05
+  tools/call unknown tool "no_such_tool" -> 200 SSE result isError true "MCP error -32602: Tool no_such_tool not found"
+  tools/call 2kw_list_models with dummy key -> isError true "Error: fetch failed" (no network in this VM)
+  default mode (no MCP_TRANSPORT): process running, `ss -ltnpH` shows no listening socket for its pid (stdio only)
+  after all runs: no socket left on 8871-8875
+
+3. Verdict
+----------
+clean (probed). Default stdio opens no port; HTTP is opt-in (MCP_TRANSPORT=http), binds 127.0.0.1 (or ::1) by
+default; a non-loopback MCP_HTTP_HOST without MCP_HTTP_TOKEN refuses to start (C); without a token every /mcp
+request must carry a Host header of exactly localhost|127.0.0.1|[::1] with the bound port, and if an Origin
+header is present it must be a loopback http(s) origin, else 403 (DNS-rebinding and cross-origin pages blocked);
+with MCP_HTTP_TOKEN every /mcp request (including GET/DELETE/OPTIONS, and HEAD/POST from proxies) is 401 +
+WWW-Authenticate: Bearer unless the Authorization header carries the token (sha256 + timingSafeEqual), and a
+token in the query string is not accepted; no CORS headers are ever emitted and non-JSON bodies are 415, so a
+cross-origin page has no preflight-free path. /health is unauthenticated and returns only {"status":"ok"}.
+
+Hardening / compat notes (not findings):
+  - token mode skips the Host/Origin loopback check (right bearer + Host: evil.example -> 200); harmless with
+    the default loopback bind since a browser cannot attach Authorization without a CORS preflight, which the
+    server never grants; worth noting only if someone puts a Host-rewriting reverse proxy in front.
+  - lowercase "bearer <token>" is rejected (comparison is on the exact "Bearer " prefix); RFC 7235 says the
+    scheme is case-insensitive, so some hand-written clients may trip on it.
+  - Origin must be a bare loopback origin with no path; "http://localhost:<port>" and "https://127.0.0.1" pass.
+  - /health answers 200 to GET and POST, unauthenticated (body is only {"status":"ok"}).
+  - npm description says "199 tools", tools/list returns 210.
+  - package.json has no repository field (homepage https://2kw.ai), so there is no GitHub repo to file against.
+  - not probed: the 210 tools themselves (all call api.2kw.ai with the caller's AI_2KW_API_KEY), legacy
+    BACKBONE_* env names, AI_2KW_MEMORY header.

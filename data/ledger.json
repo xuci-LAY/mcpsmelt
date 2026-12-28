@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 996,
-  "servers": 995,
+  "total_rows": 997,
+  "servers": 996,
   "counts": {
-   "clean": 544,
+   "clean": 545,
    "findings": 40,
    "findings_medium": 19,
    "findings_low": 21,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50037232,
-  "weekly_downloads_median": 2801.0,
+  "weekly_downloads_sum_of_listed_rows": 50044664,
+  "weekly_downloads_median": 2815,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -9979,6 +9979,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*0.7.0: Forge (Card-Forge) MCP seat server (MIT, repo `olaservo/forge-mcp-server`, 1 star, node >=24; 93 files; no SECURITY.md); stdio default opens nothing; `forge-mcp-server http` (alias `streamableHttp`) or `FORGE_MCP_PORT` (default 3080) in stdio mode binds `127.0.0.1:<port>` (`FORGE_MCP_HOST` default `127.0.0.1`, no `--host`/`--port` flags) and runs `hostHeaderValidation([host, \"localhost\", \"127.0.0.1\", ...FORGE_MCP_ALLOWED_HOSTS])` **before** routing and auth: `Host: evil.example`, `Host: evil.example:8865`, `Host: 127.0.0.1.evil.example:8865`, `Host: 127.0.0.1@evil.example`, `Host: [::1]:8865` -> 403 `Invalid Host`; `Host: localhost:8865` / `Host: 127.0.0.1` -> 200; no token -> anon `initialize` 200 SSE (`serverInfo forge-mcp-server 0.7.0`) + `tools/list` 28 tools (`forge_status`, `forge_connect`, `forge_host`, `forge_game_act`, …), log line `(no authentication)`; `FORGE_MCP_TOKEN` -> every `/mcp` request incl. `OPTIONS` and `GET`/`DELETE` is 401 + `WWW-Authenticate: Bearer` without/with wrong bearer (`Bearer nope`, wrong length, `x-forge-principal` alone), 200 SSE with `Bearer <token>` (case-insensitive scheme, sha256 + timingSafeEqual), right token + `Host: evil.example` -> 403; `Origin: http://evil.example`/`null` -> 200 but no Access-Control-Allow-Origin, `OPTIONS` -> 405 `Allow: POST` (401 without token), `text/plain`/form/no Content-Type -> 415 `Content-Type must be application/json` (no preflight-free cross-site POST), `GET /` -> 404 `forge-mcp-server: POST /mcp`, `POST /mcp/../mcp` and `/mcpXYZ` -> 404; `FORGE_MCP_HOST=0.0.0.0` -> `ss` `0.0.0.0:8867`/`0.0.0.0:8868` but foreign `Host` still 403; README Security section states the no-token loopback default and warns on `FORGE_MCP_HOST`; compat notes: `Origin` not allowlisted (no ACAO), `Host: [::1]:port` 403, initialize asking 2026-07-28 answered 2025-11-25; Windows `launcher/page.ps1` HttpListener is loopback + random 32-hex path token (read only); not probed: Forge/bridge tools, `forge_host`, helper/copilot transports, webhooks — see `findings/forge-mcp-server.transport.txt`*"
+  },
+  {
+   "server": "@2kw/ai-mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 7432,
+   "tools": 210,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*8.10.2: 2kw.ai MCP server (npm; license \"SEE LICENSE IN LICENSE\"; homepage `2kw.ai`, **no `repository` field**; 4 files, 60,968-byte tgz; `engines.node >=18.20.8`; bins `2kw-mcp`, `backbone-mcp`; 210 tools on `tools/list`, npm text says 199); default stdio opens nothing (no listening socket for its pid); opt-in `MCP_TRANSPORT=http` (`MCP_HTTP_PORT` default 3100) calls `http.createServer(...).listen(port, host)` with `host = MCP_HTTP_HOST || \"127.0.0.1\"` → `ss` `127.0.0.1:8871`; `MCP_HTTP_HOST=0.0.0.0` **without** `MCP_HTTP_TOKEN` → process exits rc 1 (`MCP_HTTP_HOST=0.0.0.0 is not a loopback address: set MCP_HTTP_TOKEN so every /mcp request needs a bearer token`), nothing listening; no token → each `/mcp` request's `Host` must be exactly `localhost`, `127.0.0.1` or `[::1]` plus the bound port (`Host: localhost:8871`, `Host: [::1]:8871` → 200 SSE; `Host: evil.example`, `evil.example:8871`, `localhost` (no port), `127.0.0.1:9999`, `127.0.0.1.evil.example:8871`, `127.0.0.1@evil.example:8871` → 403 `Forbidden`) and a present `Origin` must be a loopback http(s) origin (`Origin: http://evil.example`, `null` → 403; `http://localhost:8871`, `https://127.0.0.1` → 200); anonymous `initialize` 200 SSE (echoes 2025-06-18 / 2024-11-05), `tools/list` 210 tools (`2kw_chat`, `2kw_create_response`, …, `2kw_get_api_docs`); `MCP_HTTP_TOKEN` set → every `/mcp` request incl. `GET`/`DELETE`/`OPTIONS` is 401 + `WWW-Authenticate: Bearer` without the exact `Authorization: Bearer <token>` (`timingSafeEqual` over sha256; lowercase `bearer` → 401; `?token=` → 401; right token → 200 SSE); token mode skips Host/Origin check (right bearer + `Host: evil.example` → 200), and with `MCP_HTTP_HOST=0.0.0.0` + token `ss` `0.0.0.0:8874` no-auth → 401; no CORS headers (`OPTIONS` → 403 on foreign Origin, 405 `Allow: POST` on loopback origin), `text/plain`/form/no Content-Type → 415, `Accept: */*` → 406; `GET /` → 404, `/mcpXYZ` → 404, `/mcp/` → 404, `/mcp?x=1` → 200; unauthenticated `/health` → 200 `{\"status\":\"ok\"}` for GET and POST; not probed: the 210 tools (call `api.2kw.ai` with the caller's `AI_2KW_API_KEY`), legacy `BACKBONE_*` env names — see `findings/2kw-ai-mcp-server.transport.txt`*"
   }
  ]
 }
