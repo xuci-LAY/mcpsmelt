@@ -408,7 +408,7 @@ mcp-accessibility-scanner,npm,5904,,wont_start,,won't start (not tested),`ERR_PA
 @codemem/mcp,npm,3649,,wont_start,,won't start (not tested),recheck 2026-12-26 (90 s window): exits rc=1 — Database schema is not initialized (needs local SQLite init)
 @mermaid-lint/mcp,npm,3325,5,clean,,clean (probed),"recheck 2026-12-26: handshake ok, 5 tools (0.86.2)"
 @enfyra/mcp-server,npm,3099,1,clean,,clean (probed),"recheck 2026-12-26: handshake ok, 1 tool (enfyra-mcp 0.3.28)"
-@sveltejs/mcp,npm,79971,4,clean,,clean (probed),stdio → 4 tools (0.0.1)
+@sveltejs/mcp,npm,74460,4,clean,,clean (probed),"recheck 2026-12-28: 0.1.31, stdio via tmcp `StdioTransport`, 0 listeners, 4 tools (serverInfo 0.0.1); fetches svelte.dev sections.json at boot (top-level `setup_resources`), offline -> exit 1 (upstream sveltejs/ai-tools#87 closed not planned, #82 open); see NOTES/sveltejs-mcp-fetches-docs-at-startup.md"
 @agentmemory/mcp,npm,33373,7,clean,,clean (probed),stdio → 7 tools (0.9.39)
 @flop-labs/tclk-mcp,npm,16242,17,clean,,clean (probed),stdio → 17 tools (0.1.0)
 @piotr-agier/google-drive-mcp,npm,14432,131,clean,,clean (probed),stdio → 131 tools (3.0.0)

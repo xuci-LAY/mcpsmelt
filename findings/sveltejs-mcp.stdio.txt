@@ -1,0 +1,104 @@
+@sveltejs/mcp 0.1.31 -- stdio-only, 0 listeners, but fetches svelte.dev sections.json at startup; offline -> exit 1
+Probed 2026-12-28 on vm linux, node v22.24.0, npm 10.9.9. Everything below comes from this run.
+
+== npm metadata
+registry.npmjs.org/@sveltejs/mcp latest = 0.1.31, published 2026-11-17T14:15:36.883Z, dist.unpackedSize 40515235
+api.npmjs.org/downloads/point/last-week/@sveltejs/mcp (2026-12-20..26) = 74460   (ledger row read 79,971)
+package.json: bin {svelte-mcp: ./dist/index.mjs}; deps eslint ^9.36.0, sade 1.8.1, tmcp ^1.20.0; mcpName dev.svelte/mcp
+repository: git+https://github.com/sveltejs/ai-tools.git directory packages/mcp-stdio
+npm pack tarball = 7,664,447 B (sveltejs-mcp-0.1.31.tgz); npm install -> 95 packages in 13 s
+
+== static grep of dist/ (handlers-C6KsHmHb.mjs 14,543,755 B + index.mjs 16,336 B)
+StreamableHTTPServerTransport 0 | SSEServerTransport 0 | StdioServerTransport 0 | node:http 0 | createServer( 0 | --transport 0 | express( 0
+index.mjs default command: cli.command('__mcp', '', { default: true }).action(() => { new StdioTransport(server).listen({ stdio: true }); });
+bundled URL literal: https://svelte.dev/docs/experimental/sections.json  (1 occurrence, handlers line 1414)
+handlers lines 328598-328600 (module top level): setup_tools(server); setup_resources(server); setup_prompts(server);
+resources/doc-section.ts list_sections(server): const sections = await get_sections();  -> fetch_with_timeout(url, 10000) (line 1406)
+README.md is 16 lines; no mention of network / offline
+
+== dynamic probe (/tmp/c237/probe.py: isolated HOME=/tmp/c237/home, proxy env stripped, stdin/stdout JSON-RPC, ss -ltnpH / -tnpH filtered by pid)
+=== RUN initialize+tools/list pid=2407
+LISTEN:
+(none)
+ESTABLISHED/TCP:
+ESTAB 0      0               169.254.117.229:42336             76.76.21.123:443   users:(("node",pid=2407,fd=21))      
+STDOUT:
+{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{},"prompts":{},"resources":{},"completions":{}},"instructions":"This is the official Svelte MCP server. It MUST be used whenever svelte development is involved. It can provide official documentation, code examples and correct your code. After you correct the component call this tool again to confirm all the issues are fixed.","s ...[truncated]
+{"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"get-documentation","title":"Retrieves full documentation content for Svelte 5 or SvelteKit sections. Supports flexible search by title (e.g., \"$state\", \"routing\") or file path (e.g., \"cli/overview\"). Can accept a single section name or an array of sections. Before running this, make sure to analyze the users query, as well as the output from list-sections (whi ...[truncated]
+EXIT: 0
+STDERR:
+
+
+=== RUN stdin-only-silent(2.5s) pid=2421
+LISTEN:
+(none)
+ESTABLISHED/TCP:
+ESTAB 0      0               169.254.117.229:42348             76.76.21.123:443   users:(("node",pid=2421,fd=21))      
+STDOUT:
+
+EXIT: 0
+STDERR:
+
+
+=== HOME before:
+[]
+=== HOME after:
+[]
+
+parsed: initialize -> protocolVersion 2025-06-18; serverInfo name 'Svelte MCP' version '0.0.1' websiteUrl https://mcp.svelte.dev; capabilities tools,prompts,resources,completions
+parsed: tools/list -> 4 tools: get-documentation, list-sections, playground-link, svelte-autofixer
+DNS: svelte.dev / www.svelte.dev -> 76.76.21.123 (Vercel); mcp.svelte.dev -> 64.239.123.1, 64.239.109.1
+
+== offline simulations (same command + node --import preload)
+PReload: /tmp/c237/nofetch.mjs
+RC=1
+STDOUT(first 400): 
+STDERR:
+file:///tmp/c237/nofetch.mjs:1
+globalThis.fetch = () => Promise.reject(new TypeError('fetch failed (simulated offline)'));
+                                        ^
+
+TypeError: fetch failed (simulated offline)
+    at globalThis.fetch (file:///tmp/c237/nofetch.mjs:1:41)
+    at fetch_with_timeout (file:///tmp/c237/i/node_modules/@sveltejs/mcp/dist/handlers-C6KsHmHb.mjs:1406:16)
+    at get_sections (file:///tmp/c237/i/node_modules/@sveltejs/mcp/dist/handlers-C6KsHmHb.mjs:1414:25)
+    at Object.list_sections (file:///tmp/c237/i/node_modules/@sveltejs/mcp/dist/handlers-C6KsHmHb.mjs:328527:25)
+    at setup_resources (file:///tmp/c237/i/node_modules/@sveltejs/mcp/dist/handlers-C6KsHmHb.mjs:328578:71)
+    at file:///tmp/c237/i/node_modules/@sveltejs/mcp/dist/handlers-C6KsHmHb.mjs:328600:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+
+Node.js v22.24.0
+
+PReload: /tmp/c237/badhost.mjs
+RC=1
+STDOUT(first 400): {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{},"prompts":{},"resources":{},"completions":{}},"instructions":"This is the official Svelte MCP server. It MUST be used whenever svelte development is involved. It can provide official documentation, code examples and correct your code. After you correct the component call this tool again to confirm all the i
+STDERR:
+node:internal/deps/undici/undici:15503
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15503:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async fetch_with_timeout (file:///tmp/c237/i/node_modules/@sveltejs/mcp/dist/handlers-C6KsHmHb.mjs:1406:10)
+    at async get_sections (file:///tmp/c237/i/node_modules/@sveltejs/mcp/dist/handlers-C6KsHmHb.mjs:1414:19)
+    at async Object.list_sections (file:///tmp/c237/i/node_modules/@sveltejs/mcp/dist/handlers-C6KsHmHb.mjs:328527:19) {
+  [cause]: Error: getaddrinfo ENOTFOUND svelte.invalid
+      at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26)
+      at GetAddrInfoReqWrap.callbackTrampoline (node:internal/async_hooks:130:17) {
+    errno: -3008,
+    code: 'ENOTFOUND',
+    syscall: 'getaddrinfo',
+    hostname: 'svelte.invalid'
+  }
+}
+
+Node.js v22.24.0
+
+== upstream status (checked 2026-12-28 via GitHub API, sveltejs/ai-tools)
+issue #87 'MCP crashes a few seconds after startup (TimeoutError)' open 2025-10-22 -> closed as not_planned 2026-09-15.
+  maintainer paoloricciuti 2025-10-22: 'Mmm are you trying to use it offline? Right now we don't have such capability so if the fetch fails it will error out.'
+issue #82 '[Feature Request] Make MCP corporate friendly by having a completely local version' open (ENOTFOUND svelte.dev behind corporate block).
+=> known upstream; no new issue filed.

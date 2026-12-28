@@ -423,7 +423,7 @@ loopback SSRF · canary leak.
 | `@codemem/mcp` | 3,649 | — | won't start (not tested) | recheck 2026-12-26 (90 s window): exits rc=1 — Database schema is not initialized (needs local SQLite init) |
 | `@mermaid-lint/mcp` | 3,325 | 5 | clean (probed) | recheck 2026-12-26: handshake ok, 5 tools (0.86.2) |
 | `@enfyra/mcp-server` | 3,099 | 1 | clean (probed) | recheck 2026-12-26: handshake ok, 1 tool (enfyra-mcp 0.3.28) |
-| `@sveltejs/mcp` | 79,971 | 4 | clean (probed) | stdio → 4 tools (0.0.1) |
+| `@sveltejs/mcp` | 74,460 | 4 | clean (probed) | recheck 2026-12-28: 0.1.31, stdio via tmcp `StdioTransport`, 0 listeners, 4 tools (serverInfo 0.0.1); fetches svelte.dev sections.json at boot (top-level `setup_resources`), offline -> exit 1 (upstream sveltejs/ai-tools#87 closed not planned, #82 open); see NOTES/sveltejs-mcp-fetches-docs-at-startup.md |
 | `@agentmemory/mcp` | 33,373 | 7 | clean (probed) | stdio → 7 tools (0.9.39) |
 | `@flop-labs/tclk-mcp` | 16,242 | 17 | clean (probed) | stdio → 17 tools (0.1.0) |
 | `@piotr-agier/google-drive-mcp` | 14,432 | 131 | clean (probed) | stdio → 131 tools (3.0.0) |

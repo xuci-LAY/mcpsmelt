@@ -421,7 +421,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@codemem/mcp` | 3,649 | — | won't start（未测） | 2026-12-26 复跑（90 秒窗口）：rc=1 退出 —— Database schema is not initialized（需要先初始化本地 SQLite） |
 | `@mermaid-lint/mcp` | 3,325 | 5 | clean（已探针） | 复测 2026-12-26：握手成功，5 工具（0.86.2） |
 | `@enfyra/mcp-server` | 3,099 | 1 | clean（已探针） | 复测 2026-12-26：握手成功，1 工具（enfyra-mcp 0.3.28） |
-| `@sveltejs/mcp` | 79,971 | 4 | clean（已探针） | stdio → 4 工具（0.0.1） |
+| `@sveltejs/mcp` | 74,460 | 4 | clean（已探针） | 复测 2026-12-28：0.1.31，tmcp `StdioTransport` 纯 stdio，0 监听，4 工具（serverInfo 0.0.1）；启动即抓 svelte.dev sections.json（顶层 `setup_resources`），断网退出码 1（上游 sveltejs/ai-tools#87 已关 not planned，#82 开着）；见 NOTES/sveltejs-mcp-fetches-docs-at-startup.md |
 | `@agentmemory/mcp` | 33,373 | 7 | clean（已探针） | stdio → 7 工具（0.9.39） |
 | `@flop-labs/tclk-mcp` | 16,242 | 17 | clean（已探针） | stdio → 17 工具（0.1.0） |
 | `@piotr-agier/google-drive-mcp` | 14,432 | 131 | clean（已探针） | stdio → 131 工具（3.0.0） |
