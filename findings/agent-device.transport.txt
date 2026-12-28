@@ -1,0 +1,63 @@
+### date
+2026-12-28T11:32Z–11:50Z (VM linux, node 22.24.0, npm 10.9.9, isolated HOME=/tmp/c256/home, proxy env unset)
+### command
+agent-device --version ; agent-device help commands ; agent-device help proxy ; agent-device help mcp
+agent-device mcp                                  (stdio JSON-RPC: initialize, tools/list)
+agent-device proxy --port 8891 --state-dir /tmp/c256/home/.agent-device
+agent-device proxy --host 0.0.0.0 --port 8892 --state-dir /tmp/c256/home/.agent-device
+### version
+agent-device 0.22.20 (npm latest; last-week 1,733,339, 2026-12-21..27; MIT; repo github.com/callstack/agent-device, 5,911 stars, 157 open issues, pushed 2026-12-28; bin `agent-device` -> bin/agent-device.mjs; tarball ~1.7 MB)
+81 CLI commands (`agent-device help commands`)
+### stdio MCP (`agent-device mcp`) — default entry point, no listener
+initialize (2025-06-18) -> serverInfo {"name":"agent-device","version":"0.22.20"}, capabilities {"tools":{}}
+tools/list -> 65 tools (action-button, alert, app-switcher, apps, appstate, artifacts, audio, audit, back, batch, boot, ...)
+no port opened by the stdio process
+### `agent-device proxy --port 8891` (default host 127.0.0.1, default port 0 -> ephemeral)
+stdout:
+  ✓ Proxy listening at http://127.0.0.1:8891
+  Daemon base URL: <tunnel URL>
+  Daemon auth token: <64-hex, fresh per proxy run, not written to disk>
+ss:
+  LISTEN 0 511 127.0.0.1:8891 0.0.0.0:* users:(("node",pid=...,fd=23))        <- proxy
+  LISTEN 0 511 127.0.0.1:40913 0.0.0.0:* users:(("node",pid=...,fd=22))       <- spawned local daemon (dist/src/internal/daemon.js)
+state dir (~/.agent-device, mode 700): daemon.json 600 (httpPort 40913, token 48-hex, version 0.22.20, httpInstanceId, capabilities [quiesce, script-artifacts, checked-rpc, lease-admission, android-dp-coordinates, session-lease-id], ownership detached); daemon.lock/owner.json 600; daemon.log 600 ("AGENT_DEVICE_DAEMON_HTTP_PORT=40913"); sessions/
+proxy token is NOT stored in the state dir and differs on every proxy start (two runs: two different 64-hex tokens)
+### proxy HTTP surface (127.0.0.1:8891)
+1 GET /health, no token              -> 200 {"ok":true,"service":"agent-device-proxy","version":"0.22.20","rpcProtocolVersion":3,"instanceId":"...","hostArch":"x86_64","capabilities":["checked-rpc"],"upstream":{"ok":true,"service":"agent-device-daemon","version":"0.22.20","rpcProtocolVersion":3,"instanceId":"...","hostArch":"x86_64","capabilities":[...],"leaseBackends":["ios-simulator","ios-instance","android-instance","harmonyos-instance"]}}
+   (documented: "Health is unauthenticated for reachability probes")
+2 POST /rpc no token                 -> 401 {"jsonrpc":"2.0","id":null,"error":{"code":-32001,"message":"Invalid proxy token","data":{"code":"UNAUTHORIZED",...,"hint":"Refresh daemon metadata and retry the command."}}}
+3 POST /rpc Authorization: Bearer deadbeef -> 401 Invalid proxy token
+4 POST /rpc Authorization: Bearer <token>, body {} -> 400 {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid Request"}}   (auth accepted, body rejected)
+5 POST /rpc Authorization: Bearer <token>, valid JSON-RPC agent-device.command -> 404 {"error":{"code":-32000,"message":"No active session. Run agent-device open <app> first, ..."}}   (forwarded upstream)
+6 POST /rpc x-agent-device-token: <token> -> auth accepted (same upstream answer)
+7 POST /rpc?token=<token> and ?auth_token=<token>, no header -> 401   (token not accepted in query string)
+8 GET /artifacts no token            -> 401 {"ok":false,"error":"Invalid proxy token","code":"UNAUTHORIZED"}
+9 POST /upload/preflight no token    -> 401 ; PUT /upload/direct/abc no token -> 401
+10 GET /rpc                          -> 404 ; OPTIONS /health with Origin + Access-Control-Request-Method -> 404 Not found
+11 valid-token responses carry `x-request-id`, no `Access-Control-*` header on any response
+12 POST /rpc valid bearer + Host: evil.example + Origin: http://evil.example -> forwarded (same upstream 404); Host/Origin are not validated, the bearer token is the only gate
+### local daemon direct (127.0.0.1:40913)
+1 GET /health no token               -> 200 {"ok":true,"service":"agent-device-daemon","version":"0.22.20","rpcProtocolVersion":3,"instanceId":"...","hostArch":"x86_64","capabilities":[...],"leaseBackends":[...]}
+2 POST /rpc {} (no token)            -> 400 -32600 Invalid Request (parse check runs before auth)
+3 POST /rpc valid JSON-RPC, no token -> 401 {"jsonrpc":"2.0","id":1,"error":{"code":-32000,"message":"Invalid token",...}}
+4 POST /rpc valid JSON-RPC, params token=<daemon token> OR Authorization: Bearer <daemon token> -> 404 SESSION_NOT_FOUND (auth passed, forwarded)
+5 POST /rpc valid JSON-RPC, Host: evil.example + Origin: http://evil.example + token -> 404 SESSION_NOT_FOUND (Host/Origin not validated)
+6 GET /artifacts no token -> 401 {"ok":false,"error":"Invalid token","code":"UNAUTHORIZED"}; POST /upload no token -> 401 Invalid token; POST /health -> 404
+### `agent-device proxy --host 0.0.0.0 --port 8892` (opt-in non-loopback)
+stdout: `✓ Proxy listening at http://0.0.0.0:8892` + `Daemon auth token: <64-hex>` — NO warning about binding all interfaces or about plaintext HTTP
+ss: LISTEN 0 511 0.0.0.0:8892 0.0.0.0:* users:(("node",pid=...,fd=22))
+from the non-loopback interface address (VM LAN IP, Host: evil.example):
+  GET /health -> 200 (proxy + upstream info)
+  POST /rpc no token -> 401 Invalid proxy token
+  POST /rpc Authorization: Bearer <token> + Host: evil.example -> 404 SESSION_NOT_FOUND (forwarded)
+  GET /artifacts no token -> 401 Invalid proxy token
+port 8892 closed at test end; `ss -ltnpH | wc -l` back to 19 baseline after stopping processes
+### where it comes from (`agent-device help proxy` / `help mcp`)
+- proxy: "The proxy starts or reuses a local HTTP daemon, accepts /health, /rpc, /upload and resumable /upload/* routes, and /artifacts plus /artifacts/* ... Health is unauthenticated for reachability probes. Other routes require the generated bearer token printed at startup, or the explicit --daemon-auth-token value when provided."
+- mcp: "Start the official stdio MCP server. ... It accepts no other flags or arguments besides --structured, --help, and --version"
+- default proxy host 127.0.0.1, port 0 (choose a free port); --public-origin is for TLS-terminated tunnels
+### verdict
+clean (probed): every route that can act on a device or move files is 401 without the bearer token; token is 64-hex per proxy run (not persisted), daemon token in 0600 daemon.json; no CORS headers (OPTIONS 404); default bind 127.0.0.1; default MCP entry is stdio with 65 tools and no listener.
+Hardening notes (not findings): --host 0.0.0.0 binds all interfaces silently and the token then travels over plain HTTP (docs recommend a TLS tunnel); Host/Origin not validated on /rpc; unauthenticated /health discloses version/instanceId/hostArch/capabilities.
+### upstream
+nothing to report (clean); no issue filed

@@ -540,6 +540,13 @@ R = [
          cors="Access-Control-Allow-Origin: * on every route (OPTIONS / -> 204 from any Origin)",
          note="finding (low): 7 meta-tools (search, execute-read/write/destructive, multi-execute-*) over 616 operations; anonymous search works, execute-read reaches the Hostinger API with the env token; one shared transport at startup so a second initialize gets 400 Server already initialized; issue hostinger/mcp#87",
          evidence="findings/hostinger-mcp.transport.txt"),
+    dict(server="agent-device", ecosystem="npm", version="0.22.20",
+         listen="127.0.0.1:<ephemeral> for the proxy (opt-in `agent-device proxy`; default `--host 127.0.0.1`, `--port 0`) and 127.0.0.1:<ephemeral> for the spawned local daemon; `--host 0.0.0.0` binds all interfaces with no warning; `agent-device mcp` is stdio-only (65 tools, no listener)",
+         auth="required: 64-hex bearer token printed at proxy startup (or `--daemon-auth-token`) on `/rpc`, `/upload*`, `/artifacts` -> 401 `Invalid proxy token` without it; daemon routes require the 48-hex token from mode-0600 `daemon.json` -> 401 `Invalid token`; `/health` unauthenticated on both (documented)",
+         host_origin_guard="none: `Host: evil.example` + `Origin: http://evil.example` accepted once the bearer token is valid",
+         cors="none (no Access-Control-* headers observed; OPTIONS -> 404)",
+         note="clean (probed): stdio default (65 tools); loopback default; every route that can act on a device or move files fails closed 401 without the token; proxy token not persisted (fresh per run), daemon token in mode-0600 daemon.json; hardening notes: `--host 0.0.0.0` silent + token over plain HTTP, no Host/Origin check, /health discloses version/instanceId/hostArch/capabilities",
+         evidence="findings/agent-device.transport.txt"),
 ]
 
 

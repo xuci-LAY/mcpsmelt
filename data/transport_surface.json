@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 80,
+ "audited_servers": 81,
  "by_ledger_verdict": {
   "finding": 18,
   "by_design": 10,
-  "clean": 43,
+  "clean": 44,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -405,6 +405,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 13624236
+  },
+  {
+   "server": "agent-device",
+   "ecosystem": "npm",
+   "version": "0.22.20",
+   "listen": "127.0.0.1:<ephemeral> for the proxy (opt-in `agent-device proxy`; default `--host 127.0.0.1`, `--port 0`) and 127.0.0.1:<ephemeral> for the spawned local daemon; `--host 0.0.0.0` binds all interfaces with no warning; `agent-device mcp` is stdio-only (65 tools, no listener)",
+   "auth": "required: 64-hex bearer token printed at proxy startup (or `--daemon-auth-token`) on `/rpc`, `/upload*`, `/artifacts` -> 401 `Invalid proxy token` without it; daemon routes require the 48-hex token from mode-0600 `daemon.json` -> 401 `Invalid token`; `/health` unauthenticated on both (documented)",
+   "host_origin_guard": "none: `Host: evil.example` + `Origin: http://evil.example` accepted once the bearer token is valid",
+   "cors": "none (no Access-Control-* headers observed; OPTIONS -> 404)",
+   "note": "clean (probed): stdio default (65 tools); loopback default; every route that can act on a device or move files fails closed 401 without the token; proxy token not persisted (fresh per run), daemon token in mode-0600 daemon.json; hardening notes: `--host 0.0.0.0` silent + token over plain HTTP, no Host/Origin check, /health discloses version/instanceId/hostArch/capabilities",
+   "evidence": "findings/agent-device.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 1733339
   },
   {
    "server": "@upstash/context7-mcp",
