@@ -1,0 +1,107 @@
+@phren/cli 0.4.17 — transport surface probe
+==========================================
+Package : @phren/cli 0.4.17 (npm; MIT; repo github.com/alaarab/phren, directory packages/cli;
+          homepage https://github.com/alaarab/phren#readme; 5 stars, 3 open issues, pushed
+          2026-12-28T07:06:08Z; tarball 6,675,816 bytes, 1,476 files, unpacked 28M;
+          npm install --prefix /tmp/c263/i -> 135 packages, 100M; engines node >=22.19.0;
+          bin phren -> dist/index.js; "type": "module")
+Published: 2026-12-28T05:54:27Z (npm registry; package first published 2026-03-14)
+Weekly  : 7,133 downloads (api.npmjs.org, 2026-12-21..2026-12-27)
+Deps    : @modelcontextprotocol/sdk ^1.32.0, ws 8.23.2, zod ^4.6.6, sql.js-fts5 ^1.4.0,
+          glob ^14.0.6, chalk ^6.0.1, js-yaml ^5.4.2, inquirer ^14.2.3, uqr 0.1.3
+Desc    : "Knowledge layer for AI agents - CLI, MCP server, and data layer"
+README  : "MCP server that indexes your personal phren and exposes it to AI agents via
+          full-text search." / "Public surface: 81 MCP implementation tools" / "Web UI binds
+          loopback-only, uses per-run auth token, enforces CSRF for mutations, and sets CSP
+          headers" / "Telemetry is opt-in only"
+SECURITY: SECURITY.md present -> "If you find a security issue in Phren, please report it
+          privately. Do not open a public issue. Email: security@alaarab.com"
+
+STATIC (dist/ unpacked, 76,141 lines under dist/bridge alone)
+--------------------------------------------------------------
+- dist/main.js:92,386  StdioServerTransport only (const transport = new StdioServerTransport();
+  await server.connect(transport)) — the MCP server entry (phren <phrenPath> or `phren mcp`).
+- dist/mcp/plugin-mode.js:103, dist/computers/mcp.js:89, dist/short-lived/main.js:436,789 —
+  every other MCP server also instantiates StdioServerTransport. No StreamableHTTPServerTransport
+  / SSEServerTransport anywhere in dist (grep = 0 hits).
+- dist/ui/server.js:105  server.listen(port, "127.0.0.1") — web UI, loopback literal.
+- dist/bridge/server.js:541  http.listen(socketPath()) — the phone bridge is a UNIX SOCKET,
+  not a TCP listener; WebSocketServer({ noServer: true }) is attached to that UNIX socket.
+- dist/bridge/pair.js:229  server.listen(port) (LAN pairing HTTP server, phone scans a code;
+  the code alone never authorizes a key, an approval on the computer is required; rate
+  limited "Too many wrong codes were tried on this computer", time-limited by timeoutMs).
+  Not MCP; not exercised in this probe.
+- dist/mcp/context.js:23-37 resolveMcpProfile(): PHREN_MCP_PROFILE forces a profile; otherwise
+  harness name (PHREN_HARNESS / PHREN_HOOK_TOOL / clientInfo.name) + PHREN_MODEL_SIZE decide:
+  harness detected -> "lean", no harness -> "core", size small -> "small".
+- Tools README "81"; advertised: full 68, core 9, lean 4, small 2 (see run B).
+
+RUN (2026-12-28, node v22.24.0 at /opt/fnm/node-versions/v22.24.0/installation/bin/node,
+     vm linux, isolated HOME=/tmp/c263/home, PHREN_PATH=/tmp/c263/phren, proxies unset,
+     cwd /tmp/c263; working tree of the probe was /tmp/c263/i/node_modules/@phren/cli)
+-------------------------------------------------------------------------------
+init: `node dist/index.js init --preset manual --mode shared -y` (rc 0; refused
+      --mode project-local outside a git root: "project-local mode must be run inside a
+      repo or project root"). Creates /tmp/c263/phren {phren.root.yaml, machines.yaml,
+      profiles/, .env (mode 0600), .runtime/, .sessions/, .git} and touches ~/.claude,
+      ~/.codex, ~/.copilot, ~/.phren under the isolated HOME (manual preset: "phren does
+      not touch ~/.claude": no hooks/instructions installed).
+
+A. MCP stdio (node dist/index.js /tmp/c263/phren; looksLikePhrenRootArg -> kind "mcp"):
+   - process alive 3 s after spawn; `ss -ltnpH` lines owned by its pid: 0 listening sockets
+   - `ss -tanpH` lines owned by its pid: 0 TCP sockets (before initialize and after tools/list)
+   - stderr: "phren-mcp running (/tmp/c263/phren) · profile core · 9 tools"
+   - initialize (protocolVersion 2025-06-18, clientInfo name "assay-probe") ->
+     {"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},
+      "serverInfo":{"name":"phren-mcp","version":"0.4.17"}}
+   - tools/list (no harness detected) -> 9 tools:
+     get_memory_detail, search_knowledge, get_project_summary, add_finding, list_issues,
+     get_issue, revise_finding, session, phren_admin
+   - tools/call no_such_tool -> result isError true, text "MCP error -32602: Tool no_such_tool not found"
+   - stdin closed -> exits rc 0
+
+B. Tool count by clientInfo.name / PHREN_MCP_PROFILE (same stdio launch, fresh process each):
+   - clientInfo.name "claude-code" / "Claude Code" / "codex" -> 4 tools (lean:
+     search_knowledge, get_memory_detail, add_finding, phren_admin)
+   - clientInfo.name "cursor" / "copilot-cli" / "assay-probe" -> 9 tools (core)
+   - PHREN_MCP_PROFILE=full -> 68 tools (first: get_memory_detail, search_knowledge,
+     get_project_summary, list_projects, get_findings, store_list, add_finding,
+     supersede_finding, retract_finding, resolve_contradiction, get_contradictions,
+     edit_finding, ...)
+   - PHREN_MCP_PROFILE=lean -> 4 tools; PHREN_MCP_PROFILE=small -> 2 tools
+     (search_knowledge, phren_admin)
+   - README states 81 implementation tools; the largest advertised set observed was 68 (full).
+
+C. Auxiliary web UI (`node dist/index.js web-ui --port 8891 --no-open`, stdin /dev/null):
+   - `ss` -> 127.0.0.1:8891 only (never 0.0.0.0)
+   - log: "phren web-ui running at http://127.0.0.1:8891" and
+     "open: http://127.0.0.1:8891/?_auth=<uuid>" / "secure session URL: ...?_auth=<uuid>"
+   - GET / (no token)            -> 401
+   - GET /api/graph (no token)   -> 401
+   - GET /api/health (no token)  -> 401
+   - GET /health                 -> 404
+   - GET /?_auth=<uuid from log> -> 200, headers include
+     Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-...'
+   - POST /api/graph, no auth, Content-Type: application/json, body {} -> 404 "Not found"
+   - process terminated; `ss -ltnpH` back to baseline 19 listeners after the run.
+
+VERDICT: clean (probed)
+  MCP surface is stdio-only: the server opens no listening socket and no TCP socket at all,
+  so there is no transport surface for a LAN or browser attacker to reach. The only HTTP
+  listener in the package we exercised (web-ui) binds the literal 127.0.0.1 and answers
+  401 to every un-tokened request; the session URL carries a per-run UUID token and the
+  authenticated page is served with a nonce-based CSP. The phone bridge uses a unix socket;
+  the LAN pairing server is a separate, deliberate flow with a computer-side approval step
+  and was not probed.
+
+NOT TESTED / NOTES (not findings)
+  - The 68 tools' behaviour (writes to the phren dir); only tools/list and one unknown-tool
+    call were run.
+  - `phren web-ui` mutation endpoints with a valid session (CSRF enforcement was not
+    exercised; README claims it).
+  - `phren pair` LAN pairing HTTP server (binds all interfaces by design so a phone on the
+    LAN can reach it; code + in-computer approval + wrong-code lockout are in source).
+  - `phren web-ui` with a non-default port / PHREN_* overrides beyond those listed.
+  - npm text says "81 MCP implementation tools"; largest advertised profile (full) = 68.
+  - SECURITY.md asks for private reports to security@alaarab.com; verdict is clean so
+    nothing was reported and no issue was opened.

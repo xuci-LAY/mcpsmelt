@@ -589,6 +589,13 @@ R = [
          cors="none (no Access-Control-* headers; `OPTIONS /mcp` -> 403 on foreign Origin, 405 `Allow: POST` on loopback Origin with token or loopback Host; `text/plain`, form and no Content-Type -> 415; `Accept: */*` -> 406)",
          note="clean (probed): stdio default opens nothing; opt-in HTTP binds 127.0.0.1 by default; non-loopback `MCP_HTTP_HOST` without a token refuses to start (exit 1); loopback mode enforces an exact Host + bound port and a loopback-only Origin (403 otherwise); `MCP_HTTP_TOKEN` gates every `/mcp` method with a timing-safe digest compare and no CORS headers are emitted; unauthenticated `/health` only returns {\"status\":\"ok\"}; compat notes: lowercase `bearer` rejected, `/health` answers POST too, npm text says 199 tools vs 210 on tools/list, no `repository` field; not probed: the 210 tools, legacy BACKBONE_* env names; no issue",
          evidence="findings/2kw-ai-mcp-server.transport.txt"),
+    dict(server="@phren/cli", ecosystem="npm", version="0.4.17",
+         listen="none for MCP — `phren <phrenPath>` / `phren mcp` is stdio-only; probed: pid of the running server owns 0 listening sockets (`ss -ltnpH`) and 0 TCP sockets (`ss -tanpH`); whole `dist/` has no Streamable/SSE HTTP transport; auxiliary `phren web-ui --port 8891 --no-open` -> `ss` `127.0.0.1:8891` only; phone bridge is a UNIX socket",
+         auth="none for MCP (stdio only); `phren web-ui` requires the per-run token printed in its log: GET `/`, `/api/graph`, `/api/health` without `?_auth=<uuid>` -> 401; GET `/?_auth=<uuid>` -> 200 (nonce-based CSP `default-src 'self'; script-src 'self' 'nonce-...'`); unauthenticated POST `/api/graph` -> 404",
+         host_origin_guard="not applicable to the MCP surface (no socket); web-ui binds the literal `127.0.0.1` in `dist/ui/server.js` (`server.listen(port, \"127.0.0.1\")`)",
+         cors="not applicable to the MCP surface (stdio); web-ui unauthenticated requests are 401 before any CORS header is reached",
+         note="clean (probed): stdio-only MCP server — nothing listens, nothing to reach from LAN or a browser; only auxiliary HTTP listener observed (`web-ui`) is loopback-literal and token-gated (401 without `?_auth`, CSP with nonce on 200); tools/list 9 in the default core profile (4 lean for claude-code/codex, 68 with PHREN_MCP_PROFILE=full, 2 small); npm text says 81 tools; unknown tool -> isError -32602; `SECURITY.md` requires private reports (nothing sent); not probed: tool behaviour, web-ui mutations/CSRF, LAN `pair` flow",
+         evidence="findings/phren-cli.transport.txt"),
 ]
 
 

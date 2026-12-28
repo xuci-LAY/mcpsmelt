@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 87,
+ "audited_servers": 88,
  "by_ledger_verdict": {
   "finding": 20,
   "by_design": 10,
-  "clean": 48,
+  "clean": 49,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1018,6 +1018,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 7432
+  },
+  {
+   "server": "@phren/cli",
+   "ecosystem": "npm",
+   "version": "0.4.17",
+   "listen": "none for MCP — `phren <phrenPath>` / `phren mcp` is stdio-only; probed: pid of the running server owns 0 listening sockets (`ss -ltnpH`) and 0 TCP sockets (`ss -tanpH`); whole `dist/` has no Streamable/SSE HTTP transport; auxiliary `phren web-ui --port 8891 --no-open` -> `ss` `127.0.0.1:8891` only; phone bridge is a UNIX socket",
+   "auth": "none for MCP (stdio only); `phren web-ui` requires the per-run token printed in its log: GET `/`, `/api/graph`, `/api/health` without `?_auth=<uuid>` -> 401; GET `/?_auth=<uuid>` -> 200 (nonce-based CSP `default-src 'self'; script-src 'self' 'nonce-...'`); unauthenticated POST `/api/graph` -> 404",
+   "host_origin_guard": "not applicable to the MCP surface (no socket); web-ui binds the literal `127.0.0.1` in `dist/ui/server.js` (`server.listen(port, \"127.0.0.1\")`)",
+   "cors": "not applicable to the MCP surface (stdio); web-ui unauthenticated requests are 401 before any CORS header is reached",
+   "note": "clean (probed): stdio-only MCP server — nothing listens, nothing to reach from LAN or a browser; only auxiliary HTTP listener observed (`web-ui`) is loopback-literal and token-gated (401 without `?_auth`, CSP with nonce on 200); tools/list 9 in the default core profile (4 lean for claude-code/codex, 68 with PHREN_MCP_PROFILE=full, 2 small); npm text says 81 tools; unknown tool -> isError -32602; `SECURITY.md` requires private reports (nothing sent); not probed: tool behaviour, web-ui mutations/CSRF, LAN `pair` flow",
+   "evidence": "findings/phren-cli.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 7133
   },
   {
    "server": "arc-1",
