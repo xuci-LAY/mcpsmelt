@@ -519,6 +519,13 @@ R = [
          cors="not recorded",
          note="clean (probed): loopback default, foreign Host/Origin -> 403, same-origin Origin -> 200, `--http-token` -> 401 without Bearer, duplicate Host header rejected; `--http-host 0.0.0.0` prints loud non-loopback + no-token warnings and still answers foreign Host 403",
          evidence="findings/ssh-mcp-server.transport.txt"),
+    dict(server="@roarkanalytics/sdk-mcp", ecosystem="npm", version="7.0.0",
+         listen="0.0.0.0:3000 / *:3000 — `--transport http` (opt-in; default `--transport stdio`); `app.listen(port)` with no host, no `--host` flag, no warning",
+         auth="none without OAuth: `initialize`/`tools/list` 200 with no `Authorization`; with `ROARK_API_BEARER_TOKEN` in env the SDK uses it for anonymous callers; with `--oauth-issuer`/`--oauth-resource-base-url` -> 401 Missing bearer token + WWW-Authenticate",
+         host_origin_guard="none: `Host: evil.example` -> 200; `cors({origin:true})` reflects any Origin (`Access-Control-Allow-Origin: http://evil.example`)",
+         cors="reflects any Origin (`cors({origin:true})`, `Vary: Origin`)",
+         note="finding (low): opt-in legacy HTTP mode (no OAuth env) binds all interfaces, accepts a no-credential handshake and reflects any Origin; with the README's local `ROARK_API_BEARER_TOKEN` env the same anonymous LAN/web callers get the process credential (`search_docs` returned results; `execute` reached the Deno step); OAuth mode is guarded (401 + WWW-Authenticate); issue roarkhq/mcp-roark-analytics#587",
+         evidence="findings/roark-sdk-mcp.transport.txt"),
 ]
 
 

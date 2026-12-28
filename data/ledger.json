@@ -1,13 +1,13 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 987,
-  "servers": 986,
+  "total_rows": 988,
+  "servers": 987,
   "counts": {
    "clean": 540,
-   "findings": 35,
+   "findings": 36,
    "findings_medium": 18,
-   "findings_low": 17,
+   "findings_low": 18,
    "by_design": 32,
    "untested": 379,
    "needs_credentials": 177,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 47810862,
-  "weekly_downloads_median": 2773,
+  "weekly_downloads_sum_of_listed_rows": 47819338,
+  "weekly_downloads_median": 2775.0,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -9889,6 +9889,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "2.0.2: stdio default; opt-in `--mcp-transport http` binds `127.0.0.1:3000`, requires single allowed `Host` (foreign -> 403 Invalid Host) and same-origin `Origin` (foreign -> 403 Invalid Origin); no bearer token by default with startup warning, `--http-token` -> 401 without Bearer; `--http-host 0.0.0.0` warns loudly and still rejects foreign Host"
+  },
+  {
+   "server": "@roarkanalytics/sdk-mcp",
+   "ecosystem": "npm",
+   "weekly_downloads": 8476,
+   "tools": 2,
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*7.0.0: stdio default; opt-in `--transport http` without OAuth calls `app.listen(port)` -> binds `*:3000` (`ss` `*:8855`), no `--host` flag, no warning; no `Authorization` -> `initialize`/`tools/list` 200 (2 tools: `execute`, `search_docs`), `Host: evil.example` -> 200, `cors({origin:true})` reflects any `Origin` (`Access-Control-Allow-Origin: http://evil.example`); with `ROARK_API_BEARER_TOKEN` in env the SDK uses it for anonymous callers (LAN `search_docs` returned results; `execute` passed client init, stopped only at missing Deno); OAuth mode (`--oauth-issuer` + `--oauth-resource-base-url`) -> 401 Missing bearer token + WWW-Authenticate; issue roarkhq/mcp-roark-analytics#587 — see `findings/roark-sdk-mcp.transport.txt`*"
   }
  ]
 }

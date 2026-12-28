@@ -1,0 +1,60 @@
+### date
+2026-12-28T10:07Z–10:09Z (VM linux, node 22.24.0, isolated HOME=/tmp/c253/home, proxy env unset)
+### command
+mcp-server --transport http --port 8855 --log-format json        (no ROARK_API_BEARER_TOKEN)
+ROARK_API_BEARER_TOKEN=dummy-env-token-123 mcp-server --transport http --port 8856 --log-format json
+mcp-server --transport http --port 8857 --log-format json --oauth-issuer https://auth.example.test --oauth-resource-base-url http://127.0.0.1:8857
+### version
+@roarkanalytics/sdk-mcp 7.0.0 (npm; last-week 8,476, 2026-12-21..27; Apache-2.0; repo github.com/roarkhq/mcp-roark-analytics; bin mcp-server; Stainless-generated)
+defaults: --transport stdio, --port 3000, --socket <unix socket>; no --host flag
+### ss (port 8856, identical on 8855/8857)
+LISTEN 0      511            *:8856        *:* users:(("node",pid=1430,fd=22))
+### log (no warning about the bind)
+{"level":"info","time":"2026-12-28T10:07:33.063Z","pid":1296,"tools":["execute","search_docs"],"msg":"MCP Server starting with 2 tools"}
+{"level":"info","time":"2026-12-28T10:07:33.069Z","pid":1296,"msg":"MCP Server running on streamable HTTP on port 8855"}
+
+### POST /mcp initialize (2025-06-18, no credential, Host: 127.0.0.1:8855)
+HTTP/1.1 200 OK
+Vary: Origin
+Access-Control-Expose-Headers: WWW-Authenticate,mcp-session-id
+mcp-session-id: 7837f319-db15-48ce-9e63-5e4bb6f2ff72
+content-type: text/event-stream
+{"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"logging":{}},"serverInfo":{"name":"roarkanalytics_sdk_api","title":"Roark",...}},"jsonrpc":"2.0","id":1}
+### POST /mcp tools/list (no credential)
+HTTP 200 — 2 tools: execute ("Runs a JavaScript function against the authenticated Roark SDK on this machine. The code must define an async function named run that receives the SDK client."), search_docs
+### POST /mcp with Host: evil.example (no credential)
+HTTP 200 — initialize result as above
+### POST /mcp with Origin: http://evil.example (Host: 127.0.0.1:8855, no credential)
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: http://evil.example
+Vary: Origin
+Access-Control-Expose-Headers: WWW-Authenticate,mcp-session-id
+### POST http://<LAN IP>:8855/mcp initialize (no credential, no Origin)
+HTTP 200 — initialize result
+### POST tools/call search_docs on :8855 (no credential, no env token)
+HTTP 200 — {"result":{"content":[{"type":"text","text":"{\"error\":{\"code\":\"client_init_failed\",\"status\":null,\"message\":\"Failed to initialize client: The ROARK_API_BEARER_TOKEN environment variable is missing or empty; ...\"}}"],"isError":true},"jsonrpc":"2.0","id":3}
+### POST tools/call execute on :8855 (no credential, no env token)
+HTTP 200 — same client_init_failed error
+### :8856 started with ROARK_API_BEARER_TOKEN=dummy-env-token-123; POST http://<LAN IP>:8856/mcp tools/call search_docs, Origin: http://evil.example, NO Authorization header
+HTTP 200 — {"result":{"content":[{"type":"text","text":"{\n  \"results\": [\n    {\n      \"method\": \"client.call.list\", ... "}}]}} (local docs results returned; request log shows origin http://evil.example, status 200)
+### same :8856; POST http://<LAN IP>:8856/mcp tools/call execute, NO Authorization header
+HTTP 200 — {"result":{"content":[{"type":"text","text":"Deno is required for code execution but was not found. Install it from https://deno.land or run: npm install deno"}],"isError":true},"jsonrpc":"2.0","id":5}
+(passes client initialisation; stops only because Deno is not installed on this VM)
+### :8857 OAuth mode (--oauth-issuer https://auth.example.test --oauth-resource-base-url http://127.0.0.1:8857), no bearer
+HTTP/1.1 401 Unauthorized
+Access-Control-Expose-Headers: WWW-Authenticate,mcp-session-id
+WWW-Authenticate: Bearer resource_metadata="http://127.0.0.1:8857/.well-known/oauth-protected-resource/mcp"
+{"jsonrpc":"2.0","error":{"code":-32001,"message":"Missing bearer token"},"id":1}
+### :8857 with Host: evil.example, no bearer
+HTTP 401
+
+### source (package/tarball @roarkanalytics/sdk-mcp 7.0.0)
+src/http.ts streamableHTTPApp(): app.use(cors({ origin: true, exposedHeaders: ['WWW-Authenticate','mcp-session-id'], allowedHeaders: ['authorization','content-type','mcp-session-id'] }))
+src/http.ts launchStreamableHTTPServer(): const server = app.listen(port);   // no host argument
+src/http.ts newServer(): if (oauth) requireBearer(...) else authOptions = parseClientAuthHeaders(req, false)
+src/auth.ts parseClientAuthHeaders(req, required?): if (req.headers.authorization) {...} else if (required) throw ...  // required=false => {} and SDK falls back to env ROARK_API_BEARER_TOKEN
+src/options.ts: --transport default 'stdio', --port default 3000, --socket, --oauth-issuer/--oauth-resource-base-url from env MCP_OAUTH_ISSUER/MCP_OAUTH_RESOURCE_BASE_URL; no --host
+README: "Launching the client with `--transport=http` launches the server as a remote server ... Authorization can be provided via the `Authorization` header using the Bearer scheme." + config sample "url": "http://localhost:3000" with Authorization header
+
+### cleanup
+kill 1296 (8855) / 1430 (8856) / 1518 (8857); ss -ltnpH back to 19 baseline listeners
