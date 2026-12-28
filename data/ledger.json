@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 991,
-  "servers": 990,
+  "total_rows": 992,
+  "servers": 991,
   "counts": {
-   "clean": 541,
+   "clean": 542,
    "findings": 38,
    "findings_medium": 18,
    "findings_low": 20,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50001414,
-  "weekly_downloads_median": 2784,
+  "weekly_downloads_sum_of_listed_rows": 50017401,
+  "weekly_downloads_median": 2785.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -9929,6 +9929,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*0.22.20: `agent-device mcp` is stdio-only (65 tools, serverInfo agent-device 0.22.20) with no listener; opt-in `agent-device proxy` starts or reuses a local HTTP daemon (`127.0.0.1:<ephemeral>`) and binds `127.0.0.1:8891` (default `--host 127.0.0.1`, `--port 0`): `/rpc`, `/upload*`, `/artifacts` without the 64-hex bearer token printed at startup -> `401 Invalid proxy token` (token not accepted in the URL query; `x-agent-device-token` header also accepted); the spawned daemon (127.0.0.1:40913) answers `/rpc`, `/upload`, `/artifacts` without the 48-hex token from mode-0600 `daemon.json` -> `401 Invalid token`; `/health` is unauthenticated on both (documented; discloses version, instanceId, hostArch, capabilities); no CORS headers (`OPTIONS` -> 404); arbitrary `Host`/`Origin` accepted only with a valid token; `--host 0.0.0.0` binds all interfaces with no warning (token then over plain HTTP); note `NOTES/agent-device-proxy-token-gated.md`"
+  },
+  {
+   "server": "@aashari/mcp-server-atlassian-bitbucket",
+   "ecosystem": "npm",
+   "weekly_downloads": 15987,
+   "tools": 6,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*3.1.1: stdio default; opt-in `TRANSPORT_MODE=http` (only `PORT` configurable, default 3000; `const HOST = '127.0.0.1'` hard-coded, no host flag/env) binds `127.0.0.1:8871` and enforces an Origin allowlist (localhost/127.0.0.1/[::1], any port) -> 403 `Invalid origin for MCP server` for foreign `Origin`, `Origin: null` and `localhost.evil.com`-style prefixes on `initialize`, `tools/list` and `OPTIONS` preflight; no inbound credential (bogus `Authorization` ignored; tools run with the env Atlassian token: anonymous `bb_get /user` reached `api.bitbucket.org` and got 401 from the dummy token); `Host` not validated (foreign Host + no Origin -> 200); CORS reflects only loopback origins that passed the guard; 6 tools (bb_get/post/put/patch/delete/clone); 1 MB body -> 413; session TTL 30 min; note `NOTES/bitbucket-mcp-origin-guarded.md`"
   }
  ]
 }

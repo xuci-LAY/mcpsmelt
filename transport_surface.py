@@ -547,6 +547,13 @@ R = [
          cors="none (no Access-Control-* headers observed; OPTIONS -> 404)",
          note="clean (probed): stdio default (65 tools); loopback default; every route that can act on a device or move files fails closed 401 without the token; proxy token not persisted (fresh per run), daemon token in mode-0600 daemon.json; hardening notes: `--host 0.0.0.0` silent + token over plain HTTP, no Host/Origin check, /health discloses version/instanceId/hostArch/capabilities",
          evidence="findings/agent-device.transport.txt"),
+    dict(server="@aashari/mcp-server-atlassian-bitbucket", ecosystem="npm", version="3.1.1",
+         listen="127.0.0.1:8871 in the probe (opt-in `TRANSPORT_MODE=http`; default stdio; `const HOST = '127.0.0.1'` hard-coded in dist/index.js, only `PORT` is configurable, default 3000)",
+         auth="none: no inbound credential of any kind (a bogus `Authorization: Bearer` is ignored and initialize still gets a session); tools run with the env Atlassian token (`ATLASSIAN_API_TOKEN` / `ATLASSIAN_BITBUCKET_APP_PASSWORD`), anonymous `bb_get /user` reached api.bitbucket.org and got 401 from the dummy token",
+         host_origin_guard="Origin-only guard: foreign `Origin` (evil.example http/https, `null`, `localhost.evil.com`, `127.0.0.1.evil.com`) -> 403 `Invalid origin for MCP server` on initialize, tools/list and OPTIONS preflight; `Host` not validated (`Host: evil.example` + no Origin -> 200 tools/list); requests with no Origin pass",
+         cors="reflects only loopback origins that passed the guard (`Access-Control-Allow-Origin: http://localhost:9999` / `http://127.0.0.1:3000`); no ACAO on the 403",
+         note="clean (probed): stdio default (opens no port); HTTP is opt-in and bound to loopback with no way to widen it; the foreign-Origin browser/DNS-rebinding path is closed on every route and on preflight; 6 tools (bb_get/post/put/patch/delete/clone); 1 MB body -> 413; session TTL 30 min; hardening notes: Host not checked, no inbound auth for local processes, no session cap, README does not show the TRANSPORT_MODE=http switch",
+         evidence="findings/bitbucket-mcp.transport.txt"),
 ]
 
 

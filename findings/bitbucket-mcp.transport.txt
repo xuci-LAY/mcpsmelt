@@ -1,0 +1,47 @@
+### date
+2026-12-28T11:44Z–11:53Z (VM linux, node 22.24.0, npm 10.9.9, isolated HOME=/tmp/c257/home, proxy env unset)
+### command
+npm install --prefix /tmp/c257/i @aashari/mcp-server-atlassian-bitbucket@3.1.1   (31M installed)
+TRANSPORT_MODE=http PORT=8871 ATLASSIAN_SITE_NAME=example.atlassian.net ATLASSIAN_USER_EMAIL=tester@example.com \
+  ATLASSIAN_API_TOKEN=dummy-token-for-local-test HOME=/tmp/c257/home node /tmp/c257/i/node_modules/@aashari/mcp-server-atlassian-bitbucket/dist/index.js
+### version
+@aashari/mcp-server-atlassian-bitbucket 3.1.1 (npm latest, published 2026-12-24T08:35Z; last-week 15,987, 2026-12-21..27; ISC in package.json; repo github.com/aashari/mcp-server-atlassian-bitbucket, 163 stars, 28 open issues, pushed 2026-12-24T08:33Z, not archived; no SECURITY.md in the repo root listing; bin `mcp-atlassian-bitbucket` -> dist/index.js)
+tools/list -> 6 tools: bb_get, bb_post, bb_put, bb_patch, bb_delete, bb_clone
+### startup (TRANSPORT_MODE=http; default TRANSPORT_MODE is stdio; HOST is hard-coded '127.0.0.1' in dist/index.js, only PORT is configurable, default 3000)
+stdout: HTTP transport listening on http://127.0.0.1:8871/mcp
+        Server bound to localhost only for security
+ss: LISTEN 0 511 127.0.0.1:8871 0.0.0.0:* users:(("node",pid=2728,fd=22))
+### HTTP surface (127.0.0.1:8871), no inbound credential anywhere
+1 GET / no Origin                              -> 200 text `Bitbucket MCP Server v3.1.1 is running`
+2 GET / Host: evil.example                     -> 200 same body (Host is not validated)
+3 POST /mcp initialize, no Origin, no auth     -> 200 text/event-stream, mcp-session-id: <uuid>, result.serverInfo {"name":"@aashari/mcp-server-atlassian-bitbucket","version":"3.1.1"}, protocolVersion 2025-03-26
+   (without `Accept: application/json, text/event-stream` -> 406 Not Acceptable, body untouched by auth)
+4 POST /mcp initialize with bogus `Authorization: Bearer totally-wrong` -> 200 + session (the header is ignored)
+5 POST /mcp initialize Origin: http://evil.example / https://evil.example / null / http://localhost.evil.com / http://127.0.0.1.evil.com -> 403 {"error":"Forbidden","message":"Invalid origin for MCP server"}
+6 POST /mcp initialize Origin: http://localhost:9999 -> 200 + session + Access-Control-Allow-Origin: http://localhost:9999 (reflected)
+7 POST /mcp tools/list, Host: evil.example, valid session -> 200, 6 tools (bb_clone, bb_delete, bb_get, bb_patch, bb_post, bb_put)
+8 POST /mcp tools/list, Origin: http://evil.example, valid session -> 403 Invalid origin
+9 POST /mcp tools/list, no Mcp-Session-Id                    -> 400 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Bad Request: Missing Mcp-Session-Id header"},"id":null}
+10 POST /mcp tools/list, unknown session id                   -> 404 {"code":-32001,"message":"Session not found for provided Mcp-Session-Id"}
+11 GET /mcp no session     -> 400 `Missing Mcp-Session-Id header`
+12 GET /mcp valid session + Accept: text/event-stream -> SSE stream stays open (streamable-HTTP GET channel)
+13 DELETE /mcp no session  -> 400; DELETE /mcp with session -> 200, session gone (next POST -> 404 session not found)
+14 OPTIONS /mcp no Origin -> 204, Access-Control-Allow-Methods: GET,HEAD,PUT,PATCH,POST,DELETE (no ACAO)
+15 OPTIONS /mcp Origin: http://evil.example -> 403 (origin guard runs before cors())
+16 OPTIONS /mcp Origin: http://localhost:9999 -> 204 + Access-Control-Allow-Origin: http://localhost:9999 + Allow-Methods + Allow-Headers: content-type, mcp-session-id
+17 OPTIONS /mcp Origin: http://127.0.0.1:3000 -> 204 + ACAO reflected
+18 POST /other -> 404 HTML; GET /mcp/ -> 400 missing session
+19 POST /mcp body > 1 MB -> 413 PayloadTooLargeError (express.json limit '1mb' — limit is enforced)
+20 POST /mcp tools/call bb_get {} -> 200 SSE, isError "MCP error -32602: Input validation error ... expected string at path"
+21 POST /mcp tools/call bb_post {} -> 200 SSE, isError validation error (path, body)
+22 POST /mcp tools/call bb_get {"path":"/user"}, valid anonymous session -> 200 SSE, isError "HTTP Status: 401 ... AUTH_INVALID" from api.bitbucket.org: the server really sent its env token outbound on behalf of the anonymous caller (dummy token -> upstream 401)
+### where it comes from (dist/index.js, the published bundle)
+- startServer('http'): express(); Origin middleware: requests without Origin pass; allowed origins localhost/127.0.0.1/[::1] on http/https with any port (exact or startsWith `${allowed}:`) else 403; then cors({origin:true}); express.json({limit:'1mb'}); POST /mcp (StreamableHTTPServerTransport per session, sessionIdGenerator randomUUID, idle TTL 30 min, reaper every 5 min); GET / health text; PORT = Number(process.env.PORT ?? 3000); const HOST = '127.0.0.1'; app.listen(PORT, HOST)
+- main(): TRANSPORT_MODE env, default 'stdio'; 'http' enables the listener; anything else -> stdio with a warning
+- README 'Test with HTTP Mode' (L488-501) runs plain `npx -y @aashari/mcp-server-atlassian-bitbucket` (no TRANSPORT_MODE=http) then `PORT=3000 npm run mcp:inspect`; the env switch is visible in package.json scripts (mcp:http / mcp:inspect)
+- no inbound token/bearer/OAuth option in the bundle; credentials are outbound only (ATLASSIAN_SITE_NAME/ATLASSIAN_USER_EMAIL/ATLASSIAN_API_TOKEN or ATLASSIAN_BITBUCKET_USERNAME/APP_PASSWORD); base URL fixed https://api.bitbucket.org
+### verdict
+clean (probed): HTTP mode is opt-in (TRANSPORT_MODE=http, stdio is the default); bind is hard-coded 127.0.0.1 with no host flag; foreign Origin -> 403 for initialize, tools/list, tools/call and OPTIONS preflight, including null and prefix look-alikes (localhost.evil.com, 127.0.0.1.evil.com); CORS reflects only loopback origins that already passed the guard; unknown body >1MB -> 413; unknown route -> 404; stdio default opens no port. Same shape as the SDK `localhostOriginValidation` clean rows (@modelcontextprotocol/server-filesystem, -memory, -sequential-thinking, -everything).
+Hardening notes (not findings): (a) Host header is not validated (Origin-only, like the SDK localhostOriginValidation shape) and requests with no Origin pass freely; (b) no inbound client auth at all — any local process can drive all 6 tools, including bb_post/bb_put/bb_patch/bb_delete/bb_clone, with the operator's env token; (c) anonymous `initialize` has no session cap (30-min idle TTL, reaper 5 min); (d) README's HTTP section does not show the TRANSPORT_MODE=http switch.
+### upstream
+nothing to report (clean); no issue filed. Repo has no SECURITY.md, not archived, 28 open issues — not relevant for a clean verdict.
