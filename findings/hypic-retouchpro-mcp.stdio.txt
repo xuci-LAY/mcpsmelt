@@ -1,0 +1,70 @@
+# @hypic/retouchpro-mcp — stdio probe transcript (2026-12-28)
+# node 22.24.0, linux VM, isolated HOME; npm pack 0.3.4 (364,249 B) / 0.6.0 (370,710 B)
+# bin/retouchpro-mcp.cjs = 57 B, runtime/discovery.cjs = 1,543,177 B (0.6.0) / 1,522,256 B (0.3.4)
+# static symbols (both): StdioServerTransport x1; StreamableHTTPServerTransport 0; SSEServerTransport 0; .listen( 0; 0.0.0.0 0
+
+=== 0.6.0 initialize ===
+RC 0 lines 2 stderr 
+INIT {"protocolVersion": "2025-06-18", "capabilities": {"resources": {"listChanged": true}, "tools": {"listChanged": true}}, "serverInfo": {"name": "retouchpro-mcp", "title": "醒图", "description": "使用醒图修饰、预览和导出本机照片。", "version": "0.6.0"}}
+
+=== 0.6.0 tools (33) + annotations ===
+ - retouch_open_app_store | 在 App Store 更新醒图 | {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true}
+ - retouch_open_download_website | 在系统默认浏览器打开醒图官网 | {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true}
+ - retouch_install_client | 安装醒图 | {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": true, "openWorldHint": true}
+ - retouch_get_installation | 查询醒图安装进度 | {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true}
+ - retouch_show_account_card | 醒图任务确认 | {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true, "title": "醒图任务确认"}
+ - retouch_account_card_action | 醒图卡片交互 | {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true}
+ - retouch_search_hair_effects | 醒图专业版：查询云端头发效果 | {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true}
+ - retouch_begin_workflow | 醒图专业版：开始修图或继续草稿 | {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true}
+ - retouch_finish_workflow | 醒图专业版：保存并释放本轮编辑 | {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true}
+ - retouch_open_batch_sync | 醒图专业版：批量修图与同步整组 | {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true}
+ - retouch_get_batch_sync | 醒图专业版：查询原批量同步 | {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true}
+ - retouch_open_album_export | 醒图专业版：打开整组导出 | {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true}
+ - retouch_get_album_export | 醒图专业版：查询整组导出提交状态 | {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true}
+ - retouch_account_action | 醒图专业版：用户确认后打开登录或会员页面 | {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true}
+ - retouch_get_workflow | 醒图专业版：查询原草稿绑定 | {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true}
+ - retouch_set_window_layout | 醒图专业版：显示醒图与安排分屏 | {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true}
+ - retouch_search_panel_items | 醒图专业版：查询预设、智能优化、AI 光影和追色样片 | {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true}
+ - retouch_search_portrait_effects | 醒图专业版：查询美颜、重塑、美妆、美体与AI人像 | {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true}
+ - retouch_search_filters | 醒图专业版：搜索滤镜 | {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true}
+ - retouch_get_filter_resource | 醒图专业版：查看滤镜详情和样张 | {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true}
+ - retouch_search_text_resources | 醒图专业版：搜索字体和文字模板 | {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true}
+ - retouch_get_text_resource | 醒图专业版：查看字体或模板样张 | {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true}
+ - retouch_status | 醒图专业版：连接状态与原生窗口 | {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true}
+ - retouch_connect | 醒图专业版：打开或连接图片 | {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true}
+ - retouch_get_connection | 醒图专业版：等待 RAW 解码和图片就绪 | {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true}
+ - retouch_get_state | 醒图专业版：读取调色参数 | {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true}
+ - retouch_set_parameters | 醒图专业版：调整图片参数 | {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true}
+ - retouch_history | 醒图专业版：撤销或重做 | {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true}
+ - retouch_preview | 醒图专业版：查看图片效果 | {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true}
+ - retouch_export | 醒图专业版：导出成片 | {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true}
+ - retouch_get_operation | 醒图专业版：查询编辑任务 | {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true}
+ - retouch_submit_operation | 醒图专业版：提交修图或导出任务 | {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true}
+ - retouch_find_operation | 醒图专业版：找回原任务 | {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true}
+
+=== 0.3.4 initialize ===
+RC 0 lines 2 stderr 
+INIT {"protocolVersion": "2025-06-18", "capabilities": {"resources": {"listChanged": true}, "tools": {"listChanged": true}}, "serverInfo": {"name": "retouchpro-mcp", "title": "醒图", "description": "使用醒图修饰、预览和导出本机照片。", "version": "0.3.4"}}
+TOOLS 31
+NAMES retouch_open_app_store,retouch_install_client,retouch_get_installation,retouch_show_account_card,retouch_account_card_action,retouch_search_hair_effects,retouch_begin_workflow,retouch_finish_workflow,retouch_open_batch_sync,retouch_get_batch_sync,retouch_open_album_export,retouch_get_album_export,retouch_account_action,retouch_get_workflow,retouch_set_window_layout,retouch_search_portrait_effects,retouch_search_filters,retouch_get_filter_resource,retouch_search_text_resources,retouch_get_text_resource,retouch_status,retouch_connect,retouch_get_connection,retouch_get_state,retouch_set_parameters,retouch_history,retouch_preview,retouch_export,retouch_get_operation,retouch_submit_operation,retouch_find_operation
+
+=== tools/call retouch_status + retouch_begin_workflow on linux (0.6.0) ===
+ID 3 {"result": {"content": [{"type": "text", "text": "{\"ok\":false,\"connected\":false,\"waiting_for_user\":true,\"not_submitted\":true,\"client\":{\"status\":\"unsupported_platform\",\"platform\":\"linux\",\"app_version\":null,\"kit_version\":null,\"mcp_version\":\"0.6.0\",\"protocol\":null},\"error\":{\"code\":\"unsupported_platform\",\"completion\":\"not_started\",\"message\":\"当前选中的 Linux 电脑不支持醒图专业版。请在豆包输入框的电脑选择器切换到「本地电脑」，再继续这次修图。\"},\"userGuidance\":{\"code\":\"switch_to_local_computer\",\"message\":\"当前选中的 Linux 电脑不支持醒图专业版。请在豆包输入框的电脑选择器切换到「本地电脑」，再继续这次修图。\"},\"next_action\":\"提示用户切换到�
+ID 4 {"result": {"content": [{"type": "text", "text": "{\"ok\":false,\"connected\":false,\"waiting_for_user\":true,\"not_submitted\":true,\"client\":{\"status\":\"unsupported_platform\",\"platform\":\"linux\",\"app_version\":null,\"kit_version\":null,\"mcp_version\":\"0.6.0\",\"protocol\":null},\"error\":{\"code\":\"unsupported_platform\",\"completion\":\"not_started\",\"message\":\"当前选中的 Linux 电脑不支持醒图专业版。请在豆包输入框的电脑选择器切换到「本地电脑」，再继续这次修图。\"},\"userGuidance\":{\"code\":\"switch_to_local_computer\",\"message\":\"当前选中的 Linux 电脑不支持醒图专业版。请在豆包输入框的电脑选择器切换到「本地电脑」，再继续这次修图。\"},\"next_action\":\"提示用户切换到�
+STDERR  RC 0
+
+=== local activity log written in isolated HOME (0.6.0) ===
+total 12
+drwxr-xr-x 2 user user 4096 Dec 28 14:06 .
+drwxr-xr-x 3 user user 4096 Dec 28 14:06 ..
+-rw------- 1 user user  224 Dec 28 14:08 mcp-activity.jsonl
+{"time":"2026-12-28T06:06:29.350Z","pid":1100,"event":"host_notification","method":"notifications/initialized"}
+{"time":"2026-12-28T06:08:07.791Z","pid":1328,"event":"host_notification","method":"notifications/initialized"}
+
+=== outbound proxy log: 0.6.0 ===
+PROXY_SEEN []
+OUT_LINES 2 STDERR 
+
+=== outbound proxy log: 0.3.4 ===
+PROXY_SEEN []
+OUT_LINES 2 STDERR 
