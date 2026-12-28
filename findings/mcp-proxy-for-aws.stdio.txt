@@ -1,0 +1,24 @@
+# mcp-proxy-for-aws 2.0.3 (PyPI) - stdio-only check, 2026-12-28 (shift 233)
+# install: uvx --from mcp-proxy-for-aws==2.0.3 mcp-proxy-for-aws ... (ephemeral uv env, 70 packages; fastmcp>=4.0.3,<5, httpx2, boto3)
+# version: 2.0.3 (latest on PyPI, uploaded 2026-12-23T10:40:02Z; requires-python >=3.11,<3.16; author Amazon Web Services;
+#   repo github.com/aws/mcp-proxy-for-aws, 383 stars, not archived, pushed 2026-12-24)
+# ledger row L277: was 424,870/week, 8 tools, clean (probed) -> updated to 575,244/week (pypistats recent, fetched 2026-12-28:
+#   last_day 49,194  last_week 575,244  last_month 2,173,234)
+# static (wheel mcp_proxy_for_aws-2.0.3-py3-none-any.whl, 47,390 bytes, unpacked):
+#   entry_points: mcp-proxy-for-aws = mcp_proxy_for_aws.server:main
+#   server.py:152: await proxy.run_async(transport='stdio', show_banner=False, log_level=args.log_level)   <- transport hard-coded
+#   `--help` options: --service --profile --region --metadata --header --read-only --log-level --retries --timeout
+#     --connect-timeout --read-timeout --write-timeout --tool-timeout --disable-telemetry --skip-auth  [endpoint]
+#     NO --transport / --host / --port / --sse / --http flag
+#   grep streamable_http|StreamableHttpTransport hits only the OUTBOUND client side (client.py:23 mcp.client.streamable_http,
+#   client.py:140 streamable_http_client, utils.py:21 fastmcp.client.transports.StreamableHttpTransport); no uvicorn / 0.0.0.0 / listen() in the wheel.
+# dynamic: uvx --from mcp-proxy-for-aws==2.0.3 mcp-proxy-for-aws https://aws-mcp.us-east-1.api.aws/mcp --skip-auth
+#   initialize -> protocolVersion 2025-06-18, serverInfo {'name': 'MCP Proxy for AWS', 'version': '2.0.3'},
+#     capabilities: prompts(listChanged false) resources(listChanged false) tools(listChanged false) extensions io.modelcontextprotocol/tasks
+#   tools/list -> 8 tools: aws___get_presigned_url, aws___get_tasks, aws___run_script, aws___get_regional_availability,
+#     aws___list_regions, aws___read_documentation, aws___retrieve_skill, aws___search_documentation
+#   ss -ltnp filtered by probe pid (0 hits) and by its child pid (0 hits)
+#   stdin EOF -> exit 0; stderr empty
+#   tools/call NOT exercised (no AWS credentials; --skip-auth only skips SigV4 signing against the public AWS endpoint)
+# verdict: stdio-only; no listening socket, so not a transport_surface row. Direction matters: mcp-proxy / mcpo are stdio->HTTP
+#   gateways (they open a port), mcp-proxy-for-aws is stdio->remote-HTTPS (it does not).

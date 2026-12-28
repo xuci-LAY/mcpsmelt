@@ -272,7 +272,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `office-powerpoint-mcp-server` (PyPI) | 9,530 | — | won't start（未测） | `ModuleNotFoundError: No module named 'mcp.server.fastmcp'`（`mcp` 2.x SDK 已移除） |
 | `mcp-google-sheets` (PyPI) | 20,720 | — | won't start（未测） | 同样的 `mcp.server.fastmcp` 导入失败 |
 | `arcade-mcp-server` (PyPI) | 16,906 | — | won't start（未测） | 该包不提供任何可执行文件 |
-| `mcp-proxy-for-aws` (PyPI) | 424,870 | 8 | clean（已探针） | stdio→远端代理：`uvx --from mcp-proxy-for-aws mcp-proxy-for-aws https://aws-mcp.us-east-1.api.aws/mcp --skip-auth` → 8 工具；本地不开端口 |
+| `mcp-proxy-for-aws` (PyPI) | 575,244 | 8 | clean（已探针） | stdio→远端 SigV4 代理，2.0.3（PyPI 最新 2026-12-23；pypistats 2026-12-28 的 last-week 575,244，原行 424,870）：`uvx --from mcp-proxy-for-aws mcp-proxy-for-aws https://aws-mcp.us-east-1.api.aws/mcp --skip-auth` → 8 工具；`run_async(transport='stdio')` 写死，无 transport/host/port 旗标；本地不开端口 |
 | `mcp-atlassian` (PyPI) | 268,735 | 98 | clean（已探针） | 无凭据时 0 工具；假 `JIRA_URL`/`JIRA_USERNAME`/`JIRA_API_TOKEN` + `CONFLUENCE_*` → 98 工具 |
 | `mcpo` (PyPI) | 134,733 | 3（包装） | not a finding（按设计） | OpenAPI 代理：默认绑 `127.0.0.1:8000`；`--cors-allow-origins` 默认 `*`，且 FastAPI `CORSMiddleware` 带 `allow_credentials=True`，任意 `Origin` 都被回显（`access-control-allow-origin: <Origin>`、`access-control-allow-credentials: true`），跨源 `POST` 工具路由无 key 返回 200。README 写明了 `*` 默认，`SECURITY.md` 说未设 `--api-key` 时 API 对能访问到的人开放 → 按设计；笔记本上跑请加 `--api-key` 和固定 `--cors-allow-origins http://localhost:3000`（`findings/mcpo.transport.json`） |
 | `analytics-mcp` (PyPI) | 33,252 | 10 | clean（已探针） | 无 Google Analytics 凭据也能启动 |
