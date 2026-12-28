@@ -19,7 +19,7 @@ axe-mcp-server,npm,32209,,needs_credentials,,needs credentials (not tested),"exi
 @knip/mcp,npm,21525,2,clean,,clean (probed),mid-size sample
 @eslint/mcp,npm,55302,1,clean,,clean (probed),mid-size sample
 mcp-server-kubernetes,npm,13522,23,clean,,clean (probed),"started without a cluster; real tool calls need kubeconfig. HTTP is opt-in (`ENABLE_UNSAFE_STREAMABLE_HTTP_TRANSPORT` / `ENABLE_UNSAFE_SSE_TRANSPORT`, 4.2.5, 23 tools): default 127.0.0.1:3000 (`HOST` default localhost), DNS-rebinding Host guard on by default (rebound `Host` -> 403), optional `MCP_AUTH_TOKEN` (`X-MCP-AUTH`, 401/403), no CORS headers; `findings/mcp-server-kubernetes.transport.txt`"
-@cap-js/mcp-server,npm,45514,2,clean,,clean (probed),started without SAP credentials
+@cap-js/mcp-server,npm,31018,2,clean,,clean (probed),"started without SAP credentials; stdio only, 0 listeners, 0 TCP under `--offline`, 2 read-only tools; cold start fetches an 18.85 MB embeddings bundle from cap.cloud.sap into its own `node_modules/@cap-js/mcp-server/embeddings` (`CDS_MCP_OFFLINE=true` / `--offline` -> 0 TCP); root-level `.cds` not resolved -> generic `Failed to compile CDS model`"
 dataforseo-mcp-server,npm,10658,4,clean,,clean (probed),started without API credentials
 mcp-hello-world,npm,32601,3,clean,,clean (probed),mid-size sample
 mcp-searxng,npm,20065,5,clean,,clean (probed),started without a SearXNG instance

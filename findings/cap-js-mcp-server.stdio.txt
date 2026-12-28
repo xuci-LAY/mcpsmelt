@@ -1,0 +1,44 @@
+# @cap-js/mcp-server 0.1.0 — stdio re-probe 2026-12-28 (c242)
+# package: @cap-js/mcp-server@0.1.0 (SAP CAP; bin cds-mcp -> index.js; dist.unpackedSize 105833 B; npm last-week 2026-12-20..26 = 31,018; ledger row read 45,514)
+# deps: @sap/cds >=10.1.0 (installed 10.2.3), @cap-js/ai ^1.3.0, @cap-js/sqlite ^3.1.0, @huggingface/hub ^2.17.8, onnxruntime-node ^1.30.0, @huggingface/tokenizers ^0.2.0, @huggingface/transformers ^4.3.1, @modelcontextprotocol/sdk ^1.30.0
+# install: npm install --prefix /tmp/c242/i @cap-js/mcp-server@0.1.0 -> added 160 packages in 48 s; node_modules 1.4 GB
+# static (tarball, 22 files): StdioServerTransport 1 (lib/run.js:79); StreamableHTTPServerTransport 0, SSEServerTransport 0, createServer( 0, listen( 0, express( 0
+# outbound strings: https://cap.cloud.sap/resources/embeddings (lib/calculateEmbeddings.js:16); reranker via @huggingface/transformers only when CDS_MCP_RERANK_ENABLED=true (default false)
+# top-level side effect (lib/searchMarkdownDocs.js:417): let downloadPromise = offline ? offlineSetup() : downloadEmbeddings()  -- runs at import, before any stdin byte
+# cache dir (lib/calculateEmbeddings.js:12): DEFAULT_DIR = path.join(__dirname, '..', 'embeddings') -> node_modules/@cap-js/mcp-server/embeddings   (etag file skips refetch for 24 h)
+# README documents: CDS_MCP_OFFLINE=true (use locally cached embeddings, no update check), CDS_MCP_DOWNLOAD_TIMEOUT (bundle response-HEADER timeout, default 30000 ms), CDS_MCP_MODEL, CDS_MCP_RERANK_ENABLED
+
+## probe A — default, no RPC at all (spawn, wait 8 s)
+NEW_LISTEN []
+TCP [(0.42, '3.40.3.168:443')]   # = cap.cloud.sap, started by module import alone
+STDERR ''
+
+## probe B — default, initialize -> tools/list (no CA env var; VM MITM CA missing so TLS fails fast)
+INIT 0.44 s {"result": {"protocolVersion": "2025-06-18", "capabilities": {"tools": {"listChanged": true}}, "serverInfo": {"name": "cds-mcp", "version": "0.1.0"}}, "jsonrpc": "2.0", "id": 1}
+TOOLS 2 ['search_model', 'search_docs']   # both annotations.readOnlyHint: true, destructiveHint: false
+CALL search_docs 5.16 s -> "Offline mode: no local embeddings version found under /tmp/c242/i/node_modules/@cap-js/mcp-server/embeddings"
+CALL search_model 5.24 s -> "Failed to compile CDS model"
+RC 0 elapsed 5.28  NEW_LISTEN []  TCP [(2.75, '3.40.3.168:443')]
+STDERR 2 lines 77 B: "Embeddings server not available (fetch failed)" / "Falling back to local version"
+
+## probe B2 — default, same but VM CA kept (NODE_EXTRA_CA_CERTS present)
+INIT 0.42 s (2025-06-18, cds-mcp 0.1.0)
+TOOLS 2 ['search_model', 'search_docs']
+CALL search_docs -> NO RESPONSE within 120 s (awaits the 18.85 MB bundle download; VM link measured 54 KB/s -> ~350 s)
+CALL search_model -> "Failed to compile CDS model" at 120.6 s (empty project dir)
+killed at 150.65 s; NEW_LISTEN []; TCP [(0.56, '3.40.3.170:443')]; STDERR 0 lines; embeddings/ dir not yet created (writes only after full 18,853,680 B body is buffered)
+
+## probe C — --offline, valid CAP project (namespace demo; entity Books; service CatalogService; srv/catalog.cds + package.json + node_modules link)
+INIT 0.0 {"result": {"protocolVersion": "2025-06-18", "capabilities": {"tools": {"listChanged": true}}, "serverInfo": {"name": "cds-mcp", "version": "0.1.0"}}}
+TOOLS ['search_model', 'search_docs']
+CALL search_model {projectPath: "/tmp/c242/pk/package"} -> "Project path is outside the configured workspace roots"   (guard: client roots capability absent -> fallback root = process.cwd())
+CALL search_model {projectPath: "/tmp/c242/proj2", name: "books"} -> [{"kind":"entity","elements":{"ID":{"key":true,"type":"cds.Integer",...},"title":...,"author":...},"$location":{"file":"srv/catalog.cds","line":3,...}}]   (0.66 s)
+CALL search_docs {query: "add columns select", maxResults: 1} -> "Offline mode: no local embeddings version found under /tmp/c242/i/node_modules/@cap-js/mcp-server/embeddings"
+RC 0 elapsed 0.71  NEW_LISTEN []  TCP []  STDERR ''
+
+## probe D — bundle HEAD (curl -D - -o /dev/null "https://cap.cloud.sap/resources/embeddings/getEmbeddings?model=Xenova--all-MiniLM-L6-v2")
+HTTP/1.1 200 OK; content-length: 18853680; content-type: application/octet-stream; etag: W/"manifest-abf-mxto030o"; x-embeddings-model: Xenova/all-MiniLM-L6-v2; x-embeddings-version: 349a4120444f7a59151d6f69763fc78ee9413fe5
+curl full body: timed out at 60 s after 3,255,364 B (~54 KB/s on this VM)
+
+## model-compile note (not filed)
+cds.resolve(projectPath + '/*') maps to @sap/cds resolve.nested, which only scans subdirectories; a .cds sitting in the project root is not found -> generic client text "Failed to compile CDS model" (real cause only in-process). Standard CAP layout (srv/, db/) works.

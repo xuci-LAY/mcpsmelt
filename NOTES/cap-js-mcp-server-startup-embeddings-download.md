@@ -1,0 +1,18 @@
+# Stdio-only, but every cold start pulls an 18.85 MB embeddings bundle into its own `node_modules`: @cap-js/mcp-server 0.1.0
+
+**Claim.** `@cap-js/mcp-server` 0.1.0 (SAP CAP official; 31,018 downloads/week last-week 2026-12-20..26; ledger row L36 read 45,514; bin `cds-mcp` -> `index.js`, 105,833 B unpacked, 22 files) is stdio-only: only `StdioServerTransport` (`lib/run.js:79`), **0 listeners**, **0 TCP sockets** with `--offline`, 2 tools (`search_model`, `search_docs`, both `readOnlyHint: true`), rc 0 on stdin close, no `$HOME` writes. But `lib/searchMarkdownDocs.js:417` runs `let downloadPromise = offline ? offlineSetup() : downloadEmbeddings()` at **module import**: on a cold start with no cache it fetches `https://cap.cloud.sap/resources/embeddings/getEmbeddings?...` — a single **18,853,680 B** bundle — and unpacks it into `node_modules/@cap-js/mcp-server/embeddings/<model>/<commitId>/` (`code-chunks.json` + `code-chunks.bin`), before any stdin byte is read.
+
+**What we ran (2026-12-28, node v22.24.0, vm linux).** `npm pack @cap-js/mcp-server@0.1.0`; `npm install --prefix /tmp/c242/i` -> 160 packages in 48 s, **1.4 GB** node_modules (`@sap/cds` 10.2.3, onnxruntime-node, @huggingface/transformers); probes in an isolated `HOME` with proxy env stripped.
+
+| run | flags | listeners / own TCP | result |
+|---|---|---|---|
+| A | default, **no RPC at all**, spawn + wait 8 s | 0 / 1 (`3.40.3.168:443` = cap.cloud.sap at 0.42 s) | the bundle fetch starts from the import alone |
+| B2 | default, `initialize` + `tools/list` + 120 s | 0 / 1 (`3.40.3.170:443` at 0.56 s) | 2 tools, `protocolVersion` 2025-06-18; `search_docs` got **no reply within 120 s** — it awaits the download (VM link measured 54 KB/s, so ~350 s); nothing written until the full body is buffered |
+| B (no VM CA) | default, TLS fails fast | 0 / 1 | server still answers `initialize` and `tools/list`; `search_docs` returns the text `Offline mode: no local embeddings version found under .../embeddings`; stderr 2 lines 77 B (`Embeddings server not available (fetch failed)` / `Falling back to local version`); rc 0 |
+| C | `--offline`, CAP project `srv/catalog.cds` | 0 / 0 | `search_model` -> CSN JSON for `Books` (0.66 s); `projectPath` outside cwd -> `Project path is outside the configured workspace roots`; `search_docs` -> the same offline text; rc 0, 0.71 s, stderr empty |
+
+**Why it matters.** Not a defect: the README documents the embeddings and two switches — `CDS_MCP_OFFLINE=true` (use local cache, skip the check) and `CDS_MCP_DOWNLOAD_TIMEOUT` (default 30,000 ms). Both caveats are worth knowing before you deploy it: (1) the cache lives **inside the installed package directory** `node_modules/@cap-js/mcp-server/embeddings`, so an `npx` cache wipe or a read-only `node_modules` drops it and a cold start downloads ~18.85 MB again (an etag file skips the check for 24 h); (2) the timeout bounds the **response headers only** — on a slow link the first `search_docs` call waits for the body with no progress and no client-visible error until the whole bundle arrives; `--offline` / `CDS_MCP_OFFLINE=true` opts out of the network completely (0 TCP). The only other outbound path is the optional reranker (`CDS_MCP_RERANK_ENABLED`, default false).
+
+**One small wart (not filed).** `compileModel` resolves `projectPath + '/*'`, which in `@sap/cds` means subdirectories only; a `.cds` at the project root yields the generic client text `Failed to compile CDS model` (standard CAP layout `srv/`, `db/` works). No upstream issue: no security impact, no repo contact needed.
+
+**Verdict.** `clean (probed)`; `transport_surface.py` unchanged (71 servers). Ledger row L36 download updated 45,514 -> 31,018; bucket unchanged. Evidence: `findings/cap-js-mcp-server.stdio.txt`.
