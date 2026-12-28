@@ -568,6 +568,13 @@ R = [
          cors="none by default (`ARC1_ALLOWED_ORIGINS` opt-in exact-origin reflection with credentials; absent -> no ACAO)",
          note="clean (probed): stdio default; HTTP is unusable without a configured credential unless the self-describing ARC1_ALLOW_HTTP_NO_AUTH=true is set explicitly; authenticated mode has 401+WWW-Authenticate on every /mcp route incl. preflight, 600/min/IP edge rate limit (RateLimit headers seen), helmet headers, 4 MB default body cap, CORS off by default; hardening notes: default bind 0.0.0.0 with no warning, Host/Origin not rejected server-side, no-auth escape hatch documented only in the startup error; 9 tools (SAPRead/Search/Navigate/Lint/Diagnose/Context/Manage/Transport/Git); no issue",
          evidence="findings/arc-1.transport.txt"),
+    dict(server="@linqapp/sdk-mcp", ecosystem="npm", version="0.94.0",
+         listen="0.0.0.0 / * — `--transport http` calls `app.listen(port)` with no host (default stdio; `--port` default 3000, no `--host` flag; `--socket` alternative); probed `ss` `*:8861` / `*:8862` / `*:8863` / `*:8864`",
+         auth="none: no inbound authentication of any kind; anonymous `initialize`/`tools/list` 200 (2 tools: `execute`, `search_docs`); the README Bearer header is the caller's own upstream Linq key and is optional (`parseClientAuthHeaders(req, false)`); with `LINQ_API_V3_API_KEY` in env (or `~/.linq/config.json` loaded at startup) an anonymous `execute` runs with the server's key (`client.apiKey` -> `dummy-linq-k`), reads it via `Deno.env`, and the worker has `--allow-net` (fetch -> 200) and `--allow-env`; `x-stainless-mcp-client-envs` overrides worker env; `x-stainless-mcp-client-permissions` clears `--code-blocked-methods`",
+         host_origin_guard="none: `Host: evil.example` and `Origin: http://evil.example` -> 200, no 403; no DNS-rebinding protection on `new StreamableHTTPServerTransport()`",
+         cors="none (no Access-Control-* headers; `OPTIONS /` -> 200 `DELETE, GET, HEAD, POST`)",
+         note="finding (medium): opt-in HTTP binds all interfaces with no way to narrow the host and has no client auth; the only code-executing tool runs caller TypeScript in a Deno worker that inherits the server env (ambient Linq API key readable) and has outbound network access although README says the sandbox has no web access; caller headers override worker env and the operator's blocked-methods list; SECURITY.md requires private disclosure to security@stainless.com -> report drafted, mailbox unavailable, no public issue; hardening: add host option, require caller credential or refuse ambient key, enable DNS-rebinding protection, stop merging caller env over process.env",
+         evidence="findings/linq-sdk-mcp.transport.txt"),
 ]
 
 
