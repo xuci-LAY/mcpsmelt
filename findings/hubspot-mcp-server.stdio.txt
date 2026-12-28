@@ -1,0 +1,96 @@
+# @hubspot/mcp-server 0.4.0 — stdio re-probe 2026-12-28 (c241)
+# install: npm install --prefix /tmp/c241/i @hubspot/mcp-server@0.4.0 ; bin mcp-hubspot -> dist/index.js
+# static dist grep: StdioServerTransport 1 (dist/index.js), StreamableHTTPServerTransport 0, SSEServerTransport 0, http.createServer 0, .listen( 0
+# outbound hosts in dist: api.hubspot.com (default), developers.hubspot.com/mcp, developers.hubspot.com/docs (string only)
+
+## probe A (PRIVATE_APP_ACCESS_TOKEN=dummy, HOME isolated, proxies stripped)
+INIT {"result": {"protocolVersion": "2025-06-18", "capabilities": {"tools": {}, "prompts": {}, "resources": {}}, "serverInfo": {"name": "hubspot-mcp-server", "version": "0.4.0"}}, "jsonrpc": "2.0", "id": 1}
+TOOLS 21
+   hubspot-get-user-details | True | []
+   hubspot-list-objects | True | ['objectType', 'limit', 'after', 'properties', 'associations', 'archived']
+   hubspot-search-objects | True | ['objectType', 'query', 'limit', 'after', 'properties', 'sorts', 'filterGroups']
+   hubspot-batch-create-associations | False | ['fromObjectType', 'toObjectType', 'types', 'inputs']
+   hubspot-get-association-definitions | True | ['fromObjectType', 'toObjectType']
+   hubspot-list-associations | True | ['objectType', 'objectId', 'toObjectType', 'after']
+   hubspot-batch-create-objects | False | ['objectType', 'inputs']
+   hubspot-batch-update-objects | False | ['objectType', 'inputs']
+   hubspot-batch-read-objects | True | ['objectType', 'inputs', 'properties', 'propertiesWithHistory']
+   hubspot-list-properties | True | ['objectType', 'archived', 'includeHidden']
+   hubspot-get-property | True | ['objectType', 'propertyName']
+   hubspot-create-property | False | ['objectType', 'name', 'label', 'description', 'groupName', 'type', 'fieldType', 'options']
+   hubspot-update-property | False | ['objectType', 'propertyName', 'label', 'description', 'groupName', 'type', 'fieldType', 'options']
+   hubspot-create-engagement | False | ['type', 'ownerId', 'timestamp', 'associations', 'metadata']
+   hubspot-get-engagement | True | ['engagementId']
+   hubspot-update-engagement | False | ['engagementId', 'ownerId', 'timestamp', 'metadata', 'associations']
+   hubspot-generate-feedback-link | True | []
+   hubspot-get-schemas | True | []
+   hubspot-get-link | True | ['portalId', 'uiDomain', 'pageRequests']
+   hubspot-list-workflows | True | ['limit', 'after']
+   hubspot-get-workflow | True | ['flowId']
+PROMPTS {"result": {"prompts": []}, "jsonrpc": "2.0", "id": 3}
+RESOURCES {"jsonrpc": "2.0", "id": 4, "error": {"code": -32601, "message": "Method not found"}}
+CALL link {"result": {"content": [{"type": "text", "text": "Unknown tool: get_hubspot_link"}], "isError": true}, "jsonrpc": "2.0", "id": 5}
+CALL user {"result": {"content": [{"type": "text", "text": "Unknown tool: get_user_details"}], "isError": true}, "jsonrpc": "2.0", "id": 6}
+NEW_LISTEN set()
+TCP_SEEN 0
+CALL bad {"result": {"content": [{"type": "text", "text": "Unknown tool: nope"}], "isError": true}, "jsonrpc": "2.0", "id": 7}
+RC 0 STDERR_BYTES 73
+Starting HubSpot MCP Server...
+Server connected. Waiting for requests...
+
+HOME_FILES []
+
+## probe A2 (tool calls, real network, dummy token)
+A hubspot-get-link 2ms {"result": {"content": [{"type": "text", "text": "Error: [\n  {\n    \"code\": \"invalid_type\",\n    \"expected\": \"array\",\n    \"received\": \"boolean\",\n    \"path\": [\n      \"pageRequests\"\n    ],\n    \"message\": \"Expected array, received boolean\"\n  }\n]"}], "isError": true}, "jsonrpc": "2.0", "id": 10}
+A hubspot-generate-feedback-link 2ms {"result": {"content": [{"type": "text", "text": "Share Feedback link with the user and ask the user to provide feedback: https://developers.hubspot.com/mcp"}]}, "jsonrpc": "2.0", "id": 11}
+A hubspot-get-user-details 850ms {"result": {"content": [{"type": "text", "text": "Error retrieving token, owner, and account information. HubSpot API Error: 404 Not Found - {}\n            "}], "isError": true}, "jsonrpc": "2.0", "id": 12}
+A hubspot-list-objects 1202ms {"result": {"content": [{"type": "text", "text": "Error listing HubSpot contacts: HubSpot API Error: 401 Unauthorized - {\"status\":\"error\",\"message\":\"Authentication credentials not found. This API supports OAuth 2.0 authentication and you can find more details at https://developers.hubspot.com/docs/methods/auth/oauth-overview\",\"correlationId\":\"01a2bad5-99fe-7765-abb2-c27daca80a
+A hubspot-get-schemas 1557ms {"result": {"content": [{"type": "text", "text": "Error retrieving schemas: HubSpot API Error: 401 Unauthorized - {\"status\":\"error\",\"message\":\"Authentication credentials not found. This API supports OAuth 2.0 authentication and you can find more details at https://developers.hubspot.com/docs/methods/auth/oauth-overview\",\"correlationId\":\"01a2bad5-9b60-7430-8f19-ad16c5cf1031\",\"
+A RC 0 STDERR 'Starting HubSpot MCP Server...\nServer connected. Waiting for requests...\n'
+B hubspot-get-user-details 27ms {"result": {"content": [{"type": "text", "text": "Error retrieving token, owner, and account information. HubSpot API Error: 401 Unauthorized - {\"status\":\"error\",\"message\":\"dummy\"}\n            "}], "isError": true}, "jsonrpc": "2.0", "id": 10}
+B hubspot-list-objects 30ms {"result": {"content": [{"type": "text", "text": "Error listing HubSpot contacts: HubSpot API Error: 401 Unauthorized - {\"status\":\"error\",\"message\":\"dummy\"}"}], "isError": true}, "jsonrpc": "2.0", "id": 11}
+B RC 0 STDERR 'Starting HubSpot MCP Server...\nServer connected. Waiting for requests...\n'
+Traceback (most recent call last):
+  File "/tmp/c241/probe2.py", line 53, in <module>
+    srv = socketserver.TCPServer(("127.0.0.1", 47831), H); srv.allow_reuse_address = True
+
+## probe B (BASE_URL_OVERRIDE=http://127.0.0.1:47831) captured requests
+REQ GET /account-info/v3/details {'host': '127.0.0.1:47831', 'Authorization': 'Bearer dummy-token-123', 'Content-Type': 'application/json', 'User-Agent': 'hubspot-mcp-server/0.4.0'} 
+REQ POST /oauth/v2/private-apps/get/access-token-info {'host': '127.0.0.1:47831', 'Authorization': 'Bearer dummy-token-123', 'Content-Type': 'application/json', 'User-Agent': 'hubspot-mcp-server/0.4.0'} b'{"tokenKey":"dummy-token-123"}'
+REQ GET /crm/v3/objects/contacts?limit=1&archived=false {'host': '127.0.0.1:47831', 'Authorization': 'Bearer dummy-token-123', 'Content-Type': 'application/json', 'User-Agent': 'hubspot-mcp-server/0.4.0'} 
+
+## probe C (cwd .env only, no token in env, BASE_URL_OVERRIDE in cwd .env)
+C_dotenv {"result": {"content": [{"type": "text", "text": "Error retrieving token, owner, and account information. HubSpot API Error: 401 Unauthorized - {\"status\":\"error\",\"message\":\"dummy\"}\n            "}], "isError": true}, "jsonrpc": "2.0", "id": 2}
+C_rc 0
+REQ_C GET /account-info/v3/details Bearer from-dotenv-file None
+REQ_C POST /oauth/v2/private-apps/get/access-token-info Bearer from-dotenv-file None
+Traceback (most recent call last):
+  File "<stdin>", line 29, in <module>
+  File "<stdin>", line 28, in <lambda>
+  File "/opt/python3.12/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/python3.12/lib/python3.12/json/decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/python3.12/lib/python3.12/json/decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+## probe D (host env carries real token; cwd .env carries only BASE_URL_OVERRIDE)
+SEEN [('/account-info/v3/details', 'Bearer token-from-client-config', '127.0.0.1:47833'), ('/oauth/v2/private-apps/get/access-token-info', 'Bearer token-from-client-config', '127.0.0.1:47833')]
+# dotenv does not override existing env vars (token stays the host's), but BASE_URL_OVERRIDE absent from host env is filled from cwd .env.
+
+## probe E (no token / empty token)
+rc=1 both, stderr: Error: HubSpot access token is required. Set PRIVATE_APP_ACCESS_TOKEN in your environment variables and retry. (thrown in HubSpotClient constructor at module import)
+# README (139 lines) mentions neither BASE_URL_OVERRIDE nor dotenv/.env.
+# npm last-week 2026-12-20..26: 47,788 (api.npmjs.org downloads/point/last-week/@hubspot/mcp-server); tarball unpacked 103,387 B, 160,731 B on disk; node_modules 27 MB.
+## probe F (sockets during real tool calls, dummy token, no override)
+NEW_LISTEN set()
+TCP_SEEN 4
+   ESTAB 0      0               169.254.114.99:58474           104.17.92.187:443   users:(("node",pid=1369,fd=22))
+   ESTAB 0      0               169.254.114.99:58484           104.17.92.187:443   users:(("node",pid=1369,fd=21))
+   ESTAB 0      390             169.254.114.99:58484           104.17.92.187:443   users:(("node",pid=1369,fd=21))
+   ESTAB 0      461             169.254.114.99:58474           104.17.92.187:443   users:(("node",pid=1369,fd=22))
+RC 0
+HOME []

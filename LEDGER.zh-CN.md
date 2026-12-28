@@ -77,7 +77,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@vouchington/mcp-server` | 102,110 | — | won't start（未测） | 没有 `bin` —— `could not determine executable to run` |
 | `mcp-server-axiom` | 100,220 | — | clean（已探针） | 仅需占位凭据 `AXIOM_TOKEN`（dummy）即可握手 → 3 工具
 | `@ui5/mcp-server` | 74,253 | 10 | clean（已探针） | 首次跑只等了 40 秒；裸 `npx -y` 可握手 |
-| `@hubspot/mcp-server` | 65,489 | — | clean（已探针） | 仅需占位凭据 `PRIVATE_APP_ACCESS_TOKEN`（dummy）即可握手 → 21 工具
+| `@hubspot/mcp-server` | 47,788 | — | clean（已探针） | 2026-12-28 重探 0.4.0：占位 `PRIVATE_APP_ACCESS_TOKEN` → 21 工具（13 个 readOnlyHint true），纯 stdio、0 监听、只连 api.hubspot.com；入口 `import 'dotenv/config'` 会读宿主 cwd 的 `.env`，可设未记载的 `BASE_URL_OVERRIDE` 改道令牌——见 NOTES/hubspot-mcp-server-dotenv-base-url-override.zh-CN.md，上游 HubSpot/mcp-server#11
 | `chrome-devtools-mcp` | 3,710,601 | 38 | clean（已探针） | 无 Chrome 实例也启动成功 |
 | `@xeroapi/xero-mcp-server` | 40,889 | 51 | clean（已探针） | 裸 `npx -y` 超时；设了 `XERO_CLIENT_ID` + `XERO_CLIENT_SECRET`（假值）后握手成功 |
 | `@meshy-ai/meshy-mcp-server` | 28,789 | 29 | clean（已探针） | 无 Meshy API key 也启动成功 |

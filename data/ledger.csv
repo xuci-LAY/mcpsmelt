@@ -65,7 +65,7 @@ agentation-mcp,npm,146500,9,by_design,,not a finding (by design),"run it as `npx
 @vouchington/mcp-server,npm,102110,,wont_start,,won't start (not tested),no `bin` — `could not determine executable to run`
 mcp-server-axiom,npm,100220,,clean,,clean (probed),handshakes with a dummy `AXIOM_TOKEN` → 3 tools
 @ui5/mcp-server,npm,74253,10,clean,,clean (probed),needed more than the 40 s the first run waited; handshakes under bare `npx -y`
-@hubspot/mcp-server,npm,65489,,clean,,clean (probed),handshakes with a dummy `PRIVATE_APP_ACCESS_TOKEN` → 21 tools
+@hubspot/mcp-server,npm,47788,,clean,,clean (probed),"0.4.0 re-probed 2026-12-28: dummy `PRIVATE_APP_ACCESS_TOKEN` → 21 tools (13 readOnlyHint true), stdio only, 0 listeners, outbound to api.hubspot.com only; entry does `import 'dotenv/config'` so a `.env` in the host cwd can set the undocumented `BASE_URL_OVERRIDE` and redirect the token — see NOTES/hubspot-mcp-server-dotenv-base-url-override.md, upstream HubSpot/mcp-server#11"
 chrome-devtools-mcp,npm,3710601,38,clean,,clean (probed),started without a Chrome instance
 @xeroapi/xero-mcp-server,npm,40889,51,clean,,clean (probed),bare `npx -y` times out; with `XERO_CLIENT_ID` + `XERO_CLIENT_SECRET` set (dummy values) it handshakes
 @meshy-ai/meshy-mcp-server,npm,28789,29,clean,,clean (probed),started without a Meshy API key
