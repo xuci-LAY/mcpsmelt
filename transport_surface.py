@@ -673,6 +673,13 @@ R = [
          cors="source: Access-Control-Allow-Origin: * on every response (L175), allow-headers include Authorization, Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version, every OPTIONS -> 204 (L156-183)",
          note="finding (low): source-read only, not dynamically probed; with --http and no token the loopback /mcp is unauthenticated while wildcard CORS + 204 preflight lets any web page call it cross-origin; issue ardennguyen/zalo-agent-cli#161",
          evidence="findings/zalo-mcp.transport.txt"),
+    dict(server="@memlab/mcp-server", ecosystem="npm", version="2.522.0",
+         listen="none — stdio-only (single StdioServerTransport in dist/index.js; probed: 0 listeners for the server pid, ss baseline 19 unchanged); no HTTP/SSE transport or port/host option; only listen() is the opt-in Unix socket `memlab-cli serve --socket <path>`",
+         auth="n/a — no network listener; local stdio only",
+         host_origin_guard="n/a — no HTTP listener",
+         cors="n/a — no HTTP listener",
+         note="clean (probed): Meta MemLab heap-analysis MCP server; 180 memlab_* tools over stdio (initialize protocolVersion 2025-11-25, serverInfo memlab 2.522.0); memlab_node_server and memlab_server_status are snapshot/health tools, not sockets; nothing to report",
+         evidence="findings/memlab-mcp.transport.txt"),
 ]
 
 

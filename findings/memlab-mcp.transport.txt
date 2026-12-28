@@ -1,0 +1,39 @@
+@memlab/mcp-server 2.522.0 — transport surface probe
+date: 2026-12-29 (CST)
+host: vm linux, node v22.24.0, proxies unset
+tarball: https://registry.npmjs.org/@memlab/mcp-server/-/mcp-server-2.522.0.tgz
+  sha256 = ed42ecdd4e787eb397fa4bd66cb3a13d837b4b3f94d934e13944b4b1c16c1a08
+  7,894,933 B unpacked, 1,021 files; MIT; repository meta/memlab (directory packages/mcp-server), active (pushed 2026-12-28)
+  npm weekly downloads: 3,921 (api.npmjs.org last-week, queried 2026-12-29)
+  deps: @memlab/core ^2.0.6, @memlab/heap-analysis ^2.0.6, @modelcontextprotocol/sdk ^1.27.1, zod ^3.25.76
+
+STATIC
+- bin/memlab-mcp.js (12 lines): `import '../dist/index.js'` only, no argv parsing.
+- package/dist/index.js (18,756 B, sha256 cf9cb910…392374):
+    import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
+    main(): const transport = new StdioServerTransport(); await server.connect(transport)
+    no http/https/net server, no .listen(, no process.argv handling, no port/host flags.
+- package/dist/**: grep for StdioServerTransport|StreamableHTTP|SSEServerTransport|.listen( -> only
+  dist/index.js:12 (import) and dist/index.js:389 (new StdioServerTransport()). No HTTP transport anywhere.
+- bin/memlab-cli.js (979 lines, sha256 c715a47e…0545e4): shell CLI over the same server.
+    `memlab-cli serve --socket <path>` calls server.listen(socketPath) — a Unix domain socket path that the
+    user passes explicitly (requires --socket); `call|script --socket <path>` connects via net.connect(path).
+    No TCP port, no default socket path; socket is created with default umask and removed on exit.
+- package.json: bin {memlab-mcp, memlab-cli}; engines node >= 18.
+
+DYNAMIC
+- Command: node /tmp/c281/inst/node_modules/.bin/memlab-mcp (HOME=/tmp/c281/home), newline JSON-RPC over stdio:
+    -> initialize {"protocolVersion":"2025-11-25",...}
+    <- {"result":{"protocolVersion":"2025-11-25","capabilities":{"tools":{"listChanged":true}},
+        "serverInfo":{"name":"memlab","version":"2.522.0"}},"jsonrpc":"2.0","id":1}
+    -> tools/list
+    <- 180 tools (first: memlab_load_snapshot, memlab_snapshot_header, memlab_snapshot_summary,
+        memlab_largest_objects, memlab_get_node)
+  ss -ltnpH while running: no listener owned by the server pid; system listener baseline 19 unchanged after exit.
+- "memlab_node_server" / "memlab_server_status" are heap-snapshot analysis / health tools
+  (schemas: {limit?, snapshot?} and {all?}); they do not open sockets — memlab_node_server reads a
+  loaded .heapsnapshot; memlab_server_status reads process info and `ps`.
+- stderr empty; clean shutdown on terminate; rc 0.
+
+VERDICT: clean (probed) — stdio-only; 0 listeners; no HTTP transport or host/port option; the only
+listen() in the package is the opt-in Unix-socket `memlab-cli serve --socket <path>`.
