@@ -1,0 +1,76 @@
+# @automattic/mcp-wordpress-remote 0.5.6 — transport surface evidence
+# date: 2026-12-29 (vm linux, node v22.24.0, HOME=/tmp/c265/home, proxies unset)
+# package: @automattic/mcp-wordpress-remote@0.5.6 (npm; MIT; published 2026-12-02T21:51:24Z; created 2025-04-30)
+# weekly downloads: 16,768 (2026-12-21..27, https://api.npmjs.org/downloads/point/last-week/@automattic%2fmcp-wordpress-remote)
+# repo: Automattic/mcp-wordpress-remote, 191 stars, 8 open issues, pushed 2026-12-26T12:39:19Z, archived false, default branch trunk, license MIT
+# tgz unpacked: 6,334,248 B, 8 files; bin mcp-wordpress-remote -> dist/proxy.js; 10 runtime deps; bundled dist/proxy.js 86,637 lines
+# repo root listing: no SECURITY.md
+
+## static (dist/proxy.js; own code starts ~line 82046)
+$ grep -nE "\.listen\(|StdioServerTransport|StreamableHTTPClientTransport|app\.listen|OAUTH_HOST|req\.hostname|origin ===" dist/proxy.js
+82050: async function findAvailablePort(preferredPort, host = "127.0.0.1") {
+82055:   server.listen(0, host);
+82066:   server.listen(preferredPort || 0, host);
+82119:   OAUTH_HOST: process.env.OAUTH_HOST || "127.0.0.1",
+82854: var StreamableHTTPClientTransport = class {
+83871:   const origin = req.headers.origin;
+83872:   const port = this.server?.address();
+83873:   const expectedOrigin = `http://${host}:${port && typeof port !== "string" ? port.port : this.options.port}`;
+83874:   if (req.hostname !== host || origin && origin !== expectedOrigin) {
+83875:     res.status(403).json({ error: "Untrusted callback origin" });
+83879: this.app.use(import_express.default.json());
+83881: this.app.get("/oauth/callback", ...)  // serves AUTHORIZATION_CODE_HTML
+83885: this.app.post("/oauth/callback", ...) // validateResponse(state, iss) then emit oauth-code-received
+83905: this.app.post("/oauth/tokens", ...)   // 404 "Implicit token callback is disabled" unless flow === "implicit"
+83930: this.app.get("/oauth/health", ...)    // {status:"ok", serverHash, timestamp}
+83954: this.server = this.app.listen(this.options.port, this.options.host, ...)
+83946: if (!this.options.state || state !== this.options.state) throw new OAuthError2("Invalid callback state", "INVALID_STATE");
+84493: var MCPOAuthProvider = class { ... redirectUri: `http://${CONFIG.OAUTH_HOST}:${CONFIG.OAUTH_CALLBACK_PORT || 0}/oauth/callback` ... }
+85010: generateState() { return randomBytes(32).toString("base64url"); }
+85127: const callbackServer = setupWPOAuthCallbackServer(callbackServerOptions, this.events);
+85130: await callbackServer.start();
+85156: await callbackServer.stop();   // in finally
+86169: const local = new StdioServerTransport();
+
+## run A: default (no OAuth), WP_API_URL=http://127.0.0.1:1 (probe.py)
+alive: None (process running)
+listen: 0 tcp: 0 udp: 0
+after-init listen: 0 tcp: 0 udp: 0
+rc: 0 (after stdin close)
+stdout: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","serverInfo":{"name":"WordPress MCP Remote Proxy","version":"0.5.6"},"capabilities":{"experimental":{"connectionFailed":{}}},"instructions":"MCP WordPress Remote Proxy Server (Connection Failed)"}}
+stderr-tail: ... endpoint http://127.0.0.1:1/?rest_route=/mcp/mcp-adapter-default-server ... (fetch blocked port 1 -> connectionFailed result)
+ss -ltnpH after: 19
+
+## run B: fake authorization server 127.0.0.1:9777 + OAUTH_ENABLED=true (probe4.py)
+fake AS returns:
+  POST /?rest_route=/mcp/mcp-adapter-default-server -> 401 WWW-Authenticate: Bearer resource_metadata="http://127.0.0.1:9777/.well-known/oauth-protected-resource"
+  GET /.well-known/oauth-protected-resource -> {"resource":"http://127.0.0.1:9777/?rest_route=/mcp/mcp-adapter-default-server","authorization_servers":["http://127.0.0.1:9777"]}
+  GET /.well-known/oauth-authorization-server -> authorize/token/registration endpoints on 127.0.0.1:9777
+  POST /register -> {"client_id":"probe-client","redirect_uris": <echo of request>}
+
+observed requests from proxy:
+  [('POST', '/?rest_route=/mcp/mcp-adapter-default-server'),
+   ('GET', '/.well-known/oauth-protected-resource'),
+   ('GET', '/.well-known/oauth-authorization-server'),
+   ('POST', '/register')]
+
+listener owned by proxy pid:
+  L LISTEN 0 511 127.0.0.1:45273 0.0.0.0:* users:(("node",pid=1408,fd=21))
+
+HTTP probes against 127.0.0.1:45273:
+  GET /oauth/health            Host: 127.0.0.1:45273      -> HTTP/1.1 200 OK | {"status":"ok","serverHash":"a3d2b38e94aa8573e9c40ce8910b2bc3","timestamp":"2026-12-28T16:08:43.040Z"}
+  GET /oauth/health            Host: evil.example:45273   -> HTTP/1.1 403 Forbidden | {"error":"Untrusted callback origin"}
+  GET /oauth/health            Host: localhost:45273      -> HTTP/1.1 403 Forbidden | {"error":"Untrusted callback origin"}
+  POST /oauth/callback  Origin: http://127.0.0.1:45273  {"code":"x","state":"wrong"} -> HTTP/1.1 400 Bad Request | {"error":"Invalid callback state"}
+  POST /oauth/callback  Origin: http://evil.example     {"code":"x","state":"wrong"} -> HTTP/1.1 403 Forbidden | {"error":"Untrusted callback origin"}
+  POST /oauth/callback  (no Origin)                     {"code":"x","state":"wrong"} -> HTTP/1.1 400 Bad Request | {"error":"Invalid callback state"}
+  POST /oauth/tokens    {} -> HTTP/1.1 404 Not Found | {"error":"Implicit token callback is disabled"}
+  GET  /oauth/callback         Host: 127.0.0.1:45273      -> HTTP/1.1 200 OK | "<!DOCTYPE html> ... MCP Client Authorization page"
+
+process killed after probes; ss -ltnpH after: 19 (port gone)
+
+## verdict
+clean (probed): MCP transport is stdio (no socket). Only local listener is the OAuth loopback
+redirect receiver: binds OAUTH_HOST default 127.0.0.1, ephemeral port, lives only during one
+authorization attempt, Host must equal bind host, Origin (when present) must equal own origin,
+state (32 random bytes) required on POST /oauth/callback and /oauth/tokens. No report (clean).

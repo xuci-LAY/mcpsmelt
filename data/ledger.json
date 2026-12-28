@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 999,
-  "servers": 998,
+  "total_rows": 1000,
+  "servers": 999,
   "counts": {
-   "clean": 547,
+   "clean": 548,
    "findings": 40,
    "findings_medium": 19,
    "findings_low": 21,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50054559,
-  "weekly_downloads_median": 2815,
+  "weekly_downloads_sum_of_listed_rows": 50071327,
+  "weekly_downloads_median": 2817.0,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10009,6 +10009,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*1.7.15: PinePaper Studio CLI + MCP server (npm; MIT; repo `pinepaper/mcp-server`, 9 stars; 1,463 files, 3.43 MB tgz, zero dependencies, node >=22.13.0; bin `pinepaper-mcp`; `dist/` has the package's own `StdioServerTransport` only, 0 hits for Streamable/SSE HTTP transports or any `--transport`/`--http`/`--port` flag); `pinepaper-mcp` (default): stdio-only — `ss -ltnpH`/`-tanpH`/`-lunpH` for its pid show **0 listeners, 0 TCP, 0 UDP**; `initialize` echoes 2025-06-18, `serverInfo` `pinepaper-mcp` `1.7.15+fc542af`; `tools/list` 5 tools in default `draw` toolkit (`PINEPAPER_TOOLKIT=full` -> 185, `minimal` -> 20, `core` -> 53; CLI text says 189); unknown tool -> normal result with `UNKNOWN_TOOL`; every HTTP server in the package is a loopback-literal ephemeral helper `listen(0, '127.0.0.1')` (draw editor server: 24-byte secret path + Host/Origin gate; pinned browser proxy: `checkUrl()` per target); no LAN pairing; see NOTES/pinepaper-mcp-server-stdio-only-loopback-helpers.md; `SECURITY.md` accepts only GitHub private vulnerability reporting (clean, nothing sent)"
+  },
+  {
+   "server": "@automattic/mcp-wordpress-remote",
+   "ecosystem": "npm",
+   "weekly_downloads": 16768,
+   "tools": null,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*0.5.6: Automattic's stdio↔HTTP pass-through proxy for a WordPress MCP endpoint (npm; MIT; repo `Automattic/mcp-wordpress-remote`, 191 stars, 8 open issues, pushed 2026-12-26; published 2026-12-02; single bundled `dist/proxy.js`, 6.3 MB unpacked, 10 runtime deps; bin `mcp-wordpress-remote`; node >=18); MCP is stdio-only — `StdioServerTransport` locally + `StreamableHTTPClientTransport` to the remote site; the only `.listen(` in own code is the OAuth callback server (`app.listen(port, OAUTH_HOST)`), default `OAUTH_HOST=127.0.0.1`, ephemeral port, alive only during one authorization attempt: `node dist/proxy.js` (default) → **0 listeners, 0 TCP, 0 UDP** for its pid; with a fake authorization server + `OAUTH_ENABLED=true`, `initialize` triggers 401 → discovery → `POST /register` → listener `127.0.0.1:45273` (ephemeral); `GET /oauth/health` Host `evil.example` → 403, Host `localhost` → 403, `GET /oauth/health` own Host → 200; `POST /oauth/callback` foreign Origin → 403; wrong `state` (with or without Origin) → 400 `Invalid callback state`; `POST /oauth/tokens` (implicit-only) → 404; server stopped with the flow.*"
   }
  ]
 }

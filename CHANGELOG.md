@@ -4,6 +4,11 @@ Only changes that touch published numbers or what `mcpsmelt-mcp` returns are lis
 row says what changed and why the totals did not move when they did not. Data is regenerated
 by the scripts next to it; nothing here is hand-edited.
 
+## Unreleased — 2026-12-29
+
+- New note: [NOTES/mcp-wordpress-remote-stdio-only-oauth-callback-loopback.md](NOTES/mcp-wordpress-remote-stdio-only-oauth-callback-loopback.md) (with [中文](NOTES/mcp-wordpress-remote-stdio-only-oauth-callback-loopback.zh-CN.md)) — `@automattic/mcp-wordpress-remote` 0.5.6 (npm; 16,768/week): stdio-only MCP proxy; only listener is the OAuth callback server on `127.0.0.1` (default `OAUTH_HOST`), ephemeral port, one authorization attempt, Host/Origin/state checked (403/403/400). clean (probed).
+- Ledger: new row `@automattic/mcp-wordpress-remote` (16,768/week, — tools, clean (probed)) — servers 998 -> 999, rows 999 -> 1000, clean 547 -> 548, transport surface 89 -> 90 (clean 50 -> 51).
+
 ## Unreleased — 2026-12-28
 
 - New note: [NOTES/pinepaper-mcp-server-stdio-only-loopback-helpers.md](NOTES/pinepaper-mcp-server-stdio-only-loopback-helpers.md) (with [中文](NOTES/pinepaper-mcp-server-stdio-only-loopback-helpers.zh-CN.md)) — `@pinepaper.studio/mcp-server` 1.7.15 (npm; 2,762/week): PinePaper Studio CLI + MCP server, zero dependencies; MCP is stdio-only (0 listening sockets, 0 TCP and 0 UDP sockets for its pid; no Streamable/SSE HTTP transport, no `--transport`/`--http` flag); every HTTP server in the package is a loopback-literal ephemeral helper (`listen(0, '127.0.0.1')`) — local Studio static server (GET/HEAD only), draw editor server (24-byte secret path + Host/Origin gate), pinned browser proxy (`checkUrl()` per target); `tools/list` 5 in the default draw toolkit, 185 with `PINEPAPER_TOOLKIT=full` (CLI text says 189); clean (probed); `SECURITY.md` accepts only GitHub private vulnerability reporting.

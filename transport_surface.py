@@ -603,6 +603,13 @@ R = [
          cors="not applicable to the MCP surface (stdio); no CORS headers on the loopback helpers",
          note="clean (probed): stdio-only MCP server — nothing listens, nothing to reach from LAN or a browser; only HTTP listeners observed in source are loopback-literal ephemeral helpers; tools/list 5 in default draw toolkit (PINEPAPER_TOOLKIT=full 185, minimal 20, core 53; CLI text says 189); unknown tool -> normal result with UNKNOWN_TOOL; `SECURITY.md` accepts only GitHub private vulnerability reporting (nothing sent); not probed: real tool calls (headless Chrome), PINEPAPER_STUDIO_DIR server",
          evidence="findings/pinepaper-mcp-server.transport.txt"),
+    dict(server="@automattic/mcp-wordpress-remote", ecosystem="npm", version="0.5.6",
+         listen="none for MCP — stdio-only (`StdioServerTransport` locally, `StreamableHTTPClientTransport` to the remote site); probed: default run owns 0 listening/0 TCP/0 UDP sockets for its pid; only local listener is the OAuth callback server (`app.listen(port, OAUTH_HOST)`), default `OAUTH_HOST=127.0.0.1`, ephemeral port (probed `127.0.0.1:45273`), alive only during one authorization attempt and stopped in `finally`",
+         auth="none for MCP (stdio); OAuth callback server: every route behind a Host/Origin middleware (`req.hostname === host` and, when present, `Origin === http://<host>:<port>` → 403 `Untrusted callback origin`); `POST /oauth/callback` requires 32-byte random `state` (400 `Invalid callback state`); `POST /oauth/tokens` only in the opt-in implicit flow (404 otherwise); `GET /oauth/health` and `GET /oauth/callback` return a status JSON / HTML page while the flow is live",
+         host_origin_guard="not applicable to the MCP surface (stdio); OAuth callback server rejects foreign `Host` (403, probed `evil.example` and `localhost`) and foreign `Origin` (403, probed)",
+         cors="not applicable to the MCP surface (stdio); no CORS headers on the callback server",
+         note="clean (probed): stdio-only MCP proxy — nothing listens until an OAuth authorization attempt starts; that listener is loopback-literal by default, ephemeral, one-shot, and guarded by Host + Origin + state (probed 403/403/400); default flow disables `/oauth/tokens` (404)",
+         evidence="findings/mcp-wordpress-remote.transport.txt"),
 ]
 
 

@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 89,
+ "audited_servers": 90,
  "by_ledger_verdict": {
   "finding": 20,
   "by_design": 10,
-  "clean": 50,
+  "clean": 51,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -906,6 +906,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 18731
+  },
+  {
+   "server": "@automattic/mcp-wordpress-remote",
+   "ecosystem": "npm",
+   "version": "0.5.6",
+   "listen": "none for MCP — stdio-only (`StdioServerTransport` locally, `StreamableHTTPClientTransport` to the remote site); probed: default run owns 0 listening/0 TCP/0 UDP sockets for its pid; only local listener is the OAuth callback server (`app.listen(port, OAUTH_HOST)`), default `OAUTH_HOST=127.0.0.1`, ephemeral port (probed `127.0.0.1:45273`), alive only during one authorization attempt and stopped in `finally`",
+   "auth": "none for MCP (stdio); OAuth callback server: every route behind a Host/Origin middleware (`req.hostname === host` and, when present, `Origin === http://<host>:<port>` → 403 `Untrusted callback origin`); `POST /oauth/callback` requires 32-byte random `state` (400 `Invalid callback state`); `POST /oauth/tokens` only in the opt-in implicit flow (404 otherwise); `GET /oauth/health` and `GET /oauth/callback` return a status JSON / HTML page while the flow is live",
+   "host_origin_guard": "not applicable to the MCP surface (stdio); OAuth callback server rejects foreign `Host` (403, probed `evil.example` and `localhost`) and foreign `Origin` (403, probed)",
+   "cors": "not applicable to the MCP surface (stdio); no CORS headers on the callback server",
+   "note": "clean (probed): stdio-only MCP proxy — nothing listens until an OAuth authorization attempt starts; that listener is loopback-literal by default, ephemeral, one-shot, and guarded by Host + Origin + state (probed 403/403/400); default flow disables `/oauth/tokens` (404)",
+   "evidence": "findings/mcp-wordpress-remote.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 16768
   },
   {
    "server": "@aashari/mcp-server-atlassian-bitbucket",
