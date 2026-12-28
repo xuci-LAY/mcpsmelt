@@ -1,0 +1,56 @@
+### date
+2026-12-28T09:32:00Z (VM linux, node 22.24.0, isolated HOME=/tmp/c252/home, proxy env unset)
+### command
+ssh-mcp-server --mcp-transport http --http-port 8881 --host 127.0.0.1 --port 2222 --username probe --password probe
+### version
+@fangjunjie/ssh-mcp-server 2.0.2 (serverInfo ssh-mcp-server 2.0.2, protocol 2025-06-18); npm last-week 7,921 (2026-12-21..27)
+### ss
+LISTEN 0      511    127.0.0.1:8881  0.0.0.0:* users:(("node",pid=1468,fd=22))
+### log
+responseMode: 'json' drops mid-call notifications. ...
+[INFO] MCP HTTP server listening on http://127.0.0.1:8881/mcp
+[INFO] WARNING: Running without a command whitelist is strongly discouraged. ...
+[INFO] WARNING: Running without allowedRemotePaths is strongly discouraged. ...
+[INFO] WARNING: HTTP transport has no bearer token. Set --http-token or SSH_MCP_HTTP_TOKEN so other local processes cannot call the endpoint anonymously.
+
+### POST /mcp initialize (protocol 2025-06-18, no credential, Host: 127.0.0.1:8881)
+HTTP 200
+{"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"ssh-mcp-server","version":"2.0.2"}},"jsonrpc":"2.0","id":1}
+### POST /mcp tools/list (no credential)
+HTTP 200 — 10 tools: execute-command, job-start, job-status, job-kill, job-list, upload, download, list-servers, read-file, write-file
+### POST /mcp with Host: evil.example
+HTTP 403
+{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid Host"}}
+### POST /mcp with Origin: http://evil.example (Host: 127.0.0.1:8881)
+HTTP 403
+{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid Origin"}}
+### POST /mcp with Origin: http://127.0.0.1:8881 (same-origin) and Host: localhost:8881
+HTTP 200 (both)
+
+### --http-host 0.0.0.0 --http-port 8882 (same dummy SSH target)
+[INFO] MCP HTTP server listening on http://0.0.0.0:8882/mcp
+[INFO] WARNING: Running without a command whitelist is strongly discouraged. ...
+[INFO] WARNING: Running without allowedRemotePaths is strongly discouraged. ...
+[INFO] WARNING: HTTP transport is listening on 0.0.0.0, which is not a loopback address. Any client that can reach this port can execute remote SSH commands.
+[INFO] WARNING: HTTP transport has no bearer token. Set --http-token or SSH_MCP_HTTP_TOKEN so other local processes cannot call the endpoint anonymously.
+LISTEN 0      511      0.0.0.0:8882  0.0.0.0:* users:(("node",pid=1513,fd=22))
+### POST /mcp on LAN IP :8882 with Host: <LAN IP>:8882 (no credential)
+HTTP 200 — initialize answered (Host matches the socket's own local address, see allowedHostHeaders())
+### POST /mcp on LAN IP :8882 with Host: evil.example
+HTTP 403 — Invalid Host
+
+### --http-token s3cret --http-port 8883
+no Authorization header -> HTTP 401 (WWW-Authenticate: Bearer realm="ssh-mcp-server")
+Authorization: Bearer nope -> HTTP 401
+Authorization: Bearer s3cret -> HTTP 200
+two Host headers (127.0.0.1:8883 + evil.example) -> HTTP 401 (request rejected by headersDistinct host length check before dispatch)
+
+### source
+build/core/http-server.js: McpHttpServer.handle() checks path (404 if not config.path), then
+headersDistinct host (single value; allowedHostHeaders(config.host, localPort, localAddress) or config.allowedHosts),
+then origin (same-origin only: `http://${authority}` with $1-1 port normalisation, or allowedOrigins), then authorized() (timingSafeEqual Bearer vs config.token, open when token unset).
+Wildcard bind (0.0.0.0/::) derives the allowed Host from the socket localAddress instead of trusting the header.
+build/index.js: --mcp-transport defaults to stdio; --http-host default 127.0.0.1, --http-port default 3000, --http-path default /mcp,
+--http-token falls back to SSH_MCP_HTTP_TOKEN. Startup prints explicit WARNING lines when bound non-loopback and/or when no bearer token is set.
+### leftover
+server processes killed; 8881/8882/8883 closed; ss baseline 19 listeners restored. Probe files /tmp/c252/ (pip install cache + logs; ephemeral).

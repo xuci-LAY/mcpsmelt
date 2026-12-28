@@ -6,6 +6,8 @@ by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-28
 
+- New note: [NOTES/ssh-mcp-server-http-guarded.md](NOTES/ssh-mcp-server-http-guarded.md) (with [中文](NOTES/ssh-mcp-server-http-guarded.zh-CN.md)) — `@fangjunjie/ssh-mcp-server` 2.0.2: stdio default; opt-in `--mcp-transport http` binds `127.0.0.1:3000` only, rejects foreign `Host`/`Origin` with 403, `--http-token` enforces Bearer 401, and `--http-host 0.0.0.0` prints loud non-loopback + no-token warnings while still rejecting foreign Host.
+- Ledger: new row `@fangjunjie/ssh-mcp-server` (7,921/week, 10 tools, clean (probed)) — servers 985 -> 986, rows 986 -> 987, clean 539 -> 540, transport surface 76 -> 77 (clean 42 -> 43).
 - New note: [NOTES/po-mcp-proxy-http-no-auth.md](NOTES/po-mcp-proxy-http-no-auth.md) (with [中文](NOTES/po-mcp-proxy-http-no-auth.zh-CN.md)) — `@agimon-ai/po-mcp-proxy` 0.0.1-alpha.307: opt-in `mcp-serve --type http` listens on `localhost` and serves the 2026-07-28 `/mcp` protocol with no client auth and no Host/Origin check; `--host 0.0.0.0` exposes the same tool surface to the LAN anonymously.
 - Ledger: new row `@agimon-ai/po-mcp-proxy` (14,714/week, 2 tools, finding (low)) — servers 984 -> 985, rows 985 -> 986, findings 34 -> 35 (low 16 -> 17), transport surface 75 -> 76 (finding 14 -> 15).
 - New note: [NOTES/mementos-mcp-default-http-no-auth.md](NOTES/mementos-mcp-default-http-no-auth.md) (with [中文](NOTES/mementos-mcp-default-http-no-auth.zh-CN.md)) — `@hasna/mementos` 0.17.11: `mementos-mcp` defaults to an unauthenticated Streamable HTTP listener on `127.0.0.1:8867` with no Host/Origin check; local mode also spawns `mementos-serve`, and `MEMENTOS_HOST=0.0.0.0` serves anonymous reads to the LAN.

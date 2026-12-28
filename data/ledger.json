@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 986,
-  "servers": 985,
+  "total_rows": 987,
+  "servers": 986,
   "counts": {
-   "clean": 539,
+   "clean": 540,
    "findings": 35,
    "findings_medium": 18,
    "findings_low": 17,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 47802941,
-  "weekly_downloads_median": 2769.0,
+  "weekly_downloads_sum_of_listed_rows": 47810862,
+  "weekly_downloads_median": 2773,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -9879,6 +9879,16 @@
    "severity": "low",
    "verdict_raw": "**finding (low)**",
    "note": "*0.0.1-alpha.307: `mcp-serve -t http` binds `localhost` (127.0.0.1) and serves the modern 2026-07-28 `/mcp` with no client auth and no Host/Origin check (`Host: evil.example` and foreign `Origin` -> same 200 `server/discover`; anonymous `tools/call use_tool` ran a proxied downstream echo tool; 2 tools in meta mode; 2025-era `initialize` rejected 400; `/admin/shutdown` needs a token -> 401); `--host 0.0.0.0` binds all interfaces with no warning and the LAN IP answers `server/discover` + `tools/call` anonymously; HTTP is opt-in (stdio default); DNS-rebinding precondition; repo github.com/AgiFlow/po 404, report to maintainer pending (mailbox send blocked) — see `findings/po-mcp-proxy.transport.txt`*"
+  },
+  {
+   "server": "@fangjunjie/ssh-mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 7921,
+   "tools": 10,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "2.0.2: stdio default; opt-in `--mcp-transport http` binds `127.0.0.1:3000`, requires single allowed `Host` (foreign -> 403 Invalid Host) and same-origin `Origin` (foreign -> 403 Invalid Origin); no bearer token by default with startup warning, `--http-token` -> 401 without Bearer; `--http-host 0.0.0.0` warns loudly and still rejects foreign Host"
   }
  ]
 }

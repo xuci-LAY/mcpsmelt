@@ -513,6 +513,12 @@ R = [
          cors="none recorded (OPTIONS /mcp 405, no Access-Control-Allow-* on /health)",
          note="finding (low): opt-in loopback HTTP listener with no client credential and no Host/Origin validation -> DNS-rebound page can call every proxied downstream tool; `--host 0.0.0.0` exposes the same anonymously to the LAN; speaks only modern 2026-07-28 protocol (2025-era initialize rejected 400); repo github.com/AgiFlow/po 404, report to maintainer pending",
          evidence="findings/po-mcp-proxy.transport.txt"),
+    dict(server="@fangjunjie/ssh-mcp-server", ecosystem="npm", version="2.0.2",
+         listen="127.0.0.1:3000 (opt-in `--mcp-transport http`; default stdio)", auth="optional bearer (`--http-token`, off by default with a startup warning)",
+         host_origin_guard="guard: Host allowlist -> 403 Invalid Host; foreign Origin -> 403 Invalid Origin",
+         cors="not recorded",
+         note="clean (probed): loopback default, foreign Host/Origin -> 403, same-origin Origin -> 200, `--http-token` -> 401 without Bearer, duplicate Host header rejected; `--http-host 0.0.0.0` prints loud non-loopback + no-token warnings and still answers foreign Host 403",
+         evidence="findings/ssh-mcp-server.transport.txt"),
 ]
 
 

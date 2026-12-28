@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 76,
+ "audited_servers": 77,
  "by_ledger_verdict": {
   "finding": 15,
   "by_design": 10,
-  "clean": 42,
+  "clean": 43,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -892,6 +892,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 8542
+  },
+  {
+   "server": "@fangjunjie/ssh-mcp-server",
+   "ecosystem": "npm",
+   "version": "2.0.2",
+   "listen": "127.0.0.1:3000 (opt-in `--mcp-transport http`; default stdio)",
+   "auth": "optional bearer (`--http-token`, off by default with a startup warning)",
+   "host_origin_guard": "guard: Host allowlist -> 403 Invalid Host; foreign Origin -> 403 Invalid Origin",
+   "cors": "not recorded",
+   "note": "clean (probed): loopback default, foreign Host/Origin -> 403, same-origin Origin -> 200, `--http-token` -> 401 without Bearer, duplicate Host header rejected; `--http-host 0.0.0.0` prints loud non-loopback + no-token warnings and still answers foreign Host 403",
+   "evidence": "findings/ssh-mcp-server.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 7921
   },
   {
    "server": "mcp-teams",
