@@ -64,7 +64,7 @@ English: [`LEDGER.md`](LEDGER.md)
 | `@voltagent/mcp-server` | 22,256 | — | won't start（未测） | 没有 `bin` —— 库包，同样 `could not determine executable to run` |
 | `@softeria/ms-365-mcp-server` | 110,250 | 203 | clean（已探针） | 不需要 Microsoft 凭据即可启动 |
 | `@sap-ux/fiori-mcp-server` | 79,400 | 9 | clean（已探针） | 1.18.20，纯 stdio、9 工具、0 监听；启动即向 SAP 遥测（Azure Application Insights，默认开启、README 已披露）外连，可用 `SAP_UX_FIORI_TOOLS_DISABLE_TELEMETRY=true` 或 `~/.fioritools/telemetrysettings.json` 关闭；不进 transport_surface.py（无 socket）；见 NOTES/sap-ux-fiori-mcp-server-telemetry-on-startup.zh-CN.md |
-| `@aikidosec/mcp` | 90,154 | 13 | clean（已探针） | 不需要 Aikido 凭据即可启动 |
+| `@aikidosec/mcp` | 89,330 | 13 | clean（已探针） | 复测 2026-12-28：1.0.37，纯 stdio，0 监听，0 条 TCP 套接字，13 工具，启动无流量；bundle 里有一个回环登录回调（127.0.0.1:<随机端口>/callback，256 位 state 校验），仅在 OS keychain 可用时启动；本 VM（无 keytar）下 aikido_login 退回手动填 token 说明、不开端口；见 NOTES/aikidosec-mcp-loopback-signin-callback.md |
 | `mcp-proxy`（网关） | 877,414 | 13（被代理） | not a finding（按设计） | stdio→HTTP 网关：`--host` 默认 `::`，监听所有网卡，无凭据即可答 `initialize`，并返回 `Access-Control-Allow-Origin: *`；README 写明了 host 默认值以及可选的 `--apiKey`；实测证据在 `findings/gateway-mcp-proxy.transport.json` |
 | `supergateway`（网关） | 117,236 | 13（被代理） | not a finding（按设计） | stdio→HTTP/SSE 网关：默认监听所有网卡（`*:8000`），无鉴权即可答 `initialize`；README 给出 `--host 127.0.0.1` 或 `--apiKey`；实测证据在 `findings/gateway-supergateway.transport.json` |
 | `@notionhq/notion-mcp-server` | 416,373 | 24 | clean（已探针） | 裸 `npx -y` 始终不握手（进程存活）；设了 `NOTION_API_TOKEN`（假值即可）后握手成功 |

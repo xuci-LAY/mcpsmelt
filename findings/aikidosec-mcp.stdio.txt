@@ -1,0 +1,32 @@
+@aikidosec/mcp 1.0.37 -- stdio-only, 0 listeners, 0 TCP sockets; the only HTTP server in the bundle is a loopback sign-in callback (127.0.0.1, ephemeral port, /callback, state-checked) that starts only when an OS keychain is available; on this headless VM (no keytar prebuild) it never opened a port
+Probed 2026-12-28 on vm linux, node v22.24.0, npm 10.9.9. Everything below comes from this run.
+
+== npm metadata
+registry.npmjs.org/@aikidosec/mcp latest = 1.0.37, published 2026-12-10T11:11:08.356Z, dist.unpackedSize 143444738
+api.npmjs.org/downloads/point/last-week/@aikidosec/mcp (2026-12-20..26) = 89330   (ledger row read 90,154)
+bin {aikido-mcp: dist/index.js}; deps zod 4.6.6, jose 6.1.3, pino 10.1.1, @github/keytar 7.10.6, isomorphic-fetch 3.0.0, @xhmikosr/decompress 11.1.4, @modelcontextprotocol/sdk 1.32.0; repository/homepage fields absent in package.json
+npm pack tarball 57,817,289 B (aikidosec-mcp-1.0.37.tgz), 143.4 MB unpacked; npm install -> 157 packages in 4 s
+package dir 174 MB installed: dist/index.js 1,489,097 B + dist/assets/ 7 bundled betterleaks binaries (betterleaks_linux_x64 23,994,552 B, linux_arm64 22,413,496 B, mac_x64 24,536,624 B, mac_arm64 23,043,522 B, win_x64 24,698,368 B, win_arm64 22,763,520 B, + betterleaks.aikido.toml 397,099 B)
+
+== static grep of dist/ (index.js 1,489,097 B)
+StreamableHTTPServerTransport 0 | SSEServerTransport 0 | StdioServerTransport 1 | node:http 0 | express( 0 | --transport 0 | 0.0.0.0 0
+createServer( 1 | listen( 1  -> both inside one function fO(): loopback browser sign-in callback:
+  const uO = '/callback', nv = '127.0.0.1'; fO({expectedState, timeoutMs, onToken}) -> new Promise(... createServer(handler).listen(0, nv, () => { port = l.address().port; redirectUri = http://127.0.0.1:<port>/callback ... })
+  handler: only GET + pathname === '/callback' else 404 'Not found'; if ?error -> 400 HTML 'Sign-in failed' + reject; if !state || state !== expectedState -> 400 'Security check failed (state mismatch)'; if !token -> 400 'Loopback callback missing token'; if already handled -> 503 'Already handled'; else onToken(token) (stores via OS keychain; on failure 500 with keychain hint), replies 200 HTML 'Signed in to Aikido MCP'
+  gO() generates expectedState = randomBytes(32).toString('base64url'), timeout 300*1000 ms (One); redirect URI + state passed to Aikido's sign-in URL builder; the loopback server is closed on token / error / timeout
+keytar 7.10.6 (@github/keytar) is the OS keychain binding; AIKIDO_API_KEY appears 30 times as the env-var alternative
+README.md 2799 B: Prerequisites 'An Aikido account'; Authentication: 'Browser sign-in (recommended): If no token is configured, the first tool call returns a one-time set of sign-in links — one per Aikido region (EU / US / ME)'; env AIKIDO_API_KEY for CI/headless/WSL
+
+== dynamic: stdio probe (/tmp/c239/step1.py; isolated HOME=/tmp/c239/home, proxy env stripped, JSON-RPC on stdin/stdout)
+stderr on start: {"level":30,"time":"2026-12-28T03:15:37.850Z","msg":"MCP server is running..."} | {"level":40,"time":"2026-12-28T03:15:43.061Z","msg":"Failed to read token from OS keychain: Failed to load keytar native addon, checked [\"../build/Release\",\"../prebuilds/linux-x64\",\"./prebuilds/linux-x64\"] on prebuilds/linux-x64. No OS keychain available in this environment. Set the AIKIDO_API_KEY environment variable instead.\n\nToken: Settings → Integrations → AI Code Generators → Aikido MCP Server\nhttps://a
+initialize -> 2025-06-18 {'name': 'Aikido MCP Server', 'version': '1.0.0'} caps ['tools']
+tools/list -> 13 tools: aikido_issues_list, aikido_scan_paths, aikido_full_scan, aikido_login, aikido_ignore_issue, aikido_unignore_issue, aikido_snooze_issue, aikido_unsnooze_issue, aikido_adjust_issue_severity, aikido_oss_dependency_scan, aikido_workspaces_list, aikido_deep_review, aikido_deep_review_status
+ss -ltnpH during/after initialize + tools/list: no listener owned by the node pid
+
+== tool call probe (/tmp/c239/step2.py: initialize, initialized, tools/call aikido_login {}; ss -ltnpH polled every 150 ms for 6 s; ss -tnpH polled every 50 ms across initialize / tools/list / tools/call)
+NEW LISTENER seen: none. TCP sockets seen for the node pid: NONE.
+aikido_login response text (first 900 chars):
+Failed to read token from OS keychain: Failed to load keytar native addon, checked ["../build/Release","../prebuilds/linux-x64","./prebuilds/linux-x64"] on prebuilds/linux-x64. No OS keychain available in this environment. Set the AIKIDO_API_KEY environment variable instead. \n  \n Token: Settings → Integrations → AI Code Generators → Aikido MCP Server \n https://app.aikido.dev/settings/integrations/ide/mcp \n (US/ME/AU/GovCloud: app.us.aikido.dev / app.me.aikido.dev / app.au.aikido.dev / app.aikidogov.us) \n  \n OS: Linux \n Let the user choose: they set the key themselves, you walk them through it, or they paste it and you write it. \n Don't echo the key. Don't pass it as aikido_login's token argument. \n Cursor: AIKIDO_API_KEY must be in the environment Cursor inherits at MCP startup. \n   Persist it in ~/.bashrc or ~/.zshrc (whichever is the login shell). \n   If you write it: detect the login shell, edit that file 
+=> because the OS keychain is unavailable here (keytar native addon missing), the flow fell back to manual token instructions (https://app.aikido.dev/settings/integrations/ide/mcp) and never started the loopback callback; the browser sign-in flow was therefore not exercised at runtime.
+process exit after stdin EOF:
+RESPONSE: | {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"Aikido MCP Server","version":"1.0.0"}},"jsonrpc":"2.0","id":1} | {"result":{"content":[{"type":"text","text":"Failed to read token from OS keychain: Failed to load keytar native addon, checked [\"../build/Release\",\"../prebuilds/linux-x64\",\"./prebuilds/linux-x64\"] on prebuilds/
