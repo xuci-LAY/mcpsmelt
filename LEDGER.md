@@ -65,7 +65,7 @@ loopback SSRF · canary leak.
 | `@storybook/mcp` | 3,338,872 | — | won't start (not tested) | no `bin` — it is a library package; `npx -y @storybook/mcp` → `could not determine executable to run` |
 | `@voltagent/mcp-server` | 22,256 | — | won't start (not tested) | no `bin` — library package, same `could not determine executable to run` |
 | `@softeria/ms-365-mcp-server` | 110,250 | 203 | clean (probed) | started without Microsoft credentials |
-| `@sap-ux/fiori-mcp-server` | 92,949 | 9 | clean (probed) | started without SAP credentials |
+| `@sap-ux/fiori-mcp-server` | 79,400 | 9 | clean (probed) | 1.18.20, stdio-only, 9 tools, 0 listeners; outbound SAP telemetry (Azure Application Insights) on by default at startup, README-disclosed, opt-out via `SAP_UX_FIORI_TOOLS_DISABLE_TELEMETRY=true` or `~/.fioritools/telemetrysettings.json`; not in transport_surface.py (no socket); see NOTES/sap-ux-fiori-mcp-server-telemetry-on-startup.md |
 | `@aikidosec/mcp` | 90,154 | 13 | clean (probed) | started without Aikido credentials |
 | `mcp-proxy` (gateway) | 877,414 | 13 (wrapped) | not a finding (by design) | stdio→HTTP gateway: `--host` defaults to `::`, listens on all interfaces, answers `initialize` with no credential and sends `Access-Control-Allow-Origin: *`; README documents the host default and the optional `--apiKey`; measured evidence in `findings/gateway-mcp-proxy.transport.json` |
 | `supergateway` (gateway) | 117,236 | 13 (wrapped) | not a finding (by design) | stdio→HTTP/SSE gateway: defaults to every interface (`*:8000`), answers `initialize` without auth; README says `--host 127.0.0.1` or `--apiKey`; measured evidence in `findings/gateway-supergateway.transport.json` |

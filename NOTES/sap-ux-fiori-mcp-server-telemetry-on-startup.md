@@ -1,0 +1,23 @@
+# Stdio-only, yet it talks first: @sap-ux/fiori-mcp-server 1.18.20 opens telemetry sockets to Azure before any tool call
+
+**Claim.** `@sap-ux/fiori-mcp-server` 1.18.20 (SAP official, repo `SAP/open-ux-tools`, 79,400 downloads/week last-week 2026-12-20..26) is stdio-only: one 15.2 MB bin (`fiori-mcp` -> `dist/index.js`), **0 listeners**, 9 tools, no `--transport` and no `--port`. But stdio-only does not mean offline: on a plain start — before a single byte arrives on stdin — it already opens outbound TLS to Azure Application Insights (`westus2-0.in.applicationinsights.azure.com:443`) and probes the link-local metadata address `169.254.169.254:80`. Telemetry is **on by default**, persisted on first run as `~/.fioritools/telemetrysettings.json` with `"enableTelemetry": true`, and disclosed in the README, which documents two opt-outs; both were tested and drop the open sockets to 0. Verdict stays `clean (probed)` — no listening socket, so it is not in `transport_surface.py`, but it belongs in the "stdio still phones home" file next to [next-devtools-mcp-free-after-exit.md](next-devtools-mcp-free-after-exit.md).
+
+**What we ran (2026-12-28, node v22.24.0, vm linux).** `npm pack @sap-ux/fiori-mcp-server@1.18.20` (41.9 MB unpacked, 91 files, 41 MB `node_modules`, no runtime deps). Grepped `dist/index.js` (15,203,292 B): `--transport` 0 hits; `StreamableHTTPServerTransport` / `SSEServerTransport` / `.listen(` / `createServer(` hits exist but all sit inside bundled `playwright-core` (browser tooling for `run_rta_workflow_step`) and SDK re-export tables — the entry point at the end of the file constructs `StdioServerTransport` (inlined class `TUt`) and logs `running on stdio`. No code path in the stdio run binds a port. Then `npm install` and ran the bin with an isolated `HOME`, proxies stripped, sending `initialize` (2025-06-18) + `tools/list`, watching `ss -tnpH` for the process's own sockets.
+
+| run | opt-out | stdin | TCP sockets seen (pid-filtered) | listeners | files under `$HOME` |
+|---|---|---|---|---|---|
+| default | none | nothing for 4 s | 1x `20.9.155.156:443` (ingestion) + 3 attempts `169.254.169.254:80` (metadata) | 0 | `~/.fioritools/telemetrysettings.json` (`enableTelemetry: true`), `~/.fioritools/fiori-mcp-server.log` (0 B) |
+| default | none | `initialize` only | 2x `20.9.155.156:443` + 3 attempts `169.254.169.254:80` | 0 | same |
+| default | none | `initialize` + `tools/list` | 2x `20.9.155.148:443` + 2x `40.64.134.128:443` | 0 | same |
+| env opt-out | `SAP_UX_FIORI_TOOLS_DISABLE_TELEMETRY=true` | `initialize` + `tools/list` | **0** | 0 | `telemetrysettings.json` **still written with `enableTelemetry: true`** |
+| file opt-out | `~/.fioritools/telemetrysettings.json` -> `enableTelemetry: false` | `initialize` | **0** | 0 | unchanged |
+
+`20.9.155.148/.156` resolve from `westus2-0.in.applicationinsights.azure.com` (ingestion), `40.64.134.128` from `westus2.livediagnostics.monitor.azure.com` (live metrics); the instrumentation key is a literal in the bundle (`0a65e45d-6bf4-421d-b845-61e888c50e9e`). The `169.254.169.254` requests come from the bundled `applicationinsights` 3.17.1 Azure resource detector, and only fire while the telemetry client is active.
+
+**What leaves the machine.** `setupTelemetry()` runs right after `server.connect()`, so the client is built at startup; `sendTelemetry` fires on `initialize` (event `mcp-server-initialized`, carrying the client's `name`/`version`) and on `tools/list` (event `mcp-list-tools`). Each event adds `Platform` (`SBAS` if `H2O_URL` is set, otherwise `VSCode`), an OS string, a random per-process `SessionId`, package version `1.18.20` and a UTC timestamp. No file paths, tool arguments or app data in these two events.
+
+**Why it matters.** "stdio-only, 0 listeners" answers the rebinding/Origin question and nothing else. An outbound channel is a different surface: it leaks that the server ran, which client connected and which tool listing was fetched, on hosts that may be metered or air-gapped. Two practical notes from the runs: (1) the README is honest about it and both documented opt-outs work; (2) the env var is not sticky — a first run with `SAP_UX_FIORI_TOOLS_DISABLE_TELEMETRY=true` still writes `enableTelemetry: true` into `~/.fioritools/telemetrysettings.json`, so the moment the variable is gone (another shell, a different MCP client config) telemetry is back; set the file to `false` to make it stick.
+
+**Not a finding.** Documented behaviour, no listening socket, no credential needed: ledger verdict stays `clean (probed)`, `transport_surface.py` unchanged. `tools/call` was not exercised (tools call SAP systems / the docs cache).
+
+**Evidence.** `findings/sap-ux-fiori-mcp-server.stdio.txt`.

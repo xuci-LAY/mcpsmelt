@@ -15,7 +15,7 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 46695976,
+  "weekly_downloads_sum_of_listed_rows": 46682427,
   "weekly_downloads_median": 2759,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
@@ -543,12 +543,12 @@
   {
    "server": "@sap-ux/fiori-mcp-server",
    "ecosystem": "npm",
-   "weekly_downloads": 92949,
+   "weekly_downloads": 79400,
    "tools": 9,
    "verdict": "clean",
    "severity": "",
    "verdict_raw": "clean (probed)",
-   "note": "started without SAP credentials"
+   "note": "1.18.20, stdio-only, 9 tools, 0 listeners; outbound SAP telemetry (Azure Application Insights) on by default at startup, README-disclosed, opt-out via `SAP_UX_FIORI_TOOLS_DISABLE_TELEMETRY=true` or `~/.fioritools/telemetrysettings.json`; not in transport_surface.py (no socket); see NOTES/sap-ux-fiori-mcp-server-telemetry-on-startup.md"
   },
   {
    "server": "@aikidosec/mcp",

@@ -1,0 +1,35 @@
+# @sap-ux/fiori-mcp-server 1.18.20 — transport / outbound probe (2026-12-28, node v22.24.0, vm linux)
+# npm pack @sap-ux/fiori-mcp-server@1.18.20 -> unpacked 41,957,882 B, 91 files; dist/index.js 15,203,292 B; no runtime deps
+# grep dist/index.js: '--transport' 0 hits; StreamableHTTPServerTransport/SSEServerTransport/.listen(/createServer( hits only in bundled playwright-core + SDK re-export tables
+# entry tail: var Wrd=new qCr; try{await Wrd.run(),...} -> run(){ ... new TUt (inlined StdioServerTransport) ... connect(e) ... log 'running on stdio' }
+# binary: /tmp/c236/i/node_modules/.bin/fiori-mcp ; HOME isolated under /tmp/c236/home*; proxies stripped
+
+## run1: default env, HOME=/tmp/c236/home; stdin: initialize + tools/list; then ss -tnpH by pid
+== run1 (default) initialize ==
+   {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{}},"serverInfo":{"name":"fiori-mcp","version":"1.18.20"},"instructions":"\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n🚨🚨🚨 STOP - READ THIS BEFORE CALLING ANY TOOLS 🚨🚨🚨\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\nYOU ARE CONNECTED TO: SAP Fiori MCP Serve
+== run1 (default) tools/list ==
+  tools: 9 ['search_docs', 'list_fiori_apps', 'list_sap_systems', 'download_odata_service_metadata', 'generate_fiori_app_odata', 'generate_fiori_app_cap', 'list_functionality', 'get_functionality_details', 'execute_functionality']
+  pid 1045 tcp sockets: 4 ['ESTAB 0      0               169.254.113.213:32942            40.64.134.128:443   users:(("node",pid=1045,fd=25))', 'ESTAB 0      0               169.254.113.213:36658             20.9.155.148:443   users:(("node",pid=1045,fd=22))', 'ESTAB 0      0               169.254.113.213:36670             20.9.155.148:443   users:(("node",pid=1045,fd=23))', 'ESTAB 0      0               169.254.113.213:32956            40.64.134.128:443   users:(("node",pid=1045,fd=24))']
+  exit=0 stderr_tail:
+  FILE ~/.fioritools/fiori-mcp-server.log 0 ''
+  FILE ~/.fioritools/telemetrysettings.json 94 '{\n  "telemetrysettings": {\n    "telemetrySetting": {\n      "enableTelemetry": true\n    }\n  }\n}'
+== run2 (DISABLE=true) initialize ==
+   {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{}},"serverInfo":{"name":"fiori-mcp","version":"1.18.20"},"instructions":"\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n🚨🚨🚨 STOP - READ THIS BEFORE CALLING ANY TOOLS 🚨🚨🚨\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\nYOU ARE CONNECTED TO: SAP Fiori MCP Serve
+== run2 (DISABLE=true) tools/list ==
+  tools: 9 ['search_docs', 'list_fiori_apps', 'list_sap_systems', 'download_odata_service_metadata', 'generate_fiori_app_odata', 'generate_fiori_app_cap', 'list_functionality', 'get_functionality_details', 'execute_functionality']
+  pid 1062 tcp sockets: 0 []
+  exit=0 stderr_tail:
+  FILE ~/.fioritools/fiori-mcp-server.log 0 ''
+  FILE ~/.fioritools/telemetrysettings.json 94 '{\n  "telemetrysettings": {\n    "telemetrySetting": {\n      "enableTelemetry": true\n    }\n  }\n}'
+
+# NOTE on sockets: ss was sampled ~4 s after tools/list/sleep while the process was alive; sockets are short-lived and vary by DNS round-robin.
+# extra runs (same probe, sleep 4 s then ss -tnpH):
+# A no stdin input at all, HOME=/tmp/c236/home4 -> sockets to 20.9.155.156:443 (x1) and 169.254.169.254:80 (x3 attempts)
+# B initialize only, HOME=/tmp/c236/home5 -> 2x 20.9.155.156:443 + 3x 169.254.169.254:80 attempts
+# C settings file enableTelemetry=false, HOME=/tmp/c236/home3 -> 0 sockets (file left unchanged)
+# run2 (SAP_UX_FIORI_TOOLS_DISABLE_TELEMETRY=true) -> 0 sockets; telemetrysettings.json still written with enableTelemetry: true
+# DNS: westus2-0.in.applicationinsights.azure.com -> 20.9.155.148 / 20.9.155.150 / 20.9.155.156 ; westus2.livediagnostics.monitor.azure.com -> 40.64.134.128
+# README lines 295-323: Telemetry section documents ~/.fioritools/telemetrysettings.json enableTelemetry:false and SAP_UX_FIORI_TOOLS_DISABLE_TELEMETRY=true
+# instrumentation key literal: 0a65e45d-6bf4-421d-b845-61e888c50e9e ; ingestion endpoint https://westus2-0.in.applicationinsights.azure.com/ ; live https://westus2.livediagnostics.monitor.azure.com/
+# events: H$o='mcp-server-initialized' (sent from server.oninitialize with {mcpClientName,mcpClientVersion}); z$o='mcp-list-tools'
+# env used by app: SAP_UX_FIORI_TOOLS_DISABLE_TELEMETRY (checked in trackEvent/trackEventBlocking); Platform = process.env.H2O_URL ? SBAS : VSCode

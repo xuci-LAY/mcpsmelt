@@ -1,6 +1,6 @@
-# The npm long tail is stdio: 16 high-download servers, zero HTTP listeners
+# The npm long tail is stdio: 17 high-download servers, zero HTTP listeners
 
-**Claim.** Sixteen standalone npm MCP servers that carry 15,000+ weekly downloads and a
+**Claim.** Seventeen standalone npm MCP servers that carry 15,000+ weekly downloads and a
 ledger row ship no HTTP listener. None of them appears in `transport_surface.py` because there
 was no transport surface to probe beyond stdio.
 
@@ -9,7 +9,7 @@ was no transport surface to probe beyond stdio.
 `SSEServerTransport`, `WebStandardStreamableHTTPServerTransport`, `express(`, `http.createServer`,
 `.listen(` — and separately for a stdio transport constructor (`StdioServerTransport`,
 `StdioTransport`, `serveStdio`). Each has a `bin` entry. The last four rows (`tavily-mcp`, `exa-mcp-server`, `chrome-devtools-mcp`,
-`@sentry/mcp-server`) were re-checked at runtime on 2026-12-28, and `@mastra/mcp-docs-server` 1.4.3 was added the same day (static grep 0 HTTP hits, runtime `initialize` -> 8 tools, 0 listeners, `findings/mastra-mcp-docs-server.stdio.txt`; it also serves the 2026-07-28 revision when the first stdin line is not `initialize`, see [mastra-mcp-docs-server-two-era-stdio.md](mastra-mcp-docs-server-two-era-stdio.md)) (npm install, stdio `initialize` + `tools/list`,
+`@sentry/mcp-server`) were re-checked at runtime on 2026-12-28, and `@mastra/mcp-docs-server` 1.4.3 was added the same day (static grep 0 HTTP hits, runtime `initialize` -> 8 tools, 0 listeners, `findings/mastra-mcp-docs-server.stdio.txt`; it also serves the 2026-07-28 revision when the first stdin line is not `initialize`, see [mastra-mcp-docs-server-two-era-stdio.md](mastra-mcp-docs-server-two-era-stdio.md)), and `@sap-ux/fiori-mcp-server` 1.18.20 was added the same day (runtime `initialize` -> 9 tools, 0 listeners, `findings/sap-ux-fiori-mcp-server.stdio.txt`; it opens outbound Application Insights telemetry at startup by default, see [sap-ux-fiori-mcp-server-telemetry-on-startup.md](sap-ux-fiori-mcp-server-telemetry-on-startup.md)) (npm install, stdio `initialize` + `tools/list`,
 `ss -ltnp` -> 0 listeners, stdin EOF -> exit 0; `findings/tavily-mcp.stdio.txt`, `findings/exa-mcp-server.stdio.txt`,
 `findings/chrome-devtools-mcp.stdio.txt`, `findings/sentry-mcp.stdio.txt`). `@sentry/mcp-server` is a single-file
 4.15 MB bundle whose only transport constructor is `StdioServerTransport`, whose `mcp --help` says "Serve the Sentry MCP
@@ -40,8 +40,9 @@ published tarball, not a runtime probe.
 | `tavily-mcp` | 0.2.22 | 24,332 | `StdioServerTransport` | clean (probed) |
 | `exa-mcp-server` | 3.7.0 | 23,594 | `StdioServerTransport` | clean (probed) |
 | `@mastra/mcp-docs-server` | 1.4.3 | 126,970 | `startStdio()` (`@mastra/mcp` 2.x / `@mastra/mcp-legacy` 1.x) | clean (probed) |
+| `@sap-ux/fiori-mcp-server` | 1.18.20 | 79,400 | `StdioServerTransport` (inlined; entry logs "running on stdio") | clean (probed) |
 
-16 packages, **6,458,676 downloads/week combined**, 0 HTTP listeners. Three of them
+17 packages, **6,538,076 downloads/week combined**, 0 HTTP listeners. Three of them
 (`@volcengine/kickart-open-mcp`, `@netlify/mcp`, `@kubb/mcp`) were already annotated "stdio only"
 in the ledger from an earlier run; this pass re-checked them from the tarball and added versions.
 
@@ -60,7 +61,7 @@ authors: a stdio server has no listening socket and therefore no rebinding or Or
 get wrong.
 
 **Caveats.** Static grep of the published tarball; a listener built by indirection would be
-missed, and a future release can add HTTP. Versions and download counts are as of 2026-12-27 (last four rows and `@mastra/mcp-docs-server` 2026-12-28; `chrome-devtools-mcp` is 2,973,155/wk on api.npmjs.org, its ledger row reads 3,710,601/wk;
+missed, and a future release can add HTTP. Versions and download counts are as of 2026-12-27 (last four rows, `@mastra/mcp-docs-server` and `@sap-ux/fiori-mcp-server` 2026-12-28; `chrome-devtools-mcp` is 2,973,155/wk on api.npmjs.org, its ledger row reads 3,710,601/wk;
 `@sentry/mcp-server` is 209,925/wk on api.npmjs.org, its ledger row reads 239,649/wk).
 `@unleash/mcp` (8,968/week) is excluded because the tarball pulled (`0.5.0`) did not match the
-latest dist-tag (`0.6.7`).
+latest dist-tag (`0.6.7`). `@sap-ux/fiori-mcp-server` listens on nothing but does open outbound Application Insights sockets at startup (see [sap-ux-fiori-mcp-server-telemetry-on-startup.md](sap-ux-fiori-mcp-server-telemetry-on-startup.md)).
