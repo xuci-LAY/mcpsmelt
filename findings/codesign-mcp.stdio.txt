@@ -1,0 +1,58 @@
+codesign-mcp (@imgly/codesign-mcp) 0.9.0 - stdio + loopback engine-unit listeners
+Probed 2026-12-28 on vm (node 22.24.0), isolated HOME (/tmp/c249c/home, home2), telemetry env off for the probe.
+npm tarball 11,185,205 B; npm install 289 packages; bins: codesign-mcp, cdsn.
+downloads (api.npmjs.org, this run): last-week 102,951 (2026-12-21..27); last-month 367,893 (2026-11-28..12-27).
+registry: latest 0.9.0; canary/next 0.9.1-canary.20261226114100.ge25cb20; Node floor 22.15.
+
+[bars]
+- bare `codesign-mcp` -> usage text, exit 2 (this is why the earlier row said "prints config then exits")
+- `codesign-mcp stdio` is the MCP server. Environment for the probe: HOME=/tmp/c249c/home2, IMGLY_TELEMETRY=off, IMGLY_ERROR_REPORTING=off, IMGLY_PLUGIN_TELEMETRY=off, proxy vars removed. No account, no token, no login.
+
+[initialize]
+{"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"prompts":{"listChanged":true},"completions":{},"resources":{"listChanged":true},"extensions":{"io.modelcontextprotocol/skills":{}}},"serverInfo":{"name":"codesign","version":"0.9.0","websiteUrl":"https://codesign.co",...
+
+[tools/list] 17 tools:
+edit, preview, import, open, export, designs, scorecard, rename, checklist, view, asset_search, asset_add, asset_generate, diagnostics, login, logout, read_skill_resource
+(asset_generate text: "Unavailable until you sign in with `login` (free IMG.LY account)...")
+
+[tools/call view] -> isError true: "view: nothing to view yet - the design has no change saved yet. Build it with `edit`, then call `view` again."
+[tools/call diagnostics action=status] -> JSON: mcp buildId "dev", node v22.24.0, linux x64, cesdkEngine 1.87.0, gatewayBaseUrl https://gateway.img.ly, defaultAssetsBaseUrl https://cdn.img.ly/assets/v3, packSeed url https://packs-api.codesign.co, gatewayKeySet false, viewerDisabled false
+[tools/call edit {}] -> isError true: "edit: `code` (string) is required."
+
+[processes and listeners while a stdio session is open]
+$ ss -ltnpH | grep node
+LISTEN 0 511 127.0.0.1:43053 0.0.0.0:* users:(("node",pid=2623,fd=22))
+LISTEN 0 511 127.0.0.1:45017 0.0.0.0:* users:(("node",pid=2623,fd=21))
+$ ps
+pid 2611 ppid 1   node .../dist/runtime/cli/main.js server star
+pid 2623 ppid 2611 node .../dist/runtime/cli/main.js unit --kind design --id my6zen2vxxaewm
+Two loopback ports per design unit, OS-assigned.
+
+[after the stdio client exits]
+Client closed stdin -> client rc 0. Then:
+$ ss -ltnpH | grep -E 'pid=30(11|23),'
+LISTEN 0 511 127.0.0.1:36227 0.0.0.0:* users:(("node",pid=3023,fd=22))
+LISTEN 0 511 127.0.0.1:33495 0.0.0.0:* users:(("node",pid=3023,fd=21))
+$ ps
+3011     1  00:04  node .../main.js server star
+3023  3011  00:04  node .../main.js unit --kind design --id ...
+So the shared `server star` daemon (reparented to pid 1) and its design unit keep their loopback HTTP listeners after the MCP client has gone. README: IMGLY_ENGINE_IDLE_TIMEOUT default 300 s, default IMGLY_MAX_ENGINES 4. Killed by hand after capturing this.
+
+[HTTP surface of the leftover unit listener]
+$ curl -i http://127.0.0.1:43053/ -H 'Host: evil.example'   -> HTTP/1.1 403 Forbidden  body "forbidden" (9 bytes)
+$ curl -i http://127.0.0.1:43053/                            -> HTTP/1.1 404 Not Found
+$ curl -o /dev/null -w '%{http_code}' http://<non-loopback-ip>:43053/   -> 000 (connection refused; bound 127.0.0.1 only)
+$ curl -i -X POST http://127.0.0.1:43053/api/login/start -H 'Origin: http://evil.example' -H 'Content-Type: application/json' -d '{}' -> 404 (route lives on the viewer router, not this unit router)
+
+[source]
+node_modules/@imgly/codesign-mcp/node_modules/@imgly/codesign-server/dist/services/viewer/listener.js:
+  const host = opts.host ?? '127.0.0.1'; app.use(hostGuard); ... app.listen(opts.port ?? 0, host);
+node_modules/@imgly/codesign-mcp/node_modules/@imgly/codesign-server/dist/services/viewer/host-guard.js:
+  ALLOWED_HOSTNAMES = new Set(['127.0.0.1','localhost','[::1]']); hostGuard -> 403 'forbidden' unless Host is loopback; originGuard -> 403 unless no Origin or loopback Origin
+node_modules/@imgly/codesign-mcp/node_modules/@imgly/codesign-server/dist/services/viewer/router.js:
+  GET /api/config, GET /api/ai-token, POST /api/login/start (originGuard), GET /api/designs, GET /api/design/:id, GET /sse/:designId, POST /api/design/:id/export/mp4 (originGuard)
+
+[README statements]
+- "The design tools need no account. Signing in is only required for AI generation (`asset_generate` ...)"
+- "designs ... are read and written on your machine, and the `view` editor is served from a local port"
+- "Published builds send IMG.LY one event per tool call" (usage data, default on); "Error reports and usage data are separate switches"; opt-outs: `cdsn telemetry off`, DO_NOT_TRACK, IMGLY_TELEMETRY=off, IMGLY_ERROR_REPORTING=off; defaults IMGLY_TELEMETRY=on, IMGLY_ERROR_REPORTING=on.

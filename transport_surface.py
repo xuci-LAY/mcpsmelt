@@ -492,6 +492,13 @@ R = [
          cors="none recorded on the 200/403 responses (no Access-Control-* header); foreign Origin is refused 403 before any handler",
          note="by design (documented): HTTP is opt-in, stdio is the default `serve` mode, default bind is loopback, foreign Host/Origin get 403; upstream docs/cli-reference.md L110-142 states the Host/Origin checks 'do not authenticate clients. Keep the loopback bind unless you control access to the listener' and that IP literals are accepted on any port. Pit: a widened bind (`--host 0.0.0.0`) prints no warning and any LAN client using the raw IP as Host can list and call every tool on the bridged keep-alive servers without a credential. No upstream issue. README command table does not list `serve`.",
          evidence="findings/mcporter.transport.txt"),
+    dict(server="@imgly/codesign-mcp", ecosystem="npm", version="0.9.0",
+         listen="127.0.0.1:<ephemeral> — `codesign-mcp stdio` spawns a detached `main.js server star` daemon plus one `unit --kind design` worker per design, and each unit listens on two OS-assigned loopback ports (e.g. 127.0.0.1:43053 + 127.0.0.1:45017 in the probe); non-loopback IP refused (bound 127.0.0.1 only); the daemon (ppid 1) and unit keep listening after the stdio client exits rc 0",
+         auth="none on the loopback HTTP listener (no bearer check); the listener is the local view editor / engine unit and is restricted by a Host allowlist",
+         host_origin_guard="guard: `Host: evil.example` -> 403 `forbidden` (host-guard.js allowlist 127.0.0.1 / localhost / [::1]); originGuard rejects a foreign Origin on mutating viewer routes in source (POST /api/login/start, POST /api/design/:id/export/mp4)",
+         cors="none recorded",
+         note="clean: stdio default, handshakes with no account (17 tools), no off-loopback bind; the only listeners are loopback-only view-editor/engine-unit ports behind a Host allowlist. Pit: a client exit leaves the detached `server star` daemon and its unit running with loopback ports until the idle timeout (README default 300 s); usage data on by default (`IMGLY_TELEMETRY=off`, `cdsn telemetry off`)",
+         evidence="findings/codesign-mcp.stdio.txt"),
 ]
 
 

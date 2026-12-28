@@ -4,18 +4,18 @@
   "total_rows": 984,
   "servers": 983,
   "counts": {
-   "clean": 538,
+   "clean": 539,
    "findings": 33,
    "findings_medium": 18,
    "findings_low": 15,
    "by_design": 32,
-   "untested": 380,
-   "needs_credentials": 178,
+   "untested": 379,
+   "needs_credentials": 177,
    "wont_start": 180,
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 47711793,
+  "weekly_downloads_sum_of_listed_rows": 47728764,
   "weekly_downloads_median": 2762.0,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
@@ -2993,12 +2993,12 @@
   {
    "server": "@imgly/codesign-mcp",
    "ecosystem": "npm",
-   "weekly_downloads": 85980,
-   "tools": null,
-   "verdict": "needs_credentials",
+   "weekly_downloads": 102951,
+   "tools": 17,
+   "verdict": "clean",
    "severity": "",
-   "verdict_raw": "needs credentials (not tested)",
-   "note": "prints its config/env reference and exits; needs sign-in (`login` tool) or `IMGLY_GATEWAY_API_KEY`"
+   "verdict_raw": "clean (probed)",
+   "note": "0.9.0: `codesign-mcp stdio` (bare binary prints usage, exit 2) handshakes with no account and lists 17 tools; it spawns a detached `server star` daemon + per-design `unit --kind design` workers on ephemeral 127.0.0.1 ports (Host allowlist 127.0.0.1/localhost/[::1] -> foreign Host 403; foreign Origin refused on mutating routes) that keep listening after the client exits rc 0 (idle timeout 300 s); usage data on by default (`IMGLY_TELEMETRY=off` / `cdsn telemetry off`)"
   },
   {
    "server": "chatcut-desktop-mcp",
