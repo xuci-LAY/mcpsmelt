@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1004,
-  "servers": 1003,
+  "total_rows": 1005,
+  "servers": 1004,
   "counts": {
-   "clean": 551,
+   "clean": 552,
    "findings": 41,
    "findings_medium": 20,
    "findings_low": 21,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50389034,
-  "weekly_downloads_median": 2825.0,
+  "weekly_downloads_sum_of_listed_rows": 50396826,
+  "weekly_downloads_median": 2828,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10059,6 +10059,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*0.13.3: Tauri v2 MCP automation server (npm; MIT; repo `hypothesi/mcp-server-tauri`, 348 stars, 20 open issues, pushed 2026-12-10, no SECURITY.md; 60 files / 329,388 B; bin `mcp-server-tauri` → `dist/index.js`; 7 runtime deps incl. ws 8.23.0 and @modelcontextprotocol/sdk 1.32.2); stdio-only — one `StdioServerTransport`, 0 hits for `createServer`/`.listen(`/`StreamableHTTP`, `ss -ltnpH` 19 before / 19 while alive / 19 after; 19 tools; its only socket is an outbound WS client to `ws://localhost:9223` with no Origin, Authorization or Cookie; companion Rust bridge in the same repo rejects any Origin-bearing handshake (403) since 0.13.3 and binds 0.0.0.0:9223 by documented default — see `NOTES/tauri-mcp-server-stdio-only-bridge-origin-guard.md`*"
+  },
+  {
+   "server": "@rollbar/mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 7792,
+   "tools": 17,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*0.10.0: Rollbar's stdio MCP server (npm; MIT; repo `rollbar/rollbar-mcp-server`, 28 stars, 5 open issues, pushed 2026-12-28, no SECURITY.md; 151 files / 585,440 B; bin `rollbar-mcp-server` → `build/index.js`; deps @modelcontextprotocol/client + /server ^2.4.0, zod, dotenv, undici, rollbar, proper-lockfile); stdio-only — `serveStdio` from @modelcontextprotocol/server/stdio, `ss -ltnpH` 19 before / 19 alive / 19 after, 0 listeners and 0 TCP for the pid; no credentials → rc 1; with a dummy `ROLLBAR_USER_ACCESS_TOKEN`: `initialize` → `rollbar` 0.0.1 (protocol 2025-06-18), `tools/list` 17 tools; the only `.listen(` is the `login` OAuth callback (`server.listen(port, \"127.0.0.1\")`, IP literal per RFC 8252 §8.3, one attempt): listener `127.0.0.1:7341` only, `GET /callback?code=abc&state=wrong` → 400 fixed \"Login failed\" page and rc 1 \"response to a different login request\", then connection refused; PKCE S256 + nonce-checked ID token + `iss` (RFC 9207); `hosted` export is a handler factory requiring a host-verified authInfo — see `findings/rollbar-mcp.transport.txt`*"
   }
  ]
 }

@@ -638,6 +638,13 @@ R = [
          cors="not applicable (stdio-only)",
          note="clean (probed): stdio-only MCP server for Tauri v2 apps; 19 tools; connects out to localhost:9223 only; repo has no SECURITY.md; bridge-side LAN default is documented/by-design, not reported",
          evidence="findings/tauri-mcp-server.transport.txt"),
+    dict(server="@rollbar/mcp-server", ecosystem="npm", version="0.10.0",
+         listen="none for the MCP server — stdio-only (serveStdio from @modelcontextprotocol/server/stdio); probed: `ss -ltnpH` 19 before / 19 alive / 19 after, 0 listeners and 0 TCP entries for the node pid; no credentials -> rc 1; only local listener in the package is the `login` OAuth callback: `server.listen(port, \"127.0.0.1\")` IP literal (RFC 8252 s8.3), one attempt, observed `127.0.0.1:7341` (ss 20) while waiting, closed on settle",
+         auth="no inbound MCP auth surface; tools authenticate outbound to https://api.rollbar.com/api/1 with the configured token; refuses to start without a token, a stored login or .rollbar-mcp.json (rc 1); the OAuth callback requires the matching random `state` (wrong state -> HTTP 400 fixed page + rc 1), checks `iss` (RFC 9207) when present, exchanges the code with PKCE S256 and validates the ID token iss/aud/azp/nonce/exp",
+         host_origin_guard="not applicable (stdio-only); callback handler answers only GET /callback and ignores Host/Origin by design because it binds the 127.0.0.1 IP literal; page carries Cache-Control: no-store and Referrer-Policy: no-referrer and echoes nothing from the query",
+         cors="not applicable (stdio-only)",
+         note="clean (probed): Rollbar's stdio MCP server; 17 tools; the one .listen( is the login loopback callback bound to 127.0.0.1 with state+PKCE+nonce, no defect; `@rollbar/mcp-server/hosted` export is a stateless handler factory that requires a host-verified authInfo and serves nothing on import; repo has no SECURITY.md",
+         evidence="findings/rollbar-mcp.transport.txt"),
 ]
 
 

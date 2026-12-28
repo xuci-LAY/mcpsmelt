@@ -1,0 +1,23 @@
+# `@rollbar/mcp-server` 0.10.0: stdio-only Rollbar MCP server with a loopback OAuth login — 127.0.0.1 literal, PKCE + state + nonce, wrong state gets 400 (7,792/week)
+
+**Claim.** `@rollbar/mcp-server` 0.10.0 (npm; MIT; **7,792 downloads** in 2026-12-21..27; 585,440 B unpacked, 151 files; `bin` `rollbar-mcp-server` → `build/index.js`; runtime deps `@modelcontextprotocol/client` and `/server` ^2.4.0, `zod`, `dotenv`, `undici`, `rollbar`, `proper-lockfile`; repo `rollbar/rollbar-mcp-server`, 28 stars, 5 open issues, pushed 2026-12-28, no SECURITY.md) is the **stdio** server type, as its README says. While it runs it owns no listening socket; the one `.listen(` in the package is the `login` command's OAuth redirect receiver, which binds `127.0.0.1` by IP literal, checks `state` before anything else, and exits on a mismatch.
+
+**What we ran (2026-12-29, vm linux, node v22.24.0, isolated `HOME=/tmp/c270/home`, proxies unset, cwd `/tmp/c270`).**
+
+| run | observed |
+|---|---|
+| static: `build/` + `src/` | 0 HTTP server transports (`StreamableHTTP`, `SSEServerTransport`, `hostHeaderValidation`, `express(`, `cors`); `build/server.js` uses `serveStdio(...)` from `@modelcontextprotocol/server/stdio`; the only `server.listen` is `build/oauth/login.js:123` `server.listen(port, "127.0.0.1", …)`; `build/hosted.js` (export `@rollbar/mcp-server/hosted`) is a handler factory that serves nothing on import and throws unless the host passes a verified `authInfo` |
+| A: `node build/index.js`, stdio pipes, no credentials | rc **1**, stderr: `Error: No Rollbar configuration found. Run "npx -y @rollbar/mcp-server login" to log in, or set ROLLBAR_USER_ACCESS_TOKEN, ROLLBAR_ACCESS_TOKEN or ROLLBAR_ACCOUNT_ACCESS_TOKEN, or create .rollbar-mcp.json …` |
+| A: with a dummy `ROLLBAR_USER_ACCESS_TOKEN` | `initialize` → `serverInfo rollbar 0.0.1`, protocol 2025-06-18, capabilities tools + resources; `tools/list` → **17 tools** (get-item-details, get-deployments, get-version, get-top-items, list-items, update-item, get-replay, list-projects, list-occurrences, list-item-events, post-item-comment, get-metrics, start-rca, start-resolve, get-agent-task-status, list-agent-tasks, send-resolve-feedback); `ss -ltnpH` **19 before, 19 alive, 19 after**; listeners owned by the node pid: none; TCP entries of the pid: none; close stdin → rc 0 |
+| B: `node build/index.js login --callback-port 7341` (`BROWSER=true`, empty HOME) | listener `127.0.0.1:7341` only (`ss` 20, loopback TCP, not `0.0.0.0`, not `::`); printed URL carries `redirect_uri=http://127.0.0.1:7341/callback`, random `state`, `nonce`, `code_challenge` + `S256`, `resource`, `prompt=select_account`; `GET /callback?code=abc&state=wrong` → **HTTP 400** fixed "Login failed" page, process rc 1 `Error: The browser returned a response to a different login request. Run login again.`, then connection refused (`ss` back to 19) |
+
+**Why clean (probed).** The MCP server is stdio-only: `serveStdio` over stdin/stdout, no listener and not even an outbound socket until a tool runs, `ss -ltnpH` flat at 19. The only thing that ever binds is the interactive `login` callback: loopback **IP literal** (code comment cites RFC 8252 §8.3 — never `localhost`, which DNS or a hosts file could point elsewhere), one attempt, closed on completion or after 5 minutes, `state` compared first, `iss` (RFC 9207) when present, `error`/`code`, response page is fixed text with `Cache-Control: no-store` and `Referrer-Policy: no-referrer`. After the code comes back, the ID token's `iss` / single `aud` / `azp` / `nonce` / `exp` are checked (signature relied on TLS to the token endpoint, per OIDC Core §3.1.3.7), and the token type must be `bearer`.
+
+**Notes, not findings.**
+- `ROLLBAR_OAUTH_ISSUER` must be https unless it is localhost (`build/oauth/settings.js`); endpoints are built from the issuer because Rollbar's discovery documents sit behind a signed-in feature flag. `ROLLBAR_API_BASE` can point tools at another endpoint.
+- The `hosted` export is for Rollbar's own hosted deployment: `callerFromAuthInfo()` throws unless the host supplies a verified token, scopes and `extra.tokenType`; `withoutToken()` copies named fields only so new SDK fields cannot leak into logs; the handler is stateless (`createMcpHandler`, `legacy: "stateless"`).
+- No credential value is ever printed to the terminal by `login`; the callback page never echoes query parameters.
+
+**Upstream.** No report: verdict clean (probed), no defect. Repo has no SECURITY.md.
+
+**Evidence.** `findings/rollbar-mcp.transport.txt`; probe scripts `tmp/c270_probe.py`, `tmp/c270_probe2.py` (+ outputs `tmp/c270_probe.out`, `tmp/c270_probe2.out`); `transport_surface.py` entry `@rollbar/mcp-server` (clean, note only).
