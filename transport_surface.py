@@ -624,6 +624,13 @@ R = [
          cors="not applicable (stdio-only)",
          note="clean (probed): stdio MCP proxy in front of a remote HLIMS endpoint; proxies tools/resources verbatim; no `repository` field on npm so no upstream channel",
          evidence="findings/hlims-mcp.transport.txt"),
+    dict(server="romdevtools", ecosystem="npm", version="0.182.0",
+         listen="default: `node src/mcp/server.js` listens on 127.0.0.1:<port> and [::1]:<port> (port default 7331; probed 7342; banner `romdev (v0.182.0) listening on http://localhost:7342/mcp`); `--host 0.0.0.0` / `HOST` opt-in all interfaces (not probed)",
+         auth="none — 'loopback trust' only: Express routes behind SDK `localhostHostValidation()` (foreign Host -> 403 Invalid Host, probed on /healthz, /openapi.json, /livestream, POST /mcp); `--host 0.0.0.0` skips that middleware by design; `/tool/:name` additionally requires `x-romdev-session` (401 without, read from source)",
+         host_origin_guard="partial: Express routes reject foreign Host (403, probed); the Socket.IO endpoint `/socket.io/*` (behind /livestream) is attached to the raw http.Server and accepts ANY Host (probed `Host: evil.example:7342` -> 200 handshake) — DNS rebinding not blocked on that path",
+         cors="Socket.IO: `cors: {origin:\"*\"}` -> `Access-Control-Allow-Origin: *` on handshake, polls and 204 preflight (probed with Origin http://evil.example); Express routes send no CORS headers (loopback Host + evil Origin -> 200, no ACAO)",
+         note="finding (medium): default loopback mode; any web page can read the observer stream — cross-origin + foreign Host allowed on /socket.io/, replay/live events include tool name, args, summarized result, activeSessions and (per bus.js) screenshot frames `images[].pngBase64`; read-only (no client->server io.on handlers); issue https://github.com/monteslu/romdev/issues/39",
+         evidence="findings/romdevtools.transport.txt"),
 ]
 
 

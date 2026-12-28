@@ -1,0 +1,72 @@
+# romdevtools 0.182.0 — transport surface evidence
+# date: 2026-12-29 (vm linux, node v24.24.0 [package engines: node >=24], HOME=/tmp/c268/home, proxies unset, ROMDEV_HOST_WORKERS=0)
+# package: romdevtools@0.182.0 (npm; license "SEE LICENSE IN NOTICE"; published 2026-12-23T19:27:44Z; created 2026-06-06)
+# weekly downloads: 3,470 (2026-12-21..27, https://api.npmjs.org/downloads/point/last-week/romdevtools)
+# repo: monteslu/romdev (directory packages/romdevtools), 63 stars, 0 open issues, pushed 2026-12-23T22:19:46Z, archived false, default main; repo root has no SECURITY.md, no issue templates (.github only has workflows)
+# tgz: 8,380,515 B downloaded; 40,643,999 B unpacked / 1,791 files; binaries: romdev-mcp + romdevtools -> src/mcp/server.js, romdevtools-cli -> src/cli/smoke.js
+# install: npm install --omit=dev --ignore-scripts --registry=https://registry.npmjs.org/ -> added 256 packages (EBADENGINE: requires node >=24)
+
+## static
+src/mcp/server.js (765 lines):
+  193: const host = cliArg("host") ?? process.env.HOST ?? "127.0.0.1";
+  209-212: const localhostHosts = new Set(["127.0.0.1", "localhost", "::1"]);
+           if (localhostHosts.has(host)) { app.use(localhostHostValidation()); }
+  586-587: const isDefaultLoopback = !process.env.HOST || host === "127.0.0.1";
+           const bindHosts = isDefaultLoopback ? ["127.0.0.1", "::1"] : [host];
+  595: const httpServer = app.listen(port, bindHosts[0]);
+  662: const s = app.listen(port, h);   // second loopback stack, same Express app
+  675: attachObserver(app, httpServer, ...extraServers);
+  header comment: "--host 0.0.0.0 ... (binds to all interfaces; DNS rebinding protection disabled - only use this when you're explicitly fronting the server.)"
+
+src/observer/server.js:
+  57: // (io.attach is additive). No auth - loopback only.
+  64: const ioOpts = { cors: { origin: "*" }, maxHttpBufferSize: 32 * 1024 * 1024 };
+  65: const io = new SocketIOServer(servers[0], ioOpts);
+  66: for (const s of servers.slice(1)) io.attach(s, ioOpts);
+  68: io.on("connection", (socket) => { socket.emit("replay", { events: observer.replay(), activeSessions: observer.activeSessions() }); });
+  79: io.emit("event", event);   // observer.on("event", ...)
+  (no other io.on(...) handlers: server -> client only)
+
+src/observer/bus.js event shapes: {type:'call', sessionKey, ts, tool, args, durationMs, ok, result, images:[{kind:'screenshot', pngBase64}]} ; session_connect / session_disconnect
+
+src/http/routes.js: POST /tool/:name (x-romdev-session REQUIRED -> 401 without), GET /tool/:name/schema, /openapi.json, /documentation, /skills/romdev/SKILL.md — all on the Express app (behind localhostHostValidation)
+src/mcp/server.js routes: /mcp, GET /log, GET /healthz, /livestream (Express, behind host validation); socket.io /socket.io/* on the raw listeners
+
+## runtime probe 1 (tmp/c268_probe.py; node src/mcp/server.js --port 7342)
+listen: 127.0.0.1:7342 and [::1]:7342 (banner "listening on http://localhost:7342/mcp", v0.182.0)
+GET /healthz Host 127.0.0.1:7342          -> 200 {"ok":true,"version":"0.182.0","sessions":0}
+GET /healthz Host evil.example:7342       -> 403 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host: evil.example"},"id":null}
+GET /openapi.json Host ok                 -> 200 (openapi 3.1.0, "romdev HTTP tool API" 0.182.0)
+GET /openapi.json Host evil               -> 403 Invalid Host
+GET /livestream Host evil                 -> 403 Invalid Host
+POST /mcp initialize Host ok              -> 200 {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"romdev","version":"0.182.0"},...}, "content-type: application/json"}
+POST /mcp initialize Host evil            -> 403 Invalid Host
+POST /mcp initialize Host ok Origin evil  -> 200, no access-control-allow-origin header
+GET /socket.io/?EIO=4&transport=polling Host ok Origin http://evil.example   -> 200 acao=* 0{"sid":"C_Wvetwp2JV0nuvqAAAA","upgrades":["websocket"],"pingInterval":25000,"pingTimeout":20000,"maxPayload":33554432}
+GET /socket.io/?EIO=4&transport=polling Host evil.example:7342 Origin evil   -> 200 acao=* 0{"sid":"2cr9T7Sr8eeQxuCxAAAB",...}
+GET /socket.io/?EIO=4&transport=polling Host ok (no Origin)                   -> 200 acao=* 0{"sid":...,...}
+OPTIONS /socket.io/?EIO=4&transport=polling Host ok Origin evil, ACRM GET     -> 204 acao=*
+POST /socket.io/...&sid=nope body 40                                           -> 400 {"code":1,"message":"Session ID unknown"} acao=*
+(after: ss showed no leftover on 7342 after killing pid; baseline ss -ltnpH = 19)
+
+## runtime probe 2/3/4 (tmp/c268_probe2.py, probe3.py, probe4.py)
+tools/list (loopback Host, mcp-session-id + mcp-protocol-version 2025-06-18): 200, 38 tools: catalog, build, playtest, platform, loadMedia, host, frame, input, state, memory, symbols, disasm, ...
+socket.io connect as an evil origin:
+  GET  /socket.io/?EIO=4&transport=polling      Host evil.example:7344 Origin http://evil.example -> 200 acao=* handshake sid
+  POST /socket.io/?EIO=4&transport=polling&sid=<sid>  body "40"  Host evil Origin evil -> 200 acao=* "ok"
+  GET  /socket.io/?EIO=4&transport=polling&sid=<sid>  Host evil Origin evil -> 200 acao=*
+       40{"sid":"QqGUW8HQxRa7KLNmAAAA"}42["replay",{"events":[],"activeSessions":[]}]
+tools/call catalog {"op":"list"} (loopback Host) -> isError true, input validation error (catalog op must be categories|status|search|help)
+  cross-origin replay then contained: {"type":"session_connect","sessionKey":"e561aab4-...","ts":...}, activeSessions ["e561aab4-..."]
+tools/call catalog {"op":"categories"} (loopback Host) -> 200 result content text (6391 B of categories JSON)
+  cross-origin poll (Host evil.example:7345, Origin http://evil.example) -> 200 acao=*, len 446:
+  40{"sid":"UuccT9A_3a58dPV8AAAA"}42["replay",{"events":[{"type":"session_connect","sessionKey":"5d744453-986b-4ea3-ae62-1ef2911b797f","ts":1798480319331},{"type":"call","sessionKey":"5d744453-986b-4ea3-ae62-1ef2911b797f","platform":null,"ts":1798480319346,"tool":"catalog","args":{"op":"categories"},"durationMs":0,"ok":true,"result":{"content":[{"type":"text","text":"<6391B str>"}]}}],"activeSessions":["5d744453-986b-4ea3-ae62-1ef2911b797f"]}]
+
+## verdict
+finding (medium): in default loopback mode the Express routes enforce localhostHostValidation (403 Invalid Host, probed on /healthz, /openapi.json, /livestream, POST /mcp), but Socket.IO (/socket.io/, the transport behind /livestream) is attached to the raw http.Server with cors {origin:"*"} and no Host check. Probed: foreign Host + foreign Origin -> 200 with ACAO *, preflight 204 ACAO *; after a normal MCP tool call the cross-origin poll returns the observer replay (tool name, args, summarized result) and activeSessions. Read-only (no client->server io.on handlers). Live events carry images[].pngBase64 per bus.js (not captured in the cross-origin poll).
+
+## upstream
+issue https://github.com/monteslu/romdev/issues/39 opened 2026-12-28T17:52:40Z (open, by xuci-LAY). No SECURITY.md in repo; issues enabled; no templates; 0 other open issues before this one.
+
+## not probed
+--host 0.0.0.0 / HOST=0.0.0.0 (all-interface, host validation intentionally skipped per docs); real browser WebSocket upgrade; /tool/:name calls; live screenshot bytes over the cross-origin socket; emulator cores.

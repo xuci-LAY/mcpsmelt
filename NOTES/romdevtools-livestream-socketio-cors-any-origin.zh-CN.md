@@ -1,0 +1,28 @@
+# `romdevtools` 0.182.0：默认回环服务在 Express 路由校验 `Host`，但 Socket.IO `/livestream` 端点接受任意 `Host` 与任意 `Origin`（`Access-Control-Allow-Origin: *`）并回放工具调用 —— finding (medium)（周 3,470）
+
+**结论（Claim）。** `romdevtools` 0.182.0（npm；许可证 "SEE LICENSE IN NOTICE"；2026-12-21..27 周下载 3,470；仓库 `monteslu/romdev` 的单体仓库 `packages/romdevtools`，63 star、0 个 open issue、2026-12-23 有推送、未归档、无 `SECURITY.md`；解包 40,643,999 B / 1,791 文件；`bin` `romdev-mcp` → `src/mcp/server.js`；60 个运行时依赖，含 `socket.io ^4.8.3`、`@modelcontextprotocol/sdk 1.30.0`；`engines.node >=24`）**默认就启动**一个 HTTP MCP 服务，绑 `127.0.0.1` + `::1` 的 7331 端口。Express 路由由 SDK 的 `localhostHostValidation()` 守（外来 `Host` → 403 `Invalid Host`），但驱动 `/livestream` 的 Socket.IO 端点直接挂在原始 `http.Server` 上，配 `cors: { origin: "*" }` 且不校验 `Host`。实测：`Host: evil.example:7342` **加** `Origin: http://evil.example` 得到 `200` 和 `Access-Control-Allow-Origin: *`；一次成功的 MCP `tools/call` 之后，跨源轮询拿到 observer 的 `replay`，里面就有这次调用（`tool`、`args`、摘要后的 `result`）和 `activeSessions`。
+
+**实测（2026-12-29，node v24.24.0 —— 包 `engines` 要求 >=24；vm linux；`HOME=/tmp/c268/home`；清代理；`ROMDEV_HOST_WORKERS=0`；cwd `/tmp/c268/pk/package`；`npm install --omit=dev --ignore-scripts` 装了 256 包）。**
+
+| 运行 | 观察 |
+|---|---|
+| 静态 `src/mcp/server.js`（765 行） | `host = cliArg("host") ?? process.env.HOST ?? "127.0.0.1"`（193 行）；仅当 `host` ∈ {127.0.0.1, localhost, ::1} 时 `app.use(localhostHostValidation())`（209–212 行）；默认同时监听 `127.0.0.1` 与 `::1`（`app.listen(port, bindHosts[0])` 595 行、第二个 `app.listen(port, h)` 662 行，共用同一个 Express app）；`attachObserver(app, httpServer, ...extraServers)`（675 行） |
+| 静态 `src/observer/server.js` | 第 64 行 `const ioOpts = { cors: { origin: "*" }, maxHttpBufferSize: 32 * 1024 * 1024 };` → `new SocketIOServer(servers[0], ioOpts)`（65 行）+ `io.attach(s, ioOpts)`（66 行）；`io.on("connection")` 发 `replay` `{events: observer.replay(), activeSessions: observer.activeSessions()}`（68 行）；`observer.on("event") → io.emit("event", event)`（79 行）。没有别的 `io.on` 处理函数 → 只有服务端→客户端。`bus.js` 事件结构：`type:'call'`、`sessionKey`、`tool`、`args`、`result`、`images:[{kind,pngBase64}]`，另有 `session_connect`/`session_disconnect` |
+| 启动 `node src/mcp/server.js --port 7342` | 横幅 `romdev (v0.182.0) listening on http://localhost:7342/mcp`；`ss -ltnpH`：`127.0.0.1:7342` 与 `[::1]:7342`；`/healthz` 用 `Host: 127.0.0.1:7342` → **200** `{"ok":true,"version":"0.182.0","sessions":0}` |
+| Express 路由 + 外来 Host | `Host: evil.example:7342`：`/healthz` → **403** `Invalid Host: evil.example`；`/openapi.json` → **403**；`/livestream` → **403**；`POST /mcp` `initialize` → **403**。用 `Host: 127.0.0.1:7342`：`/mcp` `initialize` → **200** `serverInfo romdev 0.182.0`（协议 2025-06-18，`tools/list` 38 个工具）；`/mcp` 带 `Origin: http://evil.example` + 回环 Host → 200，**无** `Access-Control-Allow-Origin` |
+| Socket.IO `/socket.io/?EIO=4&transport=polling` | `Host: 127.0.0.1:7342` + `Origin: http://evil.example` → **200**、`Access-Control-Allow-Origin: *`、握手 `0{"sid":"…","upgrades":["websocket"],…}`；`Host: evil.example:7342` + `Origin: http://evil.example` → **200**、ACAO `*`、拿到新的握手 sid；不带 Origin → 200 ACAO `*`；`OPTIONS` 预检（`Origin: http://evil.example`、`Access-Control-Request-Method: GET`）→ **204** ACAO `*`；对 sid `POST 40` → 200 `ok`；下一次轮询 → `40{"sid":"…"}42["replay",{"events":[],"activeSessions":[]}]` |
+| 工具调用后的跨源读取 | 用回环 `Host` 走 `/mcp` 调 `catalog {"op":"categories"}` → 200；随后 Socket.IO 客户端用 `Host: evil.example:7344` + `Origin: http://evil.example` 连接、发 `40`、轮询 → **200** ACAO `*`：`42["replay",{"events":[{"type":"session_connect","sessionKey":"5d744453-…","ts":…},{"type":"call","sessionKey":"5d744453-…","tool":"catalog","args":{"op":"categories"},"durationMs":0,"ok":true,"result":{"content":[{"type":"text","text":"<6391B str>"}]}}],"activeSessions":["5d744453-…"]}]` |
+| 清理 | 服务已终止；`ss -ltnpH` 回到 19 |
+
+**判 finding (medium) 的理由。** 默认模式对外宣称的信任模型是“仅回环”（observer 第 57 行注释 `No auth - loopback only`）加上 Express app 的 Host 校验。到 `/socket.io/` 上这两条都不成立：
+
+- **跨源可读：**服务端回 `Access-Control-Allow-Origin: *`（预检 204），所以任意网页都能轮询 `http://localhost:7331/socket.io/` 并读到响应——包括 `replay` 与实时 `event` 负载。
+- **该路径无 Host 校验：**`Host: evil.example:7342` 得到 `200` 和有效会话，DNS 重绑定的页面也拦不住（Engine.IO 挂在原始 HTTP 监听上，不在 Express `localhostHostValidation()` 中间件后面）。
+- **泄露内容：**工具名与参数（`args`）、摘要后的结果（`result`）、session key / `activeSessions`，以及 `frame` 调用的实时 `images[].pngBase64`——也就是 `/livestream` 页面显示的全部内容（本是给本机用户看的）。
+- **只读：**Socket.IO 没有客户端→服务端的处理函数（只有 `connection` → `replay` 和服务端 `io.emit`），所以第三方页面只能窃听、不能驱动工具。加上默认只绑回环、Express 面防护完好，因此定 medium 而非 high。
+
+**备注。** ① 显式 `--host 0.0.0.0` 会让整个 app 跳过 `localhostHostValidation()`（`server.js` 注释写明 "DNS rebinding protection disabled — only use this when you're explicitly fronting the server"），本班未测。② `/tool/:name` REST 面、`/openapi.json`、`/documentation`、`/skills/romdev/SKILL.md` 都在 Express app 上，继承 Host 校验（实测 `/openapi.json` 外来 Host 403）。③ `GET /healthz`（回环 Host）返回 `{ok, version, sessions}`；`/tool/:name` 要 `x-romdev-session`（不带 401）。④ 未测：真实浏览器 WebSocket 升级（只测了 polling 传输）、跨源读取里真实的 `frame` 截图字节（`bus.js` 事件结构写明有 `images[].pngBase64`）、真实模拟器核心。
+
+**上游。** 已公开提 issue 2026-12-28T17:52:40Z：<https://github.com/monteslu/romdev/issues/39>（仓库无 `SECURITY.md`，issues 开启、无模板；此前 0 个 open issue）。issue 里建议：去掉 `origin: "*"`（`/livestream` 同源就够，或只允许回环源），并在 `/socket.io/*` 上补回环 `Host` 校验（Engine.IO `allowRequest`）。
+
+**证据。** `findings/romdevtools.transport.txt`；探针脚本 `tmp/c268_probe.py`–`tmp/c268_probe4.py`；`transport_surface.py` 条目 `romdevtools`（finding，medium）。

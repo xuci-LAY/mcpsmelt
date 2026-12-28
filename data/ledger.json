@@ -1,12 +1,12 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1002,
-  "servers": 1001,
+  "total_rows": 1003,
+  "servers": 1002,
   "counts": {
    "clean": 550,
-   "findings": 40,
-   "findings_medium": 19,
+   "findings": 41,
+   "findings_medium": 20,
    "findings_low": 21,
    "by_design": 32,
    "untested": 379,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50141492,
-  "weekly_downloads_median": 2820.5,
+  "weekly_downloads_sum_of_listed_rows": 50144962,
+  "weekly_downloads_median": 2822,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10039,6 +10039,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*1.0.0: HLIMS (硬件中心实验室信息管理系统) stdio proxy for a remote HLIMS MCP endpoint (npm; MIT; **no `repository` field**; 5,002 B / 3 files, `src/index.js` 93 lines; single dep `@modelcontextprotocol/sdk`; bin `hlims-mcp` → `src/index.js`); stdio-only — `Server` + `StdioServerTransport` locally, `Client` + `StreamableHTTPClientTransport` to `HLIMS_MCP_URL` (or `argv[2]`), 0 hits for `.listen(`/`createServer`; no URL → rc 1; unreachable remote → rc 1 `fetch failed`; with a fake Streamable HTTP remote: pid **0 listeners, 2 TCP (outbound client connections to the remote), 0 UDP**; `initialize` → `hlims-mcp` 1.0.0 (echoes protocol), remote saw `initialize` (protocol 2025-11-25, client `hlims-mcp-proxy` 1.0.0) + `notifications/initialized` + SSE `GET /mcp` + `tools/list`, all with `Authorization: Bearer <HLIMS_MCP_TOKEN>` (optional); `tools/list` proxied; stdin close → rc 0 — see `findings/hlims-mcp.transport.txt`*"
+  },
+  {
+   "server": "romdevtools",
+   "ecosystem": "npm",
+   "weekly_downloads": 3470,
+   "tools": 38,
+   "verdict": "finding",
+   "severity": "medium",
+   "verdict_raw": "**finding (medium)**",
+   "note": "*0.182.0: retro-game-dev MCP + HTTP server (`monteslu/romdev` monorepo, 63 stars, 0 open issues, no SECURITY.md; 1,791 files / 40.6 MB unpacked; bin `romdev-mcp` → `src/mcp/server.js`; node >=24; 60 deps incl. socket.io 4.8.3); **server runs by default** (no stdio mode): `node src/mcp/server.js` binds `127.0.0.1:7331` **and** `[::1]:7331`; Express routes are guarded by SDK `localhostHostValidation()` — `Host: evil.example:7342` → 403 `Invalid Host` on `/healthz`, `/openapi.json`, `/livestream`, `POST /mcp`; `POST /mcp` with loopback Host + `Origin: http://evil.example` → 200 without ACAO; **but** the Socket.IO endpoint behind `/livestream` is attached to the raw `http.Server` with `cors: {origin:\"*\"}` and no Host check (`src/observer/server.js` L64–66): `GET /socket.io/?EIO=4&transport=polling` with `Host: evil.example:7342` **and** `Origin: http://evil.example` → **200 `Access-Control-Allow-Origin: *`** (same with loopback Host + evil Origin, or no Origin); preflight OPTIONS → 204 ACAO `*`; `POST 40` on the sid → 200 `ok`; a cross-origin poll then returns `42[\"replay\",{events,activeSessions}]`; after one MCP `tools/call catalog {\"op\":\"categories\"}` (loopback Host) the cross-origin replay contained the `call` event: `tool:\"catalog\"`, `args:{\"op\":\"categories\"}`, `ok:true`, summarized `result` `<6391B str>`, plus `activeSessions:[sessionKey]`; live `event` broadcasts carry `images[].pngBase64` per `bus.js` (not captured); server→client only (no client→server `io.on` handlers); issue https://github.com/monteslu/romdev/issues/39 — see `findings/romdevtools.transport.txt`*"
   }
  ]
 }
