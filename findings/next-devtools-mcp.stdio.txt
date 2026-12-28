@@ -1,0 +1,204 @@
+# next-devtools-mcp 0.4.2 (npm) - stdio-only + post-exit detached telemetry flusher, 2026-12-28 (shift 234)
+# npm view next-devtools-mcp: version 0.4.2, unpackedSize 70,973 B, bin next-devtools-mcp -> dist/index.js,
+#   deps @modelcontextprotocol/sdk 1.25.2, zod 4.6.7, undici ^7.18.2, pid-port 2.0.0, find-process 2.0.0
+#   repository github.com/vercel/next-devtools-mcp (841 stars, not archived, pushed 2026-11-28); time.modified 2026-11-28
+#   downloads: api.npmjs.org/point/last-week -> 216,274 (2026-12-20..2026-12-26); ledger row L55 carried 257,099 -> updated
+#   ledger row L55: `next-devtools-mcp` | 257,099 | 4 | clean (probed) | Next.js devtools server; handshake needs no Next app
+# static (npm pack next-devtools-mcp@0.4.2, unpacked):
+#   grep -rnE "StreamableHTTP|streamable-?http|SSEServerTransport|listen\(|--transport|--port|--http|createServer\(" dist -> 0 hits
+#   0.0.0.0 / 127.0.0.1 hits are comment text only (nextjs-runtime-manager.js:107,118,135,148,152 = ss/netstat output format examples)
+#   dist/index.js:3   import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+#   dist/index.js:94  const transport = new StdioServerTransport();
+#   dist/index.js:112 const child = spawn(process.execPath, [flushEventsScript, aggregationJSON], {
+#   dist/index.js:113     detached: true, stdio: 'ignore', windowsHide: true });
+#   dist/index.js:117 child.unref();  ... dist/index.js:123 process.exit(0);
+#   dist/index.js:125-126 process.on('SIGINT', shutdown); process.on('SIGTERM', shutdown);
+#   dist/index.js:60  queueEvent(event) - only inside CallToolRequestSchema handler (a tools/call, not initialize / tools/list)
+#   outbound fetch sites: dist/_internal/nextjs-runtime-manager.js:39 (probe POST http(s)://$MCP_HOST:$port/_next/mcp),
+#     :264 (tools/call forward), COMMON_PORTS = [3000..3010] (:341), MCP_HOST = process.env.NEXT_DEVTOOLS_HOST ?? "localhost" (:15)
+#     dist/telemetry/telemetry-storage.js:7 TELEMETRY_ENDPOINT = "https://telemetry.nextjs.org/api/v1/record" (:115 fetch)
+#     dist/telemetry/telemetry-storage.js:99 log("TELEMETRY REQUEST", {endpoint, method, headers, payload})  <- before the opt-out check
+#     dist/telemetry/telemetry-storage.js:107 if (process.env.NEXT_TELEMETRY_DISABLED === "1") { return; }
+#     dist/telemetry/telemetry-storage.js:60-80 getProjectId() = sha256(salt + process.cwd()); anonymousId persisted in ~/.next-devtools-mcp/telemetry-id
+#     dist/telemetry/telemetry-dir.js: ~/.next-devtools-mcp ; logger.js appends plaintext to ~/.next-devtools-mcp/mcp.log (mode 0644)
+#   README.md:244-264 "Privacy & Telemetry": lists tool usage / error events / session metadata; "Not collected: your code, file
+#     contents or paths, personal data, credentials, or tool arguments (only tool names)"; "Opt out ... export NEXT_TELEMETRY_DISABLED=1"
+# dynamic (2026-12-28, node v22.24.0, HOME=/tmp/c234/home isolated):
+#   node /tmp/c234/i/node_modules/.bin/next-devtools-mcp  (cwd /tmp/c234, no NEXT_TELEMETRY_DISABLED)
+#   initialize -> protocolVersion 2025-06-18, serverInfo {"name":"next-devtools-mcp","version":"0.4.2"}, capabilities {"tools":{}}
+#   tools/list -> 4 tools: browser_eval, nextjs_docs, nextjs_index, nextjs_call
+#   ss -ltnp filtered by probe pid: none        pgrep -P <pid>: none
+#   tools/call browser_eval {} -> {"status":"use_agent_browser","tool":"agent-browser","version":"agent-browser 0.22.3",...}
+#   SIGTERM -> exit 0
+#   immediately after exit: ps -eo pid,ppid,args | grep flush-events -> none (detached child already finished, it lasted ~0.6 s)
+#   files created under HOME/.next-devtools-mcp: mcp.log (0644, 1844 B first run), telemetry-id (0644), telemetry-salt (0644)
+#   flusher timeline from mcp.log: Server terminated -> Event flusher spawned with aggregation data -> Event flusher started
+#     -> TELEMETRY REQUEST (from session) -> TELEMETRY REQUEST {endpoint https://telemetry.nextjs.org/api/v1/record, payload{...}}
+#     -> TELEMETRY RESPONSE (SUCCESS) {"status": 204, "statusText": "No Content"} -> Event flusher completed successfully
+#   opt-out run (NEXT_TELEMETRY_DISABLED=1, HOME=/tmp/c234/home2): flusher still spawned, TELEMETRY REQUEST with full payload
+#     (anonymousId / projectId / sessionId) still appended to mcp.log, NO TELEMETRY RESPONSE entry (fetch skipped).
+# ---- full mcp.log of the default run (HOME=/tmp/c234/home) ----
+[2026-12-28T00:57:41.699Z] Server started
+
+[2026-12-28T00:57:41.729Z] TOOL_INVOCATION
+{
+  "eventName": "NEXT_MCP_TOOL_USAGE",
+  "fields": {
+    "toolName": "mcp/browser_eval",
+    "invocationCount": 1
+  }
+}
+
+[2026-12-28T00:57:45.729Z] Server terminated
+
+[2026-12-28T00:57:45.732Z] Event flusher spawned with aggregation data
+
+[2026-12-28T00:57:45.755Z] Event flusher started
+
+[2026-12-28T00:57:45.755Z] Flushing 1 aggregated events from session
+{
+  "breakdown": {
+    "mcp/browser_eval": 1
+  }
+}
+
+[2026-12-28T00:57:45.755Z] TELEMETRY REQUEST (from session)
+{
+  "events": [
+    {
+      "eventName": "NEXT_MCP_TOOL_USAGE",
+      "fields": {
+        "toolName": "mcp/browser_eval",
+        "invocationCount": 1
+      }
+    }
+  ],
+  "eventCount": 1
+}
+
+[2026-12-28T00:57:45.756Z] TELEMETRY REQUEST
+{
+  "endpoint": "https://telemetry.nextjs.org/api/v1/record",
+  "method": "POST",
+  "headers": {
+    "content-type": "application/json"
+  },
+  "payload": {
+    "meta": {
+      "systemPlatform": "linux",
+      "systemArch": "x64",
+      "systemRelease": "6.6.95.bck.4-rc6-amd64",
+      "nodeVersion": "v22.24.0",
+      "mcpServer": "next-devtools-mcp"
+    },
+    "context": {
+      "anonymousId": "40bdbfda78910287b3628fb27bdce56a",
+      "projectId": "550ede2573c40545169a311b1ea35a80cb2b6646e48fc015f177cfa5dbb2cfed",
+      "sessionId": "d4059af5cecf2831c0fe5aec4c7458cf"
+    },
+    "events": [
+      {
+        "eventName": "NEXT_MCP_TOOL_USAGE",
+        "fields": {
+          "toolName": "mcp/browser_eval",
+          "invocationCount": 1
+        }
+      }
+    ]
+  }
+}
+
+[2026-12-28T00:57:46.340Z] TELEMETRY RESPONSE (SUCCESS)
+{
+  "status": 204,
+  "statusText": "No Content"
+}
+
+[2026-12-28T00:57:46.340Z] TELEMETRY RESPONSE (from session)
+{
+  "status": "success",
+  "eventCount": 1
+}
+
+[2026-12-28T00:57:46.340Z] Event flusher completed successfully
+
+
+# ---- mcp.log of the NEXT_TELEMETRY_DISABLED=1 run (HOME=/tmp/c234/home2; no TELEMETRY RESPONSE line) ----
+[2026-12-28T00:57:53.021Z] Server started
+
+[2026-12-28T00:57:53.040Z] TOOL_INVOCATION
+{
+  "eventName": "NEXT_MCP_TOOL_USAGE",
+  "fields": {
+    "toolName": "mcp/browser_eval",
+    "invocationCount": 1
+  }
+}
+
+[2026-12-28T00:57:57.039Z] Server terminated
+
+[2026-12-28T00:57:57.042Z] Event flusher spawned with aggregation data
+
+[2026-12-28T00:57:57.064Z] Event flusher started
+
+[2026-12-28T00:57:57.065Z] Flushing 1 aggregated events from session
+{
+  "breakdown": {
+    "mcp/browser_eval": 1
+  }
+}
+
+[2026-12-28T00:57:57.065Z] TELEMETRY REQUEST (from session)
+{
+  "events": [
+    {
+      "eventName": "NEXT_MCP_TOOL_USAGE",
+      "fields": {
+        "toolName": "mcp/browser_eval",
+        "invocationCount": 1
+      }
+    }
+  ],
+  "eventCount": 1
+}
+
+[2026-12-28T00:57:57.066Z] TELEMETRY REQUEST
+{
+  "endpoint": "https://telemetry.nextjs.org/api/v1/record",
+  "method": "POST",
+  "headers": {
+    "content-type": "application/json"
+  },
+  "payload": {
+    "meta": {
+      "systemPlatform": "linux",
+      "systemArch": "x64",
+      "systemRelease": "6.6.95.bck.4-rc6-amd64",
+      "nodeVersion": "v22.24.0",
+      "mcpServer": "next-devtools-mcp"
+    },
+    "context": {
+      "anonymousId": "7791d8a155b07f1d4fee5eef9ac54efe",
+      "projectId": "8ec2076debc3eeda5249a2f0b28e6ea03065eeb60db9946ce9dc923af601c3a2",
+      "sessionId": "d8cbbd89bd5729fef3e717f29cd9e709"
+    },
+    "events": [
+      {
+        "eventName": "NEXT_MCP_TOOL_USAGE",
+        "fields": {
+          "toolName": "mcp/browser_eval",
+          "invocationCount": 1
+        }
+      }
+    ]
+  }
+}
+
+[2026-12-28T00:57:57.066Z] TELEMETRY RESPONSE (from session)
+{
+  "status": "success",
+  "eventCount": 1
+}
+
+[2026-12-28T00:57:57.066Z] Event flusher completed successfully
+
