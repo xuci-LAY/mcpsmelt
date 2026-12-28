@@ -1,0 +1,62 @@
+### date
+2026-12-28T11:06Z–11:12Z (VM linux, node 22.24.0, npm 10.9.9, isolated HOME=/tmp/c255/home, proxy env unset)
+### command
+HOSTINGER_API_TOKEN=dummy-token-for-local-test-123 node .../@hostinger/mcp/src/servers/all.js --http --port 8881          (loopback, default host)
+HOSTINGER_API_TOKEN=dummy-token-for-local-test-123 node .../@hostinger/mcp/src/servers/all.js --http --port 8882          (fresh, full MCP flow)
+HOSTINGER_API_TOKEN=... node .../all.js --http --port 8883 --host 0.0.0.0                                                  (all interfaces)
+HOSTINGER_API_TOKEN=... node .../all.js --http --port 8884 / 8885                                                          (tools/call)
+(no --http, or --http without HOSTINGER_API_TOKEN: "[Error] HTTP transport requires the HOSTINGER_API_TOKEN environment variable." and exit)
+### version
+@hostinger/mcp 13.2.0 (npm latest; last-week 375,861, 2026-12-21..27; MIT; repo github.com/hostinger/mcp, 187 stars, 18 open issues, pushed 2026-12-27; 18 bins, bin `mcp` -> src/servers/all.js; installed 47M)
+CLI (minimist): --http (Streamable HTTP), --stdio (default), --host (default 127.0.0.1), --port (default 8100), --login, --logout, --version, --help; HOSTINGER_API_TOKEN (or deprecated API_TOKEN) supplies the outbound Hostinger API credential; README documents `npx -y @hostinger/mcp --http --port 8100` and `--http --host 0.0.0.0 --port 8150` as examples
+startup log: `Loaded 616 operations` / `[INFO] MCP Server with HTTP streaming transport started successfully with 7 tools` / `[INFO] Listening on http://127.0.0.1:8881`
+### ss (port 8881, default host)
+LISTEN 0      511    127.0.0.1:8881  0.0.0.0:* users:(("node",pid=906,fd=22))
+### ss (port 8883, --host 0.0.0.0)
+LISTEN 0      511      0.0.0.0:8883  0.0.0.0:* users:(("node",pid=1002,fd=22))
+log for 8883 has no warning: `... Listening on http://0.0.0.0:8883`
+
+### CORS / Host / Origin probing (port 8881, no Origin rule anywhere; server answers with ACAO *)
+1 GET /health, no Origin                                 -> 200 `Access-Control-Allow-Origin: *`, {"status":"ok","transport":"http"}
+2 GET /health, Origin: http://evil.example                -> 200 `Access-Control-Allow-Origin: *`
+3 OPTIONS /, Origin: http://evil.example, ACRM POST, ACRH content-type, mcp-protocol-version
+     -> 204 `Access-Control-Allow-Origin: *`, `Access-Control-Allow-Methods: GET,HEAD,PUT,PATCH,POST,DELETE`, `Access-Control-Allow-Headers: content-type, mcp-protocol-version`   (preflight passes for a JSON POST from any web page)
+4 POST / initialize (2025-06-18), Host: evil.example (no Origin)
+     -> 200 `text/event-stream`, `event: message` data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{},"resources":{},"extensions":{"io.modelcontextprotocol/skills":{}}},"serverInfo":{"name":"hostinger-api-mcp","version":"13.2.0"},...
+        response headers include `Access-Control-Allow-Origin: *` and `mcp-session-id: session-1798455926499-0t2qj` (no Access-Control-Expose-Headers)
+5 POST / initialize, Host: evil.example:8881 + Origin: http://evil.example (same instance) -> 400 {"jsonrpc":"2.0","error":{"code":-32600,"message":"Invalid Request: Server already initialized"},"id":null}
+6 POST / initialize, loopback Host + Origin: http://evil.example (same instance) -> 400 Server already initialized
+7 POST / tools/list, mcp-session-id: bogus-123 -> 404 {"jsonrpc":"2.0","error":{"code":-32001,"message":"Session not found"},"id":null}
+(NB: this server has a single shared StreamableHTTPServerTransport created at startup: the first initialize anywhere wins, every later initialize gets 400 Server already initialized)
+
+### fresh process, full flow (port 8882)
+A POST / tools/list, no session, no initialize  -> 400 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Bad Request: Server not initialized"},"id":null}
+B POST / initialize, Host: evil.example:8882 + Origin: http://evil.example -> 200 event-stream, mcp-session-id: session-1798455947295-1khqo, ACAO *  (foreign Host and foreign Origin accepted, no Host validation)
+C POST / notifications/initialized (with session) -> 202
+D POST / tools/list (with session, mcp-protocol-version: 2025-06-18) -> 200, 7 tools: search, execute-read, execute-write, execute-destructive, multi-execute-read, multi-execute-write, multi-execute-destructive (these front 616 Hostinger API operations loaded from a catalog)
+E POST / tools/call search {"query":"domain"}  -> 200, result text: [{"operation":"domains_availability_check",...}] (local catalog search works without any Hostinger credential in the request)
+F POST / tools/list WITHOUT mcp-session-id     -> 400 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Bad Request: Mcp-Session-Id header is required"},"id":null}
+G POST / tools/call search WITHOUT mcp-session-id -> same 400
+H second initialize (Origin evil)             -> 400 Server already initialized (single shared transport: no second client can connect until the process is restarted)
+I DELETE / with session                        -> 404 Cannot DELETE / (express default page)
+
+### anonymous tools/call reaches the Hostinger API with the process env token (port 8885)
+POST / initialize -> 200; POST / tools/call {"name":"execute-read","arguments":{"operation":"vps_virtual-machines_list","params":{}}} (no Authorization header from the caller)
+   -> 200 `event: message` data: {"result":{"content":[{"type":"text","text":"HTTP 401: {\"message\":\"Unauthenticated.\"}"}],"isError":true},"jsonrpc":"2.0","id":3}
+   server log: `[INFO] Executing operation: vps_virtual-machines_list` / `[ERROR] API request failed: API request failed with status 401`
+   (401 only because the token in our test env is a dummy; the request carried no caller credential — the process env HOSTINGER_API_TOKEN is the credential)
+
+### --host 0.0.0.0 (port 8883): all interfaces, no warning, no auth
+POST / initialize from the non-loopback interface address (VM LAN IP 169.254.115.91), Host: evil.example:8883, Origin: http://evil.example
+   -> 200, mcp-session-id: session-1798455962786-765pe, ACAO *, same serverInfo hostinger-api-mcp 13.2.0
+port 8883 closed at test end; `ss -ltnpH | wc -l` back to 19 baseline
+
+### where it comes from (package src/core/runtime.ts, @hostinger/mcp 13.2.0)
+- createApp(): `const app = express(); app.use(express.json()); app.use(cors()); return app;`   (cors() default: ACAO *)
+- startHttp(host, port): one NodeStreamableHTTPServerTransport at startup (sessionIdGenerator `session-${Date.now()}-${Math.random().toString(36).substring(7)}`); app.options("/{*splat}") sets ACAO * + ACAM + ACAH; app.get("/health"); app.post("/", async (req,res) => { res.header("Access-Control-Allow-Origin","*"); ...; await httpTransport.handleRequest(req,res,req.body) }); app.listen(port, host); this.server.connect(httpTransport) once.
+- No Origin check, no Host check, no Authorization check anywhere on the HTTP route. `--http` only checks that HOSTINGER_API_TOKEN (or API_TOKEN) is set; exit 1 otherwise.
+- startServer(): minimist defaults `{ host: '127.0.0.1', port: 8100, stdio: true }`.
+### upstream channel
+github.com/hostinger/mcp: no SECURITY.md; issue templates: bug_report.md only (`[BUG]`). Issues #50 / #57 / #84 are public requests for a private security channel; maintainer reply on #50/#57 is "please send findings to security@hostinger.com per our responsible disclosure policy" (hostinger.com/legal/responsible-disclosure-policy, in-scope domains list does not include this npm package; a reporter on #57 says HackerOne called it out of scope). No private channel usable from here (API has no private-report mutation; project mailbox unavailable).
+### report
+Public issue opened 2026-12-28: https://github.com/hostinger/mcp/issues/87 — "[BUG] --http transport: no inbound auth, no Host/Origin check, wildcard CORS, and a single shared session" (body: repro steps, expected behavior, note that we will move it to a private channel on request).

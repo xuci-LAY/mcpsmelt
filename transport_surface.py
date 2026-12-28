@@ -533,6 +533,13 @@ R = [
          cors="none (no Access-Control-* headers observed)",
          note="finding (low): loopback bind + Host validation, but one unauthenticated `POST /message` while no SSE session is active is an unhandled rejection that exits the process (`Content-Type: text/plain` suffices, the cross-origin browser no-cors POST shape; after an SSE client disconnects: `SSE connection not established`); with a session open `initialize`/`tools/list` work (97 tools); SECURITY.md forbids public issues, private report drafted (mailbox unavailable)",
          evidence="findings/creem.transport.txt"),
+    dict(server="@hostinger/mcp", ecosystem="npm", version="13.2.0",
+         listen="127.0.0.1:8100 (opt-in `--http` with `HOSTINGER_API_TOKEN` in env; default transport is stdio; `--host` default 127.0.0.1, `--port` default 8100; `--host 0.0.0.0` binds all interfaces with no warning)",
+         auth="none: no inbound authentication on the HTTP route; tools run with the process env token",
+         host_origin_guard="none: `Host: evil.example` and `Origin: http://evil.example` on POST / initialize -> 200 + mcp-session-id",
+         cors="Access-Control-Allow-Origin: * on every route (OPTIONS / -> 204 from any Origin)",
+         note="finding (low): 7 meta-tools (search, execute-read/write/destructive, multi-execute-*) over 616 operations; anonymous search works, execute-read reaches the Hostinger API with the env token; one shared transport at startup so a second initialize gets 400 Server already initialized; issue hostinger/mcp#87",
+         evidence="findings/hostinger-mcp.transport.txt"),
 ]
 
 
