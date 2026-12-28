@@ -15,7 +15,7 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 46659309,
+  "weekly_downloads_sum_of_listed_rows": 46862930,
   "weekly_downloads_median": 2759,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
@@ -3023,12 +3023,12 @@
   {
    "server": "@qwen-code/node-repl-mcp",
    "ecosystem": "npm",
-   "weekly_downloads": 84119,
+   "weekly_downloads": 287740,
    "tools": 2,
    "verdict": "clean",
    "severity": "",
    "verdict_raw": "clean (probed)",
-   "note": "stdio → 2 tools"
+   "note": "recheck 2026-12-28: 0.33.2 (QwenLM/open-computer-use), stdio → 2 tools (`js`, `js_reset`), 0 listeners, 0 own TCP sockets, no `$HOME` writes, rc 0; tarball also ships a macOS-only `desktop-relay` subcommand (`127.0.0.1:47821`, Host-pinned, `/connect` needs explicit osascript Allow; refuses on Linux, fails closed); see NOTES/qwen-node-repl-mcp-desktop-relay.md"
   },
   {
    "server": "@metamask/device-mcp",
