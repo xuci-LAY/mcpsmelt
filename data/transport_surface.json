@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 91,
+ "audited_servers": 92,
  "by_ledger_verdict": {
   "finding": 20,
   "by_design": 10,
-  "clean": 52,
+  "clean": 53,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -920,6 +920,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 18731
+  },
+  {
+   "server": "hlims-mcp",
+   "ecosystem": "npm",
+   "version": "1.0.0",
+   "listen": "none — stdio-only proxy; probed: 0 listeners, 0 UDP for its pid; 2 TCP entries are outbound client connections to the configured `HLIMS_MCP_URL`; no HTTP server in `src/index.js` (93 lines)",
+   "auth": "no inbound surface; optional `HLIMS_MCP_TOKEN` forwarded to the remote as `Authorization: Bearer`; will not start without a URL (rc 1) and exits rc 1 if the remote is unreachable; service `hlims-mcp` 1.0.0 echoes the requested protocol version",
+   "host_origin_guard": "not applicable (stdio-only)",
+   "cors": "not applicable (stdio-only)",
+   "note": "clean (probed): stdio MCP proxy in front of a remote HLIMS endpoint; proxies tools/resources verbatim; no `repository` field on npm so no upstream channel",
+   "evidence": "findings/hlims-mcp.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 18610
   },
   {
    "server": "@automattic/mcp-wordpress-remote",

@@ -1,0 +1,51 @@
+# hlims-mcp 1.0.0 — transport surface evidence
+# date: 2026-12-29 (vm linux, node v22.24.0, HOME=/tmp/c267/home, proxies unset)
+# package: hlims-mcp@1.0.0 (npm; MIT; engines node >=18.0.0; no repository field; desc "HLIMS Agent MCP Server - stdio proxy for remote HLIMS MCP service (硬件中心实验室信息管理系统)")
+# weekly downloads: 18,610 (2026-12-21..27, https://api.npmjs.org/downloads/point/last-week/hlims-mcp)
+# tgz unpacked: 5,002 B, 3 files (package.json, README.md, src/index.js); bin hlims-mcp -> src/index.js; deps: @modelcontextprotocol/sdk ^1.8.0 only
+# source: src/index.js 93 lines, README.md 88 lines
+
+## static (src/index.js)
+imports: Server, StdioServerTransport (server), Client, StreamableHTTPClientTransport (client) from @modelcontextprotocol/sdk
+const serverUrl = process.env.HLIMS_MCP_URL || process.argv[2];
+const token = process.env.HLIMS_MCP_TOKEN || process.argv[3];
+if (!serverUrl) { stderr "hlims-mcp: 缺少服务器地址" + usage; process.exit(1); }
+transportOpts.requestInit = { headers: { Authorization: `Bearer ${token}` } } (only if token)
+const httpTransport = new StreamableHTTPClientTransport(new URL(serverUrl), transportOpts);
+await remote.connect(httpTransport)  // top-level; catch -> stderr "hlims-mcp: 无法连接 <url> - <err>" + process.exit(1)
+const server = new Server({name:"hlims-mcp",version:"1.0.0"},{capabilities:{tools:{},resources:{}}});
+handlers: ListTools -> remote.listTools, CallTool -> remote.callTool, ListResources -> remote.listResources, ReadResource -> remote.readResource, ListResourceTemplates -> remote.listResourceTemplates
+await server.connect(new StdioServerTransport());
+SIGINT -> server.close(), remote.close(), exit 0
+(0 hits for .listen( / createServer / http.createServer / express / host / origin)
+
+## runtime probe (tmp/c267/probe.py)
+
+== A: no URL ==
+rc 1 | stderr: hlims-mcp: 缺少服务器地址 / 用法: hlims-mcp <url> [token] / HLIMS_MCP_URL=... HLIMS_MCP_TOKEN=... hlims-mcp
+
+== B: unreachable URL (http://127.0.0.1:9781/mcp) ==
+rc 1 | stderr: hlims-mcp: 无法连接 http://127.0.0.1:9781/mcp - fetch failed
+
+== C: fake Streamable HTTP remote at 127.0.0.1:9782/mcp (python; initialize/tools/list/resources answered as JSON, GET -> 405, notifications -> 202) ==
+env: HLIMS_MCP_URL=http://127.0.0.1:9782/mcp HLIMS_MCP_TOKEN=probe-token-xyz
+poll(None=alive) None
+ss listen/tcp/udp for pid: [0, 2, 0]
+local initialize resp: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{},"resources":{}},"serverInfo":{"name":"hlims-mcp","version":"1.0.0"}},"jsonrpc":"2.0","id":1}
+local tools/list resp: {"result":{"tools":[{"name":"hlims_ping","description":"fake","inputSchema":{"type":"object"}}]},"jsonrpc":"2.0","id":2}
+ss after traffic: [0, 2, 0]
+remote saw:
+  ('/mcp', 'Bearer probe-token-xyz', '{"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"hlims-mcp-proxy","version":"1.0.0"}},"jsonrpc":"2.0","id":0}')
+  ('/mcp', 'Bearer probe-token-xyz', '{"method":"notifications/initialized","jsonrpc":"2.0"}')
+  ('GET /mcp', 'Bearer probe-token-xyz', '')
+  ('/mcp', 'Bearer probe-token-xyz', '{"method":"tools/list","jsonrpc":"2.0","id":1}')
+rc after stdin close: 0
+stderr: (empty)
+
+ss -ltnpH | wc -l after probe: 19 (baseline)
+
+## verdict
+clean (probed): stdio-only proxy. No inbound listener (0 listen, 0 UDP); the 2 TCP entries are established outbound client connections to the configured remote.
+Refuses to start without a URL; exits rc 1 if the remote is unreachable. Optional token forwarded as Authorization: Bearer to the remote (outbound auth only).
+No repository field on npm -> no upstream channel; verdict clean -> no report.
+Not probed: a real HLIMS server (README default http://your-server:8020/mcp); real tool calls.

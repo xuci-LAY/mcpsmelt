@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1001,
-  "servers": 1000,
+  "total_rows": 1002,
+  "servers": 1001,
   "counts": {
-   "clean": 549,
+   "clean": 550,
    "findings": 40,
    "findings_medium": 19,
    "findings_low": 21,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50122882,
-  "weekly_downloads_median": 2819,
+  "weekly_downloads_sum_of_listed_rows": 50141492,
+  "weekly_downloads_median": 2820.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10029,6 +10029,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*1.0.9: `infimind` Ecommerce Generator MCP CLI (npm; MIT; **no `repository` field**; 103,079 B / 26 files; single runtime dep `dotenv`; bin `ecommerce-mcp` → `dist/cli.js`); stdio-only — hand-rolled newline JSON-RPC over `readline(process.stdin)` (not the MCP SDK), 0 hits for `.listen(`/`createServer`; refuses to start without `MCP_TOKEN` (rc 1); with a token + fake API: pid **0 listeners, 0 TCP, 0 UDP**; `initialize` → `ecommerce-generator-mcp` 1.0.9 (protocol 2025-06-18), `tools/list` 17 tools after one outbound `POST ${API_URL}/api/mcp/verify` (`{token}` in the JSON body); `tools/call get_user_credits` → `POST /api/mcp/credits` → 404 → `-32603`; closing stdin → rc 0 — see `findings/infimind-image-mcp-cli.transport.txt`*"
+  },
+  {
+   "server": "hlims-mcp",
+   "ecosystem": "npm",
+   "weekly_downloads": 18610,
+   "tools": null,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*1.0.0: HLIMS (硬件中心实验室信息管理系统) stdio proxy for a remote HLIMS MCP endpoint (npm; MIT; **no `repository` field**; 5,002 B / 3 files, `src/index.js` 93 lines; single dep `@modelcontextprotocol/sdk`; bin `hlims-mcp` → `src/index.js`); stdio-only — `Server` + `StdioServerTransport` locally, `Client` + `StreamableHTTPClientTransport` to `HLIMS_MCP_URL` (or `argv[2]`), 0 hits for `.listen(`/`createServer`; no URL → rc 1; unreachable remote → rc 1 `fetch failed`; with a fake Streamable HTTP remote: pid **0 listeners, 2 TCP (outbound client connections to the remote), 0 UDP**; `initialize` → `hlims-mcp` 1.0.0 (echoes protocol), remote saw `initialize` (protocol 2025-11-25, client `hlims-mcp-proxy` 1.0.0) + `notifications/initialized` + SSE `GET /mcp` + `tools/list`, all with `Authorization: Bearer <HLIMS_MCP_TOKEN>` (optional); `tools/list` proxied; stdin close → rc 0 — see `findings/hlims-mcp.transport.txt`*"
   }
  ]
 }

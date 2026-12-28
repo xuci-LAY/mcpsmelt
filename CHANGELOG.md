@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-29
+- New note: [NOTES/hlims-mcp-stdio-http-proxy.md](NOTES/hlims-mcp-stdio-http-proxy.md) (with [中文](NOTES/hlims-mcp-stdio-http-proxy.zh-CN.md)) — `hlims-mcp` 1.0.0 (npm; 18,610/week; no `repository` field): 93-line stdio↔Streamable HTTP proxy; 0 listeners / 0 UDP for its pid (2 outbound TCP to the configured remote); no URL → rc 1; optional `HLIMS_MCP_TOKEN` forwarded as `Authorization: Bearer`; clean (probed).
+- Ledger: new row `hlims-mcp` (18,610/week, — tools, clean (probed)) — servers 1000 -> 1001, rows 1001 -> 1002, clean 549 -> 550, transport surface 91 -> 92 (clean 52 -> 53).
 - New note: [NOTES/infimind-image-mcp-cli-stdio-only-mcp-token.md](NOTES/infimind-image-mcp-cli-stdio-only-mcp-token.md) (with [中文](NOTES/infimind-image-mcp-cli-stdio-only-mcp-token.zh-CN.md)) — `@infimind/image-mcp-cli` 1.0.9 (npm; 51,555/week; no `repository` field): stdio-only MCP CLI speaking newline JSON-RPC over `readline`; 0 listeners / 0 TCP / 0 UDP for its pid; refuses to start without `MCP_TOKEN` (rc 1); every method except `initialize` verified by `POST ${API_URL}/api/mcp/verify`; 17 tools; clean (probed).
 - Ledger: new row `@infimind/image-mcp-cli` (51,555/week, 17 tools, clean (probed)) — servers 999 -> 1000, rows 1000 -> 1001, clean 548 -> 549, transport surface 90 -> 91 (clean 51 -> 52).
 

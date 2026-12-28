@@ -617,6 +617,13 @@ R = [
          cors="not applicable (stdio-only)",
          note="clean (probed): stdio-only MCP CLI (hand-rolled newline JSON-RPC over readline, not the MCP SDK); 17 tools; no `repository` field on npm so no upstream channel",
          evidence="findings/infimind-image-mcp-cli.transport.txt"),
+    dict(server="hlims-mcp", ecosystem="npm", version="1.0.0",
+         listen="none — stdio-only proxy; probed: 0 listeners, 0 UDP for its pid; 2 TCP entries are outbound client connections to the configured `HLIMS_MCP_URL`; no HTTP server in `src/index.js` (93 lines)",
+         auth="no inbound surface; optional `HLIMS_MCP_TOKEN` forwarded to the remote as `Authorization: Bearer`; will not start without a URL (rc 1) and exits rc 1 if the remote is unreachable; service `hlims-mcp` 1.0.0 echoes the requested protocol version",
+         host_origin_guard="not applicable (stdio-only)",
+         cors="not applicable (stdio-only)",
+         note="clean (probed): stdio MCP proxy in front of a remote HLIMS endpoint; proxies tools/resources verbatim; no `repository` field on npm so no upstream channel",
+         evidence="findings/hlims-mcp.transport.txt"),
 ]
 
 
