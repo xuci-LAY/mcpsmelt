@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 98,
+ "audited_servers": 99,
  "by_ledger_verdict": {
-  "finding": 22,
+  "finding": 23,
   "by_design": 10,
   "clean": 57,
   "needs_credentials": 8,
@@ -271,6 +271,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "medium",
    "weekly_downloads": 3470
+  },
+  {
+   "server": "@ardennguyen/zalo-mcp",
+   "ecosystem": "npm",
+   "version": "3.9.0",
+   "listen": "not probed (HTTP mode refuses to start without a logged-in Zalo account: [mcp] Account selection failed: No active account); source: stdio default, opt-in --http <port>, --host default 127.0.0.1, --host 0.0.0.0 accepted with no refusal or warning",
+   "auth": "optional (source): bearer middleware `if (!authOn()) return next()` when no static token, named API key or OAuth is configured (mcp-http-transport.js L95/L339); /mcp then runs as credential open (L436); only an empty --auth is refused at startup",
+   "host_origin_guard": "none (source): no Origin or Host check before the MCP route; toNodeHandler(mcpHandler) gets no allow-list (L427) and @modelcontextprotocol/server 2.6.0 DNS-rebinding protection defaults off",
+   "cors": "source: Access-Control-Allow-Origin: * on every response (L175), allow-headers include Authorization, Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version, every OPTIONS -> 204 (L156-183)",
+   "note": "finding (low): source-read only, not dynamically probed; with --http and no token the loopback /mcp is unauthenticated while wildcard CORS + 204 preflight lets any web page call it cross-origin; issue ardennguyen/zalo-agent-cli#161",
+   "evidence": "findings/zalo-mcp.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 2612
   },
   {
    "server": "cls-mcp-server",

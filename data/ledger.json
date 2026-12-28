@@ -1,13 +1,13 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1008,
-  "servers": 1007,
+  "total_rows": 1009,
+  "servers": 1008,
   "counts": {
    "clean": 554,
-   "findings": 42,
+   "findings": 43,
    "findings_medium": 21,
-   "findings_low": 21,
+   "findings_low": 22,
    "by_design": 32,
    "untested": 379,
    "needs_credentials": 177,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50432528,
-  "weekly_downloads_median": 2832.5,
+  "weekly_downloads_sum_of_listed_rows": 50435140,
+  "weekly_downloads_median": 2828,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10099,6 +10099,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*1.0.1: Apidog MCP client (npm; ISC; **no `repository` field**, no homepage; 3 files / 1,797,435 B, single bundled `lib/index.js` 1,794,734 B; 1.0.1 published 2026-12-17); stdio default opens nothing; opt-in `--sse[=addr]` starts Express with defaults `host = \"127.0.0.1\"`, `port = 3001` (`pY()` parses `host:port`; `--host`/`MCP_SERVER_HOST` override); every `/sse` and `/messages` request needs a token from `Authorization: Bearer`, `x-mcp-token` or `?token=` compared with `crypto.timingSafeEqual`; `--sse-token`/`MCP_SSE_TOKEN` unset -> random 64-hex token generated and printed at startup; probed `--sse=127.0.0.1:7342` -> `ss` `127.0.0.1:7342`; no token / wrong Bearer / wrong `x-mcp-token` / `Host: evil.example` -> 401 `{\"error\":\"Unauthorized: a valid SSE token is required.\"}`; `POST /messages` no auth -> 401; `POST /messages?sessionId=abc` + `Origin: http://evil.example` -> 401; `GET /sse?token=<generated>` + `Origin: http://evil.example` -> 200 `text/event-stream` (`event: endpoint` -> `/messages?sessionId=<uuid>`), no ACAO; `--sse=0.0.0.0:7344` -> `0.0.0.0:7344` with no warning, token still mandatory (401 without / 200 with); fixed `--sse-token=secret123` -> 401 without, 200 with `?token=` or Bearer; `Host`/`Origin` not validated but no unauthenticated access and no CORS header; clean (probed), no repository -> nothing to report"
+  },
+  {
+   "server": "@ardennguyen/zalo-mcp",
+   "ecosystem": "npm",
+   "weekly_downloads": 2612,
+   "tools": null,
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*3.9.0: Zalo messaging MCP wrapper (npm; CC-BY-NC-SA-4.0; repo `ardennguyen/zalo-mcp`, active; 10 files; bin `zalo-mcp` → `mcp-server.js`, a spawn wrapper for engine `@ardennguyen/zalo-agent-cli` 4.9.0, 3,367/week, repo `ardennguyen/zalo-agent-cli`, no SECURITY.md); **source-read only, not dynamically probed** — `mcp start --http 7341` refuses to start without a logged-in Zalo account (`[mcp] Account selection failed: No active account. Please login first.`), nothing listening; engine 4.9.0 `src/mcp/mcp-http-transport.js` (blob `ff05bcd9…`): stdio default; opt-in `--http <port>` (`--host` default `127.0.0.1`; `--host 0.0.0.0` accepted with no refusal or warning; only an empty `--auth \"\"` is refused); auth is optional — `authOn()` is true only with a static token, a named API key or OAuth (L95) and the bearer middleware is `if (!authOn()) return next();` (L339), so `/mcp` runs as `credential: open` (L436); the first middleware sets `Access-Control-Allow-Origin: *`, `Access-Control-Allow-Headers: Authorization, Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version, X-File-Name`, `Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS` and answers every `OPTIONS` with `204` (L156–183) with no Origin/Host check; `toNodeHandler(mcpHandler, {onerror})` (L427) gets no Host/Origin allow-list and `@modelcontextprotocol/server` 2.6.0's DNS-rebinding protection defaults off (`enableDnsRebindingProtection ?? false`); so with `--http` and no token any web page can preflight `http://127.0.0.1:<port>/mcp`, call `tools/list`/`tools/call` and read the replies against the logged-in Zalo account; docs show `mcp start --http 3847` as the normal HTTP switch with the token as a separate setting (docs/deployment.md warns Never bind 0.0.0.0 without --auth; docs/configuration.md notes both that with no token the server serves anyone who can reach it and the `Access-Control-Allow-Origin: *`); issue ardennguyen/zalo-agent-cli#161 — see `findings/zalo-mcp.transport.txt`*"
   }
  ]
 }

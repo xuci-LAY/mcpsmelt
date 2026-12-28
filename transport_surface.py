@@ -666,6 +666,13 @@ R = [
          cors="none (no Access-Control-Allow-Origin on /sse; no CORS headers observed)",
          note="clean (probed): Apidog MCP client; stdio default; opt-in Express SSE server; mandatory timing-safe token (random if unset); Host/Origin not validated but every route 401 without token; --sse=0.0.0.0:<port> binds all interfaces without warning; no repository field, nothing to report",
          evidence="findings/apidog-mcp-server.transport.txt"),
+    dict(server="@ardennguyen/zalo-mcp", ecosystem="npm", version="3.9.0",
+         listen="not probed (HTTP mode refuses to start without a logged-in Zalo account: [mcp] Account selection failed: No active account); source: stdio default, opt-in --http <port>, --host default 127.0.0.1, --host 0.0.0.0 accepted with no refusal or warning",
+         auth="optional (source): bearer middleware `if (!authOn()) return next()` when no static token, named API key or OAuth is configured (mcp-http-transport.js L95/L339); /mcp then runs as credential open (L436); only an empty --auth is refused at startup",
+         host_origin_guard="none (source): no Origin or Host check before the MCP route; toNodeHandler(mcpHandler) gets no allow-list (L427) and @modelcontextprotocol/server 2.6.0 DNS-rebinding protection defaults off",
+         cors="source: Access-Control-Allow-Origin: * on every response (L175), allow-headers include Authorization, Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version, every OPTIONS -> 204 (L156-183)",
+         note="finding (low): source-read only, not dynamically probed; with --http and no token the loopback /mcp is unauthenticated while wildcard CORS + 204 preflight lets any web page call it cross-origin; issue ardennguyen/zalo-agent-cli#161",
+         evidence="findings/zalo-mcp.transport.txt"),
 ]
 
 

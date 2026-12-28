@@ -1,0 +1,45 @@
+### date
+2026-12-29 (shift 279, VM linux, node 22.24.0, npm 10.9.9, isolated HOME=/tmp/c279/inst/home, proxy env unset)
+### target
+@ardennguyen/zalo-mcp 3.9.0 (npm; last-week 2,612, 2026-12-21..27; CC-BY-NC-SA-4.0; repo github.com/ardennguyen/zalo-mcp, active, no SECURITY.md, docs/security only in the engine repo)
+  wrapper: bin `zalo-mcp` -> mcp-server.js (10 files, 3.3 KB tgz) spawns the engine
+engine: @ardennguyen/zalo-agent-cli 4.9.0 (npm; last-week 3,367; repo github.com/ardennguyen/zalo-agent-cli, pushed 2026-12-28T23:07Z, no SECURITY.md, docs/security.md exists)
+  deps: @modelcontextprotocol/server ^2.6.0 (installed 2.6.0), @modelcontextprotocol/node ^2.1.3
+### what was tried (dynamic: blocked)
+HOME=/tmp/c279/inst/home node node_modules/@ardennguyen/zalo-agent-cli/dist/index.js mcp start --http 7341 --host 127.0.0.1
+  -> `[mcp] Account selection failed: No active account. Please login first. You can also pass --account <ID>.`
+  -> no listener on 7341 (ss); HTTP mode needs a logged-in Zalo account (QR/phone) so the /mcp behaviour below was NOT captured live.
+  (wrapper `mcp-server.js` passes --http/--auth/--host through to the engine; default transport is stdio.)
+### source trace (engine 4.9.0, main; src/mcp/mcp-http-transport.js, blob ff05bcd9246eecddb224d263b4c24d53e7a8f9c6, 30,798 B)
+L84  export function createHTTPServer(registerToolsFn, deps, port, authToken, host = "127.0.0.1", tls = null, oauth = null)
+L91  const authEnabled = Boolean(authToken) || oauthCheck.enabled;
+L95  const authOn = () => authEnabled || apiKeys.any() || Boolean(oauthServer?.requiresAuth());
+L156 // CORS headers for browser-based MCP clients and OAuth discovery
+L175 res.setHeader("Access-Control-Allow-Origin", "*");
+L176-179 Access-Control-Allow-Headers: Authorization, Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version, X-File-Name
+L180 Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS
+L181 Access-Control-Expose-Headers: WWW-Authenticate, Mcp-Session-Id
+L182 if (req.method === "OPTIONS") { return res.status(204).end(); }
+     (this is the first middleware; it never inspects Origin or Host; no other Origin/Host check exists before the MCP route)
+L339 if (!authOn()) return next();      (bearer middleware is a no-op when no static token, no named API key and no OAuth is configured)
+L427 const serveMcp = toNodeHandler(mcpHandler, { onerror: ... });   (no Host/Origin allow-list passed)
+L436 req.auth?.extra?.credential ? req.auth.extra : { credential: "open" }   (caller without credential = "open")
+### startup options (engine dist/index.js)
+host = n.host || on("ZALO_MCP_HOST") || config.host || "127.0.0.1"
+mcp start --http <port>        -> HTTP mode on 127.0.0.1:<port> by default; --host <addr> overrides; `--host 0.0.0.0` accepted with no refusal and no warning
+--auth <token> | ZALO_MCP_AUTH_TOKEN -> optional; only an explicitly empty `--auth ""` is refused ("--auth was given an empty token. Refusing to start...")
+OAuth off unless a client is configured or dynamic registration is on (--auth alone never turns it on)
+### SDK (installed @modelcontextprotocol/server 2.6.0)
+createMcpHandler(factory, options) reads {legacy, onerror, responseMode, logger, maxRequestBodySize, bus, ...}; no allowedHosts / allowedOrigins option.
+StreamableHTTPServerTransport: `this._enableDnsRebindingProtection = options.enableDnsRebindingProtection ?? false;` -> Host/Origin validation is off unless explicitly enabled; the engine does not enable it.
+### docs in the engine repo
+README.md / docs/deployment.md show `mcp start --http 3847` as the normal HTTP switch, with the token as a separate setting (ZALO_MCP_AUTH_TOKEN recommended over --auth).
+docs/deployment.md L761: "Never bind 0.0.0.0 without --auth" (documented warning only, not enforced).
+docs/configuration.md L1296: "The server answers most origins with Access-Control-Allow-Origin: * ... strip or replace the header at the proxy if browsers should not call it."
+docs/configuration.md L1378: token row: "with none, the server serves anyone who can reach it, and says so only in the log".
+### expected consequence (from source, not captured)
+With `--http <port>` and no token: OPTIONS /mcp from Origin https://evil.example -> 204 + ACAO *; POST /mcp (Content-Type: application/json, Accept: application/json, text/event-stream) with Origin https://evil.example -> accepted as credential "open", response readable cross-origin -> tools/list, tools/call against the logged-in Zalo account (read chats, send messages). Loopback bind does not stop a browser page from reaching 127.0.0.1.
+### upstream
+ardennguyen/zalo-agent-cli has no SECURITY.md -> public issue filed 2026-12-29: https://github.com/ardennguyen/zalo-agent-cli/issues/161
+  (`mcp start --http` without a token: loopback server sends `Access-Control-Allow-Origin: *`, so any website can call `/mcp`)
+  body notes it is a source trace, not a live capture, and suggests: require a credential for --http (or explicit opt-in) / non-loopback --host; gate wildcard CORS + 204 preflight on an Origin allow-list; pass a Host/Origin allow-list to the SDK.
