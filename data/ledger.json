@@ -1,12 +1,12 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1006,
-  "servers": 1005,
+  "total_rows": 1007,
+  "servers": 1006,
   "counts": {
    "clean": 553,
-   "findings": 41,
-   "findings_medium": 20,
+   "findings": 42,
+   "findings_medium": 21,
    "findings_low": 21,
    "by_design": 32,
    "untested": 379,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50422035,
-  "weekly_downloads_median": 2832.5,
+  "weekly_downloads_sum_of_listed_rows": 50430157,
+  "weekly_downloads_median": 2837,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10079,6 +10079,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*1.2.0: Vanta's compliance MCP server (npm; MIT; repo `VantaInc/vanta-mcp-server`, 62 stars, 0 open issues, pushed 2026-06-17, **archived**, SECURITY.md -> security@vanta.com; 122,800 B / 31 files; bin `vanta-mcp-server` → `build/index.js`; deps `@modelcontextprotocol/sdk` ^1.6.0 + zod); stdio-only — one `StdioServerTransport`, 0 hits for `createServer`/`.listen(`/`express`/`WebSocket` in `build/`; outbound HTTPS to hard-coded https://api.vanta.com only (client_credentials token at startup, `Authorization: Bearer` + `x-vanta-is-mcp: true` per call); probed: `ss -ltnpH` 19 before / 19 after, no `VANTA_ENV_FILE` → rc 1, dummy `client_id`/`client_secret` → OAuth 401 rc 1 (fails closed before stdio); 45 tools defined, hard-coded allow-list registers 14 (31 skipped); `VANTA_MCP_ENABLED_TOOLS` printed but never read; serverInfo says 1.1.0 — see `findings/vanta-mcp-server.transport.txt`*"
+  },
+  {
+   "server": "vite-plugin-mcp",
+   "ecosystem": "npm",
+   "weekly_downloads": 8122,
+   "tools": 2,
+   "verdict": "finding",
+   "severity": "medium",
+   "verdict_raw": "**finding (medium)**",
+   "note": "*0.3.2: Vite plugin that mounts an MCP server on the Vite dev server (npm; MIT; repo `antfu/nuxt-mcp-dev`, 915 stars, no SECURITY.md; 6 files, dist 8 KB; peer dep vite >=6); probed with vite 8.4.6 + @modelcontextprotocol/sdk 1.32.3 + node v22.24.0: default listener `127.0.0.1:7341` only; `/__mcp/sse` + `POST /__mcp/messages?sessionId=`; single client works (`initialize` -> serverInfo vite 0.3.2, `tools/list` 2 tools: get-vite-config, get-vite-module-info); Vite host guard blocks foreign Host (403) but `Origin: http://evil.example` -> 200 text/event-stream with no ACAO; `setupRoutes` shares one `McpServer` across all SSE connections and `await server.connect()` on a second concurrent SSE client throws `Already connected to a transport` (sdk protocol.js:221) as an unhandled rejection -> Node 22 exits, dev server dies, port closes (reproduced 3/3); crash-DoS reachable from any web page via two EventSource connections to localhost; already described in open PR antfu/nuxt-mcp-dev#48 (unmerged, 0 comments) — commented with independent repro, no duplicate issue — see `findings/vite-plugin-mcp.transport.txt`*"
   }
  ]
 }

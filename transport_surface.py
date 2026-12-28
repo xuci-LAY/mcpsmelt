@@ -652,6 +652,13 @@ R = [
          cors="not applicable (stdio-only)",
          note="clean (probed): Vanta's stdio MCP server; 45 tools defined but a hard-coded allow-list registers 14 (31 skipped) and VANTA_MCP_ENABLED_TOOLS is printed but never read; serverInfo version 1.1.0 vs package 1.2.0; repo archived (last push 2026-06-17), SECURITY.md -> security@vanta.com, no defect reported",
          evidence="findings/vanta-mcp-server.transport.txt"),
+    dict(server="vite-plugin-mcp", ecosystem="npm", version="0.3.2",
+         listen="127.0.0.1:7341 (Vite dev server default localhost; probed with vite 8.4.6, node v22.24.0)",
+         auth="none — the plugin adds no authentication or session gate beyond the per-connection SSE sessionId; any local process or browser page can open /__mcp/sse",
+         host_origin_guard="no plugin check; inherits Vite hostValidationMiddleware: foreign Host -> 403 (allowedHosts default localhost + IP addresses); Origin is not checked: `Origin: http://evil.example` on GET /__mcp/sse -> 200 text/event-stream",
+         cors="no Access-Control-Allow-Origin header on SSE or root, only Vary: Origin (cross-origin reading blocked by the browser)",
+         note="finding (medium): Vite plugin mounting an MCP server on the Vite dev server; 2 read-only tools (get-vite-config, get-vite-module-info); single client works, but one shared McpServer across all SSE connections — a second concurrent GET /__mcp/sse throws `Already connected to a transport` in the async middleware and Node 22 exits, killing the dev server (reproduced 3/3); crash-DoS reachable from any web page via two EventSource connections to localhost; already described in open PR antfu/nuxt-mcp-dev#48, commented with independent repro, no duplicate issue",
+         evidence="findings/vite-plugin-mcp.transport.txt"),
 ]
 
 

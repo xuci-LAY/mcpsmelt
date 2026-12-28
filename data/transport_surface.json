@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 96,
+ "audited_servers": 97,
  "by_ledger_verdict": {
-  "finding": 21,
+  "finding": 22,
   "by_design": 10,
   "clean": 56,
   "needs_credentials": 8,
@@ -229,6 +229,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 8476
+  },
+  {
+   "server": "vite-plugin-mcp",
+   "ecosystem": "npm",
+   "version": "0.3.2",
+   "listen": "127.0.0.1:7341 (Vite dev server default localhost; probed with vite 8.4.6, node v22.24.0)",
+   "auth": "none — the plugin adds no authentication or session gate beyond the per-connection SSE sessionId; any local process or browser page can open /__mcp/sse",
+   "host_origin_guard": "no plugin check; inherits Vite hostValidationMiddleware: foreign Host -> 403 (allowedHosts default localhost + IP addresses); Origin is not checked: `Origin: http://evil.example` on GET /__mcp/sse -> 200 text/event-stream",
+   "cors": "no Access-Control-Allow-Origin header on SSE or root, only Vary: Origin (cross-origin reading blocked by the browser)",
+   "note": "finding (medium): Vite plugin mounting an MCP server on the Vite dev server; 2 read-only tools (get-vite-config, get-vite-module-info); single client works, but one shared McpServer across all SSE connections — a second concurrent GET /__mcp/sse throws `Already connected to a transport` in the async middleware and Node 22 exits, killing the dev server (reproduced 3/3); crash-DoS reachable from any web page via two EventSource connections to localhost; already described in open PR antfu/nuxt-mcp-dev#48, commented with independent repro, no duplicate issue",
+   "evidence": "findings/vite-plugin-mcp.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "medium",
+   "weekly_downloads": 8122
   },
   {
    "server": "outline-mcp-server",

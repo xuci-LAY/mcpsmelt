@@ -1,0 +1,75 @@
+vite-plugin-mcp 0.3.2 — transport surface probe
+=================================================
+Date: 2026-12-29 (Asia/Shanghai), vm linux, node v22.24.0, npm 10.9.9, proxies unset.
+Package: npm pack vite-plugin-mcp@0.3.2 (registry.npmjs.org), MIT, 8,122 downloads last week
+(2026-12-21..27, api.npmjs.org), 6 files, dist/index.mjs 6,183 B + dist/chunks/server.mjs 1,782 B.
+Repo: https://github.com/antfu/nuxt-mcp-dev (915 stars, pushed 2026-03-01, MIT, no SECURITY.md;
+monorepo: packages/vite-plugin-mcp + packages/nuxt-mcp).
+Test app (/tmp/c275/app): vite.config.js = defineConfig({ plugins: [ViteMcp()] }) with
+vite 8.4.6 (peer 'vite >=6.0.0'), @modelcontextprotocol/sdk 1.32.3, index.html "hi".
+`npx vite --port 7341 --strictPort` (no --host).
+
+Static (dist/index.mjs)
+-----------------------
+- setupRoutes(base, server, vite): one McpServer per Vite dev server (created in configureServer);
+  vite.middlewares.use(`${base}/sse`, async (req, res) => { const transport = new
+  SSEServerTransport(`${base}/messages`, res); transports.set(transport.sessionId, transport);
+  ...; await server.connect(transport); });
+  (dist/index.mjs:14-20)
+- vite.middlewares.use(`${base}/messages`, ...): POST only, requires ?sessionId=, looks up the
+  transport map, then transport.handlePostMessage(req, res). No Host/Origin/auth check in the
+  plugin itself; it inherits Vite's dev-server middlewares (hostValidationMiddleware then cors).
+- Two tools registered in dist/chunks/server.mjs: get-vite-config (root, resolve, plugin names,
+  environment names), get-vite-module-info (absolute filepath -> module graph records incl.
+  transformResult).
+- Auto-update of editor config files (.cursor/mcp.json, .vscode/mcp.json, windsurf, .mcp.json)
+  when present (updateConfig default "auto"), unrelated to transport.
+
+Runtime
+-------
+A. Default listener:  LISTEN 127.0.0.1:7341 (node pid) — loopback only; console prints
+   "MCP: Mcp server is running at http://localhost:7341/__mcp/sse".
+B. Host guard (Vite hostValidationMiddleware, allowedHosts default localhost + IP addresses):
+   GET /__mcp/sse with `Host: evil.example:7341` -> 403 "Blocked request. This host
+   ("evil.example") is not allowed."; `Host: evil.example` -> 403.
+   `Host: 192.168.1.5:7341` (IP literal) -> 200 (Vite allows IP hosts by default).
+C. Origin: GET /__mcp/sse with `Origin: http://evil.example` -> 200 text/event-stream,
+   headers: Vary: Origin, Content-Type: text/event-stream, no Access-Control-Allow-Origin.
+   Root `GET /` with evil Origin -> 200, no ACAO. (Vite sets Vary: Origin, reflects nothing here.)
+D. Single client handshake (SSE held open with curl -N):
+   GET /__mcp/sse -> 200, `event: endpoint` data: /__mcp/messages?sessionId=<uuid>
+   POST /__mcp/messages?sessionId=<uuid> initialize -> 202 Accepted; SSE receives
+   {"result":{"protocolVersion":"2024-11-05","capabilities":{"tools":{"listChanged":true}},
+   "serverInfo":{"name":"vite","version":"0.3.2"}},"jsonrpc":"2.0","id":1}
+   notifications/initialized -> 202; tools/list -> SSE receives tools
+   ["get-vite-config","get-vite-module-info"] (2 tools).
+   POST /__mcp/messages with no sessionId -> 400 Bad Request.
+E. Second concurrent SSE connection (first still open):
+   curl -m 2 http://127.0.0.1:7341/__mcp/sse -> curl: (52) Empty reply from server (http 000)
+   and the Vite dev server process exits (port 7341 no listener, process gone). stderr:
+
+   file:///tmp/c275/app/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/protocol.js:221
+               throw new Error('Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection.');
+                     ^
+
+   Error: Already connected to a transport. Call close() before connecting to a new transport, or use a separate Protocol instance per connection.
+       at Server.connect (.../protocol.js:221:19)
+       at McpServer.connect (.../server/mcp.js:98:34)
+       at file:///tmp/c275/app/node_modules/vite-plugin-mcp/dist/index.mjs:20:18
+       at hostValidationMiddleware (.../vite/dist/node/chunks/node.js:23093:3)
+       at cors (.../node.js:5739:5)
+
+   The async middleware rejects; Node 22 turns the unhandled rejection into a process exit
+   (10:09:41 first run, reproduced 3/3 across fresh servers: /tmp/c275/vite.log, vite2.log,
+   vite3.log).
+
+Not tested / out of scope: tools/call behaviour, --host 0.0.0.0 exposure, nuxt-mcp package.
+
+Upstream status
+---------------
+Open PR antfu/nuxt-mcp-dev#48 "fix: one mcp server per connection so concurrent clients work"
+(opened 2026-07-27 by maninak, open, mergeable clean, 3 files +166 -15, 0 comments, not merged
+as of 2026-12-29). Its body describes exactly this shared-server throw and says the rejection
+escapes as an unhandledRejection; the fix creates one McpServer per SSE connection. No separate
+issue found for the process-exit crash; no new issue filed (avoid duplicate).
+PR: https://github.com/antfu/nuxt-mcp-dev/pull/48
