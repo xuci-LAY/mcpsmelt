@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 998,
-  "servers": 997,
+  "total_rows": 999,
+  "servers": 998,
   "counts": {
-   "clean": 546,
+   "clean": 547,
    "findings": 40,
    "findings_medium": 19,
    "findings_low": 21,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50051797,
-  "weekly_downloads_median": 2817.0,
+  "weekly_downloads_sum_of_listed_rows": 50054559,
+  "weekly_downloads_median": 2815,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -9999,6 +9999,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*0.4.17: `alaarab/phren` knowledge layer (npm; MIT; 1,476 files, 6.68 MB tgz; `engines.node >=22.19.0`; bin `phren`; tarball `dist/` has `StdioServerTransport` only, 0 hits for Streamable/SSE HTTP transports); `phren <phrenPath>` / `phren mcp`: stdio-only — `ss -ltnpH` and `ss -tanpH` for its pid show **0 listeners, 0 TCP sockets**; `initialize` echoes 2025-06-18, `tools/list` 9 tools in the default `core` profile (by client name: `claude-code`/`codex` -> 4 lean, `cursor`/unknown -> 9; `PHREN_MCP_PROFILE=full` -> 68, `=small` -> 2; npm text says 81); unknown tool -> `isError:true` `-32602`; optional `phren web-ui` binds `127.0.0.1` only, 401 without the per-run `?_auth=<uuid>` token (200 with it, nonce CSP); phone bridge uses a UNIX socket, LAN `pair` server is a separate code+approval flow; not in the socket table below as a finding source; see NOTES/phren-cli-stdio-only-web-ui-token.md; `SECURITY.md` requires private reports (clean, nothing sent)"
+  },
+  {
+   "server": "@pinepaper.studio/mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 2762,
+   "tools": 185,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*1.7.15: PinePaper Studio CLI + MCP server (npm; MIT; repo `pinepaper/mcp-server`, 9 stars; 1,463 files, 3.43 MB tgz, zero dependencies, node >=22.13.0; bin `pinepaper-mcp`; `dist/` has the package's own `StdioServerTransport` only, 0 hits for Streamable/SSE HTTP transports or any `--transport`/`--http`/`--port` flag); `pinepaper-mcp` (default): stdio-only — `ss -ltnpH`/`-tanpH`/`-lunpH` for its pid show **0 listeners, 0 TCP, 0 UDP**; `initialize` echoes 2025-06-18, `serverInfo` `pinepaper-mcp` `1.7.15+fc542af`; `tools/list` 5 tools in default `draw` toolkit (`PINEPAPER_TOOLKIT=full` -> 185, `minimal` -> 20, `core` -> 53; CLI text says 189); unknown tool -> normal result with `UNKNOWN_TOOL`; every HTTP server in the package is a loopback-literal ephemeral helper `listen(0, '127.0.0.1')` (draw editor server: 24-byte secret path + Host/Origin gate; pinned browser proxy: `checkUrl()` per target); no LAN pairing; see NOTES/pinepaper-mcp-server-stdio-only-loopback-helpers.md; `SECURITY.md` accepts only GitHub private vulnerability reporting (clean, nothing sent)"
   }
  ]
 }

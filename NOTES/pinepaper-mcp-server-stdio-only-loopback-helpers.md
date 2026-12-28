@@ -1,0 +1,26 @@
+# `@pinepaper.studio/mcp-server` 1.7.15: MCP is stdio-only, and every HTTP socket it opens is an ephemeral `127.0.0.1:0` helper (2,762/week)
+
+**Claim.** `@pinepaper.studio/mcp-server` 1.7.15 is the CLI + MCP server for PinePaper Studio from `pinepaper/mcp-server` (npm; MIT; 2,762 downloads in 2026-12-21..27; tarball 3,430,901 B / 1,463 files, unpacked 18 MB; no dependencies; `engines.node >=22.13.0`; bin `pinepaper-mcp` → `dist/cli.js`). Its MCP server speaks stdio only: while running, the process owns no listening socket and no TCP or UDP socket. The package's own HTTP helpers all bind `127.0.0.1:0` (IPv4 loopback, ephemeral port), and the only tool-driven network peer is a headless browser that reaches the hosted Studio. Verdict: **clean (probed)** — no issue (and `SECURITY.md` asks for private reports through GitHub private vulnerability reporting anyway).
+
+**What we ran (2026-12-28, node v22.24.0, vm linux, isolated `HOME=/tmp/c264/home`, `PINEPAPER_OFFLINE=1`, proxies unset, cwd `/tmp/c264`; tarball unpacked, no install step — the package has no dependencies).**
+
+| run | observed |
+|---|---|
+| static: whole `dist/` | `StdioServerTransport` in 9 files (15 hits), from the package's own `dist/mcp/stdio.js` (103 lines, "one JSON-RPC message per line", 10 MB line cap); **0** hits for `StreamableHTTPServerTransport` / `SSEServerTransport` / `.listen(` / `--transport` / `--http`; the only HTTP servers are `createLoopbackHttpServer` and `createPinnedBrowserProxy` in `dist/utils/safe-fetch.js`, both `server.listen(0, '127.0.0.1', …)` |
+| CLI `--help` / `--version` | `1.7.15`; "`pinepaper-mcp [options]` Start stdio MCP server (default)"; no HTTP/SSE transport option; toolkits draw 5 / minimal 20 / core 53 / full 185 / agent 182; "189 tools" in the CLI text |
+| A: `node dist/cli.js` (default) | alive after 3 s; `ss -ltnpH`, `ss -tanpH`, `ss -lunpH` for its pid: **0 listeners, 0 TCP, 0 UDP**; stderr "Server starting on stdio transport… / Waiting for tool calls…"; `initialize` echoes 2025-06-18, `serverInfo` `pinepaper-mcp` `1.7.15+fc542af`; `tools/list` **5** tools (`pinepaper_draw`, `pinepaper_set_toolkit`, `pinepaper_agent_batch_execute`, `pinepaper_agent_export`, `pinepaper_export_scene`); unknown tool → result with `success:false`, `error.code "UNKNOWN_TOOL"` (not a crash); stdin closed → rc 0, still 0 sockets; `ss` back to 19 baseline after exit |
+| B: `PINEPAPER_TOOLKIT` | default/draw → 5; `minimal` → 20; `core` → 53; `full` → **185**; 0 listeners in every run |
+
+**Why clean (probed).** There is no MCP transport socket: the SDK-style stdio transport is the only MCP transport in the package, so nothing is reachable from the LAN or from a browser. Every HTTP server in the package is started through `createLoopbackHttpServer` / `createPinnedBrowserProxy`, both literally `listen(0, '127.0.0.1')`:
+
+- **local Studio static server** (`dist/browser/local-studio.js`, only when `PINEPAPER_STUDIO_DIR` points at a built Studio directory): `127.0.0.1:0`, GET/HEAD only → 405 otherwise, path confined under the realpath'd root; no token.
+- **draw editor server** (`dist/draw/editor/server.js`): `127.0.0.1:0`, URL carries a 24-byte random secret (`/^\/([\w-]{32})\/…/`), checks `Host` equals its own origin and, for POST, `Origin` equals its own origin (403 otherwise), nonce CSP on the page.
+- **pinned browser proxy** (`createPinnedBrowserProxy`, for headless Puppeteer page isolation): `127.0.0.1:0`; resolves and validates every target through `checkUrl()` and connects to the literal validated IP (refuses loopback/private/metadata targets; a 403 `x-pinepaper-blocked` on refusal).
+- **LAN pairing / desktop discovery**: none in this package — `dist/browser/local-studio.js` only *reads* a desktop discovery file (`127.0.0.1` or `[::1]` only, token ≥16 chars) and health-checks it; nothing listens for peers.
+- `dist/browser/bridge.js` is a **browser-side** `postMessage` handler, not a server: `allowedOrigins` is required, wildcards/empty rejected, exact-origin match only.
+
+**Notes, not findings.** ① The local Studio static server implies the caller runs it, and replies to any request that reaches `127.0.0.1:<random>` regardless of `Host` header; it is read-only static files under one directory and the port is ephemeral (not probed dynamically). ② CLI text says "189 tools"; the largest toolkit (`full`) advertised 185 (185/53/20/5 by `PINEPAPER_TOOLKIT`). ③ Not probed: any tool call's real browser/Studio behaviour (which needs headless Chrome and outbound HTTPS to pinepaper.studio), `PINEPAPER_STUDIO_DIR` static server, `PINEPAPER_BROWSER_WS` daemon reuse.
+
+**Upstream.** No report: verdict clean. `SECURITY.md` accepts reports only through GitHub private vulnerability reporting (`/security/advisories/new`) and forbids public issues/PRs/discussions. No issue opened.
+
+**Evidence.** `findings/pinepaper-mcp-server.transport.txt`; probe scripts `/tmp/c264/probe.py`, `/tmp/c264/probe2.py` (ephemeral); `transport_surface.py` entry `@pinepaper.studio/mcp-server` (clean, note only).

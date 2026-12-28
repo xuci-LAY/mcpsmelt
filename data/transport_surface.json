@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 88,
+ "audited_servers": 89,
  "by_ledger_verdict": {
   "finding": 20,
   "by_design": 10,
-  "clean": 49,
+  "clean": 50,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1060,6 +1060,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 4230
+  },
+  {
+   "server": "@pinepaper.studio/mcp-server",
+   "ecosystem": "npm",
+   "version": "1.7.15",
+   "listen": "none for MCP — stdio-only; probed: pid of the running server owns 0 listening sockets (`ss -ltnpH`), 0 TCP (`ss -tanpH`) and 0 UDP (`ss -lunpH`) sockets; no Streamable/SSE HTTP transport in `dist/`; every HTTP server the package can start goes through `listen(0, '127.0.0.1')` (local Studio static server, draw editor server, pinned browser proxy)",
+   "auth": "none for MCP (stdio only); draw editor helper: 24-byte random secret in the URL path + `Host` must equal its own origin (403), POST requires `Origin` equal to own origin (403); local Studio static helper and pinned browser proxy: loopback ephemeral, no token (the proxy validates every target via `checkUrl()` and refuses private/loopback/metadata with 403)",
+   "host_origin_guard": "not applicable to the MCP surface (no socket); draw editor helper checks `http://${req.host}` and `Origin` against its own origin",
+   "cors": "not applicable to the MCP surface (stdio); no CORS headers on the loopback helpers",
+   "note": "clean (probed): stdio-only MCP server — nothing listens, nothing to reach from LAN or a browser; only HTTP listeners observed in source are loopback-literal ephemeral helpers; tools/list 5 in default draw toolkit (PINEPAPER_TOOLKIT=full 185, minimal 20, core 53; CLI text says 189); unknown tool -> normal result with UNKNOWN_TOOL; `SECURITY.md` accepts only GitHub private vulnerability reporting (nothing sent); not probed: real tool calls (headless Chrome), PINEPAPER_STUDIO_DIR server",
+   "evidence": "findings/pinepaper-mcp-server.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 2762
   },
   {
    "server": "mcp-teams",

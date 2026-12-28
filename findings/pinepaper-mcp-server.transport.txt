@@ -1,0 +1,100 @@
+@pinepaper.studio/mcp-server 1.7.15 — transport surface probe
+================================================================
+Package : @pinepaper.studio/mcp-server 1.7.15 (npm; MIT; repo github.com/pinepaper/mcp-server;
+          homepage https://pinepaper.studio; 9 stars, 0 open issues, pushed
+          2026-12-28T13:45:50Z; tarball 3,430,901 bytes, 1,463 files, unpacked 18M;
+          dist.unpackedSize 14,501,263; engines node >=22.13.0; bin pinepaper-mcp -> dist/cli.js;
+          "type": "module"; NO dependencies, no install step needed)
+Published: 2026-12-27T10:05:20Z (npm registry; package created 2025-12-08)
+Weekly  : 2,762 downloads (api.npmjs.org, 2026-12-21..2026-12-27)
+mcpName : io.github.pinepaper/mcp-server
+Desc    : "CLI & MCP Server for PinePaper Studio — Create, preview, and render animated vector
+          graphics and MP4/SVG videos with AI agents"
+SECURITY: SECURITY.md present -> report only through GitHub private vulnerability reporting
+          (https://github.com/pinepaper/mcp-server/security/advisories/new); "Please don't open
+          a public issue, pull request or discussion for a security problem."
+          Scope text: the package is an MCP server that runs on your machine and drives
+          PinePaper Studio in a browser page; executing JS in the studio page is the design.
+
+STATIC (dist/ unpacked, 1463 files)
+------------------------------------
+- MCP transports: StdioServerTransport only — 9 files / 15 hits, all the package's own
+  dist/mcp/stdio.js (103 lines: "one JSON-RPC message per line, in and out... The SDK's
+  StdioServerTransport (1.32.1), rule for rule"; 10 MB line cap).
+  Instantiations: dist/index.js:681 (createServer), dist/cli.js:102 (serve default),
+  dist/server/index.js:19 (createMcpServer({ transport: new StdioServerTransport() })).
+- StreamableHTTPServerTransport: 0 hits. SSEServerTransport: 0 hits.
+- ".listen(" : 0 hits spelled that way; all listening goes through safe-fetch helpers:
+  dist/utils/safe-fetch.js:631  createLoopbackHttpServer -> server.listen(0, '127.0.0.1', ...)
+  dist/utils/safe-fetch.js:948  createPinnedBrowserProxy -> server.listen(0, '127.0.0.1', ...)
+  createLoopbackHttpServer doc: "Bind an HTTP server strictly on IPv4 loopback (127.0.0.1:0)."
+- CLI flags (dist/cli.js --help): no --transport/--http/--port/--host anywhere in dist.
+  Toolkits: draw 5 (default), minimal 20, core 53, full 185, agent 182, plus diagram/map/font/
+  lane/edit/starter; help text says "all 189 tools".
+  Env: PINEPAPER_TOOLKIT, PINEPAPER_VERBOSITY, PINEPAPER_EXECUTION_MODE ('puppeteer' default,
+  'code'), PINEPAPER_STUDIO_URL (default https://pinepaper.studio), PINEPAPER_STUDIO_DIR
+  (local built Studio "served on 127.0.0.1 for this session"), PINEPAPER_OFFLINE,
+  PINEPAPER_SHOW_CLOUD_TOOLS, PINEPAPER_API_KEY, etc.
+- Callers of createLoopbackHttpServer:
+  * dist/browser/local-studio.js:251 startLocalStudioServer(dir) — only with
+    PINEPAPER_STUDIO_DIR; GET/HEAD only (else 405), path through safeResolveAsset() under the
+    realpath'd root; no token; no Host/Origin check (loopback ephemeral port).
+  * dist/draw/editor/server.js:81 startEditor — secret = randomBytes(24).toString('base64url')
+    in URL (/^\/([\w-]{32})\/([\w-]*)$/), checks `http://${req.host}` === own (403) and for
+    non-GET requires method POST with Origin === own (403); page CSP with nonce.
+- createPinnedBrowserProxy (dist/browser/puppeteer-controller.js:1029) — local validating
+  HTTP/CONNECT proxy on 127.0.0.1:0 for the headless browser; every request goes through
+  checkUrl() then connects to the validated literal IP; refusals get 403 + x-pinepaper-blocked.
+- dist/browser/bridge.js PinePaperStudioHandler — browser-side postMessage handler, not a
+  server: allowedOrigins required (non-empty strings, no '*'), exact-origin match only.
+- Desktop discovery read (dist/browser/local-studio.js): accepts only 127.0.0.1 / [::1] with
+  token >= 16 chars, health-checked at /__pp_health with X-PinePaper-Token. No listener.
+
+RUN A (2026-12-28, node v22.24.0 at /opt/fnm/node-versions/v22.24.0/installation/bin/node,
+       vm linux, isolated HOME=/tmp/c264/home, PINEPAPER_OFFLINE=1, proxies unset,
+       cwd /tmp/c264; node dist/cli.js = default stdio serve; stderr /tmp/c264/A.stderr.log)
+  pid alive after 3 s. ss -ltnpH for pid: 0. ss -tanpH for pid: 0. ss -lunpH for pid: 0.
+  initialize (protocolVersion 2025-06-18, clientInfo "assay-probe" 0.1):
+    protocolVersion 2025-06-18
+    capabilities: tools.listChanged true, resources {}, prompts {}, logging {}, tasks
+      {list:{}, cancel:{}, requests:{tools:{call:{}}}},
+      experimental: io.modelcontextprotocol/skills 2026-07-28
+    serverInfo: name pinepaper-mcp, version "1.7.15+fc542af"
+  tools/list: 5 tools — pinepaper_draw, pinepaper_set_toolkit, pinepaper_agent_batch_execute,
+    pinepaper_agent_export, pinepaper_export_scene
+  tools/call no_such_tool: normal JSON-RPC result (no crash), content text contains
+    {"success":false,"error":{"code":"UNKNOWN_TOOL","message":"Unknown tool: no_such_tool",
+     "details":{"availableTools":["pinepaper_create_item", ...]}}}
+  after tools: still 0 listeners, 0 TCP, 0 UDP.
+  stdin closed -> exit rc 0; stderr: "Server starting on stdio transport... / Server connected
+    and ready / Agent Mode (Enforced): Headless browser ... / Waiting for tool calls... /
+    [client] assay-probe 0.1 -> toolkit=draw / The client has gone: closing the browser and
+    exiting." (browser is lazily created; nothing was listening at any point)
+  after exit: ss -ltnpH 19 (baseline) — unchanged.
+
+RUN B (PINEPAPER_TOOLKIT env, same setup, 2.5 s after spawn)
+  default -> 5 tools, 0 listeners for pid
+  full    -> 185 tools, 0 listeners (first: pinepaper_set_background_color, pinepaper_set_canvas_size,
+             pinepaper_get_canvas_size, pinepaper_clear_canvas, pinepaper_refresh_page,
+             pinepaper_create_item, pinepaper_modify_item, pinepaper_delete_item, ...)
+  minimal -> 20 tools, 0 listeners (pinepaper_set_background_color ... pinepaper_browser_connect,
+             pinepaper_browser_disconnect, pinepaper_browser_screenshot, pinepaper_browser_status,
+             pinepaper_agent_start_job, ...)
+  core    -> 53 tools, 0 listeners
+  after all runs: ss -ltnpH 19.
+
+VERDICT: clean (probed)
+  The MCP surface is stdio only: no socket exists for an MCP client other than the pipe. The
+  only HTTP listeners the package can open are loopback-literal ephemeral helpers
+  (127.0.0.1:0), and the draw editor helper is additionally secret-path + Host/Origin gated.
+  SECURITY.md requires private reports via GitHub advisories; nothing to report.
+
+NOT TESTED / NOTES (not findings)
+  - Any real tool call (needs headless Chrome + outbound HTTPS to pinepaper.studio; the
+    package would spawn a browser and the pinned proxy; not exercised here).
+  - PINEPAPER_STUDIO_DIR local Studio static server (source: 127.0.0.1:0, GET/HEAD only, no
+    Host check, read-only under one directory; not exercised dynamically).
+  - PINEPAPER_BROWSER_WS / PINEPAPER_AUTO_DAEMON browser daemon reuse, PINEPAPER_ALLOW_* flags.
+  - CLI text says "189 tools"; largest toolkit (full) advertises 185.
+  - SECURITY.md: no public issue/PR/discussion; verdict is clean so nothing was sent and no
+    issue was opened.

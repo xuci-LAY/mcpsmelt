@@ -596,6 +596,13 @@ R = [
          cors="not applicable to the MCP surface (stdio); web-ui unauthenticated requests are 401 before any CORS header is reached",
          note="clean (probed): stdio-only MCP server — nothing listens, nothing to reach from LAN or a browser; only auxiliary HTTP listener observed (`web-ui`) is loopback-literal and token-gated (401 without `?_auth`, CSP with nonce on 200); tools/list 9 in the default core profile (4 lean for claude-code/codex, 68 with PHREN_MCP_PROFILE=full, 2 small); npm text says 81 tools; unknown tool -> isError -32602; `SECURITY.md` requires private reports (nothing sent); not probed: tool behaviour, web-ui mutations/CSRF, LAN `pair` flow",
          evidence="findings/phren-cli.transport.txt"),
+    dict(server="@pinepaper.studio/mcp-server", ecosystem="npm", version="1.7.15",
+         listen="none for MCP — stdio-only; probed: pid of the running server owns 0 listening sockets (`ss -ltnpH`), 0 TCP (`ss -tanpH`) and 0 UDP (`ss -lunpH`) sockets; no Streamable/SSE HTTP transport in `dist/`; every HTTP server the package can start goes through `listen(0, '127.0.0.1')` (local Studio static server, draw editor server, pinned browser proxy)",
+         auth="none for MCP (stdio only); draw editor helper: 24-byte random secret in the URL path + `Host` must equal its own origin (403), POST requires `Origin` equal to own origin (403); local Studio static helper and pinned browser proxy: loopback ephemeral, no token (the proxy validates every target via `checkUrl()` and refuses private/loopback/metadata with 403)",
+         host_origin_guard="not applicable to the MCP surface (no socket); draw editor helper checks `http://${req.host}` and `Origin` against its own origin",
+         cors="not applicable to the MCP surface (stdio); no CORS headers on the loopback helpers",
+         note="clean (probed): stdio-only MCP server — nothing listens, nothing to reach from LAN or a browser; only HTTP listeners observed in source are loopback-literal ephemeral helpers; tools/list 5 in default draw toolkit (PINEPAPER_TOOLKIT=full 185, minimal 20, core 53; CLI text says 189); unknown tool -> normal result with UNKNOWN_TOOL; `SECURITY.md` accepts only GitHub private vulnerability reporting (nothing sent); not probed: real tool calls (headless Chrome), PINEPAPER_STUDIO_DIR server",
+         evidence="findings/pinepaper-mcp-server.transport.txt"),
 ]
 
 
