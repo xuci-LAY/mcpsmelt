@@ -659,6 +659,13 @@ R = [
          cors="no Access-Control-Allow-Origin header on SSE or root, only Vary: Origin (cross-origin reading blocked by the browser)",
          note="finding (medium): Vite plugin mounting an MCP server on the Vite dev server; 2 read-only tools (get-vite-config, get-vite-module-info); single client works, but one shared McpServer across all SSE connections — a second concurrent GET /__mcp/sse throws `Already connected to a transport` in the async middleware and Node 22 exits, killing the dev server (reproduced 3/3); crash-DoS reachable from any web page via two EventSource connections to localhost; already described in open PR antfu/nuxt-mcp-dev#48, commented with independent repro, no duplicate issue",
          evidence="findings/vite-plugin-mcp.transport.txt"),
+    dict(server="apidog-mcp-server", ecosystem="npm", version="1.0.1",
+         listen="127.0.0.1:7342 (probed; defaults 127.0.0.1:3001) — opt-in --sse[=addr] only; stdio default opens nothing; --sse=0.0.0.0:7344 -> 0.0.0.0:7344 with no warning",
+         auth="required — token from Authorization: Bearer, x-mcp-token or ?token= compared with crypto.timingSafeEqual; --sse-token/MCP_SSE_TOKEN unset -> random 64-hex token generated per process and printed; no token / wrong token -> 401 {\"error\":\"Unauthorized: a valid SSE token is required.\"} on GET /sse and POST /messages",
+         host_origin_guard="none — Host and Origin not validated; no token + Host: evil.example -> 401; correct token + Origin: http://evil.example -> 200 SSE (auth gate precedes)",
+         cors="none (no Access-Control-Allow-Origin on /sse; no CORS headers observed)",
+         note="clean (probed): Apidog MCP client; stdio default; opt-in Express SSE server; mandatory timing-safe token (random if unset); Host/Origin not validated but every route 401 without token; --sse=0.0.0.0:<port> binds all interfaces without warning; no repository field, nothing to report",
+         evidence="findings/apidog-mcp-server.transport.txt"),
 ]
 
 

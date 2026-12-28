@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 97,
+ "audited_servers": 98,
  "by_ledger_verdict": {
   "finding": 22,
   "by_design": 10,
-  "clean": 56,
+  "clean": 57,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1186,6 +1186,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 2762
+  },
+  {
+   "server": "apidog-mcp-server",
+   "ecosystem": "npm",
+   "version": "1.0.1",
+   "listen": "127.0.0.1:7342 (probed; defaults 127.0.0.1:3001) — opt-in --sse[=addr] only; stdio default opens nothing; --sse=0.0.0.0:7344 -> 0.0.0.0:7344 with no warning",
+   "auth": "required — token from Authorization: Bearer, x-mcp-token or ?token= compared with crypto.timingSafeEqual; --sse-token/MCP_SSE_TOKEN unset -> random 64-hex token generated per process and printed; no token / wrong token -> 401 {\"error\":\"Unauthorized: a valid SSE token is required.\"} on GET /sse and POST /messages",
+   "host_origin_guard": "none — Host and Origin not validated; no token + Host: evil.example -> 401; correct token + Origin: http://evil.example -> 200 SSE (auth gate precedes)",
+   "cors": "none (no Access-Control-Allow-Origin on /sse; no CORS headers observed)",
+   "note": "clean (probed): Apidog MCP client; stdio default; opt-in Express SSE server; mandatory timing-safe token (random if unset); Host/Origin not validated but every route 401 without token; --sse=0.0.0.0:<port> binds all interfaces without warning; no repository field, nothing to report",
+   "evidence": "findings/apidog-mcp-server.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 2371
   },
   {
    "server": "mcp-teams",

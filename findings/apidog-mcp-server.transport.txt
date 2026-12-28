@@ -1,0 +1,54 @@
+apidog-mcp-server 1.0.1 — transport surface probe
+date: 2026-12-29 (CST)
+host: vm linux, node v22.24.0, proxies unset
+tarball: https://registry.npmjs.org/apidog-mcp-server/-/apidog-mcp-server-1.0.1.tgz
+package: ISC, no repository field, no homepage field; 3 files / 1,797,435 B unpacked
+  lib/index.js 1,794,734 B (bundled), README.md 2,370 B, package.json 331 B
+  1.0.1 published 2026-12-17T10:05:26.285Z (registry time; created 2025-03-14)
+  npm weekly downloads: 2,371 (api.npmjs.org last-week, queried 2026-12-29)
+  sha256(lib/index.js) = f185daf0121f016639ca12311aff5cbb6c37ca0e36fae1fd642b9ee26eab5ceb
+
+STATIC (lib/index.js, bundled single file)
+- default mode: StdioServerTransport (stdio MCP client bridge to https://api.apidog.com/api/v1/mcp)
+- --sse[=<addr>] starts an Express app (f3):
+    pY(addr, {host, port}) defaults: host "127.0.0.1", port 3001; "host:port" string parsed
+    host override: --host / MCP_SERVER_HOST
+    token: --sse-token / MCP_SSE_TOKEN; if unset crypto.randomBytes(32).toString("hex")
+           is generated per process and printed to stdout at startup
+    c3(): reads token from "Authorization: Bearer <t>", "x-mcp-token", or ?token=
+    u3(): Buffer length check + crypto.timingSafeEqual
+    routes: GET /sse (uY token gate), POST /messages (lY: valid token OR known sessionId)
+    no Host validation, no Origin validation, no Access-Control-* headers
+    SSE transport is custom: "event: endpoint" / "data: /messages?sessionId=<uuid>"
+
+DYNAMIC (APIDOG_ACCESS_TOKEN=dummy; --project-id=1; --sse=...)
+run 1: --sse=127.0.0.1:7342
+  ss: LISTEN 127.0.0.1:7342
+  stdout: "SSE server listening on http://127.0.0.1:7342"
+          "SSE auth token (generated for this process): <64 hex>"
+  GET /sse (no token) -> 401 {"error":"Unauthorized: a valid SSE token is required."}
+  GET /sse Authorization: Bearer wrong -> 401 (same body)
+  GET /sse x-mcp-token: bad -> 401 (same body)
+  GET /sse Host: evil.example (no token) -> 401 (same body)
+  POST /messages (no auth) -> 401 (same body)
+  POST /messages?sessionId=abc Origin: http://evil.example (no token) -> 401 (same body)
+  GET /sse?token=<generated> Origin: http://evil.example -> 200
+    headers: Content-Type: text/event-stream, Cache-Control: no-cache, no ACAO/ACAH
+    body: event: endpoint / data: /messages?sessionId=<uuid>
+run 2: --sse=0.0.0.0:7344
+  ss: LISTEN 0.0.0.0:7344 (no warning printed)
+  token generated (64 hex); POST /messages no auth -> 401; GET /sse?token=<generated> -> 200
+run 3: --sse=127.0.0.1:7345 --sse-token=secret123
+  stdout: no generated-token line
+  GET /sse -> 401; GET /sse?token=secret123 -> 200; Authorization: Bearer secret123 -> 200
+cleanup: probe node pids killed; ss -ltnpH 19 before / 19 after
+
+VERDICT: clean (probed)
+- loopback default 127.0.0.1:3001; every request to /sse and /messages needs a token
+  (timing-safe compare); if --sse-token/MCP_SSE_TOKEN is unset a random 64-hex token
+  is generated and printed, so nothing is exposed anonymously.
+- Host and Origin are not validated, but an unauthenticated cross-origin request only
+  gets 401; no CORS header is returned.
+- --sse=0.0.0.0:<port> binds all interfaces without a warning, yet the token gate still
+  applies; token in ?token= is accepted for EventSource clients and could land in logs.
+- no repository field -> no upstream issue channel; no defect reported.
