@@ -1,0 +1,115 @@
+arc-1 1.13.2 — transport surface probe
+======================================
+Package : arc-1 1.13.2 (npm, MIT, repo github.com/arc-mcp/arc-1, 303 stars, 92 forks, 22 open issues,
+          pushed 2026-12-28T05:18:07Z, not archived; .github has ISSUE_TEMPLATE/, dependabot.yml,
+          pull_request_template.md, workflows/)
+Weekly  : 4,966 downloads (api.npmjs.org, 2026-12-21..2026-12-27)
+Size    : dist.unpackedSize 7,665,046; 1,410 files; tgz 1.83 MB; npm install 101M, 192 packages
+Bins    : arc1 / arc-1 / arc1-cli -> bin/arc1.js; arc1-source -> bin/arc1-source.js
+Docs    : README.md "Security & Admin Controls" (helmet on by default, CORS opt-in exact match
+          ARC1_ALLOWED_ORIGINS off by default, client IP allowlist opt-in on BTP CF, layered rate
+          limiting: OAuth 20/min default, MCP edge derived max(20*30,600)=600/min, per-user quota
+          opt-in), "Authentication" (API key / OIDC / OAuth 2.0 / XSUAA / per-user SAP identity)
+Env     : 2026-12-28, node 22.24.0, vm linux, HOME=/tmp/c259/home, proxies unset, no SAP_URL set,
+          no SAP credentials, ARC1_API_KEYS="<fake-key>:viewer" (dummy key), PORT via ARC1_PORT.
+
+1. Static read (dist/server/http.js 953 lines, dist/server/config.js, dist/server/types.js)
+-----------------------------------------------------------------------------------------
+- config.transport: SAP_TRANSPORT / --transport, default 'stdio' (anything != 'http-streamable'
+  becomes 'stdio').
+- config.httpAddr: flag --http-addr / ARC1_HTTP_ADDR / SAP_HTTP_ADDR; DEFAULT '0.0.0.0:8080'.
+  ARC1_PORT / --port overrides only the port, keeps the host part (default 0.0.0.0).
+- config.js L1107-1110: const hasHttpAuth = !!(apiKeys.length || oidcIssuer || xsuaaAuth);
+  if (transport === 'http-streamable' && !hasHttpAuth && !allowHttpNoAuth) throw
+  'HTTP transport requires ARC-1 authentication. Set ARC1_API_KEYS, SAP_OIDC_ISSUER/...
+  For local/dev-only unauthenticated HTTP, set ARC1_ALLOW_HTTP_NO_AUTH=true explicitly.'
+- allowHttpNoAuth: config.js L120 flag 'allow-http-no-auth', env ARC1_ALLOW_HTTP_NO_AUTH default false.
+  Not mentioned in README.md (grep -c = 0) or dist/cli.js; surfaces only in the startup error.
+- http.js L99-162 applySecurityMiddleware(): helmet() unconditionally (HSTS, CSP, X-Frame-Options,
+  X-Content-Type-Options, CORP; COOP deliberately off for Copilot Studio OAuth popups);
+  optional client-IP allowlist; CORS only when config.allowedOrigins non-empty: exact-origin
+  reflection with credentials:true, methods GET/POST/DELETE/OPTIONS, allowedHeaders
+  Content-Type, Authorization, mcp-session-id, mcp-protocol-version, last-event-id; no Origin header
+  -> callback(null,false) (no CORS headers); blocked origins audit-logged cors_rejected.
+- http.js L328: const bindHost = host || '0.0.0.0'; startHttpServer() -> httpServer =
+  app.listen(port, bindHost).
+- http.js L188: per-request StreamableHTTPServerTransport({ sessionIdGenerator: undefined })
+  (stateless). No enableDnsRebindingProtection, no allowedHosts/allowedOrigins option passed.
+- http.js L330-358: trust proxy 1; express.json body limit ARC1_MAX_HTTP_REQUEST_BYTES (config
+  default 4,194,304 bytes, hard ceiling 16,777,216); rate limiter on /mcp (default 600/min/IP),
+  /register /authorize /token /revoke (default 20/min/IP).
+- http.js L410-417: XSUAA OAuth requires public HTTPS URL except loopback localhost/127.0.0.1/[::1].
+- config.js L1107-1110 and http.js L322-326: XSUAA mode without credentials throws; ARC1_UI=web
+  without admin API key / OIDC / XSUAA throws.
+- dist/adt/oauth.js L250: OAuth loopback callback server.listen(port, '127.0.0.1') (RFC 8252 8.3).
+- dist/adt/abapgit.js L248-298: abapGit Git remote URL blocklist refuses localhost, .localhost,
+  literal private/link-local addresses.
+- dist/server/types.js L22-27: DEFAULT httpAddr '0.0.0.0:8080', uiAddr '127.0.0.1:8711'
+
+2. Runtime: SAP_TRANSPORT=http-streamable with NO auth configured
+------------------------------------------------------------------
+$ SAP_TRANSPORT=http-streamable node bin/arc1.js
+  -> exit before listening; stdout:
+  "HTTP transport requires ARC-1 authentication. Set ARC1_API_KEYS, SAP_OIDC_ISSUER/SAP_OIDC_AUDIENCE,
+   or SAP_XSUAA_AUTH=true. For local/dev-only unauthenticated HTTP, set ARC1_ALLOW_HTTP_NO_AUTH=true
+   explicitly."
+  (no port opened)
+
+3. Runtime: ARC1_API_KEYS="testkey-viewer-0123456789:viewer" ARC1_PORT=8861 (host not set)
+-------------------------------------------------------------------------------------------
+- log: INFO: auth: MCP=[api-keys] SAP=none (shared)
+       INFO: Auth rate limiting {"perMinute":20,"mcpPerMinute":600,"endpoints":["/register","/authorize",
+             "/token","/revoke","/mcp"],"disabled":false}
+       INFO: ARC-1 HTTP server started {"addr":"0.0.0.0:8861","health":"http://0.0.0.0:8861/health",
+             "mcp":"http://0.0.0.0:8861/mcp","auth":"API keys (1 keys)"}   (no exposure warning)
+       INFO: MCP rate limiting {"perMinute":0,"disabled":true}   <- Layer-2 per-user quota, off by default
+- ss during run: LISTEN 0.0.0.0:8861 (default host 0.0.0.0, REPLACEABLE via --http-addr 127.0.0.1:PORT)
+- GET /health -> 200 {"status":"ok","version":"1.13.2","startedAt":...,"pid":...}
+  headers: Content-Security-Policy default-src 'self'...; Strict-Transport-Security; X-Frame-Options;
+  X-Content-Type-Options (helmet)
+- POST /mcp initialize, no Authorization -> 401
+  WWW-Authenticate: Bearer error="invalid_token", error_description="Missing Authorization header"
+  body {"error":"invalid_token","error_description":"Missing Authorization header"}
+  RateLimit-Policy: 600;w=60 / RateLimit: limit=600, remaining=599, reset=60
+- POST /mcp initialize, Authorization: Bearer wrongkey -> 401
+  body {"error":"invalid_token","error_description":"Token validation failed: not a valid XSUAA,
+  OIDC, or API key token"}
+- OPTIONS /mcp (Origin: http://evil.example) no auth -> 401 invalid_token (preflight is behind auth)
+- GET /mcp no auth -> 401; GET / -> 404 {"error":"Not found. Use /mcp for MCP protocol, /health for
+  health check."}
+- POST /mcp initialize, Authorization: Bearer <good key> -> 200 text/event-stream
+  event: message  data: {"result":{"protocolVersion":"2025-03-26","capabilities":{"tools":{"listChanged":true}},
+  "serverInfo":{"name":"arc-1","version":"1.13.2"},"instructions":"Use ARC-1 for SAP ABAP source, ..."}}
+- POST /mcp tools/list, good key + Origin: http://evil.example -> 200, 9 tools: SAPRead, SAPSearch,
+  SAPNavigate, SAPLint, SAPDiagnose, SAPContext, SAPManage, SAPTransport, SAPGit
+  NO Access-Control-Allow-Origin header in response (CORS off by default -> browser cross-origin
+  read blocked; server does not 403 the foreign Origin)
+- POST /mcp tools/list, good key + Host: evil.example -> 200, same 9 tools (Host not validated)
+- response carries x-ratelimit / RateLimit: limit=600, remaining=... headers
+
+4. Runtime: explicit ARC1_ALLOW_HTTP_NO_AUTH=true (ARC1_PORT=8862, host default)
+------------------------------------------------------------------------------
+- log: INFO: ARC-1 HTTP server started {"addr":"0.0.0.0:8862",...,"auth":"NONE (open)"}
+- POST /mcp initialize no auth -> 200 SSE, serverInfo arc-1 1.13.2, protocol 2025-03-26
+- POST /mcp tools/list no auth -> 200, 9 tools
+- tools/list no auth + Host: evil.example -> 200; + Origin: http://evil.example -> 200 (no ACAO)
+- OPTIONS /mcp Origin evil -> 405 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Method not allowed."},"id":null}
+- the no-auth mode requires the explicit env ARC1_ALLOW_HTTP_NO_AUTH=true; the startup refusal
+  message labels it "local/dev-only unauthenticated HTTP"; startup log prints "auth":"NONE (open)"
+- still no warning about binding 0.0.0.0 in this mode; --http-addr 127.0.0.1:PORT can constrain it
+
+5. Not tested
+-------------
+- OIDC / XSUAA / OAuth flows; client IP allowlist (BTP CF platform only); admin UI (ARC1_UI=web);
+  tools/call outbound to SAP (no SAP_URL configured); rate limit exhaustion (only headers seen);
+  ARC1_ALLOWED_ORIGINS opt-in CORS reflection; --allow-http-no-auth flag (same code path as env).
+
+VERDICT: clean (probed)
+  stdio is default and opens nothing; HTTP refuses to start without ARC1_API_KEYS / OIDC / XSUAA
+  unless the self-describing ARC1_ALLOW_HTTP_NO_AUTH=true is set explicitly (and then it logs
+  "auth":"NONE (open)"); with a key, every /mcp route including OPTIONS is 401 + WWW-Authenticate
+  before any MCP work, 600/min/IP edge limit and helmet headers are on, CORS is off by default and
+  exact-origin when enabled, body cap 4 MB default. Hardening notes (not findings): default bind is
+  0.0.0.0:8080 (narrowable with --http-addr 127.0.0.1:PORT, logged without a warning), Host/Origin
+  are not validated server-side (no 403; only browser preflight via absent CORS blocks cross-origin
+  reads), and the dev-only no-auth escape hatch is documented only in the startup error text.

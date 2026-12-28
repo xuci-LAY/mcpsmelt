@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 993,
-  "servers": 992,
+  "total_rows": 994,
+  "servers": 993,
   "counts": {
-   "clean": 542,
+   "clean": 543,
    "findings": 39,
    "findings_medium": 18,
    "findings_low": 21,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50019246,
-  "weekly_downloads_median": 2784,
+  "weekly_downloads_sum_of_listed_rows": 50024212,
+  "weekly_downloads_median": 2785.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -9949,6 +9949,16 @@
    "severity": "low",
    "verdict_raw": "**finding (low)**",
    "note": "*1.4.1: stdio default (opens nothing); opt-in `TRANSPORT=http` / `TRANSPORT=sse` call `app.listen(port)` with no host (no `HOST` env, no `--host`; `PORT` default 3000) -> `ss` `*:8872` / `*:8874`, non-loopback `/health` 200; `MCP_AUTH_TOKEN` optional: unset -> one warning line, then anonymous `POST /mcp` `initialize`/`tools/list` 200 (20 tools: `SearchLog`, `DescribeLogContext`, `QueryMetric`, `DescribeAlarms`, ...) that run with env `TENCENTCLOUD_SECRET_ID`/`SECRET_KEY`; `Host: evil.example` -> 200, `Origin: http://evil.example` -> 200 (no 403); no CORS headers at all (`OPTIONS` -> Express default 200 `DELETE, GET, HEAD, POST`, cross-origin fetch blocked by preflight); with `MCP_AUTH_TOKEN` set -> 401 + `WWW-Authenticate: Bearer realm=\"cls-mcp-server\"` on every route except `/health` (`OPTIONS` included); stateless `POST /mcp` (session header ignored), `GET`/`DELETE /mcp` -> 405; SSE `GET /sse` opens anonymously; 4 MB body -> 413 HTML with stack trace/install path; issue Tencent/cls-mcp-server#29 — see `findings/cls-mcp-server.transport.txt`*"
+  },
+  {
+   "server": "arc-1",
+   "ecosystem": "npm",
+   "weekly_downloads": 4966,
+   "tools": 9,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*1.13.2: SAP ABAP MCP server + CLI (MIT, repo `arc-mcp/arc-1`, 303 stars; 4 bins; 192 packages/101M installed); default `SAP_TRANSPORT=stdio` opens nothing; `SAP_TRANSPORT=http-streamable` **refuses to start** without `ARC1_API_KEYS` (profile-scoped bearer), `SAP_OIDC_ISSUER`/`SAP_OIDC_AUDIENCE`, or `SAP_XSUAA_AUTH=true` (throws: `HTTP transport requires ARC-1 authentication ... For local/dev-only unauthenticated HTTP, set ARC1_ALLOW_HTTP_NO_AUTH=true explicitly.`); the only open listener is the explicitly named `ARC1_ALLOW_HTTP_NO_AUTH=true` (logs `\"auth\":\"NONE (open)\"`, still binds `0.0.0.0:8862` by default); with a dummy viewer key: `ss` `LISTEN 0.0.0.0:8861` (default `0.0.0.0:8080`, narrowable with `--http-addr 127.0.0.1:PORT`), helmet headers on `/health`, `/mcp` rate limit 600/min/IP (`RateLimit` headers seen), no/wrong bearer -> 401 + `WWW-Authenticate: Bearer error=\"invalid_token\"` on `/mcp` incl. OPTIONS, `GET /mcp` 401, `GET /` 404; valid bearer -> `initialize` 200 SSE (`serverInfo arc-1 1.13.2`, protocol 2025-03-26) + `tools/list` 9 tools (`SAPRead`, `SAPSearch`, `SAPNavigate`, `SAPLint`, `SAPDiagnose`, `SAPContext`, `SAPManage`, `SAPTransport`, `SAPGit`); `Origin: http://evil.example` / `Host: evil.example` -> 200, no 403 and no `Access-Control-Allow-Origin` (CORS off by default; `ARC1_ALLOWED_ORIGINS` opt-in exact match); body cap 4 MB default; no issue (clean) — see `findings/arc-1.transport.txt`*"
   }
  ]
 }

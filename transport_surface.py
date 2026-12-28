@@ -561,6 +561,13 @@ R = [
          cors="none (no CORS headers; OPTIONS -> Express default 200 `DELETE, GET, HEAD, POST`)",
          note="finding (low): opt-in http/sse bind all interfaces with no way to select loopback, token off unless set, no Origin/Host validation (MCP Streamable HTTP says servers MUST 403 an invalid Origin) -> LAN/DNS-rebinding callers reach 20 tools holding the env Tencent Cloud credential; stdio default opens nothing; token mode is sound (401 + WWW-Authenticate, timingSafeEqual); 4 MB body -> 413 HTML with stack trace; issue Tencent/cls-mcp-server#29",
          evidence="findings/cls-mcp-server.transport.txt"),
+    dict(server="arc-1", ecosystem="npm", version="1.13.2",
+         listen="0.0.0.0:8861 in the probe (opt-in `SAP_TRANSPORT=http-streamable`; default stdio; default `httpAddr` `0.0.0.0:8080`, narrowable with `--http-addr 127.0.0.1:PORT` or `ARC1_HTTP_ADDR`)",
+         auth="credential_required: HTTP refuses to start without `ARC1_API_KEYS` / `SAP_OIDC_ISSUER`+`SAP_OIDC_AUDIENCE` / `SAP_XSUAA_AUTH=true` (throws); explicit `ARC1_ALLOW_HTTP_NO_AUTH=true` (error text: local/dev-only) starts an open listener logging `\"auth\":\"NONE (open)\"`. With a dummy viewer key: `/mcp` no or wrong bearer -> 401 + `WWW-Authenticate: Bearer error=\"invalid_token\"` (OPTIONS and GET /mcp included); valid bearer -> initialize 200 SSE + 9 tools",
+         host_origin_guard="none: `Host: evil.example` and `Origin: http://evil.example` -> 200 with a valid key (and in the explicit no-auth mode); no 403; no Access-Control-Allow-Origin",
+         cors="none by default (`ARC1_ALLOWED_ORIGINS` opt-in exact-origin reflection with credentials; absent -> no ACAO)",
+         note="clean (probed): stdio default; HTTP is unusable without a configured credential unless the self-describing ARC1_ALLOW_HTTP_NO_AUTH=true is set explicitly; authenticated mode has 401+WWW-Authenticate on every /mcp route incl. preflight, 600/min/IP edge rate limit (RateLimit headers seen), helmet headers, 4 MB default body cap, CORS off by default; hardening notes: default bind 0.0.0.0 with no warning, Host/Origin not rejected server-side, no-auth escape hatch documented only in the startup error; 9 tools (SAPRead/Search/Navigate/Lint/Diagnose/Context/Manage/Transport/Git); no issue",
+         evidence="findings/arc-1.transport.txt"),
 ]
 
 
