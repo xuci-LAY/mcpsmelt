@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 95,
+ "audited_servers": 96,
  "by_ledger_verdict": {
   "finding": 21,
   "by_design": 10,
-  "clean": 55,
+  "clean": 56,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -878,6 +878,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 33252
+  },
+  {
+   "server": "@vantasdk/vanta-mcp-server",
+   "ecosystem": "npm",
+   "version": "1.2.0",
+   "listen": "none — stdio-only (one StdioServerTransport; 0 hits for any HTTP/WS server or .listen( in build/); probed: `ss -ltnpH` 19 before / 19 after both runs, 0 listeners added; only network traffic is outbound HTTPS to https://api.vanta.com",
+   "auth": "no inbound auth surface; startup calls https://api.vanta.com/oauth/token with client_credentials from VANTA_ENV_FILE and stops rc 1 on missing env or HTTP 401; tool calls send `Authorization: Bearer` + `x-vanta-is-mcp: true`; token kept in memory only",
+   "host_origin_guard": "not applicable (stdio-only)",
+   "cors": "not applicable (stdio-only)",
+   "note": "clean (probed): Vanta's stdio MCP server; 45 tools defined but a hard-coded allow-list registers 14 (31 skipped) and VANTA_MCP_ENABLED_TOOLS is printed but never read; serverInfo version 1.1.0 vs package 1.2.0; repo archived (last push 2026-06-17), SECURITY.md -> security@vanta.com, no defect reported",
+   "evidence": "findings/vanta-mcp-server.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 25209
   },
   {
    "server": "freecad-mcp",

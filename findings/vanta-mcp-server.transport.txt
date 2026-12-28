@@ -1,0 +1,32 @@
+# @vantasdk/vanta-mcp-server 1.2.0 — transport surface evidence
+# date: 2026-12-29 (vm linux, node v22.24.0, npm 10.9.9, HOME=/tmp/c273/home, proxies unset)
+# package: @vantasdk/vanta-mcp-server@1.2.0 (npm; MIT; unpacked 122,800 B, 31 files; bin vanta-mcp-server -> build/index.js; 2 runtime deps: @modelcontextprotocol/sdk ^1.6.0 (installed 1.32.3), zod >= 3)
+# weekly downloads: 25,209 (2026-12-21..27, https://api.npmjs.org/downloads/point/last-week/@vantasdk/vanta-mcp-server)
+# published: 1.2.0 at 2026-02-25T20:09:36.104Z; npm shasum d129e06e2fee7819b35fce674d6e93945caaaed3; gitHead 1a8346777966e1037c87d0935b8380b46199f9e3
+# tgz sha256 (vantasdk-vanta-mcp-server-1.2.0.tgz): dbd3ebe97274f6ebf6014fa621bd7895dc4dfd2f74629a9b557f8b145f85e8f9
+# repo: https://github.com/VantaInc/vanta-mcp-server (62 stars, 0 open issues, pushed 2026-06-17T13:17:47Z, MIT, **archived: true**, default branch main)
+# repo root: SECURITY.md present (200) — "Please do NOT report security vulnerabilities through public GitHub issues" -> security@vanta.com (nothing to report: clean)
+# README: "npx @vantasdk/vanta-mcp-server" with env VANTA_ENV_FILE=/absolute/path/to/vanta-credentials.env; requires client_id + client_secret
+# serverInfo in build/index.js says version "1.1.0" while the package is 1.2.0
+
+## static scan (build/, 24 .js files)
+grep -rnE 'createServer|\.listen\(|express|fastify|hono|http\.Server|Bun\.serve|Deno\.serve|WebSocket' build -> 0 hits
+grep -rlE 'StreamableHTTPServerTransport|SSEServerTransport|StdioServerTransport|hostHeaderValidation|allowedOrigins|cors' build -> build/index.js only (StdioServerTransport, 2 mentions: import + new StdioServerTransport())
+build/index.js: main() -> await initializeToken(); await registerAllOperations(server); const transport = new StdioServerTransport(); await server.connect(transport)
+build/api.js: export const BASE_API_URL = "https://api.vanta.com"  (hardcoded, no env override)
+build/auth.js: loadCredentials() reads process.env.VANTA_ENV_FILE (JSON: client_id, client_secret); fetchNewToken() POST https://api.vanta.com/oauth/token grant_type=client_credentials, scope "vanta-api.all:read"; token kept in module variable, refreshed 60 s before expiry; 401 on a tool call -> refreshToken() and retry once
+build/operations/common/utils.js:8: outbound headers { Authorization: `Bearer ${token}`, "x-vanta-is-mcp": "true" } — no inbound credential handling anywhere
+build/config.js: enabledToolNames is a hard-coded 14-name allow-list (tests, list_test_entities, people, documents, document_resources, integrations, integration_resources, controls, list_control_tests, list_control_documents, vulnerabilities, frameworks, list_framework_controls, risks); build/registry.js registerTool() skips any tool not in it
+build/index.js:19 logs "Tools enabled via VANTA_MCP_ENABLED_TOOLS: ..." but no code reads VANTA_MCP_ENABLED_TOOLS (dead log line; the list is not user-configurable in 1.2.0)
+
+## runtime probe (node build/index.js, npm install --omit=dev --legacy-peer-deps, cwd /tmp/c273/package)
+ss -ltnpH | wc -l before: 19
+(1) no VANTA_ENV_FILE: rc 1, stderr "Failed to start Vanta MCP Server: Error: VANTA_ENV_FILE environment variable is required" (stack: loadCredentials <- fetchNewToken <- getValidToken <- initializeToken <- main); no listener opened
+(2) VANTA_ENV_FILE=/tmp/c273/creds.json with {"client_id":"dummy-id-not-real","client_secret":"dummy-secret-not-real"}: rc 1, stderr "Failed to start Vanta MCP Server: Error: OAuth token request failed: 401 Unauthorized - Unauthorized" — process reached https://api.vanta.com/oauth/token and refused to continue without a token; no listener opened
+ss -ltnpH after both: 19 (0 new sockets)
+(3) registration check without network (node --input-type=module, fake server {tool(name)} -> registerAllOperations): "Registered 14 tools from 17 operation modules successfully", "Tools skipped because they are not enabled: 31 (enabled list: tests, list_test_entities, people, documents, document_resources, integrations, integration_resources, controls, list_control_tests, list_control_documents, vulnerabilities, frameworks, list_framework_controls, risks)"
+# tools/list was NOT reached at runtime: initializeToken() runs before server.connect() and exits rc 1 without a valid Vanta client_id/client_secret
+
+## verdict
+clean (probed) for @vantasdk/vanta-mcp-server 1.2.0: stdio-only MCP server (one StdioServerTransport, 0 hits for any HTTP/WS server or .listen in the package), 0 inbound sockets in both runtime runs; the only network traffic is outbound HTTPS to https://api.vanta.com (token at startup, Bearer + x-vanta-is-mcp on tool calls); fails closed (rc 1) without credentials or on 401.
+Notes, not findings: the repo is archived (last push 2026-06-17) and its SECURITY.md directs reports to security@vanta.com; 45 tools are defined but a hard-coded allow-list registers only 14; VANTA_MCP_ENABLED_TOOLS is printed but never read; serverInfo version string "1.1.0" vs package 1.2.0. No defect found; nothing reported.

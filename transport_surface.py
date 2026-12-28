@@ -645,6 +645,13 @@ R = [
          cors="not applicable (stdio-only)",
          note="clean (probed): Rollbar's stdio MCP server; 17 tools; the one .listen( is the login loopback callback bound to 127.0.0.1 with state+PKCE+nonce, no defect; `@rollbar/mcp-server/hosted` export is a stateless handler factory that requires a host-verified authInfo and serves nothing on import; repo has no SECURITY.md",
          evidence="findings/rollbar-mcp.transport.txt"),
+    dict(server="@vantasdk/vanta-mcp-server", ecosystem="npm", version="1.2.0",
+         listen="none — stdio-only (one StdioServerTransport; 0 hits for any HTTP/WS server or .listen( in build/); probed: `ss -ltnpH` 19 before / 19 after both runs, 0 listeners added; only network traffic is outbound HTTPS to https://api.vanta.com",
+         auth="no inbound auth surface; startup calls https://api.vanta.com/oauth/token with client_credentials from VANTA_ENV_FILE and stops rc 1 on missing env or HTTP 401; tool calls send `Authorization: Bearer` + `x-vanta-is-mcp: true`; token kept in memory only",
+         host_origin_guard="not applicable (stdio-only)",
+         cors="not applicable (stdio-only)",
+         note="clean (probed): Vanta's stdio MCP server; 45 tools defined but a hard-coded allow-list registers 14 (31 skipped) and VANTA_MCP_ENABLED_TOOLS is printed but never read; serverInfo version 1.1.0 vs package 1.2.0; repo archived (last push 2026-06-17), SECURITY.md -> security@vanta.com, no defect reported",
+         evidence="findings/vanta-mcp-server.transport.txt"),
 ]
 
 
