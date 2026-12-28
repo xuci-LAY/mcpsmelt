@@ -1,0 +1,85 @@
+# @agimon-ai/po-mcp-proxy 0.0.1-alpha.307 transport probe  date=2026-12-28 17:00..17:10 +0800  linux vm, node 22.24.0
+# install: npm install --prefix /tmp/c251/i @agimon-ai/po-mcp-proxy@0.0.1-alpha.307   (dist-tags: latest=0.0.1-alpha.307, alpha=0.0.1-alpha.327)
+# npm: last-week 14714 (2026-12-21..27), last-month 41679 (2026-11-28..12-27); unpacked install 285M (43 top-level node_modules entries; deps incl. @modelcontextprotocol/{server,client,core,node}, effect, hono, liquidjs, @tursodatabase/database, sqlite-vec, drizzle-orm)
+# package.json: repository git+https://github.com/AgiFlow/po.git (directory packages/utils/po-mcp-proxy), bugs https://github.com/AgiFlow/po/issues -> GitHub API and web both HTTP 404
+# npm maintainer: agiflow-ai <agiflow.ai@gmail.com>; homepage https://agimon.ai; license AGPL-3.0; bin po-mcp-proxy
+# env: isolated HOME=/tmp/c251/home, PATH includes /tmp/c251/i/node_modules/.bin, NODE_EXTRA_CA_CERTS set, proxy vars stripped
+
+== fixture
+$ cat /tmp/c251/ws/mcp-config.yaml
+mcpServers:
+  fake:
+    command: node
+    args: ['/tmp/c251/fake.mjs']      # 30-line stdio JSON-RPC fixture: initialize, tools/list [echo], tools/call echo -> "echo:<text>"
+proxy:
+  keepAlive: true
+
+== default listener is stdio (README "The default listener transport is stdio"); HTTP requires -t http
+$ po-mcp-proxy mcp-serve -t http -p 8871 -c ./mcp-config.yaml
+(node:1151) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+Runtime state: http://localhost:8871 (tv8zps)
+
+$ ss -ltnpH | grep 8871
+LISTEN 0 511 127.0.0.1:8871 0.0.0.0:* users:(("node",pid=1151,fd=37))
+# default host is "localhost" (src/commands/mcp-serve.ts DEFAULT_HOST = 'localhost'; host = options.host ?? MCP_HOST ?? proxyDefaults?.host ?? DEFAULT_HOST)
+
+$ curl -s http://127.0.0.1:8871/health
+{"status":"ok","transport":"http","serverId":"tv8zps","runtimeLifecycle":"manual","protocolVersion":"2026-07-28","runtimeEpoch":"modern-2026-07-28-v1"}  [200]
+
+== /mcp speaks only the 2026-07-28 "modern" protocol; 2025-era initialize is rejected (legacy: 'reject')
+$ POST /mcp {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18",...}}
+400 {"jsonrpc":"2.0","error":{"code":-32022,"message":"Unsupported protocol version: 2025-06-18","data":{"supported":["2026-07-28"],"requested":"2025-06-18"}},"id":1}
+
+== modern requests (headers: Content-Type: application/json, Accept: application/json, text/event-stream,
+   MCP-Protocol-Version: 2026-07-28, Mcp-Method: <method>; params._meta carries
+   io.modelcontextprotocol/protocolVersion + clientCapabilities + clientInfo). NO Authorization header anywhere.
+$ POST /mcp server/discover
+200 {"result":{"supportedVersions":["2026-07-28"],"capabilities":{"tools":{},"resources":{},"prompts":{}},
+  "instructions":"mcp-proxy proxies downstream MCP servers in meta mode.\n\nProxied servers and tools: fake (echo)\n\nUse describe_tools to inspect capabilities and use_tool to execute them.",
+  "resultType":"complete","ttlMs":0,"cacheScope":"private","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"@agimon-ai/po-mcp-proxy","version":"0.1.0"}}},"jsonrpc":"2.0","id":1}
+
+$ same server/discover with -H 'Host: evil.example'        -> 200, identical result body
+$ same server/discover with -H 'Origin: http://evil.example' -> 200, identical result body
+
+$ POST /mcp tools/list
+200 -> 2 tools: describe_tools, use_tool  (meta mode catalog in description: <group original-mcp-server="fake"><item name="echo">...</item></group>)
+
+$ POST /mcp tools/call -H 'Mcp-Name: use_tool' {"name":"use_tool","arguments":{"toolName":"echo","toolArgs":{"text":"hello from assay"}}, "_meta":...}
+200 {"result":{"content":[{"type":"text","text":"echo:hello from assay"}],"isError":false,"resultType":"complete",...}}
+# anonymous caller executed the proxied downstream tool through the proxy; no token, no origin check
+
+$ curl -i -X OPTIONS http://127.0.0.1:8871/mcp -H 'Origin: http://evil.example' -H 'Access-Control-Request-Method: POST'
+HTTP/1.1 405 Method Not Allowed ; allow: POST ; (no Access-Control-Allow-* headers)
+$ curl -i http://127.0.0.1:8871/health -H 'Origin: http://evil.example'
+HTTP/1.1 200 OK ; (no Access-Control-Allow-Origin)
+# CORS is absent; not needed for a DNS-rebound page because after rebinding it is same-origin with the server
+
+$ curl -i -X POST http://127.0.0.1:8871/admin/shutdown
+HTTP/1.1 401 Unauthorized {"ok":false,"message":"Unauthorized shutdown request: invalid or missing shutdown token.","serverId":"tv8zps"}
+# admin route IS token-protected; only /mcp is unauthenticated
+
+== --host 0.0.0.0
+$ po-mcp-proxy mcp-serve -t http --host 0.0.0.0 -p 8872 -c ./mcp-config.yaml
+(node:1542) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+Runtime state: http://0.0.0.0:8872 (nx3uhm)        # no exposure warning
+$ ss -ltnpH | grep 8872
+LISTEN 0 511 0.0.0.0:8872 0.0.0.0:* users:(("node",pid=1542,fd=32))
+$ curl http://<lan-ip>:8872/health
+{"status":"ok","transport":"http","serverId":"nx3uhm",...}  [200]
+$ POST http://<lan-ip>:8872/mcp server/discover   -> 200 (same supportedVersions/capabilities/instructions)
+$ POST http://<lan-ip>:8872/mcp tools/call use_tool {"toolName":"echo","toolArgs":{"text":"lan-anon"}}
+200 {"result":{"content":[{"type":"text","text":"echo:lan-anon"}],"isError":false,"resultType":"complete",...}}
+
+$ po-mcp-proxy stop --host 0.0.0.0 --port 8872
+Error executing stop: Runtime 'nx3uhm' is not reachable at http://0.0.0.0:8872. Removed stale runtime record.
+# pit: stop cannot reach a runtime bound to 0.0.0.0 (probes are fine); test process killed by pid
+
+== source pointers (package 0.0.1-alpha.307)
+src/transports/http.ts: constructor stores config.host ?? 'localhost'; createMcpHandler(serverFactory, { legacy: 'reject', onerror }) ; setupHonoRoutes only GET /health and POST /admin/shutdown (shutdown requires Bearer/x-mcp-proxy-shutdown-token == persisted token); start(): http.createServer((req,res) => if pathname === '/mcp' handleMcpRequest(req,res) else honoHandler(req,res)); server.listen(this.config.port, this.config.host) — no Authorization / Origin / Host check before the MCP handler; Node-realm adapter http.createMcpRequestHandler(this.mcpHandler, ...) wraps the handler.
+src/commands/mcp-serve.ts: DEFAULT_HOST = 'localhost'; host = options.host ?? process.env.MCP_HOST ?? proxyDefaults?.host ?? DEFAULT_HOST; --host documented as "Host to bind to (http) or backend host for stdio-http".
+grep -ri origin src/ -> 0 hits. README "Authentication boundaries" covers only downstream URL servers (bearer/OAuth); no statement about auth/origin on the proxy's own listener.
+@modelcontextprotocol/server createMcpHandler doc: "The entry performs no token verification ... The entry itself is deliberately validation-free"; installers are told to put hostHeaderValidationResponse/originValidationResponse in front — po-mcp-proxy does not.
+README: "The default listener transport is stdio. HTTP and stdio-http are also supported." HTTP mode is opt-in.
+
+== cleanup
+stopped 8871 via `po-mcp-proxy stop --host localhost --port 8871`; killed pids 1542 + 1591 (fake.mjs); ss -ltnpH shows 19 baseline listeners, 0 on 8871/8872.

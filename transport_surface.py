@@ -506,6 +506,13 @@ R = [
          cors="none on the MCP listener; REST allowlist defaults to `http://localhost:19428` (foreign Origin preflight 403)",
          note="finding (low): default loopback HTTP transport with no credential and no Host/Origin validation -> a DNS-rebound page can read or write the local memory store; `MEMENTOS_HOST=0.0.0.0` exposes anonymous reads to the LAN; package repo github.com/hasna/apps 404, report to maintainer pending",
          evidence="findings/mementos-mcp.transport.txt"),
+    dict(server="@agimon-ai/po-mcp-proxy", ecosystem="npm", version="0.0.1-alpha.307",
+         listen="localhost:8871 -> 127.0.0.1:8871 — `mcp-serve -t http` (opt-in; default listener stdio); `--host 0.0.0.0` binds all interfaces with no warning and the LAN IP answers /health and /mcp",
+         auth="none on /mcp: anonymous `server/discover`, `tools/list` (2 tools, meta mode), `tools/call use_tool` ran a proxied downstream echo tool; only `/admin/shutdown` requires the persisted shutdown token (401 without it)",
+         host_origin_guard="none: `Host: evil.example` and `Origin: http://evil.example` -> same 200 `server/discover`; 0 `origin` references in src/",
+         cors="none recorded (OPTIONS /mcp 405, no Access-Control-Allow-* on /health)",
+         note="finding (low): opt-in loopback HTTP listener with no client credential and no Host/Origin validation -> DNS-rebound page can call every proxied downstream tool; `--host 0.0.0.0` exposes the same anonymously to the LAN; speaks only modern 2026-07-28 protocol (2025-era initialize rejected 400); repo github.com/AgiFlow/po 404, report to maintainer pending",
+         evidence="findings/po-mcp-proxy.transport.txt"),
 ]
 
 

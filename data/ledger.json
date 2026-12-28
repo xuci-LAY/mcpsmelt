@@ -1,13 +1,13 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 985,
-  "servers": 984,
+  "total_rows": 986,
+  "servers": 985,
   "counts": {
    "clean": 539,
-   "findings": 34,
+   "findings": 35,
    "findings_medium": 18,
-   "findings_low": 16,
+   "findings_low": 17,
    "by_design": 32,
    "untested": 379,
    "needs_credentials": 177,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 47788227,
-  "weekly_downloads_median": 2765,
+  "weekly_downloads_sum_of_listed_rows": 47802941,
+  "weekly_downloads_median": 2769.0,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -9869,6 +9869,16 @@
    "severity": "low",
    "verdict_raw": "**finding (low)**",
    "note": "*0.17.11: `mementos-mcp` defaults to Streamable HTTP on `127.0.0.1:8867` (stdio only with `--stdio`; fails closed without a credential or `HASNA_MEMENTOS_LOCAL=1`) with no inbound auth and no Host/Origin check: `Host: evil.example` -> same 200 `initialize`, anonymous `memory_save`/`memory_list` read and wrote the local SQLite store, 23 core tools; in local mode it auto-spawns `mementos-serve` on `127.0.0.1:19428` whose `GET /api/memories` is anonymous for any Host, writes 401 without a key / 403 on foreign Host, CORS allowlist `http://localhost:19428`; `MEMENTOS_HOST=0.0.0.0` binds all interfaces with no warning and serves anonymous reads to the LAN; DNS-rebinding precondition; package repo github.com/hasna/apps 404, report to maintainer pending (mailbox send blocked) — see `findings/mementos-mcp.transport.txt`*"
+  },
+  {
+   "server": "@agimon-ai/po-mcp-proxy",
+   "ecosystem": "npm",
+   "weekly_downloads": 14714,
+   "tools": 2,
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*0.0.1-alpha.307: `mcp-serve -t http` binds `localhost` (127.0.0.1) and serves the modern 2026-07-28 `/mcp` with no client auth and no Host/Origin check (`Host: evil.example` and foreign `Origin` -> same 200 `server/discover`; anonymous `tools/call use_tool` ran a proxied downstream echo tool; 2 tools in meta mode; 2025-era `initialize` rejected 400; `/admin/shutdown` needs a token -> 401); `--host 0.0.0.0` binds all interfaces with no warning and the LAN IP answers `server/discover` + `tools/call` anonymously; HTTP is opt-in (stdio default); DNS-rebinding precondition; repo github.com/AgiFlow/po 404, report to maintainer pending (mailbox send blocked) — see `findings/po-mcp-proxy.transport.txt`*"
   }
  ]
 }
