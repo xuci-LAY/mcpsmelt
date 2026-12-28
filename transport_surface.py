@@ -526,6 +526,13 @@ R = [
          cors="reflects any Origin (`cors({origin:true})`, `Vary: Origin`)",
          note="finding (low): opt-in legacy HTTP mode (no OAuth env) binds all interfaces, accepts a no-credential handshake and reflects any Origin; with the README's local `ROARK_API_BEARER_TOKEN` env the same anonymous LAN/web callers get the process credential (`search_docs` returned results; `execute` reached the Deno step); OAuth mode is guarded (401 + WWW-Authenticate); issue roarkhq/mcp-roark-analytics#587",
          evidence="findings/roark-sdk-mcp.transport.txt"),
+    dict(server="creem", ecosystem="npm", version="2.7.0",
+         listen="127.0.0.1:2718 (opt-in `mcp start --transport sse`; default `mcp start` is stdio; `--port` default 2718, no `--host` flag)",
+         auth="none: no client authentication in SSE mode; tools use the `--api-key` / env credential of the process",
+         host_origin_guard="Host guard only: `localhostHostValidation()` -> `Host: evil.example` 403 Invalid Host, `Host: localhost.:8861` 403; foreign `Origin` on `GET /sse` -> 200 (no Origin check); `OPTIONS /message` -> 200 Allow: POST with no CORS header",
+         cors="none (no Access-Control-* headers observed)",
+         note="finding (low): loopback bind + Host validation, but one unauthenticated `POST /message` while no SSE session is active is an unhandled rejection that exits the process (`Content-Type: text/plain` suffices, the cross-origin browser no-cors POST shape; after an SSE client disconnects: `SSE connection not established`); with a session open `initialize`/`tools/list` work (97 tools); SECURITY.md forbids public issues, private report drafted (mailbox unavailable)",
+         evidence="findings/creem.transport.txt"),
 ]
 
 

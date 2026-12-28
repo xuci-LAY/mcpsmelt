@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 78,
+ "audited_servers": 79,
  "by_ledger_verdict": {
-  "finding": 16,
+  "finding": 17,
   "by_design": 10,
   "clean": 43,
   "needs_credentials": 8,
@@ -36,6 +36,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "medium",
    "weekly_downloads": 463516
+  },
+  {
+   "server": "creem",
+   "ecosystem": "npm",
+   "version": "2.7.0",
+   "listen": "127.0.0.1:2718 (opt-in `mcp start --transport sse`; default `mcp start` is stdio; `--port` default 2718, no `--host` flag)",
+   "auth": "none: no client authentication in SSE mode; tools use the `--api-key` / env credential of the process",
+   "host_origin_guard": "Host guard only: `localhostHostValidation()` -> `Host: evil.example` 403 Invalid Host, `Host: localhost.:8861` 403; foreign `Origin` on `GET /sse` -> 200 (no Origin check); `OPTIONS /message` -> 200 Allow: POST with no CORS header",
+   "cors": "none (no Access-Control-* headers observed)",
+   "note": "finding (low): loopback bind + Host validation, but one unauthenticated `POST /message` while no SSE session is active is an unhandled rejection that exits the process (`Content-Type: text/plain` suffices, the cross-origin browser no-cors POST shape; after an SSE client disconnects: `SSE connection not established`); with a session open `initialize`/`tools/list` work (97 tools); SECURITY.md forbids public issues, private report drafted (mailbox unavailable)",
+   "evidence": "findings/creem.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 72876
   },
   {
    "server": "@hasna/mementos",
