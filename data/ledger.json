@@ -1,13 +1,13 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1054,
-  "servers": 1053,
+  "total_rows": 1055,
+  "servers": 1054,
   "counts": {
    "clean": 580,
-   "findings": 56,
+   "findings": 57,
    "findings_medium": 25,
-   "findings_low": 31,
+   "findings_low": 32,
    "by_design": 38,
    "untested": 379,
    "needs_credentials": 177,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50992485,
-  "weekly_downloads_median": 2820.5,
+  "weekly_downloads_sum_of_listed_rows": 51002469,
+  "weekly_downloads_median": 2822,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10559,6 +10559,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*0.4.0: Google Search Console MCP server (npm; MIT; 6 versions since 2024-12-04, 0.4.0 published 2026-11-24; 20 files, 127,933 B unpacked, tarball 36,296 B, sha256 acb69fcf…; bin mcp-server-gsc → dist/index.js, node >= 18; deps hono, @hono/mcp, @cloudflare/workers-oauth-provider, @modelcontextprotocol/sdk, googleapis, google-auth-library, zod; repo ahonn/mcp-server-gsc, 298 stars, 2 open (issue #20, PR #21), no SECURITY.md). CLI is stdio only (no --transport/--port/--host; exits 1 with no credential). stdio handshake with a saved token: mcp-server-gsc 0.4.0, protocolVersion 2025-06-18, tools+prompts, 15 read-only tools (all readOnlyHint/idempotentHint/openWorldHint), 3 prompts, resources → -32601; with GSC_ALLOW_WRITE=true → 19 tools (+ submit_sitemap, delete_sitemap, add_site, delete_site). `auth login` opens the only socket: 127.0.0.1:<ephemeral>/oauth2callback, state = 48 hex randomBytes(24), PKCE S256, 5-minute timeout, token file 0600 in 0700 dir. Callback probes: GET / → 404, missing/wrong state → 400 Invalid state for GET/POST/OPTIONS and with Host: evil.example + Origin: https://evil.example, /oauth2callback/../ → 404, real state without code → 400 + login aborts and exits; no Access-Control-* headers. Separate Cloudflare Worker build (wrangler.toml main src/remote.ts): /mcp → 500 OAuth is not configured unless client id/secret + OAUTH_KV + ALLOWED_EMAILS all set; then OAuthProvider (scope gsc, access 3600 s, refresh 30 d), handleMcpRequest re-checks ALLOWED_EMAILS per call → 403, Google ID token iss/aud/exp/nonce/email_verified verified, consent page HTML-escaped. Observations only: callback ignores Host/method (state is the gate), Worker /mcp CORS defaults to * unless CORS_ORIGIN set (bearer-gated, no credentials mode), client_secret is stored in the 0600 token file. Not exercised: real Google consent/token, real API calls, Worker deployment. — see `findings/mcp-server-gsc.transport.txt`*"
+  },
+  {
+   "server": "@executeautomation/playwright-mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 9984,
+   "tools": 33,
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*1.0.12: ExecuteAutomation's Playwright browser-automation MCP server (npm; MIT; 25 versions since 2024-12-05, 1.0.12 published 2025-12-12; 83 files, 250,507 B unpacked, tarball 52,013 B, sha256 dcf4bc8e…; bin playwright-mcp-server → dist/index.js; deps express, cors (unused), @modelcontextprotocol/sdk 1.24.3, playwright 1.57.0; repo executeautomation/mcp-playwright, 5,685 stars, 37 open issues + 16 open PRs, no SECURITY.md, last push 2025-12-13). stdio default opens no socket (33 tools incl. playwright_evaluate, playwright_navigate, playwright_get/post/put/patch/delete). `--port <n>` is opt-in; the MCP app binds `127.0.0.1:<n>` only (`dist/http-server.js` L174-176) but checks neither `Origin` nor `Host` and asks no credential: `GET /mcp` SSE with `Host: evil.example` + `Origin: https://evil.example` → 200 endpoint event; `POST /mcp?sessionId=…` initialize with `Origin: https://evil.example` (or `Host: evil.example`) → **202 Accepted**, result over SSE (`playwright-mcp 1.0.11`, protocolVersion 2025-03-26); `tools/list` → 33 tools; `OPTIONS /mcp` → 200 `Allow: GET,HEAD,POST`, no `Access-Control-*`; `text/plain` → 400; unknown session → 400. `new SSEServerTransport(endpoint, res)` passes no options so SDK 1.24.3 `enableDnsRebindingProtection` stays false; the `cors` dependency is never imported. HTTP mode also starts a second Express listener (`startMetricsCollection(0)` → `dist/monitoring/system.js` L154 `app.listen(port)` without host): `ss` shows `LISTEN *:33877`, `/health` `/metrics` `/ready` → 200 with no auth from 127.0.0.1 and from the LAN address (heap/rss, uptime, requestCount), no CORS headers — while the banner still says \"Not accessible from external networks\". Observations: `serverInfo.version` hard-coded 1.0.11 in a 1.0.12 package; monitoring already reported by #248. Not run: any tool call (launches a browser), real browser rebinding. — issue executeautomation/mcp-playwright#263 — see `findings/playwright-mcp-server.transport.txt`*"
   }
  ]
 }

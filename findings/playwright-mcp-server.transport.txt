@@ -1,0 +1,148 @@
+# @executeautomation/playwright-mcp-server 1.0.12 — transport surface record (2026-12-30)
+
+Package: @executeautomation/playwright-mcp-server 1.0.12 (npm; MIT; 25 versions since
+2024-12-05T00:26:22.973Z; 1.0.12 published 2025-12-12T08:08:12.010Z; tarball
+https://registry.npmjs.org/@executeautomation/playwright-mcp-server/-/playwright-mcp-server-1.0.12.tgz,
+52,013 B, sha256 dcf4bc8eac0cdcd64b7329f56269248d76d21722c95c17e83352d4e12566c44a, unpacked
+250,507 B, 83 files (registry), shasum c368d0e76ca34ad971c2d988ee325a1a1176f9b5; bin
+playwright-mcp-server -> dist/index.js (ESM, no engines field); deps express ^4.21.1, cors ^2.8.5
+(unused in dist), @modelcontextprotocol/sdk 1.24.3, playwright 1.57.0 + @playwright/browser-* 1.57.0,
+mcp-evals ^2.0.1, uuid 11.1.0).
+Downloads: 9,984 last-week (2026-12-22..28), 47,330 last-month.
+Repo: executeautomation/mcp-playwright, 5,685 stars, 545 forks, 37 open issues + 16 open PRs
+(open_issues_count 53), MIT, not archived, default branch main, last push 2025-12-13T04:28:37Z
+(no maintainer commit since), no SECURITY.md (root, .github, security.md: 404), no issue templates,
+no CONTRIBUTING.md. Main-branch src/http-server.ts matches the published logic (same listen host,
+no Origin/Host check, same startMetricsCollection(0)).
+Environment: VM linux x86_64, node v24.24.0, python 3.12, proxies unset. Installed from the npm
+tarball into /tmp/c327/app (PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1; install scripts not run by npm).
+Servers started: `node node_modules/@executeautomation/playwright-mcp-server/dist/index.js`
+(stdio) and `... dist/index.js --port 39123` / `--port 39124` (HTTP). HOME=/tmp/c327/home.
+
+## Static (dist, 1.0.12)
+
+dist/index.js
+    L14-15  if (args[i] === '--port' ...) options.port = parseInt(args[i + 1], 10);
+            (only --port and --help are parsed; there is no --host / --token)
+    L60-63  if (options.port) { ... await startHttpServer(options.port); return; }
+    L78     MonitoringSystem({ enabled: false, ... })   <- stdio: no metrics listener
+    L96-97  serverInfo = { name: "playwright-mcp", version: "1.0.11" }   <- package is 1.0.12
+    L106    await monitoringSystem.startMetricsCollection(3001);  (returns immediately, enabled:false)
+    L136    new StdioServerTransport()
+
+dist/http-server.js  (only reached with --port)
+    L23-24  new MonitoringSystem({ enabled: true, ... })
+    L32     version: "1.0.11"
+    L40     app.use(express.json());
+    L42-54  request logger (method, path, url, query, accept, content-type only)
+    L75     new SSEServerTransport(messageEndpoint, res)   <- no options object
+    L159-163 GET /sse, POST /messages, GET /mcp, POST /mcp
+    L165-171 GET /health -> { status: "ok", version, activeSessions }   (no auth, no Origin check)
+    L174    const host = '127.0.0.1';
+    L176    app.listen(port, host, ...)
+    L216    monitoringSystem.startMetricsCollection(0)   <- second listener, random port
+  No `cors`, `Access-Control-*`, `Origin`, `Host`, `Authorization` or `Bearer` handling anywhere
+  in dist (grep over all dist/*.js). The `cors` dependency is never imported.
+
+dist/monitoring/system.js
+    L117-128 startMetricsCollection(port = 3001) -> startHttpServer(port)
+    L134-158 startHttpServer: app.get('/health' | '/metrics' | '/ready'); express.json();
+             NO auth, NO Host/Origin check, NO CORS headers
+    L154    this.httpServer = this.app.listen(port, cb)   <- no host argument -> all interfaces
+    L155-158 console.log("Monitoring HTTP server listening on port N")
+
+dist/requestHandler.js: ListResources/ReadResource/ListTools/CallTool only; tools from
+dist/tools.js (33 definitions incl. playwright_navigate, playwright_evaluate, playwright_get/post/
+put/patch/delete, playwright_upload_file, playwright_save_as_pdf, 4 codegen tools).
+
+SDK @modelcontextprotocol/sdk 1.24.3 dist/esm/server/sse.js
+    L21  this._options = options || { enableDnsRebindingProtection: false };
+    L29  if (!this._options.enableDnsRebindingProtection) return undefined;  (validateRequestHeaders)
+    L33/L40 allowedHosts / allowedOrigins checked only when protection is enabled and lists given.
+  -> the SDK supports the guard; http-server.js L75 passes no options, so it is off.
+
+## Dynamic 1 — stdio (default)
+
+- `ss -ltnpH` filtered by server pid: no LISTEN lines. No socket opened.
+- initialize -> {"protocolVersion":"2025-06-18","capabilities":{"resources":{},"tools":{}},
+  "serverInfo":{"name":"playwright-mcp","version":"1.0.11"}} (version string is 1.0.11 for a
+  1.0.12 package).
+- HTTP mode console: "Listening: 127.0.0.1:39123 (localhost only) / SECURITY: Server is bound to
+  localhost only. / Not accessible from external networks."
+
+## Dynamic 2 — HTTP mode `--port 39123` (tmp/c327/probe.py -> tmp/c327/probe_out.txt)
+
+ss -ltnpH for the pid:
+    LISTEN 0 511 127.0.0.1:39123 0.0.0.0:*     <- main MCP app, loopback
+    LISTEN 0 511 *:33877 *:*                   <- monitoring app, ALL INTERFACES, random port
+Console printed both "Monitoring HTTP server listening on port 33877" and the "Not accessible
+from external networks" banner.
+
+Main app (http://127.0.0.1:39123):
+    GET  /health                              -> 200 {"status":"ok","version":"1.0.11","activeSessions":0}
+    GET  /                                    -> 404 Cannot GET /
+    GET  /health  Origin: https://evil.example -> 200, no Access-Control-* header
+    GET  /mcp  (Accept: text/event-stream, Origin: https://evil.example, Host: evil.example:39123)
+                                              -> 200 text/event-stream
+                                                 "event: endpoint\ndata: /mcp?sessionId=2775b674-..."
+    GET  /sse  (Host: evil.example, Origin: https://evil.example)
+                                              -> 200 text/event-stream
+                                                 "event: endpoint\ndata: /messages?sessionId=69805a1e-..."
+    POST /mcp?sessionId=<real>  initialize, no auth, Origin: https://evil.example
+                                              -> 202 Accepted, initialize executed over SSE:
+                                                 protocolVersion 2025-03-26, capabilities
+                                                 {resources:{},tools:{}}, serverInfo
+                                                 {"name":"playwright-mcp","version":"1.0.11"}
+    POST /mcp?sessionId=<real>  initialize, Host: evil.example
+                                              -> 202 Accepted (same)
+    POST /mcp?sessionId=<real>  Content-Type: text/plain  -> 400 "Error: Unsupported content-type: text/plain"
+    POST /mcp                   no sessionId  -> 400 {"code":-32000,"message":"Bad Request: sessionId query parameter required"}
+    POST /mcp?sessionId=00000000-0000-0000-0000-000000000000 -> 400 {"code":-32000,"message":"Bad Request: No transport found for sessionId"}
+    OPTIONS /mcp  Origin: https://evil.example, ACRM: POST, ACRH: content-type
+                                              -> 200, Allow: GET,HEAD,POST, NO Access-Control-* header
+    DELETE /mcp                               -> 404
+    tools/list (second session, no auth)      -> 33 tools: start_codegen_session, end_codegen_session,
+      get_codegen_session, clear_codegen_session, playwright_navigate, playwright_screenshot,
+      playwright_click, playwright_iframe_click, playwright_iframe_fill, playwright_fill,
+      playwright_select, playwright_hover, playwright_upload_file, playwright_evaluate,
+      playwright_console_logs, playwright_resize, playwright_close, playwright_get, playwright_post,
+      playwright_put, playwright_patch, playwright_delete, playwright_expect_response,
+      playwright_assert_response, playwright_custom_user_agent, playwright_get_visible_text,
+      playwright_get_visible_html, playwright_go_back, playwright_go_forward, playwright_drag,
+      playwright_press_key, playwright_save_as_pdf, playwright_click_and_switch_tab
+      (no annotations field on the first tools sampled)
+    bad --port abc                            -> rc 1 "Error: --port must be a valid port number (1-65535)"
+
+Monitoring app (all interfaces, port 33877):
+    GET http://127.0.0.1:33877/health  -> 200 {"status":"degraded","checks":{"memory":{"status":"warn",
+        "description":"Memory usage: 91.81%","data":{"memoryUsage":{"rss":49463296,"heapTotal":35131392,
+        "heapUsed":32255768,"external":3388679,"arrayBuffers":148147},"threshold":80}}, ...}}
+    GET http://127.0.0.1:33877/metrics -> 200 {"requestCount":1,"errorCount":0,"averageResponseTime":0,
+        "activeBrowsers":0,"memoryUsage":32327144,"uptime":9304,"activeConnections":0,"rateLimitViolations":0}
+    GET http://127.0.0.1:33877/ready   -> 200 {"status":"ready","timestamp":1798585842517}
+    GET http://<lan-ip>:33877/metrics  -> 200 (same body; reachable via the VM LAN address)
+    no Access-Control-* headers, no auth.
+
+## Dynamic 3 — probe2 (tmp/c327/probe2.py -> tmp/c327/probe2_out.txt)
+
+- stdio: no LISTEN for pid; initialize answer as above.
+- OPTIONS /mcp with Origin+ACRM -> 200, Allow: GET,HEAD,POST, no access-control-* headers.
+- POST /mcp?sessionId=00000000-0000-0000-0000-000000000000 -> 400 No transport found for sessionId.
+- GET /sse with Host: evil.example + Origin: https://evil.example -> 200 SSE endpoint event.
+- /health with Origin -> 200, no access-control-* headers.
+- DELETE /mcp -> 404.
+- --port abc -> rc 1.
+- After probes: ss -ltnpH back to 19 baseline lines.
+
+## What this is NOT
+
+- No exploit was run beyond the unauthenticated initialize/tools/list above; no tool was called
+  (playwright_evaluate / playwright_navigate would launch a browser and fetch pages).
+- No browser DNS-rebinding was performed; the same-origin consequence is inferred from the
+  accepted foreign Origin/Host plus express writing no CORS headers (a rebinding page is
+  same-origin, so neither the preflight nor CORS matters).
+- Upstream already has an unrelated open issue #248 "[Bug] Monitoring endpoints expose metrics
+  without authentication" (2026-10-21, 0 comments) covering the monitoring listener; #243 covers
+  SSRF in playwright_navigate; #259/#258/#260 are unanswered requests to enable private
+  vulnerability reporting. No SECURITY.md; issues open; maintainer has not pushed since
+  2025-12-13.

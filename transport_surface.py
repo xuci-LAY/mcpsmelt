@@ -1051,6 +1051,17 @@ R = [
          "Worker (src/remote.ts): isOAuthConfigured false -> /mcp 500; OAuthProvider scope gsc, TTL 3600 s / refresh 30 d; handleMcpRequest re-checks ALLOWED_EMAILS -> 403; readGoogleIdentity checks iss/aud/exp/nonce/email_verified; consent fields escaped. "
          "Observations: callback ignores Host/method (state is the gate); Worker /mcp CORS default *; client_secret stored in the 0600 token file. Not exercised: real Google consent/token, real API calls, Worker deployment, Windows/macOS, Node 18-22.",
          evidence="findings/mcp-server-gsc.transport.txt"),
+    dict(server="@executeautomation/playwright-mcp-server", ecosystem="npm", version="1.0.12",
+         listen="stdio default: none. --port <n> (opt-in): main MCP app on 127.0.0.1:<n>, plus a monitoring Express listener on *:<random> (all interfaces)",
+         auth="none on either listener (no bearer/token option exists)",
+         host_origin_guard="none: foreign Origin and foreign Host both accepted on GET /mcp, GET /sse and POST /mcp; SSEServerTransport built without enableDnsRebindingProtection/allowedHosts/allowedOrigins; only --port is parsed",
+         cors="no Access-Control-* headers; OPTIONS /mcp -> 200 Allow: GET,HEAD,POST; the cors dependency is never imported",
+         note="finding (low): ExecuteAutomation's Playwright browser-automation MCP server (npm; MIT; 25 versions since 2024-12-05; 1.0.12 published 2025-12-12; 83 files, 250,507 B unpacked, tarball 52,013 B sha256 dcf4bc8e…; bin playwright-mcp-server -> dist/index.js; repo executeautomation/mcp-playwright, 5,685 stars, 37 open issues + 16 open PRs, no SECURITY.md, last push 2025-12-13). "
+         "stdio default: no LISTEN, 33 tools, initialize -> playwright-mcp 1.0.11 (hard-coded in a 1.0.12 package). "
+         "--port 39123: ss -> LISTEN 127.0.0.1:39123 and LISTEN *:33877. GET /mcp with Host: evil.example + Origin: https://evil.example -> 200 SSE endpoint event; POST initialize with Origin: https://evil.example (or Host: evil.example) -> 202 Accepted, result playwright-mcp 1.0.11 over SSE; tools/list -> 33 tools (4 codegen, 29 playwright_* incl. evaluate, navigate, get/post/put/patch/delete, upload_file, save_as_pdf); text/plain -> 400; unknown session -> 400 No transport found; OPTIONS -> 200 no CORS headers. "
+         "Monitoring listener (startMetricsCollection(0) -> app.listen(port) without host): /health /metrics /ready -> 200 with no auth from 127.0.0.1 and via the LAN address (heap/rss, uptime, requestCount), no CORS headers, while the banner still says Not accessible from external networks. Already reported upstream in #248. "
+         "Not run: any tool call (launches a browser), real browser DNS rebinding.",
+         evidence="findings/playwright-mcp-server.transport.txt"),
 ]
 
 
