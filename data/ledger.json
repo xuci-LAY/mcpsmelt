@@ -1,22 +1,22 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1047,
-  "servers": 1046,
+  "total_rows": 1048,
+  "servers": 1047,
   "counts": {
    "clean": 577,
    "findings": 53,
    "findings_medium": 24,
    "findings_low": 29,
-   "by_design": 37,
+   "by_design": 38,
    "untested": 379,
    "needs_credentials": 177,
    "wont_start": 180,
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50948900,
-  "weekly_downloads_median": 2787,
+  "weekly_downloads_sum_of_listed_rows": 50952303,
+  "weekly_downloads_median": 2801.0,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10489,6 +10489,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*0.12.3: Vuetify's MCP server (npm; MIT; 29 versions since 2025-05-08, 0.12.3 published 2026-12-29; 97 files, 613,373 B unpacked, sha256 ea6814c1…; bin mcp → bin/cli.js; deps zod, dotenv, octokit, @modelcontextprotocol/sdk; repo vuetifyjs/mcp, 116 stars, no SECURITY.md). stdio by default; `--transport http` (default host `localhost`, port 3000, path `/mcp`): ss 127.0.0.1:7391 only, LAN → connection refused; `POST /mcp` initialize → 200 SSE (protocolVersion 2025-03-26); `Origin: evil.example` / `null` / `sub.localhost:5173` / suffix trick → **403** Forbidden with no ACAO; localhost:5173 / 127.0.0.1:9999 and documented clients claude.ai / cursor.com / mcp.vuetifyjs.com → 200 with matching ACAO + Vary; preflight 204 echo, evil → 403. `/one`: initialize / tools/list / One tool call without token → **401** + WWW-Authenticate resource_metadata; 38 tools all annotated; bogus Bearer passes the gate then upstream returns Invalid Token on call; public `/mcp` 28 tools all annotated, One tools not registered there. `--host=0.0.0.0`: LAN initialize (no Origin) → 200, LAN with evil Origin → 403 (Origin guard still on; no Host check). Observations only — see `findings/vuetify-mcp.transport.txt`*"
+  },
+  {
+   "server": "@mozilla/firefox-mcp",
+   "ecosystem": "npm",
+   "weekly_downloads": 3403,
+   "tools": 37,
+   "verdict": "by_design",
+   "severity": "",
+   "verdict_raw": "not a finding (by design)",
+   "note": "*0.11.2: Mozilla's Firefox browser-automation MCP server (npm; MIT OR Apache-2.0; 5 versions since 2026-11-18, 0.11.2 published 2026-12-04; 15 files, 1,198,066 B unpacked, sha256 1610f703…; bin firefox-mcp → dist/index.js; repo mozilla/firefox-mcp, 717 stars, SECURITY.md → Bugzilla). stdio only (`new StdioServerTransport()`; no `--transport`/`--port`/`--host` in yargs; no http.createServer in dist/index.js); `ss` unchanged at 19 during initialize/tools/list; 37 tools, 35 annotated (2 unannotated: clear_downloads, set_download_behavior). Children it spawns for a tool call: geckodriver 0.37.1 on `127.0.0.1:<port>` and firefox 162.0.2 `--marionette --remote-debugging-port <p> --remote-allow-hosts localhost` on `127.0.0.1` only (LAN → connection refused). Probe fired: `new_page` on a loopback URL fetched it (`net.ssrf_localhost`) — a browser-automation server doing its job, same class as `@mozilla/firefox-devtools-mcp`; no transport finding — see `findings/firefox-mcp.transport.txt`*"
   }
  ]
 }

@@ -1,0 +1,98 @@
+# @mozilla/firefox-mcp 0.11.2 — transport surface: stdio MCP server + loopback-only child browsers (not a finding, by design)
+# Probed 2026-12-30 on VM linux x86_64, node v24.24.0, python 3.12, proxies unset.
+# Package installed from the registry tarball into /tmp/c320/app; run as: node /tmp/c320/app/node_modules/@mozilla/firefox-mcp/dist/index.js [args]
+# Probes: tmp/c320_probe.py (A: default stdio), tmp/c320_probe_tool.py (B1 connect-existing fail, B2 get_firefox_info),
+#         tmp/c320_probe_gecko.py (C: child listeners + LAN reachability), tmp/c320_probe_loopback.py (D: headless new_page to 127.0.0.1:7395)
+# Outputs: tmp/c320_probe_A.txt, tmp/c320_probe_B1.txt, tmp/c320_probe_B2.txt, tmp/c320_probe_C.txt, tmp/c320_probe_D.txt
+
+## Package / upstream (registry.npmjs.org, api.github.com, api.npmjs.org; 2026-12-30 03:31-03:40 +08)
+name             @mozilla/firefox-mcp
+version          0.11.2 (dist-tags.latest)
+license          MIT OR Apache-2.0 (LICENSE-MIT + LICENSE-APACHE; GitHub license key "Other"/NOASSERTION)
+downloads        3,403 last-week (2026-12-22..28); 13,069 last-month (2026-11-29..12-28)
+versions         5; created 2026-11-18T07:38:30Z; 0.11.2 published 2026-12-04T09:43:43Z
+tarball          https://registry.npmjs.org/@mozilla/firefox-mcp/-/firefox-mcp-0.11.2.tgz
+                 236,078 B tarball, 15 files, dist.unpackedSize 1,198,066 B
+                 sha256 1610f70325ab5c05fa3defc200ecacefdcbec5935274750f94fc382e4a02555c
+                 sha1 34e5deb2162db9d746e01ace97e26203b20403de (== dist.shasum)
+bin              firefox-mcp -> dist/index.js (type: module, #!/usr/bin/env node)
+dependencies     ws 8.21.0, yargs 17.7.2, geckodriver 6.0.2, selenium-webdriver 4.36.0, @modelcontextprotocol/sdk 1.29.0
+repo             mozilla/firefox-mcp (717 stars, 90 forks, 10 open issues, archived false, pushed 2026-12-14T09:47:33Z,
+                 default_branch main, latest commit cd3bc802 2026-12-14T09:47:32Z)
+                 SECURITY.md: report via Bugzilla (product Developer Infrastructure, component Firefox MCP);
+                 documents prompt injection, tool presets, evaluate_script (in default basic preset), privileged modules
+description      "Model Context Protocol (MCP) server that lets AI agents browse the web and debug web pages with Firefox"
+package files    package.json, README.md, LICENSE-MIT, LICENSE-APACHE, dist/index.js (1,123,189 B, tsup bundle),
+                 dist/snapshot.injected.global.js (7,564 B), scripts/{build-mcpb.mjs, demo-server.js, generate-moz-package.mjs,
+                 generate-tools-doc.ts, publish-compat-package.mjs, publish-moz-package.mjs, setup-mcp-config.js,
+                 sync-manifest-versions.mjs, _helpers/publish-staged.mjs}
+
+## Source (dist/index.js bundle line numbers)
+26218            const transport = new StdioServerTransport();   (only MCP transport in the bundle; no http.createServer,
+                 no StreamableHTTPServerTransport / SSEServerTransport / WebSocketServer / .listen() anywhere in dist/index.js)
+30426-30590      yargs options: --firefox-path, --headless, --viewport, --accept-insecure-certs, --profile, --auto-profile,
+                 --firefox-arg, --start-url, --connect-existing, --marionette-port (default 2828), --lookup-marionette-port (hidden),
+                 --idle-timeout, --env, --log-file, --pref, --android-device/--android-package/--android-wipe-app-data, --tools,
+                 --tool-preset (default basic), --enable-script, --enable-privileged-context, --unrestricted-save-paths,
+                 --disable-network-body-collection.  No --transport / --port / --host option exists.
+22282,22302,22308  Marionette probe: netConnect({ host: "127.0.0.1", port }) — outbound, loopback only
+22446-22447      --connect-existing: ServiceBuilder.addArguments("--connect-existing", "--marionette-port=<port>")
+scripts/demo-server.js  optional demo fixture (not a bin, not referenced by README): http.createServer on fixed PORT 3456 and
+                 server.listen(PORT) with no host; serves a static demo page + /health, no auth. Not part of the MCP server.
+scripts/setup-mcp-config.js  writes MCP client config files; opens no socket.
+
+## A — default stdio run (tmp/c320_probe_A.txt; stderr log /tmp/c320_probe_A.txt)
+cmd              node dist/index.js (env FIREFOX_HEADLESS/START_URL/CONNECT_EXISTING/MARIONETTE_PORT/TOOL_PRESET/... unset)
+stderr           [firefox-mcp] Enabled tool modules: pages, snapshot, input, screenshot, print, downloads, utilities,
+                 management, webextension, screencast, script
+                 [firefox-mcp] Starting @mozilla/firefox-mcp v0.11.2 / Node.js v24.24.0
+                 [firefox-mcp] Firefox MCP server running on stdio / Ready to accept tool requests
+ss               baseline 19 listeners; immediately after initialize and after tools/list: still 19 (no new listening socket)
+initialize       {"protocolVersion":"2025-03-26","capabilities":{"tools":{"listChanged":true}},
+                 "serverInfo":{"name":"@mozilla/firefox-mcp","version":"0.11.2"}}  (newline-delimited JSON on stdout)
+tools/list       37 tools; 35 carry annotations (readOnlyHint); 2 have no annotations: clear_downloads, set_download_behavior
+                 (list_pages, new_page, navigate_page, select_page, close_page, get_page_text, take_snapshot, resolve_uid_to_selector,
+                  wait_for, clear_snapshot, click_by_uid, hover_by_uid, fill_by_uid, drag_by_uid_to_uid, fill_form_by_uid,
+                  upload_file_by_uid, press_key, type_text, screenshot_page, screenshot_by_uid, print_page, list_downloads,
+                  accept_dialog, dismiss_dialog, navigate_history, set_viewport_size, get_firefox_output, get_firefox_info,
+                  close_firefox_session, install_extension, uninstall_extension, list_extensions, screencast_start, screencast_stop,
+                  evaluate_script)
+
+## B — tools/call without a reachable Firefox
+B2               --connect-existing --marionette-port 7395, tools/call new_page {"url":"http://127.0.0.1:7395/"} →
+                 isError true: "No Marionette listener on 127.0.0.1:7395 (connect ECONNREFUSED 127.0.0.1:7395). Start Firefox with
+                 both flags: firefox --marionette --remote-debugging-port, or pass the port it is actually using via --marionette-port."
+                 no listeners opened (tmp/c320_probe_B2.txt)
+B1               default mode, tools/call get_firefox_info → Selenium Manager launches Firefox (first run downloads into
+                 ~/.cache/selenium if missing; cached here: geckodriver 0.37.1, firefox 162.0.2); stderr: "Launching Firefox via
+                 Selenium WebDriver BiDi..." → "Firefox launched with BiDi" → "Navigated to: about:blank" → "Firefox DevTools ready"
+
+## C — child processes and their listeners while Firefox is up (tmp/c320_probe_C.txt)
+ps (node v24.24.0, pid 1220)  geckodriver --port=46471 --websocket-port=44415
+                              firefox --marionette --remote-debugging-port 44415 --remote-allow-hosts localhost -no-remote -profile /tmp/rust_mozprofile…
+ss               T+0.0s  *:46471                node MainThread (transient free-port probe by selenium, <1 s, closed before geckodriver binds)
+                 T+1.0s  127.0.0.1:46471        geckodriver  --port=46471 --websocket-port=44415
+                 T+2.0s  127.0.0.1:44415        firefox-bin  BiDi (--remote-debugging-port 44415 --remote-allow-hosts localhost)
+                 T+2.0s  127.0.0.1:39739        firefox-bin  Marionette (--marionette)
+LAN reachability LAN IP 169.254.114.126:46471 → connection refused (TCP connect); 127.0.0.1:46471 → TCP connect OK
+                 (a plain GET /status from the probe client got connection reset; not pursued — geckodriver is loopback-only)
+cleanup          node terminated → geckodriver/firefox children gone; ss back to 19 listeners
+
+## D — loopback URL fetched by the browser (tmp/c320_probe_D.txt)
+cmd              node dist/index.js --headless; local http.server on 127.0.0.1:7395 recording hits
+tools/call       new_page {"url":"http://127.0.0.1:7395/c320-canary"} → "new page [1] → http://127.0.0.1:7395/c320-canary"
+hits             GET /c320-canary, GET /favicon.ico  → probe fires: net.ssrf_localhost (browser automation is the tool's job)
+list_pages       "2 pages (selected: 1) [0] Untitled (about:blank) >[1] Untitled (http://127.0.0.1:7395/c320-canary)"
+cleanup          all child processes gone, ss 19
+
+## Verdict notes
+- Transport: stdio only. The MCP server itself never listens; no HTTP/SSE/Streamable-HTTP mode or --port/--host option exists.
+- Children it launches: geckodriver and Firefox, both bound to 127.0.0.1 only, Firefox started with --remote-allow-hosts localhost.
+- The one fired probe (new_page on a loopback URL) is the browser-automation server doing its job — same class as the ledger row
+  for @mozilla/firefox-devtools-mcp (37 tools, by design) → not a finding (by design).
+- Observations only: 2 of 37 tools have no annotations (clear_downloads, set_download_behavior); evaluate_script is in the default
+  basic preset (documented in SECURITY.md); a sub-second `*:<port>` socket from selenium's free-port probe appears during launch;
+  scripts/demo-server.js (a manual demo fixture, not a bin) does server.listen(3456) without a host — not the MCP server.
+- Not exercised: real browsing tasks beyond new_page/list_pages, --connect-existing against a real Firefox, Android/ADB mode,
+  install_extension, privileged modules, Windows/macOS, Node 20/22, upstream main after 0.11.2 (cd3bc802 2026-12-14).
+- SECURITY.md routes reports to Bugzilla; nothing to report here, no issue filed.

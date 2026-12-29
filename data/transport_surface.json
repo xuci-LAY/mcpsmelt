@@ -1,9 +1,9 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 137,
+ "audited_servers": 138,
  "by_ledger_verdict": {
   "finding": 33,
-  "by_design": 15,
+  "by_design": 16,
   "clean": 80,
   "needs_credentials": 8,
   "timeout": 1
@@ -617,6 +617,20 @@
    "ledger_verdict": "by_design",
    "ledger_severity": null,
    "weekly_downloads": 14845
+  },
+  {
+   "server": "@mozilla/firefox-mcp",
+   "ecosystem": "npm",
+   "version": "0.11.2",
+   "listen": "stdio only: new StdioServerTransport() is the only MCP transport in dist/index.js (no http.createServer / StreamableHTTPServerTransport / SSEServerTransport / WebSocketServer / .listen(); yargs has no --transport/--port/--host); ss stays 19 during initialize and tools/list. Child processes on a tool call: geckodriver 0.37.1 → 127.0.0.1:<port>, firefox 162.0.2 → 127.0.0.1:<bidi-port> (--remote-debugging-port, --remote-allow-hosts localhost) and 127.0.0.1:<marionette-port> (--marionette); LAN IP connect → connection refused; a sub-second *:<port> node socket appears only while selenium picks the free port",
+   "auth": "none — local stdio process; the browser children have no auth on their loopback WebDriver/BiDi/Marionette endpoints; --connect-existing talks to a Firefox Marionette port on 127.0.0.1 only",
+   "host_origin_guard": "not applicable (no HTTP listener of its own); Firefox is launched with --remote-allow-hosts localhost",
+   "cors": "none — no HTTP server in the MCP process",
+   "note": "not a finding (by design): Mozilla Firefox browser-automation MCP server (npm; MIT OR Apache-2.0; 5 versions since 2026-11-18, 0.11.2 published 2026-12-04; 15 files, 1,198,066 B unpacked, sha256 1610f70325ab5c05fa3defc200ecacefdcbec5935274750f94fc382e4a02555c, sha1 34e5deb2162db9d746e01ace97e26203b20403de; bin firefox-mcp → dist/index.js; deps ws, yargs, geckodriver, selenium-webdriver, @modelcontextprotocol/sdk; repo mozilla/firefox-mcp, 717 stars, pushed 2026-12-14, latest commit cd3bc802; SECURITY.md → Bugzilla). A stdio (tmp/c320_probe_A.txt): log Firefox MCP server running on stdio; initialize → protocolVersion 2025-03-26, serverInfo @mozilla/firefox-mcp 0.11.2; tools/list → 37 tools, 35 annotated (readOnlyHint), 2 unannotated (clear_downloads, set_download_behavior); ss unchanged. B --connect-existing --marionette-port 7395 new_page (tmp/c320_probe_B2.txt) → isError No Marionette listener on 127.0.0.1:7395 (ECONNREFUSED), no listener. C get_firefox_info launches geckodriver --port=<p> --websocket-port=<q> and firefox --marionette --remote-debugging-port <q> --remote-allow-hosts localhost (tmp/c320_probe_C.txt): ss 127.0.0.1:46471 geckodriver, 127.0.0.1:44415 firefox-bin BiDi, 127.0.0.1:39739 firefox-bin Marionette; LAN 169.254.114.126:46471 → connection refused. D --headless new_page http://127.0.0.1:7395/c320-canary (tmp/c320_probe_D.txt) → local HTTP server got GET /c320-canary + /favicon.ico (probe net.ssrf_localhost, by design for a browser automation server); list_pages shows both pages; children cleaned up, ss 19. Observations only: 2 of 37 tools unannotated; evaluate_script is in the default basic preset (documented in SECURITY.md); scripts/demo-server.js is a manual demo fixture (not a bin, not wired in) that calls server.listen(3456) without a host. Not exercised: full browsing tool set, --connect-existing against a real Firefox, Android/ADB, extension install, privileged modules, Windows/macOS, Node 20–22, main after 0.11.2. SECURITY.md routes reports to Bugzilla; nothing to report, no issue filed",
+   "evidence": "findings/firefox-mcp.transport.txt",
+   "ledger_verdict": "by_design",
+   "ledger_severity": null,
+   "weekly_downloads": 3403
   },
   {
    "server": "endfield-mcp",
