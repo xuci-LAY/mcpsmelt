@@ -1,0 +1,118 @@
+testomatio-mcp 3.6.0 — transport surface probe (2026-12-29, VM linux x86_64, node v24.24.0)
+======================================================================================================
+
+Package
+-------
+npm @testomatio/mcp@3.6.0 (latest), MIT, 2,193 downloads last week (2026-12-22..28)
+45 versions, created 2025-06-06T01:31:36Z, latest published 2026-12-22T20:01:26Z
+tarball https://registry.npmjs.org/@testomatio/mcp/-/mcp-3.6.0.tgz
+  37,041 B tarball, sha256 e21535335fd68fe4b4c01949e1ef9637ccd8f1aaf88551fa296443892ec7e6c7,
+  shasum c45f420392eabf522d616edac58d1b5bf481c9ec, 195,620 B unpacked, 52 files (index.js, README.md,
+  package.json, src/** 49 JS files, 4,015 lines)
+maintainers davert, denyskuchma2; repository git+https://github.com/testomatio/mcp.git
+GitHub testomatio/mcp: 9 stars, 5 forks, license field null (package.json: MIT), not archived,
+  Issues enabled (8 open), pushed 2026-12-28T15:04:39Z, created 2025-06-06T01:16:37Z
+  no SECURITY.md (404 at root and .github/)
+bin: testomatio-mcp -> index.js (ESM, "type": "module"); engines node >=18.0.0
+deps: @modelcontextprotocol/sdk ^1.30.0 (installed 1.32.3), commander ^12.0.0, dotenv ^17.2.3;
+  npm install --omit=dev --legacy-peer-deps -> 96 packages, 18,689,962 B node_modules
+
+Static (package/src as published)
+---------------------------------
+Transport: src/mcp/server.js imports { Server } from @modelcontextprotocol/sdk/server/index.js and
+  { StdioServerTransport } from @modelcontextprotocol/sdk/server/stdio.js only; run() does
+  this.connect(new StdioServerTransport()). Server capabilities: { tools: {} }.
+Whole-package grep for StreamableHTTPServerTransport|SSEServerTransport|createMcpHandler|.listen(|
+  0.0.0.0|--transport|--port|allowedOrigins|allowedHosts|TRANSPORT_MODE|hostHeaderValidation|
+  HttpListener|socket.io|cors|enableJsonResponse|express -> only one hit, a TQL help string in
+  src/mcp/definitions/tql-reference.js:96.
+CLI (src/cli/main.js, commander): -t/--token, -p/--project, --base-url, --host, --tools; nothing else.
+Config (src/config/load-config.js): token = --token || TESTOMATIO_PROJECT_TOKEN || TESTOMATIO_API_TOKEN;
+  projectId = --project || TESTOMATIO_PROJECT_ID; baseUrl = --base-url || TESTOMATIO_BASE_URL ||
+  https://(--host || TESTOMATIO_HOST) || DEFAULT_BASE_URL ("https://app.testomat.io"); tools profile =
+  --tools || TESTOMATIO_TOOLS || "full", must be in [full, core, read]. Missing token or project ID
+  throws ConfigurationError; unknown profile throws ConfigurationError.
+Startup (src/cli/main.js): ConfigurationError -> console.error("Configuration error: " + msg) +
+  process.exit(1); other errors -> "Failed to start server: ..." + exit 1.
+HTTP client (src/api/http-client.js): fetch(url, {method, headers: {Accept: "application/json",
+  Authorization: "Bearer " + token}}), JSON body when present; non-2xx throws ApiError with status, url,
+  payload (token not included).
+Logger (src/core/logger.js): all levels via console.error (stderr), level LOG_LEVEL (default info).
+dotenv: declared in dependencies but never imported in src/ or index.js (grep empty).
+Tool profiles (src/mcp/tool-profiles.js): full 18, core 14, read 14 (read/core omit steps, snippets,
+  labels, rungroups).
+Tools (18): system_ping, tql_help, project_info, tests, suites, runs, testruns, rungroups, steps,
+  snippets, labels, tags, milestones, issues, plans, requirements, branches, approvals. Command enums:
+  tests list|get|create|update|delete|bulk_upsert|share|unshare|issues_list|issues_link|issues_unlink|
+    attachments_list|attachments_upload|attachments_delete
+  suites list|get|create|update|delete|share|unshare|issues_list|issues_link|issues_unlink|
+    attachments_list|attachments_upload|attachments_delete
+  runs list|get|create|update|delete|stats|issues_list|issues_link|issues_unlink
+  testruns list|get|create|update|delete|issues_list|issues_link|issues_unlink|attachments_list|
+    attachments_upload|attachments_delete; rungroups/steps/snippets/labels/requirements/branches:
+    list|get|create|update|delete; tags list|get|search; milestones list|get; issues list|create|delete;
+    plans list|get|create|update|delete|issues_list|issues_link|issues_unlink; approvals
+    list|create|update|delete; system_ping/tql_help/project_info: no command enum.
+Tool definitions carry no annotations field at all (no readOnlyHint / destructiveHint).
+Attachment upload reads a caller-supplied local path: fs.readFile(path.resolve(String(filePath)))
+  (src/mcp/registry/attachments.js) — inherent to file upload, local-only.
+
+Dynamic (node v24.24.0; cwd /tmp/c308/tm/package; HOME=/tmp/c308/home)
+-----------------------------------------------------------------------
+Startup fail-closed:
+  node index.js                       -> "Configuration error: Project token is required. Use --token
+    <token> or set TESTOMATIO_PROJECT_TOKEN (or TESTOMATIO_API_TOKEN)." rc=1
+  node index.js --token x             -> "Configuration error: Project ID is required. Use --project
+    <project_id> or set TESTOMATIO_PROJECT_ID" rc=1
+  node index.js --token x --project 1 --tools nope -> "Configuration error: Unknown tools profile
+    "nope". Use one of: full, core, read." rc=1
+
+Mock upstream http://127.0.0.1:7999 (python ThreadingHTTPServer, logs method/path/Authorization, replies
+401 {"error":"Invalid token"}; script tmp/c308_mock_upstream.py).
+
+Session 1 — env TESTOMATIO_PROJECT_TOKEN=fake-token-123, TESTOMATIO_PROJECT_ID=proj-42,
+TESTOMATIO_BASE_URL=http://127.0.0.1:7999, default profile (probe tmp/c308_stdio_probe.py):
+  initialize -> {"name":"testomatio-mcp-server","version":"3.6.0"}, protocol 2025-06-18
+  tools/list -> 18 tools (names above), 0 of 18 carry annotations
+  tools/call project_info {} -> result text:
+    {"error":"Request failed with status 401","status":401,
+     "url":"http://127.0.0.1:7999/api/v2/proj-42/info","details":{"error":"Invalid token"}}
+    (no "isError" field in the result; process stays up)
+  tools/call system_ping {} -> {"status":"ok","projectId":"proj-42",
+    "baseUrl":"http://127.0.0.1:7999","apiVersion":"v2"} (local, no upstream call)
+  tools/call tests {"command":"list"} -> same 401 envelope, url .../api/v2/proj-42/tests?slim=true
+  tools/call no_such_tool {} -> JSON-RPC error -32603 'Tool "no_such_tool" is not registered in this
+    MCP server'
+  tools/call tests {"command":"delete","id":"t-1"} -> result text {"error":"Missing required argument:
+    test_id"} (no isError field), process stays up
+  ss -ltnpH while running -> no listening socket owned by the server (NONE)
+  stderr -> "[info] Testomatio MCP server started", "[info] Tool call { toolName: '...' }" lines
+    (no arguments, no token)
+  stdin closed -> exit rc 0
+
+Session 2 — flags --tools read --token flag-token-overrides-env --project flag-proj (env still set):
+  initialize ok, tools/list -> 14 tools (no steps, snippets, labels, rungroups)
+  tools/call steps {"command":"list"} -> JSON-RPC error -32603 'Tool "steps" is not registered in this
+    MCP server'
+  tools/call tags {"command":"search","query":"x"} -> upstream GET /api/v2/flag-proj/tags/x with
+    Authorization: Bearer flag-token-overrides-env (CLI flag overrides env token/project)
+  ss while running -> NONE; stdin closed -> exit rc 0
+
+Mock upstream request log (/tmp/c308/mock_upstream.log):
+  21:35:17 GET /api/v2/proj-42/info       Authorization: Bearer fake-token-123
+  21:35:17 GET /api/v2/proj-42/tests?slim=true   Authorization: Bearer fake-token-123
+  21:35:17 GET /api/v2/flag-proj/tags/x   Authorization: Bearer flag-token-overrides-env
+
+Cleanup: mock upstream killed (pid from ss), ss -ltnpH back to baseline 19; no leftover node processes.
+
+Not exercised
+-------------
+A real Testomat.io project token (success path, write commands create/update/delete/bulk_upsert, file
+uploads), real MCP clients, https://app.testomat.io itself, Windows/macOS, Node 18/20.
+
+Verdict: clean (probed) — stdio-only transport (StdioServerTransport; no HTTP/SSE/listen code in the
+package), fails closed with exit 1 when the project token or project ID is missing, opens no listening
+socket, logs only tool names to stderr, sends the token as Authorization: Bearer only to the configured
+base URL (default https://app.testomat.io); mock-upstream 401 returns as a tool result without
+crashing. Protocol observations only (not transport): no tool annotations; tool errors lack isError:
+true; unknown tool returns -32603 not -32602; dotenv declared but unused.

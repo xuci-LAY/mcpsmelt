@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 125,
+ "audited_servers": 126,
  "by_ledger_verdict": {
   "finding": 32,
   "by_design": 12,
-  "clean": 72,
+  "clean": 73,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1508,6 +1508,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 2294
+  },
+  {
+   "server": "@testomatio/mcp",
+   "ecosystem": "npm",
+   "version": "3.6.0",
+   "listen": "stdio only (`StdioServerTransport`); no HTTP/SSE/listen/CORS code in the published package; `ss` shows no listening socket while running",
+   "auth": "fails closed at startup: missing project token (`--token` / TESTOMATIO_PROJECT_TOKEN / TESTOMATIO_API_TOKEN) or project ID (`--project` / TESTOMATIO_PROJECT_ID) -> `ConfigurationError`, exit 1; token sent upstream only as `Authorization: Bearer <token>` to the configured base URL (default `https://app.testomat.io`; `--base-url`/`TESTOMATIO_BASE_URL` allowed, incl. http://)",
+   "host_origin_guard": "n/a — no network listener",
+   "cors": "n/a — stdio only",
+   "note": "clean (probed): Testomat.io official MCP server (npm; MIT; maintainers davert, denyskuchma2; 45 versions, created 2025-06-06, published 2026-12-22; tarball 37,041 B, 52 files, 4,015 lines src; deps @modelcontextprotocol/sdk ^1.30.0 (1.32.3) + commander ^12 + dotenv ^17 (dotenv declared but unused); repo testomatio/mcp, 9 stars, 5 forks, no SECURITY.md). Observed: no args -> exit 1 token required; token only -> exit 1 project ID required; --tools nope -> exit 1; stdio with fake env token/project + mock upstream -> initialize ok (testomatio-mcp-server 3.6.0, protocol 2025-06-18), tools/list 18 (0 annotations), project_info -> result text 401 envelope (no isError), system_ping local ok, tests list -> GET /api/v2/proj-42/tests?slim=true with Bearer, unknown tool -> -32603, tests delete without test_id -> result text missing arg, --tools read -> 14 tools (steps not registered -> -32603), tags search -> GET /api/v2/flag-proj/tags/x with Bearer flag token (flag overrides env), stderr only toolName, no listening socket, exit 0 on stdin close. Not exercised: real token success path/write commands/uploads, real MCP clients, Windows/macOS",
+   "evidence": "findings/testomatio-mcp.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 2193
   },
   {
    "server": "mcp-teams",
