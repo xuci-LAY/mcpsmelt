@@ -827,6 +827,13 @@ R = [
          cors="`Access-Control-Allow-Origin: *` (preflight 204) by default whenever `--cors` is not passed; explicit `--cors` list restricts/echoes allowed origins; zero-arg mode defaults to the extension regex and echoes extension origins",
          note="finding (low): MCP SuperAssistant proxy — local stdio/SSE/Streamable HTTP MCP servers over SSE, WS or Streamable HTTP (npm; no license/repository/author/engines fields; maintainer srbhptl39; 21 versions, published 2026-12-25; tarball 53,240 B; 8 deps incl. express 4.21, cors 2.8, ws 8.18, @modelcontextprotocol/sdk ^1.32.2; README credits supercorp-ai/supergateway). Public issue in srbhptl39/MCP-SuperAssistant (no SECURITY.md; issue #226 asks for a private channel)",
          evidence="findings/mcp-superassistant-proxy.transport.txt"),
+    dict(server="es-net-mcp", ecosystem="npm", version="1.27.0",
+         listen="stdio by default (0 listeners). Opt-in `--mcp-port <n>` / `ES_NET_MCP_PORT` -> `http.createServer(...).listen(port, \"127.0.0.1\")`: `ss` `127.0.0.1:7391` (`POST /mcp`, `GET /health`); opt-in `--fdsn --fdsn-port 7392` -> `127.0.0.1:7392` (`/fdsnws/...`, read-only; 1.27.0 default host 127.0.0.1, 1.26.0 main still 0.0.0.0)",
+         auth="none on either listener: `POST /mcp` needs no token and reads no Authorization header (`--mcp-port` documented as loopback-only for the local `--attach` client)",
+         host_origin_guard="none: bridge reads only `req.method` and `req.url` — `Origin: http://evil.example` -> 200 initialize/tools/list; `Host: evil.example:7391` + matching Origin -> 200 (no Host allowlist); `OPTIONS /mcp` -> 404 no CORS headers; no Content-Type check, so a `text/plain` cross-origin POST (no preflight) runs `tools/call` (mock device got `POST /settings buzz1=5&buzz2=7` from `set_device_settings`); FDSN also ignores Origin/Host (`OPTIONS` -> 405)",
+         cors="none — no `Access-Control-Allow-*` header on any response (`/health`, `/mcp`, `/fdsnws/*`)",
+         note="finding (low): zero-dependency MCP server for ESP32 ES-Net seismic nodes (npm; AGPL-3.0-only; 39 versions, published 2026-12-28; tarball 172,515 B; 23 files; bin server.mjs; repo ExpTechTW/es-net-mcp, 0 stars, no SECURITY.md). tools/list = 82 tools incl. set_device_settings/set_alert_rule/save_events/update_events/prune_events/clear_alerts/export_* (--help lists 16). Loopback-only and opt-in; error bodies are generic (no stack), 4 MB body cap. Public issue in ExpTechTW/es-net-mcp",
+         evidence="findings/es-net-mcp.transport.txt"),
 ]
 
 

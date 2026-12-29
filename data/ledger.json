@@ -1,13 +1,13 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1031,
-  "servers": 1030,
+  "total_rows": 1032,
+  "servers": 1031,
   "counts": {
    "clean": 566,
-   "findings": 51,
+   "findings": 52,
    "findings_medium": 23,
-   "findings_low": 28,
+   "findings_low": 29,
    "by_design": 34,
    "untested": 379,
    "needs_credentials": 177,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50698382,
-  "weekly_downloads_median": 2819,
+  "weekly_downloads_sum_of_listed_rows": 50700567,
+  "weekly_downloads_median": 2817.0,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10329,6 +10329,16 @@
    "severity": "low",
    "verdict_raw": "**finding (low)**",
    "note": "*0.1.10: MCP SuperAssistant proxy — exposes local stdio/SSE/Streamable HTTP MCP servers over SSE, WebSocket or Streamable HTTP (npm; no license/repository/author/engines fields; maintainer srbhptl39; 21 versions, created 2025-03-28, published 2026-12-25; tarball 53,240 B, sha256 0f5a1764…, 107 files, 315,101 B unpacked; deps @modelcontextprotocol/sdk ^1.32.2, express ^4.21.2, cors ^2.8.5, ws ^8.18.2, body-parser, uuid, yargs, zod; bin dist/index.js; README credits supercorp-ai/supergateway). Defaults: `--host localhost` (`ss` `127.0.0.1:7392`/`:7393`), `--port 3006`, `--cors` array with no default → `corsOrigin()` returns `'*'`. Zero-argument one-command mode (`~/.mcp-superassistant/config.json`, starter `@modelcontextprotocol/server-filesystem ~/SuperAssistant`) sets `argv.cors ??= [EXTENSIONS_ONLY]` and blocks websites (`Origin: http://evil.example` → 403 `Origin not allowed`, extension origin → 200 echoed). **With any source flag** (`--config ./config.json` — the README's multi-server command — or `--stdio`/`--sse`/`--streamableHttp`) `originAllowed()` receives the string `'*'` (it only checks arrays) → guard is a no-op and `cors()` answers `Access-Control-Allow-Origin: *`; only the three `config*` gateways mount `originGuard` (stdio*/sse*/streamableHttpToSse never do) and nothing checks `Host`. Observed: `Origin: http://evil.example` (and `Host: evil.example`) → `GET /sse 200` + ACAO `*`, `POST initialize`/`tools/list`/`tools/call` → 202 ACAO `*`, SSE stream returned `mock tool ran: cross-origin`; `OPTIONS` 204 ACAO `*`. Explicit `--cors \"/^(chrome"
+  },
+  {
+   "server": "es-net-mcp",
+   "ecosystem": "npm",
+   "weekly_downloads": 2185,
+   "tools": 82,
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*1.27.0: ESP32 ES-Net seismic node MCP server (npm; AGPL-3.0-only; 39 versions, created 2026-12-11, published 2026-12-28; tarball 172,515 B, sha256 f29f654a…, 23 files, 559,223 B unpacked; zero runtime deps; bin server.mjs; repo ExpTechTW/es-net-mcp, 0 stars, no SECURITY.md, npm publisher yayacat). stdio by default (0 listeners); opt-in `--mcp-port <n>` (`ES_NET_MCP_PORT`) serves JSON-RPC on `127.0.0.1:<n>` (`POST /mcp`, `GET /health`): `handle()` runs the full tool table (tools/list = 82, incl. `set_device_settings`, `save_events`, `update_events`, `prune_events`, `set_alert_rule`, `clear_alerts`, `export_*`; --help lists 16) with no Origin, Host, Content-Type or credential check; `GET /health` → `{ok,pid,version,uptimeS}`. Observed: `POST /mcp` `Origin: http://evil.example` → 200 initialize/tools/list; `Host: evil.example:7391` + matching Origin → 200 same 82 tools (no Host allowlist); `OPTIONS /mcp` → 404 no CORS headers (preflighted JSON fetch blocked); `Content-Type: text/plain` + `Origin: http://evil.example` (`tools/call set_device_settings {\"buzz1\":5,\"buzz2\":7}`) → 200 applied and mock device logged `POST /settings body='buzz1=5&buzz2=7'` (x-es-settings: 1). Opt-in `--fdsn` (1.27.0 default `127.0.0.1:3030`; 1.26.0 main still `0.0.0.0`) is read-only, no CORS headers, `OPTIONS` 405. Loopback-only + opt-in → finding (low). Public issue in ExpTechTW/es-net-mcp. See `findings/es-net-mcp.transport.txt`*"
   }
  ]
 }

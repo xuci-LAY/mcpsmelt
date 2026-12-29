@@ -1,0 +1,62 @@
+es-net-mcp 1.27.0 (npm) — transport surface probe, 2026-12-29 (mcpsmelt, shift 304)
+Host: vm linux x86_64, node v24.24.0, python 3.12, proxies unset.
+Package: https://registry.npmjs.org/es-net-mcp/-/es-net-mcp-1.27.0.tgz
+  size 172,515 B, sha256 f29f654aec3d916b1ba5f51422db0e53ccb90d47d5e2e37ebb7a4b1b2b7240c9,
+  sha1 d23de0dfed8542ec73cf2d7522e14e5c2d15098f, 23 files, registry unpackedSize 559,223 B,
+  zero dependencies, bin es-net-mcp -> server.mjs, license AGPL-3.0-only, engines node >=18,
+  39 versions, created 2026-12-11T13:45:47Z, 1.27.0 published 2026-12-28T20:55:18Z,
+  maintainer yayacat. package.json has no repository/homepage/bugs.
+  Upstream: github.com/ExpTechTW/es-net-mcp (0 stars, AGPL-3.0, issues open, 0 issues, no SECURITY.md,
+  main package.json 1.26.0, pushed 2026-12-24). diff main..npm 1.27.0 server.mjs: only help text,
+  FDSN_HOST default (main 0.0.0.0 -> 1.27.0 127.0.0.1) and an mseed sampleRate guard; the
+  --mcp-port bridge is identical (main L1231-1274, npm L1247-1290).
+
+Static (server.mjs, 1360 lines; fdsn.mjs 263 lines; zero runtime deps):
+  L306-310  MCP_HTTP_PORT from --mcp-port / ES_NET_MCP_PORT / config['mcp-port'] (0 = off)
+  L1247-1288  if (MCP_HTTP_PORT) { http.createServer(async (req,res) => {
+                if (GET && url==='/health') -> 200 {ok,pid,version,uptimeS}
+                if (req.method!=='POST' || req.url!=='/mcp') -> 404 {error:'POST /mcp or GET /health'}
+                read body (cap 4 MB) -> JSON.parse -> handle(msg) via rpcScope -> 200 JSON array
+                on error: 413 request body too large / 400 invalid JSON / 500 internal server error
+                no Origin check, no Host check, no Content-Type check, no Authorization/token check,
+                no OPTIONS handling, no CORS headers written }); }
+  L1289       server.listen(MCP_HTTP_PORT, "127.0.0.1", ...)
+              ("--mcp-port: Serve the MCP JSON-RPC over HTTP on 127.0.0.1:<n>"; README: 只綁 127.0.0.1，不對外暴露)
+  fdsn.mjs    opt-in --fdsn --fdsn-port (default 3030) --fdsn-host (default 127.0.0.1, 1.27.0):
+              /fdsnws/{station,dataselect,availability}/1/query, read-only, no CORS headers, no Host/Origin check;
+              fails with 405 on OPTIONS. main (1.26.0) still defaulted FDSN_HOST to 0.0.0.0; fixed in 1.27.0.
+  Write tools registered on the same JSON-RPC handler (tools/list): set_device_settings (POSTs
+  /settings to the device with x-es-settings: 1), save_events, update_events, prune_events,
+  set_alert_rule (webhookUrl), set_health_alert_rule, clear_alerts, clear_health_alerts,
+  export_mseed / export_stationxml / export_history / save_events (files in temp/db).
+  Streaming helper xv(): ephemeral 127.0.0.1:0 (uses xe.createServer, listen(0,'127.0.0.1')) — test port picker only.
+
+Dynamic: mock ES-Net device on 127.0.0.1:7999 (tmp/c304_mock_device.py; GET /events SSE,
+  GET /settings -> {has_oled:true,has_buzzer:true,oled_sleep:false,oled_awake_s:30,buzz1:1,buzz2:3},
+  POST /settings requires x-es-settings: 1 and logs the change).
+  daemon: node server.mjs --url http://127.0.0.1:7999/events --no-db --mcp-port 7391 --fdsn --fdsn-port 7392
+  ss: 127.0.0.1:7391 (node), 127.0.0.1:7392 (node), 127.0.0.1:7999 (mock). log: MCP bridge on http://127.0.0.1:7391/mcp
+
+Probe results (tmp/c304_probe_out.txt; raw headers set by hand, Host always explicit):
+  A  GET /health (no Origin)                         -> 200 {"ok":true,"pid":1150,"version":"1.27.0","uptimeS":4}; no ACAO
+  B  GET /health (Origin: http://evil.example)       -> 200 same body; no ACAO, no Vary
+  C  POST /mcp initialize (Origin evil, CT json)     -> 200 [{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18",...}}]
+  D  POST /mcp tools/list (Origin evil)              -> 200, 82 tools (get_device_info ... clear_health_alerts)
+  E  POST /mcp tools/list Host evil.example:7391 + Origin http://evil.example:7391 -> 200, same 82 tools
+       (no Host allowlist; a rebound domain would be same-origin in the browser and can read the body)
+  F  OPTIONS /mcp (Origin evil, ACRM POST)           -> 404 {"error":"POST /mcp or GET /health"}; no CORS headers
+       (a JSON fetch with preflight is blocked by the browser)
+  G  POST /mcp tools/call set_device_settings {"buzz1":5,"buzz2":7}
+       Origin: http://evil.example, Content-Type: text/plain;charset=UTF-8  (a CORS "simple request": no preflight)
+     -> 200 {"result":{"content":[{"type":"text","text":"{\n  \"applied\": true,\n  \"host\": \"http://127.0.x.x:7999/\",\n  \"sent\": {\n    \"buzz1\": \"5\",\n    \"buzz2\": \"7\" ..."}}]}
+     mock device log: POST /settings body='buzz1=5&buzz2=7' headers include x-es-settings: 1
+                      SETTINGS_CHANGED {"has_oled": true, "has_buzzer": true, "oled_sleep": false, "oled_awake_s": 30, "buzz1": 5, "buzz2": 7}
+  FDSN (/fdsnws/, Origin evil): GET /fdsnws/ -> 200 text/plain no ACAO; GET /fdsnws/station/1/version -> 200 "1.1";
+     OPTIONS /fdsnws/dataselect/1/query -> 405 only GET is supported; station/dataselect query -> 500
+     "no station coordinates for ESNET; the public station table has no entry for this device" (mock device, no real station);
+     availability query timed out at 5 s; Host: evil.example:7392 same as loopback in every case; no CORS header anywhere.
+  Cleanup: daemon and mock killed; ss -ltnpH back to 19; no es-net-mcp / server.mjs / c304_mock processes left.
+
+Not tested: real ES-Net hardware, a real browser (raw HTTP replay instead), Windows/macOS,
+--fdsn-host 0.0.0.0 LAN exposure (documented opt-in, read-only FDSN), SQLite-backed local write tools
+(--no-db in probe; names taken from tools/list only), npx install path.
