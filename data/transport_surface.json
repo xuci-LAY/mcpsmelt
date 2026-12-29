@@ -1,9 +1,9 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 132,
+ "audited_servers": 133,
  "by_ledger_verdict": {
   "finding": 33,
-  "by_design": 13,
+  "by_design": 14,
   "clean": 77,
   "needs_credentials": 8,
   "timeout": 1
@@ -589,6 +589,20 @@
    "ledger_verdict": "by_design",
    "ledger_severity": null,
    "weekly_downloads": 15516
+  },
+  {
+   "server": "openapi-mcp-generator",
+   "ecosystem": "npm",
+   "version": "5.1.0",
+   "listen": "generator CLI (not a server itself); its emitted `web` and `streamable-http` Node servers call serve({ fetch, port }) with no hostname → *:port (ss: *:7391 streamable-http, *:7392 bearer, *:7393 web) while the startup log prints http://localhost:<port>; no --host/--bind CLI option",
+   "auth": "opt-in: --inbound-auth bearer requires Authorization: Bearer <token> from MCP_AUTH_TOKENS/MCP_AUTH_TOKEN (SHA-256 + timingSafeEqual, per request; 503 when no token configured, 401 + WWW-Authenticate: Bearer realm=\"mcp\" otherwise); default generated HTTP server has no inbound auth; /health stays public",
+   "host_origin_guard": "Origin guard always on for /mcp (streamable-http) and /sse + /api/messages (web): 403 JSON-RPC -32000 unless Origin is absent or host is localhost/127.0.0.1/[::1]/::1 or exact MCP_ALLOWED_ORIGINS; evil, null, localhost.evil.example, 127.0.0.1.evil.example → 403; no Host header validation",
+   "cors": "Access-Control-Allow-Origin: * on every response (200, 403, 405, playground, /health); OPTIONS preflight → 204 with Allow-Methods GET,HEAD,PUT,POST,DELETE,PATCH,QUERY and reflected Allow-Headers (content-type,authorization)",
+   "note": "not a finding (by design): OpenAPI→MCP server generator CLI (npm; MIT; 21 versions since 2025-03-09, 5.1.0 published 2026-12-29; tarball 656,358 B, sha256 05648802…, 81 files; bin openapi-mcp-generator → bin/openapi-mcp-generator.js, node >= 22.19; deps commander, openapi-types, @apidevtools/swagger-parser; repo harsha-iiiv/openapi-mcp-generator, 654 stars, 94 forks, SECURITY.md private advisories only, past advisories #67/#68 fixed in 4.0.0). Probe outputs: tmp/c315_probe_out.txt, tmp/c315_probe_b_notoken.txt, tmp/c315_probe_b_token.txt, tmp/c315_probe_c_web.txt, tmp/c315_probe_lan.txt. Generated from a 3-operation demo spec (apiKey header security) with -t streamable-http -p 7391: generator printed the no-auth warning; ss *:7391; /health 200 ACAO *; /playground.config.json inboundAuth none; GET /mcp 405; preflight evil Origin 204 ACAO *; initialize evil Origin 403, null 403, localhost.evil.example 403, 127.0.0.1.evil.example 403, loopback any port 200, no Origin 200, Host evil no Origin 200; tools/list 3 tools all annotated; tools/call listPets → upstream GET /pets?limit=1 with X-API-Key; evil-Origin tools/call 403; POST /mcp/ 404; DELETE /mcp evil 403; ../package.json 404; via non-loopback VM address /health 200, initialize 200, tools/call createPet → upstream POST /pets with server-side X-API-Key. Bearer variant (--inbound-auth bearer -p 7392): ss *:7392; no MCP_AUTH_TOKEN → every POST /mcp 503 -32001, evil Origin 403; with MCP_AUTH_TOKEN: no/wrong/empty/Basic/prefix/two tokens 401 + WWW-Authenticate, correct (also lowercase bearer, extra spaces) 200, evil Origin + valid token 403, /health 200. Web/SSE variant (-t web -p 7393): ss *:7393; GET /sse no Origin / localhost Origin 200 text/event-stream, evil Origin 403; preflight 204 ACAO *; POST /api/messages no session 400, evil Origin 403, unknown session 404. SECURITY.md: HTTP transports are public unless generated with --inbound-auth bearer; deployments exposing an HTTP transport without it are out of scope. Observations: no --host option; log says localhost while ss shows *:port; warning only when the spec declares securitySchemes. Not exercised: real browser, cloudflare-worker target, --toolguard, --header-passthrough, --custom-auth, OAuth2 flows, stdio target, Windows/macOS, Node 22.19 exactly",
+   "evidence": "findings/openapi-mcp-generator.transport.txt",
+   "ledger_verdict": "by_design",
+   "ledger_severity": null,
+   "weekly_downloads": 15247
   },
   {
    "server": "endfield-mcp",

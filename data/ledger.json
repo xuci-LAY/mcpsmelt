@@ -1,22 +1,22 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1042,
-  "servers": 1041,
+  "total_rows": 1043,
+  "servers": 1042,
   "counts": {
    "clean": 574,
    "findings": 53,
    "findings_medium": 24,
    "findings_low": 29,
-   "by_design": 35,
+   "by_design": 36,
    "untested": 379,
    "needs_credentials": 177,
    "wont_start": 180,
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50776465,
-  "weekly_downloads_median": 2775.0,
+  "weekly_downloads_sum_of_listed_rows": 50791712,
+  "weekly_downloads_median": 2777,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10439,6 +10439,16 @@
    "severity": "medium",
    "verdict_raw": "**finding (medium)**",
    "note": "*1.4.0: DG-LAB device-control MCP server (npm; MIT; 8 versions, 2026-01-15; tarball 208,665 B, sha256 d5f02381…, 48 files; deps express, uuid, ws; bin dg-lab-mcp → dist/cli.js, node >= 18; repo admilkjs/sse-dg-lab, 3 stars, no SECURITY.md). cli.ts forces `MCP_TRANSPORT=stdio` when unset (README table says default `sse`), so a bare run is stdio plus a standalone WebSocket bridge on `*:3323`. With the documented `MCP_TRANSPORT=sse` or `http` (README's Claude Desktop example passes `sse`), `app.listen(config.port)` has no host argument → **`*:3323`** (ss: `*:7391` http, `*:7392` sse; default 3323), every response including `OPTIONS` carries `Access-Control-Allow-Origin: *` (`Allow-Methods: GET, POST, OPTIONS`, `Allow-Headers: Content-Type`), and there is no credential, no Origin check, no Host check, no HOST env. Probed: `GET /health` with `Host: evil.example` + evil `Origin` → 200 `ACAO: *`; `OPTIONS /rpc` preflight → 200 `OK`; `POST /rpc initialize` → 200 protocol 2024-11-05 `serverInfo dg-lab-mcp-server 1.0.0`; `tools/list` → 16 tools, 0 annotations; `Host: evil.example` → same 200; `tools/call dg_connect` → deviceId + qrCodeUrl `ws://<lan-ip>:7391/<controllerId>`; same answers from the VM non-loopback address; sse mode `GET /sse` → 200 `endpoint /message?sessionId=<uuid>`, `POST /message` → 202, replies on stream (16 tools), missing/bogus sessionId → 400; malformed JSON → 400 Express HTML stack page; with a simulated APP bound over WS (evil Origin accepted), evil-Origin `tools/call dg_list_devices` → deviceId, `dg_set_strength {\"channel\":\"A\",\"mode\":\"set\",\"value\":42}` and `dg_send_waveform` → APP received `strength-1+2+42` and `pulse-A:[\"0a0a0a0a0000000a\"]`, then `dg_disconnect` → `break 209`; stdio default: stdout 2 JSON-RPC lines, ss → `*:7393` / default `*:3323` WS only (plain GET → 426), evil-Origin ws accepted, bind to unknown controller → 401; 6 bad-config cases exit 1 — issue admilkjs/sse-dg-lab#19 — see `findings/dg-lab-mcp.transport.txt`*"
+  },
+  {
+   "server": "openapi-mcp-generator",
+   "ecosystem": "npm",
+   "weekly_downloads": 15247,
+   "tools": null,
+   "verdict": "by_design",
+   "severity": "",
+   "verdict_raw": "not a finding (by design)",
+   "note": "*5.1.0: generator CLI that turns an OpenAPI 3.x document into a stdio / web (SSE) / streamable-http / cloudflare-worker MCP server project (npm; MIT; 21 versions since 2025-03-09, 5.1.0 published 2026-12-29; tarball 656,358 B, sha256 05648802…, 81 files; bin openapi-mcp-generator → bin/openapi-mcp-generator.js, node >= 22.19; deps commander, openapi-types, @apidevtools/swagger-parser; repo harsha-iiiv/openapi-mcp-generator, 654 stars, 94 forks, SECURITY.md at root, private advisories only; past advisories #67, #68 fixed in 4.0.0). Emitted Node HTTP servers: `serve({ fetch: app.fetch, port })` with no hostname → **`*:port`** (ss: `*:7391` streamable-http, `*:7392` bearer, `*:7393` web), though the startup log says `http://localhost:<port>`; `Access-Control-Allow-Origin: *` on every response (preflight 204 reflects requested headers and methods); no `--host` option; no Host validation. Always-on Origin guard on `/mcp` (or `/sse` + `/api/messages`): evil origin, `null`, `http://localhost.evil.example`, `http://127.0.0.1.evil.example` → 403 `-32000`; loopback origins (any port) and requests without Origin pass. `--inbound-auth bearer` is opt-in: no `MCP_AUTH_TOKEN` → every `POST /mcp` 503 `-32001` (fail closed); with a token, no/wrong/Basic/prefix → 401 + `WWW-Authenticate: Bearer realm=\"mcp\"`, correct → 200; `/health` stays public. Generator printed a no-auth warning at generation time because the demo spec declared `securitySchemes`. 3 tools all annotated; `tools/call listPets` → upstream `GET /pets?limit=1` with the server-side X-API-Key; from the VM non-loopback address `tools/call createPet` → upstream `POST /pets` (anonymous LAN caller spends the server's key unless bearer is on). SECURITY.md: \"HTTP transports are public unless generated with `--inbound-auth bearer`\" — by design; observations only (no host flag, misleading localhost log, no warning when the spec has no securitySchemes) — see `findings/openapi-mcp-generator.transport.txt`*"
   }
  ]
 }

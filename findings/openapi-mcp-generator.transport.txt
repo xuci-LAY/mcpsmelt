@@ -1,0 +1,151 @@
+# openapi-mcp-generator 5.1.0 — transport surface of the servers it emits (not a finding, by design)
+# Probed 2026-12-30 on VM linux x86_64, node v24.24.0 (npm 11.x), python 3.12, proxies unset.
+# Package is a generator CLI, not an MCP server: we generated three projects from one demo spec
+# (GET/POST /pets, DELETE /pets/{id}, apiKey header security X-API-Key) and ran each one
+# against a local mock upstream on 127.0.0.1:7399 that records method/path/X-API-Key.
+
+## Package / upstream (registry.npmjs.org, api.github.com, api.npmjs.org; 2026-12-30 01:14-01:18 +08)
+name             openapi-mcp-generator
+version          5.1.0 (dist-tags.latest)
+license          MIT
+downloads        15,247 last-week (2026-12-22..28); 95,275 last-month (2026-11-29..12-28)
+versions         21; created 2025-03-09T08:51:34Z; 5.1.0 published 2026-12-29T06:26:27Z
+tarball          656,358 B, sha256 05648802f255601bc60030de8ab62704b197ce2216c2f4e636dacbfd7b3784b2
+                 sha1 d586bf9fda30c6ec0e1a30c6e549b58c43fbc29a (== dist.shasum), 81 files, unpackedSize 656,358
+bin              openapi-mcp-generator -> bin/openapi-mcp-generator.js
+engines          node >=22.19.0
+dependencies     commander ^15.0.0, openapi-types ^12.1.3, @apidevtools/swagger-parser ^13.1.0
+repo             harsha-iiiv/openapi-mcp-generator (654 stars, 94 forks, pushed 2026-12-29T06:10:55Z,
+                 archived false, SECURITY.md at repo root, 1 open issue #107 filed by maintainer)
+SECURITY.md      "Please do not open a public issue for security problems." -> GitHub private advisories
+                 Past advisories: #67 template-literal injection, #68 external $ref SSRF (fixed 4.0.0)
+                 Scope: "Code emitted into generated servers (stdio, web, streamable-http, cloudflare-worker),
+                 including authentication and request handling".
+                 Out of scope: "Deployments that ignore the documented guidance, for example exposing an HTTP
+                 transport publicly without --inbound-auth while it holds upstream credentials".
+                 Security model: "HTTP transports are public unless generated with --inbound-auth bearer."
+
+## Generation (cwd /tmp/c315/gen/run; generator installed from the npm tarball at /tmp/c315/gen/app)
+$ openapi-mcp-generator -i spec.json -o out-http --transport streamable-http -p 7391 --force
+  rc 0; stderr: "Warning: this HTTP server will accept requests without authentication and will call the
+  upstream API with the credentials you configure. Pass --inbound-auth bearer to require a token, or
+  --header-passthrough <header> so each client sends its own upstream key."
+  -> out-http/{src/index.ts,src/streamable-http.ts,package.json,tsconfig.json,.env.example,public/*}
+     (public/ = browser playground: index.html, playground.js, mcp-client.js, playground.css, playground.config.json)
+$ openapi-mcp-generator -i spec.json -o out-bearer --transport streamable-http -p 7392 --inbound-auth bearer --force
+  rc 0; no auth warning (auth on)
+$ openapi-mcp-generator -i spec.json -o out-web --transport web -p 7393 --force
+  rc 0; same warning as out-http
+$ npm install --legacy-peer-deps (registry.npmjs.org) && npm run build   (tsc) -> rc 0 for all three
+  @hono/node-server 2.2.0, hono 4.13.28, @modelcontextprotocol/server 2.6.0
+
+Emitted code facts (generated files, line numbers from the generated project):
+  out-http/src/streamable-http.ts
+    L107  export async function setupStreamableHttpServer(createServer, port = 7391)
+    L113  app.use('*', cors({ exposeHeaders: ['mcp-protocol-version', 'www-authenticate'] }))
+    L117  app.use('/mcp', originGuard)                      (origin guard, always on)
+    L128  app.get('/health', ...)                           (public, no guard)
+    L133  app.all('/mcp', ...)                              (createMcpHandler, stateless)
+    L150  serve({ fetch: app.fetch, port })                 (no hostname -> @hono/node-server server.listen(port, undefined) -> all interfaces)
+    L154  console.error(`MCP StreamableHTTP Server running at http://localhost:${info.port}`)
+  out-bearer/src/streamable-http.ts
+    L166  cors(...)   L170  app.use('/mcp', originGuard)   L174  app.use('/mcp', requireInboundAuth)
+    L185  /health (public)   L190  app.all('/mcp', ...)
+  out-web/src/web-server.ts
+    L245  app.use('*', cors({ exposeHeaders: ['www-authenticate'] }))
+    L249  app.use('/sse', originGuard)   L250  app.use('/api/messages', originGuard)
+    L257  app.get('/health', ...)        L332  serve({ fetch: app.fetch, port }) (no hostname)
+  out-http/src/streamable-http.ts L66-98 createOriginGuard():
+    allowed = MCP_ALLOWED_ORIGINS split ',' trim strip trailing '/' filter Boolean
+    loopbackHosts = Set(['localhost','127.0.0.1','[::1]','::1'])
+    origin = c.req.header('origin'); if origin !== undefined: host = new URL(origin).hostname ('' on throw)
+    if (!loopbackHosts.has(host) && !allowed.has(origin.replace(/\/+$/, ''))) -> 403 JSON-RPC -32000
+  out-http/src/streamable-http.ts requireInboundAuth(): tokens = MCP_AUTH_TOKENS ?? MCP_AUTH_TOKEN split ','
+    no token configured -> 503 -32001 "Inbound authentication is enabled but no MCP_AUTH_TOKEN is configured"
+    /^Bearer[ \t]+(\S+)[ \t]*$/i ; sha256 digest + timingSafeEqual ; else 401 -32001 + WWW-Authenticate: Bearer realm="mcp"
+  out-http/src/index.ts L12  if (existsSync('.env')) process.loadEnvFile('.env')
+  CLI flags (dist/index.js L35-62): -i -o -n -v -b -t/--transport -p/--port --default-include --allow-external-refs
+    --max-tool-name-length --header-passthrough --inbound-auth -k --generate-lib --custom-auth --oauth-creds-in-body
+    --include-tags --exclude-tags --include-operations --exclude-operations --output-schema --toolguard --force
+    -> no --host / --bind / --listen option
+  Template sources in the package: dist/generator/streamable-http.js (L67 cors, L53 mounts, L91 localhost log),
+    dist/generator/web-server.js (L179 cors, L38 mounts, L266 log), dist/generator/inbound-auth.js (L88 createOriginGuard,
+    L105 reject, L127 originMounts), dist/index.js L134-138 warning gated on hasUpstreamSecurity.
+
+## Runtime: out-http (no inbound auth), port 7391, API_KEY_APIKEY=testkey-c315
+ss -ltnpH            LISTEN 0 511 *:7391 *:* users:(("MainThread",pid=1236,fd=22))       <- all interfaces
+startup log          "MCP StreamableHTTP Server running at http://localhost:7391" ... "/mcp" "/health" "/"
+GET  /health                             -> 200 ACAO: * {"status":"OK","server":"demo-pets-api","version":"1.0.0"}
+GET  /                                   -> 200 ACAO: * text/html (playground)
+GET  /playground.config.json             -> 200 ACAO: * {"transport":"streamable-http","endpoint":"/mcp","inboundAuth":"none",...}
+GET  /mcp                                -> 405 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Method not allowed."}}
+OPTIONS /mcp Origin evil + ACRM POST + ACRH content-type,authorization
+                                         -> 204 ACAO: * ACAM: GET,HEAD,PUT,POST,DELETE,PATCH,QUERY ACAH: content-type,authorization
+OPTIONS /mcp Origin http://localhost:1234 ACRM POST -> 204 ACAO: * ACAM: GET,HEAD,PUT,POST,DELETE,PATCH,QUERY
+POST /mcp initialize JSON:
+  Origin http://evil.example               -> 403  ACAO: *  {"code":-32000,"message":"Forbidden: origin not allowed (set MCP_ALLOWED_ORIGINS)."}
+  Origin null                              -> 403
+  Origin http://127.0.0.1.evil.example     -> 403
+  Origin http://localhost.evil.example     -> 403
+  Origin http://localhost:9999             -> 200  text/event-stream  protocolVersion 2025-03-26 serverInfo demo-pets-api 1.0.0
+  Origin http://127.0.0.1:9999             -> 200
+  Origin http://[::1]:9999                 -> 200
+  no Origin                                -> 200
+  Host: evil.example (no Origin)           -> 200   (no Host validation)
+  no mcp-session-id header (stateless)
+POST /mcp tools/list (no Origin)           -> 200  SSE; 3 tools, all annotated:
+    listPets   {readOnlyHint:true, openWorldHint:true}
+    createPet  {readOnlyHint:false, destructiveHint:false, idempotentHint:false, openWorldHint:true}
+    deletePet  {readOnlyHint:false, destructiveHint:true, idempotentHint:true, openWorldHint:true}
+POST /mcp tools/call listPets {"limit":1}  -> 200  "API Response (Status: 200) ..."   upstream saw GET /pets?limit=1 X-API-Key: testkey-c315
+POST /mcp tools/call listPets Origin evil  -> 403
+POST /mcp tools/call listPets Origin evil Content-Type text/plain -> 403
+POST /mcp/   Origin evil                    -> 404
+POST /mcp/x  Origin evil                    -> 404
+OPTIONS /mcp Origin evil ACRM DELETE       -> 204 ACAO: * ACAM includes DELETE
+DELETE /mcp  Origin evil                    -> 403 ; DELETE /mcp no Origin -> 405
+GET /public/../package.json               -> 404 ; GET /..%2fpackage.json -> 404
+via non-loopback VM address 169.254.114.222:7391:
+  GET  /health -> 200 ; POST /mcp initialize -> 200 ; POST /mcp tools/call createPet -> 200, upstream saw POST /pets X-API-Key: testkey-c315
+  (VM address is link-local, not RFC1918; it only shows the listener answers off-loopback)
+
+## Runtime: out-bearer (--inbound-auth bearer), port 7392
+ss -ltnpH            LISTEN 0 511 *:7392 *:*
+without MCP_AUTH_TOKEN (startup log: "Inbound auth is enabled but MCP_AUTH_TOKEN is not set: MCP requests will be refused with 503.")
+  GET /health -> 200 ; POST /mcp (no auth / wrong / empty / Basic / correct-looking) -> 503 -32001 for every one
+  POST /mcp Origin evil -> 403 (origin guard runs before auth)
+with MCP_AUTH_TOKEN=SECRET-c315:
+  no Authorization                         -> 401 WWW-Authenticate: Bearer realm="mcp"
+  Bearer wrong / Bearer (empty) / Basic    -> 401
+  Bearer SECRET-c31 (prefix)               -> 401
+  "Bearer SECRET-c315, Bearer nope"        -> 401
+  Bearer SECRET-c315                       -> 200 initialize
+  bearer SECRET-c315 (lowercase scheme)    -> 200 ; "Bearer   SECRET-c315" -> 200 ; "Bearer SECRET-c315 " -> 200
+  Bearer SECRET-c315 + Origin evil         -> 403 ; no auth + Origin evil -> 403
+  GET /health -> 200 (public) ; GET /playground.config.json -> 200 inboundAuth "bearer"
+
+## Runtime: out-web (SSE), port 7393
+ss -ltnpH            LISTEN 0 511 *:7393 *:*
+GET  /health -> 200 ACAO: * ; /playground.config.json -> {"transport":"sse","endpoint":"/sse","inboundAuth":"none",...}
+GET  /sse no Origin        -> 200 text/event-stream (stream stays open; probe read timed out at 6 s)
+GET  /sse Origin localhost -> 200 text/event-stream (same)
+GET  /sse Origin evil      -> 403 -32000
+OPTIONS /sse Origin evil   -> 204 ACAO: *
+POST /api/messages (no sessionId)             -> 400 {"error":"Missing sessionId query parameter"}
+POST /api/messages?sessionId=abc Origin evil  -> 403 -32000
+POST /api/messages?sessionId=abc (no Origin)  -> 404 {"error":"No active session found with the provided sessionId"}
+
+## docs
+README "Securing HTTP servers": bearer opt-in, fail-closed, rotation, Origin guard; says generated web /
+streamable-http / cloudflare-worker servers "expose a network endpoint" and if they hold upstream credentials
+"anyone who reaches the endpoint can spend them, so the generator warns when you generate such a server".
+README does not state the bound address (0.0.0.0) and there is no option to change it.
+SECURITY.md: "HTTP transports are public unless generated with --inbound-auth bearer."
+
+## verdict
+not a finding (by design): documented public-by-default HTTP transport + always-on Origin guard + opt-in
+fail-closed bearer + generation-time warning. Observations only: no --host option, startup log prints
+localhost while ss shows *:port, warning only when the spec declares securitySchemes.
+
+## cleanup
+runA/B/out-bearer/out-web node processes and the mock upstream killed; ss -ltnpH back to 19.
