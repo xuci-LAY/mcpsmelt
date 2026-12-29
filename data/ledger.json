@@ -1,13 +1,13 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1049,
-  "servers": 1048,
+  "total_rows": 1050,
+  "servers": 1049,
   "counts": {
    "clean": 578,
-   "findings": 53,
+   "findings": 54,
    "findings_medium": 24,
-   "findings_low": 29,
+   "findings_low": 30,
    "by_design": 38,
    "untested": 379,
    "needs_credentials": 177,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50960704,
-  "weekly_downloads_median": 2815,
+  "weekly_downloads_sum_of_listed_rows": 50964238,
+  "weekly_downloads_median": 2817.0,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10509,6 +10509,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*8.2.4: Tableau's official MCP server (npm; Apache-2.0; 61 versions since 2025-09-16, 8.2.4 published 2026-12-10; 18 files, 17,448,120 B unpacked, sha256 c141893f…; bin tableau-mcp-server → build/index.js, node >= 22.7.5; repo tableau/tableau-mcp, 393 stars, SECURITY.md → sfdc.co/SubmitVuln). stdio by default (no SERVER → exits 1); `TRANSPORT=http` refuses to start without `OAUTH_ISSUER` unless `DANGEROUSLY_DISABLE_OAUTH=\"true\"` or `AUTH=passthrough`, then enforces OAuth Bearer on `/tableau-mcp` (401 + WWW-Authenticate with scope, fake Bearer 401 invalid_token, SSE GET 401, same over the LAN IP). HTTP binds all interfaces (`HTTP_HOST` default empty; port 3927 from `PORT`); default CORS echoes any Origin including `null` with `Access-Control-Allow-Credentials: true`; no Host header check; `DANGEROUSLY_DISABLE_OAUTH=true` + PAT gives zero-auth 200 on `*:7393` but logs the ⚠️ warning and is documented as testing-only; passthrough reads `x-tableau-auth` or the `workgroup_session_id` cookie. Observations only, no auth bypass — see `findings/tableau-mcp.transport.txt`*"
+  },
+  {
+   "server": "@public-ui/mcp",
+   "ecosystem": "npm",
+   "weekly_downloads": 3534,
+   "tools": 6,
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*5.0.0: KoliBri MCP server (npm; EUPL-1.2; 169 versions since 2025-10-11, 5.0.0 published 2026-12-24; 26 files, 4,242,201 B unpacked, sha256 3a16ed0c…; bin kolibri-mcp → dist/cli.cjs, stdio only; repo public-ui/kolibri, 296 stars, no SECURITY.md). Also ships `dist/mcp.mjs`/`dist/mcp.cjs`: documented “Self-Hosted HTTP Server” (`node dist/mcp.mjs`) — `app.listen(port)` with no host → `*:3000`, `POST /mcp` no auth (6 read-only tools over bundled docs), `Host: evil.example` and `Origin: evil.example`/`null` accepted (no CORS headers, so browser fetch blocked but DNS rebinding reaches it), reachable via LAN IP 200; no bind option. stdio mode also writes 2 log lines (`src/templates/index.ts` L44/L51 console.log) to stdout before the JSON-RPC reply — SDK client logs 2 SyntaxErrors but connects. — issue public-ui/kolibri#12101 — see `findings/public-ui-mcp.transport.txt`*"
   }
  ]
 }

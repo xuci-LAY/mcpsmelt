@@ -998,6 +998,17 @@ R = [
          "Source: src/index.ts:44-47 host default comment; src/config.ts:209-217 httpHost/httpPort/corsOriginConfig; src/config.ts:686-690 getCorsOriginConfig default true; src/server/express.ts:70-84 cors({origin, credentials:true}); src/config.ts:470-478 OAUTH_ISSUER guard; docs http-server.md documents HTTP_HOST empty, CORS default true, non-OAuth testing-only. "
          "Observations only, no auth bypass. Not exercised: real Tableau sign-in/OAuth round trip, real workgroup_session_id cookie, Docker/Heroku image, Desktop web profile, Windows/macOS, Node 22.7.5-23, main after 8.2.4.",
          evidence="findings/tableau-mcp.transport.txt"),
+    dict(server="@public-ui/mcp", ecosystem="npm", version="5.0.0",
+         listen="Self-hosted HTTP server is opt-in via a documented file, not the bin: `node dist/mcp.mjs` (README “Self-Hosted HTTP Server”; also dist/mcp.cjs) -> `app.listen(port)` with no host -> *:3000 (PORT=7391 -> LISTEN *:7391), reachable on <lan-ip>:7391 (200); no HOST/bind variable exists; the bin (kolibri-mcp -> dist/cli.cjs) is stdio only",
+         auth="none: POST /mcp answers initialize and tools/list without any token or session; Authorization: Bearer faketoken123 is ignored (200); 6 read-only tools over bundled sample/template index (search, fetch, search_templates, fetch_template, list_template_tags, list_template_types), no writes, no secrets, no egress",
+         host_origin_guard="none: Host: evil.example -> 200 (no 421/403); Origin: https://evil.example and Origin: null -> 200 with no Access-Control-Allow-* headers; only POST /mcp is routed",
+         cors="no CORS headers at all: OPTIONS /mcp foreign Origin -> 200 Allow: POST (Express default), no ACAO — browser cross-origin fetch blocked, but DNS rebinding (same-origin POST, no preflight) reaches it because Host is accepted",
+         note="finding (low): KoliBri MCP server (npm; EUPL-1.2; 169 versions since 2025-10-11, 5.0.0 published 2026-12-24; 26 files, 4,242,201 B unpacked, tarball 1,042,870 B sha256 3a16ed0ca973…; bin kolibri-mcp -> dist/cli.cjs stdio only; repo public-ui/kolibri 296 stars, no SECURITY.md). "
+         "Source: src/mcp.ts:560-566 direct-run guard; 571-572 express+json only; 574-587 single POST /mcp route, new transport per request; 589 PORT default 3000; 590-591 app.listen(port) no host; src/cli.ts:21-22 StdioServerTransport; README Self-Hosted HTTP Server. "
+         "Probe tmp/c322_probe_A.txt: A1 initialize 200; A2 tools/list 200 (6 tools); A3 fake Bearer 200; A4 Host evil 200; A5/A6 Origin evil/null 200 no ACAO; A7 OPTIONS 200 Allow POST; A8 GET /mcp 404; J malformed JSON 400 HTML stack; LAN 200. "
+         "Secondary functional bug: stdio writes 2 console.log lines (src/templates/index.ts:44,51) to stdout before the JSON-RPC reply; SDK 1.32.2 client fires 2 SyntaxError onerror but connects (tmp/c322_client_test.mjs). "
+         "Issue public-ui/kolibri#12101 (2026-12-29T20:36:01Z, open). Not tested: real browser/DNS rebinding, non-SDK clients, Windows/macOS, develop after 5.0.0.",
+         evidence="findings/public-ui-mcp.transport.txt"),
 ]
 
 

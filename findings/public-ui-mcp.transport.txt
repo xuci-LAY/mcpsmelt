@@ -1,0 +1,130 @@
+# @public-ui/mcp 5.0.0 — transport surface record (2026-12-30)
+
+Package: @public-ui/mcp 5.0.0 (npm; EUPL-1.2; 169 versions since 2025-10-11; 5.0.0 published
+2026-12-24T07:20:07Z; tarball https://registry.npmjs.org/@public-ui/mcp/-/mcp-5.0.0.tgz
+1,042,870 B, sha256 3a16ed0ca9738f081861e8068b82f374204943f84af1095603ecb7e1f08c02ce,
+shasum 895438766fd0699a0bde2e5c81c01bd38c2964de, unpacked 4,242,201 B, 26 files;
+bin kolibri-mcp -> dist/cli.cjs, @public-ui/mcp -> dist/cli.cjs; main dist/mcp.cjs;
+deps express 5.3.0, @modelcontextprotocol/sdk 1.32.2, zod 4.6.7, fuse.js 7.5.0,
+glob 14.0.7, simple-git 4.0.2, @public-ui/components 5.0.0).
+Downloads: 3,534 last-week (2026-12-22..28), 7,596 last-month.
+Repo: public-ui/kolibri, 296 stars, 64 forks, 241 open issues, EUPL-1.2, not archived,
+default branch develop, pushed 2026-12-29T19:01:43Z. No SECURITY.md.
+Source: packages/tools/mcp/src/{cli,data,mcp,search}.ts, src/templates/index.ts,
+api/index.js (Vercel), README.md, package.json; fetched 2026-12-30 lead from develop.
+Environment: VM linux x86_64, node v24.24.0, python 3.12, proxies unset.
+Installed from tarball into /tmp/c322/app; unpacked copy /tmp/c322/v/pkg/package/.
+
+## Static
+
+package.json:
+  bin: { "kolibri-mcp": "dist/cli.cjs", "@public-ui/mcp": "dist/cli.cjs" }
+  scripts.start: "node dist/mcp.cjs"   start:stdio: "node dist/cli.cjs"
+
+src/cli.ts L21-22:
+  const transport = new StdioServerTransport();
+  await server.connect(transport);
+
+src/mcp.ts L560-566:
+  if (
+    import.meta.url === `file://${process.argv[1]}` ||
+    process.argv[1]?.endsWith('/mcp.ts') ||
+    process.argv[1]?.endsWith('/mcp.cjs') ||
+    process.argv[1]?.endsWith('/mcp.mjs')
+  ) {   // starts the HTTP server when dist/mcp.mjs (or dist/mcp.cjs) is run
+
+src/mcp.ts L571-572:
+  const app = express();
+  app.use(express.json());          // no cors(), no Origin/Host middleware
+
+src/mcp.ts L574-587:
+  app.post('/mcp', async (req, res) => {
+    const transport = new StreamableHTTPServerTransport({
+      sessionIdGenerator: undefined,
+      enableJsonResponse: true,
+    });
+    res.on('close', () => { void transport.close(); });
+    await server.connect(transport);
+    await transport.handleRequest(req, res, req.body);
+  });                               // only route registered
+
+src/mcp.ts L589-591:
+  const port = parseInt(process.env.PORT || '3000');
+  void app.listen(port, () => {     // no host argument -> *:port
+    console.log(`KoliBri MCP Server v${PACKAGE_VERSION} running on http://localhost:${port}/mcp`);
+
+src/templates/index.ts:
+  L44: console.log('📚 Initializing template index...');
+  L51: console.log(`✅ Template index loaded with ${templateIndex.length} resources`);
+  // dist/mcp.mjs L107 / L112 carry the same calls -> written to stdout in stdio mode
+
+README.md:
+  "### Self-Hosted HTTP Server
+   # Start on default port 3000
+   node dist/mcp.mjs
+   # Or specify a custom port
+   PORT=8080 node dist/mcp.mjs
+   The server provides a StreamableHTTP endpoint at `POST /mcp`."
+  "### Note for stdio Mode ... All logs are written to stderr"
+
+Tools (6, all read bundled shared/sample-index.json + template index; no fs writes, no exec,
+no fetch, no simple-git at runtime):
+  search, fetch, search_templates, fetch_template, list_template_tags, list_template_types
+
+## Dynamic (tmp/c322_probe.py, output tmp/c322_probe_A.txt)
+
+Start: PORT=7391 node node_modules/@public-ui/mcp/dist/mcp.mjs
+  log: 📚 Initializing template index... / ✅ Template index loaded with 79 resources
+       KoliBri MCP Server v5.0.0 running on http://localhost:7391/mcp
+       Loaded 363 entries (72 docs, 219 samples, 18 scenarios)
+  ss -ltnpH: LISTEN 0 511 *:7391 *:* users:(("MainThread",pid=...,fd=22))
+  (no listen address can be configured; PORT parsed with parseInt -> PORT=abc = NaN)
+
+A1 POST /mcp initialize (no headers)            -> 200 {"result":{"protocolVersion":"2025-06-18",
+   "capabilities":{"tools":{"listChanged":true},"resources":{"listChanged":true}},
+   "serverInfo":{"name":"@public-ui/mcp","version":"5.0.0"}},"jsonrpc":"2.0","id":1}
+A2 POST /mcp tools/list                         -> 200, 6 tools (names above)
+A3 POST /mcp initialize + Authorization: Bearer faketoken123 -> 200, same result (header unused)
+A4 POST /mcp initialize + Host: evil.example    -> 200, same result (no 421/403)
+A5 POST /mcp initialize + Origin: https://evil.example -> 200, same result; no ACAO header
+A6 POST /mcp initialize + Origin: null          -> 200, same result; no ACAO header
+A7 OPTIONS /mcp Origin: https://evil.example, Access-Control-Request-Method: POST
+   -> 200 Content-Type: text/plain, Allow: POST, body "POST"; no Access-Control-* headers
+   (browser cross-origin fetch blocked; same-origin POST after DNS rebinding needs no preflight,
+    and Host: evil.example is accepted)
+A8 GET /mcp Accept: text/event-stream          -> 404 Cannot GET /mcp
+A9 GET /                                          -> 404 Cannot GET /
+A10 POST /mcp without Content-Type               -> 415 {"jsonrpc":"2.0","error":{"code":-32000,
+   "message":"Unsupported Media Type: Content-Type must be application/json"},"id":null}
+A11 POST /mcp body {bad                          -> 400 HTML Express error page, SyntaxError stack
+A12 POST http://<lan-ip>:7391/mcp initialize     -> 200, same result (reachable off-loopback)
+
+## Dynamic (stdio, tmp/c322_client_test.mjs)
+
+node dist/cli.mjs raw stdout:
+  📚 Initializing template index...
+  ✅ Template index loaded with 79 resources
+  {"result":{"protocolVersion":"2025-06-18",...},"jsonrpc":"2.0","id":1}
+SDK @modelcontextprotocol/sdk 1.32.2 Client + StdioClientTransport:
+  CLIENT ONERROR: SyntaxError: Unexpected token '', "📚 Initial"... is not valid JSON
+  CLIENT ONERROR: SyntaxError: Unexpected token '✅', "✅ Template"... is not valid JSON
+  connected OK, tools: 6
+  stderr: normal banner on stderr as documented
+
+Cleanup: HTTP server killed; ss -ltnpH back to 19 baseline; no leftover processes.
+
+## Upstream
+
+public-ui/kolibri issue #12101 (2026-12-29T20:36:01Z, open, 0 comments, public):
+  https://github.com/public-ui/kolibri/issues/12101
+  title: [Security][Low] @public-ui/mcp: self-hosted HTTP server binds all interfaces with no auth
+         and no Host/Origin check (plus stdout log lines in stdio mode)
+  body:  tmp/c322_issue_body.md (6,831 chars); request tmp/c322_issue_req.json;
+         response tmp/c322_issue_resp.json (201, number 12101)
+  repo has no SECURITY.md, no issue templates, Issues open.
+
+## Verdict
+
+finding (low): documented self-hosted HTTP server listens on *:3000, no auth, no Host/Origin
+check, no bind option; 6 read-only tools over bundled public docs -> low impact.
+Secondary functional bug: stdio stdout polluted with two log lines (SDK emits two SyntaxErrors).
