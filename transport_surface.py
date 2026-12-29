@@ -1062,6 +1062,16 @@ R = [
          "Monitoring listener (startMetricsCollection(0) -> app.listen(port) without host): /health /metrics /ready -> 200 with no auth from 127.0.0.1 and via the LAN address (heap/rss, uptime, requestCount), no CORS headers, while the banner still says Not accessible from external networks. Already reported upstream in #248. "
          "Not run: any tool call (launches a browser), real browser DNS rebinding.",
          evidence="findings/playwright-mcp-server.transport.txt"),
+    dict(server="kano-agent-bridge-mcp", ecosystem="npm", version="0.1.1",
+         listen="127.0.0.1:<port> only (server.listen(config.port, '127.0.0.1')); --stdio proxy mode starts no listener",
+         auth="mandatory timing-safe Bearer master token (KANO_BRIDGE_TOKEN or --init-token); canvas token refused on /mcp, /api/v1/* and /bridge/kano/*; unpaired -> 503 fail closed; tokens auto-minted only with explicit --standalone / --allow-headless-without-kano",
+         host_origin_guard="assertValidHost on every HTTP request and WS upgrade (127.0.0.1 / localhost / ::1, port must match); assertValidCanvasOrigin (loopback or empty Origin) on /mcp, /api/v1/* and /bridge/canvas",
+         cors="no Access-Control-* header on any response; OPTIONS /mcp with foreign Origin -> 403 ORIGIN_FORBIDDEN",
+         note="clean (probed): MCP/REST side of Kano Agent Bridge (npm; MIT; 3 versions since 2026-12-25, 0.1.1 published 2026-12-29; 50 files, 211,892 B unpacked, tarball 46,003 B sha256 ef0e8c25…; bin kano-agent-bridge-mcp -> dist/cli.js; repo flying2835-dev/kano-agent-bridge 4 stars, 0 open issues, no SECURITY.md). "
+         "Probe tmp/c328/probe_out.txt: unpaired — ss 127.0.0.1:39231 only, GET /api/v1/health 200 {ok,version,paired:false}, Host evil -> 403 HOST_FORBIDDEN, POST /mcp initialize -> 503 BRIDGE_UNPAIRED, Origin evil -> 403 ORIGIN_FORBIDDEN. "
+         "Paired — no token -> 401, canvas token -> 401 'Canvas-scoped token is not permitted on master MCP/REST/Kano endpoints', master token initialize -> 200 (SSE kano-agent-bridge 0.1.1, protocolVersion 2025-06-18, mcp-session-id), tools/list -> 32 tools, evil Origin or Host -> 403 on initialize/tools/list/OPTIONS, LAN address connection refused, config.json 0600. --standalone mints 64-hex tokens and still answers 401 without one. "
+         "Observations: ORIGIN_FORBIDDEN text says /bridge/canvas on /mcp too; /api/v1/health unauthenticated (3 fields); tokens stored plaintext in 0600 config. Not exercised: --stdio proxy end to end, Kano/canvas WS flows, ComfyUI calls, mutating tools, --allow-no-auth/--allow-headless paths beyond warnings, Windows/macOS.",
+         evidence="findings/kano-agent-bridge-mcp.transport.txt"),
 ]
 
 

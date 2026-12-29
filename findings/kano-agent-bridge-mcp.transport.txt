@@ -1,0 +1,139 @@
+# kano-agent-bridge-mcp 0.1.1 — transport surface record (2026-12-30)
+
+Package: kano-agent-bridge-mcp 0.1.1 (npm; MIT; 3 versions since 2026-12-25T10:43:23Z: 0.0.0-stage,
+0.1.0, 0.1.1 published 2026-12-29T08:08:33Z; tarball
+https://registry.npmjs.org/kano-agent-bridge-mcp/-/kano-agent-bridge-mcp-0.1.1.tgz 46,003 B,
+sha256 ef0e8c2554972e98a6798392b8b601d6ee25fc426fb05911f8493ed4f1dcb287, unpacked 211,892 B,
+50 files; bin kano-agent-bridge-mcp -> dist/cli.js (ESM, no engines field); deps ws ^8.18.0,
+zod ^4.0.0, @modelcontextprotocol/sdk ^1.25.0, kano-agent-bridge-protocol ^0.1.1).
+Downloads: 751 last-week (2026-12-22..28).
+Repo: flying2835-dev/kano-agent-bridge, 4 stars, 0 forks, no license file in the GitHub API
+metadata, not archived, default branch main, created 2026-12-24T16:37:48Z, pushed 2026-12-29T08:02:21Z;
+0 open issues; no SECURITY.md (root/.github 404). Description: "Kano Marketplace plugin, universal
+MCP/HTTP bridge daemon, and ComfyUI live-canvas extension".
+Environment: VM linux x86_64, node v24.24.0, python 3.12, proxies unset. Installed from the npm
+tarball into /tmp/c328/app (npm install --ignore-scripts); static copy
+tmp/c328/kano-agent-bridge-mcp/package.
+
+## Static
+
+dist/cli.js (40 lines): loadBridgeConfig(argv, env); --stdio -> runStdioProxy (no listener started by
+the CLI itself); otherwise startBridgeServer(cfg). --allow-no-auth prints a [SECURITY WARNING] line;
+--allow-headless-without-kano prints its own; unpaired start prints "Listening on
+http://127.0.0.1:<port> in UNPAIRED mode" and tells the user to copy the paired command with
+KANO_BRIDGE_TOKEN and KANO_BRIDGE_CANVAS_TOKEN.
+
+dist/config.js: --port / KANO_BRIDGE_PORT / persisted port (0-65535, else default); master token
+from --init-token / KANO_BRIDGE_TOKEN / persisted masterToken; canvas token from
+--init-canvas-token / KANO_BRIDGE_CANVAS_TOKEN / persisted canvasToken. Tokens are only auto-minted
+(crypto.randomBytes(32).toString('hex')) when --standalone or --allow-headless-without-kano is
+explicitly passed; paired = masterToken && canvasToken && masterToken !== canvasToken.
+saveBridgeConfigAtomic writes config.json with mode 0o600 into ~/.kano-agent-bridge (or
+KANO_BRIDGE_CONFIG_DIR).
+
+dist/security.js (198 lines):
+  L6 LOOPBACK_HOSTS = {127.0.0.1, localhost, ::1}
+  safeTokenEqual: length check + crypto.timingSafeEqual
+  parseHostHeader: rejects empty, handles [::1]:port, host:port, bare host; non-numeric port -> null
+  assertValidHost (L~88): missing Host -> HOST_FORBIDDEN; hostname not in LOOPBACK_HOSTS ->
+    HOST_FORBIDDEN "Host \"...\" is not allowed (loopback only)"; explicit port must equal bound port
+  assertValidCanvasOrigin (L~105): empty Origin allowed; otherwise must parse as URL, scheme http/https,
+    hostname in LOOPBACK_HOSTS, else ORIGIN_FORBIDDEN (message text mentions /bridge/canvas even when
+    thrown for /mcp and /api/v1 -- cosmetic only)
+  extractToken: Authorization: Bearer <t> or x-kano-bridge-token header
+  assertMasterAuth: unpaired -> BRIDGE_UNPAIRED (even with --allow-no-auth); allowNoAuth bypasses token
+    unless requireStrictAuth; canvas token on master endpoints -> UNAUTHORIZED "Canvas-scoped token is
+    not permitted on master MCP/REST/Kano endpoints"; wrong token -> UNAUTHORIZED
+  verifyCanvasToken: timing-safe, false when unpaired
+  assertAllowedComfyUrl: loopback or trustedComfyHosts only; assertPathWithinRoots: path.relative check
+  assertExecutionAllowed: mutating tools fail closed unless Kano connected (or explicit
+    --allow-headless-without-kano), pause switch honored
+
+dist/http-server.js (320 lines):
+  server created with http.createServer; every request first calls guard.assertValidHost(req.headers.host)
+  - GET /api/v1/health -> 200 {ok, version, paired} only (no auth, host-checked)
+  - POST /bridge/kano/reply, /bridge/kano/state, /bridge/kano/rotate-tokens: assertMasterAuth with
+    requireStrictAuth: true (token required even when allowNoAuth)
+  - pathname === '/mcp' or startsWith('/api/v1/'): guard.assertValidCanvasOrigin(req.headers.origin)
+    then guard.assertMasterAuth(req.headers)
+  - POST /api/v1/tools/<name>: Content-Type must include application/json (else 415)
+  - unknown route -> 404
+  - server.on('upgrade'): assertValidHost; /bridge/kano -> assertMasterAuth(requireStrictAuth) else 401;
+    /bridge/canvas -> assertValidCanvasOrigin else 403 (canvas token checked on the first WS message in
+    canvas-hub.js L101 verifyCanvasToken, close 4003); other paths -> 404
+  - server.listen(config.port, '127.0.0.1', ...) -- loopback only, no host option in config
+  - no Access-Control-* header is ever set; no CORS middleware in the dependency tree usage
+  - 2 MiB JSON body cap (MAX_HTTP_JSON_BYTES)
+
+dist/mcp-handler.js (130 lines): StreamableHTTPServerTransport({ sessionIdGenerator: () =>
+crypto.randomUUID(), onsessioninitialized }) -- SDK defaults kept (DNS-rebinding protection option not
+needed because the mounted path already enforces Host + Origin + bearer ahead of it). Unknown session
+-> 404; no session and not initialize -> 400. Server created per session with tools capability only.
+
+dist/router.js: listCoreTools 32 tools at runtime (kano_* app/model management incl.
+kano_control_app, kano_download_model, kano_get_app_logs; canvas_* incl. canvas_click_control,
+canvas_edit_nodes, canvas_run, canvas_screenshot; comfy_* incl. comfy_run_api_workflow,
+comfy_upload_image; bridge_custom_tools). getHealthSnapshot returns {ok, version, paired} only.
+
+## Dynamic (tmp/c328/probe.py -> tmp/c328/probe_out.txt)
+
+Run 1: unpaired, `node dist/cli.js --port 39231 --no-auto-reconnect` (HOME=/tmp/c328/home, no tokens,
+no --standalone). ss: LISTEN 127.0.0.1:39231 only. stderr: "Listening on http://127.0.0.1:39231 in
+UNPAIRED mode."
+  GET /api/v1/health plain -> 200 {"ok":true,"version":"0.1.1","paired":false}
+  GET /api/v1/health Origin: https://evil.example -> 200 (same body)
+  GET /api/v1/health Host: evil.example:39231 -> 403 HOST_FORBIDDEN
+  GET /api/v1/health Origin evil + Host evil -> 403 HOST_FORBIDDEN
+  GET /api/v1/health Origin: null -> 200
+  POST /mcp initialize, no Origin, no token -> 503 BRIDGE_UNPAIRED (fail closed)
+  POST /mcp initialize, Origin evil -> 403 ORIGIN_FORBIDDEN
+  POST /mcp initialize, Host evil -> 403 HOST_FORBIDDEN
+  OPTIONS /mcp (Origin evil, ACRM POST) -> 403 ORIGIN_FORBIDDEN, no Access-Control-* headers
+  GET /api/v1/status, GET /api/v1/tools -> 503 BRIDGE_UNPAIRED
+  GET /bridge/kano/state -> 404 (only POST exists)
+
+Run 2: paired, KANO_BRIDGE_TOKEN=a*64, KANO_BRIDGE_CANVAS_TOKEN=b*64, KANO_BRIDGE_CONFIG_DIR=
+/tmp/c328/home/cfg, `--port 39232 --no-auto-reconnect`. ss: LISTEN 127.0.0.1:39232 only.
+  no token: POST /mcp -> 401 UNAUTHORIZED "Missing Bearer token"; GET /api/v1/status, /api/v1/tools -> 401
+  canvas token on master endpoints: POST /mcp -> 401 "Canvas-scoped token is not permitted on master
+    MCP/REST/Kano endpoints"; same for /api/v1/status and /api/v1/tools
+  master token: POST /mcp initialize, no Origin -> 200, mcp-session-id header present, SSE result
+    protocolVersion 2025-06-18, serverInfo kano-agent-bridge 0.1.1, capabilities {tools:{}}
+  master token + Origin: https://evil.example -> 403 ORIGIN_FORBIDDEN (initialize and tools/list)
+  master token + Host: evil.example:39232 -> 403 HOST_FORBIDDEN
+  OPTIONS /mcp -> 403 ORIGIN_FORBIDDEN, no Access-Control-* header
+  tools/list -> 200, 32 tools (kano_get_status, kano_list_apps, kano_control_app, kano_get_app_logs,
+    kano_launch_overrides, kano_get_hardware, kano_list_models, kano_search_models,
+    kano_download_model, kano_list_downloads, kano_extensions, kano_gallery, canvas_status,
+    canvas_outline, canvas_inspect_node, canvas_set_widgets, canvas_click_control, canvas_edit_nodes,
+    canvas_wire, canvas_subgraph, canvas_workflow, canvas_run, canvas_interrupt, canvas_screenshot,
+    canvas_viewport, comfy_node_info, comfy_upload_image, comfy_queue_status, comfy_get_history,
+    comfy_run_api_workflow, comfy_get_output, bridge_custom_tools)
+  GET /api/v1/status with master token -> 200 (paired true, allowNoAuth false, kanoConnected false)
+  POST /api/v1/tools/kano_get_status with master token -> 200 {"ok":true,...} (read-only status tool)
+  LAN address http://<lan-ip>:39232/api/v1/health -> connection refused (loopback only)
+  config.json written with mode 0o600, keys version, port, masterToken, canvasToken, autoReconnect,
+    trustedComfyHosts, pid, startedAt
+
+Run 3: standalone (--standalone, no tokens given, mints two 64-hex tokens), --port 39233:
+  ss 127.0.0.1:39233; POST /mcp without token -> 401 UNAUTHORIZED "Missing Bearer token" (mints
+  tokens but still requires one). stdout "Ready on http://127.0.0.1:39233 (MCP: /mcp, REST:
+  /api/v1/tools, OpenAPI: /api/v1/openapi.json)".
+
+After each run the process was terminated; `ss -ltnpH | wc -l` back to 19 (baseline).
+
+## Verdict
+
+clean (probed). Loopback bind, Host header validation (loopback names + exact port) on every HTTP
+request and every WebSocket upgrade, loopback-or-empty Origin check on /mcp, /api/v1/* and
+/bridge/canvas, mandatory timing-safe Bearer token (master vs canvas scope separated), unpaired
+start fails closed (503), --allow-no-auth is an explicit flag that still keeps Host/Origin checks and
+strict-token Kano endpoints, canvas WS token checked on first message, config file 0600.
+
+Observations, not findings: ORIGIN_FORBIDDEN message text says "/bridge/canvas" even on /mcp;
+/api/v1/health answers unauthenticated with {ok, version, paired}; paired mode persists the two
+tokens in plaintext in the 0600 config file; the package is 5 days old with 4 stars.
+
+Not exercised: --stdio proxy mode end to end, WebSocket Kano and canvas flows, real Kano plugin,
+ComfyUI calls, mutating tools, --allow-no-auth and --allow-headless-without-kano paths beyond the
+warning strings, Windows/macOS, other Node versions.
