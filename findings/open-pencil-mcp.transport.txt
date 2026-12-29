@@ -1,0 +1,80 @@
+c295 transport probe — @open-pencil/mcp 0.19.0 (openpencil-mcp-http)
+queried 2026-12-29T07:02Z (15:02 CST), vm linux, node v22.24.0, proxies unset
+package: https://registry.npmjs.org/@open-pencil/mcp/-/mcp-0.19.0.tgz
+  tarball 195,922 B, shasum b2306afb3ab23f00197526860f4e31e51540274a
+  sha256 dcd6c6aa7e7056dd4f546a6350ebbc0595b56ed4f959d0eb17d9e76d4eabfcae
+  published 2026-12-24T08:52:52.739Z, 51 versions, created 2026-03-02, MIT
+  maintainer dannote <dannotemail@gmail.com>
+  bins: mcp -> dist/stdio.mjs, openpencil-mcp -> dist/stdio.mjs, openpencil-mcp-http -> dist/index.mjs
+  files: dist + src (TypeScript source shipped), 864K unpacked
+  deps: @modelcontextprotocol/server ^2.0.0, hono ^5.0.2, @hono/node-server ^2.1.11, ws ^8.23.1,
+        @open-pencil/{core,collab,design-jsx,scene-graph,std} ^0.19.0, valibot, es-toolkit, ...
+  weekly downloads 51,870 (2026-12-21..12-27, api.npmjs.org downloads/point/last-week)
+repo: open-pencil/open-pencil (11,708 stars, 1,279 forks, 222 open issues, MIT, pushed 2026-12-28T17:49:18Z)
+  packages/mcp/README.md sha f9f8eedea9e426c220016452211f30afaaa92d4a, 1,406 chars (same text as npm README)
+  npm package `--help` documents every env var (PORT, OPENPENCIL_MCP_AUTH_TOKEN, OPENPENCIL_MCP_CORS_ORIGIN, ...)
+
+STATIC (src/ shipped in tarball)
+  src/server/lifecycle.ts L155  const host = '127.0.0.1';  ts.listen(httpPort, host)
+  src/server.ts L298  authToken = options.authToken === undefined ? randomBytes(16).toString('hex') : options.authToken
+  src/server.ts L301  clientToken = await mcpClientToken(authToken)   (scoped to 'mcp' only; server token opens mcp/rpc/files/app)
+  src/auth.ts         createMCPAccess: serverToken === null -> everything open (only when authToken: null == OPENPENCIL_MCP_AUTH_TOKEN="")
+                      tokens compared by sha256 + timingSafeEqual; refusal = SDK OAuth 401 invalid_token / 403 insufficient_scope
+  src/server.ts L117  hono cors() only when corsOrigin set; default resolveCORSOrigins(undefined) = DESKTOP_APP_ORIGINS
+                      (tauri://localhost, http://tauri.localhost, https://tauri.localhost), override via OPENPENCIL_MCP_CORS_ORIGIN
+  src/index.ts        PORT default AUTOMATION_HTTP_PORT (=7600, from @open-pencil/core constants); PORT=0 disables TCP;
+                      OPENPENCIL_MCP_AUTH_TOKEN unset -> random; "" -> auth disabled (+ stderr WARNING when TCP on);
+                      OPENPENCIL_MCP_TOKENLESS_CLIENTS=1 opt-in lets tokenless clients get client scope (default off)
+  src/server/lifecycle.ts  wireUpgrade: any WS upgrade is accepted, then src/browser-rpc.ts gates messages:
+                      unauthenticated clients may only send register/auth; anything else -> close; register prompt is
+                      {"type":"register","token":null} (never carries the token)
+  routes: GET /health (public: status, version, installCommand, authRequired, capability flags; `tools` only with mcp scope),
+          ALL /mcp (requireScope mcp), POST /rpc (requireScope rpc), /files/* (requireScope files), WS '/'
+
+DYNAMIC run 1 (PORT=7391, HOME=/tmp/c295/home, cwd=/tmp/c295/wd, OPENPENCIL_MCP_DISCOVERY_PATH=/tmp/c295/disc/mcp.json)
+  ss 19 -> 20: LISTEN 127.0.0.1:7391 (node)   stderr: Socket: /run/user/1234/openpencil/mcp-7391.sock / HTTP: http://127.0.0.1:7391
+  discovery mcp.json mode 600; authRequired True; httpPort 7391; authToken len 32 hex; clientToken len 64 hex
+  GET /health (no auth)            200 {"status":"no_app","version":"0.19.0","installCommand":"npm i -g @open-pencil/mcp@0.19.0","authRequired":true,...}
+                                   no `tools` key; no access-control-allow-origin
+  GET /health (client token)       200 45,660 B, 135 tool descriptors listed
+  POST /mcp initialize  Host: evil.example  Origin: http://evil.example  no auth
+                                   401 {"error":"invalid_token","error_description":"Unknown token"}
+                                   www-authenticate: Bearer error="invalid_token", error_description="Unknown token", scope="mcp"
+                                   NO access-control-allow-origin
+  POST /mcp initialize  same Host/Origin + Bearer <clientToken>
+                                   200 application/json, mcp-session-id: 57645ed7-b3c4-49ad-bced-5e4670ca08aa
+                                   result: protocolVersion 2025-06-18, serverInfo {"name":"open-pencil","version":"0.19.0"}
+  POST /mcp notifications/initialized (session)  202
+  POST /mcp tools/list (session, client token)   200, 129 tools, all 129 carry annotations, no eval tool
+                                   (names include get_selection, get_node, update_node, create_shape, export_svg, export_pdf,
+                                    export_image, import_svg, import_mermaid, list_documents, save_document, ...)
+  x-mcp-token: <clientToken> on initialize       200 (documented alternative header)
+  Bearer deadbeef                                401 invalid_token
+  OPTIONS /mcp Origin: http://evil.example       204, allow-headers/methods/expose-headers present, NO access-control-allow-origin
+  OPTIONS /mcp Origin: tauri://localhost         204, access-control-allow-origin: tauri://localhost
+  POST /rpc no auth                              401 invalid_token
+  GET  /files/ no auth                           401 invalid_token
+  GET  /mcp no auth                              401 invalid_token
+  tools/call eval (session, client token)        200 error -32602 "Tool eval not found" (eval off unless OPENPENCIL_MCP_EVAL=1)
+  POST /rpc Bearer <clientToken>                 403 {"error":"insufficient_scope"} (client token limited to mcp)
+  POST /rpc Bearer <serverToken>                 no HTTP response within 5 s (accepted; no app attached so the call waits)
+  WS upgrade no auth                             101 Switching Protocols; first text frame {"type":"register","token":null};
+                                                 token not present in frame; then an unauthenticated rpc frame -> close frame (op 8)
+                                                 with empty payload; register with wrong token -> no reply (connection kept, unauthenticated)
+  HOME/wd files: 0; SIGTERM -> shutdown, ss back to 19
+
+DYNAMIC run 2 (no PORT, default)
+  ss 19 -> 20: LISTEN 127.0.0.1:7600; socket /run/user/1234/openpencil/mcp.sock; HTTP: http://127.0.0.1:7600
+  WS probe same: register prompt token null, unauth rpc -> close frame, bad register -> no reply
+  GET /health no auth 200; kill -> ss 19
+
+NOT TESTED: a real OpenPencil app attached (no tool execution; Tauri origin CORS is config-only), Unix socket transport auth,
+OpenPencil eval tool enabled, OPENPENCIL_MCP_TOKENLESS_CLIENTS=1 and OPENPENCIL_MCP_AUTH_TOKEN="" opt-outs, Windows/macOS behavior.
+
+VERDICT: clean (probed). Loopback-only TCP bind (127.0.0.1, default 7600, PORT=0 disables), auto-generated 128-bit bearer token
+(discovery file mode 600), separate client token scoped to mcp, 401 + WWW-Authenticate without/with wrong token on /mcp /rpc /files,
+CORS allowlist defaults to the Tauri webview origins (foreign Origin gets no ACAO), WebSocket messages gated behind an auth message
+that never carries the token. No Host header validation, but loopback + mandatory bearer matches the "loopback default + mandatory
+bearer -> clean" rule; `/health` is intentionally public and leaks only version/status. No issue to file.
+Evidence files: tmp/c295_probe.sh (script), tmp/c295_probe_out.txt (115 lines), tmp/c295_ws_probe.py + tmp/c295_ws_out.txt,
+tmp/c295_srv_err.txt; unpacked + npm install --omit=dev --legacy-peer-deps in /tmp/c295/st/op/package.

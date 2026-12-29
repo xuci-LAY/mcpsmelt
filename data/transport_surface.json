@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 112,
+ "audited_servers": 113,
  "by_ledger_verdict": {
   "finding": 27,
   "by_design": 12,
-  "clean": 64,
+  "clean": 65,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -920,6 +920,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 66328
+  },
+  {
+   "server": "@open-pencil/mcp",
+   "ecosystem": "npm",
+   "version": "0.19.0",
+   "listen": "127.0.0.1:7600 — `ts.listen(httpPort, '127.0.0.1')` (`src/server/lifecycle.ts` L155); `PORT` default 7600 (`AUTOMATION_HTTP_PORT`), `PORT=0` disables TCP (Unix socket only); probed `ss` `LISTEN 127.0.0.1:7391` (PORT=7391) and `LISTEN 127.0.0.1:7600` (default)",
+   "auth": "bearer, auto-generated — `randomBytes(16).toString('hex')` when `OPENPENCIL_MCP_AUTH_TOKEN` is unset (discovery mcp.json mode 600); derived 64-hex clientToken scoped to `mcp` only (server token opens mcp/rpc/files/app); sha256 + timingSafeEqual; no token or wrong token -> 401 `invalid_token` + `WWW-Authenticate` on `/mcp`, `/rpc`, `/files`, `GET /mcp`; client token on `/rpc` -> 403 `insufficient_scope`; `x-mcp-token` header accepted as documented; `/health` public (status/version/authRequired only; `tools` only with mcp scope); `OPENPENCIL_MCP_AUTH_TOKEN=` disables auth (stderr warning on TCP) and `OPENPENCIL_MCP_TOKENLESS_CLIENTS=1` are explicit docs opt-ins, default off",
+   "host_origin_guard": "no Host validation; Host: evil.example + Origin: http://evil.example still needs the bearer token (401 without it, 200 with it, no ACAO); loopback bind + mandatory token",
+   "cors": "allowlist — hono cors with default origins `tauri://localhost`, `http://tauri.localhost`, `https://tauri.localhost` (override `OPENPENCIL_MCP_CORS_ORIGIN`); foreign Origin gets no `Access-Control-Allow-Origin`; `tauri://localhost` echoed",
+   "note": "clean (probed): OpenPencil design editor MCP server (npm; MIT; repo open-pencil/open-pencil, 11,708 stars, mono-repo packages/mcp, pushed 2026-12-28; tarball 195,922 B, ships dist + src; bins mcp/openpencil-mcp stdio, openpencil-mcp-http Streamable HTTP). Probed node 22.24.0: loopback-only TCP, discovery file 600, 32-hex authToken + 64-hex clientToken, 401 + WWW-Authenticate without or with wrong token, client token 403 on /rpc, initialize 2025-06-18 serverInfo open-pencil 0.19.0, tools/list 129 tools all annotated (no eval unless OPENPENCIL_MCP_EVAL=1), OPTIONS from evil Origin 204 without ACAO, WebSocket upgrade 101 then register prompt with token null and unauthenticated rpc frames closed; 0 files written to HOME/cwd; ss back to 19. Not tested: real app-attached tool execution, Unix socket auth, Windows/macOS",
+   "evidence": "findings/open-pencil-mcp.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 51870
   },
   {
    "server": "@infimind/image-mcp-cli",
