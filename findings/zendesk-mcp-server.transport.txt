@@ -1,0 +1,147 @@
+c302 transport probe — @enterpret/zendesk-mcp-server 0.5.0
+queried 2026-12-29T10:33Z (18:33 CST), vm linux, node v24.24.0, npm 11.21.3, proxies unset
+package: https://registry.npmjs.org/@enterpret/zendesk-mcp-server/-/zendesk-mcp-server-0.5.0.tgz
+  tarball 61,729 B, shasum b0ecbad7495530b855d2cca38e1a3fbee619d015
+  sha256 663b31d788063305112d66174506756a0ce355a4a5cfd26d37ec5adcf24e5d25
+  published 2026-12-04T14:32:39.514Z, 9 versions, created 2026-06-01T21:58:51.994Z, MIT
+  registry unpackedSize 277,185 B, fileCount 6; local du -sb 285,377 B (6 files)
+  bin: zendesk-mcp-server -> ./dist/index.js; engines node >=20; "type": "module"
+  deps (exact pins): @modelcontextprotocol/sdk 1.29.0, cheerio 1.2.0, open 11.0.0, zod 4.4.3, unified 11.0.5,
+    rehype-parse 9.0.1, rehype-raw 7.0.0, rehype-remark 10.0.1, rehype-stringify 10.0.1, remark-parse 11.0.0,
+    remark-gfm 4.0.1, remark-rehype 11.1.2, remark-stringify 11.0.0, hast-util-to-html 9.0.5, hast-util-to-mdast 10.1.2
+  maintainers shwetankshrey <shwetank@enterpret.com>, ishitamundhra <ishita@enterpret.com>,
+    eternaltangent <tanay@enterpret.com>, amand33p_s <amandeep@enterpret.com>
+  author Digital4Better <hello@digital4better.com> (copied from upstream); repository field
+    https://github.com/aavaz-ai/zendesk-mcp-server.git -> GitHub API 404 Not Found (2026-12-29); the aavaz-ai org
+    has 24 public repos, none named zendesk-mcp-server; no SECURITY.md reachable, no public tracker
+  weekly downloads 1,492 (2026-12-22..12-28, api.npmjs.org downloads/point/last-week); last-month 4,409 (2026-11-29..12-28)
+  README says "Fork of @fruggr/zendesk-mcp-server" and "Adds one feature: a ZENDESK_OAUTH_BEARER env mode";
+    per-user OAuth 2.1 PKCE is upstream Digital4Better design; README OAuth setup asks for Redirect URL
+    http://localhost:3000/callback; serverInfo still reports name "@digital4better/zendesk-mcp-server" version "0.1.0"
+  npm install --omit=dev --legacy-peer-deps: rc 0, node_modules 49M (10 top-level packages), sdk import ok
+
+STATIC (dist/index.js, 2,065 lines):
+  imports: StdioServerTransport from @modelcontextprotocol/sdk/server/stdio.js, createServer from node:http, open
+  main(): loadConfig() -> if ZENDESK_OAUTH_BEARER: static Bearer; else if ZENDESK_EMAIL && ZENDESK_API_TOKEN: static Basic;
+    else createTokenStore(...).getToken passed to createMcpServer -> startStdioTransport(StdioServerTransport)
+  config (zod): subdomain required min 1 ("ZENDESK_SUBDOMAIN is required"), oauthClientId = ZENDESK_OAUTH_CLIENT_ID ??
+    `${subdomain}_zendesk`, mode single|namespace(default)|all, --read-only, --namespace, --tool, --log-level
+  OAuth (src/auth/browser-oauth.ts in bundle, L40-126):
+    DEFAULT_CALLBACK_PORT = 3000; generateCodeVerifier randomBytes(32).base64url; codeChallenge S256
+    callbackServer = createServer(async (req,res) => { url = new URL(req.url, "http://localhost"); if pathname !== "/callback" -> 404
+      code = searchParams.get("code"); error = searchParams.get("error");
+      if (error) { desc = searchParams.get("error_description") ?? error;
+        res.writeHead(400, {"Content-Type":"text/html"});
+        res.end(`<html><body><h1>Authentication failed</h1><p>${desc}</p></body></html>`);   // unescaped query text
+        callbackServer.close(); reject(...); return; }
+      if (!code) { 400 "Missing authorization code"; close; reject; return; }
+      ... POST tokenUrl grant_type=authorization_code & code & client_id & redirect_uri & code_verifier (form body)
+      on error: res.writeHead(500, text/html); res.end(`...<h1>Token exchange failed</h1><p>${err.message}</p>...`)
+    })
+    callbackServer.listen(config.callbackPort ?? DEFAULT_CALLBACK_PORT, ...)   // NO host argument -> wildcard bind (*:3000)
+    setTimeout(300_000).unref() -> close + reject "OAuth authentication timed out (5 min)"
+    auth URL: authorizeUrl?response_type=code&client_id=...&redirect_uri=http://localhost:<port>/callback&scope=read write
+      &code_challenge=...&code_challenge_method=S256   // no `state` parameter generated
+    grep "state" over dist/index.js: only 1 hit, `const keepAsHtml = (_state, node)` (formatting helper) — no state handling
+    callback handler reads only `code` and `error`/`error_description` from the query; no state check, no Host/Origin check
+  static scan (StreamableHTTPServerTransport|SSEServerTransport|createMcpHandler|.listen(|0.0.0.0|--transport|--port|
+    allowedOrigins|allowedHosts|TRANSPORT_MODE|hostHeaderValidation|HttpListener|socket.io|cors|StdioServerTransport|open():
+    one .listen( (the OAuth callback, L109), one open( (browser, L121), one StdioServerTransport (L2044); no MCP HTTP transport
+
+DYNAMIC — probe 1: tmp/c302_probe.py, output tmp/c302_probe_out.txt (HOME=/tmp/c302/home, package installed /tmp/c302/app/package)
+
+now: 2026-12-29 18:33:14
+baseline ss: 19
+host ips count: 1 first: 169.254.113.174
+
+===== A1 api-token mode all =====
+initialize: {'name': '@digital4better/zendesk-mcp-server', 'version': '0.1.0'} 2025-06-18 caps: ['tools'] instr_len: 0
+tools/list: count=38 annotated=38 readOnlyHint=26 destructiveHint=0
+tool names: get_ticket, get_ticket_attachments, search_tickets, create_ticket, update_ticket, add_private_note, add_public_comment, list_tickets, get_linked_incidents, manage_tags, search, list_brands, search_articles, get_article, list_categories, list_sections, list_articles, list_article_translations, create_article_translation, update_article_translation, list_permission_groups, create_article, update_article, list_content_tags, create_content_tag, list_labels, list_user_segments, list_article_attachments, get_article_outline, get_article_section, update_article_section, compare_translations, create_article_attachment, get_current_user, search_users, get_user, get_organization, list_organizations
+listeners during stdio: 0 sockets fd: 0
+ping: {"result": {}, "jsonrpc": "2.0", "id": 3}
+exit rc: 0 | stderr tail: Registered 38 tools in all mode || Zendesk MCP server running via stdio
+
+===== A2 oauth mode default namespace (no tool call) =====
+initialize: {'name': '@digital4better/zendesk-mcp-server', 'version': '0.1.0'} 2025-06-18 caps: ['tools'] instr_len: 0
+tools/list: count=3 annotated=0 readOnlyHint=0 destructiveHint=0
+listeners during stdio: 0 sockets fd: 0
+ping: {"result": {}, "jsonrpc": "2.0", "id": 3}
+exit rc: 0 | stderr tail: Registered 38 tools in namespace mode || Zendesk MCP server running via stdio
+
+===== A3 bearer mode single =====
+initialize: {'name': '@digital4better/zendesk-mcp-server', 'version': '0.1.0'} 2025-06-18 caps: ['tools'] instr_len: 0
+tools/list: count=1 annotated=0 readOnlyHint=0 destructiveHint=0
+tool names: zendesk
+listeners during stdio: 0 sockets fd: 0
+ping: {"result": {}, "jsonrpc": "2.0", "id": 3}
+exit rc: 0 | stderr tail: Registered 38 tools in single mode || Zendesk MCP server running via stdio
+
+===== A4 read-only all =====
+initialize: {'name': '@digital4better/zendesk-mcp-server', 'version': '0.1.0'} 2025-06-18 caps: ['tools'] instr_len: 0
+tools/list: count=26 annotated=26 readOnlyHint=26 destructiveHint=0
+listeners during stdio: 0 sockets fd: 0
+ping: {"result": {}, "jsonrpc": "2.0", "id": 3}
+exit rc: 0 | stderr tail: Registered 26 tools in all mode || Zendesk MCP server running via stdio
+
+===== A5 no subdomain =====
+initialize: None None caps: [] instr_len: 0
+notify err [Errno 32] Broken pipe
+Traceback (most recent call last):
+  File "/home/user/Doubao/chats/38461482884207106/tmp/c302_probe.py", line 205, in <module>
+    main()
+  File "/home/user/Doubao/chats/38461482884207106/tmp/c302_probe.py", line 136, in main
+    stdio_session("A5 no subdomain", dict(BASEENV))
+  File "/home/user/Doubao/chats/38461482884207106/tmp/c302_probe.py", line 79, in stdio_session
+    tl = c.rpc("tools/list", {})
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/Doubao/chats/38461482884207106/tmp/c302_probe.py", line 26, in rpc
+    self.p.stdin.write(json.dumps(msg) + "\n"); self.p.stdin.flush()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+
+DYNAMIC — probe 2: tmp/c302_probe2.py, output tmp/c302_probe2_out.txt
+
+now: 2026-12-29 18:33:43
+baseline ss: 19
+
+===== A5 no subdomain =====
+rc: 1
+stderr: Fatal error: ZodError: [ ||   { ||     "origin": "string", ||     "code": "too_small", ||     "minimum": 1, ||     "inclusive": true, ||     "path": [ ||       "subdomain" ||     ], ||     "message": "ZENDESK_SUBDOMAIN is required" ||   }, ||   { ||     "origin": "string", ||     "code": "too_small", ||     "minimum": 1, ||     "inclusive": true, ||     "path": [ ||       "oauthClientId" ||     ], ||     "message": "Too small: expected string to have >=1 characters" ||   } || ] ||     at loadConfig (file:///tmp/c302/app/package/dist/index.js:231:22) ||     at main (file:///tmp/c302/app/package/dist/index.js:2051:17) ||     at file:///tmp/c302/app/package/dist/index.js:2065:1 ||     at ModuleJob.run (node:internal/modules/esm/module_job:561:25) ||     at async node:internal/modules/esm/loader:647:26 ||     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+stdout: 
+
+===== B oauth trigger: listener binding, /nope, reflected error html =====
+tools/list: 38
+listeners after tools/call: 1
+   LISTEN 0      511            *:3000        *:* users:(("MainThread",pid=1265,fd=21))
+sockets fd: 1
+GET 127.0.0.1:3000/nope -> 404 'Not found'
+GET 169.254.113.174:3000/callback?error=..&error_description=<img onerror>/<script> -> 400 text/html
+body: '<html><body><h1>Authentication failed</h1><p><img src=x onerror=alert(1)><script>alert(2)</script></p></body></html>'
+UNESCAPED img present: True | UNESCAPED script present: True
+security headers: {}
+listeners after error callback: 0
+server still alive? None
+stderr: Registered 38 tools in all mode || Zendesk MCP server running via stdio || Opening browser for Zendesk authentication... || If the browser doesn't open, visit: https://mcpsmeltprobe.zendesk.com/oauth/authorizations/new?response_type=code&client_id=mcpsmeltprobe_zendesk&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fcallback&scope=read+write&code_challenge=Y9gGFRfAzLvewwIxVPmcJtqx5XNvjmSE3Ovh4PtsROQ&code_challenge_method=S256
+
+===== B2 oauth again: GET /callback without code =====
+tools/list: 38
+listeners: ['LISTEN 0      511            *:3000        *:* users:(("MainThread",pid=1390,fd=21))']
+-> 400 '<html><body><h1>Missing authorization code</h1></body></html>'
+listeners after: 0
+stderr: Registered 38 tools in all mode || Zendesk MCP server running via stdio || Opening browser for Zendesk authentication... || If the browser doesn't open, visit: https://mcpsmeltprobe.zendesk.com/oauth/authorizations/new?response_type=code&client_id=mcpsmeltprobe_zendesk&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fcallback&scope=read+write&code_challenge=8Oh4LTNSpGZIYpYa_K57djam0WLCZDKR0dTzBzJzuTY&code_challenge_method=S256
+
+===== B3 fake code -> token exchange =====
+tools/list: 38
+listeners: ['LISTEN 0      511            *:3000        *:* users:(("MainThread",pid=1511,fd=21))']
+-> 500 '<html><body><h1>Token exchange failed</h1><p>Token exchange failed (403): <!DOCTYPE html><html lang="en-US"><head><title>Just a moment...</title><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=Edge"><meta name="robots" content="noinde'
+listeners after: 0
+stderr: Registered 38 tools in all mode || Zendesk MCP server running via stdio || Opening browser for Zendesk authentication... || If the browser doesn't open, visit: https://mcpsmeltprobe.zendesk.com/oauth/authorizations/new?response_type=code&client_id=mcpsmeltprobe_zendesk&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fcallback&scope=read+write&code_challenge=P96MxXkv0PKEsqLzABdUS03Q9R3CQ4bvjezAUAx0KFM&code_challenge_method=S256
+
+===== B4 auth URL params =====
+tools/list: 38
+auth url host/path: mcpsmeltprobe.zendesk.com/oauth/authorizations/new
+params: {'response_type': ['code'], 'client_id': ['mcpsmeltprobe_zendesk'], 'redirect_uri': ['http://localhost:3000/callback'], 'scope': ['read write'], 'code_challenge': ['TRsm_AzzJHDzfk7ES3lvy3AdqrEq6eJXq0Rh1QqzF_4'], 'code_challenge_method': ['S256']}
+
+final ss: 19
+ss 3000: 0

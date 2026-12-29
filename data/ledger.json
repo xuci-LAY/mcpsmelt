@@ -1,13 +1,13 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1029,
-  "servers": 1028,
+  "total_rows": 1030,
+  "servers": 1029,
   "counts": {
    "clean": 566,
-   "findings": 49,
+   "findings": 50,
    "findings_medium": 23,
-   "findings_low": 26,
+   "findings_low": 27,
    "by_design": 34,
    "untested": 379,
    "needs_credentials": 177,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50695076,
-  "weekly_downloads_median": 2822,
+  "weekly_downloads_sum_of_listed_rows": 50696568,
+  "weekly_downloads_median": 2820.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10309,6 +10309,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*1.1.0: Keycloak administration MCP server (npm; MIT; 7 versions, created 2025-01-06, published 2026-10-26; tarball 59,664 B, sha256 451e448f…, 291,454 B unpacked, 61 files; deps zod ^4.6.7, @modelcontextprotocol/server ^2.4.0, @keycloak/keycloak-admin-client ^26.8.1; maintainer christophenglisch; repo `ChristophEnglisch/keycloak-model-context-protocol`, 49 stars, 10 forks, 3 open issues, pushed 2026-10-26, SECURITY.md present; engines node >=22; bin `keycloak-model-context-protocol -> dist/index.js`). **Stdio only**: `dist/index.js` imports only `serveStdio` from `@modelcontextprotocol/server/stdio`; no HTTP/SSE/Streamable HTTP code, no `--port`/`--transport` flag; 0 listening sockets and 0 socket fds per stdio session; missing `KEYCLOAK_URL` or credentials → `ConfigError` rc 1; remote plain-`http://` `KEYCLOAK_URL` starts with a WARN that token and credentials travel unencrypted, log words masked with `***`; 16 tools by default (core/groups/roles), 24 with `KEYCLOAK_MCP_TOOLSETS=all`, all annotated (all: 14 readOnlyHint, 10 destructiveHint), `KEYCLOAK_MCP_READ_ONLY=true` leaves only the 14 read-only tools; 4 prompts, 1 resource + 2 templates; `user_delete` on `master` blocked before any upstream call (`Write operations in the 'master' realm are disabled…`); unreachable Keycloak → `isError: true` `Cannot reach Keycloak at …`, session stays alive — see `findings/keycloak-model-context-protocol.transport.txt`*"
+  },
+  {
+   "server": "@enterpret/zendesk-mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 1492,
+   "tools": 3,
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*0.5.0: Zendesk Support & Help Center MCP server, fork of `@fruggr/zendesk-mcp-server` adding `ZENDESK_OAUTH_BEARER` (npm; MIT; 9 versions, created 2026-06-01, published 2026-12-04; tarball 61,729 B, sha256 663b31d7…, 285,377 B unpacked, 6 files; deps @modelcontextprotocol/sdk 1.29.0, cheerio 1.2.0, open 11.0.0, zod 4.4.3, unified/rehype/remark chain; maintainers shwetankshrey, ishitamundhra, eternaltangent, amand33p_s; author Digital4Better; repository field `aavaz-ai/zendesk-mcp-server` → GitHub 404, no public tracker; README asks for Redirect URL `http://localhost:3000/callback`; bin `zendesk-mcp-server -> dist/index.js`; engines node >=20). **Stdio MCP only** (no Streamable HTTP/SSE transport, no `--transport`/`--port`); API-token and `ZENDESK_OAUTH_BEARER` modes: 0 listeners; `--mode all` = 38 tools all annotated (26 readOnlyHint), default `namespace` = 3 proxy tools and `single` = 1 proxy tool with no annotations; `--read-only` leaves 26 read-only tools; missing subdomain → ZodError rc 1. In default OAuth 2.1 PKCE mode the first tool call starts a browser flow and `callbackServer.listen(port ?? 3000)` with no host → `ss` `LISTEN *:3000`, reachable over the host's non-loopback address for up to 5 min (README redirect says localhost); auth URL has no `state` (6 params, PKCE S256) and the callback accepts any `/callback?code=…`/`?error=…`; `/callback?error=…&error_description=<img src=x onerror=…><script>…</script>` → 400 `text/html` with the query text verbatim (no CSP/nosniff), fake code → POST to token endpoint with the session's real verifier → 500 page with upstream body pasted raw; listener is one-shot (closes on first request or 5 min). Repo 404 → private mail draft, not sent — see `findings/zendesk-mcp-server.transport.txt`*"
   }
  ]
 }

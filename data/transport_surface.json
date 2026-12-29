@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 119,
+ "audited_servers": 120,
  "by_ledger_verdict": {
-  "finding": 29,
+  "finding": 30,
   "by_design": 12,
   "clean": 69,
   "needs_credentials": 8,
@@ -327,6 +327,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 1598
+  },
+  {
+   "server": "@enterpret/zendesk-mcp-server",
+   "ecosystem": "npm",
+   "version": "0.5.0",
+   "listen": "stdio MCP only (`StdioServerTransport`; no Streamable HTTP/SSE transport, no `--transport`/`--port`); 0 listeners in API-token and `ZENDESK_OAUTH_BEARER` modes. OAuth 2.1 PKCE mode (default when no static credentials): first tool call runs `callbackServer.listen(config.callbackPort ?? 3000)` with no host argument → `ss` `LISTEN *:3000` for up to 5 min, reachable over the host's non-loopback address; listener is one-shot (closes on first request or timeout)",
+   "auth": "n/a for MCP (stdio); OAuth callback needs no credential to hit: handler reads only `code` and `error`/`error_description`, no `state` parameter is generated in the auth URL or validated; a passed `code` is exchanged at `https://<sub>.zendesk.com/oauth/tokens` with the session's PKCE S256 verifier; static modes use Basic (email/token) or `ZENDESK_OAUTH_BEARER`",
+   "host_origin_guard": "none on the callback: only `pathname === '/callback'` is checked; any Host/Origin accepted; `/nope` → 404 plain; `?error=…` aborts the auth flow and closes the listener",
+   "cors": "none (no CORS headers, no CSP, no X-Content-Type-Options on the callback responses)",
+   "note": "finding (low): Zendesk Support & Help Center MCP server, fork of @fruggr/zendesk-mcp-server (npm; MIT; 9 versions; repo field aavaz-ai/zendesk-mcp-server → GitHub 404; tarball 61,729 B; deps @modelcontextprotocol/sdk 1.29.0, cheerio, open, zod 4.4.3). `--mode all` 38 tools all annotated (26 readOnlyHint), `--read-only` 26; default namespace mode = 3 proxy tools and single = 1 proxy tool with no annotations; missing subdomain → ZodError rc 1. Reflected HTML: `/callback?error=x&error_description=<img src=x onerror=alert(1)><script>alert(2)</script>` → 400 text/html with the tags verbatim; fake code → 500 page with the upstream token-endpoint body pasted raw. Private mail draft only (repo 404, no tracker)",
+   "evidence": "findings/zendesk-mcp-server.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 1492
   },
   {
    "server": "@maskera/mcp",
