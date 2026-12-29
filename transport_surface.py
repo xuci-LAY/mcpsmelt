@@ -680,6 +680,13 @@ R = [
          cors="n/a — no HTTP listener",
          note="clean (probed): Meta MemLab heap-analysis MCP server; 180 memlab_* tools over stdio (initialize protocolVersion 2025-11-25, serverInfo memlab 2.522.0); memlab_node_server and memlab_server_status are snapshot/health tools, not sockets; nothing to report",
          evidence="findings/memlab-mcp.transport.txt"),
+    dict(server="@effect/ui-devtools", ecosystem="npm", version="4.2.2",
+         listen="127.0.0.1:7341 (probed; default port 4774) — listener hard-codes host \"127.0.0.1\", no host flag (CLI: --port, --size, --keep, --dispatch, --field); only listener of the process (ss 19 -> 20 -> 19)",
+         auth="none — no token or client auth (only an mcp-session-id issued by initialize); documented in src/node/DevToolsServer.ts: any local user can connect, as they can to a Vite dev server",
+         host_origin_guard="Origin: any request to /mcp that carries an Origin header -> 403 (Origin 'http://evil.example' and even 'http://localhost:7341' refused; OPTIONS preflight 403); Host: not validated (Host: evil.example:7341 without Origin -> 200), but browsers send Origin on cross-origin fetch and WebSocket; WS /log, /control, /watch -> 403 on a foreign Origin, 101 on loopback or absent Origin (*.localhost allowed)",
+         cors="none — no Access-Control-Allow-Origin / -Credentials on any response (GET /, POST /mcp 200 and 403, OPTIONS 403)",
+         note="clean (probed): Effect UI DevTools overlay + MCP server; 16 tools, initialize 2025-11-25 and legacy 2025-03-26; dispatch off unless --dispatch; loopback-only listener with Origin rejection on /mcp and WS routes; no token by documented design (dev tool); nothing to report",
+         evidence="findings/ui-devtools.transport.txt"),
 ]
 
 

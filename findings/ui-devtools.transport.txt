@@ -1,0 +1,77 @@
+@effect/ui-devtools 4.2.2 — transport surface probe
+date: 2026-12-29 (CST)
+host: vm linux, node v22.24.0, proxies unset, HOME=/tmp/c282/home
+tarball: https://registry.npmjs.org/@effect/ui-devtools/-/ui-devtools-4.2.2.tgz
+  sha256 = d1dd49cbedaaaa9bba87b7e35a822f8f2306800d5b2da18cf3270734707939b5 (npm shasum a071be83cb1d9783d22091f4174c2e9de6226b10)
+  2,124,639 B unpacked, 316 files; MIT; published 2026-12-23T10:49:22Z
+  repository: github.com/Effect-TS/effect, directory packages/ui/devtools (18,073 stars, pushed 2026-12-28, no SECURITY.md at repo root)
+  bin: effect-ui-devtools -> ./dist/node/internal/bin.js
+  peerDependencies: effect ^4.2.2, @effect/platform-node ^4.2.2; dependencies: none
+  npm weekly downloads: 120,166 (api.npmjs.org last-week, 2026-12-21..27, queried 2026-12-29)
+
+STATIC
+- src/node/DevToolsServer.ts L147-151:
+    export const listener = (options?: Options) =>
+      NodeHttpServer.layer(createServer, {
+        port: options?.port ?? defaultPort,
+        host: "127.0.0.1"
+      })
+  defaultPort = 4774 (src/internal/control.ts L145). Options: port, size, keep, dispatch, fields — no host option.
+- src/node/DevToolsServer.ts L154-162 (docblock):
+    "Serves the page, `/mcp`, `/log`, `/control` and `/watch` on `127.0.0.1` at `port`.
+     It listens on loopback only, and has no option to listen elsewhere.
+     `/mcp` rejects requests that carry an `Origin` header, and the WebSocket
+     routes accept only loopback origins, so a web page cannot reach the tools
+     or pose as an app. There is no token: any local user can connect, as they
+     can to a Vite dev server."
+- src/node/internal/bin.ts: usage `effect-ui-devtools [--port <n>] [--size <n>] [--keep <n>] [--dispatch] [--field <name>]...`; no --host.
+- src/internal/server.ts L80-102:
+    const loopback = new Set(["localhost", "127.0.0.1", "[::1]", "::1"])
+    allowed(origin) = origin === undefined ? true : loopback.has(new URL(origin).hostname) || hostname.endsWith(".localhost")
+    upgrade(): if (!allowed(request.headers["origin"])) return HttpServerResponse.empty({ status: 403 })
+  upgrade() is used by GET /log, GET /control and GET /watch.
+- src/internal/mcp.ts: McpServer.layerHttp({ name: "effect-ui-devtools", version: "0.1.0", path: "/mcp", protocols: [2025-11-25, 2025-06-18, 2025-03-26] }); the Origin rejection comes from the framework layer (observed below).
+
+DYNAMIC (installed: npm install tarball + effect@4.2.2 + @effect/platform-node@4.2.2, --ignore-scripts --legacy-peer-deps, 9 packages, 103 MB)
+- start: `effect-ui-devtools --port 7341` -> stdout:
+    Effect UI DevTools: http://127.0.0.1:7341
+    Effect UI DevTools MCP server: http://127.0.0.1:7341/mcp
+- ss -ltnpH while running: `LISTEN 0 511 127.0.0.1:7341 0.0.0.0:* users:(("node",pid=...,fd=22))` — the only listener of the process; system count 19 -> 20 -> 19 after kill.
+- GET / (Accept: text/html): 200, content-type text/html, 597,431 B viewer page.
+- POST /mcp initialize (no Origin; Content-Type: application/json, Accept: application/json, text/event-stream):
+    200 application/json; response headers mcp-session-id: <uuid>, mcp-protocol-version: 2025-11-25
+    {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-11-25","capabilities":{"logging":{},"tools":{"listChanged":true},"completions":{}},"serverInfo":{"name":"effect-ui-devtools","version":"0.1.0"}, ...}}
+- notifications/initialized -> 202.
+- tools/list (with Mcp-Session-Id): 200, 16 tools
+    list_sessions, list_instances, list_entries, count_entries, get_entry, get_chain, get_state, diff_state,
+    show_entry, resume, set_recording, get_message_schema, find_instances, get_picked, dispatch, wait
+- tools/call list_sessions -> 200 {"result":[]}
+- tools/call dispatch {"instance":1,"messages":[{}]} -> 200 isError true: "Dispatch is off. Start the server with dispatch: true in the Vite plugin, or --dispatch."
+- tools/call set_recording -> 200 isError true: "No session has connected yet. Open the app with DevTools.layer in development."
+- legacy initialize protocolVersion 2025-03-26 -> 200 (protocolVersion echoed 2025-03-26).
+
+ORIGIN / HOST / CORS MATRIX (all against 127.0.0.1:7341)
+- POST /mcp, Origin: http://evil.example -> 403 {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Origin 'http://evil.example' is not allowed"}}
+- POST /mcp, Origin: http://localhost:7341 -> 403 "Origin 'http://localhost:7341' is not allowed" (any Origin is refused)
+- OPTIONS /mcp, Origin: http://evil.example, Access-Control-Request-Method: POST -> 403, same error
+- POST /mcp, Host: evil.example:7341, no Origin -> 200 initialize + tools/list (no Host allow-list; browsers always attach Origin on cross-origin fetch/preflight, which is refused)
+- GET /mcp -> 405; DELETE /mcp (with session) -> 405
+- POST /mcp tools/list without Mcp-Session-Id -> 400 {"error":{"code":-32600,"message":"MCP-Session-Id header is required; send initialize to start a session"}}
+- no Access-Control-Allow-Origin / Access-Control-Allow-Credentials header on any response observed (GET /, POST /mcp 200/403, OPTIONS 403)
+- WebSocket upgrade (GET with Upgrade: websocket):
+    /log     Origin: http://evil.example   -> HTTP/1.1 403 Forbidden
+    /control Origin: http://evil.example   -> HTTP/1.1 403 Forbidden
+    /watch   Origin: http://evil.example   -> HTTP/1.1 403 Forbidden
+    /log     Origin: http://127.0.0.1:7341 -> HTTP/1.1 101 Switching Protocols
+    /log     no Origin                     -> HTTP/1.1 101 Switching Protocols
+    /watch   no Origin                     -> HTTP/1.1 101 Switching Protocols
+    /log     Origin: http://evil.localhost -> HTTP/1.1 101 Switching Protocols (allowed by the `.localhost` suffix rule; `.localhost` is a loopback-only TLD by spec)
+
+VERDICT: clean (probed)
+- loopback-only listener hard-coded to 127.0.0.1, no host option.
+- /mcp refuses every request that carries an Origin (403), no CORS headers; no session cookie auth to abuse (session id only).
+- WebSocket routes refuse foreign origins (403).
+- no token and no client auth: documented in the source as intended for a development tool ("any local user can connect, as they can to a Vite dev server"); read-only tools by default, dispatch off unless --dispatch.
+- nothing to report upstream.
+
+raw outputs: tmp/c282_probe_out.txt, tmp/c282_probe2_out.txt, tmp/c282_probe3_out.txt, tmp/c282_probe4_out.txt; scripts tmp/c282_probe.py + probe2/3/4 in /tmp/c282/uidt.

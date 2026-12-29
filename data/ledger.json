@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1010,
-  "servers": 1009,
+  "total_rows": 1011,
+  "servers": 1010,
   "counts": {
-   "clean": 555,
+   "clean": 556,
    "findings": 43,
    "findings_medium": 21,
    "findings_low": 22,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50439061,
-  "weekly_downloads_median": 2832.5,
+  "weekly_downloads_sum_of_listed_rows": 50559227,
+  "weekly_downloads_median": 2837,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10119,6 +10119,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*2.522.0: Meta's MemLab heap-snapshot analysis MCP server (npm; MIT; repo `meta/memlab`, directory `packages/mcp-server`, active; 1,021 files / 7,894,933 B); stdio-only — `bin/memlab-mcp.js` only imports `../dist/index.js`, which creates a single `StdioServerTransport` (L12 import, L389 `new StdioServerTransport()`), no HTTP/SSE transport and no argv/port/host handling; probed over newline JSON-RPC: `initialize` -> `protocolVersion` `2025-11-25`, `serverInfo` `memlab` 2.522.0; `tools/list` -> 180 `memlab_*` tools (README says about 150); 0 listeners for the server pid (`ss` baseline 19 before/after); `memlab_node_server` / `memlab_server_status` are snapshot-analysis and health tools, not sockets; the only `listen()` in the package is the opt-in Unix domain socket `memlab-cli serve --socket <path>` (path required, no TCP); clean (probed), nothing to report"
+  },
+  {
+   "server": "@effect/ui-devtools",
+   "ecosystem": "npm",
+   "weekly_downloads": 120166,
+   "tools": 16,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*4.2.2: Effect's Effect UI inspector overlay + MCP server (npm; MIT; repo `Effect-TS/effect`, directory `packages/ui/devtools`, active, 18,073 stars, no SECURITY.md; 316 files / 2,124,639 B, published 2026-12-23; bin `effect-ui-devtools` → `dist/node/internal/bin.js`; peer deps `effect` and `@effect/platform-node` ^4.2.2, no runtime deps). Listener hard-codes `host: \"127.0.0.1\"` (`NodeHttpServer.layer(createServer, { port: options?.port ?? 4774, host: \"127.0.0.1\" })`), no host flag (CLI: `--port`, `--size`, `--keep`, `--dispatch`, `--field`); probed `--port 7341`: one listener `127.0.0.1:7341` (ss 19 → 20 → 19). `POST /mcp` `initialize` (no Origin) → 200, `protocolVersion` `2025-11-25`, `serverInfo` `effect-ui-devtools` 0.1.0, `mcp-session-id` header; 16 tools (`list_sessions`, `list_instances`, `list_entries`, `count_entries`, `get_entry`, `get_chain`, `get_state`, `diff_state`, `show_entry`, `resume`, `set_recording`, `get_message_schema`, `find_instances`, `get_picked`, `dispatch`, `wait`); legacy `initialize` 2025-03-26 accepted; `dispatch` off unless `--dispatch` (`Dispatch is off…`). Any `Origin` on `/mcp` → 403 `Origin '…' is not allowed` (even `http://localhost:7341`), `OPTIONS` preflight 403, `GET /mcp` 405, `tools/list` without session 400; no CORS headers on any response; `Host: evil.example:7341` without Origin → 200 (no Host allow-list) but browsers attach `Origin` on cross-origin fetch/WebSocket → 403; WS upgrades `/log`, `/control`, `/watch` → 403 on a foreign `Origin`, 101 on loopback or absent `Origin` (`*.localhost` allowed; loopback-only TLD). No token, documented as a dev tool (\"any local user can connect, as they can to a Vite dev server\"); nothing to report — see `findings/ui-devtools.transport.txt`*"
   }
  ]
 }
