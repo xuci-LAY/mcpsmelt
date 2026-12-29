@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1037,
-  "servers": 1036,
+  "total_rows": 1038,
+  "servers": 1037,
   "counts": {
-   "clean": 571,
+   "clean": 572,
    "findings": 52,
    "findings_medium": 23,
    "findings_low": 29,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50774886,
-  "weekly_downloads_median": 2787,
+  "weekly_downloads_sum_of_listed_rows": 50775625,
+  "weekly_downloads_median": 2785.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10389,6 +10389,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*2026.1221.0: Paperclip's MCP server, a thin wrapper over the Paperclip REST API (npm; MIT; maintainers dotta, devinfoley; 3,421 versions, created 2026-04-07, published 2026-12-22; tarball 19,047 B, sha256 1a3ef268…, 31 files; deps @modelcontextprotocol/sdk ^1.32.0 (1.32.3) + @paperclipai/shared 2026.1221.0 + zod ^4; repo paperclipai/paperclip, 125,152 stars, SECURITY.md asks for private GitHub advisories). stdio-only (`StdioServerTransport`; no HTTP/SSE/listen/CORS code in the package) and fails closed at startup: missing `PAPERCLIP_API_URL` or `PAPERCLIP_API_KEY` -> `Failed to start Paperclip MCP server: Error: Missing …`, exit 1. Observed: `tools/list` 44 tools (0 annotations, 0 outputSchema); API key sent only as `Authorization: Bearer <key>` to the configured API base URL with `/api` appended (mock upstream 127.0.0.1:7999 saw `GET /api/agents/me`, `GET /api/companies/<id>/issues`, `POST /api/issues` with `X-Paperclip-Run-Id`); upstream 401 returns as result text without crashing; `connections_search`/`connection_request` refuse without runtime env (`PAPERCLIP_RUNTIME_TOOLS_*`); unknown tool and missing args -> -32602 with `isError: true`; `paperclipApiRequest` rejects literal `..` (but `/%2e%2e/<path>` is normalized by WHATWG URL to the same host one level above `/api`); no listening socket; exit 0 on stdin close. Protocol observations only: no `readOnlyHint`/`destructiveHint`, API errors lack `isError: true`, serverInfo version hard-coded `0.1.0`, test file/maps shipped in tarball. Not exercised: real API success paths for writes, real runtime-tools endpoints, real MCP clients, Windows/macOS"
+  },
+  {
+   "server": "@inkdropapp/mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 739,
+   "tools": 19,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*1.13.0: Inkdrop's MCP server, a stdio bridge to the Inkdrop desktop app's local HTTP API (npm; Apache-2.0; maintainer craftzdog; 17 versions, created 2025-03-07, published 2026-12-22; tarball 35,689 B, sha256 a99720e8…, 31 files; deps @modelcontextprotocol/server ^2.6.0 (2.6.0) + @inkdropapp/protocol-utils + inkdrop-model + inkdrop-consts + ajv + zod ^4; repo inkdropapp/mcp-server, 58 stars, no SECURITY.md). stdio-only (`serveStdio` from `@modelcontextprotocol/server/stdio`; no HTTP/SSE/listen/socket/CORS code in the package) and opens no listening socket. Observed: `tools/list` 19 tools (0 annotations, 0 outputSchema); credentials from `INKDROP_LOCAL_SERVER_URL` / `INKDROP_LOCAL_USERNAME` / `INKDROP_LOCAL_PASSWORD`, sent only as `Authorization: Basic` plus `Inkdrop-Agent-*` headers to that configured base URL (mock upstream 127.0.0.1:7999 saw `GET /books`, `GET /notes?...`, `GET /note:abc`, `POST /notes`, `POST /agent/session`, `DELETE /agent/session` on stdin close); upstream 401 returns as `isError: true` `Fetch error [401] Unauthorized` without crashing; unknown tool -32602, missing arg `isError: true` validation error. Config observations only: no startup validation (no env -> server starts, tool calls return `Invalid URL`; URL without username/password sends `Basic undefined:undefined`); no readOnlyHint/destructiveHint on write tools. Not exercised: real Inkdrop app local server, /files upload and read-file binary path, resources/read, real MCP clients, Windows/macOS"
   }
  ]
 }

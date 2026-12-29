@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 127,
+ "audited_servers": 128,
  "by_ledger_verdict": {
   "finding": 32,
   "by_design": 12,
-  "clean": 74,
+  "clean": 75,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1578,6 +1578,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 992
+  },
+  {
+   "server": "@inkdropapp/mcp-server",
+   "ecosystem": "npm",
+   "version": "1.13.0",
+   "listen": "stdio only (`serveStdio` from `@modelcontextprotocol/server/stdio`); no HTTP/SSE/listen/socket/CORS code in the published package; `ss` shows no listening socket while running",
+   "auth": "HTTP Basic from INKDROP_LOCAL_USERNAME/INKDROP_LOCAL_PASSWORD sent only to the operator-configured INKDROP_LOCAL_SERVER_URL (Inkdrop app local API), plus Inkdrop-Agent-* session/client/workspace headers; no inbound auth (no listener); no startup validation of config",
+   "host_origin_guard": "n/a — no network listener",
+   "cors": "n/a — stdio only",
+   "note": "clean (probed): Inkdrop MCP server, stdio bridge to the Inkdrop desktop app local HTTP API (npm; Apache-2.0; maintainer craftzdog; 17 versions, created 2025-03-07, published 2026-12-22; tarball 35,689 B, 31 files; deps @modelcontextprotocol/server ^2.6.0 (2.6.0), @inkdropapp/protocol-utils 1.0.1, inkdrop-model, inkdrop-consts, ajv, zod ^4.6.7; repo inkdropapp/mcp-server, 58 stars, 8 forks, no SECURITY.md). Observed: cold start no env -> rc 0 in 0.19s, stderr banner only; stdio no env -> initialize ok (Inkdrop 1.13.0, protocol 2025-06-18, caps extensions/resources/tools), tools/list 19 (0 annotations, 0 outputSchema), list-notebooks -> isError true Invalid URL; with env + mock upstream -> GET /books, GET /notes?keyword=&sort=updatedAt&descending=true&limit=100, GET /note:abc, GET /notes?keyword=hello&limit=10&highlight=true, POST /notes (application/json) all with Authorization: Basic user:pass and Inkdrop-Agent-* headers; mock 401 -> isError true Fetch error [401] Unauthorized no crash; unknown tool -32602; missing arg isError true validation error; empty-string env -> Invalid URL; URL only, no user/pass -> Basic undefined:undefined; stdin close -> DELETE /agent/session, exit 0; no listening socket. Config observations only: no startup validation, missing credentials interpolated not rejected, write tools carry no annotations. Not exercised: real Inkdrop app local server, /files upload and read-file binary path, resources/read, real MCP clients, Windows/macOS",
+   "evidence": "findings/inkdropapp-mcp-server.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 739
   },
   {
    "server": "@trycompai/mcp-server",

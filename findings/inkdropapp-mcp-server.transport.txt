@@ -1,0 +1,88 @@
+inkdropapp-mcp-server 1.13.0 — transport surface probe (2026-12-29, VM linux x86_64, node v24.24.0)
+======================================================================================================
+
+Package
+-------
+npm @inkdropapp/mcp-server@1.13.0 (latest), Apache-2.0, 739 downloads last week (2026-12-22..28), 2,804 last month
+17 versions, created 2025-03-07T07:08:29Z, latest published 2026-12-22T08:06:04Z
+tarball https://registry.npmjs.org/@inkdropapp/mcp-server/-/mcp-server-1.13.0.tgz
+  35,689 B tarball, sha256 a99720e862920498a1970fef3c9d152acff7fba154058550159044f4719549c7,
+  shasum a79e9c875493eb471b275814334b6f83d3be2776, 118,325 B unpacked, 31 files
+  (23 files under dist/, LICENSE, README.md, package.json, 5 skills/skills/*/SKILL.md)
+maintainer craftzdog; repository git+https://github.com/inkdropapp/mcp-server.git
+GitHub inkdropapp/mcp-server: 58 stars, 8 forks, Apache-2.0, not archived, Issues enabled (1 open),
+  created 2025-03-07T07:04:47Z, pushed 2026-12-23T05:41:41Z
+  no SECURITY.md at repo root or .github/; issue #7 "Remote access for MCP" closed
+bin: inkdrop-mcp-server -> dist/index.js (ESM, "type": "module"); no engines field
+deps: @modelcontextprotocol/server ^2.6.0 (installed 2.6.0, brings @modelcontextprotocol/core),
+  @inkdropapp/protocol-utils ^1.0.1, ajv ^8.20.0, inkdrop-consts ^3.4.0, inkdrop-model ^3.0.1, zod ^4.6.7 (4.6.7)
+  npm install --omit=dev --legacy-peer-deps -> 11 top-level node_modules entries, 19,696,612 B
+
+Static (dist/ as published)
+---------------------------
+Transport: dist/index.js is the only entry. It imports { serveStdio } from "@modelcontextprotocol/server/stdio",
+  calls trackAgentSession(process.stdin), loads bundled skills (skills/skills/*/SKILL.md) and
+  serveStdio(context => buildServer(context, { skills }), { onerror }). Nothing else: no HTTP server,
+  no SSE / Streamable HTTP transport, no .listen(), no socket, no CORS in the package.
+  stderr banner: "Secure MCP Inkdrop Server running on stdio".
+  dist/server.js: buildServer builds an McpServer({ name: "Inkdrop", version: SERVER_VERSION }) where
+  SERVER_VERSION is read from package.json (1.13.0), with instructions and an optional skills extension;
+  registers note resource + note/tag/notebook/file/introduction tools.
+Config (dist/client/local-server.js): read once at module load from env
+  INKDROP_LOCAL_SERVER_URL, INKDROP_LOCAL_USERNAME, INKDROP_LOCAL_PASSWORD. There is NO startup validation
+  and no other env read in dist/.
+HTTP client (same file): fetchJSON/postJSON build new URL(path, baseUrl), send
+  Authorization: Basic base64(username + ":" + password), plus Inkdrop-Agent-Session / -Client /
+  -Client-Version / -Workspace headers derived from the MCP client info and roots (agent-identity.js;
+  values cut to 128 UTF-16 code units and percent-encoded). Non-2xx -> Error("Fetch error [<status>] <statusText>").
+  sendAgentSessionSignal POSTs (on client identification) and DELETEs (on session end) /agent/session
+  with a 3 s timeout and swallows failures.
+Whole-package grep (dist/) for StreamableHTTP|SSEServerTransport|createMcpHandler|listen(|0.0.0.0|transport|
+  allowedOrigin|allowedHost|hostHeader|cors|express -> no runtime hits (only @modelcontextprotocol/server/stdio import).
+
+Dynamic (node v24.24.0; mock upstream 127.0.0.1:7999 logging method/path/auth/ctype/body; stdio JSON-RPC probe)
+--------------------------------------------------------------------------------------------------------------
+A  cold start `node dist/index.js`, no env, stdin /dev/null:
+     rc 0 in 0.19 s, stdout empty, stderr "Secure MCP Inkdrop Server running on stdio" (starts without any
+     configuration; not fail-closed at startup — but nothing listens either)
+B  no env, full stdio session: initialize ok -> serverInfo {name: "Inkdrop", version: "1.13.0"},
+     protocol 2025-06-18, capabilities extensions, resources, tools; tools/list = 19 tools, 0 annotations,
+     0 outputSchema; ss -ltnpH shows no socket owned by the node process;
+     tools/call list-notebooks -> isError true, text "Invalid URL" (INKDROP_LOCAL_SERVER_URL unset);
+     list-notes -> isError true, "Invalid URL"
+C  env INKDROP_LOCAL_SERVER_URL=http://127.0.0.1:7999, INKDROP_LOCAL_USERNAME=user, INKDROP_LOCAL_PASSWORD=pass:
+     initialize ok; tools/list 19 (read-note, read-backlinks, search-notes, list-notes, list-templates,
+     create-note, update-note, patch-note, list-tags, read-tag, create-tag, update-tag, list-notebooks,
+     read-book, create-book, update-book, create-file, read-file, introduction);
+     mock log: POST /agent/session then GET /books -> 200 result text (pretty JSON);
+     GET /notes?keyword=&sort=updatedAt&descending=true&limit=100 -> 200 list-notes result;
+     GET /note:abc -> 200 read-note result (note id normalized to note: prefix);
+     GET /notes?keyword=hello&limit=10&highlight=true -> 200 search-notes result;
+     POST /notes (bson-free JSON body {"bookId":"book:default","title":"T","body":"B"}, Content-Type
+     application/json) -> 201 result text create-note;
+     read-book book:missing -> mock 401 -> isError true, text "Fetch error [401] Unauthorized", no crash;
+     every upstream request carried Authorization: Basic dXNlcjpwYXNz (= user:pass) and the Inkdrop-Agent-*
+     headers (Inkdrop-Agent-Session uuid, Inkdrop-Agent-Client "probe", -Client-Version "1",
+     -Workspace "package" from process.cwd() when the client sends no roots);
+     no listening socket; stdin close -> DELETE /agent/session, exit 0, stderr only the banner
+D  tools/call no_such_tool -> JSON-RPC error -32602 "Tool no_such_tool not found";
+     read-book {} (missing bookId) -> isError true "Input validation error: ... bookId: Invalid input:
+     expected string, received undefined"
+E  empty-string env (URL/USERNAME/PASSWORD=""): initialize ok, list-notebooks -> isError true "Invalid URL"
+F  URL only, username/password unset: initialize ok, list-notebooks -> 200 result; mock log shows
+     Authorization: Basic dW5kZWZpbmVkOnVuZGVmaW5lZA== (= "undefined:undefined"), i.e. missing credential env
+     is string-interpolated into the Basic header rather than rejected
+G  ss -ltnpH after all sessions: back to baseline, no leftover processes
+
+Assessment
+----------
+- Transport: stdio only, zero listening sockets, zero HTTP/SSE/CORS surface. Nothing to report upstream.
+- Credentials: Basic username/password only sent to the operator-configured INKDROP_LOCAL_SERVER_URL
+  (documented as the Inkdrop Local HTTP Server API, a loopback app API). No credential is logged to stdout/stderr.
+- Observations (not findings): no startup validation of config (missing URL surfaces as "Invalid URL" per tool
+  call); missing username/password silently becomes Basic "undefined:undefined"; 19 tools carry no annotations
+  (writes like create-note/update-note/create-file have no readOnlyHint/destructiveHint); server accepts
+  http:// base URLs (operator choice); README ships 5 bundled SKILL.md files.
+- Not exercised: a real Inkdrop app local server (Basic auth with a real password, TLS, /files upload and
+  read-file binary path), create-file with filePath/data, resources/read, a real MCP client, Windows/macOS,
+  node 20/22.
