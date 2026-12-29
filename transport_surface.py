@@ -722,6 +722,13 @@ R = [
          cors="allow-list of localhost/127.0.0.1 on any port (+ the ngrok URL when `--ngrok`); other origins 500 without ACAO; preflight from http://localhost:3000 -> 204",
          note="finding (low): opt-in HTTP mode binds all interfaces with zero auth and no Host validation; CORS blocks non-localhost browser origins; `--ngrok` forwards the same unauthenticated endpoint publicly (source-read); upstream GitHub Issues disabled and no SECURITY.md -> Corsair disclosure security@corsair.com, email drafted (mailbox down)",
          evidence="findings/elgato-mcp-server.transport.txt"),
+    dict(server="@neubirdai/mcp-server-neubird", ecosystem="npm", version="7.0.0",
+         listen="npm bin (build/index.js) is stdio-only, 0 listeners, exits 1 without NeuBird credentials; the package also ships an HTTP entrypoint build/server.js (not on any bin; needs NEUBIRD_BASE_URL) — probed in central mode on port 7341 -> ss `LISTEN *:7341`",
+         auth="required — `POST /mcp` without Authorization -> 401 + `WWW-Authenticate: Bearer resource_metadata='…/.well-known/oauth-protected-resource/mcp'`; bogus bearer -> 401; unknown mcp-session-id + bogus bearer -> 401; new sessions verify the bearer against NeuBird before initialize; /health and /ready are unauthenticated status-only JSON",
+         host_origin_guard="Origin allow-list before auth: `Origin: https://evil.example` -> 403, `Origin: null` -> 403, `Origin: http://localhost:9999` -> 401 (allowed origin, still needs bearer); no Host rejection (challenge URL echoes Host when NEUBIRD_UI_URL/MCP_ALLOWED_HOSTS unset — advertised metadata only)",
+         cors="app.use(cors()) default -> `Access-Control-Allow-Origin: *` on all responses (harmless: bearer header only, non-localhost browser Origins refused before auth); OPTIONS preflight 204",
+         note="clean (probed): NeuBird hosted-mode HTTP server enforces OAuth bearer + Origin allow-list + per-user session binding; stdio bin fail-closed; 62 tool definitions in source (list not exercised, needs a NeuBird account); repo private (404), nothing to report",
+         evidence="findings/neubird-mcp-server.transport.txt"),
 ]
 
 

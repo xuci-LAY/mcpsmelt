@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 106,
+ "audited_servers": 107,
  "by_ledger_verdict": {
   "finding": 25,
   "by_design": 10,
-  "clean": 62,
+  "clean": 63,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1326,6 +1326,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 1749
+  },
+  {
+   "server": "@neubirdai/mcp-server-neubird",
+   "ecosystem": "npm",
+   "version": "7.0.0",
+   "listen": "npm bin (build/index.js) is stdio-only, 0 listeners, exits 1 without NeuBird credentials; the package also ships an HTTP entrypoint build/server.js (not on any bin; needs NEUBIRD_BASE_URL) — probed in central mode on port 7341 -> ss `LISTEN *:7341`",
+   "auth": "required — `POST /mcp` without Authorization -> 401 + `WWW-Authenticate: Bearer resource_metadata='…/.well-known/oauth-protected-resource/mcp'`; bogus bearer -> 401; unknown mcp-session-id + bogus bearer -> 401; new sessions verify the bearer against NeuBird before initialize; /health and /ready are unauthenticated status-only JSON",
+   "host_origin_guard": "Origin allow-list before auth: `Origin: https://evil.example` -> 403, `Origin: null` -> 403, `Origin: http://localhost:9999` -> 401 (allowed origin, still needs bearer); no Host rejection (challenge URL echoes Host when NEUBIRD_UI_URL/MCP_ALLOWED_HOSTS unset — advertised metadata only)",
+   "cors": "app.use(cors()) default -> `Access-Control-Allow-Origin: *` on all responses (harmless: bearer header only, non-localhost browser Origins refused before auth); OPTIONS preflight 204",
+   "note": "clean (probed): NeuBird hosted-mode HTTP server enforces OAuth bearer + Origin allow-list + per-user session binding; stdio bin fail-closed; 62 tool definitions in source (list not exercised, needs a NeuBird account); repo private (404), nothing to report",
+   "evidence": "findings/neubird-mcp-server.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 1508
   },
   {
    "server": "@trycompai/mcp-server",

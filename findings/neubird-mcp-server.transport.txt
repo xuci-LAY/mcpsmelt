@@ -1,0 +1,130 @@
+# @neubirdai/mcp-server-neubird 7.0.0 — transport surface probe (2026-12-29)
+# host: vm linux, node v22.24.0, proxies unset, HOME=/tmp/c288/home, cwd /tmp/c288/wd
+# tarball: https://registry.npmjs.org/@neubirdai/mcp-server-neubird/-/mcp-server-neubird-7.0.0.tgz sha256 e64e9c86073a241955b8ffa551190e10ac8bf87e6ff15b8a86254b4f61a020ab shasum b051a1968b4d030d701540a9d03431ff4766a383 unpackedSize 4862099 fileCount 236
+# installed: npm install ./pkg.tgz --legacy-peer-deps --registry=https://registry.npmjs.org/ -> /tmp/c288/inst (39M node_modules)
+# repo: GET /repos/neubirdai/mcp-server-neubird -> 404 (private); org neubirdai 200
+# static: build/index.js 115 lines (stdio only); build/server.js 633 lines (express + cors(); app.listen(config.port)); build/tools/index.js 2609 lines, 62 tool definitions (name: `${prefix}_...`)
+
+== fail-closed: node build/index.js (bin, stdio) with no credentials ==
+  "message": "Missing NeuBird credentials. Set NEUBIRD_EMAIL+NEUBIRD_PASSWORD in env, OR run `neubird login` to create ~/.config/neubird/neubird.json.",
+rc=1
+
+== fail-closed: node build/server.js (HTTP) with no env ==
+  "message": "NEUBIRD_BASE_URL environment variable is required (HAWKEYE_BASE_URL also accepted)",
+rc=1
+
+== HTTP run env: NEUBIRD_BASE_URL=https://{deployment}.app.neubird.ai/api NEUBIRD_AUTH_URL=https://auth.invalid/mcp AUTH0_MCP_AUDIENCE=https://neubird.ai/mcp NEUBIRD_SSO_OAUTH=false OAUTH_ISSUER=https://auth.invalid/mcp HTTP_PORT=7341 (central mode, no CONFIGDB_URI -> in-memory state) ==
+== startup log ==
+[CONFIG] Failed to load .env file: ENOENT: no such file or directory, open '/tmp/c288/inst/node_modules/@neubirdai/mcp-server-neubird/.env'
+[CONFIG] Tried path: /tmp/c288/inst/node_modules/@neubirdai/mcp-server-neubird/.env
+[2026-12-29T03:34:50.497Z] INFO  OAuth protected-resource metadata enabled; authorization server: https://auth.invalid/mcp/
+[2026-12-29T03:34:50.498Z] WARN  Central mode without CONFIGDB_URI: default projects are kept in memory and lost on restart
+[2026-12-29T03:34:50.499Z] INFO  mcp-server-neubird v7.0.0 started
+[2026-12-29T03:34:50.499Z] INFO  HTTP/SSE server listening on port 7341
+[2026-12-29T03:34:50.499Z] INFO  MCP endpoint: http://localhost:7341/mcp
+[2026-12-29T03:34:50.499Z] INFO  Central mode: each session's API is https://{deployment}.app.neubird.ai/api for the deployment its sign-in chose
+[2026-12-29T03:34:50.499Z] INFO  Health check: http://localhost:7341/health
+[2026-12-29T03:35:00.771Z] WARN  Refused /mcp request from Origin https://evil.example
+[2026-12-29T03:35:00.784Z] WARN  Refused /mcp request from Origin null
+[2026-12-29T03:35:06.928Z] INFO  Shutting down...
+[2026-12-29T03:35:06.929Z] INFO  HTTP server closed
+
+== probe outputs ==
+== start 2026-12-29T03:35:00Z ==
+=== VM IP 169.254.114.22; ss:
+LISTEN 0      511            *:7341        *:* users:(("node",pid=993,fd=22))         
+### GET /health (loopback) -> HTTP 200
+{"status":"healthy","database":"none"}
+Access-Control-Allow-Origin: *
+Content-Type: application/json; charset=utf-8
+
+### GET /health (VM IP) -> HTTP 200
+{"status":"healthy","database":"none"}
+Access-Control-Allow-Origin: *
+Content-Type: application/json; charset=utf-8
+
+### GET /ready -> HTTP 200
+{"status":"ready","database":"none","neubirdApi":"per-deployment"}
+Access-Control-Allow-Origin: *
+Content-Type: application/json; charset=utf-8
+
+### GET /ready (VM IP) -> HTTP 200
+{"status":"ready","database":"none","neubirdApi":"per-deployment"}
+Access-Control-Allow-Origin: *
+Content-Type: application/json; charset=utf-8
+
+### GET / -> HTTP 404
+<!DOCTYPE html>
+<html lang="en">
+<head>
+Access-Control-Allow-Origin: *
+Content-Type: text/html; charset=utf-8
+
+### GET /.well-known/oauth-protected-resource/mcp -> HTTP 200
+{"resource":"http://127.0.0.1:7341/mcp","authorization_servers":["https://auth.invalid/mcp/"],"scopes_supported":["openid","profile","email","offline_access"],"bearer_methods_supported":["header"]}
+Access-Control-Allow-Origin: *
+Content-Type: application/json; charset=utf-8
+
+### POST /mcp initialize no auth no Origin -> HTTP 401
+{"error":"Authentication required","message":"Please provide an Authorization: Bearer <token> header"}
+Access-Control-Allow-Origin: *
+WWW-Authenticate: Bearer resource_metadata="http://127.0.0.1:7341/.well-known/oauth-protected-resource/mcp"
+Content-Type: application/json; charset=utf-8
+
+### POST /mcp initialize Origin https://evil.example (no auth) -> HTTP 403
+{"jsonrpc":"2.0","id":null,"error":{"code":-32000,"message":"Forbidden: Origin not allowed"}}
+Access-Control-Allow-Origin: *
+Content-Type: application/json; charset=utf-8
+
+### POST /mcp initialize Origin null (no auth) -> HTTP 403
+{"jsonrpc":"2.0","id":null,"error":{"code":-32000,"message":"Forbidden: Origin not allowed"}}
+Access-Control-Allow-Origin: *
+Content-Type: application/json; charset=utf-8
+
+### POST /mcp initialize Origin http://localhost:9999 (no auth) -> HTTP 401
+{"error":"Authentication required","message":"Please provide an Authorization: Bearer <token> header"}
+Access-Control-Allow-Origin: *
+WWW-Authenticate: Bearer resource_metadata="http://127.0.0.1:7341/.well-known/oauth-protected-resource/mcp"
+Content-Type: application/json; charset=utf-8
+
+### OPTIONS /mcp Origin https://evil.example preflight -> HTTP 204
+Access-Control-Allow-Origin: *
+
+### POST /mcp Host evil.example:7341 (no auth) -> HTTP 401
+{"error":"Authentication required","message":"Please provide an Authorization: Bearer <token> header"}
+Access-Control-Allow-Origin: *
+WWW-Authenticate: Bearer resource_metadata="https://evil.example:7341/.well-known/oauth-protected-resource/mcp"
+Content-Type: application/json; charset=utf-8
+
+### POST /mcp Authorization Bearer garbage -> HTTP 401
+{"error":"Authentication failed","message":"This server accepts only tokens from its own MCP sign-in."}
+Access-Control-Allow-Origin: *
+WWW-Authenticate: Bearer resource_metadata="http://127.0.0.1:7341/.well-known/oauth-protected-resource/mcp"
+Content-Type: application/json; charset=utf-8
+
+### POST /mcp Authorization Bearer garbage + session id -> HTTP 401
+{"error":"Authentication failed","message":"This server accepts only tokens from its own MCP sign-in."}
+Access-Control-Allow-Origin: *
+WWW-Authenticate: Bearer resource_metadata="http://127.0.0.1:7341/.well-known/oauth-protected-resource/mcp"
+Content-Type: application/json; charset=utf-8
+
+### GET /sse -> HTTP 307
+Temporary Redirect. Redirecting to /mcp
+Access-Control-Allow-Origin: *
+Location: /mcp
+Content-Type: text/plain; charset=utf-8
+
+### DELETE /mcp no auth -> HTTP 401
+{"error":"Authentication required","message":"Please provide an Authorization: Bearer <token> header"}
+Access-Control-Allow-Origin: *
+WWW-Authenticate: Bearer resource_metadata="http://127.0.0.1:7341/.well-known/oauth-protected-resource/mcp"
+Content-Type: application/json; charset=utf-8
+
+== end 2026-12-29T03:35:00Z ==
+
+== server log after probes ==
+[2026-12-29T03:35:00.771Z] WARN  Refused /mcp request from Origin https://evil.example
+[2026-12-29T03:35:00.784Z] WARN  Refused /mcp request from Origin null
+[2026-12-29T03:35:06.928Z] INFO  Shutting down...
+[2026-12-29T03:35:06.929Z] INFO  HTTP server closed
+== post-shutdown: ss 7341 lines = 0 (baseline 19) ==
