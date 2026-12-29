@@ -1,0 +1,77 @@
+anki-mcp-http 0.28.1 — transport surface probe (2026-12-29, VM linux x86_64, node v24.24.0)
+================================================================================================
+
+Package
+-------
+npm anki-mcp-http@0.28.1 (latest), MIT, 461 downloads last week (2026-12-22..28)
+58 versions, created 2025-10-03T11:18:48Z, latest published 2026-12-18T13:35:54Z
+tarball https://registry.npmjs.org/anki-mcp-http/-/anki-mcp-http-0.28.1.tgz
+  1,235,481 B, sha256 76ed5f3b2de93dea732d15ce1bab09d042f8b45b5bacab0cd7e3ecc14e953547, 383 files
+maintainer anatoly314; repository git+https://github.com/ankimcp/anki-mcp-server.git
+engines node >=22.12.0; bin: ankimcp, anki-mcp-http -> bin/ankimcp.js
+deps: @nestjs/core|common|config|microservices|platform-express ^12.7.3, @rekog/mcp-nest 2.3.0,
+  @modelcontextprotocol/core 2.6.0, @modelcontextprotocol/server 2.6.0, ws ^8.23.3, ky, zod ^4.6.7,
+  ipaddr.js, pino, commander, update-notifier, ...
+GitHub ankimcp/anki-mcp-server: 633 stars, 44 forks, 3 open issues, pushed 2026-12-18, MIT, not archived
+SECURITY.md: "Please do not open public GitHub issues for suspected vulnerabilities" (GitHub private
+  advisory preferred, fallback support@ankimcp.ai) — no finding, nothing to report.
+
+Static (dist as published)
+--------------------------
+bin/ankimcp.js L20-36: no flag -> dist/main-http.js (HTTP mode, default); --stdio -> stdio;
+  --tunnel/--login/--logout -> tunnel mode.
+dist/config/config.schema.js L7-12 DEFAULT_ALLOWED_ORIGINS = http(s)://localhost:* , http(s)://127.0.0.1:*
+  L32 port default 3000; L33 host default "127.0.0.1"; L44 allowedOrigins default DEFAULT_ALLOWED_ORIGINS;
+  L55 tunnel.serverUrl default wss://tunnel.ankimcp.ai
+dist/app.module.js L121-128 (forHttp): APP_GUARD OriginValidationGuard, then APP_GUARD HostValidationGuard
+  (forStdio / forTunnel register no guards)
+dist/http/guards/origin-validation.guard.js L27-40: canActivate — if (!origin && !referer) return true;
+  else requestOrigin = origin || new URL(referer).origin; must match compiled ALLOWED_ORIGINS
+  (compileOriginPattern: escape regex, \* -> [^./:]+)
+dist/http/guards/host-validation.guard.js L30 LOOPBACK_HOSTS = localhost, 127.0.0.1, ::1;
+  L37-48 missing Host -> reject; hostname in allowedHosts (loopback + ALLOWED_HOSTS) -> allow else reject
+dist/main-http.js L36-46: shouldWarnLoopbackOnly warning, then app.listen(port, host);
+  --ngrok wraps the same guarded listener
+dist/http/mcp-http.factory.js L14-19: @rekog/mcp-nest StreamableHttpTransport behind one Nest controller
+  (log: "Mapped {/, POST} route")
+
+Dynamic
+-------
+Unpacked to /tmp/c305/anki/package; npm install --omit=dev --legacy-peer-deps --registry=npmjs
+  (only the husky "prepare" dev script failed; 199 top-level entries installed)
+Run 1: HOME=/tmp/c305/home PORT=7391 ANKI_CONNECT_URL=http://127.0.0.1:7999 node bin/ankimcp.js
+  ss: LISTEN 127.0.0.1:7391 (pid 1918)
+  Probe tmp/c305_probe.py (raw http.client, explicit Host header), output tmp/c305_probe_out.txt:
+  A POST / initialize, Host 127.0.0.1:7391, no Origin -> 200 application/json
+    serverInfo {"name":"anki-mcp-server","version":"0.28.1"}, protocolVersion 2025-06-18, no CORS headers
+    capabilities: tools/resources/prompts/logging
+  B Host evil.example:7391 -> 403 {"message":"Forbidden resource","error":"Forbidden","statusCode":403}
+  C Origin http://evil.example -> 403
+  D Origin http://localhost:3000 -> 200
+  E Origin http://127.0.0.1:7391 -> 200
+  F OPTIONS / Origin evil + ACRM POST -> 404 {"message":"Cannot OPTIONS /","error":"Not Found","statusCode":404}, no CORS headers
+  G OPTIONS / Origin http://localhost:3000 -> 404, no CORS headers
+  H GET / -> 405 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Method not allowed in stateless mode"},"id":null}
+  I tools/list -> 200, 53 tools: sync, get_due_cards, get_cards, present_card, rate_card, forgetCards,
+    setDueDate, areSuspended, ...
+  J tools/list Origin evil + Referer evil -> 403
+  K tools/list Referer evil only -> 403
+  L Host localhost:7391 -> 200
+  M Host [::1]:7391 -> 200
+  Server log /tmp/c305/http.log: "Rejected request from unauthorized origin: ..." x3
+Run 2: HOME=/tmp/c305/home HOST=0.0.0.0 PORT=7392 node bin/ankimcp.js (log tmp/c305_http2.log)
+  WARN "Server is bound to 0.0.0.0 but ALLOWED_HOSTS is not set. ... only loopback Host headers ... 403"
+  ss: LISTEN 0.0.0.0:7392 (pid 1982)
+  POST / initialize with Host <LAN-IP>:7392 -> 403 (log: Rejected request with disallowed Host header)
+  POST / initialize with Host evil.example:7392 -> 403
+  POST / initialize with Host 127.0.0.1:7392 -> 200
+  tools/list -> 200, 53 tools
+
+Cleanup
+-------
+pids 1918 and 1982 killed; ss -ltnpH back to 19 baseline lines; no ankimcp process left.
+
+Not exercised
+-------------
+tools/call (needs a running Anki + AnkiConnect), --stdio, --ngrok, --tunnel (device-flow login to
+wss://tunnel.ankimcp.ai), real browser (raw HTTP headers replayed), Windows/macOS.

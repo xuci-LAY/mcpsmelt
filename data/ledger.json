@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1032,
-  "servers": 1031,
+  "total_rows": 1033,
+  "servers": 1032,
   "counts": {
-   "clean": 566,
+   "clean": 567,
    "findings": 52,
    "findings_medium": 23,
    "findings_low": 29,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50700567,
-  "weekly_downloads_median": 2817.0,
+  "weekly_downloads_sum_of_listed_rows": 50701028,
+  "weekly_downloads_median": 2815,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10339,6 +10339,16 @@
    "severity": "low",
    "verdict_raw": "**finding (low)**",
    "note": "*1.27.0: ESP32 ES-Net seismic node MCP server (npm; AGPL-3.0-only; 39 versions, created 2026-12-11, published 2026-12-28; tarball 172,515 B, sha256 f29f654a…, 23 files, 559,223 B unpacked; zero runtime deps; bin server.mjs; repo ExpTechTW/es-net-mcp, 0 stars, no SECURITY.md, npm publisher yayacat). stdio by default (0 listeners); opt-in `--mcp-port <n>` (`ES_NET_MCP_PORT`) serves JSON-RPC on `127.0.0.1:<n>` (`POST /mcp`, `GET /health`): `handle()` runs the full tool table (tools/list = 82, incl. `set_device_settings`, `save_events`, `update_events`, `prune_events`, `set_alert_rule`, `clear_alerts`, `export_*`; --help lists 16) with no Origin, Host, Content-Type or credential check; `GET /health` → `{ok,pid,version,uptimeS}`. Observed: `POST /mcp` `Origin: http://evil.example` → 200 initialize/tools/list; `Host: evil.example:7391` + matching Origin → 200 same 82 tools (no Host allowlist); `OPTIONS /mcp` → 404 no CORS headers (preflighted JSON fetch blocked); `Content-Type: text/plain` + `Origin: http://evil.example` (`tools/call set_device_settings {\"buzz1\":5,\"buzz2\":7}`) → 200 applied and mock device logged `POST /settings body='buzz1=5&buzz2=7'` (x-es-settings: 1). Opt-in `--fdsn` (1.27.0 default `127.0.0.1:3030`; 1.26.0 main still `0.0.0.0`) is read-only, no CORS headers, `OPTIONS` 405. Loopback-only + opt-in → finding (low). Public issue in ExpTechTW/es-net-mcp. See `findings/es-net-mcp.transport.txt`*"
+  },
+  {
+   "server": "anki-mcp-http",
+   "ecosystem": "npm",
+   "weekly_downloads": 461,
+   "tools": 53,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*0.28.1: Anki MCP server over AnkiConnect (npm; MIT; 58 versions, created 2025-10-03, published 2026-12-18; tarball 1,235,481 B, sha256 76ed5f3b…, 383 files; deps @nestjs/platform-express ^12.7.3, @rekog/mcp-nest 2.3.0, @modelcontextprotocol/server 2.6.0, ws, ky, zod, ipaddr.js; maintainer anatoly314; bin ankimcp / anki-mcp-http -> bin/ankimcp.js; engines node >=22.12; repo ankimcp/anki-mcp-server, 633 stars, MIT, SECURITY.md asks for private reports only). Default (no flag) = HTTP mode on `127.0.0.1:3000` (`POST /` Streamable HTTP via @rekog/mcp-nest); `--stdio` = stdio; `--tunnel` = outbound WebSocket relay to `wss://tunnel.ankimcp.ai` after device-flow login. HTTP mode has no token; access control is two global guards on every request: `HostValidationGuard` (loopback `localhost`/`127.0.0.1`/`::1` only unless `ALLOWED_HOSTS`; missing Host rejected) and `OriginValidationGuard` (no Origin/Referer allowed; otherwise Origin or Referer origin must match `ALLOWED_ORIGINS`, default `http(s)://localhost:*` + `http(s)://127.0.0.1:*`). Observed: `ss` `127.0.0.1:7391`; `Host: 127.0.0.1:7391` no Origin -> 200 initialize (anki-mcp-server 0.28.1, protocol 2025-06-18); `Host: evil.example:7391` -> 403; `Origin: http://evil.example` -> 403; Origin+Referer evil or Referer-only evil -> 403; `Origin: http://localhost:3000` / `http://127.0.0.1:7391` -> 200; `OPTIONS /` -> 404 with no CORS headers; `GET /` -> 405; `tools/list` = 53 tools; `HOST=0.0.0.0 PORT=7392` -> `0.0.0.0:7392` + WARN and LAN/evil Host still 403 while loopback Host 200. Clean. See `findings/anki-mcp-http.transport.txt`*"
   }
  ]
 }
