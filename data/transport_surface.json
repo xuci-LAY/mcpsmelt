@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 142,
+ "audited_servers": 143,
  "by_ledger_verdict": {
-  "finding": 35,
+  "finding": 36,
   "by_design": 16,
   "clean": 82,
   "needs_credentials": 8,
@@ -341,6 +341,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 2612
+  },
+  {
+   "server": "simple-dynamsoft-mcp",
+   "ecosystem": "npm",
+   "version": "7.9.10",
+   "listen": "127.0.0.1:3333 (default host/port) with --transport http; stdio by default",
+   "auth": "none (no Authorization, no token, no session id)",
+   "host_origin_guard": "none: Host: evil.example -> 200, Origin: https://evil.example -> 200; OPTIONS -> 405 without CORS headers",
+   "cors": "none (no Access-Control-* headers on any response)",
+   "note": "finding (low): Dynamsoft docs/samples MCP server with trial-license and test-image tools (npm; MIT; 166 versions since 2026-01-14; 7.9.10 published 2026-12-25; 131 files, 1,773,874 B unpacked, tarball 1,159,305 B sha256 90bef6cb…; bin simple-dynamsoft-mcp -> src/index.js, node >= 18; repo yushulx/simple-dynamsoft-mcp 2 stars, 5 open issues, no SECURITY.md). stdio by default; --transport http is opt-in (runtime-config.js L1-3) and listens on 127.0.0.1:3333 (--host free string, L46); src/server/transports/http.js L20-112 checks only pathname and readiness, never Host/Origin/Authorization, StreamableHTTPServerTransport({sessionIdGenerator: undefined}) without DNS-rebinding protection. Probe tmp/c325/probe_out.txt: POST /mcp initialize with Origin https://evil.example -> 200 SSE simple-dynamsoft-mcp 7.9.10; Host evil.example:7426 -> 200; OPTIONS -> 405; tools/list -> 16 tools (7 docs, 5 license, 4 test-image generators); tools/call get_license_guide without credential reached the handler; /healthz, /, /.well-known/oauth-protected-resource -> 404; GET /mcp stays open as SSE; PUT -> 405; DELETE -> 200; bad JSON -> 400; text/plain -> 406. License tools default ON in HTTP mode (register-license-tools.js L57-63, MCP_LICENSE_TOOLS anything but off/false/0/no) although the comment says a shared HTTP deployment should not let a caller open a browser on the host; get_trial_license returns the cached full key, prepare_trial_license opens the portal sign-in browser on the host. PR #252 (merged 2026-12-24) set MCP_LICENSE_TOOLS=off only in deploy-aca.yml, infra/main.bicep and self-hosting.md. A DNS-rebinding page is same-origin with http://127.0.0.1:3333/mcp and reaches all 16 tools; --host 0.0.0.0 exposes the same endpoint to the LAN. License tools not called (would open a browser / touch the portal); stdio not affected; Windows/macOS, Gemini profile and the author's hosted endpoint not tested.",
+   "evidence": "findings/simple-dynamsoft-mcp.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 2343
   },
   {
    "server": "es-net-mcp",

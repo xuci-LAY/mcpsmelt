@@ -1,0 +1,121 @@
+# simple-dynamsoft-mcp 7.9.10 — transport surface record (2026-12-30)
+
+Package: simple-dynamsoft-mcp 7.9.10 (npm; MIT; 166 versions since 2026-01-14T09:29:31.946Z;
+7.9.10 published 2026-12-25T15:26:01.273Z; tarball
+https://registry.npmjs.org/simple-dynamsoft-mcp/-/simple-dynamsoft-mcp-7.9.10.tgz, 1,159,305 B,
+sha256 90bef6cbd7b9a0b7459cb0a9703b1989a08ab3029d443273231369994c1cd045, unpacked 1,773,874 B,
+131 files, shasum a435b183bc2eb691a9b939ba859a809cec28af37; bin simple-dynamsoft-mcp -> src/index.js
+(ESM, node >= 18); deps tar ^7.5.9, zod ~3.24.0, dotenv ^16.4.5, bwip-js ^4.11.4, fuse.js ^7.0.0,
+extract-zip ^2.0.1, @modelcontextprotocol/sdk ^1.25.2).
+Downloads: 2,343 last-week (2026-12-22..28), 7,580 last-month.
+Repo: yushulx/simple-dynamsoft-mcp, 2 stars, 1 fork, 5 open issues (32 issues total; the recent
+traffic is PRs), MIT, not archived, pushed 2026-12-25T23:26:45Z, no SECURITY.md (root, .github,
+docs checked: 404), no issue templates, branch protection 404.
+Environment: VM linux x86_64, node v24.24.0, python 3.12, proxies unset. Installed from the npm
+tarball into /tmp/c325/app. Server: `node node_modules/simple-dynamsoft-mcp/src/index.js
+--transport http --port 7426` (cwd /tmp/c325/app; data cache resolved to
+~/.cache/simple-dynamsoft-mcp/data, provider lexical, profile lite; ready in 63 ms).
+
+## Static
+
+src/server/runtime-config.js
+    L1  const DEFAULT_TRANSPORT = "stdio";
+    L2  const DEFAULT_HTTP_HOST = "127.0.0.1";
+    L3  const DEFAULT_HTTP_PORT = 3333;
+    L46     const host = String(parsed.host || DEFAULT_HTTP_HOST);
+  `--transport http` is opt-in; `--host` and `--port` are free-form strings (host is not validated).
+
+src/index.js
+    L181 if (runtimeConfig.transport === "http") {
+    L182   await startHttpServer({ host: runtimeConfig.host, port: runtimeConfig.port,
+                                  mcpPath: MCP_HTTP_PATH, createServer, ... });
+  The HTTP listener is opened before initializeRuntime(); requests arriving during warm-up get 503.
+
+src/server/transports/http.js (142 lines, the whole HTTP surface)
+    L20  const httpServer = createHttpServer(async (req, res) => {
+    L21      const requestUrl = new URL(req.url || "/", `http://${host}:${port}`);
+    L22      if (requestUrl.pathname !== mcpPath) { 404 Not Found }
+    L26-47   if (!isReady()) { 503 {"Server is warming up ..."} with data.stage }
+    L82      const delivery = normalizeDelivery(requestUrl.searchParams.get("delivery") || req.headers["x-sample-delivery"]);
+    L87      new StreamableHTTPServerTransport({ sessionIdGenerator: undefined })   // stateless
+    L112     httpServer.listen(port, host, () => { ... });
+  Nothing reads req.headers.host or req.headers.origin; no Authorization header is checked; no
+  Access-Control-* header is ever written; only path/method/JSON body are handled by the SDK.
+
+src/server/create-server.js
+    L22  const withLicenseTools = licenseToolsEnabled();
+    L113 ...(withLicenseTools ? license tools ... )
+    L261 if (withLicenseTools) { registerLicenseTools({ server }) }
+  The license-tool switch is a plain env var with no transport awareness.
+
+src/server/tools/register-license-tools.js
+    L57-59 /* Set MCP_LICENSE_TOOLS=off to leave the tools out entirely — useful for the
+              shared HTTP deployment, where opening a browser on the server host is not
+              something a remote caller should be able to trigger. */
+    L60-63 export function licenseToolsEnabled(env = process.env) {
+              const value = String(env.MCP_LICENSE_TOOLS ?? "").trim().toLowerCase();
+              return !(value === "off" || value === "false" || value === "0" || value === "no"); }
+  -> default ON, including under `--transport http`.
+    L66-67 prepare_trial_license: acquireLicense({product, package, waitMs}) — opens a browser on
+      the server host for the Dynamsoft portal sign-in ("On status=login_required a browser window
+      was opened ..."), may spend one of the portal account's trial requests.
+    L110+ get_trial_license: "Return a full Dynamsoft trial license key to the caller" (reads the
+      local license cache ~/.dynamsoft-license-mcp, or the portal session).
+src/server/tools/register-generator-tools.js
+    L48-66 outputRoot() = MCP_TEST_IMAGE_DIR or join(tmpdir(), "dynamsoft-test-images");
+      resolveOutputDir() confines output_dir to that root; default ON (MCP_TEST_IMAGE_TOOLS).
+
+.env.example (repo main)
+    L68-71 "# Optional: trial-license tools ... Set to off for a shared HTTP deployment: these
+           tools can open a browser on the host and spend an account's trial requests.
+           # MCP_LICENSE_TOOLS=on"
+  The package README says "Default transport is stdio. Native Streamable HTTP is also supported at
+  /mcp." and its first client example points at the author's public Azure endpoint
+  https://simple-dynamsoft-mcp.wonderfulwave-69908b91.eastus2.azurecontainerapps.io/mcp.
+  docs/deployment/self-hosting.md tells self-hosters to run `--host=0.0.0.0 --port=3333` and put
+  MCP_LICENSE_TOOLS=off in .env; there is no mention of a token or of Host/Origin handling.
+  Upstream PR #252 (lyzhang0113, merged 2026-12-24T05:03:28Z, "fix(deploy): turn off license tools on
+  the shared endpoint") touched only deploy-aca.yml, infra/main.bicep, the self-hosting guide and a
+  test helper; the default for HTTP mode is unchanged ("Local use through npx keeps the tools.").
+
+## Dynamic (/tmp/c325/probe.py -> /tmp/c325/probe_out.txt)
+
+| # | action | result |
+|---|---|---|
+| A | start `--transport http --port 7426` | log `server_start host=127.0.0.1 port=7426 path=/mcp`; `ss` → `LISTEN 127.0.0.1:7426`; `mcp_ready` in 63 ms |
+| B | `POST /mcp` initialize, no Authorization, `Origin: https://evil.example` | **200** SSE, protocolVersion 2025-06-18, `serverInfo simple-dynamsoft-mcp 7.9.10`; no `mcp-session-id`; **no** `access-control-allow-origin` |
+| C | `POST /mcp` initialize with `Host: evil.example:7426` | **200** SSE, same body |
+| D | `OPTIONS /mcp` with `Origin: https://evil.example` + access-control-request-method POST | 405 `{"code":-32000,"message":"Method not allowed."}`, no CORS headers |
+| E | `tools/list` (no credential, `Origin: https://evil.example`) | **16 tools**: get_index, search, read_document, list_samples, resolve_version, get_quickstart, get_sample_files, prepare_trial_license, get_trial_license, get_license_guide, describe_license, get_trial_page_url, generate_test_images, generate_id_card_test_images, generate_mrz_test_images, describe_test_image_generators |
+| F | `tools/call get_license_guide` (no credential, `Origin: https://evil.example`, argv missing) | **200** — request reached the tool handler ("MCP error -32602 … Required at platform"), i.e. no gate in front of tools/call |
+| G | `GET /.well-known/oauth-protected-resource`, `/healthz`, `/`, `POST /MCP` | 404 text/plain |
+| H | `GET /mcp` with Accept text/event-stream | connection stays open (SSE), client read timeout after 8 s |
+| I | `PUT /mcp`, `DELETE /mcp`, malformed JSON, `text/plain`, `Accept: application/json` only | 405; 200 empty; 400 Parse error; 406 / 406 (SDK media-type checks) |
+| J | `POST /mcp?delivery=links` initialize | 200 (per-request links-only delivery switch, by design) |
+
+The server process was still alive after all probes and was stopped with its pid; `ss -ltnpH`
+back to 19 established listeners.
+
+## Why this is the finding
+
+`--transport http` is an explicit opt-in and defaults to 127.0.0.1:3333, but the listener has no
+inbound credential, no Host header check and no Origin check, and the StreamableHTTP transport is
+constructed without `enableDnsRebindingProtection`. A page in the user's browser that resolves
+its own hostname to 127.0.0.1 (DNS rebinding) is same-origin with http://127.0.0.1:3333 and can
+POST JSON-RPC to /mcp (no CORS preflight involved once the origin matches). What is reachable
+there: the 7 documentation tools (read-only), the 4 test-image generator tools (write PNG/JSON under
+tmpdir), and — ON by default in HTTP mode — the 5 license tools: `get_trial_license` returns the
+cached full license key to the caller and `prepare_trial_license` can open a browser window on
+the host and spend a trial request. The source comments say this default is meant for local use
+only and call it "not something a remote caller should be able to trigger", but nothing in HTTP
+mode enforces that (PR #252 only switched the env var in the author's own deployment).
+
+Precedent in this ledger: loopback-only, opt-in HTTP MCP servers with no auth and no Host/Origin
+check are finding (low) (outline-mcp-server, @larksuiteoapi/lark-mcp, @hostinger/mcp,
+@hasna/mementos, …).
+
+## Verdict
+
+finding (low) — simple-dynamsoft-mcp 7.9.10, opt-in `--transport http`: loopback bind with no
+inbound auth, no Host/Origin validation, license-provisioning tools enabled by default in HTTP
+mode. Upstream issue filed; one repo, one report.

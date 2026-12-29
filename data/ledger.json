@@ -1,13 +1,13 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1052,
-  "servers": 1051,
+  "total_rows": 1053,
+  "servers": 1052,
   "counts": {
    "clean": 579,
-   "findings": 55,
+   "findings": 56,
    "findings_medium": 25,
-   "findings_low": 30,
+   "findings_low": 31,
    "by_design": 38,
    "untested": 379,
    "needs_credentials": 177,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50980856,
-  "weekly_downloads_median": 2820.5,
+  "weekly_downloads_sum_of_listed_rows": 50983199,
+  "weekly_downloads_median": 2819,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10539,6 +10539,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*0.48.0: Upload-Post's official MCP server (npm; MIT; 59 versions since 2026-07-09, 0.48.0 published 2026-12-27; 300 files, 2,170,274 B unpacked, tarball 507,325 B, sha256 986d5ff0…; bin upload-post-mcp → dist/index.js, node >= 20; deps zod, axios, form-data, upload-post, @modelcontextprotocol/{core,node,server}; repo Upload-Post/upload-post-mcp, 25 stars, 6 open issues, no SECURITY.md, private vulnerability reporting enabled per #66). stdio by default (UPLOAD_POST_API_KEY from env); `--http` is opt-in and `httpServer.listen(port)` has no host → `*:7424` (log says 0.0.0.0), no CORS headers on /mcp. Every `/mcp` request needs `ApiKey`/`Bearer`: raw keys are checked once against `GET {baseUrl}/uploadposts/me` (cached; 401 invalid_api_key), OAuth `up_oauth_…` tokens are introspected upstream (OAuth only when OAUTH_* env set); `Origin` not in the allow-list (claude.ai, claude.com, chatgpt.com, app.upload-post.com, any localhost/127.0.0.1 port, OAUTH_EXTRA_ALLOWED_ORIGINS) → 403 `origin_not_allowed` before auth (incl. OPTIONS); session id `s1.<payload>.<hmac>` is signed (length checked before timingSafeEqual) and bound to the key fingerprint — no Authorization → 401, other key or tampered id → 404 Session not found, rebuilt by replaying initialize; per-source 20×401 in 300 s → 429 `too_many_failed_auth` + Retry-After 30 (verified key still passes); 10 MB body → 413, text/plain → 415, bad JSON → 400, 64 KB initialize cap; request handler wrapped in try/catch → 500, process-level unhandledRejection/uncaughtException handlers; `/healthz` `{ok:true}`; `/health` stats only to a non-proxied loopback peer; `/` → 301 to upload-post.com/mcp; OAuth endpoints 404 when OAUTH_* unset; 149 tools. Observations only: `Host: evil.example` accepted (no Host check), no `--host` option (always 0.0.0.0), `/.well-known/glama.json` public maintainer email, localhost any-port Origin allowed by design. — see `findings/upload-post-mcp.transport.txt`*"
+  },
+  {
+   "server": "simple-dynamsoft-mcp",
+   "ecosystem": "npm",
+   "weekly_downloads": 2343,
+   "tools": 16,
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*7.9.10: Dynamsoft docs/samples MCP server with trial-license and test-image tools (npm; MIT; 166 versions since 2026-01-14, 7.9.10 published 2026-12-25; 131 files, 1,773,874 B unpacked, tarball 1,159,305 B, sha256 90bef6cb…; bin simple-dynamsoft-mcp → src/index.js, node >= 18; repo yushulx/simple-dynamsoft-mcp, 2 stars, 5 open issues, no SECURITY.md). stdio by default; `--transport http` is opt-in and listens on `127.0.0.1:3333` (`--host` free string, not validated) — the whole handler (`src/server/transports/http.js` L20-112) checks only pathname and readiness, never `Host`, `Origin` or `Authorization`, and builds `StreamableHTTPServerTransport({sessionIdGenerator: undefined})` without DNS-rebinding protection. Probe `/tmp/c325/probe.py`: `POST /mcp` initialize with `Origin: https://evil.example` or `Host: evil.example:7426` → **200** SSE (simple-dynamsoft-mcp 7.9.10) with no `Access-Control-Allow-Origin`; `OPTIONS` → 405; `tools/list` → **16 tools** = 7 docs + 5 license (`prepare_trial_license`, `get_trial_license`, `get_license_guide`, `describe_license`, `get_trial_page_url`) + 4 test-image generators; `tools/call get_license_guide` without credential reached the handler. License tools default ON in HTTP mode (`register-license-tools.js` L57-63: anything except off/false/0/no) although the comment says a shared HTTP deployment should not let a caller open a browser on the host; `get_trial_license` returns the full cached key, `prepare_trial_license` opens the portal sign-in browser on the host. PR #252 (merged 2026-12-24) set `MCP_LICENSE_TOOLS=off` only in deploy-aca.yml / infra/main.bicep / self-hosting.md. A DNS-rebinding page is same-origin with `http://127.0.0.1:3333/mcp` and reaches all 16 tools; `--host 0.0.0.0` exposes the same open endpoint to the LAN. License tools not called; stdio unaffected. — issue yushulx/simple-dynamsoft-mcp#256 — see `findings/simple-dynamsoft-mcp.transport.txt`*"
   }
  ]
 }
