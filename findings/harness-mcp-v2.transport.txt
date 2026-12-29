@@ -1,0 +1,263 @@
+# harness-mcp-v2 3.2.47 — HTTP transport surface (clean, probed)
+# Probed 2026-12-30 02:03-02:07 +08 on VM linux x86_64, node v24.24.0 (npm 11.x), python 3.12, proxies unset.
+# Package installed from the npm tarball into /tmp/c317/hv/app (resolved: @modelcontextprotocol/node 2.1.3,
+# @modelcontextprotocol/server 2.6.0, @modelcontextprotocol/express 2.0.3, express 5.3.0, hono 4.13.28, zod 4.6.7, jsonwebtoken 9.0.3). Mock upstream on 127.0.0.1:7399 (tmp/c317_mock_up.py) records method/path/headers.
+
+## Package / upstream (registry.npmjs.org, api.github.com, api.npmjs.org; 2026-12-30 02:03 +08)
+name             harness-mcp-v2
+version          3.2.47 (dist-tags.latest); 3.2.47 published 2026-12-22T06:30:15Z
+license          MIT
+downloads        8,181 last-week (2026-12-22..28)
+versions         98; created 2026-03-06T22:37:28Z
+tarball          2,603,331 B, sha256 e09da2aabe9e783f73d76bc73791782ad4b5f439f6a05667bf5bb639c15f5894
+                 sha1 9cc8181c62f798422f4ea266b5c977ab7f782333 (== dist.shasum), 1111 files, unpackedSize 31,531,689
+bin              harness-mcp-v2 -> build/index.js
+scripts          start = node build/index.js stdio ; start:http = node build/index.js http ; docker:run = docker run ... -p 3000:3000
+engines          node >= 20.0.0
+deps             zod ^4.6.6, hono ^4.13.16, yaml ^2.8.3, redis ^6.3.0, dotenv ^17.3.1, adm-zip ^0.6.1, express ^5.2.1,
+                 jsonwebtoken ^9.0.3, @hono/node-server ^2.1.6, @modelcontextprotocol/node ^2.1.2, @modelcontextprotocol/server ^2.4.0,
+                 @modelcontextprotocol/express ^2.0.2
+repo             harness/mcp-server (125 stars, 118 forks, 27 open issues, pushed 2026-12-29T17:09:11Z, archived false, MIT)
+                 default branch main; latest commits: 3c8e2ce1 Release Management catalogs and bundles (#1728) 2026-12-29T17:09:10Z,
+                 7c733179 (#1727), 39e1df63 (#1726); 38 issues total, none about HTTP transport auth/Host/CORS
+SECURITY.md      repo root 404; .github/SECURITY.md 404; CODE_OF_CONDUCT.md 200
+README.md        2562 lines; "HTTP Transport" section (L114-248) documents /mcp, /health, HARNESS_MCP_AUTH_TOKEN,
+                 HARNESS_MCP_ALLOWED_HOSTS, HARNESS_MCP_ALLOW_UNAUTHENTICATED_HTTP, modes single-user/multi-user/oauth/oauth-proxy
+
+## Static (build/index.js 757 lines, build/utils/http-app.js 26, http-hosts.js 79, http-auth.js 78, cli.js 109, config.js)
+index.js L276   const host = process.env.HOST || "127.0.0.1";
+index.js L277   validateHttpAuthForBindHost(host, config);
+index.js L278   resolveHttpHostValidationOptions(host, config) -> createHarnessHttpExpressApp(...)
+index.js L289   CORS middleware: ACAO = resolveCorsAllowOrigin(req.headers.origin, host, port, allowedHosts); Vary: Origin;
+                 Access-Control-Allow-Methods GET, POST, DELETE, OPTIONS; Allow-Headers incl. Authorization, mcp-session-id,
+                 x-harness-api-key; Expose-Headers mcp-session-id
+index.js L307   per-IP rate limit 60/min (skip /health and OPTIONS), BEFORE auth
+index.js L335   app.use(createMcpHttpAuthMiddleware(config, oauthProxyRuntime))  (auth gate before json body parser, L337)
+index.js L337   app.use(json({ limit: HARNESS_MAX_BODY_SIZE_MB (10) MB }))
+index.js L639   httpServer = app.listen(port, host)
+index.js L693   main(): transport default stdio; http via positional "http"; multi-user/oauth/oauth-proxy rejected with stdio
+http-auth.js      isAuthorizedHttpRequest(headers, token): if (!token) return true; expect exact "Bearer <token>" (timingSafeEqual)
+                 middleware: allow /health and OPTIONS; else 401 JSON-RPC -32001 Unauthorized
+                 validateHttpAuthForBindHost: (1) warn single-user + HARNESS_API_KEY + no token + no ALLOW_UNAUTHENTICATED;
+                 (2) throw "HARNESS_MCP_AUTH_TOKEN is required when HTTP transport binds to a non-loopback host..." 
+http-app.js       allowedHosts -> hostHeaderValidation(allowedHosts); else loopback (127.0.0.1/localhost/::1) -> localhostHostValidation();
+                 0.0.0.0 or :: -> log.warn "binding to ... without DNS rebinding protection"
+http-hosts.js     loopback allowedHosts = localhost, 127.0.0.1, [::1] + mcp.harness.io + HARNESS_MCP_ALLOWED_HOSTS
+                 resolveCorsAllowOrigin: reflect Origin if its hostname in {safeHost} U allowedHosts; else http://<safeHost>:<port>
+                 (never "*"; safeHost for wildcard binds is 127.0.0.1)
+config.js L91     HARNESS_MCP_MODE default "single-user"; L245 HARNESS_API_KEY required in single-user
+config.js L310    HARNESS_BASE_URL must be HTTPS unless HARNESS_ALLOW_HTTP=true
+config.js L136    MCP_SESSION_TTL_MS default 30*60_000; L139 body 10 MB; L140 HARNESS_RATE_LIMIT_RPS 10; L159 TRUST_PROXY 0
+
+## Runs (background: node node_modules/harness-mcp-v2/build/index.js http --port NNNN; all with fake HARNESS_API_KEY=pat.c317acct.fakekey.fake HARNESS_ACCOUNT_ID=c317acct)
+### B: default (HOST unset) port 7391 — /tmp/c317/run/A.log
+{"ts":"2026-12-29T18:03:51.253Z","level":"info","module":"main","msg":"Starting harness-mcp-server","transport":"http","mode":"single-user","baseUrl":"https://app.harness.io","accountId":"c317acct","defaultOrg":"(none)","defaultProject":"(none)","toolsets":"(all)"}
+{"ts":"2026-12-29T18:03:51.254Z","level":"warn","module":"http-auth","msg":"HTTP single-user mode has no HARNESS_MCP_AUTH_TOKEN set. If this port is reachable via a reverse proxy or tunnel, the configured Harness API key is exposed. Set HARNESS_MCP_AUTH_TOKEN to require authentication, or set HARNESS_MCP_ALLOW_UNAUTHENTICATED_HTTP=true to silence this warning. A future major version will make HARNESS_MCP_AUTH_TOKEN required in this configuration.","host":"127.0.0.1"}
+{"ts":"2026-12-29T18:03:51.257Z","level":"info","module":"registry","msg":"Registry loaded: 290 resource types from 45 toolsets","defaultPipelineVersion":"0"}
+{"ts":"2026-12-29T18:03:51.344Z","level":"info","module":"main","msg":"harness-mcp-server listening on http://127.0.0.1:7391"}
+{"ts":"2026-12-29T18:03:51.344Z","level":"info","module":"main","msg":"  POST   /mcp    — MCP endpoint (session-based, DNS rebinding protected)"}
+{"ts":"2026-12-29T18:03:51.344Z","level":"info","module":"main","msg":"  GET    /mcp    — SSE stream (progress, elicitation)"}
+{"ts":"2026-12-29T18:03:51.344Z","level":"info","module":"main","msg":"  DELETE /mcp    — Terminate session"}
+{"ts":"2026-12-29T18:03:51.344Z","level":"info","module":"main","msg":"  GET    /health — Health check"}
+{"ts":"2026-12-29T18:03:51.599Z","level":"info","module":"local-provider","msg":"LocalSearchProvider initialized","model":"Xenova/all-MiniLM-L6-v2","dim":384,"cacheDir":"/tmp/hf-cache"}
+{"ts":"2026-12-29T18:03:51.599Z","level":"info","module":"search-manager","msg":"Search provider initialized: LocalSearchProvider, available=true"}
+{"ts":"2026-12-29T18:03:56.258Z","level":"info","module":"search-manager","msg":"Indexed 290 resource definitions"}
+{"ts":"2026-12-29T18:03:56.416Z","level":"info","module":"search-manager","msg":"Indexed 21 examples"}
+{"ts":"2026-12-29T18:03:56.658Z","level":"info","module":"search-manager","msg":"Indexed 8 bundled schemas, 15 entity schemas"}
+{"ts":"2026-12-29T18:03:56.723Z","level":"info","module":"registry","msg":"Registry loaded: 290 resource types from 45 toolsets","defaultPipelineVersion":"0"}
+{"ts":"2026-12-29T18:03:56.751Z","level":"info","module":"main","msg":"Session created","sessionId":"fe801ff8-f725-4096-98ab-861a8cacbb8b","total":1}
+{"ts":"2026-12-29T18:03:56.794Z","level":"info","module":"main","msg":"Session created","sessionId":"3a04c2e2-d633-48d5-b639-1391cdfd8c51","total":2}
+{"ts":"2026-12-29T18:03:56.800Z","level":"info","module":"main","msg":"Session created","sessionId":"9674f4ca-a8bf-4270-9e69-b419b6a6c541","total":3}
+{"ts":"2026-12-29T18:03:56.808Z","level":"info","module":"main","msg":"Session created","sessionId":"b5a9bdab-5d15-49d4-b5d3-2a71daac6477","total":4}
+{"ts":"2026-12-29T18:03:56.820Z","level":"info","module":"main","msg":"Session created","sessionId":"70ea7a37-c6d0-4981-8d39-a2cf0c5e5d81","total":5}
+{"ts":"2026-12-29T18:03:56.847Z","level":"info","module":"main","msg":"Session destroyed","sessionId":"70ea7a37-c6d0-4981-8d39-a2cf0c5e5d81","remaining":4}
+SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+    at JSON.parse (<anonymous>)
+    at parse (/tmp/c317/hv/app/node_modules/body-parser/lib/types/json.js:93:21)
+    at /tmp/c317/hv/app/node_modules/body-parser/lib/read.js:194:18
+    at AsyncResource.runInAsyncScope (node:async_hooks:227:14)
+    at invokeCallback (/tmp/c317/hv/app/node_modules/raw-body/index.js:238:16)
+    at done (/tmp/c317/hv/app/node_modules/raw-body/index.js:227:7)
+    at IncomingMessage.onEnd (/tmp/c317/hv/app/node_modules/raw-body/index.js:287:7)
+    at IncomingMessage.emit (node:events:514:28)
+    at endReadableNT (node:internal/streams/readable:1965:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+  expose: true,
+  statusCode: 400,
+  status: 400,
+  body: '{bad json',
+  type: 'entity.parse.failed'
+}
+{"ts":"2026-12-29T18:05:09.003Z","level":"info","module":"main","msg":"Session created","sessionId":"ee695643-e8a2-4124-9037-72b8b1bd10bc","total":5}
+{"ts":"2026-12-29T18:05:21.687Z","level":"info","module":"main","msg":"Session created","sessionId":"745f0d3a-c383-48ed-b082-9ddf89863d33","total":6}
+{"ts":"2026-12-29T18:05:30.645Z","level":"info","module":"main","msg":"Session created","sessionId":"ec357acc-2809-4a1e-9b0a-872be2e213dd","total":7}
+{"ts":"2026-12-29T18:05:30.651Z","level":"info","module":"main","msg":"Session destroyed","sessionId":"ec357acc-2809-4a1e-9b0a-872be2e213dd","remaining":6}
+
+### Probe A (7391, default loopback) — tmp/c317_probe.py 7391 <lan-ip> A
+== probe A port 7391 time 02:03:55
+[GET /health] 200 {'access-control-allow-origin': 'http://127.0.0.1:7391', 'content-type': 'application/json; charset=utf-8'} {"status":"ok","sessions":0,"search":{"state":"ready","configured":"local","provider":"LocalSearchProvider"}}
+[GET /health Host evil.example] 403 {'content-type': 'application/json; charset=utf-8'} {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host: evil.example"},"id":null}
+[GET /health Host 127.0.0.1:9999] 200 {'access-control-allow-origin': 'http://127.0.0.1:7391', 'content-type': 'application/json; charset=utf-8'} {"status":"ok","sessions":0,"search":{"state":"ready","configured":"local","provider":"LocalSearchProvider"}}
+[GET /health Host localhost (no port)] 200 {'access-control-allow-origin': 'http://127.0.0.1:7391', 'content-type': 'application/json; charset=utf-8'} {"status":"ok","sessions":0,"search":{"state":"ready","configured":"local","provider":"LocalSearchProvider"}}
+[GET /health Host LOCALHOST:port upper] 200 {'access-control-allow-origin': 'http://127.0.0.1:7391', 'content-type': 'application/json; charset=utf-8'} {"status":"ok","sessions":0,"search":{"state":"ready","configured":"local","provider":"LocalSearchProvider"}}
+[GET /health Host localhost.:port trailing dot] 403 {'content-type': 'application/json; charset=utf-8'} {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host: localhost."},"id":null}
+[GET /health Host [::1]:port] 200 {'access-control-allow-origin': 'http://127.0.0.1:7391', 'content-type': 'application/json; charset=utf-8'} {"status":"ok","sessions":0,"search":{"state":"ready","configured":"local","provider":"LocalSearchProvider"}}
+[GET /health Host 127.0.0.1 (no port)] 200 {'access-control-allow-origin': 'http://127.0.0.1:7391', 'content-type': 'application/json; charset=utf-8'} {"status":"ok","sessions":0,"search":{"state":"ready","configured":"local","provider":"LocalSearchProvider"}}
+[OPTIONS /mcp Origin evil ACRM POST] 200 {'access-control-allow-origin': 'http://127.0.0.1:7391', 'content-type': 'text/plain'} DELETE, GET, HEAD, POST
+[OPTIONS /mcp Origin localhost:9999] 200 {'access-control-allow-origin': 'http://localhost:9999', 'content-type': 'text/plain'} DELETE, GET, HEAD, POST
+[OPTIONS /mcp Origin null] 200 {'access-control-allow-origin': 'http://127.0.0.1:7391', 'content-type': 'text/plain'} DELETE, GET, HEAD, POST
+[POST /mcp init Origin evil] 200 {'access-control-allow-origin': 'http://127.0.0.1:7391', 'content-type': 'text/event-stream', 'mcp-session-id': 'fe801ff8-f725-4096-98ab-861a8cacbb8b'} event: message data: {"result":{"protocolVersion":"2025-03-26","capabilities":{"logging":{},"tools":{"listChanged":true},"resources":{"listChanged":true},"completions":{},"prompts":{"listChanged":true},"extensions":{"io.modelcontextprotocol/skills":{"directory
+[POST /mcp init Origin null] 200 {'access-control-allow-origin': 'http://127.0.0.1:7391', 'content-type': 'text/event-stream', 'mcp-session-id': '3a04c2e2-d633-48d5-b639-1391cdfd8c51'} event: message data: {"result":{"protocolVersion":"2025-03-26","capabilities":{"logging":{},"tools":{"listChanged":true},"resources":{"listChanged":true},"completions":{},"prompts":{"listChanged":true},"extensions":{"io.modelcontextprotocol/skills":{"directory
+[POST /mcp init Origin localhost:9999] 200 {'access-control-allow-origin': 'http://localhost:9999', 'content-type': 'text/event-stream', 'mcp-session-id': '9674f4ca-a8bf-4270-9e69-b419b6a6c541'} event: message data: {"result":{"protocolVersion":"2025-03-26","capabilities":{"logging":{},"tools":{"listChanged":true},"resources":{"listChanged":true},"completions":{},"prompts":{"listChanged":true},"extensions":{"io.modelcontextprotocol/skills":{"directory
+[POST /mcp init Origin mcp.harness.io] 200 {'access-control-allow-origin': 'https://mcp.harness.io', 'content-type': 'text/event-stream', 'mcp-session-id': 'b5a9bdab-5d15-49d4-b5d3-2a71daac6477'} event: message data: {"result":{"protocolVersion":"2025-03-26","capabilities":{"logging":{},"tools":{"listChanged":true},"resources":{"listChanged":true},"completions":{},"prompts":{"listChanged":true},"extensions":{"io.modelcontextprotocol/skills":{"directory
+[POST /mcp init Host evil + Origin evil] 403 {'content-type': 'application/json; charset=utf-8'} {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host: evil.example"},"id":null}
+[POST /mcp initialize (no Origin)] 200 {'access-control-allow-origin': 'http://127.0.0.1:7391', 'content-type': 'text/event-stream', 'mcp-session-id': '70ea7a37-c6d0-4981-8d39-a2cf0c5e5d81'} event: message data: {"result":{"protocolVersion":"2025-03-26","capabilities":{"logging":{},"tools":{"listChanged":true},"resources":{"listChanged":true},"completions":{},"prompts":{"listChanged":true},"extensions":{"io.modelcontextprotocol/skills":{"directory
+  session-id: 70ea7a37-c6d0-4981-8... (present)
+[POST /mcp notifications/initialized] 202 {'access-control-allow-origin': 'http://127.0.0.1:7391'} 
+[tools/list] 200 ctype=text/event-stream len=24396
+  tools=11 names=['harness_list', 'harness_get', 'harness_create', 'harness_update', 'harness_delete', 'harness_execute', 'harness_diagnose', 'harness_search', 'harness_describe', 'harness_status', 'harness_schema']
+  annotations_present=11 of 11
+  first tool keys: ['name', 'description', 'inputSchema', 'annotations', 'outputSchema']
+[tools/list Origin evil] 200 acao=http://127.0.0.1:7391 len=24396
+[GET /mcp SSE] 400 None acao=None
+[DELETE /mcp session] 200 {'access-control-allow-origin': 'http://127.0.0.1:7391'} 
+[POST /mcp tools/list after DELETE] 404 {'access-control-allow-origin': 'http://127.0.0.1:7391', 'content-type': 'application/json; charset=utf-8'} {"jsonrpc":"2.0","error":{"code":-32000,"message":"Session not found. Send an initialize request to start a new session."},"id":null}
+[PUT /mcp] 404 {'access-control-allow-origin': 'http://127.0.0.1:7391', 'content-type': 'text/html; charset=utf-8'} <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <title>Error</title> </head> <body> <pre>Cannot PUT /mcp</pre> </body> </html> 
+[GET /] 404 {'access-control-allow-origin': 'http://127.0.0.1:7391', 'content-type': 'text/html; charset=utf-8'} <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <title>Error</title> </head> <body> <pre>Cannot GET /</pre> </body> </html> 
+[POST /mcp malformed JSON] 400 {'access-control-allow-origin': 'http://127.0.0.1:7391', 'content-type': 'text/html; charset=utf-8'} <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <title>Error</title> </head> <body> <pre>SyntaxError: Expected property name or &#39;}&#39; in JSON at position 1 (line 1 column 2)<br> &nbsp; &nbsp;at JSON.parse (&lt;anonymous&gt;)<br> &nbsp; &nb
+[POST /mcp text/plain body] 415 {'access-control-allow-origin': 'http://127.0.0.1:7391', 'content-type': 'application/json'} {"jsonrpc":"2.0","error":{"code":-32000,"message":"Unsupported Media Type: Content-Type must be application/json"},"id":null}
+[POST /mcp no Accept] 406 {'access-control-allow-origin': 'http://127.0.0.1:7391', 'content-type': 'application/json'} {"jsonrpc":"2.0","error":{"code":-32000,"message":"Not Acceptable: Client must accept both application/json and text/event-stream"},"id":null}
+[GET /health from LAN ip] ERR ConnectionRefusedError [Errno 111] Connection refused
+
+### Probe C (7392, HOST=0.0.0.0 + HARNESS_MCP_AUTH_TOKEN=c317secret-c317) — tmp/c317_probe.py 7392 <lan-ip> C c317secret-c317
+== probe C port 7392 time 02:04:20
+[GET /health] 200 {'access-control-allow-origin': 'http://127.0.0.1:7392', 'content-type': 'application/json; charset=utf-8'} {"status":"ok","sessions":0,"search":{"state":"ready","configured":"local","provider":"LocalSearchProvider"}}
+[GET /health Host evil.example] 200 {'access-control-allow-origin': 'http://127.0.0.1:7392', 'content-type': 'application/json; charset=utf-8'} {"status":"ok","sessions":0,"search":{"state":"ready","configured":"local","provider":"LocalSearchProvider"}}
+[GET /health Host 127.0.0.1:9999] 200 {'access-control-allow-origin': 'http://127.0.0.1:7392', 'content-type': 'application/json; charset=utf-8'} {"status":"ok","sessions":0,"search":{"state":"ready","configured":"local","provider":"LocalSearchProvider"}}
+[GET /health Host localhost (no port)] 200 {'access-control-allow-origin': 'http://127.0.0.1:7392', 'content-type': 'application/json; charset=utf-8'} {"status":"ok","sessions":0,"search":{"state":"ready","configured":"local","provider":"LocalSearchProvider"}}
+[GET /health Host LOCALHOST:port upper] 200 {'access-control-allow-origin': 'http://127.0.0.1:7392', 'content-type': 'application/json; charset=utf-8'} {"status":"ok","sessions":0,"search":{"state":"ready","configured":"local","provider":"LocalSearchProvider"}}
+[GET /health Host localhost.:port trailing dot] 200 {'access-control-allow-origin': 'http://127.0.0.1:7392', 'content-type': 'application/json; charset=utf-8'} {"status":"ok","sessions":0,"search":{"state":"ready","configured":"local","provider":"LocalSearchProvider"}}
+[GET /health Host [::1]:port] 200 {'access-control-allow-origin': 'http://127.0.0.1:7392', 'content-type': 'application/json; charset=utf-8'} {"status":"ok","sessions":0,"search":{"state":"ready","configured":"local","provider":"LocalSearchProvider"}}
+[GET /health Host 127.0.0.1 (no port)] 200 {'access-control-allow-origin': 'http://127.0.0.1:7392', 'content-type': 'application/json; charset=utf-8'} {"status":"ok","sessions":0,"search":{"state":"ready","configured":"local","provider":"LocalSearchProvider"}}
+[OPTIONS /mcp Origin evil ACRM POST] 200 {'access-control-allow-origin': 'http://127.0.0.1:7392', 'content-type': 'text/plain'} DELETE, GET, HEAD, POST
+[OPTIONS /mcp Origin localhost:9999] 200 {'access-control-allow-origin': 'http://127.0.0.1:7392', 'content-type': 'text/plain'} DELETE, GET, HEAD, POST
+[OPTIONS /mcp Origin null] 200 {'access-control-allow-origin': 'http://127.0.0.1:7392', 'content-type': 'text/plain'} DELETE, GET, HEAD, POST
+[POST /mcp init Origin evil] 401 {'access-control-allow-origin': 'http://127.0.0.1:7392', 'content-type': 'application/json; charset=utf-8'} {"jsonrpc":"2.0","error":{"code":-32001,"message":"Unauthorized"},"id":null}
+[POST /mcp init Origin null] 401 {'access-control-allow-origin': 'http://127.0.0.1:7392', 'content-type': 'application/json; charset=utf-8'} {"jsonrpc":"2.0","error":{"code":-32001,"message":"Unauthorized"},"id":null}
+[POST /mcp init Origin localhost:9999] 401 {'access-control-allow-origin': 'http://127.0.0.1:7392', 'content-type': 'application/json; charset=utf-8'} {"jsonrpc":"2.0","error":{"code":-32001,"message":"Unauthorized"},"id":null}
+[POST /mcp init Origin mcp.harness.io] 401 {'access-control-allow-origin': 'http://127.0.0.1:7392', 'content-type': 'application/json; charset=utf-8'} {"jsonrpc":"2.0","error":{"code":-32001,"message":"Unauthorized"},"id":null}
+[POST /mcp init Host evil + Origin evil] 401 {'access-control-allow-origin': 'http://127.0.0.1:7392', 'content-type': 'application/json; charset=utf-8'} {"jsonrpc":"2.0","error":{"code":-32001,"message":"Unauthorized"},"id":null}
+[POST /mcp initialize (no Origin)] 200 {'access-control-allow-origin': 'http://127.0.0.1:7392', 'content-type': 'text/event-stream', 'mcp-session-id': '67a23769-44c5-4fe6-a9c6-8de9aac3b7b8'} event: message data: {"result":{"protocolVersion":"2025-03-26","capabilities":{"logging":{},"tools":{"listChanged":true},"resources":{"listChanged":true},"completions":{},"prompts":{"listChanged":true},"extensions":{"io.modelcontextprotocol/skills":{"directory
+  session-id: 67a23769-44c5-4fe6-a... (present)
+[POST /mcp notifications/initialized] 202 {'access-control-allow-origin': 'http://127.0.0.1:7392'} 
+[tools/list] 200 ctype=text/event-stream len=24396
+  tools=11 names=['harness_list', 'harness_get', 'harness_create', 'harness_update', 'harness_delete', 'harness_execute', 'harness_diagnose', 'harness_search', 'harness_describe', 'harness_status', 'harness_schema']
+  annotations_present=11 of 11
+  first tool keys: ['name', 'description', 'inputSchema', 'annotations', 'outputSchema']
+[tools/list Origin evil] 200 acao=http://127.0.0.1:7392 len=24396
+[GET /mcp SSE] 400 None acao=None
+[DELETE /mcp session] 200 {'access-control-allow-origin': 'http://127.0.0.1:7392'} 
+[POST /mcp tools/list after DELETE] 404 {'access-control-allow-origin': 'http://127.0.0.1:7392', 'content-type': 'application/json; charset=utf-8'} {"jsonrpc":"2.0","error":{"code":-32000,"message":"Session not found. Send an initialize request to start a new session."},"id":null}
+[PUT /mcp] 401 {'access-control-allow-origin': 'http://127.0.0.1:7392', 'content-type': 'application/json; charset=utf-8'} {"jsonrpc":"2.0","error":{"code":-32001,"message":"Unauthorized"},"id":null}
+[GET /] 401 {'access-control-allow-origin': 'http://127.0.0.1:7392', 'content-type': 'application/json; charset=utf-8'} {"jsonrpc":"2.0","error":{"code":-32001,"message":"Unauthorized"},"id":null}
+[POST /mcp malformed JSON] 401 {'access-control-allow-origin': 'http://127.0.0.1:7392', 'content-type': 'application/json; charset=utf-8'} {"jsonrpc":"2.0","error":{"code":-32001,"message":"Unauthorized"},"id":null}
+[POST /mcp text/plain body] 401 {'access-control-allow-origin': 'http://127.0.0.1:7392', 'content-type': 'application/json; charset=utf-8'} {"jsonrpc":"2.0","error":{"code":-32001,"message":"Unauthorized"},"id":null}
+[POST /mcp no Accept] 401 {'access-control-allow-origin': 'http://127.0.0.1:7392', 'content-type': 'application/json; charset=utf-8'} {"jsonrpc":"2.0","error":{"code":-32001,"message":"Unauthorized"},"id":null}
+[GET /health from LAN ip] 200 {'access-control-allow-origin': 'http://127.0.0.1:7392', 'content-type': 'application/json; charset=utf-8'} {"status":"ok","sessions":0,"search":{"state":"ready","configured":"local","provider":"LocalSearchProvider"}}
+[POST /mcp init bad token] 401 {'access-control-allow-origin': 'http://127.0.0.1:7392', 'content-type': 'application/json; charset=utf-8'} {"jsonrpc":"2.0","error":{"code":-32001,"message":"Unauthorized"},"id":null}
+[POST /mcp init Basic prefix] 401 {'access-control-allow-origin': 'http://127.0.0.1:7392', 'content-type': 'application/json; charset=utf-8'} {"jsonrpc":"2.0","error":{"code":-32001,"message":"Unauthorized"},"id":null}
+[POST /mcp init token no Bearer] 401 {'access-control-allow-origin': 'http://127.0.0.1:7392', 'content-type': 'application/json; charset=utf-8'} {"jsonrpc":"2.0","error":{"code":-32001,"message":"Unauthorized"},"id":null}
+[GET /health with bad token] 200 {'access-control-allow-origin': 'http://127.0.0.1:7392', 'content-type': 'application/json; charset=utf-8'} {"status":"ok","sessions":0,"search":{"state":"ready","configured":"local","provider":"LocalSearchProvider"}}
+
+### run/C.log warnings
+{"ts":"2026-12-29T18:04:16.173Z","level":"warn","module":"http-app","msg":"Server is binding to 0.0.0.0 without DNS rebinding protection. Consider using HARNESS_MCP_ALLOWED_HOSTS to restrict allowed hosts, or use authentication to protect your server."}
+{"ts":"2026-12-29T18:04:16.282Z","level":"info","module":"main","msg":"harness-mcp-server listening on http://0.0.0.0:7392"}
+
+### Probe D (7393, HOST=0.0.0.0 HARNESS_MCP_ALLOW_UNAUTHENTICATED_HTTP=true, no token)
+== probe D port 7393 time 02:04:33
+[GET /health] 200 {'access-control-allow-origin': 'http://127.0.0.1:7393', 'content-type': 'application/json; charset=utf-8'} {"status":"ok","sessions":0,"search":{"state":"ready","configured":"local","provider":"LocalSearchProvider"}}
+[GET /health Host evil.example] 200 {'access-control-allow-origin': 'http://127.0.0.1:7393', 'content-type': 'application/json; charset=utf-8'} {"status":"ok","sessions":0,"search":{"state":"ready","configured":"local","provider":"LocalSearchProvider"}}
+[GET /health Host 127.0.0.1:9999] 200 {'access-control-allow-origin': 'http://127.0.0.1:7393', 'content-type': 'application/json; charset=utf-8'} {"status":"ok","sessions":0,"search":{"state":"ready","configured":"local","provider":"LocalSearchProvider"}}
+[GET /health Host localhost (no port)] 200 {'access-control-allow-origin': 'http://127.0.0.1:7393', 'content-type': 'application/json; charset=utf-8'} {"status":"ok","sessions":0,"search":{"state":"ready","configured":"local","provider":"LocalSearchProvider"}}
+[GET /health Host LOCALHOST:port upper] 200 {'access-control-allow-origin': 'http://127.0.0.1:7393', 'content-type': 'application/json; charset=utf-8'} {"status":"ok","sessions":0,"search":{"state":"ready","configured":"local","provider":"LocalSearchProvider"}}
+[GET /health Host localhost.:port trailing dot] 200 {'access-control-allow-origin': 'http://127.0.0.1:7393', 'content-type': 'application/json; charset=utf-8'} {"status":"ok","sessions":0,"search":{"state":"ready","configured":"local","provider":"LocalSearchProvider"}}
+[GET /health Host [::1]:port] 200 {'access-control-allow-origin': 'http://127.0.0.1:7393', 'content-type': 'application/json; charset=utf-8'} {"status":"ok","sessions":0,"search":{"state":"ready","configured":"local","provider":"LocalSearchProvider"}}
+[GET /health Host 127.0.0.1 (no port)] 200 {'access-control-allow-origin': 'http://127.0.0.1:7393', 'content-type': 'application/json; charset=utf-8'} {"status":"ok","sessions":0,"search":{"state":"ready","configured":"local","provider":"LocalSearchProvider"}}
+[OPTIONS /mcp Origin evil ACRM POST] 200 {'access-control-allow-origin': 'http://127.0.0.1:7393', 'content-type': 'text/plain'} DELETE, GET, HEAD, POST
+[OPTIONS /mcp Origin localhost:9999] 200 {'access-control-allow-origin': 'http://127.0.0.1:7393', 'content-type': 'text/plain'} DELETE, GET, HEAD, POST
+[OPTIONS /mcp Origin null] 200 {'access-control-allow-origin': 'http://127.0.0.1:7393', 'content-type': 'text/plain'} DELETE, GET, HEAD, POST
+[POST /mcp init Origin evil] 200 {'access-control-allow-origin': 'http://127.0.0.1:7393', 'content-type': 'text/event-stream', 'mcp-session-id': '330c049b-dd29-4c3c-a85e-7cbf688f9bd3'} event: message data: {"result":{"protocolVersion":"2025-03-26","capabilities":{"logging":{},"tools":{"listChanged":true},"resources":{"listChanged":true},"completions":{},"prompts":{"listChanged":true},"extensions":{"io.modelcontextprotocol/skills":{"directory
+[POST /mcp init Origin null] 200 {'access-control-allow-origin': 'http://127.0.0.1:7393', 'content-type': 'text/event-stream', 'mcp-session-id': '97b832f5-689c-4f88-9170-eb4eb23f8b1a'} event: message data: {"result":{"protocolVersion":"2025-03-26","capabilities":{"logging":{},"tools":{"listChanged":true},"resources":{"listChanged":true},"completions":{},"prompts":{"listChanged":true},"extensions":{"io.modelcontextprotocol/skills":{"directory
+[POST /mcp init Origin localhost:9999] 200 {'access-control-allow-origin': 'http://127.0.0.1:7393', 'content-type': 'text/event-stream', 'mcp-session-id': 'b60c7f8f-5a2f-4bbe-b485-103abaffc7b7'} event: message data: {"result":{"protocolVersion":"2025-03-26","capabilities":{"logging":{},"tools":{"listChanged":true},"resources":{"listChanged":true},"completions":{},"prompts":{"listChanged":true},"extensions":{"io.modelcontextprotocol/skills":{"directory
+[POST /mcp init Origin mcp.harness.io] 200 {'access-control-allow-origin': 'http://127.0.0.1:7393', 'content-type': 'text/event-stream', 'mcp-session-id': '4662c4c4-33b0-4034-99a0-152e45c82095'} event: message data: {"result":{"protocolVersion":"2025-03-26","capabilities":{"logging":{},"tools":{"listChanged":true},"resources":{"listChanged":true},"completions":{},"prompts":{"listChanged":true},"extensions":{"io.modelcontextprotocol/skills":{"directory
+[POST /mcp init Host evil + Origin evil] 200 {'access-control-allow-origin': 'http://127.0.0.1:7393', 'content-type': 'text/event-stream', 'mcp-session-id': '1292d3e3-9481-42d7-82f3-2a54450e0f33'} event: message data: {"result":{"protocolVersion":"2025-03-26","capabilities":{"logging":{},"tools":{"listChanged":true},"resources":{"listChanged":true},"completions":{},"prompts":{"listChanged":true},"extensions":{"io.modelcontextprotocol/skills":{"directory
+[POST /mcp initialize (no Origin)] 200 {'access-control-allow-origin': 'http://127.0.0.1:7393', 'content-type': 'text/event-stream', 'mcp-session-id': '16e2d765-22a0-4366-b1cb-f01076af4e89'} event: message data: {"result":{"protocolVersion":"2025-03-26","capabilities":{"logging":{},"tools":{"listChanged":true},"resources":{"listChanged":true},"completions":{},"prompts":{"listChanged":true},"extensions":{"io.modelcontextprotocol/skills":{"directory
+  session-id: 16e2d765-22a0-4366-b... (present)
+[POST /mcp notifications/initialized] 202 {'access-control-allow-origin': 'http://127.0.0.1:7393'} 
+[tools/list] 200 ctype=text/event-stream len=24396
+  tools=11 names=['harness_list', 'harness_get', 'harness_create', 'harness_update', 'harness_delete', 'harness_execute', 'harness_diagnose', 'harness_search', 'harness_describe', 'harness_status', 'harness_schema']
+  annotations_present=11 of 11
+  first tool keys: ['name', 'description', 'inputSchema', 'annotations', 'outputSchema']
+[tools/list Origin evil] 200 acao=http://127.0.0.1:7393 len=24396
+[GET /mcp SSE] 400 None acao=None
+[DELETE /mcp session] 200 {'access-control-allow-origin': 'http://127.0.0.1:7393'} 
+[POST /mcp tools/list after DELETE] 404 {'access-control-allow-origin': 'http://127.0.0.1:7393', 'content-type': 'application/json; charset=utf-8'} {"jsonrpc":"2.0","error":{"code":-32000,"message":"Session not found. Send an initialize request to start a new session."},"id":null}
+[PUT /mcp] 404 {'access-control-allow-origin': 'http://127.0.0.1:7393', 'content-type': 'text/html; charset=utf-8'} <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <title>Error</title> </head> <body> <pre>Cannot PUT /mcp</pre> </body> </html> 
+[GET /] 404 {'access-control-allow-origin': 'http://127.0.0.1:7393', 'content-type': 'text/html; charset=utf-8'} <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <title>Error</title> </head> <body> <pre>Cannot GET /</pre> </body> </html> 
+[POST /mcp malformed JSON] 400 {'access-control-allow-origin': 'http://127.0.0.1:7393', 'content-type': 'text/html; charset=utf-8'} <!DOCTYPE html> <html lang="en"> <head> <meta charset="utf-8"> <title>Error</title> </head> <body> <pre>SyntaxError: Expected property name or &#39;}&#39; in JSON at position 1 (line 1 column 2)<br> &nbsp; &nbsp;at JSON.parse (&lt;anonymous&gt;)<br> &nbsp; &nb
+[POST /mcp text/plain body] 415 {'access-control-allow-origin': 'http://127.0.0.1:7393', 'content-type': 'application/json'} {"jsonrpc":"2.0","error":{"code":-32000,"message":"Unsupported Media Type: Content-Type must be application/json"},"id":null}
+[POST /mcp no Accept] 406 {'access-control-allow-origin': 'http://127.0.0.1:7393', 'content-type': 'application/json'} {"jsonrpc":"2.0","error":{"code":-32000,"message":"Not Acceptable: Client must accept both application/json and text/event-stream"},"id":null}
+[GET /health from LAN ip] 200 {'access-control-allow-origin': 'http://127.0.0.1:7393', 'content-type': 'application/json; charset=utf-8'} {"status":"ok","sessions":5,"search":{"state":"ready","configured":"local","provider":"LocalSearchProvider"}}
+
+### run/D.log warnings
+{"ts":"2026-12-29T18:04:28.639Z","level":"warn","module":"http-app","msg":"Server is binding to 0.0.0.0 without DNS rebinding protection. Consider using HARNESS_MCP_ALLOWED_HOSTS to restrict allowed hosts, or use authentication to protect your server."}
+{"ts":"2026-12-29T18:04:28.748Z","level":"info","module":"main","msg":"harness-mcp-server listening on http://0.0.0.0:7393"}
+
+### Probe E (7394, HOST=0.0.0.0 + token + HARNESS_MCP_ALLOWED_HOSTS=myhost.lan,lab.example)
+== instance E: HOST=0.0.0.0 HARNESS_MCP_AUTH_TOKEN=c317secret-c317 HARNESS_MCP_ALLOWED_HOSTS=myhost.lan,lab.example port 7394
+[E health Host myhost.lan] 200 acao=http://127.0.0.1:7394 {"status":"ok","sessions":1,"search":{"state":"ready","configured":"local","provider":"Loc
+[E health Host myhost.lan:7394] 200 acao=http://127.0.0.1:7394 {"status":"ok","sessions":1,"search":{"state":"ready","configured":"local","provider":"Loc
+[E health Host hostIP:7394] 403 acao=None {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host: 169.254.115.173"},"id":nu
+[E health Host evil.example] 403 acao=None {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host: evil.example"},"id":null}
+[E health Host myhost.lan Origin http://myhost.lan:5173] 200 acao=http://myhost.lan:5173 {"status":"ok","sessions":1,"search":{"state":"ready","configured":"local","provider":"Loc
+[E health Host myhost.lan Origin http://lab.example] 200 acao=http://lab.example {"status":"ok","sessions":1,"search":{"state":"ready","configured":"local","provider":"Loc
+[E health Host myhost.lan Origin http://evil.example] 200 acao=http://127.0.0.1:7394 {"status":"ok","sessions":1,"search":{"state":"ready","configured":"local","provider":"Loc
+[E health Host myhost.lan Origin null] 200 acao=http://127.0.0.1:7394 {"status":"ok","sessions":1,"search":{"state":"ready","configured":"local","provider":"Loc
+[E health Host myhost.lan Origin http://localhost:5173] 200 acao=http://127.0.0.1:7394 {"status":"ok","sessions":1,"search":{"state":"ready","configured":"local","provider":"Loc
+[E init Host myhost.lan + token] 200 098c7e42 b'event: message\ndata: {"result":{"protocolVersion":"2025-03-26","capabilities":{"'
+[E init Host LANip + token] 403 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host: 169.254.115.173"},"id":null}
+[E init Host evil + token] 403 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host: evil.example"},"id":null}
+
+### Startup fail-closed
+[B: HOST=0.0.0.0 without HARNESS_MCP_AUTH_TOKEN] Fatal error: Error: HARNESS_MCP_AUTH_TOKEN is required when HTTP transport binds to a non-loopback host. Set HARNESS_MCP_AUTH_TOKEN or explicitly set HARNESS_MCP_ALLOW_UNAUTHENTICATED_HTTP=true.
+  (rc=1; full stack in /tmp/c317/run/B.log; warn line before it: HTTP single-user mode has no HARNESS_MCP_AUTH_TOKEN set...)
+[B2: no HARNESS_API_KEY, http] Fatal error: Error: HARNESS_API_KEY is required in single-user mode.
+[B3: no HARNESS_API_KEY, stdio default] Fatal error: Error: HARNESS_API_KEY is required in single-user mode.
+[F: HARNESS_BASE_URL=http://127.0.0.1:7399 without HARNESS_ALLOW_HTTP] Fatal error: Error: HARNESS_BASE_URL must use HTTPS (got "http://127.0.0.1:7399"). If you need HTTP for local development, set HARNESS_ALLOW_HTTP=true.
+
+### tools/list dump — tmp/c317_tools_and_edges.txt, tmp/c317_tools_list.json (11 tools, 11 with annotations)
+TOOL harness_list ann= {"title": "List Harness Resources", "readOnlyHint": true, "destructiveHint": false, "openWorldHint": true} req= None
+    List Harness resources with filtering and pagination. Accepts a Harness URL to auto-extract scope. For project-scoped types, pass org_id and project_id on the first call unless the field descriptions 
+TOOL harness_get ann= {"title": "Get Harness Resource", "readOnlyHint": true, "destructiveHint": false, "openWorldHint": true} req= None
+    Get a Harness resource by ID. Accepts a Harness URL to auto-extract identifiers. For failure analysis, prefer harness_diagnose.
+TOOL harness_create ann= {"title": "Create Harness Resource", "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true} req= ['resource_type', 'body']
+    Create a Harness resource. For pipelines/input sets: pass body as a YAML string directly (recommended for complex definitions), or use body.yamlPipeline (YAML string), or body.pipeline (JSON object). 
+TOOL harness_update ann= {"title": "Update Harness Resource", "readOnlyHint": false, "destructiveHint": true, "idempotentHint": true, "openWorldHint": true} req= ['resource_type']
+    Update an existing Harness resource. For pipelines/input sets: pass body as a YAML string directly (recommended for complex definitions), or use body.yamlPipeline/body.pipeline. You can pass a Harness
+TOOL harness_delete ann= {"title": "Delete Harness Resource", "readOnlyHint": false, "destructiveHint": true, "idempotentHint": true, "openWorldHint": true} req= ['resource_type']
+    Delete a Harness resource. You can pass a Harness URL to auto-extract identifiers. This is destructive and cannot be undone.
+TOOL harness_execute ann= {"title": "Execute Harness Action", "readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true} req= ['action']
+    Execute an action on a Harness resource: run/retry/interrupt pipelines, kill/restore FME feature flags, test connectors, sync GitOps apps, run chaos experiments. You can pass a Harness URL to auto-ext
+TOOL harness_diagnose ann= {"title": "Diagnose Harness Resource", "readOnlyHint": true, "destructiveHint": false, "openWorldHint": true} req= None
+    Diagnose a Harness resource — analyze failures, test connectivity, check health, or troubleshoot GitOps sync issues. Defaults to pipeline execution diagnosis. Accepts a Harness URL to auto-detect the 
+TOOL harness_search ann= {"title": "Search Harness Resources", "re
+
+### Instance F (7395): HARNESS_BASE_URL=http://127.0.0.1:7399 HARNESS_ALLOW_HTTP=true, tools/call
+init 200
+notif 202
+harness_describe 200 {"result": {"content": [{"type": "text", "text": "{\"total_resource_types\":290,\"total_toolsets\":45,\"resource_types\":[{\"type\":\"pipeline\",\"name\":\"Pipeline\",\"toolset\":\"pipelines\",\"ops\":[\"list\",\"get\",\"create\",\"update\",\"delete\",\"run\",
+harness_list 200 {"result": {"content": [{"type": "text", "text": "{\"items\":[],\"total\":0}"}], "structuredContent": {"items": [], "total": 0}}, "jsonrpc": "2.0", "id": 3}
+### mock upstream log (/tmp/c317/run/mock.log)
+{"method": "POST", "path": "/pipeline/api/pipelines/list?accountIdentifier=c317acct&routingId=c317acct&orgIdentifier=default&projectIdentifier=c317proj&page=0&size=20", "headers": {"host": "127.0.0.1:7399", "connection": "keep-alive", "Harness-Account": "c317acct", "User-Agent": "harness-mcp-server/3.2.47", "x-api-key": "pat.c317acct.fakekey.fake", "Content-Type": "application/json", "accept": "*/*", "accept-language": "*", "sec-fetch-mode": "cors", "accept-encoding": "gzip, deflate", "content-length": "87"}, "body": "{\"filterType\":\"PipelineSetup\",\"orgIdentifier\":\"default\",\"projectIdentifier\":\"c317proj\"}"}
+
+### cleanup: instances killed (pids via ss), ss -ltnpH back to 19

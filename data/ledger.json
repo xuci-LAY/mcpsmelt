@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1044,
-  "servers": 1043,
+  "total_rows": 1045,
+  "servers": 1044,
   "counts": {
-   "clean": 575,
+   "clean": 576,
    "findings": 53,
    "findings_medium": 24,
    "findings_low": 29,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50920988,
-  "weekly_downloads_median": 2780.5,
+  "weekly_downloads_sum_of_listed_rows": 50929169,
+  "weekly_downloads_median": 2784,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10459,6 +10459,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*1.5.0: official Perplexity MCP server (npm; MIT; 30 versions since 2025-10-07, 1.5.0 published 2026-11-25; tarball 25,748 B, sha256 095e3a62…, 16 files, node >= 18; bin perplexity-mcp → dist/index.js stdio, plus HTTP entry dist/http.js; deps @modelcontextprotocol/sdk, cors, express, undici, zod; repo perplexityai/modelcontextprotocol, 2,723 stars, 406 forks, SECURITY.md at root, private reports only). Default `dist/http.js` binds **127.0.0.1:7391** only (LAN address → connection refused; log 'listening on http://127.0.0.1:7391/mcp', 'allowed origins: (none…)'); `PERPLEXITY_API_KEY` required else exit 1. Host allowlist first: `Host: evil.example`, `127.0.0.1:9999`, `localhost.:7391` → 421 `-32000 Misdirected request`; `localhost:7391`, `LOCALHOST:7391`, bare `localhost` → 200. CORS deny-all: `Origin: http://evil.example`, `null`, `http://localhost:7391`, `http://127.0.0.1:7391`, `OPTIONS /mcp` evil → 403 `-32000 Origin not allowed` with no ACAO; no Origin → 200 JSON `protocolVersion 2025-03-26`, `serverInfo ai.perplexity/mcp-server 1.5.0`; stateless; `PUT /mcp` 405; `POST /mcp/` accepted; `GET /mcp` idle `text/event-stream`; `DELETE /mcp` 200; malformed JSON → 400 Express dev HTML stack page. 5 tools (`perplexity_ask/research/reason/search/context`) all annotated readOnlyHint+openWorldHint, idempotentHint false, destructiveHint false; `tools/call perplexity_search` → 200 and mock upstream saw `POST /search` with server-side `Authorization: Bearer pplx-test-c316`, `X-Source: pplx-mcp-server`, `UA perplexity-mcp/1.5.0`. Opt-in exposure `BIND_ADDRESS=0.0.0.0` prints a warning and with default allowlists rejects LAN `Host` / LAN `Origin` with 421 (a LAN caller that sets `Host: localhost:7392` still reaches `tools/call` → 200; SECURITY.md documents no inbound auth); with `ALLOWED_HOSTS` + `ALLOWED_ORIGINS=https://app.example,null` → allowed Origin reflected (`ACAO: https://app.example` / `null`), evil → 403, unlisted LAN Origin → 403. SECURITY.md: 'It does not authenticate inbound callers'; npm script named `start:http:UNSAFE-public`. Observations only (malformed-JSON stack page, X-Powered-By, bare loopback hosts any port) — see `findings/perplexity-ai-mcp-server.transport.txt`*"
+  },
+  {
+   "server": "harness-mcp-v2",
+   "ecosystem": "npm",
+   "weekly_downloads": 8181,
+   "tools": 11,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*3.2.47: Harness' official MCP server (npm; MIT; 98 versions since 2026-03-06, 3.2.47 published 2026-12-22; 31.5 MB unpacked, 1,111 files, sha256 e09da2aa…; bin harness-mcp-v2 → build/index.js stdio, `http` subcommand = session-based Streamable HTTP server; deps express 5, hono, @modelcontextprotocol/{node,server,express}, jsonwebtoken, redis; repo harness/mcp-server, 125 stars, 118 forks, 27 open issues, no SECURITY.md, pushed 2026-12-29). Default `http` binds **127.0.0.1:7391** (ss; LAN address → connection refused; HOST default 127.0.0.1) and logs a warning that HARNESS_MCP_AUTH_TOKEN is unset (single-user loopback is open by default); no HARNESS_API_KEY → exit 1; HARNESS_BASE_URL must be HTTPS unless HARNESS_ALLOW_HTTP=true. Host allowlist (SDK localhostHostValidation) runs first: `Host: evil.example` and `localhost.:7391` → 403 `-32000 Invalid Host`; `127.0.0.1:9999`, bare `localhost`, `LOCALHOST:7391`, `[::1]:7391` → 200. CORS: foreign `Origin` (evil.example, `null`) gets fallback `ACAO: http://127.0.0.1:7391` (never `*`, never echoed) + `Vary: Origin`; loopback origins of any port (`http://localhost:9999`) and `https://mcp.harness.io` are reflected; server never rejects an Origin itself. Session flow: `initialize` → 200 SSE `mcp-session-id`, `protocolVersion 2025-03-26`; 11 tools (`harness_list/get/create/update/delete/execute/diagnose/search/describe/status/schema`) all 11 annotated; `GET /mcp` SSE 200; `DELETE /mcp` 200 then 404 Session not found; malformed JSON → 400 Express dev HTML stack page; text/plain → 415; no Accept → 406; PUT /mcp 404. `HOST=0.0.0.0` without HARNESS_MCP_AUTH_TOKEN → fatal exit 1; with token (`Bearer <token>` exact, else 401 `-32001 Unauthorized`; /health and OPTIONS exempt) it starts with a 0.0.0.0 DNS-rebinding warning, no Host check unless HARNESS_MCP_ALLOWED_HOSTS (then foreign Host → 403); `HARNESS_MCP_ALLOW_UNAUTHENTICATED_HTTP=true` is a documented opt-out. `tools/call harness_list` against a mock upstream sent `x-api-key: <operator key>`, `Harness-Account`, `User-Agent: harness-mcp-server/3.2.47`. Observations only (Origin not rejected server-side, loopback any-port reflection, stack page, X-Powered-By, /health open) — see `findings/harness-mcp-v2.transport.txt`*"
   }
  ]
 }

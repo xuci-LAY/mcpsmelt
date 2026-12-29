@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 134,
+ "audited_servers": 135,
  "by_ledger_verdict": {
   "finding": 33,
   "by_design": 14,
-  "clean": 78,
+  "clean": 79,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1368,6 +1368,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 8542
+  },
+  {
+   "server": "harness-mcp-v2",
+   "ecosystem": "npm",
+   "version": "3.2.47",
+   "listen": "127.0.0.1:7391 by default (`node build/index.js http --port 7391`, HOST default 127.0.0.1; ss 127.0.0.1:7391, LAN address → connection refused); HOST=0.0.0.0 without HARNESS_MCP_AUTH_TOKEN refuses to start (fatal, rc 1); HOST=0.0.0.0 + token → 0.0.0.0:7392 with 0.0.0.0 DNS-rebinding warning",
+   "auth": "none by default on the single-user loopback bind — startup warns \"HTTP single-user mode has no HARNESS_MCP_AUTH_TOKEN set\"; HARNESS_MCP_AUTH_TOKEN, when set, requires exact `Authorization: Bearer <token>` on /mcp (timingSafeEqual; no token / wrong / Basic / bare → 401 JSON-RPC -32001 Unauthorized); /health and OPTIONS exempt; auth gate runs before express.json(); missing HARNESS_API_KEY → fatal rc 1; HARNESS_MCP_ALLOW_UNAUTHENTICATED_HTTP=true is a documented opt-out",
+   "host_origin_guard": "Host allowlist (SDK localhostHostValidation) first on loopback binds: Host evil.example / localhost.:7391 → 403 -32000 Invalid Host; 127.0.0.1:9999, bare localhost, LOCALHOST:7391, [::1]:7391 → 200; allowlist = localhost/127.0.0.1/[::1] + mcp.harness.io + HARNESS_MCP_ALLOWED_HOSTS; a non-loopback bind without HARNESS_MCP_ALLOWED_HOSTS has no Host check (warning); with HARNESS_MCP_ALLOWED_HOSTS=myhost.lan,lab.example → Host myhost.lan 200, Host <lan-ip> / evil.example → 403. Origin is never rejected server-side — protection is the mismatched ACAO plus Vary: Origin",
+   "cors": "never * and never echoes a foreign origin: fallback ACAO http://127.0.0.1:<port> for evil.example and null; reflects Origin when its hostname is in {safeHost} U allowedHosts — loopback any port (http://localhost:9999) and https://mcp.harness.io on the loopback bind; with ALLOWED_HOSTS → ACAO http://myhost.lan:5173 / http://lab.example reflected, evil/null fallback",
+   "note": "clean (probed): Harness official MCP server (npm; MIT; 98 versions since 2026-03-06, 3.2.47 published 2026-12-22; tarball 2,603,331 B, sha256 e09da2aa…, 1,111 files, unpackedSize 31,531,689; bin harness-mcp-v2 → build/index.js stdio, `http` subcommand = session-based Streamable HTTP server; node >= 20; deps express 5.3.0, hono 4.13.28, @modelcontextprotocol/{node 2.1.3, server 2.6.0, express 2.0.3}, jsonwebtoken, redis; repo harness/mcp-server, 125 stars, 118 forks, 27 open issues, pushed 2026-12-29, no SECURITY.md; README §HTTP Transport documents the token and host allowlist). Probe outputs: tmp/c317_probe_A.txt, tmp/c317_probe_C.txt, tmp/c317_probe_D.txt, /tmp/c317/run/probe_E.txt, tmp/c317_tools_and_edges.txt, tmp/c317_toolcall.txt. Default run port 7391: ss 127.0.0.1:7391; warn single-user no HARNESS_MCP_AUTH_TOKEN; LAN 169.254.115.173:7391 connection refused; /health 200 {status ok, sessions, search}; Host evil 403; initialize no Origin 200 SSE mcp-session-id protocolVersion 2025-03-26; notifications/initialized 202; tools/list 11 tools harness_list/get/create/update/delete/execute/diagnose/search/describe/status/schema all 11 annotated; GET /mcp SSE 200; DELETE /mcp 200 then 404 Session not found; PUT /mcp 404 HTML; GET / 404; malformed JSON 400 Express dev HTML stack page; text/plain 415; no Accept 406; OPTIONS /mcp evil Origin 200 ACAO fallback text/plain DELETE, GET, HEAD, POST; initialize with Origin evil/null 200 ACAO fallback; Origin localhost:9999 → ACAO reflected; Origin https://mcp.harness.io → reflected; tools/list with Origin evil on live session → 200 ACAO fallback. Fail-closed: HOST=0.0.0.0 no token → fatal HARNESS_MCP_AUTH_TOKEN is required when HTTP transport binds to a non-loopback host, rc 1; no HARNESS_API_KEY → fatal rc 1 (http + stdio); HARNESS_BASE_URL=http:// → fatal must use HTTPS (HARNESS_ALLOW_HTTP=true), rc 1. HOST=0.0.0.0 + token port 7392: 0.0.0.0 DNS-rebinding warning; no token/wrong/Basic/bare → 401 -32001 Unauthorized; exact Bearer → 200; foreign Host accepted (no rule); LAN /health 200; with token + Origin evil → 200 ACAO fallback. HOST=0.0.0.0 + token + ALLOWED_HOSTS port 7394: myhost.lan 200, myhost.lan:7394 200, <lan-ip>:7394 → 403, evil.example → 403; init myhost.lan+token 200; Origins myhost.lan:5173 / lab.example reflected; evil/null fallback. HOST=0.0.0.0 ALLOW_UNAUTHENTICATED_HTTP=true port 7393: starts with 0.0.0.0 warning only; LAN /health 200, LAN initialize 200, tools/list 11 tools no credential; foreign Origin/Host accepted. tools/call with mock upstream (HARNESS_BASE_URL=http://127.0.0.1:7399 HARNESS_ALLOW_HTTP=true port 7395): harness_describe 200 (290 resource types); harness_list pipeline org default project c317proj → 200 {items [], total 0}; mock saw POST /pipeline/api/pipelines/list?accountIdentifier=c317acct… with x-api-key pat.c317acct.fakekey.fake, Harness-Account c317acct, User-Agent harness-mcp-server/3.2.47. Observations: Origin never rejected server-side; loopback origins of any port reflected (hostname-only check) and mcp.harness.io always allowlisted for loopback; malformed JSON exposes Express dev HTML error page with SyntaxError stack and local node_modules paths (NODE_ENV unset); X-Powered-By: Express; /health unauthenticated and reports sessions count; OPTIONS bypasses token gate; 0.0.0.0 bind without ALLOWED_HOSTS has no Host check (warning logged, token gate still on unless opt-out); rate limit 60/min per IP before auth, trust proxy 0; session TTL 30 min. Not exercised: real Harness API, oauth/oauth-proxy/multi-user modes, trust proxy, redis, real browser, Windows/macOS, Node 20–22, main after 3.2.47. No SECURITY.md; nothing in scope, no issue filed",
+   "evidence": "findings/harness-mcp-v2.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 8181
   },
   {
    "server": "@fangjunjie/ssh-mcp-server",
