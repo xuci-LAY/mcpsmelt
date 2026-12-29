@@ -1,22 +1,22 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1021,
-  "servers": 1020,
+  "total_rows": 1022,
+  "servers": 1021,
   "counts": {
    "clean": 561,
    "findings": 47,
    "findings_medium": 23,
    "findings_low": 24,
-   "by_design": 33,
+   "by_design": 34,
    "untested": 379,
    "needs_credentials": 177,
    "wont_start": 180,
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50622265,
-  "weekly_downloads_median": 2822,
+  "weekly_downloads_sum_of_listed_rows": 50624382,
+  "weekly_downloads_median": 2820.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10229,6 +10229,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*1.5.12: Kickflow API MCP server (npm; MIT; repo `kickflow/kickflow-mcp-server`, 4 stars, 4 open issues, pushed 2026-12-29, no SECURITY.md; 5 files / 75,393,708 B; published 2026-12-24, 48 versions; bin `@kickflow/mcp-server` (registry: `mcp-server`) → `dist/index.mjs`; deps @modelcontextprotocol/sdk 1.32.2, axios 1.22.0, zod 4.6.7; engines node >=22.18.0; npm provenance). stdio-only — `StdioServerTransport` is the only transport, no HTTP/SSE, no port/host flags; token from `--kickflow-access-token=` or `KICKFLOW_ACCESS_TOKEN`, missing token → exit 1; 3 generic tools (discover_apis, get_api_info, call_api), no annotations. Probed (node 22.24.0, mock upstream): `initialize` → 2025-06-18, serverInfo kickflow 1.5.12; tools/list 3; discover_apis / get_api_info for listCategories are local; call_api → mock got `GET /v1/categories?page=1&perPage=25` with `Authorization: Bearer <token>`; `ss` 19 → 19 (0 listeners); nothing written to cwd/HOME. Nothing to report. See NOTE `kickflow-mcp-server-stdio-only-3-generic-tools.md`*"
+  },
+  {
+   "server": "endfield-mcp",
+   "ecosystem": "npm",
+   "weekly_downloads": 2117,
+   "tools": 9,
+   "verdict": "by_design",
+   "severity": "",
+   "verdict_raw": "not a finding (by design)",
+   "note": "*0.6.0: fan-made Arknights: Endfield MCP server (npm; MIT; repo `3aKHP/Endfield-MCP`, 7 stars, 0 open issues, pushed 2026-12-21, Issues open, no SECURITY.md; 319 files / 1,393,329 B; published 2026-12-21, 12 versions; bin `endfield-mcp` -> `dist/server.js` (`#!/usr/bin/env bun`); engines bun >=1.2; deps @modelcontextprotocol/sdk ^1.32.2 (resolved 1.32.3), zod ^3.25.0; tarball 348,594 B, sha256 c9f49859...). stdio default opens nothing (probed: 0 listeners, 9 tools, initialize 2025-06-18); opt-in `EF_TRANSPORT=http` starts a stateless Streamable HTTP endpoint via `Bun.serve({port, hostname: opts.host})` with `HOST` default `0.0.0.0` (`HOST=127.0.0.1` honored) -> probed `ss` `0.0.0.0:7392` with HOST unset; `/mcp` POST and `/health` have no auth, no Host/Origin check, no CORS headers: `Host: evil.example` + `Origin: http://evil.example` -> 200 SSE `initialize` (serverInfo Endfield_Wiki_Assistant 0.6.0, protocol 2025-06-18, no session id) and 200 `tools/list` 9 tools (`ef_search`, `ef_catalog`, `ef_document`, `ef_story`, `ef_timeline`, `ef_character`, `ef_artwork`, `ef_wiki_search`, `ef_wiki_page`; no annotations) in separate stateless requests without a prior handshake; anonymous `ef_wiki_search` returned wiki results fetched from endfield.wiki.gg (public data); `ef_search` returned the unavailable error (snapshot not installed in probe); `GET /mcp` and `OPTIONS /mcp` -> 405 `allow: POST` JSON envelope; other paths 404; `/health` 503 until a snapshot is bound; upstream README (same release) states `/mcp` and `/health` have no auth, `HOST` defaults to `0.0.0.0`, set `HOST=127.0.0.1` for local-only use and put remote deployments behind an authenticating reverse proxy -> documented opt-in all-interface read-only wiki server with no operator credentials, by design, no issue filed — see `findings/endfield-mcp.transport.txt`*"
   }
  ]
 }

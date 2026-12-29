@@ -757,6 +757,13 @@ R = [
          cors="n/a — no HTTP listener",
          note="clean (probed): Kickflow API MCP server; 3 generic tools (discover_apis, get_api_info, call_api; initialize protocolVersion 2025-06-18, serverInfo kickflow 1.5.12); outbound only to KICKFLOW_API_BASE_URL with Bearer token; nothing to report",
          evidence="findings/kickflow-mcp-server.transport.txt"),
+    dict(server="endfield-mcp", ecosystem="npm", version="0.6.0",
+         listen="0.0.0.0:3000 — opt-in `EF_TRANSPORT=http` (default stdio opens nothing): `Bun.serve({ port, hostname: opts.host })` with `HOST` default `0.0.0.0`, `PORT` default 3000; probed `ss` `0.0.0.0:7392` with HOST unset and `127.0.0.1:7392` with `HOST=127.0.0.1`; documented override",
+         auth="none — `/mcp` and `/health` accept anonymous callers (README states this explicitly); stateless POST is answered without a prior initialize (no session id); no operator credentials involved (public fan-wiki data only; an anonymous `ef_wiki_search` call fetched endfield.wiki.gg)",
+         host_origin_guard="none — `Host: evil.example` + `Origin: http://evil.example` -> 200 on initialize, tools/list and tools/call; no Host/Origin validation anywhere",
+         cors="none — `OPTIONS /mcp` -> 405 `allow: POST` JSON envelope with no `Access-Control-*` headers",
+         note="not a finding (by design): fan-made Arknights: Endfield MCP server (Bun). README in the same release states `/mcp` and `/health` have no auth, `HOST` defaults to 0.0.0.0, local-only users should set `HOST=127.0.0.1`, and remote deployments belong behind an authenticating reverse proxy. Probed: default stdio 0 listeners, 9 tools (no annotations); opt-in HTTP -> 0.0.0.0:7392; `/health` 503 until a snapshot is bound; POST `/mcp` 200 SSE initialize (2025-06-18, Endfield_Wiki_Assistant 0.6.0) with foreign Host+Origin; tools/list 9 tools; anonymous ef_wiki_search returned endfield.wiki.gg results; `GET`/`OPTIONS /mcp` 405 allow POST; other paths 404; `HOST=127.0.0.1` honored; no issue filed",
+         evidence="findings/endfield-mcp.transport.txt"),
 ]
 
 

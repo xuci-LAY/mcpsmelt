@@ -1,0 +1,58 @@
+endfield-mcp 0.6.0 — transport surface probe
+date: 2026-12-29 (CST)
+host: vm linux, Bun 1.3.3 (/opt/nodejs/22/bin/bun), proxies unset, HOME=/tmp/c294/home, cwd /tmp/c294/wd
+tarball: https://registry.npmjs.org/endfield-mcp/-/endfield-mcp-0.6.0.tgz
+  size 348,594 B; sha1 1bacb3131fe9b0c8ee5ebfe2e5b2f8d0aae5135c (= dist.shasum);
+  sha256 c9f4985983f6b8813d92b6d809f4b6878a2033ec36efb88c6b28e133dc39f231;
+  integrity sha512-sE3PR0G/zVnsAnAveS6GviK7pifINuXtK2QRLPJe4TFFLvArsQxEx7a9tr3yH3m+uJIpm0g1nHf5k4MY3VipuA==
+  319 files / 1,393,329 B unpacked (dist/ only; no README in tarball)
+  published 2026-12-21T17:59:29Z (first 2026-06-22; 12 versions); dist-tags.latest = 0.6.0; maintainer 3akhp
+  repo: github.com/3aKHP/Endfield-MCP (7 stars, 2 forks, 0 open issues (1 closed #23), MIT, created 2026-06-21, pushed 2026-12-21T18:05:10Z, has_issues true, no SECURITY.md, no ISSUE_TEMPLATE, .github/workflows present)
+  main HEAD ec960fdb146e98f034514fea4e3ee317dee8e8ec (2026-12-21T17:54:01Z, Merge pull request #43 from 3aKHP/release/v0.6.0)
+  package.json bin: {"endfield-mcp": "./dist/server.js"}; engines {"bun": ">=1.2"}; license MIT
+  dependencies: @modelcontextprotocol/sdk ^1.32.2 (resolved 1.32.3), zod ^3.25.0
+  npm weekly downloads: 2,117 (api.npmjs.org last-week, 2026-12-21..27, queried 2026-12-29)
+
+STATIC (unpacked under /tmp/c294/st5/endfield-mcp/package; npm install --omit=dev --legacy-peer-deps)
+- dist/server.js L165-177: if (cfg.transport === "http") stopTransport = await runHttp(factory, { port: cfg.httpPort, host: cfg.httpHost, health: ... }); else stdio.
+  Header comment L8: "stdio (default)"; "http — stateless Streamable HTTP via Bun.serve (remote use)".
+- dist/config.js L433: httpHost: process.env["HOST"] ?? "0.0.0.0"; httpPort default 3000; resolveTransport: EF_TRANSPORT default stdio, "http"/"streamable-http" -> http.
+- dist/transports/http.js: new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined }) per POST (stateless; no allowedHosts / allowedOrigins / enableDnsRebindingProtection passed);
+  Bun.serve({ port: opts.port, hostname: opts.host, fetch }); routes: GET /health -> JSON healthy() body/status; POST /mcp -> handler(req); else /mcp -> 405 JSON {"code":-32000,"message":"Method ... not supported on /mcp in stateless mode. Use POST."} + allow: POST; other paths -> 404 "Not Found".
+  No auth check, no Origin/Host check, no CORS headers anywhere in the file.
+- dist/tools/index.js: TOOL_NAMES = ef_search, ef_catalog, ef_document, ef_story, ef_timeline, ef_character, ef_artwork, ef_wiki_search, ef_wiki_page.
+- dist/config.js parseArtworkMode: default (unset/empty/off) -> "off"; GITHUB_TOKEN only read for artwork release listing when artwork enabled.
+- Upstream main: ts/src/config.ts L433 same HOST default; ts/src/transports/http.ts L94 Bun.serve hostname: opts.host; ts/package.json version 0.6.0.
+- Upstream README.md sha 6f05e46536581a475d5931a9d6f9feaa44e69df7 (9,772 chars):
+  L82: EF_TRANSPORT=http PORT=3000 HOST=0.0.0.0 endfield-mcp
+  L89: "注意：`/mcp` 与 `/health` 没有任何鉴权，能访问到端口的客户端都能调用全部工具。`HOST` 默认即 `0.0.0.0`（监听所有网卡）——只在本机使用时请显式设 `HOST=127.0.0.1`，需要对外时把它放到带鉴权的反向代理后面。"
+  env table: EF_TRANSPORT default stdio; PORT default 3000 (http only); HOST default 0.0.0.0 (http only).
+
+DYNAMIC run 1: EF_TRANSPORT=http PORT=7392, HOST unset, EF_STORY_DB=/tmp/c294/nonexistent-ef.db (skip ~350 MB snapshot auto-install), HOME=/tmp/c294/home, cwd /tmp/c294/wd
+  ss -ltnpH: baseline 19 -> 20; LISTEN 0.0.0.0:7392 (bun pid 2047)
+  stderr: ERROR ef.reading EF_STORY_DB 指向的数据库不可用：unable to open database file。...; INFO ef.server Endfield-MCP 0.6.0 starting (transport=http, wiki=https://endfield.wiki.gg/api.php, local data=unavailable, artwork=off); INFO ef.http HTTP transport listening on 0.0.0.0:7392 (/mcp, /health)
+  GET /health -> 503 {"status":"unavailable","reason":"EF_STORY_DB 指向的数据库不可用：unable to open database file。...","retry":null}
+  POST /mcp initialize (Host: evil.example, Origin: http://evil.example) -> 200 Content-Type: text/event-stream; body: event: message / data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"Endfield_Wiki_Assistant","version":"0.6.0"}},"jsonrpc":"2.0","id":1}; no mcp-session-id header
+  POST /mcp tools/list (separate request, Host+Origin evil) -> 200 text/event-stream; 9 tools: ef_search, ef_catalog, ef_document, ef_story, ef_timeline, ef_character, ef_artwork, ef_wiki_search, ef_wiki_page; annotations None for all 9
+  -> tools/list SSE: event: message / data: {"result":{"tools":[...9...]},"jsonrpc":"2.0","id":2}
+  POST /mcp tools/call ef_search {"query":"rhodes island"} -> 200 SSE; result content text "本地游戏资料不可用：EF_STORY_DB 指向的数据库不可用：unable to open database file。..." isError true
+  POST /mcp tools/call ef_wiki_search {"query":"Endfield"} -> 200 SSE; result text begins: # Search "Endfield" (3736 matches) / **Endfield Industries** ... (server fetched https://endfield.wiki.gg for an anonymous caller; public wiki data)
+  GET /mcp -> 405 application/json {"jsonrpc":"2.0","error":{"code":-32000,"message":"Method GET not supported on /mcp in stateless mode. Use POST."},"id":null}; allow: POST
+  OPTIONS /mcp (Origin http://evil.example, Access-Control-Request-Method POST) -> 405 same JSON envelope; allow: POST; no Access-Control-* headers
+  GET /nope -> 404 text/plain Not Found
+  stderr total 4 lines (3 startup + 1 SIGTERM "收到 SIGTERM，已释放文本快照租约并退出"); no per-request logging
+  SIGTERM -> process exits; ss back to 19
+
+DYNAMIC run 2: HOST=127.0.0.1 EF_TRANSPORT=http PORT=7392 (after stopping run 1)
+  ss -ltnpH: LISTEN 127.0.0.1:7392 (bun pid 2182); stderr "HTTP transport listening on 127.0.0.1:7392 (/mcp, /health)"; GET /health -> 503 same body; stopped (kill 2182) -> ss 19
+
+DYNAMIC run 3 (default stdio, EF_TRANSPORT unset; python subprocess, newline JSON-RPC)
+  initialize -> {"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"Endfield_Wiki_Assistant","version":"0.6.0"}}
+  tools/list -> 9 tools (same list)
+  SIGTERM -> rc 0; ss stayed 19 (no listener)
+  stderr: EF_STORY_DB error line; "Endfield-MCP 0.6.0 starting (transport=stdio, ..., local data=unavailable, artwork=off)"; "收到 SIGTERM，已释放文本快照租约并退出"
+
+FILESYSTEM: find /tmp/c294/home /tmp/c294/wd -type f -> 0 files after all runs.
+NOT EXERCISED: real text snapshot auto-install (~350 MB) and the six local-data tools; artwork mode (EF_ARTWORK_MODE=off default); GitHub repo workflows; body-size limits.
+
+VERDICT: not a finding (by design) — HTTP is opt-in; default host 0.0.0.0:3000, no auth, no Host/Origin check, no CORS headers, stateless POST answered without initialize; README in the same release states all of it explicitly, documents HOST=127.0.0.1 for local-only use and tells remote deployments to sit behind an authenticating reverse proxy; tools serve read-only public fan-wiki data, no operator credentials, no file writes; default stdio opens nothing. No upstream issue filed. See NOTE endfield-mcp-http-no-auth-documented-by-design.md.
