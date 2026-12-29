@@ -5,10 +5,10 @@
   "servers": 1016,
   "counts": {
    "clean": 560,
-   "findings": 45,
+   "findings": 44,
    "findings_medium": 22,
-   "findings_low": 23,
-   "by_design": 32,
+   "findings_low": 22,
+   "by_design": 33,
    "untested": 379,
    "needs_credentials": 177,
    "wont_start": 180,
@@ -9945,10 +9945,10 @@
    "ecosystem": "npm",
    "weekly_downloads": 1845,
    "tools": 20,
-   "verdict": "finding",
-   "severity": "low",
-   "verdict_raw": "**finding (low)**",
-   "note": "*1.4.1: stdio default (opens nothing); opt-in `TRANSPORT=http` / `TRANSPORT=sse` call `app.listen(port)` with no host (no `HOST` env, no `--host`; `PORT` default 3000) -> `ss` `*:8872` / `*:8874`, non-loopback `/health` 200; `MCP_AUTH_TOKEN` optional: unset -> one warning line, then anonymous `POST /mcp` `initialize`/`tools/list` 200 (20 tools: `SearchLog`, `DescribeLogContext`, `QueryMetric`, `DescribeAlarms`, ...) that run with env `TENCENTCLOUD_SECRET_ID`/`SECRET_KEY`; `Host: evil.example` -> 200, `Origin: http://evil.example` -> 200 (no 403); no CORS headers at all (`OPTIONS` -> Express default 200 `DELETE, GET, HEAD, POST`, cross-origin fetch blocked by preflight); with `MCP_AUTH_TOKEN` set -> 401 + `WWW-Authenticate: Bearer realm=\"cls-mcp-server\"` on every route except `/health` (`OPTIONS` included); stateless `POST /mcp` (session header ignored), `GET`/`DELETE /mcp` -> 405; SSE `GET /sse` opens anonymously; 4 MB body -> 413 HTML with stack trace/install path; issue Tencent/cls-mcp-server#29 — see `findings/cls-mcp-server.transport.txt`*"
+   "verdict": "by_design",
+   "severity": "",
+   "verdict_raw": "not a finding (by design)",
+   "note": "*1.4.2 (fix for Tencent/cls-mcp-server#29; PR #31 merged 2026-12-29, published 2026-12-29T03:42Z): stdio default (opens nothing); `TRANSPORT=http` / `TRANSPORT=sse` still `app.listen(port)` with no host -> probed `ss` `*:7351` / `*:7353` (documented remote-deployment design; no `HOST` env); `MCP_AUTH_TOKEN` optional (unset -> one warning line, then anonymous `initialize`/`tools/list` 200, 20 tools using env `TENCENTCLOUD_SECRET_ID`/`SECRET_KEY`); optional `MCP_ALLOWED_ORIGINS` (default off) -> `Origin` not listed / `null` -> 403 JSON-RPC envelope before token auth (`https://evil.example`, `http://localhost:5173`, `null` -> 403; listed -> 401 without token / 200 with token; no Origin -> 401 / 200; `/health` 200 always; `/mcp`, `OPTIONS` preflight and SSE `/sse` all 403); 4.3 MB body -> 413 JSON `-32600` `Request body too large.` and malformed JSON -> 400 `-32700` (no stack, no install path; was HTML + stack); `Host` not checked (README: gateway's job); token set -> 401 + `WWW-Authenticate: Bearer realm=\"cls-mcp-server\"` — see `findings/cls-mcp-server.transport.txt`*"
   },
   {
    "server": "arc-1",

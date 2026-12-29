@@ -2,8 +2,8 @@
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
  "audited_servers": 107,
  "by_ledger_verdict": {
-  "finding": 25,
-  "by_design": 10,
+  "finding": 24,
+  "by_design": 11,
   "clean": 63,
   "needs_credentials": 8,
   "timeout": 1
@@ -301,20 +301,6 @@
    "weekly_downloads": 2612
   },
   {
-   "server": "cls-mcp-server",
-   "ecosystem": "npm",
-   "version": "1.4.1",
-   "listen": "0.0.0.0:3000 / *:3000 — `app.listen(port)` with no host in both `TRANSPORT=http` and `TRANSPORT=sse` (opt-in; default stdio); `PORT` default 3000, no `HOST` env, no `--host` flag; probed `ss` `*:8872` / `*:8874`, non-loopback `/health` 200",
-   "auth": "optional: `MCP_AUTH_TOKEN` unset -> one warning line, then anonymous `initialize`/`tools/list` 200 (20 tools using env `TENCENTCLOUD_SECRET_ID`/`SECRET_KEY`); set -> 401 + `WWW-Authenticate: Bearer realm=\"cls-mcp-server\"` on everything except `/health` (OPTIONS included); SSE `GET /sse` also anonymous when unset",
-   "host_origin_guard": "none: `Host: evil.example` -> 200; `Origin: http://evil.example` -> 200 (no 403); no Origin/Host middleware in dist/index.js",
-   "cors": "none (no CORS headers; OPTIONS -> Express default 200 `DELETE, GET, HEAD, POST`)",
-   "note": "finding (low): opt-in http/sse bind all interfaces with no way to select loopback, token off unless set, no Origin/Host validation (MCP Streamable HTTP says servers MUST 403 an invalid Origin) -> LAN/DNS-rebinding callers reach 20 tools holding the env Tencent Cloud credential; stdio default opens nothing; token mode is sound (401 + WWW-Authenticate, timingSafeEqual); 4 MB body -> 413 HTML with stack trace; issue Tencent/cls-mcp-server#29",
-   "evidence": "findings/cls-mcp-server.transport.txt",
-   "ledger_verdict": "finding",
-   "ledger_severity": "low",
-   "weekly_downloads": 1845
-  },
-  {
    "server": "@elgato/mcp-server",
    "ecosystem": "npm",
    "version": "0.1.8",
@@ -477,6 +463,20 @@
    "ledger_verdict": "by_design",
    "ledger_severity": null,
    "weekly_downloads": 15516
+  },
+  {
+   "server": "cls-mcp-server",
+   "ecosystem": "npm",
+   "version": "1.4.2",
+   "listen": "0.0.0.0:3000 / *:3000 — `app.listen(port)` with no host in both `TRANSPORT=http` and `TRANSPORT=sse` (opt-in; default stdio); `PORT` default 3000, no `HOST` env, no `--host` flag; probed `ss` `*:7351` (http) / `*:7353` (sse); documented remote-deployment design (#29 closed working as intended)",
+   "auth": "optional: `MCP_AUTH_TOKEN` unset -> one warning line, then anonymous `initialize`/`tools/list` 200 (20 tools using env `TENCENTCLOUD_SECRET_ID`/`SECRET_KEY`); set -> 401 + `WWW-Authenticate: Bearer realm='cls-mcp-server'` on everything except `/health` (OPTIONS included); SSE `GET /sse` also anonymous when unset",
+   "host_origin_guard": "opt-in Origin allow-list: `MCP_ALLOWED_ORIGINS` (default off; empty -> no check, `Origin: http://evil.example` -> 200) normalises entries to URL.origin; when set -> unlisted or `null` Origin -> 403 JSON-RPC envelope before token auth (probed on `/mcp`, `OPTIONS` preflight and SSE `/sse`; listed -> 401 without token / 200 with token; no Origin -> 401 / 200; `/health` 200 always); `Host` not checked (README: gateway's job)",
+   "cors": "none (no CORS headers; OPTIONS -> Express default 200 `DELETE, GET, HEAD, POST`, or 403 JSON envelope when Origin is not in `MCP_ALLOWED_ORIGINS`)",
+   "note": "not a finding (by design): 1.4.2 (published 2026-12-29T03:42Z) ships the fix for Tencent/cls-mcp-server#29 (PR #31 merged 2026-12-29): opt-in `MCP_ALLOWED_ORIGINS`, 413 -> JSON-RPC `-32600` and bad JSON -> 400 `-32700` with no stack/path (was HTML + stack), README rewrite (stdio for local; http/sse are remote-deployment modes binding all interfaces; Host validation at the gateway; Origin check is spec compliance, not a security control). Maintainer closed #29 working as intended: http/sse bind all interfaces with no HOST switch and `MCP_AUTH_TOKEN` stays optional by design; stdio default opens nothing; 20 tools; re-probed 1.4.2",
+   "evidence": "findings/cls-mcp-server.transport.txt",
+   "ledger_verdict": "by_design",
+   "ledger_severity": null,
+   "weekly_downloads": 1845
   },
   {
    "server": "@llmindset/hf-mcp-server",

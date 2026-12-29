@@ -56,3 +56,43 @@ No cors() dependency, no Origin check, no Host check anywhere in dist/index.js (
 Security section: "This server runs with a single set of Tencent Cloud credentials ... Anyone who can reach the http / sse endpoint can invoke every tool and read all logs those credentials are allowed to access. Authentication and network isolation are therefore the deployer's responsibility." Bearer Token (minimum safeguard) subsection documents MCP_AUTH_TOKEN. Option 2 (.env sample): `# Optional: enable the built-in Bearer token (recommended, see Security section)` / `# MCP_AUTH_TOKEN=<A_LONG_RANDOM_STRING>` (commented out); client sample url http://localhost:3000/mcp. Option 5 Docker: `docker run -d -p 3000:3000 ... cls-mcp-server` with TENCENTCLOUD_SECRET_ID/KEY only; token shown as an opt-in `-e MCP_AUTH_TOKEN=...` note.
 ### verdict
 finding (low): opt-in http/sse transports bind all interfaces (`app.listen(port)`), MCP_AUTH_TOKEN is off unless set (warning only), no Origin/Host validation (MCP 2026-07-28 Streamable HTTP: servers MUST validate Origin and answer 403 on an invalid one); 20 tools that use the process-wide Tencent Cloud credential are reachable from the LAN (non-loopback /health 200) and from DNS-rebinding browser requests; stdio default opens nothing; token mode works (401 + WWW-Authenticate on every route except /health); no CORS headers at all (cross-origin fetch blocked by preflight, unlike hostinger's `*`). Upstream report: Tencent/cls-mcp-server#29 (public issue; repo has no SECURITY.md and no open issues at filing time).
+
+### re-verification 2026-12-29: cls-mcp-server 1.4.2 (npm; published 2026-12-29T03:42:02Z; fix for #29 via PR #31 merged 2026-12-29T03:27:49Z)
+### tarball https://registry.npmjs.org/cls-mcp-server/-/cls-mcp-server-1.4.2.tgz sha256 b161eb4c44e33dce325fcd733001ec4cc5335cb3adf7c2d7d94a5863676f41e6 shasum 8a1496df343ff0159ea714d965308747377a4295; 6 files, 303,795 B unpacked; 2,456-line dist/index.js
+### command: bash /tmp/c289/probe.sh (copy at tmp/c289_probe.sh) — node 22.24.0, HOME=/tmp/c289/home, cwd /tmp/c289/wd, proxies unset, TENCENTCLOUD_SECRET_ID=AKIDdummy / SECRET_KEY=dummykey
+### note: B (no MCP_ALLOWED_ORIGINS) Origin evil -> 200 is the documented default-off behaviour; C/D show the opt-in guard; tools/list counted 20 in a separate run (tmp/c289/toolslist.txt)
+### node v22.24.0; cli: /tmp/c289/i/node_modules/cls-mcp-server (1.4.2)
+### ss baseline: 19
+### A stdio initialize -> {"result":{"protocolVersion":"2025-03-26","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"cls-mcp-server","version":"1.4.2"}},"jsonrpc":"2.0","id":1}
+### A stderr -> [MCP] Started cls-mcp-server in stdio transport.
+### A ss after stdio: 19
+### B (http 7351, no token, no MCP_ALLOWED_ORIGINS) ss -> LISTEN *:7351
+### B startup log -> [MCP] MCP_AUTH_TOKEN is not set. The HTTP/SSE endpoint is NOT authenticated. Do not expose it to the public internet; restrict access via network/gateway controls.|Started cls-mcp-server in streamable-http transport on port 7351.|
+### B GET /health -> 200 {"status":"ok"}
+### B POST /mcp initialize, Origin: http://evil.example -> 200 text/event-stream event: message data: {"result":{"protocolVersion":"2025-03-26","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"cls-mcp-server","version":"1.4.2"}},"jsonrpc":"2.0","id":1}  
+### B OPTIONS /mcp Origin evil -> 200 DELETE, GET, HEAD, POST
+### B POST /mcp 4.3MB body -> 413 application/json; charset=utf-8 {"jsonrpc":"2.0","error":{"code":-32600,"message":"Request body too large."},"id":null}
+### B POST /mcp bad JSON -> 400 application/json; charset=utf-8 {"jsonrpc":"2.0","error":{"code":-32700,"message":"Parse error: invalid JSON body."},"id":null}
+### C (http 7352, MCP_AUTH_TOKEN set, MCP_ALLOWED_ORIGINS='https://allowed.example, https://second.example/path') ss -> LISTEN *:7352
+### C startup log -> Started cls-mcp-server in streamable-http transport on port 7352.|
+### C1 POST initialize, Origin evil, no auth -> 403 application/json; charset=utf-8 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Forbidden: Origin is not allowed."},"id":null}
+### C2 POST initialize, Origin evil, correct bearer -> 403 application/json; charset=utf-8 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Forbidden: Origin is not allowed."},"id":null}
+### C3 POST initialize, Origin: null, correct bearer -> 403 application/json; charset=utf-8 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Forbidden: Origin is not allowed."},"id":null}
+### C4 POST initialize, Origin: http://localhost:5173 (not listed), correct bearer -> 403 application/json; charset=utf-8 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Forbidden: Origin is not allowed."},"id":null}
+### C5 POST initialize, Origin allowed, no auth -> 401 application/json; charset=utf-8 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Unauthorized: missing or invalid bearer token."},"id":null}
+### C6 POST initialize, no Origin, no auth -> 401 application/json; charset=utf-8 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Unauthorized: missing or invalid bearer token."},"id":null}
+### C7 POST initialize, Origin allowed, correct bearer -> 200 text/event-stream event: message data: {"result":{"protocolVersion":"2025-03-26","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"cls-mcp-server","version":"1.4.2"}},"jsonrpc":"2.0","id":1}  
+### C8 POST initialize, Origin https://second.example (configured with /path -> normalized to origin), correct bearer -> 200 text/event-stream event: message data: {"result":{"protocolVersion":"2025-03-26","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"cls-mcp-server","version":"1.4.2"}},"jsonrpc":"2.0","id":1}  
+### C9 POST initialize, no Origin, correct bearer -> 200 text/event-stream event: message data: {"result":{"protocolVersion":"2025-03-26","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"cls-mcp-server","version":"1.4.2"}},"jsonrpc":"2.
+### C10 GET /health, Origin evil -> 200 {"status":"ok"}
+### C11 OPTIONS /mcp preflight, Origin evil -> 403 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Forbidden: Origin is not allowed."},"id":null}
+### C12 POST 4.3MB body, Origin evil, correct bearer -> 403 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Forbidden: Origin is not allowed."},"id":null}
+### C13 WWW-Authenticate on C6 -> WWW-Authenticate: Bearer realm="cls-mcp-server"
+### D (sse 7353, MCP_ALLOWED_ORIGINS='https://allowed.example', no token) ss -> LISTEN *:7353
+### D GET /sse Origin evil -> 403 application/json; charset=utf-8 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Forbidden: Origin is not allowed."},"id":null}
+### D GET /sse no Origin (2s max) -> 200 text/event-stream event: endpoint|data: /messages?sessionId=d5335073-c450-4bae-a890-fe34551f3268||
+### D GET /health Origin evil -> 200 {"status":"ok","activeSessions":0}
+### ss after all kills: 19
+### files in wd: 0; in HOME: 0
+--- B tools/list line
+### B POST /mcp tools/list (no auth, no Origin) -> 200, N tools
