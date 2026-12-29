@@ -1,0 +1,109 @@
+# @tableau/mcp-server 8.2.4 — transport surface record (2026-12-30)
+
+Package: @tableau/mcp-server 8.2.4 (npm; Apache-2.0; 61 versions since 2025-09-16; 8.2.4 published
+2026-12-10T07:00:19Z; tarball https://registry.npmjs.org/@tableau/mcp-server/-/mcp-server-8.2.4.tgz
+4,213,271 B, sha256 c141893f011a8add275572e44939afa3a2de00026812eaca7299ac09564d4663,
+unpacked 17,448,120 B, 18 files, shasum 324f98eb16b33c9ff3b40b87d776b2b55d847580;
+bin tableau-mcp-server -> build/index.js; node >= 22.7.5; deps express, cors, jose, cookie-parser, ...).
+Downloads: 8,401 last-week (2026-12-22..28), 50,493 last-month.
+Repo: tableau/tableau-mcp, 393 stars, 161 forks, 148 open issues, Apache-2.0, not archived,
+pushed 2026-12-29T20:00:43Z, latest commit b8568600 (2026-12-29T19:23:55Z).
+SECURITY.md: "Please report any security issue to https://www.sfdc.co/SubmitVuln" (not GitHub).
+Source restored from build/index.js.map (sourcesContent) into /tmp/c321/src/src/ (1,617 files).
+Environment: VM linux x86_64, node v24.24.0, python 3.12, proxies unset. Installed into /tmp/c321/app.
+Mock Tableau at 127.0.0.1:7398: answers /api/*/serverinfo and /api/*/auth/signin with
+{"serverInfo":{"productVersion":{"value":"2025.1.0","build":"20250101"},"restApiVersion":"3.25"}}.
+
+## Static
+
+src/index.ts:44-47 (case 'http'):
+    const { url } = await startExpressServer({
+        basePath: 'tableau-mcp',
+        config,
+        logLevel: notificationLevel,
+        // Empty by default (all interfaces) so the Docker image and Heroku keep working.
+        host: config.httpHost,
+    });
+src/index.ts:55-66: if (!config.oauth.enabled && config.auth !== 'passthrough') -> logs
+    '⚠️ TRANSPORT is "http" but OAuth is disabled! ... By explicitly disabling OAuth with
+    DANGEROUSLY_DISABLE_OAUTH="true", confirm this matches your Tableau licensing/security guidance.'
+src/config.ts:209-216:
+    // Empty means listen on all interfaces (the Node default).
+    this.httpHost = httpHost?.trim() ?? '';
+    this.httpPort = parseNumber(cleansedVars[httpPortEnvVarName?.trim() || 'PORT'], {defaultValue: 3927, ...});
+src/config.ts:217: this.corsOriginConfig = getCorsOriginConfig(corsOriginConfig?.trim() ?? '');
+src/config.ts:686-690: function getCorsOriginConfig(corsOriginConfig) { if (!corsOriginConfig) { return true; } ...
+src/server/express.ts:70-84:
+    app.use(cors({ origin: config.corsOriginConfig, credentials: true,
+      allowedHeaders: ['Content-Type','Authorization','Cache-Control','Accept','MCP-Protocol-Version',
+        'Mcp-Method','Mcp-Name', X_TABLEAU_AUTH_HEADER, X_TABLEAU_MCP_CONFIG_HEADER],
+      exposedHeaders: [SESSION_ID_HEADER, 'x-session-id'] }));
+  No Host header check in express.ts (no hostHeaderValidation / allowedHosts anywhere).
+src/config.ts:470-478:
+    if (this.transport === 'http' && this.auth !== 'passthrough' && !disableOauthOverride && !this.oauth.issuer)
+      throw new Error('OAUTH_ISSUER must be set when TRANSPORT is "http" unless DANGEROUSLY_DISABLE_OAUTH is "true"');
+src/config.ts:458-459: auth default = oauth.enabled ? 'oauth' : 'pat'; transport default = oauth.enabled ? 'http' : 'stdio'.
+src/server/oauth/authMiddleware.ts: Bearer header required; 401 + WWW-Authenticate (or SSE error frame for
+  GET + Accept: text/event-stream); token validated; scope checks per tool.
+src/passthroughAuthMiddleware.ts:43-45: token = header 'x-tableau-auth' || cookie 'workgroup_session_id'.
+docs/.../mcp-config/http-server.md: HTTP_HOST "Default: empty, which binds all interfaces";
+  CORS_ORIGIN_CONFIG "Default: true"; "Non-OAuth HTTP configurations are intended only for testing/
+  prototyping or deployments that are licensed and approved for usage-based licensing (UBL)".
+
+## Dynamic — tmp/c321_probe_A.txt (HTTP + embedded OAuth; listening *:3927)
+
+1 initialize no-auth: 401, WWW-Authenticate: Bearer realm="MCP", resource_metadata="http://127.0.0.1:7391/.well-known/oauth-protected-resource", scope="tableau:mcp:*"
+2 initialize Origin evil: 401, access-control-allow-origin: https://evil.example, access-control-allow-credentials: true
+3 preflight evil: 204, access-control-allow-origin: https://evil.example, access-control-allow-credentials: true
+4 preflight null: 204, access-control-allow-origin: null, access-control-allow-credentials: true
+5 Host evil POST: 401 (no 421 / rejection)
+6 /.well-known/oauth-protected-resource: 200 {"resource":"http://127.0.0.1:7391/tableau-mcp","authorization_servers":["http://127.0.0.1:7391"],"bearer_methods_supported":["header"],"scopes_supported":["tableau:mcp:*"]}
+7 /.well-known/oauth-authorization-server: 200 (issuer, authorization/token/registration/revocation endpoints)
+8 fake bearer: 401 invalid_token ("The access token is invalid or expired")
+9 GET Accept: text/event-stream no token: 401 event: error / unauthorized
+10 GET /: 404
+11 LAN (<lan-ip>:3927) initialize: 401
+12 LAN GET /: 404
+Startup log: "tableau-mcp v8.2.4 streamable HTTP server available at http://localhost:3927/tableau-mcp"
+(HTTP_PORT=7391 was ignored; port comes from PORT unless HTTP_PORT_ENV_VAR_NAME names another var.)
+
+## Dynamic — tmp/c321_probe_B.txt (HTTP + AUTH=passthrough ENABLE_PASSTHROUGH_AUTH=true; *:7392)
+
+1 initialize no-auth: 401 {"error":"invalid_token","error_description":"Missing token: provide an X-Tableau-Auth header or workgroup_session_id cookie"}
+2 initialize Origin evil: 401 + ACAO https://evil.example + ACAC true
+3/4 preflight evil / null: 204 + ACAO reflected + ACAC true
+5 Host evil: 401 (accepted)
+6/7 well-known: 404 (no OAuth routes in passthrough mode)
+8 fake bearer: 401 missing token; 9 SSE GET: 401 JSON; 11 LAN: 401
+cookie workgroup_session_id=faketoken123 + Origin evil: 401 invalid_token (reached token validation),
+  ACAO https://evil.example, ACAC true
+X-Tableau-Auth: faketoken123 + Origin evil: 401 invalid_token, ACAO https://evil.example, ACAC true
+
+## Dynamic — tmp/c321_probe_C.txt (HTTP + AUTH=pat DANGEROUSLY_DISABLE_OAUTH=true; *:7393)
+
+Startup log contains the ⚠️ "OAuth is disabled!" warning quoted above.
+1 initialize no-auth: 200 text/event-stream {"result":{"protocolVersion":"2025-06-18",... "serverInfo":{"name":"tableau-mcp","version":"8.2.4"...}}}
+2 initialize Origin evil: 200 + ACAO https://evil.example + ACAC true
+3/4 preflight evil/null: 204 + ACAO reflected + ACAC true
+5 Host evil: 200
+8 fake bearer: 200; 11 LAN (<lan-ip>:7393) initialize: 200; 12 LAN GET /: 404
+Mock saw POST /api/3.25/auth/signin (server signs in with the configured PAT).
+
+## Dynamic — tmp/c321_probe_D.txt (stdio, AUTH=pat, mock SERVER)
+
+tools/list -> 18 tools (stderr: "7 tool(s) were omitted because the RequiresPulse check could not
+be completed: list-all-pulse-metric-definitions, ..."); no listener opened (ss 19).
+
+## Dynamic — no env / only TRANSPORT=http
+
+env -i node build/index.js -> exit 1: "The environment variable SERVER is not set"
+env -i TRANSPORT=http node build/index.js -> "OAUTH_ISSUER must be set when TRANSPORT is \"http\" unless DANGEROUSLY_DISABLE_OAUTH is \"true\""
+
+## Verdict
+
+clean (probed): stdio default; HTTP fails closed without OAuth then enforces Bearer (401 +
+WWW-Authenticate, fake tokens rejected, same over LAN IP); zero-auth HTTP only with the explicit
+DANGEROUSLY_DISABLE_OAUTH flag (warning logged) or AUTH=passthrough. Observations only: default
+CORS reflects any Origin incl. null with credentials true; no Host header validation; HTTP_HOST
+empty binds all interfaces; port var is PORT; passthrough accepts the workgroup_session_id cookie.
+No issue filed (SECURITY.md -> Salesforce portal, nothing to report).

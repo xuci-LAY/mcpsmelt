@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 138,
+ "audited_servers": 139,
  "by_ledger_verdict": {
   "finding": 33,
   "by_design": 16,
-  "clean": 80,
+  "clean": 81,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1396,6 +1396,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 8542
+  },
+  {
+   "server": "@tableau/mcp-server",
+   "ecosystem": "npm",
+   "version": "8.2.4",
+   "listen": "HTTP is opt-in: TRANSPORT=http started with HTTP_HOST empty (default) -> *:3927 (PORT=7391 was ignored; port var is PORT unless HTTP_PORT_ENV_VAR_NAME is set), reachable on <lan-ip>:3927. Default transport is stdio (no listener, ss 19).",
+   "auth": "OAuth required for HTTP: no OAUTH_ISSUER -> throws unless DANGEROUSLY_DISABLE_OAUTH=\"true\" or AUTH=passthrough; with embedded OAuth, initialize without token -> 401 + WWW-Authenticate Bearer realm=\"MCP\" resource_metadata, scope=\"tableau:mcp:*\"; fake Bearer -> 401 invalid_token; SSE GET no token -> 401 SSE error; LAN IP -> 401. DANGEROUSLY_DISABLE_OAUTH=true + AUTH=pat -> zero client auth, initialize 200 from loopback and LAN, but logs an explicit ⚠️ warning and is documented as testing-only.",
+   "host_origin_guard": "none: no Host header validation (Host: evil.example accepted, 401 in OAuth mode / 200 in DANGEROUSLY_DISABLE_OAUTH mode); CORS_ORIGIN_CONFIG default true reflects any Origin incl. null with Access-Control-Allow-Credentials: true and preflight 204 — inert against Bearer calls; passthrough mode accepts the workgroup_session_id cookie so cross-site cookie exposure depends on that cookie's SameSite",
+   "cors": "default origin: true + credentials: true -> ACAO echoes https://evil.example and null, ACAC true, preflight 204",
+   "note": "clean (probed): Tableau official MCP server (npm; Apache-2.0; 61 versions since 2025-09-16, 8.2.4 published 2026-12-10; 18 files, 17,448,120 B unpacked, sha256 c141893f011a8add275572e44939afa3a2de00026812eaca7299ac09564d4663, shasum 324f98eb16b33c9ff3b40b87d776b2b55d847580; bin tableau-mcp-server → build/index.js, node >= 22.7.5; deps express, cors, jose, cookie-parser; repo tableau/tableau-mcp, 393 stars, pushed 2026-12-29, latest commit b8568600; SECURITY.md → https://www.sfdc.co/SubmitVuln). 0 no env: exit 1 SERVER is not set; TRANSPORT=http alone: OAUTH_ISSUER must be set ... unless DANGEROUSLY_DISABLE_OAUTH is \"true\". A embedded OAuth (tmp/c321_probe_A.txt): *:3927; 401 + WWW-Authenticate on initialize, fake Bearer 401, SSE GET 401, well-known 200, LAN 401. B Origin/Host (same file): Origin evil.example and null echoed with ACAC true, preflight 204; Host evil.example accepted (401). C passthrough (tmp/c321_probe_B.txt): *:7392; no credential 401 missing token; cookie workgroup_session_id or X-Tableau-Auth reach token validation; Origin echoed on 401 and preflight. D DANGEROUSLY_DISABLE_OAUTH=true + PAT (tmp/c321_probe_C.txt): *:7393, startup warning logged, initialize 200 without credential incl. LAN, Origin echoed. E stdio (tmp/c321_probe_D.txt): tools/list 18 tools registered (7 Pulse tools omitted: RequiresPulse check incomplete with the mock). Source: src/index.ts:44-47 host default comment; src/config.ts:209-217 httpHost/httpPort/corsOriginConfig; src/config.ts:686-690 getCorsOriginConfig default true; src/server/express.ts:70-84 cors({origin, credentials:true}); src/config.ts:470-478 OAUTH_ISSUER guard; docs http-server.md documents HTTP_HOST empty, CORS default true, non-OAuth testing-only. Observations only, no auth bypass. Not exercised: real Tableau sign-in/OAuth round trip, real workgroup_session_id cookie, Docker/Heroku image, Desktop web profile, Windows/macOS, Node 22.7.5-23, main after 8.2.4.",
+   "evidence": "findings/tableau-mcp.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 8401
   },
   {
    "server": "harness-mcp-v2",
