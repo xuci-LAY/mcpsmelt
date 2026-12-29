@@ -1,0 +1,73 @@
+@agimon-ai/po-logsink 0.0.1-alpha.310 — transport surface probe
+date: 2026-12-29 (CST)
+host: vm linux, node v22.24.0, npm 10.9.9, proxies unset, HOME=/tmp/c283/home, cwd /tmp/c283/wd
+tarball: https://registry.npmjs.org/@agimon-ai/po-logsink/-/po-logsink-0.0.1-alpha.310.tgz
+  sha256 = 901096678f4a60ec251b280ec19f5f36333a8ca7bcd68c32ecfcb47c59720dc4 (npm shasum f832dfaf6fcaf2e5e2302bec50d8ce3e5c8576e3)
+  895,149 B unpacked, 70 files; MIT; published 2026-12-26T09:28:43Z (334 versions)
+  repository: github.com/AgiFlow/po, directory packages/tooling/po-logsink -> GitHub API 404 (authenticated) as of 2026-12-29
+  bin: po-logsink -> ./dist/cli.mjs
+  dependencies: hono, @hono/node-server, hono-rate-limiter, cors-free deps zod @hono/zod-validator, drizzle-orm, sqlite-vec, effect, commander, yaml, 3x @opentelemetry/* + @agimon-ai/po-contract + foundation-* + ruvector-onnx-embeddings-wasm
+  npm weekly downloads: 44,883 (api.npmjs.org last-week, 2026-12-21..27, queried 2026-12-29)
+
+STATIC (dist/cli.mjs, installed @hono/node-server 2.1.12)
+- HTTP start: `j=m({fetch:ce.fetch,port:O})` where m = serve from "@hono/node-server" — no hostname option.
+  @hono/node-server/dist/index.mjs: `server.listen(options?.port ?? 3e3, options.hostname, ...)`; hostname undefined -> Node wildcard bind.
+  Port comes from the port registry (claimPort metadata host: "127.0.0.1"); registry also records service host `127.0.0.1`.
+- CLI options: start [--mcp-only | --http-only] [-p|--port] [--db-path] [--in-memory] [--db-max-bytes] [--db-target-bytes]
+  [--db-retention-interval-ms] [--db-retention-batch-size] [--registry-path] [--registry-dir] [--config] [--global] [--instance]
+  http-serve: same minus --mcp-only/--http-only. No --host / hostname option anywhere.
+- CORS (bundle): `n.use(`*`,ie({origin:e=>e??null,credentials:!0,allowMethods:[`GET`,`POST`,`OPTIONS`],allowHeaders:[`Content-Type`,`Accept`,`Authorization`,`x-agent`,`x-agent-session-id`,`x-agent-parent-session-id`,`x-workflow-run-id`,`x-workflow-run-key`,`x-workflow-id`,`x-workflow-name`,`x-workflow-workspace`,`x-workflow-job-id`,`x-workflow-job-name`,`x-workflow-step-name`,`x-workflow-phase`]}))` (hono/cors)
+- Routes in bundle: `/`, `/health`, `/logs`, `/v1/logs`, `/v1/traces`, `/api` (logs, stats, services, metrics observed)
+- MCP transport: stdio (`mcp-serve`; dist/stdio-2888c98d.mjs, StdioTransport); README: "`mcp-serve` is the compatibility stdio entry ... It does not offer the old HTTP/SSE MCP transport flags."
+  README: "Without `--http-only`, it also starts a stdio MCP transport."
+
+README (verbatim, 0.0.1-alpha.310)
+- "The collector binds loopback. Its HTTP app has no built-in authentication boundary; do not expose its ingestion or dashboard APIs publicly without an independently managed access-control layer. Input validation, rate limits and CORS are not authorization."
+- "`POST /logs` accepts `{ logs: [...] }`; each entry needs `level`, non-empty `message` and `service`."
+- "Prompts and tool payloads are omitted by default."
+
+DYNAMIC
+install: npm install ./agimon-ai-po-logsink-0.0.1-alpha.310.tgz --ignore-scripts --legacy-peer-deps  (41 packages, 268M, 19s)
+start:   HOME=/tmp/c283/home setsid .../node_modules/.bin/po-logsink start --http-only -p 7342 --in-memory
+stdout:  "✓ HTTP Server: Running on http://localhost:7342 (PID: 1090)"  "HTTP server started in background"
+
+$ ss -ltnpH | grep 7342
+LISTEN 0      511            *:7342        *:*    users:(("node",pid=1090,fd=34))
+  (ss listeners 19 -> 20 -> 19 after kill; ss -ltn4 showed no separate 127.0.0.1:7342 row, the socket is the dual-stack `*`)
+
+GET http://127.0.0.1:7342/health
+  200 {"status":"healthy","service":"log-sink-mcp-http","serviceName":"log-sink-mcp-http","version":"0.0.1-alpha.310","timestamp":"2026-12-29T00:58:32.787Z"}
+GET http://<lan-ipv4>:7342/health
+  200 {"status":"healthy",...,"version":"0.0.1-alpha.310"}        <- reachable on the non-loopback address
+GET http://[::1]:7342/health
+  200 OK
+
+GET /health   Origin: http://evil.example
+  200, access-control-allow-origin: http://evil.example, access-control-allow-credentials: true
+OPTIONS /logs Origin: http://evil.example   Access-Control-Request-Method: POST   Access-Control-Request-Headers: content-type
+  204, access-control-allow-origin: http://evil.example, access-control-allow-credentials: true,
+       access-control-allow-methods: GET,POST,OPTIONS,
+       access-control-allow-headers: Content-Type,Accept,Authorization,x-agent,x-agent-session-id,x-agent-parent-session-id,x-workflow-run-id,x-workflow-run-key,x-workflow-id,x-workflow-name,x-workflow-workspace,x-workflow-job-id,x-workflow-job-name,x-workflow-step-name,x-workflow-phase
+POST /logs   Origin: http://evil.example   {"logs":[{"level":"error","message":"probe-smoke-283","service":"c283-probe"}]}
+  201 {"success":true,"count":1,"message":"Successfully inserted 1 logs"}   ACAO reflected, ACAC true
+POST /logs   (no Origin)
+  201 {"success":true,"count":1,"message":"Successfully inserted 1 logs"}
+GET /health   Host: evil.example:7342
+  200 {"status":"healthy",...}
+GET /api/logs?limit=5   Origin: http://evil.example
+  200 ACAO reflected, 1209 B -> {"logs":[{"id":"01MAZMWPEYKK8SEJ1M9QWW39WZ","timestamp":"2026-12-29T00:58:32.798Z","level":"info","message":"probe-no-origin-283",...}]}
+GET /api/stats          Origin: http://evil.example   200 ACAO reflected -> {"totalLogs":2,"errors":1,"services":1,"breakdown":[...]}
+GET /api/services       Origin: http://evil.example   200 ACAO reflected -> {"services":["c283-probe"],"total":1}
+GET /api/metrics        Origin: http://evil.example   200 ACAO reflected (2507 B metrics JSON)
+GET /                   Origin: (none)                200 text/html; charset=UTF-8 (dashboard page)
+GET /dashboard 404, GET /logs 404, GET /metrics 404, GET /stats 404, GET /api/traces 404, GET /api/agent-issues 404
+
+UNAUTHENTICATED TOTAL: every request above carried no Authorization header or cookie and succeeded.
+
+VERDICT: finding (medium)
+- README promises the collector binds loopback; measured listener is the wildcard address and the LAN IPv4 answers.
+- No credential; CORS reflects any Origin with Access-Control-Allow-Credentials: true and passing preflight ->
+  any web page the user visits can read /api/logs, /api/stats, /api/metrics, /api/services and POST /logs.
+- No public upstream tracker (AgiFlow/po -> 404); report to maintainer agiflow-ai <agiflow.ai@gmail.com> pending (draft tmp/c283_po_logsink_mail_draft.txt).
+
+cleanup: node pid 1090 killed; ss listeners back to 19.

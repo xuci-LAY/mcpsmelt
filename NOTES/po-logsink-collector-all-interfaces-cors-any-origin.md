@@ -1,0 +1,28 @@
+# `@agimon-ai/po-logsink` 0.0.1-alpha.310: the README says the collector binds loopback, but it listens on every interface, with no auth and any-`Origin` credentialed CORS (44,883/week)
+
+**Claim.** `@agimon-ai/po-logsink` 0.0.1-alpha.310 is Po's "Log sink MCP server with HTTP ingestion and AI analysis" (MIT; repo `AgiFlow/po`, directory `packages/tooling/po-logsink`; bin `po-logsink` → `dist/cli.mjs`). Its MCP transport is stdio (`mcp-serve`, or the stdio side of `start`; the README says it "does not offer the old HTTP/SSE MCP transport flags"). The HTTP listener is the telemetry collector (`start --http-only`, `http-serve`). The README says *"The collector binds loopback."* On this VM it does not: `po-logsink start --http-only -p 7342 --in-memory` printed `HTTP Server: Running on http://localhost:7342` but `ss` showed `*:7342` (IPv6 wildcard, dual-stack) and the VM's LAN IPv4 address answered `GET /health` with `200`. On top of that the Hono app is built with `cors({ origin: e => e ?? null, credentials: true })`: any `Origin` is reflected back with `Access-Control-Allow-Origin: <Origin>` and `Access-Control-Allow-Credentials: true`, and `OPTIONS` preflights return `204`. There is no client credential of any kind.
+
+**What the probe showed** (node v22.24.0, `HOME=/tmp/c283/home`, proxies unset, `start --http-only -p 7342 --in-memory`, in-memory DB):
+
+| probe | result |
+|---|---|
+| `ss -ltnpH` | `LISTEN 0 511 *:7342 *:* users:(("node",pid=1090,fd=34))` (ss 19 → 20 → 19); the process logged `Running on http://localhost:7342` |
+| `GET /health` via `127.0.0.1`, via `[::1]`, and via the VM's LAN IPv4 | `200 {"status":"healthy","service":"log-sink-mcp-http",…,"version":"0.0.1-alpha.310"}` on all three (so the wildcard socket accepts IPv4) |
+| `GET /health` with `Origin: http://evil.example` | `200`, `access-control-allow-origin: http://evil.example`, `access-control-allow-credentials: true` |
+| `OPTIONS /logs` (`Origin: http://evil.example`, `Access-Control-Request-Method: POST`) | `204`, `access-control-allow-origin: http://evil.example`, `access-control-allow-credentials: true`, `access-control-allow-methods: GET,POST,OPTIONS`, `access-control-allow-headers: Content-Type,Accept,Authorization,x-agent,…,x-workflow-phase` |
+| `POST /logs` with `Origin: http://evil.example` | `201 {"success":true,"count":1,"message":"Successfully inserted 1 logs"}` |
+| `POST /logs` with no `Origin` | `201`, same body (no credential required) |
+| `GET /health` with `Host: evil.example:7342` | `200` (no Host check) |
+| `GET /api/logs` with `Origin: http://evil.example` | `200`, ACAO reflected; returns the stored log rows (`id`, `timestamp`, `level`, `message`, `traceId`, …) |
+| `GET /api/stats`, `/api/services`, `/api/metrics` with `Origin: http://evil.example` | `200`, ACAO reflected (`{"totalLogs":2,…}`, `{"services":["c283-probe"],"total":1}`, metrics JSON) |
+| `GET /`, `/dashboard`, `GET /api/traces` | `200 text/html` (dashboard page), `404`, `404` |
+
+Routes seen in the bundle: `/`, `/health`, `/logs`, `/v1/logs`, `/v1/traces` and `/api` (`/api/logs`, `/api/stats`, `/api/services`, `/api/metrics`).
+
+**Why it happens (dist/cli.mjs).** The HTTP server is started as `serve({ fetch: ce.fetch, port: O })` from `@hono/node-server` (installed 2.1.12), with no `hostname`; that package's `serve` calls `server.listen(options?.port ?? 3e3, options.hostname, …)`, and an undefined host makes Node listen on the wildcard address (dual-stack `::` here). The CLI has `--port`, `--db-path`, `--in-memory`, `--http-only`/`--mcp-only`, `--config`, `--global`/`--instance` — no bind-address flag at all — while the registry metadata records the collector as `host: "127.0.0.1"`. CORS is configured in the same bundle as `n.use('*', ie({ origin: e => e ?? null, credentials: true, allowMethods: ['GET','POST','OPTIONS'], allowHeaders: ['Content-Type','Accept','Authorization','x-agent',…,'x-workflow-phase'] }))`.
+
+**Why it is a finding (medium), not by-design.** The README does warn that the HTTP app "has no built-in authentication boundary; do not expose its ingestion or dashboard APIs publicly without an independently managed access-control layer. Input validation, rate limits and CORS are not authorization." But it also states "The collector binds loopback" as the thing that keeps it local, and the process has no way to make that true. So out of the box the collector is reachable from the LAN (ingest and read), and from any web page the user visits: the credentialed CORS reflection lets `http://evil.example` read `GET /api/logs` (which can hold prompts/tool payloads when `LOG_SINK_ALLOW_SENSITIVE_TELEMETRY` is on) and inject `POST /logs` entries. The `mcpo` row was recorded by-design because its docs and `SECURITY.md` describe an open API and the default bind really is `127.0.0.1`; here neither holds. What would close it: pass `hostname: "127.0.0.1"` to `serve()` (with an explicit `--host` to leave loopback, plus a warning), and stop reflecting arbitrary origins with credentials.
+
+**Upstream.** The npm `repository` and `bugs` URLs point to `github.com/AgiFlow/po`, which answers `404` to an authenticated API call (private or absent, same as the earlier `@agimon-ai/po-mcp-proxy` row); no public issue tracker, no `SECURITY.md` reachable. Report to the maintainer (`agiflow-ai <agiflow.ai@gmail.com>`) is pending — the project mailbox is blocked, draft `tmp/c283_po_logsink_mail_draft.txt`.
+
+**Evidence.** `findings/po-logsink.transport.txt`; working copy `/tmp/c283/` (ephemeral).

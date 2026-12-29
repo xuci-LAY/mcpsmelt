@@ -687,6 +687,13 @@ R = [
          cors="none — no Access-Control-Allow-Origin / -Credentials on any response (GET /, POST /mcp 200 and 403, OPTIONS 403)",
          note="clean (probed): Effect UI DevTools overlay + MCP server; 16 tools, initialize 2025-11-25 and legacy 2025-03-26; dispatch off unless --dispatch; loopback-only listener with Origin rejection on /mcp and WS routes; no token by documented design (dev tool); nothing to report",
          evidence="findings/ui-devtools.transport.txt"),
+    dict(server="@agimon-ai/po-logsink", ecosystem="npm", version="0.0.1-alpha.310",
+         listen="*:7342 (all interfaces, dual-stack; probed `start --http-only -p 7342 --in-memory`; process prints http://localhost:7342) — HTTP telemetry collector, not the MCP transport (MCP is stdio via `mcp-serve`); no --host flag (ss 19 -> 20 -> 19)",
+         auth="none — no credential on any route (/health 200, POST /logs 201, GET /api/logs 200)",
+         host_origin_guard="none: `Host: evil.example:7342` -> 200; no Origin/Host check anywhere",
+         cors="reflects any Origin with credentials: `Access-Control-Allow-Origin: <Origin>` + `Access-Control-Allow-Credentials: true` on /health, /api/* and OPTIONS /logs (204 preflight)",
+         note="finding (medium): README says \"The collector binds loopback\" but serve({fetch, port}) is called without hostname -> wildcard bind; LAN IPv4 answers /health; any web page can read /api/logs and inject POST /logs via reflected credentialed CORS; repo github.com/AgiFlow/po 404, report to maintainer pending (mailbox blocked)",
+         evidence="findings/po-logsink.transport.txt"),
 ]
 
 
