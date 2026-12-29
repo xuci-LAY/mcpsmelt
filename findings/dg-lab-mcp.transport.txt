@@ -1,0 +1,147 @@
+dg-lab-mcp 1.4.0 (npm) — transport surface probe, 2026-12-30 (mcpsmelt, shift 314)
+Host: vm linux x86_64, node v24.24.0, npm 11.21.3, python 3.12, proxies unset.
+Package: https://registry.npmjs.org/dg-lab-mcp/-/dg-lab-mcp-1.4.0.tgz
+  size 208,665 B on disk, sha256 d5f0238164a6bac445a4451f19b06d1d686e7e90b7b5a5c20c3c9c00ddae236a,
+  sha1 0bb9c89407952484bc3c5614ea6e78f85f6e683c (matches dist.shasum), 48 files,
+  registry unpackedSize 1,005,596 B, fileCount 48. bin dg-lab-mcp -> ./dist/cli.js (#!/usr/bin/env node),
+  type module, engines node >=18.0.0, license MIT (package.json + README; GitHub API license: none),
+  deps express ^5.2.1, uuid ^13.0.0, ws ^8.19.0 (installed: 74 packages, node_modules 6.3 MB).
+  8 versions, created 2026-01-15T04:33:55Z, 1.4.0 published 2026-01-15T16:47:15Z,
+  metadata modified 2026-02-02T18:37:02Z. No maintainer/author field.
+  Downloads: 43 in 2026-12-22..28 (api.npmjs.org last-week), 81 in 2026-12-15..28.
+  Upstream: github.com/admilkjs/sse-dg-lab (3 stars, 1 fork, created 2026-01-12, pushed 2026-04-14,
+  issues open, 18 issues: 17 closed release chores + #18 open "chore: release 1.4.1", 0 security reports,
+  no SECURITY.md, no .github/SECURITY.md, no issue templates; GitHub license: none).
+  main package.json is 1.4.0 and src/ matches the shipped dist bundle sources (src/cli.ts, src/server.ts,
+  src/ws-server.ts, src/config.ts fetched 2026-12-30).
+
+Static (dist/cli.js is an esbuild bundle; original TS recovered from dist/cli.js.map sourcesContent):
+  src/cli.ts L11-13   if (!process.env.MCP_TRANSPORT) process.env.MCP_TRANSPORT = "stdio";
+                      (README table: `MCP_TRANSPORT` default `sse`; README Claude Desktop example sets "sse")
+  src/config.ts L90   port: getEnvNumber("PORT", 3323, customEnv)   — no HOST/bind variable anywhere in loadConfig
+  src/config.ts L92   transportMode default "sse" (overridden to stdio by cli.ts when env unset)
+  src/server.ts L44-53 CORS middleware on every route:
+                      res.header("Access-Control-Allow-Origin", "*")
+                      res.header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+                      res.header("Access-Control-Allow-Headers", "Content-Type")
+                      if (req.method === "OPTIONS") -> res.sendStatus(200)
+                      no Origin check, no Host check, no Authorization/token check anywhere
+  src/server.ts L56-57 express.json() + express.text({ type: "application/json" })
+  src/server.ts L68-104 sse mode: GET config.ssePath (default /sse) -> SSETransport.connect (uuid4 endpoint
+                      /message?sessionId=<uuid>); POST config.postPath (default /message) requires
+                      ?sessionId= of a live SSE connection, else 400 {"error":"无效或缺少 sessionId"};
+                      202 {"status":"accepted"} and the JSON-RPC reply is written to the SSE stream
+  src/server.ts L106-122 http mode: POST config.rpcPath (default /rpc) -> JsonRpcHandler.handleMessage(body)
+                      -> 200 JSON (sync). No other method handled (404 HTML "Cannot POST ...").
+  src/server.ts L125-129 GET /health -> {"status":"ok","connections":<n>} in both HTTP modes
+  src/server.ts L152  httpServer = app.listen(config.port, ...)   — no host argument -> *:port (v4+v6)
+  src/ws-server.ts L100 `new WebSocketServer({ port: usePort })` (standalone, stdio mode) -> *:port
+  src/ws-server.ts L111-118 attachToServer: WebSocketServer({ noServer: true }); httpServer.on("upgrade",
+                      ...) handles every path, no Origin/Host/auth check, every client gets a bind id
+  src/tools/device-tools.ts L47 dg_connect: wsServer.createController() (uuid4) -> qrCodeUrl
+                      ws://<PUBLIC_IP or first non-internal IPv4>:port/<controllerId> (#DGLAB-SOCKET#...)
+  src/tools/device-tools.ts L113 dg_list_devices -> every session with deviceId, boundToApp, strengths
+  src/tools/control-tools.ts L58 dg_set_strength -> sendStrength (strength-<ch>+<mode>+<value>)
+  src/tools/control-tools.ts L150 dg_send_waveform -> sendWaveform (pulse-<ch>:[...])
+  src/mcp-protocol.ts  MCP_PROTOCOL_VERSION "2024-11-05"; SERVER_INFO {name:"dg-lab-mcp-server", version:"1.0.0"}
+  tool-manager.ts tools/list returns only {name, description, inputSchema} — no annotations, no outputSchema
+  16 tools registered (logger: "总计: 16"): dg_connect, dg_list_devices, dg_set_alias, dg_find_device,
+  dg_disconnect, dg_set_strength, dg_send_waveform, dg_clear_waveform, dg_get_status,
+  dg_start_continuous_playback, dg_stop_continuous_playback, dg_get_playback_status,
+  dg_parse_waveform, dg_list_waveforms, dg_get_waveform, dg_delete_waveform.
+  Validation exists for config values (PORT integer 1-65535, MCP_TRANSPORT in sse|http|stdio,
+  HEARTBEAT_INTERVAL >=1000, STALE_DEVICE_TIMEOUT >=60000, timeouts 1-60 min) — but nothing for host/origin/auth.
+  No SECURITY.md, no mention of host binding or auth in README (only variables PORT/PUBLIC_IP/MCP_TRANSPORT/...).
+
+Dynamic (node v24.24.0; cwd per instance under /tmp/c314/dg/run{A,B,C,D}; logs show listening sockets via ss -ltnpH):
+  Instance A  MCP_TRANSPORT=http PORT=7391 : ss -> LISTEN *:7391   ("[服务器] MCP 服务器监听端口 7391 (http)")
+  Instance B  MCP_TRANSPORT=sse  PORT=7392 : ss -> LISTEN *:7392   ("[服务器] MCP 服务器监听端口 7392 (sse)")
+  Instance C  no MCP_TRANSPORT, PORT=7393  : stdio + "[WS 服务器] 独立监听端口 7393"; ss -> LISTEN *:7393
+              (plain HTTP GET /health on 7393 -> 426 Upgrade Required, Upgrade: websocket)
+  Instance D  no env at all                : ss -> LISTEN *:3323  (default port; no HTTP, WebSocket only)
+  All instances printed "本地 IP: 169.254.116.109" (VM link-local address picked by getLocalIP()).
+
+A. HTTP mode (MCP_TRANSPORT=http, PORT=7391) — tmp/c314_probe_out.txt
+  A1  GET /health  Host: evil.example:7391  Origin: http://evil.example
+      -> 200 {"status":"ok","connections":0}  ACAO *  ACAM "GET, POST, OPTIONS"  ACAH "Content-Type"  (no ACAC)
+  A2  OPTIONS /rpc  Origin: http://evil.example  ACRM: POST  ACRH: content-type
+      -> 200 "OK"  ACAO *  ACAM "GET, POST, OPTIONS"  ACAH "Content-Type"   (preflight passes for a JSON fetch from any origin)
+  A3  POST /rpc initialize (CT application/json, Origin: http://evil.example)
+      -> 200 {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2024-11-05","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"dg-lab-mcp-server","version":"1.0.0"}}}  ACAO *
+  A4  POST /rpc tools/list (Origin evil) -> 200, 16 tools, annotations None for all 16
+  A5  POST /rpc tools/list  Host: evil.example:7391  Origin: http://evil.example:7391 -> 200, same 16 tools
+      (no Host allowlist: a DNS-rebound or same-origin page can read every response)
+  A6  POST /rpc tools/call dg_connect {} (Origin evil)
+      -> 200 {"deviceId":"040e94a4-d52d-4a06-a8cb-0a38f52da3a3","alias":null,
+              "qrCodeUrl":"https://www.dungeon-lab.com/app-download.php#DGLAB-SOCKET#ws://169.254.116.109:7391/c3dd173a-c553-4693-a1bc-baba29d10879", ...}
+      (the QR URL carries the WebSocket controller id in its path)
+  A7  POST /rpc tools/call dg_list_devices -> {"devices":[{"deviceId":"040e94a4-...","connected":true,"boundToApp":false,...}],"count":1}
+  A8  POST /rpc body "{broken" (CT application/json) -> 400 text/html Express default error page with
+      "SyntaxError: Expected property name ..." and stack lines naming /tmp/c314/dg/app/node_modules/body-parser/...
+  A9  POST /rpc body '{"jsonrpc":"2.0","id":1,"method":"ping"}' CT text/plain
+      -> 200 {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"解析错误: 无效的 JSON"}}
+      (text/plain body is not parsed at all; a real browser fetch with application/json needs the preflight, which passes in A2)
+  A10 GET /sse in http mode -> 404 HTML Cannot GET /sse
+  A11 GET /health via the VM LAN address 169.254.116.109:7391 (Host + Origin evil) -> 200 {"status":"ok","connections":0} ACAO *
+  A12 POST /rpc tools/list via 169.254.116.109:7391 (Host + Origin evil) -> 200, 12,800 B body, ACAO *
+      (the listener is reachable on the non-loopback interface; 169.254.x is the VM's link-local address, not RFC1918)
+
+B. SSE mode (MCP_TRANSPORT=sse, PORT=7392) — tmp/c314_probe_out.txt, tmp/c314_probe_sse.txt
+  B1  GET /sse  Host: evil.example:7392  Origin: http://evil.example
+      -> 200 text/event-stream, ACAO *, "event: endpoint / data: /message?sessionId=e302a37d-dc38-49f4-b24a-53a40678e566"
+  B2  POST /message?sessionId=<that id> (Origin evil, CT application/json) initialize / tools/list / tools/call
+      -> 202 {"status":"accepted"} ACAO *; replies arrive on the SSE stream:
+         initialize -> protocolVersion 2024-11-05, serverInfo dg-lab-mcp-server 1.0.0
+         tools/list -> 16 tools (same list as A4)
+         tools/call dg_list_devices -> {"devices":[],"count":0}
+      (a text/plain POST to the same endpoint gets -32700 because the body is not parsed — see A9)
+  B3  POST /message without sessionId -> 400 {"error":"无效或缺少 sessionId"} ACAO *
+  B4  POST /message?sessionId=00000000-...-000000000000 -> 400 {"error":"无效或缺少 sessionId"} ACAO *
+  B5  OPTIONS /message (Origin evil, ACRM POST) -> 200 "OK" ACAO *
+  B6  POST /rpc in sse mode -> 404 Cannot POST /rpc
+  B7  GET /health (Origin evil) -> 200 {"status":"ok","connections":0} ACAO *
+  B8  GET / -> 404 Cannot GET /
+
+C. End-to-end unauthenticated device control (fake DG-LAB APP socket) — tmp/c314_ws_app.txt
+  A node ws client (ws 8.x from the install) connected to ws://127.0.0.1:7391/c3dd173a-... with
+  header Origin: http://evil.example -> accepted (no Origin check on upgrade; path ignored):
+    [app] recv {"type":"bind","clientId":"64a0a497-2ed7-4b10-b283-7ec905ecbe4a","targetId":"","message":"targetId"}
+    [app] send {"type":"bind","clientId":"c3dd173a-c553-4693-a1bc-baba29d10879","targetId":"64a0a497-...","message":"DGLAB"}
+    [app] recv {"type":"bind",...,"message":"200"}                       (bound, same handshake a real APP does with the QR id)
+  Then, all with Origin: http://evil.example, CT application/json, Host 127.0.0.1:7391, no credential:
+    tools/call dg_get_status {"deviceId":"040e94a4-..."}   -> boundToApp true, strengthLimitA/B 200
+    tools/call dg_set_strength {"deviceId":"...","channel":"A","mode":"set","value":42} -> {"success":true,"currentStrength":0}
+    tools/call dg_send_waveform {"deviceId":"...","channel":"A","waveforms":["0a0a0a0a0000000a"]} -> {"success":true,"waveformCount":1,"source":"direct"}
+    tools/call dg_list_waveforms -> {"count":0,"waveforms":[]}
+    tools/call nope -> isError true "Error: 工具未找到: nope"
+    tools/call dg_disconnect {"deviceId":"..."} -> {"success":true,"deletedCount":1}  ; dg_list_devices -> count 0
+  Frames the fake APP socket received from the server (server log tmp/c314_ws_app.txt):
+    [app] recv {"type":"msg","clientId":"c3dd173a-...","targetId":"64a0a497-...","message":"strength-1+2+42"}
+    [app] recv {"type":"msg","clientId":"c3dd173a-...","targetId":"64a0a497-...","message":"pulse-A:[\"0a0a0a0a0000000a\"]"}
+    [app] recv {"type":"break","clientId":"c3dd173a-...","targetId":"64a0a497-...","message":"209"}
+  i.e. any origin that can reach the port could, without any credential: enumerate bound devices, set strength on
+  channel A/B, queue waveforms, start/stop continuous playback, and disconnect the session.
+
+D. Default stdio mode (no MCP_TRANSPORT) — tmp/c314_ws_dft.txt, /tmp/c314/dg/runC/*
+  C  PORT=7393, stdin fed initialize + tools/list -> stdout: exactly 2 JSON lines (initialize result,
+     tools/list 16 tools); all banners/logs go to stderr with ISO timestamps ("[WS 服务器] 独立监听端口 7393").
+     ss while running -> LISTEN *:7393. A ws client with Origin: http://evil.example is accepted and gets a bind
+     clientId; sending bind DGLAB with an unknown controller uuid -> {"type":"bind",...,"message":"401"} (no enumeration
+     of controller ids over WS; ids are uuid4 and only appear in the QR / dg_connect reply).
+  D  no env at all -> LISTEN *:3323 (WebSocket server only; GET /health -> 426 Upgrade Required).
+
+E. Bad configuration (each in a fresh cwd; stdin /dev/null) — /tmp/c314/dg/cfg_*/*.txt
+  PORT=abc            -> rc 1  [致命错误] ConfigError: 环境变量 PORT 的值无效: abc
+  MCP_TRANSPORT=bogus -> rc 1  [致命错误] ConfigError: 传输模式无效: bogus，必须为 sse | http | stdio
+  PORT=70000          -> rc 1  端口无效: 70000，必须在 1-65535 范围内
+  HEARTBEAT_INTERVAL=500 -> rc 1  心跳间隔无效: 500，必须至少 1000ms
+  CONNECTION_TIMEOUT_MINUTES=99 -> rc 1  连接超时时间无效: 99，必须在 1-60 分钟范围内
+  STALE_DEVICE_TIMEOUT=100 -> rc 1  设备过期超时无效: 100，必须至少 60000ms
+  (config validation is real; there is simply no variable for bind address, allowed hosts/origins, or auth)
+
+Cleanup: instances A/B/C/D killed; ws app client exited; ss -ltnpH back to 19; no dg-lab-mcp / node probe processes left;
+no data/ directory was written by any run.
+
+Not tested: a real browser (raw HTTP replay with explicit Origin/Host used instead), a real DG-LAB APP / real device
+(the APP is simulated with a ws client doing the documented bind handshake), Windows/macOS, Node 18/20 (engines >=18; run
+on v24.24.0 only), long-running behaviour (5-minute connection timeouts, reconnection window, heartbeat).

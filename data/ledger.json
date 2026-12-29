@@ -1,12 +1,12 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1041,
-  "servers": 1040,
+  "total_rows": 1042,
+  "servers": 1041,
   "counts": {
    "clean": 574,
-   "findings": 52,
-   "findings_medium": 23,
+   "findings": 53,
+   "findings_medium": 24,
    "findings_low": 29,
    "by_design": 35,
    "untested": 379,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50776422,
-  "weekly_downloads_median": 2777,
+  "weekly_downloads_sum_of_listed_rows": 50776465,
+  "weekly_downloads_median": 2775.0,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10429,6 +10429,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*0.7.1: BookMarkdown daemon — MCP Streamable HTTP on 127.0.0.1:38472/mcp behind a mandatory Bearer token, loopback-only settings page on the same port (same-origin + CSRF, CSP), and a WebSocket bridge on 127.0.0.1:38471 for a Chrome extension (npm; MIT; 10 versions, published 2026-11-29; tarball 86,900 B, sha256 c4cf0221…, 79 files; bin bookmarkdown-mcp-server → ./dist/cli.js, node >= 22.23.3; deps @modelcontextprotocol/node 2.1.0, @modelcontextprotocol/server 2.1.0, ws, zod; repo bookmarkdown/mcp-server, 0 stars, no SECURITY.md). First run writes config dir 0700 + config.json 0600 with random 64-hex mcpToken and bridgeToken. Probed: `ss` → 127.0.0.1:38472 and 127.0.0.1:38471 only; settings page `GET /` 200 with CSP `default-src 'none'; frame-ancestors 'none'`, `Host: evil.example` / `Origin: http://evil.example` → 403, `/api/status` strips tokens, `GET /api/secrets` → 404, POST without CSRF → 403, with CSRF+Origin+JSON → 200 and `maxConnections` 8→4 saved (`pendingChanges`, `restartRequired`), `text/plain` → 415; `/mcp` no auth or wrong token → 401 + `WWW-Authenticate: Bearer`, `initialize` 200 `protocolVersion 2025-03-26` `serverInfo bookmarkdown-mcp-server 0.7.1`, `tools/list` 21 tools (5 readOnlyHint, 6 destructiveHint, 3 write, 7 without annotations), `tools/call` unknown → `-32602`, `devices.list` → `isError:true` `EXTENSION_NOT_CONNECTED`, `Host`/`Origin` evil with valid token → 403, `GET /mcp` → 405 `Allow: POST`, `/other` → 404, `text/plain` → 415, bad JSON → 400 `-32700`. WS bridge: upgrade without Origin / http Origin / short chrome-extension Origin / `Host: evil.example` / path `/x` → 403; wrong token → `unauthorized`, `protocolVersion \"1\"` → `unsupported-protocol-version`, `extensionId` ≠ Origin ID → `extension-id-mismatch`, wrong `appId` → `unsupported-client`, binary frame → `invalid-hello`, `mode:\"probe\"` → probe ack without registration; valid `hello` registers → `devices.list` shows it online; advertised `browser.countOpenTabs` request reaches the extension and no reply → `REQUEST_TIMEOUT` after 5014 ms; close → offline. Startup refuses (exit 1): short MCP/bridge token, `BOOKMARKDOWN_LAN_ENABLED=maybe`, TLS cert without key, `BOOKMARKDOWN_MCP_PORT=abc`, `BOOKMARKDOWN_WS_HOST=0.0.0.0` without LAN or `8.8.8.8`, corrupt config (not overwritten), symlinked config. LAN mode (`BOOKMARKDOWN_LAN_ENABLED=true`, 7391/7392) → `ss` 0.0.0.0:7391 and 0.0.0.0:7392; Host 10.0.0.5 / no-port / evil → 403; settings page still loopback-only (403 from LAN IP); `/mcp` from the VM LAN IP → 403 (169.254.x link-local, not RFC1918 — VM factor); WS loopback 101, LAN IP 403. `stdio` mode with a daemon running forwards to http://127.0.0.1:38472/mcp (stdout 2 pure JSON-RPC lines, rc 0). Not exercised: real Chrome extension, real RFC1918 LAN peer, TLS/WSS, Windows/macOS, `BOOKMARKDOWN_EXTENSION_IDS` allowlist enforcement, bookmarks/tags tool calls against a live extension, rotation flow across restart"
+  },
+  {
+   "server": "dg-lab-mcp",
+   "ecosystem": "npm",
+   "weekly_downloads": 43,
+   "tools": 16,
+   "verdict": "finding",
+   "severity": "medium",
+   "verdict_raw": "**finding (medium)**",
+   "note": "*1.4.0: DG-LAB device-control MCP server (npm; MIT; 8 versions, 2026-01-15; tarball 208,665 B, sha256 d5f02381…, 48 files; deps express, uuid, ws; bin dg-lab-mcp → dist/cli.js, node >= 18; repo admilkjs/sse-dg-lab, 3 stars, no SECURITY.md). cli.ts forces `MCP_TRANSPORT=stdio` when unset (README table says default `sse`), so a bare run is stdio plus a standalone WebSocket bridge on `*:3323`. With the documented `MCP_TRANSPORT=sse` or `http` (README's Claude Desktop example passes `sse`), `app.listen(config.port)` has no host argument → **`*:3323`** (ss: `*:7391` http, `*:7392` sse; default 3323), every response including `OPTIONS` carries `Access-Control-Allow-Origin: *` (`Allow-Methods: GET, POST, OPTIONS`, `Allow-Headers: Content-Type`), and there is no credential, no Origin check, no Host check, no HOST env. Probed: `GET /health` with `Host: evil.example` + evil `Origin` → 200 `ACAO: *`; `OPTIONS /rpc` preflight → 200 `OK`; `POST /rpc initialize` → 200 protocol 2024-11-05 `serverInfo dg-lab-mcp-server 1.0.0`; `tools/list` → 16 tools, 0 annotations; `Host: evil.example` → same 200; `tools/call dg_connect` → deviceId + qrCodeUrl `ws://<lan-ip>:7391/<controllerId>`; same answers from the VM non-loopback address; sse mode `GET /sse` → 200 `endpoint /message?sessionId=<uuid>`, `POST /message` → 202, replies on stream (16 tools), missing/bogus sessionId → 400; malformed JSON → 400 Express HTML stack page; with a simulated APP bound over WS (evil Origin accepted), evil-Origin `tools/call dg_list_devices` → deviceId, `dg_set_strength {\"channel\":\"A\",\"mode\":\"set\",\"value\":42}` and `dg_send_waveform` → APP received `strength-1+2+42` and `pulse-A:[\"0a0a0a0a0000000a\"]`, then `dg_disconnect` → `break 209`; stdio default: stdout 2 JSON-RPC lines, ss → `*:7393` / default `*:3323` WS only (plain GET → 426), evil-Origin ws accepted, bind to unknown controller → 401; 6 bad-config cases exit 1 — issue admilkjs/sse-dg-lab#19 — see `findings/dg-lab-mcp.transport.txt`*"
   }
  ]
 }

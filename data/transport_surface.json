@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 131,
+ "audited_servers": 132,
  "by_ledger_verdict": {
-  "finding": 32,
+  "finding": 33,
   "by_design": 13,
   "clean": 77,
   "needs_credentials": 8,
@@ -453,6 +453,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "medium",
    "weekly_downloads": 121
+  },
+  {
+   "server": "dg-lab-mcp",
+   "ecosystem": "npm",
+   "version": "1.4.0",
+   "listen": "sse/http mode: app.listen(port) with no host argument → *:port (ss: *:7391 http, *:7392 sse; default PORT 3323); cli.ts forces stdio when MCP_TRANSPORT is unset and stdio mode opens only a standalone WebSocketServer on *:port (ss: *:7393, default *:3323); no HOST env variable",
+   "auth": "none: no token, cookie or credential on /rpc (http mode), /sse and /message?sessionId= (sse mode) or /health in either HTTP mode",
+   "host_origin_guard": "none: no Origin check and no Host check (Host: evil.example:7391 → 200, same body); WebSocket upgrade accepts any Origin and any path",
+   "cors": "Access-Control-Allow-Origin: * on every response including preflight; OPTIONS → 200 OK with Allow-Methods GET, POST, OPTIONS and Allow-Headers Content-Type",
+   "note": "finding (medium): 16-tool DG-LAB device-control MCP server (npm; MIT; 8 versions, published 2026-01-15; tarball 208,665 B, sha256 d5f02381…, 48 files; deps express, uuid, ws; bin dg-lab-mcp → dist/cli.js, node >= 18; repo admilkjs/sse-dg-lab, 3 stars, no SECURITY.md; CLI default is stdio though README table says sse). Probe outputs: tmp/c314_probe_out.txt, tmp/c314_probe_sse.txt, tmp/c314_ws_app.txt, tmp/c314_ws_dft.txt. HTTP mode (MCP_TRANSPORT=http PORT=7391): ss *:7391; GET /health with Host evil + Origin evil → 200 ACAO *; OPTIONS /rpc preflight → 200 OK + ACAO * ACAM GET,POST,OPTIONS ACAH Content-Type; POST /rpc initialize → 200 protocol 2024-11-05 serverInfo dg-lab-mcp-server 1.0.0; tools/list 16 tools, 0 annotations; Host evil.example:7391 + Origin evil → 200 same 16 tools; tools/call dg_connect → deviceId + qrCodeUrl ws://<lan-ip>:7391/<controllerId>; malformed JSON → 400 Express HTML stack page; text/plain body → 200 -32700; GET /health and POST /rpc tools/list via the VM non-loopback address → 200 ACAO * (169.254.x link-local address). SSE mode (MCP_TRANSPORT=sse PORT=7392): ss *:7392; GET /sse evil Host/Origin → 200 text/event-stream ACAO *, endpoint /message?sessionId=<uuid>; POST /message (evil Origin, JSON) → 202 accepted, replies on stream: initialize, tools/list 16, tools/call dg_list_devices; missing/bogus sessionId → 400; OPTIONS /message → 200 ACAO *; /health → 200 ACAO *; POST /rpc → 404. End to end with a simulated APP (ws client, Origin evil): upgrade to /<controllerId> accepted; bind DGLAB handshake → 200; evil-Origin tools/call dg_set_strength {channel A, mode set, value 42} and dg_send_waveform → APP socket received strength-1+2+42 and pulse-A:[\"0a0a0a0a0000000a\"]; dg_disconnect → break 209. Default stdio (no MCP_TRANSPORT): stdout 2 pure JSON-RPC lines, logs on stderr, ss → *:7393 / default *:3323 WebSocket only (plain GET /health → 426); evil-Origin ws accepted and gets a bind id, bind to unknown controller → 401. Bad config: PORT=abc, PORT=70000, MCP_TRANSPORT=bogus, HEARTBEAT_INTERVAL=500, CONNECTION_TIMEOUT_MINUTES=99, STALE_DEVICE_TIMEOUT=100 all exit 1. Not exercised: real browser, real DG-LAB APP/device, Windows/macOS, Node 18/20, long-running timeouts/heartbeat/reconnection",
+   "evidence": "findings/dg-lab-mcp.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "medium",
+   "weekly_downloads": 43
   },
   {
    "server": "mcp-proxy",
