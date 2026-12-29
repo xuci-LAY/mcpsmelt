@@ -1,0 +1,144 @@
+# passionfroot-postgres-mcp 0.4.1 — transport surface record (2026-12-30)
+
+Package: @passionfroot/postgres-mcp 0.4.1 (npm; MIT; 6 versions since 2026-02-25T09:18:06Z:
+0.1.0, 0.1.1, 0.2.0, 0.3.0, 0.4.0, 0.4.1 published 2026-12-07T12:05:12Z; tarball
+https://registry.npmjs.org/@passionfroot/postgres-mcp/-/postgres-mcp-0.4.1.tgz 81,695 B,
+sha256 9da5cf3cda002f34eef191edd998d01b670f965b2fc44d50516893005c1debef, unpacked 298,909 B,
+73 files; bin postgres-mcp -> dist/index.js (ESM "type":"module", no engines field); deps pg ^8.22.0,
+zod ^4.4.3, ssh2 ^1.17.0, smol-toml ^1.6.1, postgres-array ^3.0.4, node-sql-parser ^5.4.0,
+@modelcontextprotocol/sdk ^1.30.0; author Passionfroot <engineering@passionfroot.me>; maintainers fogx,
+elledienne; gitHead b27cb9607fad25a50d732b056d4b49eaf791d456).
+Downloads: 4,953 last-week (2026-12-22..28).
+Repo: declared repository git+https://github.com/Passionfroot/postgres-mcp.git and homepage
+https://github.com/Passionfroot/postgres-mcp#readme -> GitHub API 404 (not public); org Passionfroot
+exists with 3 public repos (docs, prisma-generator-zero, snaplet-snapshot). No SECURITY.md possible,
+no public tracker. Description: "A Model Context Protocol server for PostgreSQL with Prisma-aware
+schema introspection."
+Note: the npm registry mirror (registry.npmmirror.com) only had up to 0.4.0; installed from
+registry.npmjs.org.
+Environment: VM linux x86_64, node v24.24.0, python 3.12, proxies unset. Installed with
+npm install --registry https://registry.npmjs.org --ignore-scripts @passionfroot/postgres-mcp@0.4.1
+into /tmp/c329/app; static copy tmp/c329/scan/2023b88626/package; HOME /tmp/c329/home with
+pg.toml = [[sources]] id="local" dsn="postgres://u:p@127.0.0.1:1/mydb" readonly=true (dummy DSN;
+connections are lazy, startup and tool listing need no database).
+
+## Static
+
+dist/args.js (61 lines): DEFAULT_PORT = 7803, DEFAULT_HOST = "127.0.0.1"; --stdio default
+("stdio stays the default: the per-tenant production path depends on it"); --http opts into
+Streamable HTTP; --port / --host / --token / --token-file; env POSTGRES_MCP_HOST,
+POSTGRES_MCP_PORT, POSTGRES_MCP_TOKEN; port must be integer 1-65535; unknown options warn only.
+
+dist/index.js (112 lines): assertHttpSafe(config) throws "Refusing to start in HTTP mode:
+session_vars set on ... " when any source has session_vars (role alone does not trip it, it only
+flips read_only_queries default); in --http mode process.on("uncaughtException") and
+process.on("unhandledRejection") log and keep serving; startHttpServer({host, port, token,
+createServer}); stdio mode uses StdioServerTransport; shutdown drains closeTransport ->
+connectionManager.shutdown -> auditLog.close with an 8 s hard timeout; SIGTERM/SIGINT hooked.
+
+dist/http.js (342 lines): MAX_BODY_BYTES = 4 MiB, MAX_SESSIONS = 256, SESSION_IDLE_MS = 30 min,
+SESSION_SWEEP_MS = 60 s, DRAIN_TIMEOUT_MS = 2 s.
+- isLoopbackHost: localhost, 127.0.0.0/8, ::1, ::ffff:127.x.
+- reachableHostPorts(host, port): specific bind -> that host:port; 0.0.0.0 / :: -> os.hostname()
+  (lowercased) plus every non-internal os.networkInterfaces() address, each with :port.
+- allowedHosts = reachableHostPorts + localhost:<port> + 127.0.0.1:<port> + [::1]:<port> (deduped).
+- allowedOrigins = http:// and https:// of every allowedHost.
+- if (!isLoopback && !token) throw "Refusing to bind <host> without --token. A non-loopback bind
+  is reachable from the network; pass --token (or set the *_MCP_TOKEN env var), or bind 127.0.0.1."
+- isAuthorized: no token -> true; else header must be a string; sha256("Bearer " + token) compared
+  with timingSafeEqual(sha256(header)) — whole-header exact match, any scheme or prefix mismatch 401.
+- request handler: new URL(req.url, http://host) -> if (!isAllowedHost(req)) 403
+  {"code":-32000,"message":"Invalid Host header: <sanitized>"} — checked BEFORE /health and /mcp.
+  /health -> 200 {status:"ok", sessions} if authorized else {status:"ok"}.
+  other path -> 404 -32601 "Not found. MCP endpoint is /mcp".
+  !isAuthorized -> 401 -32001 "Unauthorized".
+  known mcp-session-id -> refresh lastSeen, read body with 4 MiB cap for POST, transport.handleRequest.
+  unknown session id string -> 404 -32001 "Session not found".
+  non-POST without session -> 400 -32000 "Missing session. Send an initialize request first."
+  POST without session && !isInitializeRequest -> 400 same message.
+  sessions.size >= 256 -> 503 "Too many sessions (max 256). Retry later."
+  handleInitialize: StreamableHTTPServerTransport({sessionIdGenerator: randomUUID,
+  enableDnsRebindingProtection: true, allowedHosts, allowedOrigins, onsessioninitialized,
+  onsessionclosed}); aborted initialize response reclaims the session.
+  readBody: declared Content-Length > 4 MiB -> 413 -32600 with Connection: close; streaming cap
+  aborts chunked uploads above 4 MiB; invalid JSON -> 400 -32700 "Parse error: invalid JSON body";
+  other errors -> 500 -32603 "Internal server error".
+- no Access-Control-* header anywhere; sendJson sets only Content-Type and Content-Length;
+  OPTIONS /mcp falls through to the "Missing session" 400.
+- httpServer.listen(options.port, options.host); warns "No --token set. Any process on this
+  machine can reach this server." when token is absent on loopback.
+- close(): clearInterval(sweep), httpServer.close, closeIdleConnections, close all sessions,
+  race(closed, 2 s) -> closeAllConnections.
+
+dist/server.js L12: version: "1.0.0" (hardcoded, while package version is 0.4.1).
+
+## Dynamic
+
+probe: tmp/c329/probe.py (rounds A-G) + an inline follow-up for Host-forgery from a loopback socket
+and tools/list; server logs tmp/c329/home/*.{out,err}. Verbatim probe_out.txt:
+
+A stdio: ss listeners for 7803 = [] | alive True
+A stdio stdout head: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"resources":{"listChanged":true}},"serverInfo":{"name":"postgres-mcp","version":"1.0.0"},"instructions":"Read schema://[database] for a relationship overview of all tables and their FK connections. Use search_obje
+B ss: ['127.0.0.1:39401']
+B health: (200,) b'{"status":"ok","sessions":0}' {'content-type': 'application/json'}
+B init: 200 {'content-type': 'text/event-stream', 'mcp-session-id': '55925792-494f-4877-9e33-04018414ddc3'} b'event: message\ndata: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"resources":{"listChanged":true}},"serverInfo":{"name":"postgres-mcp","version":"1.0.0"},"instructions":"Read sc'
+B tools/list: 200 {'content-type': 'text/event-stream', 'mcp-session-id': '55925792-494f-4877-9e33-04018414ddc3'} b'event: message\ndata: {"result":{"tools":[{"name":"execute_sql","title":"Execute SQL","description":"Execute SQL against a configured PostgreSQL database. Return'
+B tools count~ 2 has inputSchema True
+B init+Origin evil: 403 b'{"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Origin header: https://evil.example"},"id":null}'
+B init+Host evil: ERR b'[Errno 111] Connection refused'
+B health+Host evil: ERR b'[Errno 111] Connection refused'
+B health+Origin evil: 200 b'{"status":"ok","sessions":1}'
+B init+Origin localhost: 200 {'content-type': 'text/event-stream', 'mcp-session-id': 'ab7756d0-4fc8-46af-8076-e00507ecafcf'}
+B init+Origin null: 403 b'{"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Origin header: null"},"id":null}'
+B OPTIONS evil: 400 {'content-type': 'application/json'} b'{"jsonrpc":"2.0","error":{"code":-32000,"message":"Missing session. Send an init'
+B GET /mcp no session: 400 b'{"jsonrpc":"2.0","error":{"code":-32000,"message":"Missing session. Send an initialize request first."},"id":null}'
+B bogus session: 404 b'{"jsonrpc":"2.0","error":{"code":-32001,"message":"Session not found"},"id":null}'
+B /nope: 404 b'{"jsonrpc":"2.0","error":{"code":-32601,"message":"Not found. MCP endpoint is /mcp"},"id":null}'
+B bad json: 400 b'{"jsonrpc":"2.0","error":{"code":-32700,"message":"Parse error: invalid JSON body"},"id":null}'
+B DELETE session: 200 b''
+B reuse after DELETE: 404 b'{"jsonrpc":"2.0","error":{"code":-32001,"message":"Session not found"},"id":null}'
+B stopped ss: []
+C ss: ['127.0.0.1:39402']
+C health no token: 200 b'{"status":"ok"}'
+C health with token: 200 b'{"status":"ok","sessions":0}'
+C init no token: 401 {'content-type': 'application/json'} b'{"jsonrpc":"2.0","error":{"code":-32001,"message":"Unauthorized"},"id":null}'
+C init wrong token: 401 b'{"jsonrpc":"2.0","error":{"code":-32001,"message":"Unauthorized"},"id":null}'
+C init token: 200 {'content-type': 'text/event-stream', 'mcp-session-id': '96391c87-79a2-4649-8c22-0c77e3e65fd0'} b'event: message\ndata: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"resources":{"listChanged":true}},"serverInfo":{"nam'
+C init token + Origin evil: 403 b'{"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Origin header: https://evil.example"},"id":null}'
+C init token + Host evil: ERR b'[Errno 111] Connection refused'
+C health Basic scheme: 200 b'{"status":"ok"}'
+D 0.0.0.0 no token rc: 1 | err tail: ['[INFO] [2026-12-29T23:37:53.038Z] Source "local": raising pool_max 1 -> 10 for --http (shared across clients; set pool_max explicitly to override)', '[INFO] [2026-12-29T23:37:53.038Z] No prisma_schema_path configured, schema cache will have no Prisma annotations', '[ERROR] [2026-12-29T23:37:53.042Z] Fatal error during startup {"err":"Refusing to bind 0.0.0.0 without --token. A non-loopback bind is reachable from the network; pass --token (or set the *_MCP_TOKEN env var), or bind 127.0.0.1."}']
+D ss: []
+E ss: ['0.0.0.0:39404']
+E LAN no token: 401 b'{"jsonrpc":"2.0","error":{"code":-32001,"message":"Unauthorized"},"id":null}'
+E LAN token: 200 {'content-type': 'text/event-stream', 'mcp-session-id': 'a5f0492b-b4d3-4c7c-88d0-ca1416834f06'} b'event: message\ndata: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"resources":'
+E LAN token Host evil: 403 b'{"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host header: evil.example:39404"},"id":null}'
+E token Origin evil: 403 b'{"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Origin header: https://evil.example"},"id":null}'
+E Origin LAN same-origin: 200 {'content-type': 'text/event-stream', 'mcp-session-id': '63dcb29f-ea72-4e53-8e91-3f2e8b7f3c1d'} b'event: message\ndata: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"resources":'
+E 127 Host on wild: 200 {'content-type': 'text/event-stream', 'mcp-session-id': '4e907bec-2306-4a63-9b02-50ed7a2781c9'} b'event: message\ndata: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"resources":'
+E LAN health no token: 200 b'{"status":"ok"}'
+E ss after: []
+F session_vars --http rc: 1 | err tail: ['[INFO] [2026-12-29T23:37:54.909Z] Loading config from /tmp/c329/home/pg_sv.toml', '[INFO] [2026-12-29T23:37:54.913Z] Loaded 1 source(s): tenant', '[ERROR] [2026-12-29T23:37:54.914Z] Fatal error during startup {"err":"Refusing to start in HTTP mode: session_vars set on tenant (app.tenant_id). session_vars pin a per-tenant identity to the process and RLS relies on that, so a server shared across clients cannot enforce it. Use --stdio for these sources."}']
+F ss: []
+final ss count: 19
+
+Follow-up (loopback connection to 127.0.0.1:39401 with Host: evil.example:39401):
+- POST /mcp -> 403 {"code":-32000,"message":"Invalid Host header: evil.example:39401"}
+- GET /health -> 403 same body
+- initialize -> 200 session 97858814-8f54-4aee-9c59-eb6902b3c419
+- tools/list -> 2 tools: execute_sql (description 112 chars), search_objects (401 chars)
+- tools/list with valid session + Origin: https://evil.example -> 403 Invalid Origin header
+- GET /mcp with session (SSE channel) opens a text/event-stream that stays open (client timed out
+  after 4 s; server then shut down cleanly via SIGTERM, ss back to 19 listeners).
+
+## Verdict
+
+clean (probed): opt-in Streamable HTTP; default 127.0.0.1:7803; Host allow-list on every request
+including /health and before auth; Origin allow-list (http/https of allowed hosts, null and foreign
+refused 403); non-loopback bind refused without --token and still 401 without / 403 with a bad
+Origin or Host when a token and bind 0.0.0.0 are combined; no CORS headers; fail-closed startup
+for 0.0.0.0-without-token and session_vars-under-HTTP.
+Observations (not findings): serverInfo.version hardcoded "1.0.0"; /health skips Origin and answers
+{status:"ok"} cross-origin when no token; OPTIONS returns 400 rather than 405; npm repo URL 404.
+Not exercised: real SQL queries (dummy DSN), Prisma schema mode, SSH tunnel, audit log,
+--token-file, session/body caps, Windows/macOS, older versions.

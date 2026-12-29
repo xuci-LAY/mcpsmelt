@@ -1,0 +1,33 @@
+# `@passionfroot/postgres-mcp` 0.4.1: stdio-by-default Postgres MCP whose opt-in `--http` mode binds loopback, checks Host on every request, allow-lists Origin, requires a token to go off-loopback and refuses HTTP with `session_vars` (4,953/week)
+
+**Claim.** `@passionfroot/postgres-mcp` 0.4.1 is a PostgreSQL MCP server with Prisma-aware schema introspection (npm; MIT; 6 versions since 2026-02-25, 0.4.1 published 2026-12-07; 73 files, 298,909 B unpacked, tarball 81,695 B sha256 `9da5cf3c…`; bin `postgres-mcp` → `dist/index.js`, ESM, no engines field; deps pg, zod, ssh2, smol-toml, postgres-array, node-sql-parser, @modelcontextprotocol/sdk ^1.30.0; declared repo `Passionfroot/postgres-mcp` returns 404 on GitHub, the org has 3 public repos). It is stdio by default; the opt-in `--http` mode (Streamable HTTP) comes with the transport checks already wired: `127.0.0.1:7803` by default, a Host allow-list enforced before every other branch (including `/health`), an Origin allow-list derived from that host list, a non-loopback bind refused outright without `--token`, and HTTP mode refused at startup when any source sets `session_vars`.
+
+**What we ran (2026-12-30, VM linux x86_64, node v24.24.0, python 3.12, proxies unset; installed from the npm tarball into `/tmp/c329/app`; dummy `readonly = true` source pointing at `127.0.0.1:1`, throwaway HOME, ports 39401–39405).**
+
+| # | action | result |
+|---|---|---|
+| A | default (no `--http`) | no listener; stdio `initialize` → `postgres-mcp 1.0.0`, protocolVersion 2025-06-18, tools + resources capabilities |
+| B | `--http --port 39401` | `ss` → `127.0.0.1:39401` only; `GET /health` → 200 `{status:"ok", sessions:0}`; initialize → 200, `mcp-session-id`, SSE result; `tools/list` → **2 tools** (`execute_sql`, `search_objects`, descriptions 112 and 401 chars); `DELETE` session → 200 then reuse → 404; bogus session → 404; `GET /mcp` no session → 400; unknown path → 404 |
+| C | B + forged headers | `Host: evil.example:39401` → **403 Invalid Host header** on `/mcp` and `/health` (even from a loopback socket); `Origin: https://evil.example` → **403 Invalid Origin header** on initialize and on `tools/list` with a valid session; `Origin: null` → **403**; `Origin: http://localhost:39401` → 200; `OPTIONS /mcp` with foreign Origin → 400, **no `Access-Control-*` header** on any response |
+| D | `--http --token s3cr3t-tok --port 39402` | no token → **401 Unauthorized**; wrong token → 401; right token → 200; `/health` without token → `{status:"ok"}`, with token → `{status:"ok", sessions:0}`, with a Basic-scheme header → still `{status:"ok"}`; valid token + evil Origin → 403; valid token + evil Host → 403 |
+| E | `--http --host 0.0.0.0 --port 39403` (no token) | exits 1 before listening: "Refusing to bind 0.0.0.0 without --token…"; `ss` empty |
+| F | `--http --host 0.0.0.0 --token … --port 39404` | `ss` → `0.0.0.0:39404`; request to the LAN IP with `Host: <lan-ip>:39404`, no token → 401, with token → 200; evil Host → 403; evil Origin → 403; `Origin: http://<lan-ip>:39404` → 200; `Host: 127.0.0.1:39404` → 200; LAN `/health` no token → `{status:"ok"}` |
+| G | config with `role` + `session_vars`, `--http` | exits 1: "Refusing to start in HTTP mode: session_vars set on tenant (app.tenant_id)…" |
+
+**Where it comes from.**
+
+- `dist/args.js`: `--stdio` is the default; `--http` opts in; defaults `DEFAULT_HOST = "127.0.0.1"`, `DEFAULT_PORT = 7803`; `--host`, `--port`, `--token`, `--token-file` or env `POSTGRES_MCP_HOST` / `POSTGRES_MCP_PORT` / `POSTGRES_MCP_TOKEN`.
+- `dist/http.js` `startHttpServer`: `allowedHosts = [...reachableHostPorts(host, port), localhost:<port>, 127.0.0.1:<port>, [::1]:<port>]` (a wildcard bind enumerates the machine's non-internal interfaces and hostname); `allowedOrigins` = `http://` and `https://` of each allowed host; `isLoopbackHost` + `if (!isLoopback && !options.token) throw new Error("Refusing to bind … without --token")`; `isAuthorized` hashes both sides with sha256 and uses `timingSafeEqual`; the request handler checks `isAllowedHost` first, before `/health` and before `/mcp`; `/health` answers `{status:"ok"}` for anyone and adds `sessions` only when authorized; unknown path → 404; unknown session id → 404; non-POST without session → 400; non-initialize POST without session → 400; 4 MiB body cap (`readCappedBody`, 413); 256 session cap (503); 30-minute idle sweep; `StreamableHTTPServerTransport({ sessionIdGenerator: () => randomUUID(), enableDnsRebindingProtection: true, allowedHosts, allowedOrigins })`; no `Access-Control-*` header is set; `close()` drains with a 2 s deadline.
+- `dist/index.js`: `assertHttpSafe(config)` refuses `--http` when any source has `role` or `session_vars` (RLS tenant pinning); in HTTP mode uncaught exceptions and rejections are logged without exiting; SIGTERM/SIGINT drain transport → pools → audit log with an 8 s hard backstop.
+- No SECURITY.md (repo 404); no public tracker to file against.
+
+**Notes.**
+
+- (1) Verdict: clean (probed). The classic holes are closed: default loopback bind, Host allow-list on every path, Origin allow-list on `/mcp`, token mandatory for any non-loopback bind, no CORS reflection, fail-closed startup on misconfiguration (`0.0.0.0` without token, `session_vars` under HTTP).
+- (2) Observations, not findings: `initialize` reports `serverInfo.version: "1.0.0"` while the package is 0.4.1 (`dist/server.js` L12 hardcodes it); `/health` does not evaluate Origin (only Host) and answers `{status:"ok"}` cross-origin when no token is set, which is a liveness field only; `OPTIONS /mcp` falls through to a 400 JSON-RPC error instead of 405; a token set without `--host` is still checked on loopback (defense in depth); the npm `repository` URL points at `github.com/Passionfroot/postgres-mcp`, which is 404 publicly.
+- (3) Upstream state: MIT, 2 maintainers, repo not public → no tracker, nothing filed.
+- (4) Not exercised: any real SQL (`search_objects`/`execute_sql` return a connection error with the dummy DSN), Prisma schema mode, SSH tunnel, audit log, `--token-file`, session cap / 4 MiB cap, Windows/macOS, earlier versions.
+
+**Verdict: clean (probed).** Opt-in Streamable HTTP, loopback by default; Host allow-list ahead of `/health` and `/mcp`; Origin allow-list; non-loopback bind refused without a token and still Host+Origin guarded with one; `session_vars` refused in HTTP mode.
+
+**Evidence.** `findings/passionfroot-postgres-mcp.transport.txt`; probe `tmp/c329/probe.py`; output `tmp/c329/probe_out.txt`; static copy `tmp/c329/scan/2023b88626/package/`; installed copy `/tmp/c329/app/node_modules/@passionfroot/postgres-mcp/`.
