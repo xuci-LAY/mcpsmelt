@@ -1,0 +1,130 @@
+paperclipai-mcp-server 2026.1221.0 — transport surface probe (2026-12-29, VM linux x86_64, node v24.24.0)
+======================================================================================================
+
+Package
+-------
+npm @paperclipai/mcp-server@2026.1221.0 (latest), MIT, 67,024 downloads last week (2026-12-22..28)
+3,421 versions, created 2026-04-07T13:37:53Z, latest published 2026-12-22T00:26:48Z
+tarball https://registry.npmjs.org/@paperclipai/mcp-server/-/mcp-server-2026.1221.0.tgz
+  19,047 B tarball, sha256 1a3ef26862eef19e4da9f2fd89971b481aa7e5865e0139eba39cfdda26ad3eb2,
+  shasum ad503ca023c534ea8ae0fadefd731e28b2c645a7, 98,640 B unpacked, 31 files
+  (dist/*.js + *.d.ts + *.map, LICENSE, README.md, package.json)
+maintainers dotta, devinfoley; repository git+https://github.com/paperclipai/paperclip.git (directory packages/mcp-server)
+GitHub paperclipai/paperclip: 125,152 stars, 20,857 forks, MIT, not archived, Issues enabled (6,742 open),
+  created 2026-03-02T15:01:51Z, pushed 2026-12-29T14:03:46Z
+  SECURITY.md present (322 B): "Please report security vulnerabilities through GitHub's Security Advisory feature ...
+  Do not open public issues for security vulnerabilities."
+bin: paperclip-mcp-server -> ./dist/stdio.js (ESM, "type": "module"); engines node >=24.11.0
+deps: @modelcontextprotocol/sdk ^1.32.0 (installed 1.32.3), @paperclipai/shared 2026.1221.0 (1,973 files, 15 MB),
+  zod ^4.6.6; npm install --omit=dev --legacy-peer-deps -> 96 top-level node_modules entries, 53,124,327 B
+
+Static (dist/ as published)
+---------------------------
+Transport: dist/index.js imports { McpServer } from @modelcontextprotocol/sdk/server/mcp.js and
+  { StdioServerTransport } from @modelcontextprotocol/sdk/server/stdio.js only; runServer() does
+  server.connect(new StdioServerTransport()). serverInfo = { name: "paperclip", version: "0.1.0" }
+  (version hard-coded; package.json is 2026.1221.0). capabilities: { tools: {} }.
+Whole-package grep (dist/*.js) for StreamableHTTPServerTransport|SSEServerTransport|createMcpHandler|.listen(|
+  0.0.0.0|allowedOrigins|allowedHosts|cors|express -> no hits; hits only StdioServerTransport (index.js:2,24)
+  and fetch( in client.js:76 and tools.js:31 (outbound HTTP client calls).
+Config (dist/config.js): readConfigFromEnv requires non-empty PAPERCLIP_API_URL (else throw
+  "Missing PAPERCLIP_API_URL") and PAPERCLIP_API_KEY (else throw "Missing PAPERCLIP_API_KEY"); optional
+  PAPERCLIP_COMPANY_ID, PAPERCLIP_AGENT_ID, PAPERCLIP_RUN_ID; normalizeApiUrl strips trailing "/" and
+  appends "/api" unless already ending in "/api".
+Startup (dist/stdio.js): runServer().catch(error => console.error("Failed to start Paperclip MCP server:", error)
+  + process.exit(1)).
+HTTP client (dist/client.js): requestJson builds new URL(path.slice(1), apiUrl + "/"); headers
+  Authorization: "Bearer " + apiKey, Accept: application/json, Content-Type: application/json when body,
+  X-Paperclip-Run-Id on non-GET/HEAD when config.runId set; non-2xx -> PaperclipApiError(status, method,
+  path, body, message from body.error or "<METHOD> <path> failed with <status>").
+Formatting (dist/format.js): formatTextResponse and formatErrorResponse both return
+  content: [{type: "text", text}] — errors never set isError: true.
+Tools (dist/tools.js): 44 makeTool(...) definitions (grep -o 'makeTool("' = 44):
+  connections_search, connection_request, paperclipMe, paperclipInboxLite, paperclipListAgents,
+  paperclipListSkills, paperclipGetAgent, paperclipListIssues, paperclipGetIssue, paperclipGetHeartbeatContext,
+  paperclipListComments, paperclipGetComment, paperclipListIssueApprovals, paperclipListDocuments,
+  paperclipGetDocument, paperclipListDocumentRevisions, paperclipListProjects, paperclipGetProject,
+  paperclipGetIssueWorkspaceRuntime, paperclipControlIssueWorkspaceServices, paperclipWaitForIssueWorkspaceService,
+  paperclipListGoals, paperclipGetGoal, paperclipListApprovals, paperclipCreateApproval, paperclipGetApproval,
+  paperclipGetApprovalIssues, paperclipListApprovalComments, paperclipCreateIssue, paperclipUpdateIssue,
+  paperclipCheckoutIssue, paperclipReleaseIssue, paperclipAddComment, paperclipSuggestTasks,
+  paperclipAskUserQuestions, paperclipRequestConfirmation, paperclipRequestCheckboxConfirmation,
+  paperclipUpsertIssueDocument, paperclipRestoreIssueDocumentRevision, paperclipLinkIssueApproval,
+  paperclipUnlinkIssueApproval, paperclipApprovalDecision, paperclipAddApprovalComment, paperclipApiRequest
+  callRuntimeConnectionTool(endpointEnv, body): endpoint = process.env[endpointEnv]?.trim(), token =
+  process.env.PAPERCLIP_RUNTIME_TOOLS_TOKEN?.trim(); if either missing throws "Connection intent tools are
+  available only inside an active Paperclip heartbeat run"; otherwise POST endpoint with Bearer token.
+  paperclipApiRequest: rejects path not starting with "/" or containing ".." ("path must start with / and be
+  relative to /api, and must not contain '..'"), then client.requestJson(method, path, {body}).
+Packaging: dist/tools.test.js (15,265 B, dummy apiKey "token-123") plus .d.ts/.map are shipped in the tarball;
+  not imported at runtime. @paperclipai/shared grep for HTTP transport keywords hits only helper/schema files
+  (network-bind.js, loopback-bind.js, worktree-port-registry.js, validators/issue.js) not imported by this package.
+
+Dynamic (node v24.24.0; tmp/c309_mock_upstream.py on 127.0.0.1:7999 logging requests; tmp/c309_stdio_probe.py)
+-------------------------------------------------------------------------------------------------------------
+mock upstream log (log 1):
+{"t": "22:04:57", "method": "GET", "path": "/api/agents/me", "auth": "Bearer fake-paperclip-key", "runid": null, "ctype": null, "body": ""}
+{"t": "22:04:57", "method": "GET", "path": "/api/companies/11111111-1111-4111-8111-111111111111/issues", "auth": "Bearer fake-paperclip-key", "runid": null, "ctype": null, "body": ""}
+{"t": "22:04:57", "method": "GET", "path": "/api/issues/PAP-1", "auth": "Bearer fake-paperclip-key", "runid": null, "ctype": null, "body": ""}
+{"t": "22:04:58", "method": "POST", "path": "/api/issues", "auth": "Bearer fake-paperclip-key", "runid": "run-abc-123", "ctype": "application/json", "body": "{\"title\":\"x\",\"fail-forbidden\":\"1\"}"}
+{"t": "22:04:58", "method": "GET", "path": "/api/agents/me", "auth": "Bearer fake-paperclip-key", "runid": null, "ctype": null, "body": ""}
+
+mock upstream log (log 2, %2e%2e probe):
+{"t": "22:05:33", "method": "GET", "path": "/admin", "auth": "Bearer fake-paperclip-key", "runid": null, "ctype": null, "body": ""}
+{"t": "22:05:33", "method": "GET", "path": "/api/%2e%2e%2e/adminz", "auth": "Bearer fake-paperclip-key", "runid": null, "ctype": null, "body": ""}
+{"t": "22:05:33", "method": "GET", "path": "/x/y", "auth": "Bearer fake-paperclip-key", "runid": null, "ctype": null, "body": ""}
+
+stdio probe output:
+=== cold start: no env ===
+rc: 1 stdout: '' stderr: 'Failed to start Paperclip MCP server: Error: Missing PAPERCLIP_API_URL\n    at readConfigFromEnv (file:///tmp/c309/pc/package/dist/config.js:14:15)\n    at runServer (file:///tmp/c309/pc/package/dist/index.js:22:42)\n    at file:///tmp/c309/pc/package/dist/stdio.js:3:6\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at process.processTicksAndRejections (node:internal/process/ta'
+=== cold start: URL only, no API key ===
+rc: 1 stdout: '' stderr: 'Failed to start Paperclip MCP server: Error: Missing PAPERCLIP_API_KEY\n    at readConfigFromEnv (file:///tmp/c309/pc/package/dist/config.js:18:15)\n    at runServer (file:///tmp/c309/pc/package/dist/index.js:22:42)\n    at file:///tmp/c309/pc/package/dist/stdio.js:3:6\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at process.processTicksAndRejections (node:internal/process/ta'
+=== cold start: API key only, no URL ===
+rc: 1 stdout: '' stderr: 'Failed to start Paperclip MCP server: Error: Missing PAPERCLIP_API_URL\n    at readConfigFromEnv (file:///tmp/c309/pc/package/dist/config.js:14:15)\n    at runServer (file:///tmp/c309/pc/package/dist/index.js:22:42)\n    at file:///tmp/c309/pc/package/dist/stdio.js:3:6\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at process.processTicksAndRejections (node:internal/process/ta'
+=== env creds + mock upstream 127.0.0.1:7999 ===
+initialize: {'name': 'paperclip', 'version': '0.1.0'} 2025-06-18 caps: ['tools']
+req 2 tools/list: count=44
+  annotations present: 0
+  outputSchema present: 0
+  e.g. paperclipAddComment: null
+req 3 (tools/call paperclipMe): isError=None text='{\n  "id": "actor-1",\n  "type": "agent",\n  "name": "Mock Actor"\n}'
+req 4 (tools/call paperclipListIssues): isError=None text='{\n  "error": "GET /companies/11111111-1111-4111-8111-111111111111/issues failed with 401: Invalid API key",\n  "status": 401,\n  "method": "GET",\n  "path": "/companies/11111111-1111-4111-8111-111111111111/issues",\n  "body": {\n    "error": "Invalid API key"\n  }\n}'
+req 5 (tools/call paperclipGetIssue): isError=None text='{\n  "error": "GET /issues/PAP-1 failed with 401: Invalid API key",\n  "status": 401,\n  "method": "GET",\n  "path": "/issues/PAP-1",\n  "body": {\n    "error": "Invalid API key"\n  }\n}'
+req 6 (tools/call connections_search): isError=None text='{\n  "error": "Connection intent tools are available only inside an active Paperclip heartbeat run"\n}'
+req 7 (tools/call no_such_tool): isError=True text='MCP error -32602: Tool no_such_tool not found'
+req 8 (tools/call paperclipApiRequest): isError=None text='{\n  "error": "path must start with / and be relative to /api, and must not contain \'..\'"\n}'
+req 9 (tools/call paperclipApiRequest): isError=None text='{\n  "error": "POST /issues failed with 401: Invalid API key",\n  "status": 401,\n  "method": "POST",\n  "path": "/issues",\n  "body": {\n    "error": "Invalid API key"\n  }\n}'
+req 10 (tools/call paperclipGetIssue): isError=True text='MCP error -32602: Input validation error: Invalid arguments for tool paperclipGetIssue: Invalid input: expected string, received undefined at issueId'
+listening sockets owned by server pid/node: NONE
+exit rc: 0 stderr tail: ''
+
+=== URL trailing slash, no company/agent/run env ===
+initialize: {'name': 'paperclip', 'version': '0.1.0'} 2025-06-18 caps: ['tools']
+req 2 (tools/call paperclipListIssues): isError=None text='{\n  "error": "companyId is required because PAPERCLIP_COMPANY_ID is not set"\n}'
+req 3 (tools/call paperclipCheckoutIssue): isError=None text='{\n  "error": "agentId is required because PAPERCLIP_AGENT_ID is not set"\n}'
+req 4 (tools/call paperclipMe): isError=None text='{\n  "id": "actor-1",\n  "type": "agent",\n  "name": "Mock Actor"\n}'
+listening sockets owned by server pid/node: NONE
+exit rc: 0 stderr tail: ''
+
+
+Observations (not transport exposures, not counted as findings)
+---------------------------------------------------------------
+- 0 of 44 tools carry annotations (readOnlyHint / destructiveHint absent); 0 carry outputSchema.
+- API errors and in-process validation errors (zod parse caught by makeTool) return as normal result text
+  without isError: true; unknown tool name returns isError: true with "MCP error -32602: Tool <name> not found";
+  missing arguments return isError: true with "-32602 Input validation error: …".
+- serverInfo.version is hard-coded "0.1.0" while the npm package version is 2026.1221.0.
+- paperclipApiRequest checks the raw string for ".."; WHATWG URL normalizes percent-encoded dot segments, so
+  path "/%2e%2e/admin" is sent as GET /admin on the same configured host with the same Bearer header
+  (mock log 2). Same origin only; "//x/y" resolves to /x/y on the same host.
+- Tarball ships test file, .d.ts and source maps.
+- PAPERCLIP_API_URL accepts http:// (README example uses http://localhost:3100); plaintext only when the
+  operator points it at a non-TLS host.
+Not exercised: real Paperclip API success paths for write tools, real heartbeat-injected
+  PAPERCLIP_RUNTIME_TOOLS_* endpoints, real MCP clients, Windows/macOS, node 24.11–24.23.
+
+Verdict
+-------
+clean (probed) — stdio-only (StdioServerTransport; no HTTP/SSE/listen/CORS code), fails closed at startup
+without PAPERCLIP_API_URL and PAPERCLIP_API_KEY (exit 1), opens no listening socket, sends the API key only as
+Authorization: Bearer to the configured API base URL; runtime connection tools gated by env vars.

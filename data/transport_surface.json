@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 126,
+ "audited_servers": 127,
  "by_ledger_verdict": {
   "finding": 32,
   "by_design": 12,
-  "clean": 73,
+  "clean": 74,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -976,6 +976,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 69312
+  },
+  {
+   "server": "@paperclipai/mcp-server",
+   "ecosystem": "npm",
+   "version": "2026.1221.0",
+   "listen": "stdio only (`StdioServerTransport`); no HTTP/SSE/listen/CORS code in the published package; `ss` shows no listening socket while running",
+   "auth": "fails closed at startup: missing PAPERCLIP_API_URL or PAPERCLIP_API_KEY -> `Failed to start Paperclip MCP server: Error: Missing …`, exit 1; API key sent upstream only as `Authorization: Bearer <key>` to the configured API base URL (normalized with `/api` suffix)",
+   "host_origin_guard": "n/a — no network listener",
+   "cors": "n/a — stdio only",
+   "note": "clean (probed): Paperclip MCP server, thin wrapper over Paperclip REST API (npm; MIT; maintainers dotta, devinfoley; 3,421 versions, created 2026-04-07, published 2026-12-22; tarball 19,047 B, 31 files; deps @modelcontextprotocol/sdk ^1.32.0 (1.32.3) + @paperclipai/shared 2026.1221.0 + zod ^4; repo paperclipai/paperclip, 125,152 stars, 20,857 forks, SECURITY.md requires private GitHub advisories). Observed: no env -> exit 1 Missing PAPERCLIP_API_URL; URL only -> exit 1 Missing PAPERCLIP_API_KEY; stdio with fake key + mock upstream -> initialize ok (paperclip 0.1.0, protocol 2025-06-18), tools/list 44 (0 annotations, 0 outputSchema), paperclipMe -> GET /api/agents/me 200 with Bearer and pretty JSON result, paperclipListIssues -> upstream 401 returned as result text without isError and without crash, connections_search without runtime env -> result text error, unknown tool -> -32602 isError true, missing arg -> -32602 isError true, paperclipApiRequest ../admin rejected, POST /issues -> POST /api/issues with Bearer + X-Paperclip-Run-Id + application/json, URL trailing slash ok, missing companyId/agentId -> result text error, no listening socket, exit 0 on stdin close, stderr empty. Observations only: no readOnlyHint/destructiveHint, API errors lack isError: true, serverInfo version hard-coded 0.1.0, tarball ships tools.test.js + maps, paperclipApiRequest path /%2e%2e/<p> normalized by WHATWG URL to same host one level above /api. Not exercised: real API write success paths, real runtime-tools endpoints, real MCP clients, Windows/macOS",
+   "evidence": "findings/paperclipai-mcp-server.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 67024
   },
   {
    "server": "@drawio/mcp",
