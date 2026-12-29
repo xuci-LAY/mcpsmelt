@@ -1,9 +1,9 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 129,
+ "audited_servers": 130,
  "by_ledger_verdict": {
   "finding": 32,
-  "by_design": 12,
+  "by_design": 13,
   "clean": 76,
   "needs_credentials": 8,
   "timeout": 1
@@ -616,6 +616,20 @@
    "ledger_verdict": "by_design",
    "ledger_severity": null,
    "weekly_downloads": 1251
+  },
+  {
+   "server": "@mcp-abap-adt/sse",
+   "ecosystem": "npm",
+   "version": "26.5.14",
+   "listen": "HTTP+SSE only; default `--sse-host` 127.0.0.1, `--sse-port` 3001; `--sse-port=7391` listened on 127.0.0.1:7391 only; `--sse-host 0.0.0.0` starts silently without the DNS guard and binds 0.0.0.0; refuses to start without --system-type",
+   "auth": "no MCP client authentication (SECURITY.md: whoever can reach it is served); every SSE GET must carry x-sap-* headers (x-sap-url + x-sap-jwt-token or x-sap-login/x-sap-password; else 400); the SSE server holds no operator SAP credential",
+   "host_origin_guard": "opt-in: --sse-enable-dns-protection with --sse-allowed-hosts and/or --sse-allowed-origins; off by default (Host evil.example / Origin evil.example → 200 SSE when off); on: exact Host match with port (evil → 403 Invalid Host header), Origin checked when present (evil and null → 403 Invalid Origin header); half-configured guard exits 1",
+   "cors": "none: no Access-Control-Allow-Origin headers; OPTIONS /sse → 200 Allow: GET, HEAD and OPTIONS /messages → 200 Allow: POST only",
+   "note": "not a finding (by design): 302-tool SAP ABAP ADT server over HTTP+SSE (npm; license field AGPL-3.0-only, repo root Apache-2.0; 48 versions, published 2026-12-10; tarball 20,260 B, sha256 a404ad1f…, 16 files; bin mcp-abap-adt-sse → bin/mcp-abap-adt-sse.js, node >= 22; deps @mcp-abap-adt/{lib,server-runtime,script-runs,responsible-rules,background-runs-memory} ^26.5.14 → 196 packages, 108 MB; repo fr0ster/mcp-abap-adt, 119 stars, 32 forks, 10 open issues, SECURITY.md at root documenting no client auth plus opt-in Host/Origin allowlists). Observed: default instance 127.0.0.1:7391; GET /mcp/health 200 anonymous {status ok, version 26.5.14, transport sse, activeSessions} and outside the guard; GET /sse without x-sap-* → 400; x-mcp-destination → 400; GET /sse with x-sap-* → 200 text/event-stream endpoint /messages?sessionId=<uuid>, also with evil Host/Origin when guard off; POST /messages unknown/no session → 400 Invalid session; no CORS headers; OPTIONS as above; malformed JSON → 400 Express default error page with SyntaxError stack; MCP session: initialize 202 → protocolVersion 2025-03-26 serverInfo mcp-abap-adt-sse 26.5.14, tools/list 302 tools with 0 annotations, unknown tool isError -32602, GetPackageContents {} validation isError, GetPackageContents {package_name} → 2 GETs to caller x-sap-url (/sap/bc/adt/core/discovery, /sap/bc/adt/discovery; Basic auth), mock 404 → isError true {}, POST on session with another x-sap-url still routed by sessionId, x-session-id header accepted; guard on: allowed host/alias/origin → 200, evil Host → 403, Host without port → 403, evil Origin / null → 403, POST evil Host/origin → 403, health still 200 evil Host; origins-only guard: Host evil → 200, Origin evil → 403; guard refusals exit 1; --sse-host 0.0.0.0 guard off → 0.0.0.0:7393, LAN health 200, evil Host/Origin SSE 200; no --system-type → exit 1. Not exercised: real SAP systems/credentials, TLS flags, state-idle/conf, real browser, Windows/macOS, sibling binaries",
+   "evidence": "findings/mcp-abap-adt-sse.transport.txt",
+   "ledger_verdict": "by_design",
+   "ledger_severity": null,
+   "weekly_downloads": 394
   },
   {
    "server": "@playwright/mcp",

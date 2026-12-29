@@ -1,0 +1,161 @@
+mcp-abap-adt-sse (@mcp-abap-adt/sse) 26.5.14 — transport surface probe (2026-12-29, VM linux x86_64, node v24.24.0)
+=====================================================================================================================
+
+Package
+-------
+npm @mcp-abap-adt/sse@26.5.14 (latest), license field AGPL-3.0-only, 394 downloads last week (2026-12-22..28)
+48 versions, latest published 2026-12-10T14:54:35.839Z
+tarball https://registry.npmjs.org/@mcp-abap-adt/sse/-/sse-26.5.14.tgz
+  20,260 B tarball, sha256 a404ad1f40d208b891af597f91f2d40a49bfb716a937f126fb8cc937ee2f05a0,
+  shasum f20f2ad8633805e99d0bdc6eb7a35b38f902a7a3, 58,120 B unpacked, 16 files (tar tzf)
+bin mcp-abap-adt-sse -> bin/mcp-abap-adt-sse.js (#!/usr/bin/env node)
+engines: node >=22.0.0, npm >=9.0.0
+deps: @mcp-abap-adt/background-runs-memory ^26.5.14, @mcp-abap-adt/lib ^26.5.14,
+  @mcp-abap-adt/script-runs ^26.5.14, @mcp-abap-adt/server-runtime ^26.5.14,
+  @mcp-abap-adt/responsible-rules ^26.5.14
+repository https://github.com/fr0ster/mcp-abap-adt
+GitHub fr0ster/mcp-abap-adt: 119 stars, 32 forks, Apache-2.0 (repo root), not archived, 10 open issues,
+  pushed 2026-12-29, default branch main
+  SECURITY.md present at repo root (11,485 B):
+    "The server does not authenticate its MCP clients. It has no user list, API key or client login of its own.
+     Whoever can reach it is served: ... HTTP / SSE: anyone who can open a connection to the port. Each request is
+     served with the SAP credentials that request carries (x-sap-* headers) ...
+     Access is therefore controlled where the server is reached: Bind address. The default is 127.0.0.1 ...
+     Host and Origin allowlists with DNS-rebinding protection: --http-enable-dns-protection with ... --sse-* ...
+     A firewall, a reverse proxy with authentication, or a private network, chosen by the deployer."
+  install: npm install --omit=dev --legacy-peer-deps @mcp-abap-adt/sse@26.5.14 -> 196 packages, node_modules 108M
+  (the repo's other binaries - @mcp-abap-adt/http, compact-*, stdio mcp-abap-adt - not exercised here;
+   ledger already has @mcp-abap-adt/compact-http-ro as needs credentials)
+
+Startup refusals (stderr, exit 1, before listening)
+----------------------------------------------------
+[G] no --system-type:
+[MCP] The SAP system type is required — set --system-type, SAP_SYSTEM_TYPE (the environment) or system-type (YAML) to onprem, cloud or legacy; the server did not start
+
+[D] --sse-allowed-hosts=127.0.0.1:7395 --system-type=onprem (no --sse-enable-dns-protection):
+[MCP] --sse-allowed-hosts without --sse-enable-dns-protection: DNS-rebinding protection checks the hosts and origins only when it is enabled — add --sse-enable-dns-protection, or drop them
+
+[D] --sse-enable-dns-protection --system-type=onprem (no list):
+[MCP] --sse-enable-dns-protection without --sse-allowed-hosts or --sse-allowed-origins: DNS-rebinding protection has nothing to check against — state the hosts or origins to accept
+
+Instance A — default: mcp-abap-adt-sse --sse-port=7391 --system-type=onprem (no DNS-protection flags)
+---------------------------------------------------------------------------------------------------
+ss: LISTEN 0 511 127.0.0.1:7391 0.0.0.0:* users:(("MainThread",pid=1206,fd=22))
+stderr:
+[MCP] Access restrictions: none
+[SseServer] Routes registered on external app
+[SseServer] SSE endpoint: /sse
+[SseServer] POST endpoint: /messages
+[SseServer] Server started on 127.0.0.1:7391
+[SseServer] SSE endpoint: http://127.0.0.1:7391/sse
+[SseServer] POST endpoint: http://127.0.0.1:7391/messages
+
+probe tmp/c312_probe.py 7391 A (raw HTTP over 127.0.0.1:7391):
+[A] 01 GET /mcp/health anonymous: HTTP/1.1 200 OK | {'content-type': 'application/json; charset=utf-8', 'content-length': '84'} | {"status":"ok","uptime":19,"version":"26.5.14","transport":"sse","activeSessions":0}
+[A] 02 GET /sse no cred headers: HTTP/1.1 400 Bad Request | {'content-type': 'text/html; charset=utf-8', 'content-length': '138'} | this server takes credentials only from the request's headers: send x-sap-url with x-sap-jwt-token, or with x-sap-login and x-sap-password
+[A] 03 GET /sse evil Host no creds: HTTP/1.1 400 Bad Request | {'content-type': 'text/html; charset=utf-8', 'content-length': '138'} | this server takes credentials only from the request's headers: send x-sap-url with x-sap-jwt-token, or with x-sap-login and x-sap-password
+[A] 04 GET /sse x-mcp-destination only: HTTP/1.1 400 Bad Request | {'content-type': 'text/html; charset=utf-8', 'content-length': '74'} | destinations are served only by mcp-abap-adt (stdio); send x-sap-* headers
+[A] 05 GET /sse with x-sap login headers, evil Host (no dns-prot): HTTP/1.1 200 OK | {'content-type': 'text/event-stream', 'transfer-encoding': 'chunked'} | 50\r\nevent: endpoint\ndata: /messages?sessionId=17174251-660f-4ade-8ee6-d5bd01832ca3\n\n\r\n
+[A] 06 GET /sse with x-sap login headers, Origin http://evil.example: HTTP/1.1 200 OK | {'content-type': 'text/event-stream', 'transfer-encoding': 'chunked'} | 50\r\nevent: endpoint\ndata: /messages?sessionId=088b173c-6471-4099-9d35-7c4741f2363d\n\n\r\n
+[A] 07 POST /messages bad session: HTTP/1.1 400 Bad Request | {'transfer-encoding': 'chunked'} | f\r\nInvalid session\r\n0\r\n\r\n
+[A] 08 POST /messages no session: HTTP/1.1 400 Bad Request | {'transfer-encoding': 'chunked'} | f\r\nInvalid session\r\n0\r\n\r\n
+[A] 09 POST /messages x-mcp-destination: HTTP/1.1 400 Bad Request | {'content-type': 'text/html; charset=utf-8', 'content-length': '74'} | destinations are served only by mcp-abap-adt (stdio); send x-sap-* headers
+[A] 10 OPTIONS /sse: HTTP/1.1 200 OK | {'allow': 'GET, HEAD', 'content-length': '9', 'content-type': 'text/plain'} | GET, HEAD
+[A] 11 OPTIONS /messages: HTTP/1.1 200 OK | {'allow': 'POST', 'content-length': '4', 'content-type': 'text/plain'} | POST
+[A] 12 GET unknown path: HTTP/1.1 404 Not Found | {'content-type': 'text/html; charset=utf-8', 'content-length': '143'} | <!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot GET /nope</pre>\n</body>\n</html>\n
+[A] 13 GET /sse/%2e%2e/mcp/health: HTTP/1.1 404 Not Found | {'content-type': 'text/html; charset=utf-8', 'content-length': '156'} | <!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot GET /sse/../mcp/health</pre>\n</body>\n</html>\n
+[A] 14 GET /MCP/HEALTH upper: HTTP/1.1 200 OK | {'content-type': 'application/json; charset=utf-8', 'content-length': '84'} | {"status":"ok","uptime":24,"version":"26.5.14","transport":"sse","activeSessions":0}
+[A] 15 GET /sse/ trailing slash: HTTP/1.1 400 Bad Request | {'content-type': 'text/html; charset=utf-8', 'content-length': '138'} | this server takes credentials only from the request's headers: send x-sap-url with x-sap-jwt-token, or with x-sap-login and x-sap-password
+[A] 16 POST /messages bad json with session: HTTP/1.1 400 Bad Request | {'content-type': 'text/html; charset=utf-8', 'content-length': '1033'} | <!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Error</title>\n</head>\n<body>\n<pre>SyntaxError: Expected property name or &#39;}&#39; in JSON at position 1 (line 1 column 2)<br> &nbsp; &nbsp;at JSON.parse (&lt;an
+[A] 17 GET /sse with creds, huge cookie? skip: HTTP/1.1 200 OK | {'content-type': 'application/json; charset=utf-8', 'content-length': '84'} | 
+[A] 18 POST /sse (wrong method): HTTP/1.1 404 Not Found | {'content-type': 'text/html; charset=utf-8', 'content-length': '143'} | <!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot POST /sse</pre>\n</body>\n</html>\n
+[A] 19 GET /messages: HTTP/1.1 404 Not Found | {'content-type': 'text/html; charset=utf-8', 'content-length': '147'} | <!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot GET /messages</pre>\n</body>\n</html>\n
+
+Instance B — DNS guard on: --sse-port=7392 --system-type=onprem --sse-enable-dns-protection --sse-allowed-hosts=127.0.0.1:7392,good.internal:7392 --sse-allowed-origins=http://allowed.example
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ss: LISTEN 0 511 127.0.0.1:7392 0.0.0.0:* users:(("MainThread",pid=1277,fd=22))
+probe tmp/c312_probe_b.py 7392 B:
+[B] B01 GET /mcp/health evil Host: HTTP/1.1 200 OK | {'content-type': 'application/json; charset=utf-8'} | {"status":"ok","uptime":14,"version":"26.5.14","transport":"sse","activeSessions":0}
+[B] B02 GET /sse good Host no creds: HTTP/1.1 400 Bad Request | {'content-type': 'text/html; charset=utf-8'} | this server takes credentials only from the request's headers: send x-sap-url with x-sap-jwt-token, or with x-sap-login and x-sap-password
+[B] B03 GET /sse good Host + creds: HTTP/1.1 200 OK | {'content-type': 'text/event-stream'} | 50\r\nevent: endpoint\ndata: /messages?sessionId=c2e46208-0b3a-4402-b058-66aed36ecba5\n\n\r\n
+[B] B04 GET /sse evil Host + creds: HTTP/1.1 403 Forbidden | {'content-type': 'application/json; charset=utf-8'} | {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host header: evil.example"},"id":null}
+[B] B05 GET /sse allowed host alias good.internal:7392 + creds: HTTP/1.1 200 OK | {'content-type': 'text/event-stream'} | 50\r\nevent: endpoint\ndata: /messages?sessionId=f55c93b0-75c6-4260-9d69-4e70289ca11f\n\n\r\n
+[B] B06 GET /sse good Host no port: HTTP/1.1 403 Forbidden | {'content-type': 'application/json; charset=utf-8'} | {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host header: 127.0.0.1"},"id":null}
+[B] B07 GET /sse good Host + Origin evil: HTTP/1.1 403 Forbidden | {'content-type': 'application/json; charset=utf-8'} | {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Origin header: http://evil.example"},"id":null}
+[B] B08 GET /sse good Host + Origin null: HTTP/1.1 403 Forbidden | {'content-type': 'application/json; charset=utf-8'} | {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Origin header: null"},"id":null}
+[B] B09 GET /sse good Host + Origin allowed: HTTP/1.1 200 OK | {'content-type': 'text/event-stream'} | 50\r\nevent: endpoint\ndata: /messages?sessionId=f8f034cc-4070-49b3-8007-6de603bc85c7\n\n\r\n
+[B] B10 GET /sse good Host no Origin: HTTP/1.1 200 OK | {'content-type': 'text/event-stream'} | 50\r\nevent: endpoint\ndata: /messages?sessionId=0bfd92d5-a6a6-407c-8493-0ea3ef7f94fe\n\n\r\n
+[B] B11 POST /messages evil Host bad session: HTTP/1.1 403 Forbidden | {'content-type': 'application/json; charset=utf-8'} | {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host header: evil.example"},"id":null}
+[B] B12 POST /messages good Host evil Origin bad session: HTTP/1.1 403 Forbidden | {'content-type': 'application/json; charset=utf-8'} | {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Origin header: http://evil.example"},"id":null}
+[B] B13 POST /messages good Host bad session: HTTP/1.1 400 Bad Request | {} | f\r\nInvalid session\r\n0\r\n\r\n
+[B] B14 GET /sse evil Host no creds: HTTP/1.1 403 Forbidden | {'content-type': 'application/json; charset=utf-8'} | {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host header: evil.example"},"id":null}
+[B] B15 GET /mcp/health good: HTTP/1.1 200 OK | {'content-type': 'application/json; charset=utf-8'} | {"status":"ok","uptime":22,"version":"26.5.14","transport":"sse","activeSessions":0}
+
+Instance A — MCP session: SSE GET /sse (x-sap-url http://127.0.0.1:7998, x-sap-login DUMMY, x-sap-password dummy), POSTs to /messages?sessionId=...
+-----------------------------------------------------------------------------------------------------------------------------------------------
+tmp/c312_session.py 7391 tmp/c312_session_A.txt:
+SSE endpoint line: HTTP/1.1 200 OK | X-Powered-By: Express | Content-Type: text/event-stream | Cache-Control: no-cache, no-transform | Connection: keep-alive | Date: Tue, 29 Dec 2026 15:34:49 GMT | Transfer-Encoding: chunked
+sessionId: ee5df741-6a12-49c7-ac38-f64ccd16c27a
+POST initialize -> 202 Accepted
+SSE after initialize:  data: /messages?sessionId=ee5df741-6a12-49c7-ac38-f64ccd16c27a    f4  event: message data: {"result":{"protocolVersion":"2025-03-26","capabilities":{"tools":{"listChanged":true},"completions":{},"prompts":{"listChanged":true}},"serverInfo":{"name":"mcp-abap-adt-sse","version":"26.5.14"}},"jsonrpc":"2.0","id":1}    
+POST initialized -> 202 Accepted
+POST tools/list -> 202 Accepted
+tools/list count: 302
+first 25 tools: GetPackageContents, GetInclude, GetIncludesList, GetMainPrograms, GetTypeGroup, GetEnhancements, GetEnhancementSpot, GetEnhancementImpl, GetTransport, ListTransports, ReadTransportObjects, ReadTransportActionLog, GetStructuresList, GetObjectVersions, GetObjectDraft, GetObjectVersionSource, GetObjectVersionDiff, ListFunctionGroupIncludes, ListFunctionModules, GetTableSettings, GetTextElements, GetFunctionInclude, GetServiceBindingPreviewUrl, GetTypeInfo, GetTransaction
+tools with annotations: 0
+readOnlyHint true: 0, destructiveHint true: 0
+POST tools/call unknown -> 202 Accepted
+unknown tool response: 
+ a0
+ event: message data: {"result":{"content":[{"type":"text","text":"MCP error -32602: Tool no_such_tool_xyz not found"}],"isError":true},"jsonrpc":"2.0","id":3}
+POST tools/call GetSystems -> 202 Accepted
+POST ping with other x-sap -> 202 Accepted
+POST /messages with x-session-id header -> 202 Accepted
+POST /messages no session -> 400 Invalid session
+
+(tmp/c312_toolcall.py 7391 GetPackageContents '{}' : Input validation error: Invalid arguments for tool GetPackageContents: Package name is required at package_name)
+
+tmp/c312_toolcall.py 7391 GetPackageContents '{"package_name":"ZPROBE"}' -> mock SAP (127.0.0.1:7998) received:
+{"method": "GET", "path": "/sap/bc/adt/core/discovery", "headers": {"Accept": "application/atomsvc+xml", "sap-adt-saplb": "fetch", "Authorization": "Basic RFVNTVk6ZHVtbXk=", "sap-adt-connection-id": "0a1fc111-d3a0-4657-a281-82710f44be73", "x-csrf-token": "fetch", "User-Agent": "axios/1.23.0", "Accept-Encoding": "gzip, compress, deflate, br", "Host": "127.0.0.1:7998", "Connection": "keep-alive"}, "body_len": 0, "body": ""}
+{"method": "GET", "path": "/sap/bc/adt/discovery", "headers": {"Accept": "application/atomsvc+xml", "sap-adt-saplb": "fetch", "Authorization": "Basic RFVNTVk6ZHVtbXk=", "sap-adt-connection-id": "0a1fc111-d3a0-4657-a281-82710f44be73", "x-csrf-token": "fetch", "User-Agent": "axios/1.23.0", "Accept-Encoding": "gzip, compress, deflate, br", "Host": "127.0.0.1:7998", "Connection": "keep-alive"}, "body_len": 0, "body": ""}
+
+tmp/c312_tool_out.txt:
+session d6807555-0606-46a5-a8f3-b37ae560147b
+initialize -> (202, 'Accepted')
+call GetPackageContents {"package_name":"ZPROBE"} -> (202, 'Accepted')
+RESPONSE GetPackageContents:  72 event: message data: {"result":{"content":[{"type":"text","text":"{}"}],"isError":true},"jsonrpc":"2.0","id":10}
+
+Instance E — all interfaces, guard off: mcp-abap-adt-sse --sse-host 0.0.0.0 --sse-port=7393 --system-type=onprem
+----------------------------------------------------------------------------------------------------------
+stderr: same 7 start lines, "Server started on 0.0.0.0:7393"; no warning about a non-loopback bind or a disabled guard
+ss: LISTEN 0 511 0.0.0.0:7393 0.0.0.0:* users:(("MainThread",pid=1559,fd=22))
+from the VM LAN address (169.254.x.x:7393):
+  GET /mcp/health -> HTTP/1.1 200 OK | {"status":"ok","uptime":3,"version":"26.5.14","transport":"sse","activeSessions":0}
+  GET /sse (no creds) -> HTTP/1.1 400 Bad Request | this server takes credentials only from the request's headers: send x-sap-url with x-sap-jwt-token, or with x-sap-login and x-sap-password
+  GET /sse with x-sap-* + Host: evil.example + Origin: http://evil.example -> HTTP/1.1 200 OK | event: endpoint /messages?sessionId=c700637b-8ee1-4d93-9a5e-723a5ec671e5
+
+Instance F — origins-only guard: --sse-port=7396 --system-type=onprem --sse-enable-dns-protection --sse-allowed-origins=http://allowed.example
+-----------------------------------------------------------------------------------------------------------------------------------------
+ss: LISTEN 0 511 127.0.0.1:7396
+  GET /sse Host: evil.example + x-sap-* -> 200 OK | event: endpoint /messages?sessionId=8de214ee-a516-4dc8-afac-0d9c38830366
+  GET /sse Host: evil.example + Origin: http://evil.example + x-sap-* -> 403 Forbidden | {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Origin header: http://evil.example"},"id":null}
+  GET /sse Host: 127.0.0.1:7396 + Origin: http://allowed.example + x-sap-* -> 200 OK | event: endpoint /messages?sessionId=d032c106-8617-48ba-9256-9999e6cbf621
+  POST /messages?sessionId=nope Host: evil.example -> 400 Bad Request | Invalid session
+
+Cleanup
+-------
+ports 7391, 7392, 7393, 7396 (node) and 7998 (mock) killed; ss back to 19 listeners.
+
+Reading
+-------
+- Default (A, E): loopback 127.0.0.1 by default; Host/Origin unchecked (guard off by default, documented as opt-in);
+  any request without x-sap-* headers is 400; a request with any x-sap-* headers opens an SSE session; no CORS headers.
+- Guard on (B, F): Host exact (with port) when --sse-allowed-hosts given, Origin exact when --sse-allowed-origins given;
+  evil Host / evil Origin / Origin: null -> 403 JSON-RPC error before credential parsing; half-configured -> exit 1.
+- No MCP client authentication: documented in SECURITY.md ("Whoever can reach it is served") and each SSE connection
+  must bring its own SAP credentials; the SSE server holds no operator SAP credential. Upstream has SECURITY.md, and
+  the posture is the documented design -> not a finding (by design). Observations only: /mcp/health unguarded and reports
+  version + activeSessions; Express default error page with a SyntaxError stack on malformed JSON (400, 1,033 B);
+  302 tools carry no annotations; --sse-host 0.0.0.0 starts silently without the guard.
+- Not exercised: real SAP system and credential flows, TLS options (--tls-cert/--tls-key), --state-idle-minutes/--conf,
+  a real browser client, Windows/macOS, sibling binaries (@mcp-abap-adt/http, compact-*, stdio mcp-abap-adt).
