@@ -1,0 +1,28 @@
+# `@cognium/mcp-server` 1.2.2: stdio-only binary, 18 static-analysis tools, fail-closed path roots, 0 listeners (5,145/week)
+
+**Claim.** `@cognium/mcp-server` 1.2.2 (npm; MIT; **5,145 downloads** in the week of 2026-12-21 to 12-27, queried 2026-12-29; repo `cogniumhq/cognium-mcp`, monorepo directory `packages/mcp-server`, 1 star, last push 2026-12-28, 17 open issues, SECURITY.md present with private vulnerability reporting) is the MCP server for the Cognium static-analysis engine: deterministic SAST tools with taint tracking over tree-sitter (`circle-ir`). Its shipped binary (`cognium-mcp-server`) is stdio-only via `serveStdio` from `@modelcontextprotocol/server/stdio` — no HTTP/SSE, no port/host/transport flags. In a live run it opened no listener, answered `initialize` (`2025-06-18`), listed 18 tools with non-empty descriptions, rejected unknown tools with `-32602`, and refused every path until an allowed root was configured (then refused paths outside it). Clean (probed).
+
+**What we ran (2026-12-29, vm linux, node v22.24.0, proxies unset, `HOME=/tmp/c286/home`, cwd `/tmp/c286/wd`).**
+
+| check | observed |
+|---|---|
+| package | 160 files / 834,805 B unpacked; published 2026-12-27T19:18:18Z (first 0.1.0 on 2026-09-01, 50 versions); bins `cognium-mcp-server` and `mcp-server-cognium-dev` → `dist/bin.js`; engines node >=20.19.0; deps `zod ^4.6.7`, `yaml ^2.9.1`, `circle-ir 4.32.0`, `@cognium/code-facts 0.1.1`, `@modelcontextprotocol/core ^2.3.1`, `@modelcontextprotocol/server ^2.6.0` |
+| static transport (`dist/bin.js` 68 lines) | the entire bin: `import { serveStdio } from '@modelcontextprotocol/server/stdio'` then `serveStdio(() => buildServer({...}))`; no `.listen(`, no `0.0.0.0`, no `--transport`/`--port`, no `express`/`hono`/`fastify`, no `cors`/`allowedOrigins`, no argv parsing; `dist/index.js` (26 lines) is a side-effect-free library entry; `dist/server.js` (272 lines) also exports `createHandler()` (web-standard `Request` → `Response` handler) and `createServer()` so a *host* can mount the server over its own HTTP transport — not wired in the binary |
+| static network | grep over `dist/**/*.js`: no `fetch(`, no `http.request`/`net.connect`, no WebSocket call sites (the only `fetch` literal is a comment describing the library handler); `COGNIUM_ENDPOINT` is read only to print "endpoint configured" at startup |
+| install (`npm install` tarball, `--legacy-peer-deps`) | fine; `node_modules/.bin/cognium-mcp-server` present; SDK packages `@modelcontextprotocol/{core,server}` installed |
+| `ss -ltnpH` while running | baseline 19 → 19 on both probe runs: the process opens no listener |
+| `initialize` (stdio, newline JSON-RPC) | `protocolVersion` `2025-06-18`; `serverInfo` `@cognium/mcp-server` `1.2.2`; capabilities `tools.listChanged`, `resources.listChanged`, `experimental["cognium/modules"] = {circleIr:"4.32.0", loaded:[], refused:[]}` |
+| `tools/list` | **18** tools, 0 empty descriptions: `scan`, `explain_finding`, `taint_paths`, `list_entry_points`, `check_sanitizer`, `describe_sink`, `describe_source`, `attack_surface_summary`, `list_reachable_sinks`, `find_similar`, `find_callers`, `find_callees`, `dependency_calls`, `find_dead_code`, `removal_reach`, `diff_stable_ids`, `analyze_dependencies`, `refresh` |
+| `tools/call` unknown tool | JSON-RPC error `-32602` `Tool definitely_not_a_tool not found` |
+| path confinement, no roots configured | `scan path="/etc"` and `path="/tmp/c286/wd"` → `isError: true`, `Error: \`path\` is not allowed: no allowed roots — the client sent no MCP roots and none are configured. Set COGNIUM_MCP_ALLOWED_ROOTS ...` (cwd is never a root) |
+| path confinement, `COGNIUM_MCP_ALLOWED_ROOTS=/tmp/c286/wd` | `scan path="/etc"` → `isError: true`, `Error: \`path\` is outside the allowed roots: /etc...`; `scan path="/tmp/c286/wd"` → normal result (`fileCount 0`, `analysisMs 11`, `provenance "deterministic"`, `structuredContent` present) |
+| filesystem / stderr | nothing written to cwd or `HOME`; stderr has 2 startup lines (version + confinement state); exit code 0 |
+
+**Notes.**
+- No HTTP/SSE transport ships in the binary, so there is no listen address, inbound auth, Host/Origin check or CORS surface to audit. Nothing to report upstream; the repo has a SECURITY.md that asks for private reporting anyway, and there is nothing to report.
+- Secure default worth crediting: the server refuses every path unless the client sends MCP roots or `COGNIUM_MCP_ALLOWED_ROOTS` is set, and the working directory is never implicitly a root. When both exist, client roots only narrow the configured roots.
+- **Library API, source-read not exercised:** `createHandler()` returns a web-standard `Request` → `Response` handler and `createServer()` lets a host attach its own transport; over HTTP it serves both the 2025 era (stateless, `initialize`) and the 2026-07-28 revision. A host that mounts it over HTTP owns auth, Host/Origin validation and CORS; mcpsmelt only audits the shipped binary.
+- Tool execution succeeds on an empty directory but the engine is a real analyzer; the probe did not run it against a non-trivial codebase (out of scope for the transport audit).
+- Clean (probed) in the mcpsmelt sense: no check in `probes.py` fired; it is not a security certification.
+
+**Evidence.** `findings/cognium-mcp-server.transport.txt`; tarball unpacked under `/tmp/c286/package`, installed under `/tmp/c286/inst`; probe scripts `/home/user/Doubao/chats/38461482884207106/tmp/c286_probe.py` and `tmp/c286_probe_roots.py`, outputs `/tmp/c286/probe_out.txt` and `/tmp/c286/probe_out_roots.txt`.

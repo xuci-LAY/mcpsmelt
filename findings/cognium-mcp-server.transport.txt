@@ -1,0 +1,39 @@
+@cognium/mcp-server 1.2.2 — transport surface probe
+date: 2026-12-29 (CST)
+host: vm linux, node v22.24.0, proxies unset, HOME=/tmp/c286/home, cwd /tmp/c286/wd
+tarball: https://registry.npmjs.org/@cognium/mcp-server/-/mcp-server-1.2.2.tgz
+  sha256 = 518ba3a3ab9bb80bab316088a8c0c5e3ae993b74bbd12a5cc58dd33ecb36bd44 (npm shasum bedd42c37b16d4af808f3f57d3c2d7d6e5ca0df6)
+  834,805 B unpacked, 160 files; MIT
+  published 2026-12-27T19:18:18Z (first 0.1.0 2026-09-01; 50 versions); dist-tags.latest = 1.2.2
+  repo: github.com/cogniumhq/cognium-mcp (monorepo dir packages/mcp-server; 1 star; pushed 2026-12-28T03:44:55Z; open_issues 17; SECURITY.md present -> private vulnerability reporting)
+  bins: cognium-mcp-server -> dist/bin.js; mcp-server-cognium-dev -> dist/bin.js; engines node >=20.19.0
+  dependencies: zod ^4.6.7, yaml ^2.9.1, circle-ir 4.32.0, @cognium/code-facts 0.1.1, @modelcontextprotocol/core ^2.3.1, @modelcontextprotocol/server ^2.6.0
+  npm weekly downloads: 5,145 (api.npmjs.org last-week, 2026-12-21..27, queried 2026-12-29)
+
+STATIC (unpacked under /tmp/c286/package/package)
+- dist/bin.js (68 lines): import { serveStdio } from '@modelcontextprotocol/server/stdio'; serveStdio(() => buildServer({ modules, refusals, enablement, clientRoots: 'establish' }));
+  No StreamableHTTPServerTransport, no SSEServerTransport, no .listen(, no 0.0.0.0, no --transport/--port, no argv parsing.
+- grep over dist/**/*.js: no express/hono/fastify, no cors/allowedOrigins, no socket.io.
+- dist/index.js (26 lines): side-effect-free library entry (does not attach a transport).
+- dist/server.js (272 lines): exports createServer(), buildServer(), createHandler(); createHandler() = web-standard Request -> Response handler for a HOST to mount over HTTP (serves 2025 era + 2026-07-28 revision); not wired in the bin. Host mounting over HTTP owns auth / Host-Origin validation / CORS.
+- No outbound network call sites in dist/**/*.js (grep: no fetch(, no http.request/net.connect, no WebSocket; only a comment mentions handler.fetch(request)).
+  COGNIUM_ENDPOINT is read only to print "endpoint configured" at startup (enablement.js:57-58).
+- Path roots: resolveAllowedRoots() — client MCP roots narrowed by COGNIUM_MCP_ALLOWED_ROOTS; cwd is never a root; with neither, every path is refused.
+
+DYNAMIC (npm install tarball --legacy-peer-deps into /tmp/c286/inst; node_modules/.bin/cognium-mcp-server; newline JSON-RPC on stdio)
+Run A (no COGNIUM_MCP_ALLOWED_ROOTS):
+- ss -ltnpH baseline 19 -> 19 while running (no listener opened)
+- initialize -> protocolVersion 2025-06-18, serverInfo {"name":"@cognium/mcp-server","version":"1.2.2"},
+  capabilities {tools.listChanged:true, resources.listChanged:true, experimental:{"cognium/modules":{circleIr:"4.32.0",loaded:[],refused:[]}}}
+- tools/list -> 18 tools, 0 empty descriptions: scan, explain_finding, taint_paths, list_entry_points, check_sanitizer, describe_sink, describe_source, attack_surface_summary, list_reachable_sinks, find_similar, find_callers, find_callees, dependency_calls, find_dead_code, removal_reach, diff_stable_ids, analyze_dependencies, refresh
+- tools/call name="definitely_not_a_tool" -> {"jsonrpc":"2.0","id":3,"error":{"code":-32602,"message":"Tool definitely_not_a_tool not found"}}
+- tools/call scan path="/etc" -> isError true: "Error: `path` is not allowed: no allowed roots — the client sent no MCP roots and none are configured. Set COGNIUM_MCP_ALLOWED_ROOTS ..."
+- tools/call scan path="/tmp/c286/wd" -> same refusal (cwd never a root)
+- nothing written to cwd or HOME; stderr 2 lines; exit code 0
+Run B (COGNIUM_MCP_ALLOWED_ROOTS=/tmp/c286/wd):
+- ss -ltnpH 19 -> 19
+- tools/call scan path="/etc" -> isError true: "Error: `path` is outside the allowed roots: /etc. Set COGNIUM_MCP_ALLOWED_ROOTS (or allowedRoots on the host) to widen them."
+- tools/call scan path="/tmp/c286/wd" -> normal result: fileCount 0, analysisMs 11, provenance "deterministic", structuredContent present
+- nothing written to cwd or HOME; exit code 0
+
+VERDICT: clean (probed) — stdio-only binary; 0 listeners; 18 tools; unknown tool -> -32602; path roots fail-closed. No inbound network surface; nothing to report upstream (SECURITY.md asks for private reports and there is nothing to report).

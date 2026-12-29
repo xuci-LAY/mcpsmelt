@@ -708,6 +708,13 @@ R = [
          cors="n/a — no HTTP listener",
          note="clean (probed): YouTube transcript MCP server; 1 tool get_transcript (initialize protocolVersion 2024-11-05, serverInfo mcp-servers-youtube-transcript 0.1.0); npm 0.1.1 trails repo main 0.1.2 (2 tools, still stdio-only); nothing to report",
          evidence="findings/youtube-transcript.transport.txt"),
+    dict(server="@cognium/mcp-server", ecosystem="npm", version="1.2.2",
+         listen="none — stdio-only (`serveStdio` from @modelcontextprotocol/server/stdio in dist/bin.js; probed: 0 listeners, ss 19 -> 19); no HTTP/SSE transport or port/host option",
+         auth="n/a — no network listener; local stdio only",
+         host_origin_guard="n/a — no HTTP listener (createHandler() is a library hook; a host mounting it over HTTP owns Host/Origin validation)",
+         cors="n/a — no HTTP listener",
+         note="clean (probed): Cognium static-analysis server; 18 tools (initialize protocolVersion 2025-06-18, serverInfo @cognium/mcp-server 1.2.2); unknown tool -> -32602; path roots fail-closed; nothing to report",
+         evidence="findings/cognium-mcp-server.transport.txt"),
 ]
 
 

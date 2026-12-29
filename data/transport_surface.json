@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 104,
+ "audited_servers": 105,
  "by_ledger_verdict": {
   "finding": 24,
   "by_design": 10,
-  "clean": 61,
+  "clean": 62,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1186,6 +1186,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 7133
+  },
+  {
+   "server": "@cognium/mcp-server",
+   "ecosystem": "npm",
+   "version": "1.2.2",
+   "listen": "none — stdio-only (`serveStdio` from @modelcontextprotocol/server/stdio in dist/bin.js; probed: 0 listeners, ss 19 -> 19); no HTTP/SSE transport or port/host option",
+   "auth": "n/a — no network listener; local stdio only",
+   "host_origin_guard": "n/a — no HTTP listener (createHandler() is a library hook; a host mounting it over HTTP owns Host/Origin validation)",
+   "cors": "n/a — no HTTP listener",
+   "note": "clean (probed): Cognium static-analysis server; 18 tools (initialize protocolVersion 2025-06-18, serverInfo @cognium/mcp-server 1.2.2); unknown tool -> -32602; path roots fail-closed; nothing to report",
+   "evidence": "findings/cognium-mcp-server.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 5145
   },
   {
    "server": "arc-1",
