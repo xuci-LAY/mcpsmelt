@@ -694,6 +694,13 @@ R = [
          cors="reflects any Origin with credentials: `Access-Control-Allow-Origin: <Origin>` + `Access-Control-Allow-Credentials: true` on /health, /api/* and OPTIONS /logs (204 preflight)",
          note="finding (medium): README says \"The collector binds loopback\" but serve({fetch, port}) is called without hostname -> wildcard bind; LAN IPv4 answers /health; any web page can read /api/logs and inject POST /logs via reflected credentialed CORS; repo github.com/AgiFlow/po 404, report to maintainer pending (mailbox blocked)",
          evidence="findings/po-logsink.transport.txt"),
+    dict(server="mcp-server-for-revit", ecosystem="npm", version="1.0.0",
+         listen="none — stdio-only (single StdioServerTransport in build/index.js; probed: 0 listeners, ss 19 -> 19); no HTTP/SSE transport or port/host option; only socket is an outbound net.Socket client to localhost:8080 (Revit plugin)",
+         auth="n/a — no network listener; local stdio only",
+         host_origin_guard="n/a — no HTTP listener",
+         cors="n/a — no HTTP listener",
+         note="clean (probed): Revit MCP server; 26 tools, 0 with empty description (initialize protocolVersion 2025-06-18, serverInfo mcp-server-for-revit 1.0.0); import creates revit-data.db in the package dir; nothing to report",
+         evidence="findings/revit.transport.txt"),
 ]
 
 

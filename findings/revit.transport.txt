@@ -1,0 +1,35 @@
+mcp-server-for-revit 1.0.0 — transport surface probe
+date: 2026-12-29 (CST)
+host: vm linux, node v22.24.0, proxies unset, HOME=/tmp/c284/revit/home
+tarball: https://registry.npmjs.org/mcp-server-for-revit/-/mcp-server-for-revit-1.0.0.tgz
+  sha256 = 67a9ba3cd3e3d7f7847b3b8f55078c32fb2a536c05a9f9e36264a8587bc246b2 (npm shasum a25fe09c56dfa785ef4a1d2728e4d80030eb0fb9)
+  91,203 B unpacked, 37 files; MIT; published 2026-02-26T18:24:37Z (only 0.0.0 and 1.0.0)
+  repository: github.com/mcp-servers-for-revit/mcp-servers-for-revit (519 stars, pushed 2026-04-05, no SECURITY.md at repo root)
+  bin: mcp-server-for-revit -> ./build/index.js
+  dependencies: @modelcontextprotocol/sdk ^1.7.0, better-sqlite3 ^11.7.0, ws ^8.18.1, zod ^3.24.2
+  npm weekly downloads: 3,251 (api.npmjs.org last-week, 2026-12-21..27, queried 2026-12-29)
+
+STATIC
+- build/index.js L1-20: imports StdioServerTransport from @modelcontextprotocol/sdk/server/stdio.js;
+    const transport = new StdioServerTransport();
+    await server.connect(transport);
+  No StreamableHTTPServerTransport, no SSEServerTransport, no argv/port/host/transport handling.
+- grep over build/: only StdioServerTransport (index.js L3, L15); no .listen(, no 0.0.0.0, no --transport/--port, no cors, no express().
+- build/utils/ConnectionManager.js L18: new RevitClientConnection("localhost", 8080) — an outbound net.Socket TCP client to the Revit plugin (build/utils/SocketClient.js: this.socket.connect(this.port, this.host)); it never listens.
+- build/database/db.js: `new Database(join(__dirname, '..', '..', 'revit-data.db'))` runs at import — opening the stdio server creates node_modules/mcp-server-for-revit/revit-data.db next to the package (observed after the probe); local SQLite for store_project_data / store_room_data / query_stored_data.
+
+DYNAMIC (installed: npm install tarball --legacy-peer-deps, 135 packages, 16 s; scripts allowed because better-sqlite3 is native)
+- start: `node node_modules/mcp-server-for-revit/build/index.js` over newline JSON-RPC
+- stderr: 27 tool registration lines, 2 warnings (modify_element.js, search_modules.js "未找到注册函数")
+- ss -ltnpH baseline 19 -> 19 while running (no listener of the process; 0 sockets opened other than stdio pipes)
+- initialize -> protocolVersion 2025-06-18, serverInfo {"name":"mcp-server-for-revit","version":"1.0.0"}, capabilities {"tools":{"listChanged":true}}
+- tools/list -> 26 tools, 0 with empty description:
+    ai_element_filter, analyze_model_statistics, color_elements, create_dimensions, create_grid, create_level,
+    create_line_based_element, create_point_based_element, create_room, create_structural_framing_system,
+    create_surface_based_element, delete_element, export_room_data, get_available_family_types,
+    get_current_view_elements, get_current_view_info, get_material_quantities, get_selected_elements,
+    operate_element, query_stored_data, say_hello, send_code_to_revit, store_project_data,
+    store_room_data, tag_all_rooms, tag_all_walls
+- No HTTP/SSE transport exists, so there is nothing to probe for Host/Origin/CORS/listen address.
+
+VERDICT: clean (probed) — stdio-only; 0 listeners; 26 tools. The tools operate Revit through the user's own local plugin (outbound localhost:8080), which is the product's purpose; the package opens no inbound socket.

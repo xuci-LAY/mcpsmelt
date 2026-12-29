@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 102,
+ "audited_servers": 103,
  "by_ledger_verdict": {
   "finding": 24,
   "by_design": 10,
-  "clean": 59,
+  "clean": 60,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1228,6 +1228,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 3921
+  },
+  {
+   "server": "mcp-server-for-revit",
+   "ecosystem": "npm",
+   "version": "1.0.0",
+   "listen": "none — stdio-only (single StdioServerTransport in build/index.js; probed: 0 listeners, ss 19 -> 19); no HTTP/SSE transport or port/host option; only socket is an outbound net.Socket client to localhost:8080 (Revit plugin)",
+   "auth": "n/a — no network listener; local stdio only",
+   "host_origin_guard": "n/a — no HTTP listener",
+   "cors": "n/a — no HTTP listener",
+   "note": "clean (probed): Revit MCP server; 26 tools, 0 with empty description (initialize protocolVersion 2025-06-18, serverInfo mcp-server-for-revit 1.0.0); import creates revit-data.db in the package dir; nothing to report",
+   "evidence": "findings/revit.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 3251
   },
   {
    "server": "@pinepaper.studio/mcp-server",
