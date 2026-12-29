@@ -1,13 +1,13 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1017,
-  "servers": 1016,
+  "total_rows": 1018,
+  "servers": 1017,
   "counts": {
    "clean": 560,
-   "findings": 44,
+   "findings": 45,
    "findings_medium": 22,
-   "findings_low": 22,
+   "findings_low": 23,
    "by_design": 33,
    "untested": 379,
    "needs_credentials": 177,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50617976,
-  "weekly_downloads_median": 2837,
+  "weekly_downloads_sum_of_listed_rows": 50618776,
+  "weekly_downloads_median": 2832.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10189,6 +10189,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*7.0.0: NeuBird AI SRE / incident-investigation MCP server (npm; MIT; repo `neubirdai/mcp-server-neubird` 404 — private, org `neubirdai` exists; 236 files / 4,862,099 B; published 2026-11-22, 11 versions since 2026-04-21; bins `hawkeye-mcp-server`/`mcp-server-neubird` → `build/index.js`; deps @modelcontextprotocol/sdk ^1.24.0, express ^5.2.1, cors ^2.8.5, pg ^8.16.3). npm bin is stdio-only and exits 1 without NeuBird credentials; the package also ships a Kubernetes HTTP entrypoint `build/server.js` (not on any bin; needs `NEUBIRD_BASE_URL`, Postgres unless central mode): `app.listen(port)` → `ss` `*:7341`, `/health` + `/ready` 200 status JSON, but `/mcp` is guarded — anonymous `initialize` 401 + RFC 9728 `WWW-Authenticate` challenge, `Origin: https://evil.example` and `Origin: null` 403, `Origin: http://localhost:9999` → 401, bogus bearer 401, unknown session id + bogus bearer 401, `GET /sse` 307 → `/mcp`, SIGTERM clean; global `Access-Control-Allow-Origin: *` harmless (bearer header only, non-localhost origins refused first); 62 tool definitions in source (list not exercised — needs a NeuBird account) — see `findings/neubird-mcp-server.transport.txt`*"
+  },
+  {
+   "server": "@last9/mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 800,
+   "tools": 115,
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*0.28.0: Last9 observability MCP server (npm wrapper -> Go binary v0.28.0 from GitHub release, commit `26b38434`, on go-sdk v1.9.0; Apache-2.0; repo `last9/last9-mcp-server`, 64 stars, active, Issues open, no SECURITY.md; 5 files / 120,833 B); stdio default opens nothing (probed, 0 listeners); opt-in `--http` / `LAST9_HTTP=true` defaults to `--host localhost --port 8080` -> `ss` `127.0.0.1:7361`; on loopback the go-sdk DNS-rebinding guard rejects foreign `Host` (403 `Forbidden: invalid Host header`: `evil.example`, `localhost.evil.example`, `192.168.1.10`; `localhost`/`127.0.0.1`/`127.0.0.2`/`[::1]` 200) and there is no CORS header (`OPTIONS` 405, `text/plain` 415, `Accept` must contain both json+event-stream) — but `Origin: http://evil.example` is never checked and **no inbound auth** in default shadow mode: anonymous `tools/list` 200 = 115 tools (29 write-verb names: `create_alert`, `delete_alert`, `create_notification_channel`, `create_dashboard`, `delete_dashboard`, `run_loop`, `send_feedback`, …), anonymous `tools/call get_current_time` / `list_datasources` 200 using the server's `LAST9_REFRESH_TOKEN`, bogus `Authorization: Bearer` also 200 (`user_token_shadow` log only; 7 caller-attributed loop tools still need a verified caller token; `LAST9_MCP_USER_TOKEN_FALLBACK=false` -> tool error `user token required`); **`--host 0.0.0.0` / `LAST9_HOST=0.0.0.0` (undocumented in README) binds `*` with one log line and, for requests on the non-loopback IPv4, the SDK guard is skipped: `Host: evil.example` + `Origin: http://evil.example` -> 200, 115 tools**; `/health` 200 version only; `/server-card` ACAO `*` static metadata only — issue last9/last9-mcp-server#1074 — see `findings/last9-mcp-server.transport.txt`*"
   }
  ]
 }

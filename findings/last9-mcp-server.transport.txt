@@ -1,0 +1,194 @@
+### date
+2026-12-29T12:39-12:45 (UTC+8) (VM linux x86_64, node 22.24.0, HOME=/tmp/c290/home, cwd=/tmp/c290/wd, proxy env unset, SSL_CERT_FILE=/tmp/c290/cert.pem)
+### version
+@last9/mcp-server 0.28.0 (npm; last-week 800, 2026-12-21..27; Apache-2.0; repo github.com/last9/last9-mcp-server, 64 stars, pushed 2026-12-29, Issues enabled, no SECURITY.md, not archived; 5 files / 120,833 B unpacked; published 2026-12-28T16:08:36Z; bin last9-mcp -> bin/cli.js (spawns dist/last9-mcp-server, downloaded by postinstall from GitHub release v0.28.0); engines node ^22.23.4 || ^24.22.1 || >=26.12.1; no runtime deps; tarball https://registry.npmjs.org/@last9/mcp-server/-/mcp-server-0.28.0.tgz sha256 ffee5aad2a00c7d33cfc5ef7bc66de58ffa8c42d56f4c10e746e950ba8c6f831, npm shasum d8220a699557ac4eea80c337219fb56c2fd7c2ce, integrity sha512-mIeM1SIyAnPb57v6gHHdYqdlJDsus9SFJO0g2QTzidBcP14FI1/wuupMX+56+7v2cRn9GBmfYB+Uul4SKIBliw==; release asset Linux_x86_64 tar.gz sha256 a58503fc28622e1cdbf87a66f2e902f982ebeeaa74cae511405c405860b1b91f -> binary sha256 f1cb2ac285d3d92100a4ac1d811045a6894b213f1538ec661c09b51f9fd4b898; --version: Version 0.28.0 Commit 26b38434453c28202bb89179669ffd37d94c7332 Build Time 2026-12-28T16:02:28Z; go.mod: github.com/modelcontextprotocol/go-sdk v1.9.0, github.com/last9/mcp-go-sdk v0.1.10, go 1.27.4)
+### proof-of-start (no real Last9 credentials)
+The binary needs a JWT refresh token whose aud[0] is the API host: startup calls POST <aud>/api/v4/oauth/access_token, then GET https://<api_host>/api/v4/organizations/<organization_slug>/datasources (internal/auth/token_manager.go, internal/utils/utils.go PopulateAPICfg). Dummy non-JWT token -> exit 1 `failed to extract claims from token: invalid JWT token format`.
+Probe used a local mock HTTPS server on 127.0.0.1:7399 (self-signed cert, SSL_CERT_FILE; mock_oauth.py) returning a fake access token (organization_slug demo-org) and a demo datasource; LAST9_REFRESH_TOKEN=refresh.jwt with aud ["https://127.0.0.1:7399"]; no request reached Last9.
+### source (tag v0.28.0, codeload tar.gz, commit 26b38434453c28202bb89179669ffd37d94c7332)
+main.go SetupConfig: --http (bool, default false), --port default "8080", --host default "localhost" ("HTTP server host"); ff env prefix LAST9 -> LAST9_HTTP / LAST9_PORT / LAST9_HOST; userTokenFallbackFromEnv() default true unless LAST9_MCP_USER_TOKEN_FALLBACK in {false,0,no}.
+http_server.go Start(): Addr = config.Host + ":" + config.Port, plain http.Server, no Host/Origin middleware, no non-loopback warning; streamableOptions() = &mcp.StreamableHTTPOptions{Stateless: true, MaxRequestBodyBytes: maxRequestBodyBytes, PropagateRequestCancellation: true} (CrossOriginProtection nil; DisableLocalhostProtection not set).
+go-sdk v1.9.0 mcp/streamable.go L363-370: `if util.IsLoopback(localAddr.String()) && !util.IsLoopback(req.Host) { http.Error(w, "Forbidden: invalid Host header ...", 403) }` — skipped whenever the connection's local address is not loopback.
+main.go toolsetServerBuilderWithSharedRegistry + user_token_middleware.go: userTokenMiddleware attached in HTTP mode; fallback (default) logs user_token_shadow and calls next() for missing/malformed tokens; callerAttributedTools (create_loop, create_alert_investigation_loop, create_dashboard_report_loop, create_alert_health_loop, set_loop_lifecycle, run_loop, delete_loop) enforce a verified caller token even in fallback.
+README: HTTP section (`LAST9_HTTP=true`, `LAST9_PORT=8080`, `LAST9_HTTP=true is for local development`) — no mention of --host, LAST9_HOST or 0.0.0.0.
+### probe output A (tmp/c290_probe_out.txt): stdio, HTTP default loopback, LAST9_HOST=0.0.0.0, fallback=false
+== baseline ss (before mock): 19
+== 1. stdio mode (mock refresh token)
+ss while stdio running: 0 last9 listeners; total 20
+stdio rc=0
+stdio.out:
+{"jsonrpc":"2.0","id":1,"result":{"capabilities":{"extensions":{"io.modelcontextprotocol/skills":{},"io.modelcontextprotocol/tasks":{}},"logging":{},"prompts":{"listChanged":true},"resources":{"listChanged":true},"tools":{"listChanged":true}},"instructions":"Last9 observability for the caller's organization. Discover names first, answer with the most specific tool, and treat writes with care.\n\n## Start here\nWhen a request names no service or tool, call `get_workspace_overview` first: it returns environments, signals seen in the last hour, service and alert-group counts, firing alerts and the current time. Otherwise go straight to the most specific tool. A signal it reports absent was only
+stdio.err:
+2026/12/29 12:41:10 Starting Last9 MCP Server v0.28.0
+2026/12/29 12:41:10 No .env file found or error loading it (this is ok): open .env: no such file or directory
+{"time":"2026-12-29T12:41:10.049004546+08:00","level":"INFO","msg":"config loaded","http_mode":false,"max_get_logs_entries":5000,"telemetry_disabled":false,"version":"0.28.0"}
+{"time":"2026-12-29T12:41:10.04944894+08:00","level":"INFO","msg":"mcp server initialised","server.name":"io.github.last9/last9-mcp-server","server.version":"0.28.0"}
+{"time":"2026-12-29T12:41:10.112990478+08:00","level":"INFO","msg":"mcp server starting","transport":"unknown"}
+{"time":"2026-12-29T12:41:10.114274945+08:00","level":"INFO","msg":"mcp session created","client.id":"probe_unknown_2106_1798519270114198137","client.name":"probe","client.version":"0.1"}
+{"time":"2026-12-29T12:41:10.114352354+08:00","level":"INFO","msg":"mcp client connected","client.id":"probe_unknown_2106_1798519270114198137","client.name":"probe","client.version":"0.1"}
+{"time":"2026-12-29T12:41:11.050707833+08:00","level":"INFO","msg":"Post \"https://localhost:4318/v1/logs\": dial tcp [::1]:4318: connect: connection refused"}
+{"time":"2026-12-29T12:41:12.04977453+08:00","level":"INFO","msg":"Post \"https://localhost:4318/v1/logs\": dial tcp [::1]:4318: connect: connection refused"}
+{"time":"2026-12-29T12:41:13.049848439+08:00","level":"INFO","msg":"Post \"https://localhost:4318/v1/logs\": dial tcp [::1]:4318: connect: connection refused"}
+{"time":"2026-12-29T12:41:14.029553057+08:00","level":"INFO","msg":"mcp session removed","client.id":"probe_unknown_2106_1798519270114198137"}
+{"time":"2026-12-29T12:41:14.029633721+08:00","level":"INFO","msg":"mcp client disconnected","client.id":"probe_unknown_2106_1798519270114198137","client.name":"probe"}
+== 2. HTTP mode default (LAST9_HTTP=true, LAST9_PORT=7361, no --host)
+LISTEN 0      4096   127.0.0.1:7361  0.0.0.0:* users:(("last9-mcp-serve",pid=2123,fd=5))
+total ss: 21
+-- health: HTTP 200 ct=application/json acao= wwwauth=
+{"server":"last9-mcp","status":"healthy","version":"0.28.0"}
+
+-- card: HTTP 200 ct=application/mcp-server-card+json acao=* wwwauth=
+{"$schema":"https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json","name":"io.github.last9/last9-mcp-server","version":"0.28.0","description":"Query Last9 logs, metrics, traces, profiles, alerts, dashboards, and change events through MCP.","websiteUrl":"https://last9.io/mcp/","icons":[{"src":"https://last9.io/favicon.png","mimeType":"image/png","sizes":["256x256"]}],"remotes":[{"type":"streamable-http","url":"https://app.last9.io/api/mc
+-- init_noauth: HTTP 200 ct=text/event-stream acao= wwwauth=
+event: message
+data: {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"extensions":{"io.modelcontextprotocol/skills":{},"io.modelcontextprotocol/tasks":{}},"logging":{},"prompts":{"listChanged":true},"resources":{"listChanged":true},"tools":{"listChanged":true}},"instructions":"Last9 observability for the caller's organization. Discover names first, answer with the most specific tool, and treat writes with care.\n\n## Start here\nWhen a request names no s
+-- list_origin_evil: HTTP 200 ct=text/event-stream acao= wwwauth=
+event: message
+data: {"jsonrpc":"2.0","id":2,"result":{"ttlMs":300000,"cacheScope":"private","tools":[{"annotations":{"destructiveHint":false,"idempotentHint":false,"openWorldHint":false,"readOnlyHint":true,"title":"Get Current Time"},"description":"Resolve `range` before constructing absolute query bounds. Use the returned UTC RFC3339 iso values for `start_time_iso`/`end_time_iso`. Omit range for now.\n\nAccepts last/past durations (s, m, h, d, w up to 36
+-- list_host_evil: HTTP 403 ct=text/plain; charset=utf-8 acao= wwwauth=
+Forbidden: invalid Host header "evil.example"
+
+-- options_evil: HTTP 405 ct=text/plain; charset=utf-8 acao= wwwauth=
+Method Not Allowed
+
+-- get_mcp: HTTP 405 ct=text/plain; charset=utf-8 acao= wwwauth=
+Method Not Allowed
+
+-- call_time_noauth: HTTP 200 ct=text/event-stream acao= wwwauth=
+event: message
+data: {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"{\"now\":{\"iso\":\"2026-12-29T04:41:16Z\",\"epoch_seconds\":1798519276},\"timezone\":\"UTC\"}"}]}}
+
+
+-- call_time_badtoken: HTTP 200 ct=text/event-stream acao= wwwauth=
+event: message
+data: {"jsonrpc":"2.0","id":4,"result":{"content":[{"type":"text","text":"{\"now\":{\"iso\":\"2026-12-29T04:41:16Z\",\"epoch_seconds\":1798519276},\"timezone\":\"UTC\"}"}]}}
+
+
+-- call_datasources_noauth: HTTP 200 ct=text/event-stream acao= wwwauth=
+event: message
+data: {"jsonrpc":"2.0","id":5,"result":{"content":[{"type":"text","text":"[{\"name\":\"demo-ds\",\"is_default\":true}]"}],"structuredContent":{"datasources":[{"name":"demo-ds","is_default":true}]}}}
+
+
+-- badjson: HTTP 400 ct=text/plain; charset=utf-8 acao= wwwauth=
+malformed payload: unmarshaling jsonrpc message: json: invalid character 'b' looking for beginning of value: bad
+
+-- toolsets_bad: HTTP 400 ct=text/plain; charset=utf-8 acao= wwwauth=
+unknown toolset "nope"; valid names: alerts, all, dashboards, grafana, investigate, logs, loops, metrics, profiles, rum, traces
+
+-- scopes_readonly: HTTP 200 ct=text/event-stream acao= wwwauth=
+event: message
+data: {"jsonrpc":"2.0","id":2,"result":{"ttlMs":300000,"cacheScope":"private","tools":[{"annotations":{"destructiveHint":false,"idempotentHint":false,"openWorldHint":false,"readOnlyHint":true,"title":"Get Current Time"},"description":"Resolve `range` before constructing absolute query bounds. Use the returned UTC RFC3339 iso values for `start_time_iso`/`end_time_iso`. Omit range for now.\n\nAccepts last/past durations (s, m, h, d, w up to 36
+-- root_post: HTTP 200 ct=text/event-stream acao= wwwauth=
+event: message
+data: {"jsonrpc":"2.0","id":2,"result":{"ttlMs":300000,"cacheScope":"private","tools":[{"annotations":{"destructiveHint":false,"idempotentHint":false,"openWorldHint":false,"readOnlyHint":true,"title":"Get Current Time"},"description":"Resolve `range` before constructing absolute query bounds. Use the returned UTC RFC3339 iso values for `start_time_iso`/`end_time_iso`. Omit range for now.\n\nAccepts last/past durations (s, m, h, d, w up to 36
+-- bigbody: HTTP 400 ct=text/plain; charset=utf-8 acao= wwwauth=
+malformed payload: unmarshaling jsonrpc message: json: invalid character 'a' looking for beginning of value: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...
+
+-- http1.log:
+2026/12/29 12:41:14 Starting Last9 MCP Server v0.28.0
+2026/12/29 12:41:14 No .env file found or error loading it (this is ok): open .env: no such file or directory
+{"time":"2026-12-29T12:41:14.05237371+08:00","level":"INFO","msg":"config loaded","http_mode":true,"max_get_logs_entries":5000,"telemetry_disabled":false,"version":"0.28.0"}
+{"time":"2026-12-29T12:41:14.052548459+08:00","level":"INFO","msg":"mcp server initialised","server.name":"io.github.last9/last9-mcp-server","server.version":"0.28.0"}
+{"time":"2026-12-29T12:41:14.110899658+08:00","level":"INFO","msg":"🚀 MCP server listening on localhost:7361"}
+{"time":"2026-12-29T12:41:15.054859822+08:00","level":"INFO","msg":"Post \"https://localhost:4318/v1/logs\": dial tcp [::1]:4318: connect: connection refused"}
+{"time":"2026-12-29T12:41:16.054514244+08:00","level":"INFO","msg":"Post \"https://localhost:4318/v1/logs\": dial tcp [::1]:4318: connect: connection refused"}
+{"time":"2026-12-29T12:41:16.082589415+08:00","level":"INFO","msg":"mcp session created","client.id":"probe_streamable_2123_1798519276082557646","client.name":"probe","client.version":"0.1"}
+{"time":"2026-12-29T12:41:16.082642807+08:00","level":"INFO","msg":"mcp client connected","client.id":"probe_streamable_2123_1798519276082557646","client.name":"probe","client.version":"0.1"}
+{"time":"2026-12-29T12:41:16.082823345+08:00","level":"INFO","msg":"mcp session removed","client.id":"probe_streamable_2123_1798519276082557646"}
+{"time":"2026-12-29T12:41:16.082846981+08:00","level":"INFO","msg":"mcp client disconnected","client.id":"probe_streamable_2123_1798519276082557646","client.name":"probe"}
+{"time":"2026-12-29T12:41:16.099980322+08:00","level":"INFO","msg":"mcp session created","client.id":"unattributed_streamable_2123_1","client.name":"unknown_client","client.version":"unknown"}
+{"time":"2026-12-29T12:41:16.100068257+08:00","level":"INFO","msg":"mcp session removed","client.id":"unattributed_streamable_2123_1"}
+{"time":"2026-12-29T12:41:16.15938352+08:00","level":"INFO","msg":"user_token_shadow result=missing method=tools/call tool=get_current_time"}
+{"time":"2026-12-29T12:41:16.159456993+08:00","level":"INFO","msg":"mcp session created","client.id":"unattributed_streamable_2123_2","client.name":"unknown_client","client.version":"unknown"}
+{"time":"2026-12-29T12:41:16.159655078+08:00","level":"INFO","msg":"mcp session removed","client.id":"unattributed_streamable_2123_2"}
+{"time":"2026-12-29T12:41:16.173758995+08:00","level":"INFO","msg":"user_token_shadow result=malformed method=tools/call tool=get_current_time"}
+{"time":"2026-12-29T12:41:16.173805837+08:00","level":"INFO","msg":"mcp session created","client.id":"unattributed_streamable_2123_3","client.name":"unknown_client","client.version":"unknown"}
+{"time":"2026-12-29T12:41:16.173877418+08:00","level":"INFO","msg":"mcp session removed","client.id":"unattributed_streamable_2123_3"}
+{"time":"2026-12-29T12:41:16.187333007+08:00","level":"INFO","msg":"user_token_shadow result=missing method=tools/call tool=list_datasources"}
+{"time":"2026-12-29T12:41:16.187378097+08:00","level":"INFO","msg":"mcp session created","client.id":"unattributed_streamable_2123_4","client.name":"unknown_client","client.version":"unknown"}
+{"time":"2026-12-29T12:41:16.187453022+08:00","level":"INFO","msg":"mcp session removed","client.id":"unattributed_streamable_2123_4"}
+{"time":"2026-12-29T12:41:16.229413644+08:00","level":"INFO","msg":"mcp server initialised","server.name":"io.github.last9/last9-mcp-server","server.version":"0.28.0"}
+{"time":"2026-12-29T12:41:16.270602689+08:00","level":"INFO","msg":"mcp session created","client.id":"unattributed_streamable_2123_1","client.name":"unknown_client","client.version":"unknown"}
+{"time":"2026-12-29T12:41:16.270695362+08:00","level":"INFO","msg":"mcp session removed","client.id":"unattributed_streamable_2123_1"}
+{"time":"2026-12-29T12:41:16.288193143+08:00","level":"INFO","msg":"mcp session created","client.id":"unattributed_streamable_2123_5","client.name":"unknown_client","client.version":"unknown"}
+{"time":"2026-12-29T12:41:16.288266636+08:00","level":"INFO","msg":"mcp session removed","client.id":"unattributed_streamable_2123_5"}
+after kill 7361 ss: 20
+== 3. HTTP with LAST9_HOST=0.0.0.0 (port 7362)
+LISTEN 0      4096           *:7362        *:* users:(("last9-mcp-serve",pid=2354,fd=5))
+-- list_allif: HTTP 200 ct=text/event-stream acao= wwwauth=
+event: message
+data: {"jsonrpc":"2.0","id":2,"result":{"ttlMs":300000,"cacheScope":"private","tools":[{"annotations":{"destructiveHint":false,"idempotentHint":false,"openWorldHint":false,"readOnlyHint":true,"title":"Get Current Time"},"description":"Resolve `range` before constructing absolute query bounds. Use the returned UTC RFC3339 iso values for `start_time_iso`/`end_time_iso`. Omit range for now.\n\nAccepts last/past durations (s, m, h, d, w up to 36
+2026/12/29 12:41:16 Starting Last9 MCP Server v0.28.0
+2026/12/29 12:41:16 No .env file found or error loading it (this is ok): open .env: no such file or directory
+{"time":"2026-12-29T12:41:16.872576926+08:00","level":"INFO","msg":"config loaded","http_mode":true,"max_get_logs_entries":5000,"telemetry_disabled":false,"version":"0.28.0"}
+{"time":"2026-12-29T12:41:16.872761541+08:00","level":"INFO","msg":"mcp server initialised","server.name":"io.github.last9/last9-mcp-server","server.version":"0.28.0"}
+{"time":"2026-12-29T12:41:16.930201557+08:00","level":"INFO","msg":"🚀 MCP server listening on 0.0.0.0:7362"}
+{"time":"2026-12-29T12:41:17.874227572+08:00","level":"INFO","msg":"Post \"https://localhost:4318/v1/logs\": dial tcp [::1]:4318: connect: connection refused"}
+== 4. HTTP fallback strict: LAST9_MCP_USER_TOKEN_FALLBACK=false (port 7363)
+LISTEN 0      4096   127.0.0.1:7363  0.0.0.0:* users:(("last9-mcp-serve",pid=2383,fd=5))
+-- list_strict: HTTP 200 ct=text/event-stream acao= wwwauth=
+event: message
+data: {"jsonrpc":"2.0","id":2,"result":{"ttlMs":300000,"cacheScope":"private","tools":[{"annotations":{"destructiveHint":false,"idempotentHint":false,"openWorldHint":false,"readOnlyHint":true,"title":"Get Current Time"},"description":"Resolve `range` before constructing absolute query bounds. Use the returned UTC RFC3339 iso values for `start_time_iso`/`end_time_iso`. Omit range for now.\n\nAccepts last/past durations (s, m, h, d, w up to 36
+-- call_strict_noauth: HTTP 200 ct=text/event-stream acao= wwwauth=
+event: message
+data: {"jsonrpc":"2.0","id":6,"result":{"content":[{"type":"text","text":"user token required: send a Last9 access token in _meta.last9_user_token or an Authorization: Bearer header"}],"isError":true}}
+
+
+-- call_strict_fakejwt: HTTP 200 ct=text/event-stream acao= wwwauth=
+event: message
+data: {"jsonrpc":"2.0","id":7,"result":{"content":[{"type":"text","text":"{\"now\":{\"iso\":\"2026-12-29T04:41:21Z\",\"epoch_seconds\":1798519281},\"timezone\":\"UTC\"}"}]}}
+
+
+mock.log:
+POST /api/v4/oauth/access_token auth=None body=b'{"refresh_token":"eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiaHR0cHM6Ly8xMj'
+GET /api/v4/organizations/demo-org/datasources auth=None
+POST /api/v4/oauth/access_token auth=None body=b'{"refresh_token":"eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiaHR0cHM6Ly8xMj'
+GET /api/v4/organizations/demo-org/datasources auth=None
+GET /api/v4/organizations/demo-org/mcp_event_subscriptions auth=None
+POST /api/v4/oauth/access_token auth=None body=b'{"refresh_token":"eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiaHR0cHM6Ly8xMj'
+GET /api/v4/organizations/demo-org/datasources auth=None
+GET /api/v4/organizations/demo-org/mcp_event_subscriptions auth=None
+POST /api/v4/oauth/access_token auth=None body=b'{"refresh_token":"eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiaHR0cHM6Ly8xMj'
+GET /api/v4/organizations/demo-org/datasources auth=None
+final ss: 20
+wd files:
+0
+home files:
+0
+### probe output B (tmp/c290_probe_out3.txt): Host / Origin / Content-Type matrix
+LISTEN 0      4096   127.0.0.1:7361  0.0.0.0:* users:(("last9-mcp-serve",pid=2535,fd=5))
+LISTEN 0      4096           *:7362        *:* users:(("last9-mcp-serve",pid=2536,fd=5))
+## Host variants on loopback listener 7361
+-- host_localhost: HTTP 200 ct=text/event-stream acao= body=event: message data: {"jsonrpc":"2.0","id":2,"result":{"ttlMs":300000,"cacheScope":"private","tools":[{"annotations":{"destructiveHint":false,"idempotentHint":false,"openWorldHint":false,"readOnlyHint
+-- host_localhost_evil: HTTP 403 ct=text/plain; charset=utf-8 acao= body=Forbidden: invalid Host header "localhost.evil.example:7361" 
+-- host_127: HTTP 200 ct=text/event-stream acao= body=event: message data: {"jsonrpc":"2.0","id":2,"result":{"ttlMs":300000,"cacheScope":"private","tools":[{"annotations":{"destructiveHint":false,"idempotentHint":false,"openWorldHint":false,"readOnlyHint
+-- host_127_2: HTTP 200 ct=text/event-stream acao= body=event: message data: {"jsonrpc":"2.0","id":2,"result":{"ttlMs":300000,"cacheScope":"private","tools":[{"annotations":{"destructiveHint":false,"idempotentHint":false,"openWorldHint":false,"readOnlyHint
+-- host_ipv6: HTTP 200 ct=text/event-stream acao= body=event: message data: {"jsonrpc":"2.0","id":2,"result":{"ttlMs":300000,"cacheScope":"private","tools":[{"annotations":{"destructiveHint":false,"idempotentHint":false,"openWorldHint":false,"readOnlyHint
+-- host_lan: HTTP 403 ct=text/plain; charset=utf-8 acao= body=Forbidden: invalid Host header "192.168.1.10:7361" 
+## simple-request (no-preflight) variants on 7361, Origin evil
+-- simple_textplain_noaccept: HTTP 415 ct=text/plain; charset=utf-8 acao= body=Content-Type must be 'application/json' 
+-- simple_textplain_accept: HTTP 415 ct=text/plain; charset=utf-8 acao= body=Content-Type must be 'application/json' 
+-- simple_urlencoded: HTTP 415 ct=text/plain; charset=utf-8 acao= body=Content-Type must be 'application/json' 
+-- json_noaccept: HTTP 200 ct=text/event-stream acao= body=event: message data: {"jsonrpc":"2.0","id":9,"result":{"content":[{"type":"text","text":"{\"now\":{\"iso\":\"2026-12-29T04:41:57Z\",\"epoch_seconds\":1798519317},\"timezone\":\"UTC\"}"}]}}  
+-- json_accept_jsononly: HTTP 400 ct=text/plain; charset=utf-8 acao= body=Accept must contain both 'application/json' and 'text/event-stream' 
+-- no_ct: HTTP 415 ct=text/plain; charset=utf-8 acao= body=Content-Type must be 'application/json' 
+-- origin_null: HTTP 200 ct=text/event-stream acao= body=event: message data: {"jsonrpc":"2.0","id":9,"result":{"content":[{"type":"text","text":"{\"now\":{\"iso\":\"2026-12-29T04:41:57Z\",\"epoch_seconds\":1798519317},\"timezone\":\"UTC\"}"}]}}  
+-- origin_localhost: HTTP 200 ct=text/event-stream acao= body=event: message data: {"jsonrpc":"2.0","id":9,"result":{"content":[{"type":"text","text":"{\"now\":{\"iso\":\"2026-12-29T04:41:57Z\",\"epoch_seconds\":1798519317},\"timezone\":\"UTC\"}"}]}}  
+-- preflight_json: HTTP 405 ct=text/plain; charset=utf-8 acao= body=Method Not Allowed 
+## 0.0.0.0 listener 7362
+-- any_host_evil_json: HTTP 403 ct=text/plain; charset=utf-8 acao= body=Forbidden: invalid Host header "evil.example:7362" 
+-- any_host_textplain: HTTP 403 ct=text/plain; charset=utf-8 acao= body=Forbidden: invalid Host header "evil.example:7362" 
+## tools count from tools/list body
+tools 115
+write-ish ['send_feedback', 'create_alert', 'update_alert', 'patch_alert', 'delete_alert', 'mute_alert_group', 'acknowledge_alert', 'reassign_alert', 'create_notification_channel', 'attach_notification_channel', 'detach_notification_channel', 'delete_notification_channel', 'create_kpi', 'create_alert_group', 'create_alert_from_chart', 'create_dashboard', 'update_dashboard', 'patch_dashboard', 'delete_dashboard', 'set_dashboard_lock', 'delete_dashboard_snapshot', 'create_loop', 'create_alert_investigation_loop', 'create_dashboard_report_loop', 'create_alert_health_loop', 'update_loop', 'set_loop_lifecycle', 'run_loop', 'delete_loop']
+sample ['get_current_time', 'get_workspace_overview', 'search_docs', 'get_resource_link', 'search_ai_knowledge', 'send_feedback', 'get_exceptions', 'get_service_summary']
+## http1 tail
+{"time":"2026-12-29T12:41:55.364047475+08:00","level":"INFO","msg":"🚀 MCP server listening on localhost:7361"}
+{"time":"2026-12-29T12:41:57.393878857+08:00","level":"INFO","msg":"user_token_shadow result=missing method=tools/call tool=get_current_time"}
+{"time":"2026-12-29T12:41:57.434284596+08:00","level":"INFO","msg":"user_token_shadow result=missing method=tools/call tool=get_current_time"}
+{"time":"2026-12-29T12:41:57.449000796+08:00","level":"INFO","msg":"user_token_shadow result=missing method=tools/call tool=get_current_time"}
+## http2 tail
+{"time":"2026-12-29T12:41:55.35808009+08:00","level":"INFO","msg":"🚀 MCP server listening on 0.0.0.0:7362"}
+### probe output C (0.0.0.0 bind, request via non-loopback IPv4 169.254.114.138, port 7364)
+LISTEN *:7364; POST /mcp tools/list with Host: evil.example:7364 + Origin: http://evil.example -> HTTP 200 text/event-stream, 115 tools; Host = LAN IP + Origin: http://evil.example -> HTTP 200 (tmp/c290_b4_lan.txt, tmp/c290_h4_lan.txt)
+(note: a request via 127.0.0.1 to the 0.0.0.0 listener with Host: evil.example:7362 -> 403, because that connection's local address is loopback)
