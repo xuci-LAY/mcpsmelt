@@ -1,0 +1,72 @@
+c298 transport probe — @cyanheads/git-mcp-server 3.0.5
+queried 2026-12-29T08:30Z (16:30 CST), vm linux, node v24.24.0, proxies unset
+package: https://registry.npmjs.org/@cyanheads/git-mcp-server/-/git-mcp-server-3.0.5.tgz
+  tarball 660,772 B, shasum 1828c3485f322658d127b67ebb52a68d907a8590
+  sha256 5422755c1efc35b942523db2cbf6a7aa9a306afbeeac364c7207b317f064711c
+  published 2026-12-26T17:52:43.734Z, 85 versions, created 2025-04-02T17:19:53.814Z, Apache-2.0
+  maintainer cyanheads <casey@caseyjhand.com>
+  bin: git-mcp-server -> dist/index.js
+  unpacked 2,898,822 B / 640 files
+  deps: @cyanheads/mcp-ts-core ^0.13.27 (resolved 0.13.29), cross-spawn ^8.0.0, pino-pretty ^13.2.0, zod ^4.6.7
+  engines node >=24.0.0 (or bun >=1.4.4), git >=2.24 on PATH
+  weekly downloads 9,526 (2026-12-21..12-27, api.npmjs.org downloads/point/last-week); last-month 32,455
+repo: cyanheads/git-mcp-server (250 stars, 57 forks, 8 open issues, Apache-2.0,
+  pushed 2026-12-26T17:47:12Z, default main, has_issues true, archived false, SECURITY.md 404)
+  README documents MCP_TRANSPORT_TYPE (stdio default | http), MCP_HTTP_PORT 3010,
+  MCP_SESSION_MODE (stateless | stateful | auto), MCP_AUTH_MODE (none | jwt | oauth, default none)
+  README security note: "When running the HTTP container, always set MCP_AUTH_MODE (jwt or oauth)
+  before exposing it beyond loopback and set GIT_BASE_DIR to confine operations to the mounted repository volume."
+  README env table does NOT list MCP_HTTP_HOST (default 127.0.0.1) or MCP_ALLOWED_ORIGINS; framework env schema does
+
+STATIC (node_modules/@cyanheads/mcp-ts-core/dist, resolved 0.13.29)
+  config/index.js L236  mcpHttpPort: z.coerce.number().int().min(0).max(65535).default(3010)
+  config/index.js L237  mcpHttpHost: z.string().default('127.0.0.1')
+  config/index.js L316  mcpAuthMode: z.preprocess(emptyStringAsUndefined, z.enum(['jwt','oauth','none']).default('none'))
+  config/index.js L302  mcpAllowedOrigins: z.array(z.string()).optional()
+  mcp-server/transports/http/httpTransport.js L53   LOOPBACK_ORIGIN_RE = /^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i
+  mcp-server/transports/http/httpTransport.js L305-306 isAdmittedOrigin = wildcard || explicitOrigins.includes(o) : LOOPBACK_ORIGIN_RE.test(o)
+  mcp-server/transports/http/httpTransport.js L364-373 non-admitted Origin -> 403 {"error":"Invalid origin. DNS rebinding protection."}
+  no Host header validation (loopback bind is the boundary)
+
+DYNAMIC (probe scripts tmp/c298_probe.sh, tmp/c298_probe2.sh, tmp/c298_probe3.sh; raw outputs tmp/c298_probe_out.txt 160 lines, tmp/c298_probe2_out.txt, tmp/c298_probe3_out.txt)
+  ss before: 19
+  stdio run (default transport, GIT_BASE_DIR=/tmp/c298/wd):
+    rc 0; initialize -> protocolVersion 2025-06-18, serverInfo git-mcp-server 3.0.5,
+      capabilities logging/resources(subscribe,listChanged)/tools/prompts/extensions(io.modelcontextprotocol.skills)/completions
+    stderr ServerInit: 30 tools, 1 resource (working-directory), 1 prompt (git_wrapup), 1 skill (git-guide), storage in-memory
+    ss during stdio: 19 (0 listeners)
+  http run (GIT_BASE_DIR=/tmp/c298/wd MCP_TRANSPORT_TYPE=http MCP_HTTP_PORT=7393):
+    ss 19 -> 20: LISTEN 127.0.0.1:7393 (pid owned by node)
+    stderr: "MCP_ALLOWED_ORIGINS is not set — CORS is wildcard for CLI clients; browser Origin headers are restricted
+      to loopback. Set MCP_ALLOWED_ORIGINS for production deployments accepting remote browser origins."
+    stderr: authMode "none" -> "Authentication is disabled ('none' mode)." / "Authentication is disabled; MCP endpoint is unprotected."
+    stderr: "HTTP transport listening at http://127.0.0.1:7393/mcp"
+    GET /healthz -> 200 {"status":"ok"}, access-control-allow-origin: *, vary: Origin
+    POST /mcp initialize (Host: rebind.evil.example, no Origin) -> 200 SSE, mcp-session-id issued, serverInfo git-mcp-server 3.0.5
+    POST /mcp initialize (Origin: http://rebind.evil.example) -> 403 {"error":"Invalid origin. DNS rebinding protection."}
+      stderr: "Rejected request with invalid Origin header"
+    POST /mcp initialize (Origin: http://localhost:9999) -> 200 SSE
+    POST /mcp initialize (Origin: http://127.0.0.1:9999) -> 200
+    POST /mcp initialize (Origin: https://claude.ai) -> 403
+    OPTIONS /mcp (Origin evil) -> 204, ACAO *, allow-headers Content-Type,Authorization,Mcp-Session-Id,MCP-Protocol-Version
+    OPTIONS /mcp (Origin localhost:9999) -> 204, ACAO *, allow-headers adds Mcp-Method,Mcp-Name,Last-Event-ID
+    POST /mcp tools/list (no session) -> 400 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Bad Request: Server not initialized"},"id":null}
+    POST /mcp tools/list (with mcp-session-id) -> 200 SSE, 246,095 B body, 30 tools, 30 with annotations
+      readOnlyHint:true 10: git_set_working_dir, git_status, git_wrapup_instructions, git_diff, git_log, git_show, git_blame,
+        git_reflog, git_list_refs, git_changelog_analyze
+      write/mutating 20: git_add, git_commit, git_restore, git_reset, git_stash, git_clean, git_switch, git_branch, git_tag,
+        git_merge, git_rebase, git_cherry_pick, git_revert, git_remote, git_fetch, git_pull, git_push, git_clone, git_init, git_worktree
+      sample annotations (git_status): {"readOnlyHint":true,"idempotentHint":true,"openWorldHint":false}
+    POST /mcp tools/call git_status {} (no path, GIT_BASE_DIR=/tmp/c298/wd which is not a repo) ->
+      isError true, structuredContent.error -32007 "No git repository could be resolved for this call." (recovery: pass path or git_set_working_dir)
+    POST /mcp tools/call git_status {"path":"/tmp/c298/repo"} (fresh git init + 2 commits) ->
+      200 SSE notifications/message "Repository status collected" + result: branch master, HEAD aa9f2d23f965b06b21f6205e91234ebed65a2aaf,
+      isClean true, resolvedRepo.source "argument" (read-only local git call over HTTP works)
+    POST /mcp tools/call git_log {"path":"/tmp/c298/repo","limit":2} -> 200: commits aa9f2d2 "second", b5eb278 "init"
+    filesystem: HOME=/tmp/c298/home and cwd /tmp/c298/wd empty after runs; ss back to 19 after SIGTERM (graceful shutdown logged)
+
+NOT TESTED: MCP_AUTH_MODE=jwt/oauth, MCP_ALLOWED_ORIGINS overrides, MCP_HTTP_HOST bound non-loopback,
+  write tools (git_commit/git_push/...), Docker image ghcr.io/cyanheads/git-mcp-server (defaults to HTTP + stateless),
+  Windows/macOS.
+VERDICT: clean (probed) — loopback-only default bind (127.0.0.1:3010) + loopback-only Origin guard (foreign Origin -> 403)
+  + documented MCP_AUTH_MODE and README warning for beyond-loopback HTTP use.

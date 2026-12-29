@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1025,
-  "servers": 1024,
+  "total_rows": 1026,
+  "servers": 1025,
   "counts": {
-   "clean": 563,
+   "clean": 564,
    "findings": 48,
    "findings_medium": 23,
    "findings_low": 25,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50683423,
-  "weekly_downloads_median": 2828,
+  "weekly_downloads_sum_of_listed_rows": 50692949,
+  "weekly_downloads_median": 2832.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10269,6 +10269,16 @@
    "severity": "low",
    "verdict_raw": "**finding (low)**",
    "note": "*0.6.0: MCP server for Frappe / ERPNext (npm; ISC; 32 versions; created 2025-03-10, published 2025-07-30; tarball 142,065 B, sha256 26c093b1…, 105 files / 696,812 B; deps @modelcontextprotocol/sdk ^1.17.0, express ^5.1.0, cors ^2.8.5, frappe-js-sdk ^1.7.0; maintainer geverit4; `repository` -> github.com/appliedrelevance/frappe_mcp_server returns 404, the org's only frappe MCP repo today is a separate Python project; no SECURITY.md). Default bin build/index.js is stdio-only (0 listeners, 28 tools incl. create/update/delete_document, call_method). README documents HTTP (`npm run start-http`, port 51966, build/http-server.js) and Streamable HTTP (`npm run start-streamable`, \"Recommended\", port 51953, build/streamable-http-server.js) and tells remote users to \"Deploy the Streamable HTTP server to a public URL\"; both call `app.listen(port)` with no host -> probed `ss` `LISTEN *:7395` / `*:7394` while logging `http://localhost:<port>`; CORS `app.use(cors())` / `cors({ origin: NODE_ENV === 'production' ? 'https://claude.ai' : '*', credentials: true })` -> `Access-Control-Allow-Origin: *` on every response (Streamable also `Allow-Credentials: true`); no Host/Origin check (`Host: rebind.evil.example` + `Origin: http://evil.example` -> 200 initialize, 6 tools: ping, find_doctypes, get_module_list, check_doctype_exists, get_doctype_schema, list_documents); no inbound auth — startup `validateApiCredentials()` only checks env, anonymous `POST /call/list_documents` and JSON-RPC `tools/call list_documents` -> 200 and the mock Frappe received `GET /api/resource/User?order_by=&limit=1&as_dict=true` with `Authorization: token <env FRAPPE_API_KEY>:<FRAPPE_API_SECRET>`; Streamable stores an unbounded session entry per anonymous initialize; README Authentication section covers only the Frappe API key — repo 404 so private mail draft to geverit4@gmail.com (not sent: project mailbox unusable) — see `findings/frappe-mcp-server.transport.txt`*"
+  },
+  {
+   "server": "@cyanheads/git-mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 9526,
+   "tools": 30,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*3.0.5: local git MCP server (npm; Apache-2.0; 85 versions, created 2025-04-02, published 2026-12-26; tarball 660,772 B, sha256 5422755c…, 640 files / 2,898,822 B; deps @cyanheads/mcp-ts-core ^0.13.27 resolved 0.13.29, cross-spawn, pino-pretty, zod ^4.6.7; maintainer cyanheads; repo `cyanheads/git-mcp-server`, 250 stars, 57 forks, 8 open issues, pushed 2026-12-26, no SECURITY.md; engines node >=24 or bun >=1.4.4; bin `git-mcp-server`). Default stdio: 0 listeners, 30 tools all annotated (10 readOnlyHint: git_set_working_dir/git_status/git_wrapup_instructions/git_diff/git_log/git_show/git_blame/git_reflog/git_list_refs/git_changelog_analyze; 20 write tools: git_add/git_commit/git_restore/git_reset/git_stash/git_clean/git_switch/git_branch/git_tag/git_merge/git_rebase/git_cherry_pick/git_revert/git_remote/git_fetch/git_pull/git_push/git_clone/git_init/git_worktree), 1 resource, 1 prompt, 1 skill. Opt-in `MCP_TRANSPORT_TYPE=http`: binds `127.0.0.1:3010` (framework `MCP_HTTP_HOST=127.0.0.1`, `MCP_AUTH_MODE=none`), stderr warns CORS is wildcard for CLI clients but browser Origins are restricted to loopback; `Origin: http://rebind.evil.example` -> 403 `Invalid origin. DNS rebinding protection.` before the handler, `Origin: http://localhost:9999` / `http://127.0.0.1:9999` -> 200, `Origin: https://claude.ai` -> 403 (needs `MCP_ALLOWED_ORIGINS`), no Origin -> 200 (no Host header check); `GET /healthz` 200, `tools/list` with session 30 tools, `tools/call git_status {path}` -> branch master + HEAD, `git_log {path,limit:2}` -> 2 commits; tools/list without session -> 400 Server not initialized; README warns to set `MCP_AUTH_MODE` before exposing the HTTP container beyond loopback; not tested: jwt/oauth, `MCP_ALLOWED_ORIGINS` overrides, non-loopback `MCP_HTTP_HOST`, write tools, Docker image — see `findings/git-mcp-server.transport.txt`*"
   }
  ]
 }

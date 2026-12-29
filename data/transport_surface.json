@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 115,
+ "audited_servers": 116,
  "by_ledger_verdict": {
   "finding": 28,
   "by_design": 12,
-  "clean": 66,
+  "clean": 67,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1214,6 +1214,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 12088
+  },
+  {
+   "server": "@cyanheads/git-mcp-server",
+   "ecosystem": "npm",
+   "version": "3.0.5",
+   "listen": "127.0.0.1:3010 — framework default `MCP_HTTP_HOST=127.0.0.1`, `MCP_HTTP_PORT=3010` (`@cyanheads/mcp-ts-core` `dist/config/index.js` L236-237, resolved 0.13.29); probed `MCP_TRANSPORT_TYPE=http MCP_HTTP_PORT=7393` -> `ss` `LISTEN 127.0.0.1:7393` (19 -> 20); stdio default opens nothing (30 tools listed by stderr ServerInit, 0 listeners)",
+   "auth": "none by default — framework `MCP_AUTH_MODE` default `none` (`config/index.js` L316); `MCP_AUTH_MODE=jwt|oauth` exist, not tested; server runs local git on the operator's repositories (30 tools: 10 read-only, 20 write incl. git_push/git_reset/git_clean) and stderr logs `Authentication is disabled ('none' mode).`; README security note: set `MCP_AUTH_MODE` (jwt or oauth) before exposing the HTTP container beyond loopback",
+   "host_origin_guard": "Origin guard, loopback-only by default — `httpTransport.js` L53 `LOOPBACK_ORIGIN_RE` = localhost / 127.0.0.1 / [::1] any port, L305-306 `isAdmittedOrigin`, L364-373: `Origin: http://rebind.evil.example` -> 403 `Invalid origin. DNS rebinding protection.` (stderr `Rejected request with invalid Origin header`), `Origin: http://localhost:9999` -> 200, `Origin: http://127.0.0.1:9999` -> 200, `Origin: https://claude.ai` -> 403 without `MCP_ALLOWED_ORIGINS`; no Host header check (`Host: rebind.evil.example` + no Origin -> 200 SSE with mcp-session-id)",
+   "cors": "`Access-Control-Allow-Origin: *` + `Vary: Origin` when `MCP_ALLOWED_ORIGINS` is unset (stderr warns: wildcard for CLI clients, browser Origins restricted to loopback); OPTIONS from a foreign Origin answers 204 with the base allow-headers, the POST is the 403 above; OPTIONS from http://localhost:9999 adds Mcp-Method,Mcp-Name,Last-Event-ID",
+   "note": "clean (probed): local git MCP server (npm; Apache-2.0; repo cyanheads/git-mcp-server, 250 stars, 57 forks, 8 open issues, pushed 2026-12-26; tarball 660,772 B; deps @cyanheads/mcp-ts-core ^0.13.27 resolved 0.13.29, cross-spawn, pino-pretty, zod). Probed node 24.24.0: stdio default initialize 2025-06-18 serverInfo git-mcp-server 3.0.5, 30 tools all annotated (10 readOnlyHint, 20 write), 1 resource, 1 prompt, 1 skill; HTTP mode loopback-only, foreign Origin 403, loopback Origin 200, no Origin 200, GET /healthz 200, tools/list (session) 30 tools, git_status {path} -> branch master + HEAD, git_log {path,limit:2} -> 2 commits, tools/list without session -> 400 Server not initialized; 0 files written to HOME/cwd; ss back to 19. Not tested: jwt/oauth, MCP_ALLOWED_ORIGINS overrides, non-loopback host, write tools, Docker image",
+   "evidence": "findings/git-mcp-server.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 9526
   },
   {
    "server": "mcp-server-motherduck",
