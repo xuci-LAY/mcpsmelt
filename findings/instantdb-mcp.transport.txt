@@ -1,0 +1,73 @@
+@instantdb/mcp 1.0.67 — transport-surface probe (2026-12-30, VM linux x86_64, node v24.24.0, python 3.12)
+Package: @instantdb/mcp@1.0.67 (npm; Apache-2.0; 3117 versions; created 2025-06-06; 1.0.67 published 2026-08-31T13:57:31Z, latest)
+  tarball https://registry.npmjs.org/@instantdb/mcp/-/mcp-1.0.67.tgz 39,806 B sha256 b249c3c63f3416844ffaf1c8c97cc6766881095ca8751f7a0427204a401f47fd shasum da274b6e151038405cb5ec541be7994300c1007b unpacked 175,870 B
+  bin instant-mcp -> dist/index.js; deps express ^4.18.2 (installed 4.22.3), @modelcontextprotocol/sdk ^1.17.2 (installed 1.32.3)
+  repo instantdb/instant (10591 stars, 431 forks, Apache-2.0, default main, pushed 2026-11-05), package dir client/packages/mcp; no SECURITY.md (root and .github checked)
+Run: SERVER_TYPE=http PORT=7391 SERVER_ORIGIN=http://localhost:7391 INSTANT_ADMIN_TOKEN=x INSTANT_APP_ID=00000000-0000-0000-0000-000000000000 INSTANT_OAUTH_CLIENT_ID=instant-cid INSTANT_OAUTH_CLIENT_SECRET=sec INSTANT_AES_KEY='{"keyId":1,"value":"0123456789abcdefghijklmn"}' node --import preload.mjs node_modules/@instantdb/mcp/dist/index.js
+DB: no Instant app available -> local stub answered POST /admin/query and /admin/transact in memory (preload rerouted https://api.instantdb.com -> http://127.0.0.1:7393). Both crashes happen inside @instantdb/mcp's own route handler.
+Static: src/index.ts L577-584 port = PORT||3123; host = IN_FLY ? '0.0.0.0' : 'localhost'; app.listen(port, host); L588 SERVER_TYPE==='http' -> startSse()
+  dist/index.js: app.use(express.json()) only, no cors/host/origin middleware; /mcp POST + /sse GET behind requireBearerAuth; /messages POST has no bearer check (session UUID lookup)
+  dist/oauth-service-provider.js L515-520 timingSafeEqual(clientToken, redirect.clientToken) without length check (source L703-710); L563-568 timingSafeEqual(state, redirect.state) (source L788-794)
+  routes async without try/catch (source L838-846 POST /oauth/redirect-from-start, L863-869 GET /oauth/external-redirect); express 4 -> unhandled rejection -> Node exits
+  dist/oauth-service-provider.js L326-328 client_name interpolated unescaped into HTML (published 1.0.67); main has escapeHtml since e541bc76e1 (#2928, 2026-09-26), not yet published
+Probe run 1 (server died after crash test; server.log tail):
+== metadata
+/.well-known/oauth-authorization-server 200 {"issuer":"http://localhost:7391/","service_documentation":"https://instantdb.com/docs","authorization_endpoint":"http://localhost:7391/authorize","response_types_supported":["code"],"code_challenge_methods_supported":["S256"],"token_endpoint":"http://localhost:7391/token","token_endpoint_auth_methods_supported":["client_secret_post","none"],"grant_types_supported":["authorization_code","refresh_t
+/.well-known/oauth-protected-resource/mcp 200 {"resource":"http://localhost:7391/mcp","authorization_servers":["http://localhost:7391/"],"scopes_supported":["apps-read","apps-write"],"resource_documentation":"https://instantdb.com/docs"}
+== DCR register with HTML/JS in client_name
+register 201 {"redirect_uris":["http://localhost:9999/cb"],"token_endpoint_auth_method":"none","grant_types":["authorization_code","refresh_token"],"response_types":["code"],"client_name":"<script>alert(document.domain)</script><img src=x onerror=alert(1)>","client_id":"01b4dcd5-4786-4efb-b08b-0ae4e212c4ab","client_id_issued_at":1798579043,"scope":"apps-read apps-write"}
+client_id 01b4dcd5-4786-4efb-b08b-0ae4e212c4ab
+== GET /authorize
+302 [('Set-Cookie', '__session=_imcp_920c559c-09cf-42ea-ab83-58abac724d6a; Path=/oauth; Expires=Tue, 29 Dec 2026 21:22:23 GMT; HttpOnly; SameSite=Lax'), ('Location', '/oauth/start')] 
+cookie __session=_imcp_920c559c-09cf-42ea-ab83-58abac724d6a
+== GET /oauth/start (cookie)
+200 <!DOCTYPE html>     <html lang="en">       <head>         <meta charset="UTF-8" />         <meta name="viewport" content="width=device-width, initial-scale=1.0" />         <title>Authorize <script>ale
+client-name node: ''
+raw <script> in HTML: True | raw onerror img: True
+clientToken f6d47027-5da7-4fbb-a27d-da03c83ac8a7
+== auth gates
+POST /mcp no auth 401 [('WWW-Authenticate', 'Bearer error="invalid_token", error_description="Missing Authorization header", resource_metadata="http://localhost:7391/.well-known/oauth-protected-resource/mcp"')] {"error":"invalid_token","error_description":"Missing Authorization header"}
+POST /mcp fake bearer 401 {"error":"invalid_token","error_description":"Token not found."}
+GET /sse no auth 401 {"error":"invalid_token","error_description":"Missing Authorization header"}
+POST /messages no auth (bogus sid) 400 No transport found for sessionId
+GET / Host evil 200 False <!doctype html>     <html lang="en">       <head>         <meta charset="UTF-8" 
+OPTIONS /mcp evil origin 200 [('Allow', 'POST,GET,HEAD,DELETE')] POST,GET,HEAD,DELETE
+== crash test: POST /oauth/redirect-from-start with short clientToken
+resp None RemoteDisconnected('Remote end closed connection without response')
+
+---
+le:///tmp/c323/app/node_modules/@instantdb/mcp/dist/oauth-service-provider.js:516:17)
+    at file:///tmp/c323/app/node_modules/@instantdb/mcp/dist/oauth-service-provider.js:590:22
+    at Layer.handle [as handle_request] (/tmp/c323/app/node_modules/express/lib/router/layer.js:95:5)
+    at next (/tmp/c323/app/node_modules/express/lib/router/route.js:149:13)
+    at /tmp/c323/app/node_modules/body-parser/lib/read.js:155:5
+    at AsyncResource.runInAsyncScope (node:async_hooks:227:14)
+    at invokeCallback (/tmp/c323/app/node_modules/body-parser/node_modules/raw-body/index.js:238:16)
+    at done (/tmp/c323/app/node_modules/body-parser/node_modules/raw-body/index.js:227:7)
+    at IncomingMessage.onEnd (/tmp/c323/app/node_modules/body-parser/node_modules/raw-body/index.js:287:7)
+    at IncomingMessage.emit (node:events:514:28) {
+  code: 'ERR_CRYPTO_TIMING_SAFE_EQUAL_LENGTH'
+}
+
+Node.js v24.24.0
+
+
+Probe run 2 (fresh server; crash 2 via GET /oauth/external-redirect):
+client 2335f8b4-cc56-4c24-af40-2b88d8b0d559
+authorize 302 __session=_imcp_079138b8-89c3-434b-971a-f14319cbb11e
+start 200 4850
+== crash 2: GET /oauth/external-redirect?code=abc&state=x (len 1 vs uuid 36)
+resp None RemoteDisconnected('Remote end closed connection without response')
+
+---
+RangeError: Input buffers must have the same byte length
+    at oauthExternalRedirect (file:///tmp/c323/app/node_modules/@instantdb/mcp/dist/oauth-service-provider.js:564:17)
+    at file:///tmp/c323/app/node_modules/@instantdb/mcp/dist/oauth-service-provider.js:600:22
+    at Layer.handle [as handle_request] (/tmp/c323/app/node_modules/express/lib/router/layer.js:95:5)
+    at next (/tmp/c323/app/node_modules/express/lib/router/route.js:149:13)
+    at file:///tmp/c323/app/node_modules/@instantdb/mcp/dist/oauth-service-provider.js:320:9
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  code: 'ERR_CRYPTO_TIMING_SAFE_EQUAL_LENGTH'
+}
+
+Node.js v24.24.0

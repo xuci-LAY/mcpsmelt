@@ -1009,6 +1009,16 @@ R = [
          "Secondary functional bug: stdio writes 2 console.log lines (src/templates/index.ts:44,51) to stdout before the JSON-RPC reply; SDK 1.32.2 client fires 2 SyntaxError onerror but connects (tmp/c322_client_test.mjs). "
          "Issue public-ui/kolibri#12101 (2026-12-29T20:36:01Z, open). Not tested: real browser/DNS rebinding, non-SDK clients, Windows/macOS, develop after 5.0.0.",
          evidence="findings/public-ui-mcp.transport.txt"),
+    dict(server="@instantdb/mcp", ecosystem="npm", version="1.0.67",
+         listen="HTTP mode is opt-in via SERVER_TYPE=http: app.listen(port, host) with host = IN_FLY ? 0.0.0.0 : localhost (src/index.ts L577-584) -> LISTEN 127.0.0.1:7391 in the probe; trust proxy 2 only when IN_FLY; bin (instant-mcp -> dist/index.js) is stdio and needs --token/INSTANT_ACCESS_TOKEN",
+         auth="OAuth 2.1 bearer required on /mcp and legacy /sse: POST /mcp initialize without auth -> 401 + WWW-Authenticate; Bearer at_fake -> 401 Token not found.; GET /sse -> 401; DCR /register + PKCE /authorize are open by OAuth design; 7 tools (learn, get-schema, get-perms, push-schema, push-perms, query, transact) act on Instant apps with the proxy-holders platform token",
+         host_origin_guard="none: Host: evil.example -> 200 on GET / (no 421/403); no Origin check; OPTIONS /mcp foreign Origin -> 200 Allow: POST,GET,HEAD,DELETE with no Access-Control-Allow-* header",
+         cors="no CORS headers at all — browser cross-origin fetch blocked; /mcp still needs a bearer token",
+         note="finding (medium): InstantDB MCP server (npm; Apache-2.0; 3,117 versions since 2025-06-06, 1.0.67 published 2026-08-31; 175,870 B unpacked, tarball 39,806 B sha256 b249c3c6…; repo instantdb/instant 10,591 stars, no SECURITY.md). "
+         "Source: src/oauth-service-provider.ts L703-710 timingSafeEqual(req.body.clientToken, redirect.clientToken) no length check; L788-794 timingSafeEqual(state, redirect.state); L838-846 and L863-869 async routes without try/catch; express ^4.18.2 -> unhandled rejection exits Node; L492/L495 escapeHtml only on main (#2928 e541bc76e1, 2026-09-26), not in published 1.0.67 dist L326-328. "
+         "Probe tmp/c323_probe_D.txt / tmp/c323_probe_E_crash2.txt: POST /oauth/redirect-from-start clientToken=x with own /authorize cookie -> RangeError at oauthRedirectFromStart, process exits; GET /oauth/external-redirect?code=abc&state=x -> RangeError at oauthExternalRedirect, process exits; DCR client_name <script>… reflected raw in /oauth/start (1.0.67). Tested with a local stub for api.instantdb.com admin query/transact. "
+         "Issue instantdb/instant#2967 (2026-12-29T21:18:39Z, open). Not tested: real InstantDB app end to end, IN_FLY=1, other Node versions, Windows/macOS.",
+         evidence="findings/instantdb-mcp.transport.txt"),
 ]
 
 

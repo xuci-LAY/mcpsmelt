@@ -1,12 +1,12 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1050,
-  "servers": 1049,
+  "total_rows": 1051,
+  "servers": 1050,
   "counts": {
    "clean": 578,
-   "findings": 54,
-   "findings_medium": 24,
+   "findings": 55,
+   "findings_medium": 25,
    "findings_low": 30,
    "by_design": 38,
    "untested": 379,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50964238,
-  "weekly_downloads_median": 2817.0,
+  "weekly_downloads_sum_of_listed_rows": 50977947,
+  "weekly_downloads_median": 2819,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10519,6 +10519,16 @@
    "severity": "low",
    "verdict_raw": "**finding (low)**",
    "note": "*5.0.0: KoliBri MCP server (npm; EUPL-1.2; 169 versions since 2025-10-11, 5.0.0 published 2026-12-24; 26 files, 4,242,201 B unpacked, sha256 3a16ed0c…; bin kolibri-mcp → dist/cli.cjs, stdio only; repo public-ui/kolibri, 296 stars, no SECURITY.md). Also ships `dist/mcp.mjs`/`dist/mcp.cjs`: documented “Self-Hosted HTTP Server” (`node dist/mcp.mjs`) — `app.listen(port)` with no host → `*:3000`, `POST /mcp` no auth (6 read-only tools over bundled docs), `Host: evil.example` and `Origin: evil.example`/`null` accepted (no CORS headers, so browser fetch blocked but DNS rebinding reaches it), reachable via LAN IP 200; no bind option. stdio mode also writes 2 log lines (`src/templates/index.ts` L44/L51 console.log) to stdout before the JSON-RPC reply — SDK client logs 2 SyntaxErrors but connects. — issue public-ui/kolibri#12101 — see `findings/public-ui-mcp.transport.txt`*"
+  },
+  {
+   "server": "@instantdb/mcp",
+   "ecosystem": "npm",
+   "weekly_downloads": 13709,
+   "tools": 7,
+   "verdict": "finding",
+   "severity": "medium",
+   "verdict_raw": "**finding (medium)**",
+   "note": "*1.0.67: InstantDB MCP server (npm; Apache-2.0; 3,117 versions since 2025-06-06, 1.0.67 published 2026-08-31; 175,870 B unpacked, sha256 b249c3c6…; bin instant-mcp → dist/index.js, stdio default; repo instantdb/instant, 10,591 stars, no SECURITY.md). `SERVER_TYPE=http` runs a self-hosted OAuth 2.1 proxy: `/mcp` + legacy `/sse` require a bearer (401 without), DCR + PKCE, binds `localhost` unless `IN_FLY` (then 0.0.0.0), no CORS headers, no Host check. But `POST /oauth/redirect-from-start` and `GET /oauth/external-redirect` call `crypto.timingSafeEqual` on attacker-controlled `clientToken`/`state` without a length check: RangeError in an async Express 4 handler → unhandled rejection → **process exits** (unauthenticated; own DCR client + `/authorize` cookie suffices); published 1.0.67 also interpolates `client_name` unescaped into `/oauth/start` (fixed on main #2928, not yet released). — issue instantdb/instant#2967 — see `findings/instantdb-mcp.transport.txt`*"
   }
  ]
 }
