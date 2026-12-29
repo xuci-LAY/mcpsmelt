@@ -1,0 +1,130 @@
+# @upload-post/mcp 0.48.0 — transport surface record (2026-12-30)
+
+Package: @upload-post/mcp 0.48.0 (npm; MIT; 59 versions since 2026-07-09T09:12:43Z; 0.48.0 published
+2026-12-27T12:35:52Z; tarball https://registry.npmjs.org/@upload-post/mcp/-/mcp-0.48.0.tgz
+507,325 B, sha256 986d5ff026adfc271b59cc312a701f29924c19fb9ad67e2ad07160ec42a3d1f0,
+unpacked 2,170,274 B, 300 files, shasum fd21b4ee019b4f4ca01a9590213c8653619b4404;
+bin upload-post-mcp -> dist/index.js (ESM, node >= 20); deps zod ^4.2, axios ^1.7.7, form-data,
+upload-post ^2.37, @modelcontextprotocol/{core ^2.6, node ^2.1.3, server ^2.6}).
+Downloads: 2,909 last-week (2026-12-22..28), 8,446 last-month.
+Repo: Upload-Post/upload-post-mcp, 25 stars, 12 forks, 6 open issues, MIT, not archived,
+pushed 2026-12-27T18:58:05Z, latest commit a5bc6932 (2026-12-27T12:29:13Z), no SECURITY.md;
+private vulnerability reporting enabled per maintainer in issue #66 ("security concern: how can i
+report it privately?", closed).
+Environment: VM linux x86_64, node v24.24.0, python 3.12, proxies unset. Installed into /tmp/c324/app.
+Upstream stub 127.0.0.1:7425: GET /uploadposts/me -> 200 {"ok":true} unless the key contains "bad_"
+(then 401 {"error":"unauthorized"}). Server: UPLOAD_POST_BASE_URL=http://127.0.0.1:7425
+node dist/index.js --http --port 7424.
+
+## Static
+
+dist/index.js:7-28 parseArgs: `--http` sets http mode; `--port` or UPLOAD_POST_MCP_PORT (default 8080).
+stdio path (default) exits 1 without UPLOAD_POST_API_KEY; --http ignores the env key ("No shared key
+on the server").
+dist/transport/http.js:847-849:
+    httpServer.listen(opts.port, () => {
+        process.stderr.write(`[upload-post-mcp] streamable HTTP listening on http://0.0.0.0:${opts.port}/mcp ` +
+            `(auth: ApiKey/Bearer header${oauthCfg.enabled ? " + OAuth 2.1 (PKCE+DCR)" : ""})\n`);
+(no host argument -> all interfaces). No CORS headers are set on /mcp; only
+setOpenAiAppsChallengeHeaders (L1144-1150, path /.well-known/openai-apps-challenge) sets
+access-control-allow-origin: *.
+http.js:281-292: `if (!isOriginAllowed(req.headers["origin"])) { res.statusCode = 403; ... origin_not_allowed }`
+http.js:1174-1210 isOriginAllowed: missing Origin -> true; trimmed value in defaults {
+https://claude.ai, https://claude.com, https://www.claude.ai, https://chatgpt.com,
+https://chat.openai.com, https://app.upload-post.com, http://localhost, http://127.0.0.1 } plus
+OAUTH_EXTRA_ALLOWED_ORIGINS; else new URL(value) hostname localhost|127.0.0.1 -> true; else false.
+http.js:405-445: `if (session && header === undefined) { if (REQUIRE_SESSION_AUTH) return refuse(); }`
+(REQUIRE_SESSION_AUTH default true, L63-68); authFailures.admit(source) -> 429 + Retry-After
+(L72-77 AUTH_FAIL_MAX 20, window 300 s, probe 30 s).
+http.js:417-429 / 519-534: resolveAuth(header); 401 via sendUnauthorized (ApiKey realm="upload-post",
+plus Bearer resource_metadata challenge only when OAuth configured); keyFingerprint(current) !==
+session.keyId -> sendSessionNotFound (404 -32001).
+oauth/auth_resolver.js: header must match /^(ApiKey|Bearer)\s+(.+)$/i; ApiKey x -> {apiKey:x,
+source:"apikey"}; Bearer not starting up_oauth_ (or OAuth disabled) -> {apiKey:x, source:"bearer_raw"};
+Bearer up_oauth_ + OAuth enabled -> introspect upstream (cache 60 s).
+transport/api_key_check.js: GET {baseUrl}/uploadposts/me with Authorization: Apikey <key>;
+401 -> "invalid" (TTL 60 s); >=500 -> UpstreamUnavailable (503); else "valid" (TTL 600 s);
+VALIDATE_API_KEYS = UPLOAD_POST_MCP_VALIDATE_API_KEYS !== "false" (http.js L60).
+transport/session_token.js: ids `s1.<base64url payload n/k/p/c/x/u>.<base64url hmac-sha256>`;
+secret from UPLOAD_POST_MCP_SESSION_SECRET or randomBytes(32) per process; verify() checks
+given.length !== expected.length first, then timingSafeEqual; keyMark binds the id to the key.
+http.js:437-447 / 580-600: MAX_BODY_BYTES 10 MB -> 413; hasTooManyValues (>10,000) -> 413;
+initialize > 64 KB -> 413; listCalls > 4 -> 400; content-type must be application/json -> 415;
+invalid JSON -> 400 "Invalid JSON".
+http.js:807-822: whole request handler inside try/catch -> 500 {"error":"internal_server_error"};
+http.js:240-245: process.on("unhandledRejection") / ("uncaughtException") log to stderr only.
+http.js:297-314: GET /healthz -> {"ok":true}; GET /health -> stats only if isLocalRequest (no
+X-Forwarded-For/Forwarded and peer 127.|::1), else {"ok":true}.
+http.js:273-278: GET /.well-known/glama.json -> {"$schema":…,"maintainers":[{"email":"jc.caverogracia@gmail.com"}]}.
+http.js:316-341: OAuth surface only when oauthCfg.enabled (OAUTH_ISSUER, OAUTH_DASHBOARD_AUTHORIZE_URL,
+OAUTH_UPSTREAM_BASE_URL, OAUTH_INTERNAL_SECRET all non-empty; oauth/config.js).
+http.js:345-353: GET / -> 301 https://www.upload-post.com/mcp.
+http.js:354-365: MCP_PATHS = {"/mcp", "/mcp.", "/mcp/", "/"}; anything else 404.
+No Host header validation anywhere in http.js.
+
+## Dynamic — probe.py (tmp/c324/probe_out.txt)
+
+ss -ltnpH -> `*:7424` (node), stub 127.0.0.1:7425.
+Startup log: "[upload-post-mcp] UPLOAD_POST_MCP_SESSION_SECRET is not set: session ids are signed
+with a key made up at start …"; "[upload-post-mcp] streamable HTTP listening on
+http://0.0.0.0:7424/mcp (auth: ApiKey/Bearer header)".
+GET /healthz -> 200 {"ok":true}
+GET /health (loopback, no XFF) -> 200 {"ok":true,"oauth":false,"sessions":0,"uniqueKeys":0,
+  "clients":{},"rebuilt":0,"durableSessions":false,"stateless":{}}
+GET / -> 301 Location: https://www.upload-post.com/mcp
+GET /.well-known/glama.json -> 200, ACAO *, {"$schema":"https://glama.ai/mcp/schemas/connector.json",
+  "maintainers":[{"email":"jc.caverogracia@gmail.com"}]}
+GET /.well-known/oauth-protected-resource -> 404 Not Found
+POST /register -> 404 Not Found
+POST /mcp initialize no auth -> 401, WWW-Authenticate: ApiKey realm="upload-post",
+  {"error":"Missing or malformed Authorization header. …"}
+POST /mcp initialize Authorization: Basic dXNlcjpwYXNz -> 401 same
+POST /mcp initialize "Authorization: Bearer " -> 401 same
+POST /mcp Origin: https://evil.example (no auth) -> 403 {"error":"origin_not_allowed"}
+POST /mcp Origin: https://evil.example + Bearer sk_probe_key_1 -> 403 {"error":"origin_not_allowed"}
+POST /mcp Origin: http://localhost:3000 + Bearer sk_probe_key_1 -> 200 text/event-stream,
+  result.protocolVersion 2025-06-18, serverInfo {"name":"upload-post","title":"Upload-Post",
+  "version":"0.48.0"}
+OPTIONS /mcp Origin: https://evil.example -> 403 {"error":"origin_not_allowed"}
+GET /mcp no session, no auth -> 401 (+ challenge)
+POST /mcp initialize Bearer sk_probe_key_1 -> 200 SSE, mcp-session-id s1.eyJuIjoiaG1oVHY1azh2ZFc0Iiwi… (197 chars)
+POST /mcp tools/list session, no Authorization -> 401
+POST /mcp tools/list session + Bearer sk_other_key_2 -> 404 {"jsonrpc":"2.0","error":{"code":-32001,
+  "message":"Session not found"},"id":null}
+POST /mcp tools/list session with last 2 chars of signature changed -> 404 Session not found
+POST /mcp tools/list session + same Bearer -> 200 SSE, result.tools 149 entries (upload_video,
+  upload_photos, …, manage_phone_kyc_links)
+DELETE /mcp session, no Authorization -> 401
+POST /mcp Host: evil.example:7424 + Bearer sk_probe_key_1 + session -> 200 SSE tools/list (no Host
+  check — observation)
+POST /mcp Content-Type: application/json, body "{not json", valid key -> 400 "Invalid JSON"
+POST /mcp Content-Type: text/plain, valid key -> 415 {"jsonrpc":"2.0","error":{"code":-32000,
+  "message":"Unsupported Media Type: Content-Type must be application/json"},"id":null}
+GET /mcp Accept: text/event-stream + valid key + session -> connection held open (client timed out
+  reading after 3 s)
+GET /mcp?<3000 a's> -> 401 (query stripped before path match)
+GET /mcp/../../etc/passwd -> 404; GET /%2e%2e/%2e%2e/etc/passwd -> 404
+GET /mcp.ost -> 404; GET /MCP -> 404
+PUT /mcp, PATCH /mcp (no auth) -> 401; OPTIONS / -> 401
+POST /.well-known/muse-challenge/x -> 404; GET /.well-known/muse-challenge/<20 zeros> -> 404
+POST /mcp Content-Length 11,000,000 -> 413 Payload Too Large
+POST /mcp Mcp-Session-Id "s1." + 5000 a's + ".b" -> 404 Session not found
+
+## Dynamic — probe2/probe3 (tmp/c324/probe2_out.txt, tmp/c324/probe3_out.txt)
+
+Stub restarted: 401 for keys containing "bad_". 23 attempts with Bearer bad_0..bad_22:
+  codes [401, 401, 401, 401, 401, 401, 401, 401, 401, 401, 429]
+  each 401: WWW-Authenticate: ApiKey realm="upload-post", {"error":"invalid_api_key",
+    "error_description":"Upload-Post rejected this API key. …"}
+  429: Retry-After: 30, {"error":"too_many_failed_auth", "error_description":"Too many requests with
+    a missing or rejected credential. …"} — reached on the 11th bad-key call because the ~10 401s
+    recorded earlier in probe.py were still inside the 300 s window.
+  Immediately after the hold, Bearer sk_probe_key_1 (validated earlier, cached) -> 200 SSE.
+  Server pid alive after all probes; stderr access lines show path/status/ms/auth scheme/ua only
+  (e.g. "access POST /mcp 404 0ms auth=bearer ua=\"-\"").
+
+## Not exercised
+
+Real Upload-Post API key validation (/uploadposts/me replaced by the stub); OAuth 2.1 surface
+(OAUTH_* unset -> /register, /authorize, /token, /revoke 404); tools/call against the real API;
+SSE GET stream messages after opening; Windows/macOS; Node 20-22; upstream main after 0.48.0.

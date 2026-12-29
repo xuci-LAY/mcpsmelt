@@ -1,0 +1,38 @@
+# `@upload-post/mcp` 0.48.0: Upload-Post's official MCP server is stdio by default; its opt-in `--http` host binds all interfaces but asks for an ApiKey/Bearer on every request, validates keys upstream, refuses non-allowlisted Origins with 403, binds HMAC-signed session ids to the key and rate-limits failed auth (2,909/week)
+
+**Claim.** `@upload-post/mcp` 0.48.0 is Upload-Post's official MCP server for social publishing (npm; MIT; 59 versions since 2026-07-09, 0.48.0 published 2026-12-27; 300 files, 2,170,274 B unpacked, tarball 507,325 B sha256 `986d5ff0…`; bin `upload-post-mcp` → `dist/index.js`, node >= 20; repo Upload-Post/upload-post-mcp, 25 stars, no SECURITY.md, private vulnerability reporting enabled per maintainer in #66). The default is stdio with a server-side `UPLOAD_POST_API_KEY`. `--http` is an opt-in multi-tenant Streamable HTTP host: it listens on all interfaces (`httpServer.listen(port)` has no host argument) and carries no CORS headers on `/mcp`. Every `/mcp` call needs `Authorization: ApiKey <key>` or `Bearer <key>`; raw keys are checked once against `${UPLOAD_POST_BASE_URL}/uploadposts/me` (cached), OAuth `up_oauth_…` tokens are introspected upstream, and a session id is only usable together with the credential that opened it (HMAC-signed id, key fingerprint bound, wrong key → 404). Requests whose `Origin` is not on the allow-list (claude.ai, chatgpt.com, app.upload-post.com, any localhost/127.0.0.1 port, plus `OAUTH_EXTRA_ALLOWED_ORIGINS`) get 403 `origin_not_allowed`; 20 failed credentials per source in 5 minutes turn into 429 + `Retry-After`. Observations only: no Host header check, `--http` has no `--host` option and prints `0.0.0.0`, and `/.well-known/glama.json` is public.
+
+**What we ran (2026-12-30, VM linux x86_64, node v24.24.0, python 3.12, proxies unset; package installed from the npm tarball into `/tmp/c324/app`; a 127.0.0.1:7425 stub answers `GET /uploadposts/me` with 200 `{"ok":true}` for any key not containing `bad_`, and 401 for keys that do; `UPLOAD_POST_BASE_URL=http://127.0.0.1:7425 node dist/index.js --http --port 7424`).**
+
+| # | action | result |
+|---|---|---|
+| A | start `--http --port 7424` | log "streamable HTTP listening on http://0.0.0.0:7424/mcp (auth: ApiKey/Bearer header)"; `ss` → `*:7424`; warning that `UPLOAD_POST_MCP_SESSION_SECRET` is unset (ids signed with a per-process key) |
+| B | `POST /mcp` initialize, no / `Basic` / empty `Bearer` | **401** `WWW-Authenticate: ApiKey realm="upload-post"`, body "Missing or malformed Authorization header…" |
+| C | `Origin: https://evil.example` on initialize (no key, stub-valid key) and on `OPTIONS /mcp` | **403** `{"error":"origin_not_allowed"}` every time, no auth evaluated first |
+| D | `Origin: http://localhost:3000` + stub-valid `Bearer sk_probe_key_1` initialize | **200** SSE, protocolVersion 2025-06-18, `serverInfo upload-post 0.48.0`, `mcp-session-id: s1.…` (197 chars); `tools/list` → **149 tools** |
+| E | session id with no Authorization / other key / tampered signature / 5,000-char junk; `DELETE` no auth | 401 / **404 Session not found** / 404 / 404 / 401 |
+| F | `Host: evil.example:7424` + valid key + session | 200 (no Host header validation; observation) |
+| G | malformed JSON / `text/plain` / 11 MB declared body | 400 `Invalid JSON` / 415 Unsupported Media Type / **413** `Payload Too Large` |
+| H | bad key (`bad_…`, stub 401) repeated | each → **401** `invalid_api_key`; 429 `too_many_failed_auth` with `Retry-After: 30` on the 11th bad call (≈10 earlier 401s were still inside the 300 s window); an already-verified key still got 200 during the hold; process alive after all probes |
+| I | `GET /healthz`, `/health` (loopback), `/`, `/.well-known/glama.json`, `/.well-known/oauth-protected-resource`, `POST /register` | 200 `{"ok":true}`; 200 with session counters on loopback; 301 → upload-post.com/mcp; 200 (public maintainer email); 404; 404 (OAuth off unless the four `OAUTH_*` vars are set) |
+| J | traversal paths, `PUT`/`PATCH /mcp`, `GET /mcp` no session | 404; 401; 401 |
+
+**Where it comes from.**
+
+- `dist/index.js:10-28`: `--http` flag, `--port` / `UPLOAD_POST_MCP_PORT` default 8080; stdio path exits 1 without `UPLOAD_POST_API_KEY`.
+- `dist/transport/http.js:847-849`: `httpServer.listen(opts.port, …)` (no host) and the `0.0.0.0` log line; no CORS headers are set on `/mcp` (only the public `/.well-known/openai-apps-challenge` path sets `Access-Control-Allow-Origin: *`).
+- `http.js:287-291` Origin check before routing; `isOriginAllowed` (L1174-1210): default allow-list + any `localhost`/`127.0.0.1` port + `OAUTH_EXTRA_ALLOWED_ORIGINS`; missing Origin passes (browsers always send it).
+- `http.js:417-445, 519-534` `Authorization` required on every `/mcp` request, `REQUIRE_SESSION_AUTH` default true, session credential must resolve to the same key fingerprint; `oauth/auth_resolver.js` `ApiKey|Bearer` split; `transport/api_key_check.js` calls `GET {baseUrl}/uploadposts/me` (`UPLOAD_POST_MCP_VALIDATE_API_KEYS=false` skips it); `transport/auth_failure_limiter.js` 401 → 429 after 20 per source in 300 s (`UPLOAD_POST_MCP_AUTH_FAIL_*`).
+- `transport/session_token.js`: `s1.<payload>.<hmac>` ids; `verify` compares signature length first then `timingSafeEqual`; `keyMark` binds the id to the key.
+- `http.js:437-447, 580-600`: 10 MB body cap → 413, 10,000 values cap, 64 KB `initialize` cap; `http.js:807-822` top-level `try/catch` → 500; `process.on("unhandledRejection"/"uncaughtException")` log only (L240-245).
+
+**Notes.**
+
+- (1) Verdict: clean (probed). `--http` is opt-in; unauthenticated, malformed, or foreign-Origin calls never reach a session or a tool, sessions cannot be used without the credential that opened them, and a crash surface like an unguarded `timingSafeEqual` is not present (length compared first; handler wrapped; process-level rejection handlers).
+- (2) Observations, not findings: no `--host` option so `--http` always binds `0.0.0.0` (behind a reverse proxy this is the documented deployment shape); no Host header validation (DNS-rebinding fetches from a page carry `Origin` → 403; non-browser callers with a valid key are the intended users); `/health` shows session counts only to a non-proxied loopback peer (with `X-Forwarded-For`/`Forwarded` present it falls back to `{ok:true}`); `/healthz` is always `{ok:true}`; `/.well-known/glama.json` exposes the maintainer email; `Origin: http://localhost:<any port>` is allowed by design for local dev; stdio-mode stdout/stderr were not part of this transport pass.
+- (3) Upstream state: MIT, active (push 2026-12-27), 6 open issues, SECURITY.md absent but private vulnerability reporting is enabled (maintainer said so and closed #66); no finding, so nothing was filed.
+- (4) Not exercised: real Upload-Post API key check (stubbed `/uploadposts/me`), the OAuth 2.1 surface (`OAUTH_*` env unset → 404 for `/register`, `/authorize`, `/token`), SSE `GET /mcp` stream behaviour beyond opening it, tools/call against the real API, Windows/macOS, Node 20–22, upstream `main` after 0.48.0.
+
+**Verdict: clean (probed).** stdio by default; opt-in `--http` binds all interfaces but requires an upstream-validated ApiKey/Bearer on every request, rejects foreign Origins with 403, binds sessions to the key, and rate-limits failed auth with 429.
+
+**Evidence.** `findings/upload-post-mcp.transport.txt`; probes `tmp/c324/probe.py`, `tmp/c324/probe2.py`, `tmp/c324/probe3.py`; outputs `tmp/c324/probe_out.txt`, `tmp/c324/probe2_out.txt`, `tmp/c324/probe3_out.txt`; package `/tmp/c324/v/pkg/package/`; installed copy `/tmp/c324/app/node_modules/@upload-post/mcp/`.

@@ -1019,6 +1019,16 @@ R = [
          "Probe tmp/c323_probe_D.txt / tmp/c323_probe_E_crash2.txt: POST /oauth/redirect-from-start clientToken=x with own /authorize cookie -> RangeError at oauthRedirectFromStart, process exits; GET /oauth/external-redirect?code=abc&state=x -> RangeError at oauthExternalRedirect, process exits; DCR client_name <script>… reflected raw in /oauth/start (1.0.67). Tested with a local stub for api.instantdb.com admin query/transact. "
          "Issue instantdb/instant#2967 (2026-12-29T21:18:39Z, open). Not tested: real InstantDB app end to end, IN_FLY=1, other Node versions, Windows/macOS.",
          evidence="findings/instantdb-mcp.transport.txt"),
+    dict(server="@upload-post/mcp", ecosystem="npm", version="0.48.0",
+         listen="*:<port> (0.0.0.0) with --http; stdio by default",
+         auth="ApiKey/Bearer on every /mcp request; raw keys validated against /uploadposts/me; OAuth tokens introspected upstream; session id HMAC-signed and bound to key",
+         host_origin_guard="Origin allow-list (claude.ai, chatgpt.com, app.upload-post.com, localhost any port, OAUTH_EXTRA_ALLOWED_ORIGINS) -> 403 origin_not_allowed; no Host check",
+         cors="none on /mcp (ACAO * only on the public openai-apps-challenge path)",
+         note="clean (probed): Upload-Post's official MCP server (npm; MIT; 59 versions since 2026-07-09; 0.48.0 published 2026-12-27; 300 files, 2,170,274 B unpacked, tarball 507,325 B sha256 986d5ff0…; bin upload-post-mcp -> dist/index.js, node >= 20; repo Upload-Post/upload-post-mcp 25 stars, no SECURITY.md, private vulnerability reporting enabled per #66). "
+         "stdio by default; --http is opt-in and httpServer.listen(port) has no host -> ss *:7424, no CORS headers on /mcp. "
+         "Probe tmp/c324/probe_out.txt: POST /mcp no auth / Basic / empty Bearer -> 401 ApiKey realm; Origin https://evil.example (with or without a key, and OPTIONS) -> 403 origin_not_allowed; Origin http://localhost:3000 + stub-valid key -> 200 SSE initialize upload-post 0.48.0, tools/list 149 tools; session without auth -> 401; session with other key or tampered id -> 404 Session not found; Host evil.example accepted (observation); bad JSON -> 400, text/plain -> 415, 11 MB -> 413. "
+         "probe3: bad keys -> 401 invalid_api_key, then 429 too_many_failed_auth Retry-After 30 (20 per source per 300 s; reached on the 11th bad call with ~10 earlier 401s in window); verified key still 200 during hold. /health stats only to non-proxied loopback; /healthz {ok:true}; /.well-known/glama.json public. Tested against a local stub for GET /uploadposts/me (200 for any key, 401 for bad_*). Not tested: real Upload-Post API key check, OAuth surface (OAUTH_* unset -> 404), tools/call against the real API, SSE stream messages, Windows/macOS, Node 20-22.",
+         evidence="findings/upload-post-mcp.transport.txt"),
 ]
 
 
