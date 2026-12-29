@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 123,
+ "audited_servers": 124,
  "by_ledger_verdict": {
   "finding": 32,
   "by_design": 12,
-  "clean": 70,
+  "clean": 71,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1480,6 +1480,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 2371
+  },
+  {
+   "server": "@mackerel/mcp-server",
+   "ecosystem": "npm",
+   "version": "0.11.3",
+   "listen": "stdio only — `build/index.js` imports only `@modelcontextprotocol/sdk/server/mcp.js` and `server/stdio.js`; no HTTP transport, no `.listen(`, no CORS; `ss -ltnpH` for the server pid = 0 listening sockets",
+   "auth": "not applicable (stdio); fail-closed on config: missing `MACKEREL_APIKEY` throws `MACKEREL_APIKEY environment variable is not set.` and exits 1 before any transport starts; the key is sent only as `X-Api-Key` to hard-coded `https://api.mackerelio.com`",
+   "host_origin_guard": "not applicable (no listener)",
+   "cors": "not applicable (no listener)",
+   "note": "clean (probed): Mackerel official MCP server (npm; Apache-2.0; 18 versions, created 2025-08-22, published 2026-12-23; tarball 66,285 B, 5 files; deps only @modelcontextprotocol/sdk ^1.17.2 + zod ^4.6.7; bin mcp-server -> build/index.js; repo mackerelio-labs/mcp-server, 9 stars, no SECURITY.md). Observed with fake key over stdio: initialize -> serverInfo @mackerel/mcp-server 0.0.1, protocol 2025-06-18; tools/list = 17 tools, 16 readOnlyHint true (only write: update_dashboard PUT /api/v0/dashboards/:id); tools/call list_services {} -> isError true Mackerel API error 401 Authentication failed (process stays up, key not echoed); unknown tool -> MCP error -32602 Tool not found; stdin closed -> exit 0. serverInfo.version hard-coded 0.0.1 (cosmetic). Not exercised: real API key success path, Docker image, real MCP clients, Windows/macOS",
+   "evidence": "findings/mackerel-mcp-server.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 2294
   },
   {
    "server": "mcp-teams",

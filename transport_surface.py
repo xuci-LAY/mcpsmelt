@@ -841,6 +841,13 @@ R = [
          cors="none — no `Access-Control-*` header on any response; `OPTIONS /` -> 404 `Cannot OPTIONS /` for allowed and foreign origins alike",
          note="clean (probed): Anki MCP server over AnkiConnect (npm; MIT; 58 versions, published 2026-12-18; tarball 1,235,481 B; 383 files; deps @nestjs/platform-express ^12.7.3, @rekog/mcp-nest 2.3.0, @modelcontextprotocol/server 2.6.0, ws, ky, zod, ipaddr.js; bin ankimcp / anki-mcp-http -> bin/ankimcp.js; engines node >=22.12; repo ankimcp/anki-mcp-server, 633 stars, SECURITY.md private-only). `GET /` -> 405 Method not allowed in stateless mode; `tools/list` = 53 tools (sync, get_due_cards, get_cards, present_card, rate_card, forgetCards, ...); initialize anki-mcp-server 0.28.1 protocol 2025-06-18. Not exercised: tools/call (needs Anki + AnkiConnect), --stdio, --ngrok, --tunnel login, real browser, Windows/macOS",
          evidence="findings/anki-mcp-http.transport.txt"),
+    dict(server="@mackerel/mcp-server", ecosystem="npm", version="0.11.3",
+         listen="stdio only — `build/index.js` imports only `@modelcontextprotocol/sdk/server/mcp.js` and `server/stdio.js`; no HTTP transport, no `.listen(`, no CORS; `ss -ltnpH` for the server pid = 0 listening sockets",
+         auth="not applicable (stdio); fail-closed on config: missing `MACKEREL_APIKEY` throws `MACKEREL_APIKEY environment variable is not set.` and exits 1 before any transport starts; the key is sent only as `X-Api-Key` to hard-coded `https://api.mackerelio.com`",
+         host_origin_guard="not applicable (no listener)",
+         cors="not applicable (no listener)",
+         note="clean (probed): Mackerel official MCP server (npm; Apache-2.0; 18 versions, created 2025-08-22, published 2026-12-23; tarball 66,285 B, 5 files; deps only @modelcontextprotocol/sdk ^1.17.2 + zod ^4.6.7; bin mcp-server -> build/index.js; repo mackerelio-labs/mcp-server, 9 stars, no SECURITY.md). Observed with fake key over stdio: initialize -> serverInfo @mackerel/mcp-server 0.0.1, protocol 2025-06-18; tools/list = 17 tools, 16 readOnlyHint true (only write: update_dashboard PUT /api/v0/dashboards/:id); tools/call list_services {} -> isError true Mackerel API error 401 Authentication failed (process stays up, key not echoed); unknown tool -> MCP error -32602 Tool not found; stdin closed -> exit 0. serverInfo.version hard-coded 0.0.1 (cosmetic). Not exercised: real API key success path, Docker image, real MCP clients, Windows/macOS",
+         evidence="findings/mackerel-mcp-server.transport.txt"),
 ]
 
 

@@ -1,0 +1,56 @@
+mackerel-mcp-server 0.11.3 — transport surface probe (2026-12-29, VM linux x86_64, node v24.24.0)
+======================================================================================================
+
+Package
+-------
+npm @mackerel/mcp-server@0.11.3 (latest), Apache-2.0, 2,294 downloads last week (2026-12-22..28)
+18 versions, created 2025-08-22T05:14:18Z, latest published 2026-12-23T06:08:50Z
+tarball https://registry.npmjs.org/@mackerel/mcp-server/-/mcp-server-0.11.3.tgz
+  66,285 B (unpacked), sha256 46df712c33f8b92570c8dca503909182e2e5419fa35c2f0fc2e0c6cea8b224bb,
+  shasum 0fc725b545f939dd3d017616c9c1f71c7ebb1997, 5 files (LICENSE, README.md, package.json,
+  build/index.js 52,965 B, build/index.d.ts)
+maintainer mackerel (Hatena/Mackerel); repository git+https://github.com/mackerelio-labs/mcp-server.git
+bin: mcp-server -> build/index.js (ESM, "type": "module")
+deps: @modelcontextprotocol/sdk ^1.17.2 (installed 1.32.3), zod ^4.6.7 (installed 4.6.7); no engines field
+GitHub mackerelio-labs/mcp-server: 9 stars, 2 forks, 0 issues ever opened, pushed 2026-12-29, Apache-2.0,
+  not archived, Issues enabled, no SECURITY.md (404 at root and .github/)
+
+Static (build/index.js as published)
+------------------------------------
+Imports only @modelcontextprotocol/sdk/server/mcp.js and @modelcontextprotocol/sdk/server/stdio.js.
+No StreamableHTTPServerTransport, no SSEServerTransport, no http.createServer, no .listen(), no cors.
+Entry point is an async IIFE: reads process.env.MACKEREL_APIKEY, throws
+  `MACKEREL_APIKEY environment variable is not set.` when absent (before any transport is created),
+then `new StdioServerTransport()`, `await server.connect(transport)`, logs `Mackerel MCP Server running on stdio`.
+Upstream HTTP calls go only to the hard-coded base URL https://api.mackerelio.com with header
+  `X-Api-Key: <MACKEREL_APIKEY>` (in-memory GET cache TTL 300 s); no configurable base URL env var.
+Tool registration: 17 tools (list_alerts, get_alert, get_alert_logs, list_dashboards, get_dashboard,
+  update_dashboard, list_hosts, get_host_metrics, list_services, get_service_metrics, list_monitors,
+  get_monitor, get_trace, list_traces, list_http_server_stats, list_db_query_stats, search_logs).
+  Only update_dashboard issues a write (PUT /api/v0/dashboards/:id); all others are read-only.
+serverInfo is hard-coded as {name: "@mackerel/mcp-server", version: "0.0.1"} (cosmetic: npm version 0.11.3).
+README: configured for `npx -y @mackerel/mcp-server` or `docker run -i -e MACKEREL_APIKEY ghcr.io/mackerelio-labs/mcp-server`.
+
+Dynamic (node v24.24.0, `npm install --omit=dev --legacy-peer-deps`, probe tmp/c306_probe.py)
+--------------------------------------------------------------------------------------------
+A. No MACKEREL_APIKEY: stderr `Fatal error in main(): Error: MACKEREL_APIKEY environment variable is not
+   set.`, exit code 1, no transport started (fail-closed).
+B. With MACKEREL_APIKEY=dummy-key-for-probe (fake): stdout JSON-RPC only, stderr one line
+   `Mackerel MCP Server running on stdio`.
+   - initialize -> protocolVersion 2025-06-18, serverInfo @mackerel/mcp-server 0.0.1,
+     capabilities.tools.listChanged true.
+   - tools/list -> 17 tools; 16 carry annotations.readOnlyHint=true, update_dashboard does not.
+   - `ss -ltnpH` for the server pid (938): 0 listening sockets, no UDP/TCP listener at all.
+   - tools/call list_services {} with fake key -> JSON-RPC result isError:true,
+     text `Error occurred: Mackerel API error: 401 {"error":{"message":"Authentication failed.
+     Please try with valid Api Key."}}` — upstream 401 surfaced as a tool error, process stays up.
+   - tools/call with unknown name no_such_tool -> isError:true,
+     `MCP error -32602: Tool no_such_tool not found` (proper JSON-RPC error, not a fake success).
+C. stdin closed -> process exits 0; `ss -ltnpH` back to baseline 19.
+
+Not exercised
+-------------
+Real Mackerel account/API key (success path of tools/call, update_dashboard write), Docker image
+ghcr.io/mackerelio-labs/mcp-server, Windows/macOS, MCP clients other than the raw stdio probe.
+
+Verdict: clean (probed) — stdio only, zero listening sockets, fail-closed without API key.
