@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 130,
+ "audited_servers": 131,
  "by_ledger_verdict": {
   "finding": 32,
   "by_design": 13,
-  "clean": 76,
+  "clean": 77,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1676,6 +1676,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 328
+  },
+  {
+   "server": "@bookmarkdown/mcp-server",
+   "ecosystem": "npm",
+   "version": "0.7.1",
+   "listen": "MCP Streamable HTTP on 127.0.0.1:38472 and WebSocket bridge on 127.0.0.1:38471 by default (ss showed loopback only); BOOKMARKDOWN_LAN_ENABLED=true binds both to 0.0.0.0 (7391/7392 in probe)",
+   "auth": "MCP /mcp requires Authorization: Bearer <mcpToken> (timingSafeEqual; else 401 + WWW-Authenticate: Bearer); tokens are random 64-hex generated on first run into a 0600 config; settings secrets only via POST with CSRF; WS hello carries an independent bridgeToken (timingSafeEqual)",
+   "host_origin_guard": "every non-management request needs Host in [127.0.0.1|localhost|<RFC1918>:port] and Origin (if present) === http://<Host>, else 403; management page is loopback-only with same-origin + X-CSRF-Token; WS upgrade requires Host allowlist, loopback/RFC1918 peer and Origin chrome-extension://<32 a-p chars> (extensionId must equal Origin ID)",
+   "cors": "none: no CORS headers on /mcp or the settings page; Origin http://evil.example → 403; settings page sends CSP default-src 'none', frame-ancestors 'none'",
+   "note": "clean (probed): 21-tool BookMarkdown daemon (npm; MIT; 10 versions, published 2026-11-29; tarball 86,900 B, sha256 c4cf0221…, 79 files; bin bookmarkdown-mcp-server → ./dist/cli.js, node >= 22.23.3; deps @modelcontextprotocol/node 2.1.0, @modelcontextprotocol/server 2.1.0, ws, zod; repo bookmarkdown/mcp-server, 0 stars, no SECURITY.md). Probe outputs: tmp/c313_probe_A.txt, tmp/c313_probe_mcp_A.txt, tmp/c313_mcp_tools.txt, tmp/c313_ws.txt, tmp/c313_ws2.txt, tmp/c313_findings.txt. Settings page: GET / 200 with CSP + csrf meta; Host evil → 403; Origin evil → 403; /api/status strips tokens; /api/secrets GET 404; POST without CSRF → 403; with CSRF+Origin+JSON → 200 (maxConnections 8→4, pendingChanges, restartRequired true); text/plain → 415. MCP: no/wrong token → 401; initialize 200 protocol 2025-03-26 serverInfo bookmarkdown-mcp-server 0.7.1; notifications/initialized 202; tools/list 21 tools (5 readOnlyHint, 6 destructiveHint, 3 write, 7 without annotations); unknown tool → -32602; devices.list → isError EXTENSION_NOT_CONNECTED; Host/Origin evil with valid token → 403; GET/DELETE /mcp → 405 Allow: POST; /other → 404; bad JSON → 400 -32700. WS bridge: no/http/short Origin → 403; evil Host → 403; path /x → 403; wrong token → unauthorized; protocolVersion 1 → unsupported-protocol-version; extensionId mismatch → extension-id-mismatch; wrong appId → unsupported-client; binary frame → invalid-hello; probe mode → ok without registration; valid hello registers → devices.list online; advertised browser.countOpenTabs request reaches the extension and no reply → REQUEST_TIMEOUT after 5014 ms; close → offline. Startup refusals (exit 1): short MCP/bridge token, LAN=maybe, TLS cert without key, port abc, WS_HOST 0.0.0.0 without LAN or 8.8.8.8, corrupt config not overwritten, symlinked config. LAN instance: 0.0.0.0:7391/7392, loopback+token 200, Host 10.0.0.5 / no-port / evil 403, settings page 403 from LAN IP, /mcp from VM LAN IP 403 (169.254.x link-local, not RFC1918 — VM factor), WS loopback 101 / LAN IP 403. stdio mode with daemon running forwards to /mcp (stdout 2 JSON-RPC lines, rc 0). Not exercised: real Chrome extension, real RFC1918 LAN peer, TLS/WSS, Windows/macOS, BOOKMARKDOWN_EXTENSION_IDS allowlist, bookmarks/tags calls against a live extension, rotation across restart)",
+   "evidence": "findings/bookmarkdown-mcp-server.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 64
   },
   {
    "server": "@modelcontextprotocol/server-memory",

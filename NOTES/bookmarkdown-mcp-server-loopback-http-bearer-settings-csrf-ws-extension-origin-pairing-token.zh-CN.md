@@ -1,0 +1,35 @@
+# `@bookmarkdown/mcp-server` 0.7.1：21 个工具的 BookMarkdown 桥，HTTP、设置页与 WebSocket 桥全锁回环，双独立令牌 + Host/Origin 校验 + 启动即拒（64/周）
+
+**结论。** `@bookmarkdown/mcp-server`（bin `bookmarkdown-mcp-server`，node >= 22.23.3）是一个本机守护进程，两个端口三个面：MCP Streamable HTTP 在 `127.0.0.1:38472/mcp`，强制 Bearer 令牌；同端口的设置页（`/`、`/api/*`）只认回环 + 同源 + CSP + 每进程 CSRF 令牌；WebSocket 桥在 `127.0.0.1:38471`，升级请求必须 `Origin` 为 `chrome-extension://<32 个 a-p 字符>`、Host 为回环、对端为回环/RFC1918，且首帧 `hello` 携带独立的配对令牌。首次启动会写出 `0600` 配置文件，内含两个随机 64 位十六进制令牌；LAN 模式需显式开启（`BOOKMARKDOWN_LAN_ENABLED=true`），开启后两个监听改为 `0.0.0.0`，但令牌、Host/Origin 与对端校验全部保留。
+
+**实测（2026-12-30，VM linux x86_64，node v24.24.0）。**
+
+| # | 操作 | 结果 |
+|---|---|---|
+| A | `node dist/cli.js daemon`，全新 `BOOKMARKDOWN_CONFIG_FILE` | 首次运行创建配置目录 `0700` + `config.json` `0600`（lanEnabled false、mcpPort 38472、webSocketPort 38471、64 位十六进制 `mcpToken` 与 `bridgeToken`）；`ss` 仅 `127.0.0.1:38472` 与 `127.0.0.1:38471`；stderr 打印 URL 与 "token (hidden)"，不含令牌值 |
+| B | 38472 上的设置页 | `GET /` 200，CSP `default-src 'none'; … frame-ancestors 'none'`，页面带 csrf meta；`Host: evil.example` → 403；`Origin: http://evil.example` → 403；`GET /api/status` 200 且已剥离令牌（只剩 7 个非敏感设置，显示 `configPath`）；`GET /api/secrets` → 404；`POST /api/rotate` 有 Origin 无 CSRF → 403 `{"error":"Invalid management request."}`；无 Origin 错 CSRF → 403；合法 CSRF + Origin + `application/json` → 200 `{"ok":true}`（保存 `maxConnections` 8→4，随后 `/api/status` 显示 `pendingChanges:["maxConnections"]`、`restartRequired:true`）；CSRF + `text/plain` → 415 `{"error":"JSON required."}` |
+| C | MCP `/mcp` | 无认证与错令牌 → 401 + `WWW-Authenticate: Bearer` + `Cache-Control: no-store`；带对令牌但不带 `Accept` → 406（`Client must accept both application/json and text/event-stream`）；`initialize` → 200 JSON，`protocolVersion 2025-03-26`、`serverInfo bookmarkdown-mcp-server 0.7.1`；`notifications/initialized` → 202；`tools/list` → 21 个工具；`tools/call no_such_tool` → `-32602 Tool no_such_tool not found`；`tools/call devices.list` → `isError:true` `EXTENSION_NOT_CONNECTED`；带对令牌的 `Host: evil.example` / `Origin: http://evil.example` → 403；`Origin: http://127.0.0.1:38472` → 200；`GET`/`DELETE /mcp` → 405 `Allow: POST`；`POST /other` → 404；`text/plain` → 415；坏 JSON → 400 `-32700` |
+| D | 工具注解（21 个） | 5 个 `readOnlyHint:true`（`browser.searchTabs`、`browser.readTabContent`、`bookmarks.search`、`tags.search`、`tags.previewDelete`）；6 个 `destructiveHint:true`（`bookmarks.update/delete/replaceTags/setTagMembership`、`tags.update/delete`）；3 个非破坏写工具（`bookmarks.create`、`tags.create`、`tags.createPath`）；7 个完全没有注解（`devices.list`、`browser.countOpenTabs/countOpenWindows/listTabs/openTab/closeTab/moveTab`） |
+| E | 38471 上的 WebSocket 桥 | 普通 `GET /` → 404 文本；无 Origin / `http://evil.example` / `chrome-extension://short` / `Host: evil.example` / 路径 `/x` 的升级 → 403；`chrome-extension://<32 个 a>` + 错令牌 → `hello-ack ok:false reason unauthorized`；`protocolVersion "1"` → `unsupported-protocol-version`；`extensionId` ≠ Origin ID → `extension-id-mismatch`；`appId other-app` → `unsupported-client`；`mode:"probe"` → `{mode:"probe",ok:true}` 后关闭；首帧二进制 → `invalid-hello`；合法 `hello`（displayName "Probe Device"）→ `ok:true` + connectionId；随后 `devices.list` 列出该设备 `online`；`browser.countOpenTabs` 在 `operations:[]` 时 → `UNSUPPORTED_OPERATION`；改用 `operations:["browser.countOpenTabs","browser.listTabs"]` 重新注册后，请求帧 `{"type":"browser/request","requestId":"…","operation":"browser.countOpenTabs","payload":{}}` 到达扩展侧，不回复 → 5014 ms 后 `REQUEST_TIMEOUT`（`isError:true`）；断开后设备变 `offline` |
+| F | 启动拒绝（`daemon`，各用全新配置路径） | 以下均 rc=1：`BOOKMARKDOWN_MCP_TOKEN=short`；`BOOKMARKDOWN_LAN_ENABLED=maybe`；有 TLS 证书无密钥；`BOOKMARKDOWN_MCP_PORT=abc`；无 LAN 时 `BOOKMARKDOWN_WS_HOST=0.0.0.0`；`BOOKMARKDOWN_WS_HOST=8.8.8.8`；`BOOKMARKDOWN_BRIDGE_TOKEN=short`；损坏的 `config.json`（提示 "it was not overwritten"，文件未动）；配置路径是符号链接 |
+| G | LAN 实例（`BOOKMARKDOWN_LAN_ENABLED=true`，端口 7391/7392） | `ss` → `0.0.0.0:7391` 与 `0.0.0.0:7392`；回环 + 令牌 → 200 `initialize`；`Host: 10.0.0.5:7391`、无端口的 `Host: 127.0.0.1`、`Host: evil.example` → 403；从 VM 的 LAN IP 访问设置页 `/` 与 `/api/status` → 403 文本（"設定頁僅限本機存取"）；从 VM LAN IP 访问 `/mcp` 无论带不带令牌 → 403（VM 地址为 169.254.x 链路本地，既非回环也非 RFC1918，被 `allowedPeer` 拒绝）；回环 WS 升级 → 101，LAN IP → 403；该 VM 上 `/api/status` 的 `lanEndpoints: []` |
+| H | 守护进程在跑时进入 `stdio` 模式 | rc 0；stderr 输出 "BookMarkdown MCP server already runs on this machine; forwarding stdio to http://127.0.0.1:38472/mcp."；stdout 恰好 2 行 JSON-RPC（`initialize` + `tools/list` 21 个工具） |
+
+**出处。**
+
+- `dist/cli.js`：模式 `daemon`（默认）与 `stdio`；加载 `SettingsStore`，用设置补全 env（env 优先），启动 `DaemonService`；出错打印 "BookMarkdown MCP server failed to start: …" 并退出 1；`stdio` 在同一进程里跑同一 daemon + stdio 传输，碰到 `EADDRINUSE` 则转发到已在运行的实例。
+- `dist/daemon/service.js`：`#handleRequest`——`/`、`/assets/*`、`/api/*` 交给管理服务；其余请求必须 `allowedPeer(remoteAddress)` 且 `allowedHosts(host,port).includes(Host)` 且（无 `Origin` 或 `Origin === http://${Host}`），否则 403；再校验 `Authorization: Bearer <mcpToken>`（`timingSafeEqual`，先比长度），否则 401 + `WWW-Authenticate`；只允许 `POST /mcp`；无状态 Streamable HTTP（`sessionIdGenerator: undefined`、`enableJsonResponse: true`、`maxRequestBodySize = maxPayloadBytes`）。
+- `dist/management/service.js`：Host 只能是 `127.0.0.1:<port>` 或 `localhost:<port>`、对端回环、Origin 缺省或同源，否则 403；响应头 CSP/nosniff/no-referrer/no-store；GET `/`、`/assets/*`、`/api/status`（剥离令牌）；POST 需 Origin === `http://${Host}` + `X-CSRF-Token`（`timingSafeEqual`）+ JSON 内容类型；请求体上限 16384 B；`/api/settings`、`/api/secrets`、`/api/rotate`、`/api/pairing-link`、`/api/connection-check`。
+- `dist/bridge/websocket-server.js`：升级处理检查路径 `/`、`allowedHosts`、`allowedPeer`、`Origin = /^chrome-extension:\/\/([a-p]{32})$/`（生产模式配了 `BOOKMARKDOWN_EXTENSION_IDS` 时还须在白名单内）；`hello` 走 schema、`timingSafeEqual` 比对令牌、`protocolVersion "2"`、`appId "bmd-extension"`、`browser "chrome"`、`extensionId === Origin ID`；hello 超时 5 秒；`mode:"probe"` 不注册设备。
+- `dist/settings.js`、`dist/config.js`、`dist/network.js`、`dist/http-config.js`：令牌长度/端口/host 校验，`O_NOFOLLOW` + 拒绝符号链接，临时文件 + rename 写入，`allowedHosts`/`allowedPeer` 只认 RFC1918，`BOOKMARKDOWN_LAN_ENABLED` 严格布尔。
+- `dist/server.js` + `dist/tools/catalog.js`：21 个工具（`devices.list`、`browser.*` ×8、`bookmarks.*` ×6、`tags.*` ×6）；工具失败返回 `isError: true` 及 `{"error":{"code","message"}}`；未知工具是 JSON-RPC `-32602`。
+
+**备注。**
+
+- 观察（非 finding）：21 个工具里 7 个没有注解；README 快速开始写“最新 npm 版本目前只提供设备与标签页工具”，而 `tools/list` 返回 21 个（含 bookmarks/tags）；LAN 下 MCP HTTP 为明文（README 已说明；TLS 环境变量只覆盖 WS 桥）；令牌以明文存在 `0600` 配置里（README 提醒保护目录）；设置页 HTML 在回环上无需认证，但密钥与写操作都要 CSRF 令牌。
+- 该 VM 上 LAN 对端路径无法端到端实测：唯一非回环地址是 169.254.x（链路本地），被 `allowedPeer` 直接 403——属 fail-closed 行为，记为环境限制。
+- 上游 `bookmarkdown/mcp-server`（MIT，0 star，0 fork，0 条 open issue，2026-12-28 推送）没有 `SECURITY.md`；没有需要上报的缺陷。
+
+**判定。** clean (probed)。
+
+**证据。** `findings/bookmarkdown-mcp-server.transport.txt`；探针 `tmp/c313_probe.py`、`tmp/c313_probe_mcp.py`、`tmp/c313_ws_probe.mjs`、`tmp/c313_ws_probe2.mjs`；输出 `tmp/c313_probe_A.txt`、`tmp/c313_probe_mcp_A.txt`、`tmp/c313_mcp_tools.txt`、`tmp/c313_ws.txt`、`tmp/c313_ws2.txt`；`tmp/c313_findings.txt`（223 行）。

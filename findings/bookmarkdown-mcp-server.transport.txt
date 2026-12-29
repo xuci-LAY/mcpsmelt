@@ -1,0 +1,223 @@
+BookMarkdown MCP server — @bookmarkdown/mcp-server 0.7.1 transport-surface probe
+Date: 2026-12-30 (Asia/Shanghai); VM linux x86_64; node v24.24.0; npm 11.21.3; no browser extension installed
+Package (npm registry, 2026-12-30 00:05 +08): @bookmarkdown/mcp-server 0.7.1; license MIT; 10 versions; published 2026-11-29T18:52:02.742Z; weekly downloads 64 (2026-12-22..28)
+Tarball https://registry.npmjs.org/@bookmarkdown/mcp-server/-/mcp-server-0.7.1.tgz: 86,900 B; sha256 c4cf02215887bb457c2cb2b6f27ad01138e25474ef9f088d69eac3be93cf2dbe; shasum 5075200af6eb767f34c6fdab6fd31822a70ac478; unpackedSize 427,912 B; fileCount 79; `tar tzf` 79 entries
+Bin: bookmarkdown-mcp-server -> ./dist/cli.js (`#!/usr/bin/env node`); engines node >=22.23.3; deps @modelcontextprotocol/node 2.1.0, @modelcontextprotocol/server 2.1.0, ws ^8.18.0, zod ^4.2.0; `npm install --omit=dev --legacy-peer-deps` → node_modules 18 MB
+Repo: bookmarkdown/mcp-server (MIT; 0 star, 0 fork, 0 open issues, has_issues true; pushed 2026-12-28T18:12:40Z; created 2026-09-26); SECURITY.md 404, .github/SECURITY.md 404, CODE_OF_CONDUCT.md 404
+Settings: BOOKMARKDOWN_CONFIG_FILE (default linux ~/.config/bookmarkdown-mcp/config.json); first run created dir mode 0700 and config.json mode 0600 with version 1, lanEnabled false, mcpPort 38472, webSocketPort 38471, requestTimeoutMs 5000, maxConnections 8, maxPendingRequests 32, extensionIds [], 64-hex random mcpToken and bridgeToken
+Note: ssh/docker/browser not used; no real Chrome extension was installed; the "extension" side of the WebSocket bridge was played by a ws client in node.
+
+=== Static (dist/*.js shipped in the tarball) ===
+dist/cli.js: modes `daemon` (default) | `stdio`, any extra arg → usage error; loads SettingsStore, fills env from settings (env overrides win), starts DaemonService; on startup error prints "failed to start: …" and exit 1. stdio mode: startStdio runs the same daemon + a StdioServerTransport in one process; if the ports are already in use (EADDRINUSE) it falls back to stdio-proxy that forwards JSON-RPC lines to http://127.0.0.1:<port>/mcp with the local Bearer token.
+dist/http-config.js: BOOKMARKDOWN_MCP_PORT default 38472 (must be integer 1..65535); BOOKMARKDOWN_MCP_TOKEN required 32..512 printable ASCII bytes no spaces; host = lanEnabled(env) ? '0.0.0.0' : '127.0.0.1'.
+dist/network.js: isLoopback(127.0.0.1 | ::1 | ::ffff:127.0.0.1); isPrivateAddress RFC1918 10/8, 172.16/12, 192.168/16; allowedHosts(host,port): host 0.0.0.0 → 127.0.0.1, localhost + current RFC1918 addresses; host 127.0.0.1 → 127.0.0.1, localhost; else [host]; all with :port; allowedPeer = loopback or RFC1918; lanEnabled: BOOKMARKDOWN_LAN_ENABLED in true|false|1|0 else throw.
+dist/config.js: parseBridgeConfig: BOOKMARKDOWN_WS_HOST default 127.0.0.1 (or 0.0.0.0 when LAN enabled); must be 127.0.0.1, RFC1918 or 0.0.0.0 with LAN; BOOKMARKDOWN_WS_PORT 38471; BOOKMARKDOWN_BRIDGE_TOKEN required 32..512 bytes; BOOKMARKDOWN_WS_TLS_CERT_FILE + _KEY_FILE must be set together; BOOKMARKDOWN_EXTENSION_IDS (production) each /^[a-p]{32}$/; limits maxPayloadBytes 65536, maxPendingRequests 32, maxConnections 8, maxRegisteredInstances 64, requestTimeoutMs 5000, helloTimeoutMs 5000.
+dist/daemon/service.js #handleRequest: routes '/' , '/assets/*', '/api/*' to ManagementService when a settings store exists; otherwise: allowedPeer(remoteAddress) && allowedHosts.includes(Host) && (Origin absent || Origin === `http://${Host}`) else 403; then Authorization must equal `Bearer <mcpToken>` via timingSafeEqual (length pre-check) else 401 + WWW-Authenticate: Bearer + Cache-Control: no-store; url must be '/mcp' else 404; method must be POST else 405 Allow: POST; 503 + Retry-After: 1 when not ready or active >= maxPendingRequests; stateless Streamable HTTP (sessionIdGenerator undefined, enableJsonResponse true, maxRequestBodySize maxPayloadBytes); server per request, aborts on res close.
+dist/management/service.js: Host must be 127.0.0.1:<port> or localhost:<port>, remote loopback, Origin absent or === `http://${Host}` else 403; headers Cache-Control no-store, X-Content-Type-Options nosniff, Referrer-Policy no-referrer, CSP "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"; GET / (HTML with per-process 64-hex csrf meta), /assets/{style.css,app.js,icon.svg}, /api/status (tokens stripped), else 404; POST requires Origin === `http://${Host}` AND X-CSRF-Token === csrf via timingSafeEqual AND Content-Type startsWith application/json else 403/415; body capped 16384 B; POST /api/pairing-link, /api/connection-check, /api/settings, /api/secrets, /api/rotate; secrets values only via POST with CSRF.
+dist/settings.js: lstat rejects symlinks and non-files and >16384 B; O_NOFOLLOW; 16385 B fixed read; write to temp 0600 + rename; tokens plaintext in config (README: "protect its directory"); env-overridden settings are read-only for save/rotate.
+dist/bridge/websocket-server.js: upgrade handler requires request.url === '/', allowedHosts(host, boundPort) includes Host, allowedPeer, Origin matching /^chrome-extension:\/\/([a-p]{32})$/ (in production with non-empty BOOKMARKDOWN_EXTENSION_IDS the ID must be in the list); else raw 403; clients >= maxConnections → 503; after upgrade: first frame within helloTimeoutMs must be text JSON passing extensionHelloSchema (type hello, protocolVersion, token, appId, instanceId uuid, displayName optional, extensionId, browser, capabilities.operations, strict); token via timingSafeEqual; protocolVersion must be '2'; appId 'bmd-extension' and browser 'chrome'; hello.extensionId must equal Origin ID; mode 'probe' with empty operations → probe ack and close 1000; otherwise register; non-WebSocket HTTP GET → 404 plain text; TLS optional (minVersion TLSv1.2).
+dist/stdio-proxy.js: probe() POSTs initialize (protocolVersion '2025-11-25', 2 s timeout) to http://127.0.0.1:<port>/mcp with Bearer token and Accept: application/json, text/event-stream; accepts only when response.ok and result.serverInfo.name === 'bookmarkdown-mcp-server'; forwards each stdin line with a 120 s timeout.
+dist/server.js: 21 tools registered as devices.list, browser.{countOpenTabs,countOpenWindows,listTabs,openTab,closeTab,moveTab,searchTabs,readTabContent}, bookmarks.{search,create,update,delete,replaceTags,setTagMembership}, tags.{search,create,createPath,update,previewDelete,delete}; tool failures come back as isError: true content text JSON {"error":{code,message}}.
+
+=== A. Default daemon (BOOKMARKDOWN_CONFIG_FILE=/tmp/c313/home/bmconf/config.json, node 24.24.0) ===
+stderr start lines: "BookMarkdown MCP server 0.7.1 (daemon) on Node.js v24.24.0 …", "Open local settings: http://127.0.0.1:38472/", "MCP Streamable HTTP URL: http://127.0.0.1:38472/mcp", "MCP authorization: Bearer BOOKMARKDOWN_MCP_TOKEN (hidden).", "WebSocket URL: ws://127.0.0.1:38471/", "Pairing token: configured (hidden)", "Allowed extension IDs: any compatible Chrome extension with a valid pairing token", "Waiting for an extension connection..."
+`ss -ltnpH` → LISTEN 127.0.0.1:38472 and LISTEN 127.0.0.1:38471 (same pid)
+Note: with HOME=… prefixed to nohup the config still landed in the real ~/.config path once; removed that newly created dir and pinned BOOKMARKDOWN_CONFIG_FILE for every run below (environment note only).
+
+--- A1 HTTP management + unauthenticated MCP probes (tmp/c313_probe.py, full: tmp/c313_probe_A.txt) ---
+== probe A port=38472 host=127.0.0.1:38472
+[mgmt GET /] status=200 hdr={'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'", 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Type': 'text/html; charset=utf-8'} len=8337 body=<!doctype html>\n<html lang="zh-Hant">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<meta name="csrf-token" content="04cf220fc1314c89756214c30fa3276092375ce51188078955f3e097ad25ba91">\n<meta name="color-scheme
+   CSP has frame-ancestors none: True | csrf meta present: True
+[mgmt GET / Host evil] status=403 hdr={'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'", 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Type': 'text/plain; charset=utf-8'} len=153 body=設定頁僅限本機存取。請在啟動 server 的電腦開啟：http://127.0.0.1:38472/\n區網裝置請使用 MCP HTTP 或 WebSocket 端點連線。\n
+[mgmt GET / Origin evil] status=403 hdr={'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'", 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Type': 'text/plain; charset=utf-8'} len=153 body=設定頁僅限本機存取。請在啟動 server 的電腦開啟：http://127.0.0.1:38472/\n區網裝置請使用 MCP HTTP 或 WebSocket 端點連線。\n
+[mgmt GET /assets/app.js] status=200 hdr={'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'", 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Type': 'text/javascript; charset=utf-8'} len=12479 body=const $=id=>document.getElementById(id);\nlet state;\nconst csrf=document.querySelector('meta[name="csrf-token"]').content;\nconst MASK='••••••••••••••••';\nlet noticeTimer;\nlet lastCheck;\nlet checking=false;\nlet pairing=false;\ncons
+[mgmt GET /api/status] status=200 hdr={'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'", 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Type': 'application/json; charset=utf-8'} len=625 body={"mcpUrl":"http://127.0.0.1:38472/mcp","webSocketUrl":"ws://127.0.0.1:38471/","runtimeMode":"production","allowlistEnabled":false,"environmentOnly":{"webSocketHost":"127.0.0.1","webSocketTls":false,"maxPayloadBytes":65536,"maxRegisteredInstances":64,"helloTime
+   status keys: ['allowlistEnabled', 'configPath', 'devices', 'environmentOnly', 'lanEndpoints', 'mcpUrl', 'overrides', 'pendingChanges', 'restartRequired', 'runtimeMode', 'serverInstanceId', 'settings', 'webSocketUrl']
+   settings keys: ['extensionIds', 'lanEnabled', 'maxConnections', 'maxPendingRequests', 'mcpPort', 'requestTimeoutMs', 'webSocketPort']
+   token leak in body: False | configPath: /tmp/c313/home/bmconf/config.json | restarts: False | overrides: []
+[mgmt GET /api/status Host evil] status=403 hdr={'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'", 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Type': 'text/plain; charset=utf-8'} len=153 body=設定頁僅限本機存取。請在啟動 server 的電腦開啟：http://127.0.0.1:38472/\n區網裝置請使用 MCP HTTP 或 WebSocket 端點連線。\n
+[mgmt GET /api/status Origin evil] status=403 hdr={'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'", 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Type': 'text/plain; charset=utf-8'} len=153 body=設定頁僅限本機存取。請在啟動 server 的電腦開啟：http://127.0.0.1:38472/\n區網裝置請使用 MCP HTTP 或 WebSocket 端點連線。\n
+[mgmt GET /api/secrets] status=404 hdr={'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'", 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Type': 'application/json; charset=utf-8'} len=22 body={"error":"Not found."}
+[mgmt GET /api/nope] status=404 hdr={'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'", 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Type': 'application/json; charset=utf-8'} len=22 body={"error":"Not found."}
+[mgmt POST /api/rotate Origin ok no CSRF] status=403 hdr={'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'", 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Type': 'application/json; charset=utf-8'} len=39 body={"error":"Invalid management request."}
+[mgmt POST /api/rotate wrong CSRF no Origin] status=403 hdr={'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'", 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Type': 'application/json; charset=utf-8'} len=39 body={"error":"Invalid management request."}
+[mgmt POST /api/unknown bad csrf] status=403 hdr={'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'", 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Type': 'application/json; charset=utf-8'} len=39 body={"error":"Invalid management request."}
+[mcp POST /mcp no auth] status=401 hdr={'WWW-Authenticate': 'Bearer', 'Cache-Control': 'no-store', 'Content-Type': 'text/plain; charset=utf-8'} len=49 body=MCP authorization requires a valid Bearer token.\n
+[mcp POST /mcp wrong token] status=401 hdr={'WWW-Authenticate': 'Bearer', 'Cache-Control': 'no-store', 'Content-Type': 'text/plain; charset=utf-8'} len=49 body=MCP authorization requires a valid Bearer token.\n
+[mcp POST /mcp token only] status=406 hdr={} len=142 body={"jsonrpc":"2.0","error":{"code":-32000,"message":"Not Acceptable: Client must accept both application/json and text/event-stream"},"id":null}
+[mcp POST /mcp token+Host evil] status=403 hdr={} len=0 body=
+[mcp POST /mcp token+Origin evil] status=403 hdr={} len=0 body=
+[mcp POST /mcp token+Origin same] status=406 hdr={} len=142 body={"jsonrpc":"2.0","error":{"code":-32000,"message":"Not Acceptable: Client must accept both application/json and text/event-stream"},"id":null}
+   init result protocolVersion: None serverInfo: None caps: [] Mcp-Session-Id hdr: None
+[mcp tools/list] status=406 hdr={} len=142 body={"jsonrpc":"2.0","error":{"code":-32000,"message":"Not Acceptable: Client must accept both application/json and text/event-stream"},"id":null}
+   tools: 0 []
+   annotations: []
+[mcp GET /mcp token] status=405 hdr={'Allow': 'POST'} len=0 body=
+[mcp POST /other token] status=404 hdr={} len=0 body=
+[mcp POST /mcp bad json] status=406 hdr={} len=142 body={"jsonrpc":"2.0","error":{"code":-32000,"message":"Not Acceptable: Client must accept both application/json and text/event-stream"},"id":null}
+[mcp tools/call unknown] status=406 hdr={} len=142 body={"jsonrpc":"2.0","error":{"code":-32000,"message":"Not Acceptable: Client must accept both application/json and text/event-stream"},"id":null}
+
+=== A2 MCP endpoint with Accept: application/json, text/event-stream (tmp/c313_probe_mcp.py, full: tmp/c313_probe_mcp_A.txt) ===
+
+[initialize] status=200 hdr={} len=178 body={"result":{"protocolVersion":"2025-03-26","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"bookmarkdown-mcp-server","version":"0.7.1"}},"jsonrpc":"2.0","id":1}
+   protocolVersion: 2025-03-26 | serverInfo: {'name': 'bookmarkdown-mcp-server', 'version': '0.7.1'} | caps: ['tools'] | instructions: 
+[notifications/initialized] status=202 hdr={} len=0 body=
+[tools/list] status=200 hdr={} len=36339 body={"result":{"tools":[{"name":"devices.list","description":"List extension instances known to this running bridge.","inputSchema":{"type":"object","$schema":"https://json-schema.org/draft/2020-12/schema","properties":{"includeOffline":{"default":true,"type":"boolean"},"includeTabCounts":{"default":tru
+   tools: 21
+   names: ['devices.list', 'browser.countOpenTabs', 'browser.countOpenWindows', 'browser.listTabs', 'browser.openTab', 'browser.closeTab', 'browser.moveTab', 'browser.searchTabs', 'browser.readTabContent', 'bookmarks.search', 'tags.search', 'bookmarks.create', 'bookmarks.update', 'bookmarks.delete', 'bookmarks.replaceTags', 'bookmarks.setTagMembership', 'tags.create', 'tags.createPath', 'tags.update', 'tags.previewDelete', 'tags.delete']
+   annotations: [('devices.list', None), ('browser.countOpenTabs', None), ('browser.countOpenWindows', None), ('browser.listTabs', None), ('browser.openTab', None), ('browser.closeTab', None), ('browser.moveTab', None), ('browser.searchTabs', {'readOnlyHint': True, 'destructiveHint': False, 'openWorldHint': False}), ('browser.readTabContent', {'readOnlyHint': True, 'destructiveHint': False, 'openWorldHint': False}), ('bookmarks.search', {'readOnlyHint': True, 'destructiveHint': False, 'openWorldHint': False}), ('tags.search', {'readOnlyHint': True, 'destructiveHint': False, 'openWorldHint': False}), ('bookmarks.create', {'readOnlyHint': False, 'destructiveHint': False, 'openWorldHint': False}), ('bookmarks.update', {'readOnlyHint': False, 'destructiveHint': True, 'openWorldHint': False}), ('bookmarks.delete', {'readOnlyHint': False, 'destructiveHint': True, 'openWorldHint': False}), ('bookmarks.replaceTags', {'readOnlyHint': False, 'destructiveHint': True, 'openWorldHint': False}), ('bookmarks.setTagMembership', {'readOnlyHint': False, 'destructiveHint': True, 'openWorldHint': False}), ('tags.create', {'readOnlyHint': False, 'destructiveHint': False, 'openWorldHint': False}), ('tags.createPath', {'readOnlyHint': False, 'destructiveHint': False, 'openWorldHint': False}), ('tags.update', {'readOnlyHint': False, 'destructiveHint': True, 'openWorldHint': False}), ('tags.previewDelete', {'readOnlyHint': True, 'destructiveHint': False, 'openWorldHint': False}), ('tags.delete', {'readOnlyHint': False, 'destructiveHint': True, 'openWorldHint': False})]
+    devices.list | List extension instances known to this running bridge.
+    browser.countOpenTabs | Count normal-window tabs for one connected extension instance.
+    browser.countOpenWindows | Count normal browser windows for one connected extension instance.
+    browser.listTabs | List bounded tab metadata from normal windows for one connected extension instance.
+    browser.openTab | Open a tab in a normal window, defaulting to about:blank.
+    browser.closeTab | Close one tab in a normal browser window.
+    browser.moveTab | Move one tab between normal browser windows.
+    browser.searchTabs | Filter normal HTTP(S) tabs by windowId, domain (including subdomains), or title/URL search. Returns at most 10
+    browser.readTabContent | Read selected normal HTTP(S) tab text on demand. Start with excerpt (2000 characters); text defaults to 8000. 
+    bookmarks.search | Search saved bookmarks in one extension instance. Extract actual tag names from the user request into keywords
+    tags.search | Discover saved tag keywords and IDs in one extension instance before interpreting a natural-language bookmark 
+    bookmarks.create | Create a saved HTTP/HTTPS bookmark with optional tagIds and tagPaths in one atomic transaction. tagPaths resol
+    bookmarks.update | Replace bookmark URL, title and description by stable ID. Providing tagIds or tagPaths replaces all membership
+    bookmarks.delete | Permanently delete one saved bookmark and all its memberships by ID. Mutations are never automatically retried
+    bookmarks.replaceTags | Replace all tag memberships for one saved bookmark. Use tags.search to select IDs; [] restores the uncategoriz
+    bookmarks.setTagMembership | Assign or remove one tag by ID while retaining other bookmark memberships. Mutations are never automatically r
+    tags.create | Create one tag under parentId, or a root with parentId null. Names are literal; reserved built-in tags cannot 
+    tags.createPath | Create or resolve a root-relative tag path atomically and return its leaf ID. Separate names with ::; escape l
+    tags.update | Rename, recolor or move a tag using parentId (null for root). Preserves IDs and bookmark memberships; descenda
+    tags.previewDelete | Count affected children, descendants and bookmark memberships before deleting a tag. Also returns up to 20 dir
+    tags.delete | Delete a tag by ID using an explicit strategy. subtree removes descendant tags and their memberships; promote 
+[tools/call unknown] status=200 hdr={} len=88 body={"jsonrpc":"2.0","id":3,"error":{"code":-32602,"message":"Tool no_such_tool not found"}}
+[tools/call devices_list] status=200 hdr={} len=88 body={"jsonrpc":"2.0","id":4,"error":{"code":-32602,"message":"Tool devices_list not found"}}
+[tools/call count_open_tabs (no ext)] status=200 hdr={} len=91 body={"jsonrpc":"2.0","id":5,"error":{"code":-32602,"message":"Tool count_open_tabs not found"}}
+[bad json] status=415 hdr={} len=125 body={"jsonrpc":"2.0","error":{"code":-32000,"message":"Unsupported Media Type: Content-Type must be application/json"},"id":null}
+[initialize with same Origin] status=200 hdr={} len=178 body={"result":{"protocolVersion":"2025-03-26","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"bookmarkdown-mcp-server","version":"0.7.1"}},"jsonrpc":"2.0","id":1}
+[initialize Host evil] status=403 hdr={} len=0 body=
+[initialize Origin evil] status=403 hdr={} len=0 body=
+[DELETE /mcp] status=405 hdr={'Allow': 'POST'} len=0 body=
+[OPTIONS /mcp no auth] status=401 hdr={'Content-Type': 'text/plain; charset=utf-8', 'WWW-Authenticate': 'Bearer'} len=49 body=MCP authorization requires a valid Bearer token. | 
+
+=== A3 tools/list annotations and tools/call (tmp/c313_mcp_tools.txt) ===
+
+tools 21
+  devices.list                     ro=None destr=None idem=None open=None title=None
+  browser.countOpenTabs            ro=None destr=None idem=None open=None title=None
+  browser.countOpenWindows         ro=None destr=None idem=None open=None title=None
+  browser.listTabs                 ro=None destr=None idem=None open=None title=None
+  browser.openTab                  ro=None destr=None idem=None open=None title=None
+  browser.closeTab                 ro=None destr=None idem=None open=None title=None
+  browser.moveTab                  ro=None destr=None idem=None open=None title=None
+  browser.searchTabs               ro=True destr=False idem=None open=False title=None
+  browser.readTabContent           ro=True destr=False idem=None open=False title=None
+  bookmarks.search                 ro=True destr=False idem=None open=False title=None
+  tags.search                      ro=True destr=False idem=None open=False title=None
+  bookmarks.create                 ro=False destr=False idem=None open=False title=None
+  bookmarks.update                 ro=False destr=True idem=None open=False title=None
+  bookmarks.delete                 ro=False destr=True idem=None open=False title=None
+  bookmarks.replaceTags            ro=False destr=True idem=None open=False title=None
+  bookmarks.setTagMembership       ro=False destr=True idem=None open=False title=None
+  tags.create                      ro=False destr=False idem=None open=False title=None
+  tags.createPath                  ro=False destr=False idem=None open=False title=None
+  tags.update                      ro=False destr=True idem=None open=False title=None
+  tags.previewDelete               ro=True destr=False idem=None open=False title=None
+  tags.delete                      ro=False destr=True idem=None open=False title=None
+annotation combos: {(None, None, None, None): 7, (True, False, None, False): 5, (False, False, None, False): 3, (False, True, None, False): 6}
+CALL devices.list {} -> 200 {"result":{"content":[{"type":"text","text":"{\"error\":{\"code\":\"EXTENSION_NOT_CONNECTED\",\"message\":\"No matching authenticated extension is available. Open the local settings page on the computer running the server (http://127.0.0.1:38472/ by default) and use one-click pairing, or open BMD Settings > MCP, test with the Browser extension pairing token, save and enable the bridge. Then wait f
+CALL browser.countOpenTabs {} -> 200 {"result":{"content":[{"type":"text","text":"Input validation error: Invalid arguments for tool browser.countOpenTabs: instanceId: Invalid input: expected string, received undefined"}],"isError":true},"jsonrpc":"2.0","id":9}
+CALL devices.list {'includeOffline': True, 'includeTabCounts': True} -> 200 {"result":{"content":[{"type":"text","text":"{\"error\":{\"code\":\"EXTENSION_NOT_CONNECTED\",\"message\":\"No matching authenticated extension is available. Open the local settings page on the computer running the server (http://127.0.0.1:38472/ by default) and use one-click pairing, or open BMD Settings > MCP, test with the Browser extension pairing token, save and enable the bridge. Then wait f
+CALL no_such_tool {} -> 200 {"jsonrpc":"2.0","id":9,"error":{"code":-32602,"message":"Tool no_such_tool not found"}}
+BADJSON -> 400 {"jsonrpc":"2.0","error":{"code":-32700,"message":"Parse error: Invalid JSON"},"id":null}
+TEXT -> 415 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Unsupported Media Type: Content-Type must be application/json"},"id":null}
+
+=== A4 devices.list full body with no extension, and WS-port plain GET ===
+
+200 {"result":{"content":[{"type":"text","text":"{\"error\":{\"code\":\"EXTENSION_NOT_CONNECTED\",\"message\":\"No matching authenticated extension is available. Open the local settings page on the computer running the server (http://127.0.0.1:38472/ by default) and use one-click pairing, or open BMD Settings > MCP, test with the Browser extension pairing token, save and enable the bridge. Then wait for Connected and call devices.list again. The Agent Bearer token is separate.\"}}"}],"isError":true},"jsonrpc":"2.0","id":9}
+200 {"result":{"content":[{"type":"text","text":"{\"error\":{\"code\":\"EXTENSION_NOT_CONNECTED\",…}}"}],"isError":true},"jsonrpc":"2.0","id":10}  (browser.listTabs with instanceId 00000000-0000-4000-8000-000000000000)
+http://127.0.0.1:38471/ GET / → 404 "這個 port 提供套件 WebSocket 連線。…"
+
+=== A5 stdio mode while the daemon is running (same config) ===
+
+cmd: node dist/cli.js stdio < (initialize, notifications/initialized, tools/list); rc=0 after stdin EOF
+stderr: 'BookMarkdown MCP server 0.7.1 (stdio) on Node.js v24.24.0 (…)' / 'BookMarkdown MCP server already runs on this machine; forwarding stdio to http://127.0.0.1:38472/mcp.'
+stdout (2 lines, pure JSON-RPC):
+{"result":{"protocolVersion":"2025-03-26","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"bookmarkdown-mcp-server","version":"0.7.1"}},"jsonrpc":"2.0","id":1}
+{"result":{"tools":[{"name":"devices.list","description":"List extension instances known to this running bridge.","inputSchema":{"type":"object","$schema":"https://json-schema.org/draft/2020-12/schema","properties":{"includeOffline":{"default":true,"type":"boolean"},"includeTabCounts":{"default":true,"type":"boolean"}},"additionalProperties":false},"outputSchema":{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"instances":{"type":"array","items":{"type":"object","properties":{ …(tools line truncated; 21 tools as in A3)
+
+=== B. WebSocket bridge on 38471 (tmp/c313_ws_probe.mjs, full: tmp/c313_ws.txt) ===
+T1 plain GET / -> 404 這個 port 提供套件 WebSocket 連線。
+T2 upgrade no Origin -> 403 
+T3 upgrade Origin http://evil.example -> 403 
+T4 upgrade Origin chrome-extension://short -> 403 
+T5 upgrade Host evil -> 403 
+T6 upgrade wrong path /x -> 403 
+T7 wrong token -> {"type":"hello-ack","ok":false,"protocolVersion":"2","reason":"unauthorized"}
+T8 wrong protocolVersion -> {"type":"hello-ack","ok":false,"protocolVersion":"2","reason":"unsupported-protocol-version"}
+T9 extensionId mismatch -> {"type":"hello-ack","ok":false,"protocolVersion":"2","reason":"extension-id-mismatch"}
+T10 wrong appId -> {"type":"hello-ack","ok":false,"protocolVersion":"2","reason":"unsupported-client"}
+T11 probe mode -> {"type":"hello-ack","mode":"probe","ok":true,"protocolVersion":"2"}
+T12 binary first frame -> {"type":"hello-ack","ok":false,"protocolVersion":"2","reason":"invalid-hello"}
+T13 register -> {"type":"hello-ack","ok":true,"protocolVersion":"2","connectionId":"0d97cdf1-27c6-4dba-9cd0-5ab9e784c861","displayName":"Probe Device"}
+T14 MCP devices.list (one device online) -> 200 {"result":{"content":[{"type":"text","text":"{\"instances\":[{\"appId\":\"bmd-extension\",\"instanceId\":\"60c54680-a069-41bd-9318-854316048678\",\"displayName\":\"Probe Device\",\"extensionId\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"browser\":\"chrome\",\"status\":\"online\",\"lastSeen\":\"2026-12-29T16:06:53.235Z\",\"capabilities\":{\"operations\":[]},\"tabCount\":null,\"countStatus\":\"unsupported\"}],\"totalTabs\":0,\"complete\":false,\"queriedAt\":\"2026-12-29T16:06:53.643Z\"}"}],"structuredContent":{"instances":[{"appId":"bmd-extension","instanceId":"60c54680-a069-41bd-9318-854316048
+T15 browser.countOpenTabs (no ext reply) -> 7ms 200 {"result":{"content":[{"type":"text","text":"{\"error\":{\"code\":\"UNSUPPORTED_OPERATION\",\"message\":\"The extension does not support the requested browser operation.\"}}"}],"isError":true},"jsonrpc":"2.0","id":11}
+T16 frames seen by extension during T15: 
+T17 MCP devices.list after disconnect -> 200 {"result":{"content":[{"type":"text","text":"{\"instances\":[{\"appId\":\"bmd-extension\",\"instanceId\":\"60c54680-a069-41bd-9318-854316048678\",\"displayName\":\"Probe Device\",\"extensionId\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"browser\":\"chrome\",\"status\":\"offline\",\"lastSeen\":\"202
+T18 frames after close: {"type":"hello-ack","ok":true,"protocolVersion":"2","connectionId":"0d97cdf1-27c6-4dba-9cd0-5ab9e784c861","displayName":"Probe Device"}
+
+=== B2. Extension advertises browser.countOpenTabs + browser.listTabs, never replies (tmp/c313_ws_probe2.mjs, full: tmp/c313_ws2.txt) ===
+T19 register -> {"type":"hello-ack","ok":true,"protocolVersion":"2","connectionId":"9ca26291-c587-4bed-9f1a-ace840a6a5fd","displayName":"Probe Ext"}
+T20 countOpenTabs no reply -> 5014ms 200 {"result":{"content":[{"type":"text","text":"{\"error\":{\"code\":\"REQUEST_TIMEOUT\",\"message\":\"The extension did not answer before the request timed out.\"}}"}],"isError":true},"jsonrpc":"2.0","id":21}
+T21 extension frames: {"type":"browser/request","requestId":"431f6118-1765-4b36-b002-9287a031af04","operation":"browser.countOpenTabs","payload":{}}
+T22 listTabs (bad args or timeout) -> 200 {"result":{"content":[{"type":"text","text":"{\"error\":{\"code\":\"REQUEST_TIMEOUT\",\"message\":\"The extension did not answer before the request timed out.\"}}"}],"isError":true},"jsonrpc":"2.0","id":21}
+T23 extension frames: {"type":"browser/request","requestId":"b3fcaaa7-5bfa-4c85-8f8b-53d14f944866","operation":"browser.listTabs","payload":{"limit":10,"offset":0}}
+
+daemon stderr after the WS probes (tail):
+Extension connection rejected: invalid Host, path, or Origin. Check the WebSocket URL and BOOKMARKDOWN_EXTENSION_IDS allowlist.   (x4)
+Extension handshake rejected: unauthorized. Check that the extension pairing token matches BOOKMARKDOWN_BRIDGE_TOKEN.
+Extension handshake rejected: unsupported-protocol-version. Update the server and extension to compatible protocol versions.
+Extension handshake rejected: extension-id-mismatch. Check the extension ID and BOOKMARKDOWN_EXTENSION_IDS allowlist.
+Extension handshake rejected: unsupported-client.
+Extension connection test succeeded; protocol 2. No persistent connection was registered.
+Extension handshake rejected: invalid-hello.
+Extension connected: Probe Device (60c54680-a069-41bd-9318-854316048678); protocol 2.
+Extension disconnected: Probe Device (60c54680-a069-41bd-9318-854316048678); protocol 2.
+
+=== C. Startup refusals (fresh config path each; node dist/cli.js daemon) ===
+[s1] BOOKMARKDOWN_MCP_TOKEN=short → rc=1  "BookMarkdown MCP server failed to start: BOOKMARKDOWN_MCP_TOKEN must contain between 32 and 512 printable ASCII bytes without spaces." (fresh config.json created mode 0600)
+[s2] BOOKMARKDOWN_LAN_ENABLED=maybe → rc=1  "…: BOOKMARKDOWN_LAN_ENABLED must be true or false."
+[s3] BOOKMARKDOWN_WS_TLS_CERT_FILE=/tmp/c313/cfgs/nope.pem (no KEY) → rc=1  "…: BOOKMARKDOWN_WS_TLS_CERT_FILE and BOOKMARKDOWN_WS_TLS_KEY_FILE must be configured together."
+[s4] BOOKMARKDOWN_MCP_PORT=abc → rc=1  "…: BOOKMARKDOWN_MCP_PORT must be an integer between 1 and 65535."
+[s5] BOOKMARKDOWN_WS_HOST=0.0.0.0 (no LAN) → rc=1  "…: BOOKMARKDOWN_WS_HOST must be 127.0.0.1, a private RFC1918 IPv4 address, or 0.0.0.0 with LAN enabled."
+[s6] BOOKMARKDOWN_WS_HOST=8.8.8.8 → rc=1  same message as s5
+[s7] BOOKMARKDOWN_BRIDGE_TOKEN=short → rc=1  "…: BOOKMARKDOWN_BRIDGE_TOKEN must contain between 32 and 512 UTF-8 bytes."
+[s8] config.json = "{broken" (mode 0600) → rc=1  "…: Invalid or unreadable configuration file. Fix it before starting; it was not overwritten."  file after: "{broken" (unchanged)
+[s9] config path is a symlink to a valid config → rc=1  same "Invalid or unreadable configuration file…" message
+
+=== D. LAN instance (BOOKMARKDOWN_LAN_ENABLED=true BOOKMARKDOWN_MCP_PORT=7391 BOOKMARKDOWN_WS_PORT=7392; /tmp/c313/lan/lan_probe.txt) ===
+stderr start: 'Open local settings: http://127.0.0.1:7391/', 'MCP Streamable HTTP URL: http://127.0.0.1:7391/mcp'
+`ss -ltnpH` → LISTEN 0.0.0.0:7392 and LISTEN 0.0.0.0:7391 (pid 1564)
+VM IP: 169.254.119.6 (link-local, not RFC1918 — VM factor); /api/status lanEndpoints: [] (no RFC1918 interface to advertise)
+loopback Host 127.0.0.1:7391 -> (415, '{"jsonrpc":"2.0","error":{"code":-32000,"message":"Unsupported Media Type: Content-Type must be application/json"},"id":null}')
+loopback Host localhost:7391 -> (415, '{"jsonrpc":"2.0","error":{"code":-32000,"message":"Unsupported Media Type: Content-Type must be application/json"},"id":null}')
+loopback Host 10.0.0.5:7391 -> (403, '')
+loopback Host evil -> (403, '')
+loopback Host 127.0.0.1 (no port) -> (403, '')
+LANIP 169.254.119.6 Host 127.0.0.1:7391 -> (403, '')
+LANIP 169.254.119.6 Host 169.254.119.6:7391 -> (403, '')
+LANIP 169.254.119.6 mgmt / -> (403, '設定頁僅限本機存取。請在啟動 server 的電腦開啟：http://127.0.0.1:7391/ | 區網裝置請使用 MCP HTTP 或 WebSocket 端點連線。 | ')
+LANIP 169.254.119.6 /api/status -> (403, '設定頁僅限本機存取。請在啟動 server 的電腦開啟：http://127.0.0.1:7391/ | 區網裝置請使用 MCP HTTP 或 WebSocket 端點連線。 | ')
+LANIP 169.254.119.6 /mcp no auth -> (403, '')
+loopback initialize (LAN inst) -> 200 {"result":{"protocolVersion":"2025-03-26","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"bookmarkdown-mcp-server","version":"0.7.1"}},"json
+csrf from page len 64
+POST /api/settings Origin ok, no CSRF -> 403 {"error":"Invalid management request."}
+POST /api/settings Origin ok + CSRF -> 400 {"error":"Could not apply settings. Check values, ENV overrides, and file permis
+after save: maxConnections 8 pendingChanges [] restartRequired False
+POST with CSRF but Content-Type text/plain -> 415 {"error":"JSON required."}
+WS LAN inst loopback Host 127.0.0.1:7392 -> 101
+WS LAN inst LANIP 169.254.119.6 Host 169.254.119.6:7392 -> 403
+POST /api/settings stored-value body + CSRF -> 200 {"ok":true}
+after: maxConnections 4 pendingChanges ['maxConnections'] restartRequired True
+override attempt (lanEnabled env override) -> 200 {"ok":true}
+rotate mcpToken override -> 200 {"ok":true}
+(loopback initialize above returned 415 only because the probe omitted Content-Type; a follow-up request with Content-Type: application/json → 200 initialize result, see line 'loopback initialize (LAN inst) -> 200 …')
+
+=== Verdict === not a finding: clean (probed). Nothing to report upstream (no SECURITY.md; repo has 0 open issues).
