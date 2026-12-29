@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 133,
+ "audited_servers": 134,
  "by_ledger_verdict": {
   "finding": 33,
   "by_design": 14,
-  "clean": 77,
+  "clean": 78,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -907,6 +907,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 137472
+  },
+  {
+   "server": "@perplexity-ai/mcp-server",
+   "ecosystem": "npm",
+   "version": "1.5.0",
+   "listen": "127.0.0.1 by default (dist/http.js: listen(PORT, BIND_ADDRESS), BIND_ADDRESS default 127.0.0.1, PORT default 8080; probed ss 127.0.0.1:7391, LAN address → connection refused); stdio bin dist/index.js is the default entry; BIND_ADDRESS=0.0.0.0 opt-in prints a startup warning (scripts named start:http:UNSAFE-public)",
+   "auth": "none inbound by design: SECURITY.md states the server authenticates outbound calls to api.perplexity.ai with PERPLEXITY_API_KEY and does not authenticate inbound callers; startup exits 1 when PERPLEXITY_API_KEY is missing; in ALLOWED_ORIGINS=* mode the cors package reflects Origin with a startup warning",
+   "host_origin_guard": "Host allowlist middleware runs before CORS: exact lowercase match against localhost:PORT, 127.0.0.1:PORT, [::1]:PORT, bare localhost/127.0.0.1/[::1] and ALLOWED_HOSTS, else 421 JSON-RPC -32000 Misdirected request (evil.example, 127.0.0.1:9999, localhost.:7391 → 421). CORS origin callback deny-all by default: missing Origin allowed; \"null\" only if explicitly listed; otherwise exact ALLOWED_ORIGINS match; else 403 JSON-RPC -32000 Origin not allowed with no ACAO (evil, null, localhost:PORT, 127.0.0.1:PORT, LAN same-origin → 403; OPTIONS evil → 403)",
+   "cors": "no ACAO by default (allowlist empty; cors allowedHeaders Content-Type, mcp-session-id; exposedHeaders Mcp-Session-Id, mcp-protocol-version); with explicit ALLOWED_ORIGINS exact origin reflected (ACAO: https://app.example, ACAO: null); ALLOWED_ORIGINS=* reflects Origin and warns",
+   "note": "clean (probed): official Perplexity MCP server (npm; MIT; 30 versions since 2025-10-07, 1.5.0 published 2026-11-25; tarball 25,748 B, sha256 095e3a62…, 16 files, unpackedSize 175,935; bin perplexity-mcp → dist/index.js stdio + dist/http.js HTTP entry; node >= 18; deps @modelcontextprotocol/sdk ^1.29.0 (1.32.3 installed), cors, express, undici, zod; repo perplexityai/modelcontextprotocol, 2,723 stars, 406 forks, pushed 2026-12-22, main has 1.5.1 prep not yet on npm; SECURITY.md at root, private reports only). Probe outputs: tmp/c316_probe_A.txt, tmp/c316_probe_7392.txt, tmp/c316_probe_7393.txt, tmp/c316_probe_BC_extra.txt. Default run PORT=7391: ss 127.0.0.1:7391; log listening on http://127.0.0.1:7391/mcp, allowed origins (none); LAN 169.254.114.172:7391 connection refused; GET /health 200; Host evil 421; Host 127.0.0.1:9999 421; Host localhost:7391 / LOCALHOST:7391 / bare localhost 200; initialize no Origin 200 JSON protocolVersion 2025-03-26 serverInfo ai.perplexity/mcp-server 1.5.0; Origin evil/null/localhost:7391/127.0.0.1:7391 → 403; OPTIONS evil → 403; OPTIONS evil+Host evil → 421; PUT /mcp 405; POST /mcp/ 200; GET /mcp idle text/event-stream; DELETE /mcp 200; GET / 404; malformed JSON → 400 Express dev HTML stack page; text/plain → 406; tools/list 5 tools all annotated readOnlyHint+openWorldHint, idempotentHint false, destructiveHint false; tools/call perplexity_search → 200, mock upstream saw POST /search Authorization Bearer pplx-test-c316 X-Source pplx-mcp-server UA perplexity-mcp/1.5.0; perplexity_ask → upstream POST /v1/agent stream:true, non-stream mock reply surfaced as isError true; evil-Origin tools/call and notifications/initialized → 403. Startup: no PERPLEXITY_API_KEY → ERROR + rc 1; PORT=abc → RangeError ERR_SOCKET_BAD_PORT rc 1. BIND_ADDRESS=0.0.0.0 (port 7392, default allowlists): warning banner; ss 0.0.0.0:7392; LAN /health 200; LAN Host localhost:7392 initialize 200 and tools/call 200 (upstream got the server Bearer key); LAN Host 169.254.114.172:7392 → 421; LAN Origin → 421. BIND_ADDRESS=0.0.0.0 ALLOWED_HOSTS=169.254.114.172:7393,myhost.lan:7393 ALLOWED_ORIGINS=https://app.example,null: warnings; LAN Host 169.254.114.172:7393 /health 200; Origin https://app.example 200 ACAO reflected; Origin null 200 ACAO null; Origin evil 403; Origin http://169.254.114.172:7393 403. Observations: malformed JSON exposes Express default HTML error page with SyntaxError stack and local node_modules paths when NODE_ENV unset; X-Powered-By: Express; stateless GET /mcp opens idle SSE and DELETE /mcp returns 200 (SDK 1.32.3); bare loopback hostnames accepted at any port; Host allowlist is header-only so 0.0.0.0 exposes to non-browser LAN callers spoofing Host localhost:PORT (documented: no inbound auth); /mcp/ trailing slash accepted. Not exercised: real Perplexity API/streaming completions, stdio bin, real browser, ALLOWED_ORIGINS=*, [::1] listen, Windows/macOS, Node 18–22, main-branch 1.5.1. SECURITY.md asks for private reports only; nothing in scope found, none filed",
+   "evidence": "findings/perplexity-ai-mcp-server.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 129276
   },
   {
    "server": "@launchdarkly/mcp-server",

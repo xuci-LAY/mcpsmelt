@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1043,
-  "servers": 1042,
+  "total_rows": 1044,
+  "servers": 1043,
   "counts": {
-   "clean": 574,
+   "clean": 575,
    "findings": 53,
    "findings_medium": 24,
    "findings_low": 29,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50791712,
-  "weekly_downloads_median": 2777,
+  "weekly_downloads_sum_of_listed_rows": 50920988,
+  "weekly_downloads_median": 2780.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10449,6 +10449,16 @@
    "severity": "",
    "verdict_raw": "not a finding (by design)",
    "note": "*5.1.0: generator CLI that turns an OpenAPI 3.x document into a stdio / web (SSE) / streamable-http / cloudflare-worker MCP server project (npm; MIT; 21 versions since 2025-03-09, 5.1.0 published 2026-12-29; tarball 656,358 B, sha256 05648802…, 81 files; bin openapi-mcp-generator → bin/openapi-mcp-generator.js, node >= 22.19; deps commander, openapi-types, @apidevtools/swagger-parser; repo harsha-iiiv/openapi-mcp-generator, 654 stars, 94 forks, SECURITY.md at root, private advisories only; past advisories #67, #68 fixed in 4.0.0). Emitted Node HTTP servers: `serve({ fetch: app.fetch, port })` with no hostname → **`*:port`** (ss: `*:7391` streamable-http, `*:7392` bearer, `*:7393` web), though the startup log says `http://localhost:<port>`; `Access-Control-Allow-Origin: *` on every response (preflight 204 reflects requested headers and methods); no `--host` option; no Host validation. Always-on Origin guard on `/mcp` (or `/sse` + `/api/messages`): evil origin, `null`, `http://localhost.evil.example`, `http://127.0.0.1.evil.example` → 403 `-32000`; loopback origins (any port) and requests without Origin pass. `--inbound-auth bearer` is opt-in: no `MCP_AUTH_TOKEN` → every `POST /mcp` 503 `-32001` (fail closed); with a token, no/wrong/Basic/prefix → 401 + `WWW-Authenticate: Bearer realm=\"mcp\"`, correct → 200; `/health` stays public. Generator printed a no-auth warning at generation time because the demo spec declared `securitySchemes`. 3 tools all annotated; `tools/call listPets` → upstream `GET /pets?limit=1` with the server-side X-API-Key; from the VM non-loopback address `tools/call createPet` → upstream `POST /pets` (anonymous LAN caller spends the server's key unless bearer is on). SECURITY.md: \"HTTP transports are public unless generated with `--inbound-auth bearer`\" — by design; observations only (no host flag, misleading localhost log, no warning when the spec has no securitySchemes) — see `findings/openapi-mcp-generator.transport.txt`*"
+  },
+  {
+   "server": "@perplexity-ai/mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 129276,
+   "tools": 5,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*1.5.0: official Perplexity MCP server (npm; MIT; 30 versions since 2025-10-07, 1.5.0 published 2026-11-25; tarball 25,748 B, sha256 095e3a62…, 16 files, node >= 18; bin perplexity-mcp → dist/index.js stdio, plus HTTP entry dist/http.js; deps @modelcontextprotocol/sdk, cors, express, undici, zod; repo perplexityai/modelcontextprotocol, 2,723 stars, 406 forks, SECURITY.md at root, private reports only). Default `dist/http.js` binds **127.0.0.1:7391** only (LAN address → connection refused; log 'listening on http://127.0.0.1:7391/mcp', 'allowed origins: (none…)'); `PERPLEXITY_API_KEY` required else exit 1. Host allowlist first: `Host: evil.example`, `127.0.0.1:9999`, `localhost.:7391` → 421 `-32000 Misdirected request`; `localhost:7391`, `LOCALHOST:7391`, bare `localhost` → 200. CORS deny-all: `Origin: http://evil.example`, `null`, `http://localhost:7391`, `http://127.0.0.1:7391`, `OPTIONS /mcp` evil → 403 `-32000 Origin not allowed` with no ACAO; no Origin → 200 JSON `protocolVersion 2025-03-26`, `serverInfo ai.perplexity/mcp-server 1.5.0`; stateless; `PUT /mcp` 405; `POST /mcp/` accepted; `GET /mcp` idle `text/event-stream`; `DELETE /mcp` 200; malformed JSON → 400 Express dev HTML stack page. 5 tools (`perplexity_ask/research/reason/search/context`) all annotated readOnlyHint+openWorldHint, idempotentHint false, destructiveHint false; `tools/call perplexity_search` → 200 and mock upstream saw `POST /search` with server-side `Authorization: Bearer pplx-test-c316`, `X-Source: pplx-mcp-server`, `UA perplexity-mcp/1.5.0`. Opt-in exposure `BIND_ADDRESS=0.0.0.0` prints a warning and with default allowlists rejects LAN `Host` / LAN `Origin` with 421 (a LAN caller that sets `Host: localhost:7392` still reaches `tools/call` → 200; SECURITY.md documents no inbound auth); with `ALLOWED_HOSTS` + `ALLOWED_ORIGINS=https://app.example,null` → allowed Origin reflected (`ACAO: https://app.example` / `null`), evil → 403, unlisted LAN Origin → 403. SECURITY.md: 'It does not authenticate inbound callers'; npm script named `start:http:UNSAFE-public`. Observations only (malformed-JSON stack page, X-Powered-By, bare loopback hosts any port) — see `findings/perplexity-ai-mcp-server.transport.txt`*"
   }
  ]
 }

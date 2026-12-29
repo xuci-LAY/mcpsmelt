@@ -1,0 +1,176 @@
+# @perplexity-ai/mcp-server 1.5.0 — HTTP transport surface (clean, probed)
+# Probed 2026-12-30 01:39-01:41 +08 on VM linux x86_64, node v24.24.0 (npm 11.x), python 3.12, proxies unset.
+# Package installed from the npm tarball into /tmp/c316/pp/app (resolved: @modelcontextprotocol/sdk 1.32.3,
+# express 4.22.3, cors 2.8.6, undici 6.29.2, zod 3.25.76).
+# Mock upstream on 127.0.0.1:7399 (tmp/c316_mock_pp.py) records method/path/Authorization/X-Source.
+
+## Package / upstream (registry.npmjs.org, api.github.com, api.npmjs.org; 2026-12-30 01:37-01:42 +08)
+name             @perplexity-ai/mcp-server
+version          1.5.0 (dist-tags.latest); mcpName ai.perplexity/mcp-server
+license          MIT
+downloads        129,276 last-week (2026-12-22..28); 837,587 last-month (2026-11-29..12-28)
+versions         30; created 2025-10-07T23:22:12Z; 1.5.0 published 2026-11-25T17:58:40Z
+tarball          25,748 B, sha256 095e3a62645e051677329f1fe21993ef73a48404c70a6f8d85101b43cc2b9554
+                 sha1 a55d10fcecad5c3411572ee06460acee6c7fc8ad (== dist.shasum), 16 files, unpackedSize 175,935
+files            dist/{http,index,logger,server,types,validation}.js + .d.ts, LICENSE, README.md,
+                 package.json, .claude-plugin/marketplace.json
+bin              perplexity-mcp -> dist/index.js (stdio); HTTP entry dist/http.js via scripts.start:http
+scripts          start:http = node dist/http.js; start:http:UNSAFE-public = BIND_ADDRESS=0.0.0.0 ALLOWED_ORIGINS=* node dist/http.js
+engines          node >=18
+deps             @modelcontextprotocol/sdk ^1.29.0, cors ^2.8.5, express ^4.21.2, undici ^6.20.0, zod ^3.25.46
+repo             perplexityai/modelcontextprotocol (2,723 stars, 406 forks, 32 open issues, pushed 2026-12-22T23:29:18Z,
+                 archived false, MIT). Recent commits: 9d0b780b "Prepare version 1.5.1 (#164)" (not yet on npm),
+                 b86388fb Hermes Agent plugin (#172), d26d1c53 Context scoring (#171), 38b208c2 Agent stream incomplete (#170)
+SECURITY.md      repo root (via GitHub contents API, 200 OK):
+                 "Please report security vulnerabilities privately" -> GitHub advisory form
+                 https://github.com/perplexityai/modelcontextprotocol/security/advisories/new or security@perplexity.ai
+                 "Please do not open a public issue, draft PR, or discussion for security reports."
+                 "The HTTP transport in src/http.ts exposes the MCP server over POST /mcp. The server authenticates
+                 outbound calls to api.perplexity.ai using the PERPLEXITY_API_KEY env var. It does not authenticate
+                 inbound callers. Any process or page that can reach /mcp can therefore consume the operator's API
+                 quota and read tool responses."
+                 Defaults table: BIND_ADDRESS 127.0.0.1 | ALLOWED_ORIGINS (empty) | ALLOWED_HOSTS loopback only.
+                 "ideally front the server with a reverse proxy that enforces authentication."
+                 ALLOWED_ORIGINS=* reflects Origin and prints a startup warning; BIND_ADDRESS=0.0.0.0 prints a warning;
+                 Origin: null rejected unless "null" explicitly listed.
+README.md        "Self-Hosted HTTP Mode": documents PORT (8080), BIND_ADDRESS ("Defaults to loopback"), ALLOWED_ORIGINS
+                 (empty), ALLOWED_HOSTS ("Loopback hosts on PORT are always allowed"); "accessible at http://localhost:8080/mcp"
+
+## Static (dist/http.js, 190 lines)
+L11-129   createHttpApp(options)
+L16-22    console.error banner when bindAddress is "0.0.0.0" or "::"; when allowedOrigins includes "*"
+L25-40    Host allowlist middleware (runs before CORS): req.headers.host lowercased must be in allowedHosts,
+          else 421 JSON-RPC -32000 "Misdirected request"
+L43-49    CorsOriginNotAllowedError
+L54-74    cors({ origin: cb }) — no origin allowed; "null" only if allowedOrigins.includes("null");
+          "*" allows all; exact match allowed; else error. allowedHeaders ["Content-Type","mcp-session-id"],
+          exposedHeaders ["Mcp-Session-Id","mcp-protocol-version"]
+L79-93    error middleware: CorsOriginNotAllowedError -> 403 JSON-RPC -32000 "Origin not allowed"; else next(err)
+L94       app.use(express.json())
+L95-121   app.all("/mcp"): fresh StreamableHTTPServerTransport({sessionIdGenerator: undefined, enableJsonResponse: true})
+          + createPerplexityServer() per request (stateless); transport.handleRequest(req,res,req.body)
+L122-124  app.get("/health") -> {status:"ok",service:"perplexity-mcp-server"}
+L131-138  parseList: comma-split, trim, drop empty
+L140-150  buildAllowedHosts(port, extra): localhost:PORT, 127.0.0.1:PORT, [::1]:PORT, localhost, 127.0.0.1, [::1],
+          plus extra, all lowercased
+L151-183  main(): PERPLEXITY_API_KEY required else logger.error + process.exit(1); PORT parseInt(env||"8080");
+          BIND_ADDRESS env || "127.0.0.1"; ALLOWED_ORIGINS = parseList; ALLOWED_HOSTS = buildAllowedHosts(PORT, parseList);
+          app.listen(PORT, BIND_ADDRESS) with banners "listening on http://<bind>:<port>/mcp" and allowed origins
+L185-188  auto-start when argv[1] ends with /http.js or /http.ts
+dist/index.js (23 lines)  stdio bin: PERPLEXITY_API_KEY required else exit 1; StdioServerTransport
+dist/server.js (824 lines)  PERPLEXITY_API_KEY, PERPLEXITY_BASE_URL (default https://api.perplexity.ai),
+          PERPLEXITY_PROXY/HTTPS_PROXY/HTTP_PROXY via undici ProxyAgent; 5 registerTool calls at L594 (perplexity_ask),
+          L626 (perplexity_research), L651 (perplexity_reason), L699 (perplexity_search), L775 (perplexity_context),
+          each annotations { readOnlyHint: true, openWorldHint: true, idempotentHint: false, destructiveHint: false };
+          upstream headers Authorization: Bearer <key>, User-Agent perplexity-mcp/1.5.0, X-Source pplx-mcp-server,
+          X-Pplx-Integration perplexity-mcp/1.5.0
+dist/logger.js  default level ERROR; Host/Origin rejections logged at WARN (logger.warn), so silent at default level
+
+## Dynamic — instance A: default (cwd /tmp/c316/pp/app)
+$ PORT=7391 PERPLEXITY_API_KEY=pplx-test-c316 PERPLEXITY_BASE_URL=http://127.0.0.1:7399 node node_modules/@perplexity-ai/mcp-server/dist/http.js
+stderr: [mcp-server] listening on http://127.0.0.1:7391/mcp
+        [mcp-server] allowed origins: (none — cross-origin browser requests will be rejected)
+ss:     LISTEN 0 511 127.0.0.1:7391 0.0.0.0:*
+probe:  tmp/c316_probe.py 7391 169.254.114.172 -> tmp/c316_probe_A.txt
+GET  /health                                  200 {} {"status":"ok","service":"perplexity-mcp-server"}
+GET  /health Host evil.example                421 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Misdirected request"},"id":null}
+GET  /health Host 127.0.0.1:9999              421 (same)
+GET  /health Host localhost (no port)         200 (bare loopback names are in the allowlist)
+GET  /health Host LOCALHOST:7391              200 (case-insensitive)
+GET  /health Host localhost.:7391             421 (trailing dot not allowed)
+POST /mcp initialize (no Origin)              200 application/json {"result":{"protocolVersion":"2025-03-26",
+                                              "capabilities":{"tools":{"listChanged":true}},
+                                              "serverInfo":{"name":"ai.perplexity/mcp-server","version":"1.5.0"},...}}
+POST /mcp initialize Origin http://evil.example     403 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Origin not allowed"},"id":null}
+POST /mcp initialize Origin null                    403 (same)
+POST /mcp initialize Origin http://localhost:7391   403 (same; same-port loopback not allowlisted by default)
+POST /mcp initialize Origin http://127.0.0.1:7391  403 (same)
+OPTIONS /mcp Origin evil                      403 "Origin not allowed"
+OPTIONS /mcp Origin evil + Host evil          421 "Misdirected request"
+GET  /mcp (Accept both)                       200 text/event-stream chunked, connection kept open, no events in 4s
+GET  /mcp Origin evil                         403 JSON
+DELETE /mcp                                   200 empty chunked (stateless)
+PUT  /mcp                                     405 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Method not allowed."},"id":null}
+POST /mcp/ (trailing slash)                   200 initialize result (same handler)
+POST /mcp initialize Host evil (no Origin)    421 "Misdirected request"
+POST /mcp body "{bad json"                    400 HTML Express error page:
+                                              <!DOCTYPE html>...<pre>SyntaxError: Expected property name or &#39;}&#39; in JSON at position 1 (line 1 column 2)<br>
+                                              &nbsp; &nbsp;at JSON.parse (&lt;anonymous&gt;)<br> &nbsp; &nbsp;at parse (/tmp/c316/pp/app/node_modules/body-parser/...
+POST /mcp text/plain "hello"                  406 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Not Acceptable: Client must accept both application/json and text/event-stream"},"id":null}
+GET  /                                        404 HTML "Cannot GET /"
+tools/list                                    5 tools:
+                                                perplexity_ask      ann {readOnlyHint:T, openWorldHint:T, idempotentHint:F, destructiveHint:F} schema [messages, search_recency_filter, search_domain_filter, search_context_size, max_tokens, max_tokens_per_page]
+                                                perplexity_research ann same                                                       schema [messages]
+                                                perplexity_reason   ann same                                                       schema [messages, search_recency_filter, search_domain_filter, search_context_size, max_tokens, max_tokens_per_page]
+                                                perplexity_search   ann same                                                       schema [query, max_results, max_tokens_per_page, country, search_recency_filter, search_domain_filter, search_type]
+                                                perplexity_context  ann same                                                       schema [urls, formats, highlights, if_modified_since, max_age_seconds, cache_only, snapshot_as_of, timeout_ms, criteria]
+tools/call perplexity_search {"query":"hello","max_results":1}
+                                              200 {"result":{"content":[{"type":"text","text":"Found 1 search results:\n\n1. **Mock**\n   URL: https://example.invalid/\n   mock snippet\n\n"}],"structuredContent":{...}},"jsonrpc":"2.0","id":3}
+tools/call perplexity_ask {"messages":[{"role":"user","content":"hi"}]}
+                                              200 {"result":{"content":[{"type":"text","text":"Agent stream ended without a completed response"}],"isError":true},"jsonrpc":"2.0","id":4}
+                                              (mock replied non-stream JSON to upstream's stream:true request; error surfaced as isError, no crash)
+tools/call perplexity_search Origin evil      403 "Origin not allowed"
+notifications/initialized Origin evil         403 "Origin not allowed"
+LAN 169.254.114.172:7391 /health, initialize, tools/call
+                                              ConnectionRefusedError [Errno 111] (loopback bind only)
+upstream log (127.0.0.1:7399):
+  {"method":"POST","path":"/search","authorization":"Bearer pplx-test-c316","x_source":"pplx-mcp-server",
+   "x_pplx_integration":"perplexity-mcp/1.5.0","user_agent":"perplexity-mcp/1.5.0","host":"127.0.0.1:7399",
+   "body":"{\"query\":\"hello\",\"max_results\":1,\"max_tokens_per_page\":1024}"}
+  {"method":"POST","path":"/v1/agent","authorization":"Bearer pplx-test-c316",...,"body":"{\"preset\":\"fast\",\"input\":[{\"type\":\"message\",\"role\":\"user\",\"content\":\"hi\"}],\"stream\":true}"}
+
+## Dynamic — startup fail-closed (cwd /tmp/c316/pp/app)
+$ env -u PERPLEXITY_API_KEY PORT=7394 node node_modules/@perplexity-ai/mcp-server/dist/http.js
+  [2026-12-29T17:40:26.039Z] ERROR: PERPLEXITY_API_KEY environment variable is required   rc=1
+$ PERPLEXITY_API_KEY=x PORT=abc node .../dist/http.js
+  RangeError [ERR_SOCKET_BAD_PORT]: options.port should be >= 0 and < 65536. Received type number (NaN).  rc=1
+  (stack: net.js validatePort <- express application.listen <- dist/http.js:171 main)
+
+## Dynamic — instance B: opt-in exposure, default allowlists (tmp/c316_probe_7392.txt + tmp/c316_probe_BC_extra.txt)
+$ PORT=7392 BIND_ADDRESS=0.0.0.0 PERPLEXITY_API_KEY=pplx-test-c316 PERPLEXITY_BASE_URL=http://127.0.0.1:7399 node .../dist/http.js
+stderr: [mcp-server] BIND_ADDRESS=0.0.0.0 exposes the server on all network interfaces. See SECURITY.md.
+        [mcp-server] listening on http://0.0.0.0:7392/mcp
+        [mcp-server] allowed origins: (none — cross-origin browser requests will be rejected)
+ss:     0.0.0.0:7392
+via 169.254.114.172:7392:
+  GET /health                                   200 {"status":"ok","service":"perplexity-mcp-server"}
+  POST /mcp initialize Host localhost:7392     200 initialize result
+  GET /health Host 169.254.114.172:7392        421 "Misdirected request"
+  POST /mcp Host 169.254.114.172:7392 Origin http://evil.example   421 (Host check first)
+  POST /mcp Host 169.254.114.172:7392 Origin http://169.254.114.172:7392  421
+  POST /mcp Host localhost:7392 tools/call perplexity_search {"query":"b-host-localhost"}
+                                               200 "Found 1 search results..." ; upstream saw POST /search with the server's Bearer key
+  loopback requests on 7392: same as instance A (Host evil 421, Origin evil/null/localhost 403, no Origin 200)
+
+## Dynamic — instance C: opt-in exposure + explicit allowlists (tmp/c316_probe_7393.txt + tmp/c316_probe_BC_extra.txt)
+$ PORT=7393 BIND_ADDRESS=0.0.0.0 ALLOWED_HOSTS="169.254.114.172:7393,myhost.lan:7393" ALLOWED_ORIGINS='https://app.example,null' PERPLEXITY_API_KEY=pplx-test-c316 PERPLEXITY_BASE_URL=http://127.0.0.1:7399 node .../dist/http.js
+stderr: [mcp-server] BIND_ADDRESS=0.0.0.0 exposes the server on all network interfaces. See SECURITY.md.
+        [mcp-server] listening on http://0.0.0.0:7393/mcp
+        [mcp-server] allowed origins: https://app.example, null
+ss:     0.0.0.0:7393
+via 169.254.114.172:7393:
+  GET /health Host 169.254.114.172:7393        200
+  POST /mcp initialize Origin null             200 (explicitly allowlisted)
+  POST /mcp Origin http://evil.example         403 "Origin not allowed"
+  POST /mcp Origin http://localhost:7393       403
+  POST /mcp Origin http://127.0.0.1:7393       403
+  POST /mcp Host 169.254.114.172:7393 Origin http://169.254.114.172:7393   403 (not in ALLOWED_ORIGINS)
+  POST /mcp Host 169.254.114.172:7393 Origin http://evil.example           403
+  curl POST /mcp Host 169.254.114.172:7393 Origin https://app.example tools/call perplexity_search
+     HTTP/1.1 200 OK ; Access-Control-Allow-Origin: https://app.example ; Access-Control-Expose-Headers: Mcp-Session-Id,mcp-protocol-version
+  curl ... Origin null   -> HTTP/1.1 200 OK ; Access-Control-Allow-Origin: null
+  curl ... Origin https://evil.example -> HTTP/1.1 403 Forbidden ; {"jsonrpc":"2.0","error":{"code":-32000,"message":"Origin not allowed"},"id":null}
+
+## verdict
+clean (probed): loopback-only default; Host allowlist -> 421; deny-all CORS -> 403 for evil, null, same-port loopback,
+LAN same-origin; rejections carry no Access-Control-Allow-Origin; stateless JSON-RPC; 5 tools all annotated;
+upstream sees only the server-side Bearer key; no inbound auth is documented in SECURITY.md and README.md,
+opt-in exposure prints a startup warning, and the dangerous npm script is named start:http:UNSAFE-public.
+Observations only: malformed JSON -> Express dev HTML error page with stack + local paths (NODE_ENV unset);
+X-Powered-By: Express; GET /mcp opens an idle SSE stream and DELETE /mcp returns 200 in stateless mode (SDK 1.32.3);
+bare loopback hostnames accepted regardless of port; Host allowlist is header-only so BIND_ADDRESS=0.0.0.0 lets any
+non-browser LAN caller send Host: localhost:<PORT>; invalid PORT exits 1 with RangeError stack; POST /mcp/ accepted.
+SECURITY.md asks for private reports only; nothing in scope found, so none filed.
+
+## cleanup
+instances on 7391/7392/7393 and mock upstream on 7399 killed; ss -ltnpH back to 19.
