@@ -1,0 +1,98 @@
+chatwork-mcp-server 1.0.0 — transport surface probe (2026-12-29, VM linux x86_64, node v24.24.0)
+======================================================================================================
+
+Package
+-------
+npm @chatwork/mcp-server@1.0.0 (latest), MIT, 2,347 downloads last week (2026-12-22..28)
+5 versions, created 2025-03-27T10:43:55Z, latest published 2026-09-25T06:36:12Z
+tarball https://registry.npmjs.org/@chatwork/mcp-server/-/mcp-server-1.0.0.tgz
+  185,720 B tarball, sha256 39adb1e4d69c9d631c2ad80b7a223f3bf58bcb9a6489ccd1c7f6b0e2a63eff53,
+  shasum cd7dec412729a017c52ef55de70d522395b81ddc, 808,353 B unpacked, 4 files (LICENSE, README.md,
+  package.json, dist/index.js 798,140 B)
+maintainer chatwork (kubell Co., LTD); repository git+https://github.com/chatwork/chatwork-mcp-server.git
+GitHub chatwork/chatwork-mcp-server: 54 stars, 14 forks, MIT, not archived, Issues enabled,
+  pushed 2026-10-20T03:14:30Z; no SECURITY.md (404 at root and .github/)
+bin: mcp-server -> dist/index.js (ESM, "type": "module"); engines node >=20
+deps: @modelcontextprotocol/server ^2.0.0 (installed 2.6.0), @modelcontextprotocol/node ^2.0.0 (2.1.3),
+  zod ^4.6.5 (4.6.7); installed into node_modules/@modelcontextprotocol/{core,node,server} + zod
+
+Static (dist/index.js as published — one esbuild bundle, 94 lines)
+------------------------------------------------------------------
+CLI parsing: --transport / MCP_TRANSPORT (default "stdio"), --port / PORT, --host / HOST,
+  --allowed-hosts / MCP_ALLOWED_HOSTS; only "stdio" and "http" accepted, otherwise throws.
+HTTP branch: g0({port: e.port ?? process.env.PORT ?? "3000", host: e.host ?? process.env.HOST ?? "127.0.0.1",
+  allowedHosts}) where allowedHosts = Wj(e["allowed-hosts"] ?? MCP_ALLOWED_HOSTS); Wj splits on commas,
+  keeps non-empty hostnames, strips ports via ky() and warns on stderr; when unset the default is
+  Jj = ["localhost","127.0.0.1","[::1]"].
+g0: server = Hj((req,res) => { n(req,res) && (lowercase host header, then handler) }) with Hj = node:http
+  createServer. n = dw(allowedHosts) = (req,res) => { ew(req.headers.host, allowed) ... 403 JSON
+  {jsonrpc, error:{code:-32000, message:"Invalid Host: <name>"}} on failure }. ew parses
+  `new URL("http://"+host).hostname` and requires membership in the allowlist (missing -> missing_host,
+  unparsable -> invalid_host_header).
+Handler (after Host check): pathname must equal "/mcp" (zy) else 404 {"code":-32601,
+  "message":"Not Found: use /mcp"}. Then Bj(req): requires header authorization starting with "Bearer ",
+  trims, empty -> 401 {"code":-32001,"message":"Unauthorized: Bearer token required"} with
+  WWW-Authenticate: Bearer realm="chatwork-mcp-server". Then creates a stateless transport
+  (sessionIdGenerator: undefined, enableJsonResponse: true) and runs handleRequest inside
+  AsyncLocalStorage.run(token, ...).
+Token lookup Pe(): (AsyncLocalStorage store) ?? process.env.CHATWORK_API_TOKEN, throws
+  "CHATWORK_API_TOKEN is not set" when both empty — so HTTP mode never falls back to the server env.
+No "cors", "Access-Control-Allow-Origin" or OPTIONS handling in app code; AllowedOrigins appears only in
+  the bundled @modelcontextprotocol/server library and is never passed by the app.
+Tools registered: 31 (13 with annotations.readOnlyHint: true): get_me, get_my_status, list_my_tasks,
+  list_contacts, list_rooms, create_room, get_room, update_room, delete_or_leave_room, list_room_members,
+  update_room_members, list_room_messages, post_room_message, read_room_messages, unread_room_message,
+  get_room_message, update_room_message, delete_room_message, list_room_tasks, create_room_task,
+  get_room_task, update_room_task_status, list_room_files, get_room_file, list_room_link,
+  create_room_link, update_room_link, delete_room_link, list_incoming_requests,
+  accept_incoming_request, reject_incoming_request. Upstream base https://api.chatwork.com/v2.
+README: default stdio via `npx -y @chatwork/mcp-server`; HTTP via `--transport http --port 3000`;
+  documents --allowed-hosts (hostnames only, ports ignored with warning, IPv6 in brackets) and that
+  HTTP mode takes the API token from the Authorization header with no env fallback.
+
+Dynamic (node v24.24.0, `npm install --omit=dev --legacy-peer-deps`, probes tmp/c307/probe.py, stdio_probe.py)
+-------------------------------------------------------------------------------------------------------------
+STDIO
+  A. default stdio, no CHATWORK_API_TOKEN: initialize ok (serverInfo Chatwork 1.0.0, protocol 2025-06-18);
+     tools/list = 31 tools, 13 readOnlyHint. tools/call get_me {} -> result isError:true, text
+     "CHATWORK_API_TOKEN is not set"; process stays up; exit 0 when stdin closes.
+  B. stdio with CHATWORK_API_TOKEN=dummy-token: tools/call get_me {} -> isError:true,
+     "Error: status code 401" + resource https://api.chatwork.com/v2/me {"errors":["Invalid API Token"]}.
+HTTP instance 1: `node dist/index.js --transport http --port 7391` (no HOST)
+  - stderr: `listening on http://127.0.0.1:7391/mcp` / `allowed Host names: localhost, 127.0.0.1, [::1]`
+  - ss -ltnpH: LISTEN 127.0.0.1:7391 only.
+  C. GET / (loopback Host) -> 404 {"code":-32601,"message":"Not Found: use /mcp"}
+  D. POST /mcp no auth -> 401 Unauthorized: Bearer token required, WWW-Authenticate: Bearer realm="chatwork-mcp-server"
+  E. Host: evil.example:7391, POST /mcp no auth -> 403 Invalid Host: evil.example
+     Host: evil.example:7391 + Authorization: Bearer dummy -> 403 Invalid Host: evil.example
+     Host: evil.example:7391, GET / -> 403 Invalid Host: evil.example
+  F. Host 127.0.0.1:7391 + Bearer dummy-token + Accept: application/json, text/event-stream
+     -> initialize 200 {"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},
+        "serverInfo":{"name":"Chatwork","version":"1.0.0"}}
+     -> tools/list 200, 31 tools, 13 readOnlyHint
+     (without the Accept header -> 406 Not Acceptable: Client must accept both application/json and text/event-stream)
+  G. Origin: http://evil.example + Bearer + Accept -> tools/list 200, no Access-Control-Allow-Origin header.
+     OPTIONS /mcp preflight (Origin + Access-Control-Request-Method/Headers) -> 401, no CORS headers, no Allow.
+  H. Authorization: "Bearer " (empty) -> 401; Authorization: "Basic abc" -> 401.
+  I. tools/call list_rooms {} with dummy Bearer -> 200 JSON-RPC result isError:true,
+     "Error: status code 401" + {"errors":["Invalid API Token"]} (URI https://api.chatwork.com/v2/rooms);
+     token not echoed; server stays up.
+  J. tools/call no_such_tool -> 200 JSON-RPC error {"code":-32602,"message":"Tool no_such_tool not found"}.
+HTTP instance 2: `HOST=0.0.0.0 PORT=7392 CHATWORK_API_TOKEN=should-not-be-used node dist/index.js --transport http --port 7392`
+  - stderr: `listening on http://0.0.0.0:7392/mcp` / `allowed Host names: localhost, 127.0.0.1, [::1]`
+  - ss -ltnpH: LISTEN 0.0.0.0:7392
+  K. Host 169.254.113.172:7392 (LAN) + Bearer dummy -> 403 Invalid Host: 169.254.113.172
+     Host 127.0.0.1:7392 + Bearer dummy -> initialize 200
+     Host 127.0.0.1:7392 no auth -> 401
+     (the env CHATWORK_API_TOKEN was never accepted as a substitute for the header)
+Cleanup: SIGINT, both instances exited; ss -ltnpH back to baseline 19; no leftover node processes.
+
+Not exercised
+-------------
+A real Chatwork API token (success path, write tools post_room_message / delete_room_message /
+update_room etc.), Streamable HTTP GET SSE stream with real session, real MCP clients, Docker,
+Windows/macOS, --allowed-hosts with extra hostnames.
+
+Verdict: clean (probed) — stdio default opens nothing; opt-in HTTP checks Host against a loopback
+allowlist before routing/auth, needs a per-request Bearer token (the Chatwork API token, no env
+fallback in HTTP), sends no CORS headers, and keeps the loopback Host allowlist when HOST=0.0.0.0.

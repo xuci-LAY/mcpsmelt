@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1034,
-  "servers": 1033,
+  "total_rows": 1035,
+  "servers": 1034,
   "counts": {
-   "clean": 568,
+   "clean": 569,
    "findings": 52,
    "findings_medium": 23,
    "findings_low": 29,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50703322,
-  "weekly_downloads_median": 2801.0,
+  "weekly_downloads_sum_of_listed_rows": 50705669,
+  "weekly_downloads_median": 2787,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10359,6 +10359,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*0.11.3: Mackerel's official MCP server (npm; Apache-2.0; maintainer mackerel; 18 versions, created 2025-08-22, published 2026-12-23; tarball 66,285 B, sha256 46df712c…, 5 files; deps only @modelcontextprotocol/sdk ^1.17.2 + zod ^4.6.7; bin mcp-server -> build/index.js; repo mackerelio-labs/mcp-server, 9 stars, no SECURITY.md). Pure stdio: the bundle imports only `server/mcp.js` and `server/stdio.js` — no HTTP transport, no `.listen(`, no CORS. Missing `MACKEREL_APIKEY` -> `Fatal error in main(): Error: MACKEREL_APIKEY environment variable is not set.`, exit 1, before any transport starts (fail-closed). With a fake key: `initialize` -> `@mackerel/mcp-server 0.0.1` protocol 2025-06-18; `tools/list` = 17 tools, 16 with `readOnlyHint: true` (`update_dashboard` is the only write: `PUT /api/v0/dashboards/:id`); `ss` for the pid = 0 listening sockets; `tools/call list_services {}` -> `isError: true` `Mackerel API error: 401 …Authentication failed` (process stays up, key not echoed); unknown tool -> `MCP error -32602: Tool … not found`; stdin closed -> exit 0. Outbound only to hard-coded `https://api.mackerelio.com` with `X-Api-Key`. `serverInfo.version` is hard-coded `0.0.1` (cosmetic). See `findings/mackerel-mcp-server.transport.txt`*"
+  },
+  {
+   "server": "@chatwork/mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 2347,
+   "tools": 31,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*1.0.0: Chatwork's official MCP server (npm; MIT; maintainer chatwork; 5 versions, created 2025-03-27, published 2026-09-25; tarball 185,720 B, sha256 39adb1e4…, 4 files; deps @modelcontextprotocol/server ^2.0.0 + @modelcontextprotocol/node ^2.0.0 + zod ^4.6.5; repo chatwork/chatwork-mcp-server, 54 stars, no SECURITY.md). stdio default opens nothing; opt-in HTTP (`--transport http` / `MCP_TRANSPORT=http`) serves only `POST /mcp` on `127.0.0.1:3000`, validates `Host` against `localhost,127.0.0.1,[::1]` before routing/auth (`Host: evil.example:7391` -> 403 even with Bearer), then requires a per-request `Authorization: Bearer <Chatwork API token>` (no env fallback in HTTP; 401 with `WWW-Authenticate: Bearer realm=\"chatwork-mcp-server\"` otherwise); no Origin check but no CORS headers and `OPTIONS /mcp` -> 401; `HOST=0.0.0.0` keeps the loopback allowlist (LAN Host -> 403). Observed: 31 tools (13 `readOnlyHint`); dummy Bearer `tools/call list_rooms` -> `isError: true` upstream 401 without crashing; unknown tool -> -32602; stdio without token -> `CHATWORK_API_TOKEN is not set` as tool error. Not exercised: real API token success path/write tools, real MCP clients, --allowed-hosts extras, Windows/macOS"
   }
  ]
 }
