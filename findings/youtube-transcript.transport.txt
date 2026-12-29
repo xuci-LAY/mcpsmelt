@@ -1,0 +1,33 @@
+@kimtaeyoon83/mcp-server-youtube-transcript 0.1.1 — transport surface probe
+date: 2026-12-29 (CST)
+host: vm linux, node v22.24.0, proxies unset, HOME=/tmp/c285/yt/home
+tarball: https://registry.npmjs.org/@kimtaeyoon83/mcp-server-youtube-transcript/-/mcp-server-youtube-transcript-0.1.1.tgz
+  sha256 = 948b62365f409654c29b73d81419b5a6c3e438a691ac99ab63a0bd09488f6723 (npm shasum 47207082a37b60447c9ad8ef76518524e09a39eb)
+  10,046 B unpacked, 3 files (dist/index.js 6,865 B, README.md 2,248 B, package.json 933 B); MIT
+  published 2024-11-29T05:21:15Z; only 0.1.0 and 0.1.1 on npm; dist-tags.latest = 0.1.1
+  homepage/repo: github.com/kimtaeyoon83/mcp-server-youtube-transcript (619 stars, pushed 2026-12-17, no SECURITY.md at repo root)
+  bin: mcp-server-youtube-transcript -> dist/index.js
+  dependencies: @modelcontextprotocol/sdk 0.6.0, youtube-captions-scraper ^2.0.3
+  npm weekly downloads: 2,586 (api.npmjs.org last-week, 2026-12-21..27, queried 2026-12-29)
+
+STATIC (unpacked under /tmp/c285/yt/package)
+- dist/index.js L3: import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+  L169: const transport = new StdioServerTransport(); await this.server.connect(transport);
+  No StreamableHTTPServerTransport, no SSEServerTransport, no express/http, no process.argv parsing.
+- grep over dist/index.js: no .listen(, no 0.0.0.0, no --transport/--port, no cors, no allowedOrigins.
+- Only outbound code: getSubtitles({ videoID: videoId, lang }) from youtube-captions-scraper (L65).
+- Source-read observation (not exercised): success branch returns { toolResult: { content: [{type:"text", text, metadata:{...}}], isError:false } } (L137-151) — wrapped in extra `toolResult` key and non-spec `metadata` in content item. Upstream main src/index.ts (476 lines, 0.1.2) returns top-level content.
+- Upstream main package.json (0.1.2, pushed 2026-12-17): deps @modelcontextprotocol/sdk ^1.32.2, twelvelabs-js ~1.2.8; tools get_transcript + analyze_video; also stdio-only (StdioServerTransport at src/index.ts:445; tree has no HTTP/SSE transport file).
+- Tool schema marks `lang` required although handler defaults it to "en" (L19-24, L125).
+
+DYNAMIC (installed: npm install tarball --legacy-peer-deps, 48 packages, 7 s; sdk 0.6.0)
+- start: `node node_modules/@kimtaeyoon83/mcp-server-youtube-transcript/dist/index.js`, cwd /tmp/c285/yt/wd, newline JSON-RPC
+- ss -ltnpH baseline 19 -> 19 while running (no listener opened)
+- initialize -> protocolVersion 2024-11-05, serverInfo {"name":"mcp-servers-youtube-transcript","version":"0.1.0"}, capabilities {"tools":{}}
+- tools/list -> 1 tool: get_transcript "Extract transcript from a YouTube video URL or ID" (url, lang; required [url, lang])
+- tools/call url="not a url" lang="en" -> {"jsonrpc":"2.0","id":3,"error":{"code":-32602,"message":"MCP error -32602: Invalid YouTube video ID: not a url"}}; stderr: logger stack trace
+- tools/call name="nope" -> {"jsonrpc":"2.0","id":4,"error":{"code":-32601,"message":"MCP error -32601: Unknown tool: nope"}}
+- nothing written to cwd (/tmp/c285/yt/wd) or HOME (/tmp/c285/yt/home)
+- No HTTP/SSE transport exists, so there is nothing to probe for Host/Origin/CORS/listen address.
+
+VERDICT: clean (probed) — stdio-only; 0 listeners; 1 tool. No inbound network surface; nothing to report upstream.

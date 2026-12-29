@@ -701,6 +701,13 @@ R = [
          cors="n/a — no HTTP listener",
          note="clean (probed): Revit MCP server; 26 tools, 0 with empty description (initialize protocolVersion 2025-06-18, serverInfo mcp-server-for-revit 1.0.0); import creates revit-data.db in the package dir; nothing to report",
          evidence="findings/revit.transport.txt"),
+    dict(server="@kimtaeyoon83/mcp-server-youtube-transcript", ecosystem="npm", version="0.1.1",
+         listen="none — stdio-only (single StdioServerTransport in dist/index.js; probed: 0 listeners, ss 19 -> 19); no HTTP/SSE transport or port/host option",
+         auth="n/a — no network listener; local stdio only",
+         host_origin_guard="n/a — no HTTP listener",
+         cors="n/a — no HTTP listener",
+         note="clean (probed): YouTube transcript MCP server; 1 tool get_transcript (initialize protocolVersion 2024-11-05, serverInfo mcp-servers-youtube-transcript 0.1.0); npm 0.1.1 trails repo main 0.1.2 (2 tools, still stdio-only); nothing to report",
+         evidence="findings/youtube-transcript.transport.txt"),
 ]
 
 

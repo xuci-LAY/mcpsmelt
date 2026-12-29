@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 103,
+ "audited_servers": 104,
  "by_ledger_verdict": {
   "finding": 24,
   "by_design": 10,
-  "clean": 60,
+  "clean": 61,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1256,6 +1256,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 2762
+  },
+  {
+   "server": "@kimtaeyoon83/mcp-server-youtube-transcript",
+   "ecosystem": "npm",
+   "version": "0.1.1",
+   "listen": "none — stdio-only (single StdioServerTransport in dist/index.js; probed: 0 listeners, ss 19 -> 19); no HTTP/SSE transport or port/host option",
+   "auth": "n/a — no network listener; local stdio only",
+   "host_origin_guard": "n/a — no HTTP listener",
+   "cors": "n/a — no HTTP listener",
+   "note": "clean (probed): YouTube transcript MCP server; 1 tool get_transcript (initialize protocolVersion 2024-11-05, serverInfo mcp-servers-youtube-transcript 0.1.0); npm 0.1.1 trails repo main 0.1.2 (2 tools, still stdio-only); nothing to report",
+   "evidence": "findings/youtube-transcript.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 2586
   },
   {
    "server": "apidog-mcp-server",
