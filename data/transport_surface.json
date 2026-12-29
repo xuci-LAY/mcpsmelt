@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 143,
+ "audited_servers": 144,
  "by_ledger_verdict": {
   "finding": 36,
   "by_design": 16,
-  "clean": 82,
+  "clean": 83,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1424,6 +1424,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 9526
+  },
+  {
+   "server": "mcp-server-gsc",
+   "ecosystem": "npm",
+   "version": "0.4.0",
+   "listen": "127.0.0.1:<ephemeral> only, during `auth login` (stdio server opens no socket; the Worker build is a separate Cloudflare deployment)",
+   "auth": "none on the loopback callback; gated by OAuth state (48 hex) + PKCE S256; Worker /mcp requires an OAuthProvider bearer (scope gsc), 500 until OAuth is configured",
+   "host_origin_guard": "callback: no Host or method check; foreign Host + Origin still 400 Invalid state. Worker: OAuthProvider validates the bearer before /mcp",
+   "cors": "none on the callback (no Access-Control-* headers); Worker /mcp default Access-Control-Allow-Origin: * unless CORS_ORIGIN is set (bearer-gated, no credentials mode)",
+   "note": "clean (probed): Google Search Console MCP server (npm; MIT; 6 versions since 2024-12-04; 0.4.0 published 2026-11-24; 20 files, 127,933 B unpacked, tarball 36,296 B sha256 acb69fcf…; bin mcp-server-gsc -> dist/index.js, node >= 18; repo ahonn/mcp-server-gsc 298 stars, no SECURITY.md). stdio only: 15 read-only tools (19 with GSC_ALLOW_WRITE=true), 3 prompts, resources -32601; no credentials -> exit 1. `auth login`: listen(0, '127.0.0.1'), state randomBytes(24) hex, PKCE S256, 5-min timeout, token file 0600 in 0700 dir. Probe tmp/c326/probe_out.txt: GET / -> 404; missing/wrong state -> 400 Invalid state (GET, POST, OPTIONS, foreign Host+Origin); /oauth2callback/../ -> 404; real state without code -> 400 then login aborts; no CORS headers. Worker (src/remote.ts): isOAuthConfigured false -> /mcp 500; OAuthProvider scope gsc, TTL 3600 s / refresh 30 d; handleMcpRequest re-checks ALLOWED_EMAILS -> 403; readGoogleIdentity checks iss/aud/exp/nonce/email_verified; consent fields escaped. Observations: callback ignores Host/method (state is the gate); Worker /mcp CORS default *; client_secret stored in the 0600 token file. Not exercised: real Google consent/token, real API calls, Worker deployment, Windows/macOS, Node 18-22.",
+   "evidence": "findings/mcp-server-gsc.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 9286
   },
   {
    "server": "mcp-server-motherduck",

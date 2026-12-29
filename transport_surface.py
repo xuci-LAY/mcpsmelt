@@ -1039,6 +1039,18 @@ R = [
          "Probe tmp/c325/probe_out.txt: POST /mcp initialize with Origin https://evil.example -> 200 SSE simple-dynamsoft-mcp 7.9.10; Host evil.example:7426 -> 200; OPTIONS -> 405; tools/list -> 16 tools (7 docs, 5 license, 4 test-image generators); tools/call get_license_guide without credential reached the handler; /healthz, /, /.well-known/oauth-protected-resource -> 404; GET /mcp stays open as SSE; PUT -> 405; DELETE -> 200; bad JSON -> 400; text/plain -> 406. "
          "License tools default ON in HTTP mode (register-license-tools.js L57-63, MCP_LICENSE_TOOLS anything but off/false/0/no) although the comment says a shared HTTP deployment should not let a caller open a browser on the host; get_trial_license returns the cached full key, prepare_trial_license opens the portal sign-in browser on the host. PR #252 (merged 2026-12-24) set MCP_LICENSE_TOOLS=off only in deploy-aca.yml, infra/main.bicep and self-hosting.md. A DNS-rebinding page is same-origin with http://127.0.0.1:3333/mcp and reaches all 16 tools; --host 0.0.0.0 exposes the same endpoint to the LAN. License tools not called (would open a browser / touch the portal); stdio not affected; Windows/macOS, Gemini profile and the author's hosted endpoint not tested.",
          evidence="findings/simple-dynamsoft-mcp.transport.txt"),
+    dict(server="mcp-server-gsc", ecosystem="npm", version="0.4.0",
+         listen="127.0.0.1:<ephemeral> only, during `auth login` (stdio server opens no socket; the Worker build is a separate Cloudflare deployment)",
+         auth="none on the loopback callback; gated by OAuth state (48 hex) + PKCE S256; Worker /mcp requires an OAuthProvider bearer (scope gsc), 500 until OAuth is configured",
+         host_origin_guard="callback: no Host or method check; foreign Host + Origin still 400 Invalid state. Worker: OAuthProvider validates the bearer before /mcp",
+         cors="none on the callback (no Access-Control-* headers); Worker /mcp default Access-Control-Allow-Origin: * unless CORS_ORIGIN is set (bearer-gated, no credentials mode)",
+         note="clean (probed): Google Search Console MCP server (npm; MIT; 6 versions since 2024-12-04; 0.4.0 published 2026-11-24; 20 files, 127,933 B unpacked, tarball 36,296 B sha256 acb69fcf…; bin mcp-server-gsc -> dist/index.js, node >= 18; repo ahonn/mcp-server-gsc 298 stars, no SECURITY.md). "
+         "stdio only: 15 read-only tools (19 with GSC_ALLOW_WRITE=true), 3 prompts, resources -32601; no credentials -> exit 1. "
+         "`auth login`: listen(0, '127.0.0.1'), state randomBytes(24) hex, PKCE S256, 5-min timeout, token file 0600 in 0700 dir. "
+         "Probe tmp/c326/probe_out.txt: GET / -> 404; missing/wrong state -> 400 Invalid state (GET, POST, OPTIONS, foreign Host+Origin); /oauth2callback/../ -> 404; real state without code -> 400 then login aborts; no CORS headers. "
+         "Worker (src/remote.ts): isOAuthConfigured false -> /mcp 500; OAuthProvider scope gsc, TTL 3600 s / refresh 30 d; handleMcpRequest re-checks ALLOWED_EMAILS -> 403; readGoogleIdentity checks iss/aud/exp/nonce/email_verified; consent fields escaped. "
+         "Observations: callback ignores Host/method (state is the gate); Worker /mcp CORS default *; client_secret stored in the 0600 token file. Not exercised: real Google consent/token, real API calls, Worker deployment, Windows/macOS, Node 18-22.",
+         evidence="findings/mcp-server-gsc.transport.txt"),
 ]
 
 

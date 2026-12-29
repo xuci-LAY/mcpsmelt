@@ -1,0 +1,123 @@
+# mcp-server-gsc 0.4.0 — transport surface record (2026-12-30)
+
+Package: mcp-server-gsc 0.4.0 (npm; MIT; 6 versions since 2024-12-04T07:34:24Z; 0.4.0 published
+2026-11-24T03:46:34Z; tarball https://registry.npmjs.org/mcp-server-gsc/-/mcp-server-gsc-0.4.0.tgz
+36,296 B, sha256 acb69fcf5fa2704ca9f25b1230a7030397682440a2908cf16c755bc08ab40710,
+unpacked 127,933 B, 20 files, shasum d09ae00e5baa087a659a89e83367707f0d5724c8;
+bin mcp-server-gsc -> dist/index.js (ESM, node >= 18); deps hono ^4.13.20, @hono/mcp ^0.3.5,
+@cloudflare/workers-oauth-provider 1.2.4, @modelcontextprotocol/sdk ^1.32.2, googleapis ^146,
+google-auth-library ^9.15.1, zod ^4.6.7).
+Downloads: 9,286 last-week (2026-12-22..28), 34,352 last-month.
+Repo: ahonn/mcp-server-gsc, 298 stars, 59 forks, MIT, not archived, default branch master, pushed
+2026-11-24T03:43:02Z; open: issue #20, PR #21; no SECURITY.md (root/.github/docs 404), no issue
+templates seen in the tree. Default-branch tree: src/*.ts (same module list as dist), test/*.ts,
+Dockerfile (smithery, CMD node dist/index.js), wrangler.toml (main src/remote.ts), smithery.yaml,
+manifest.json.
+Environment: VM linux x86_64, node v24.24.0, python 3.12, proxies unset. Installed from the tarball
+into /tmp/c326/app (node_modules/mcp-server-gsc). Static copy /tmp/c326/v/package.
+
+## Static
+
+dist/index.js (35 lines) is the only bin entry: it imports StdioServerTransport only. `main()` checks
+argv[1] === 'auth' -> runAuthCommand(args); otherwise resolveCredentials(GOOGLE_APPLICATION_CREDENTIALS
+or ~/.config/mcp-server-gsc/oauth-token.json); no credentials -> exit 1; createServer(credentials,
+{allowWrite: GSC_ALLOW_WRITE === 'true'}); server.connect(new StdioServerTransport()). No HTTP / --port
+/ --host / --transport flag exists in the CLI.
+grep over dist for listen(|0.0.0.0|Host|origin|Access-Control|cors|Bearer:
+  - only listener: dist/oauth-login.js:50  server.listen(0, '127.0.0.1', ...)
+  - no 0.0.0.0, no Host check, no Access-Control-* header, no inbound bearer check in the CLI.
+dist/oauth-login.js (170 lines): `auth login --client-secret <file> [--write]`
+  L11 CALLBACK_PATH '/oauth2callback'; L13 LOGIN_TIMEOUT_MS 5 min; L57 state = randomBytes(24).hex
+  (48 hex chars); L64-89 handler: new URL(request.url, 'http://127.0.0.1'), L77 pathname !==
+  CALLBACK_PATH -> 404, L80 state !== state -> 400 'Invalid state' ("Ignore forged requests"), L83-87
+  error or missing code -> 400 'Login failed' + reject; L94 redirect_uri http://127.0.0.1:<port>/...
+  L100-105 generateAuthUrl with state + code_challenge + CodeChallengeMethod.S256 (PKCE);
+  L91 timer 5 min; L31-43 writePrivateJson: mkdir 0700, file 0600; L110-118 token JSON
+  {type authorized_user, client_id, client_secret, refresh_token, gsc_scope}. The handler does not
+  inspect Host or method (state is the gate).
+dist/remote.js (48 lines) + dist/remote-app.js (228 lines): the Cloudflare Worker entry
+(wrangler.toml main = src/remote.ts), a separate deployment surface, not started by the npm bin.
+  remote-app.js:13-17 isOAuthConfigured = GOOGLE_OAUTH_CLIENT_ID && GOOGLE_OAUTH_CLIENT_SECRET &&
+  OAUTH_KV && ALLOWED_EMAILS non-empty.
+  remote.js:44-46 !isOAuthConfigured -> default app -> remote-app.js:110 app.all('/mcp') -> 500
+  {"error":"OAuth is not configured"} (fail closed).
+  remote.js:17-42 OAuthProvider({apiRoute:'/mcp', apiHandler: handleMcpRequest, authorizeEndpoint
+  '/authorize', tokenEndpoint '/oauth/token', clientRegistrationEndpoint '/oauth/register',
+  scopesSupported/requiredScopes [gsc], accessTokenTTL 3600, refreshTokenTTL 30d, resourceMetadata
+  resource <origin>/mcp}).
+  remote-app.js:42-70 readGoogleIdentity: iss in {accounts.google.com, https://accounts.google.com},
+  aud === clientId, exp in future, nonce === expected, email_verified true, sub+email present.
+  remote-app.js:223-227 handleMcpRequest: props.email must still be in ALLOWED_EMAILS -> else 403.
+  remote-app.js:204-207 mcpApp CORS on /mcp: origin = env.CORS_ORIGIN || '*', hono cors({origin})
+  (no credentials option), only reached through the OAuthProvider apiHandler.
+  remote-app.js:208-217 /mcp: GOOGLE_CREDENTIALS required else 500; stateless
+  StreamableHTTPTransport({sessionIdGenerator: undefined}); allowWrite = GSC_ALLOW_WRITE === 'true'.
+  remote-app.js:28 escapeHtml used for clientName/clientDomain/redirectHost in the consent page;
+  consent page CSP default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors
+  'none' (form-action left open on purpose, see comment L10-12).
+dist/server.js (120 lines): Server name mcp-server-gsc 0.4.0; tools filtered by `allowWrite ||
+!tool.write`; no resources capability (verified below); Google API calls go out to googleapis.com,
+no local port.
+
+## Dynamic — stdio handshake (fake saved token, no Google calls)
+
+Script: tmp/c326/stdio_probe.py, tmp/c326/stdio_probe_w.py; output tmp/c326/stdio_probe_out.txt.
+HOME=/tmp/c326/home2 with ~/.config/mcp-server-gsc/oauth-token.json = authorized_user fake values,
+gsc_scope readonly; `node dist/index.js` (no args).
+  initialize -> serverInfo mcp-server-gsc 0.4.0, protocolVersion 2025-06-18, capabilities
+  ['tools','prompts'], instructions 666 chars (755 with write on).
+  tools/list -> 15 tools: list_sites, search_analytics, detect_quick_wins, compare_periods,
+  detect_traffic_drops, detect_content_decay, find_cannibalization, find_ctr_opportunities,
+  brand_split, diagnose_site, multi_site_overview, index_inspect, batch_url_inspect, list_sitemaps,
+  get_sitemap (all readOnlyHint true, idempotentHint true, openWorldHint true).
+  prompts/list -> 3: weekly_seo_report, diagnose_traffic_drop, indexing_audit.
+  resources/list -> -32601 Method not found.
+  stderr: "Google Search Console MCP Server running on stdio". No listening socket was opened.
+GSC_ALLOW_WRITE=true + saved scope .../webmasters: instructions 755 chars, tools/list -> 19 tools
+(the same 15 + submit_sitemap, delete_sitemap, add_site, delete_site; the 4 write ones have no
+readOnlyHint). resources/list still -32601.
+No credentials (empty HOME): stderr "No credentials found. Set GOOGLE_APPLICATION_CREDENTIALS or run:
+mcp-server-gsc auth login --client-secret <file>", exit code 1, nothing opened.
+
+## Dynamic — `auth login` loopback callback
+
+`HOME=/tmp/c326/home XDG_CONFIG_HOME=/tmp/c326/home/.config node dist/index.js auth login
+--client-secret /tmp/c326/fake_client.json` (fake Desktop-app JSON {"installed":{client_id,
+client_secret}}). Script tmp/c326/probe.py, output tmp/c326/probe_out.txt.
+  start: stderr prints the accounts.google.com URL with scope webmasters.readonly,
+  state=94beda72dd24c937808eb19d72b3003dbcd4a7738ce5bda8 (48 hex), code_challenge=<43 chars>,
+  code_challenge_method=S256, redirect_uri=http://127.0.0.1:40957/oauth2callback.
+  ss -> LISTEN 127.0.0.1:40957 only (no 0.0.0.0, no [::]).
+  GET /                                              -> 404 Not found
+  GET /oauth2callback?code=abc (no state)            -> 400 Invalid state
+  GET /oauth2callback?state=deadbeef&code=abc        -> 400 Invalid state
+  same + Host: evil.example + Origin: https://evil.example -> 400 Invalid state (no CORS headers
+                                                            in any response)
+  OPTIONS /oauth2callback (Origin https://evil.example) -> 400 Invalid state
+  POST /oauth2callback?state=deadbeef&code=abc       -> 400 Invalid state
+  GET /oauth2callback/../?state=deadbeef             -> 404 Not found
+  GET /oauth2callback?state=<real state> (no code)   -> 400 "Login failed. Return to the terminal.",
+  login promise rejects, stderr "Fatal error in main(): Error: Google login failed: missing code",
+  process exits, socket closed (ss back to baseline 19).
+No response carries Access-Control-* headers; only content-type text/plain.
+
+## Verdict
+
+clean (probed). Default and only CLI transport is stdio (no listener; 15 read-only tools, 19 with
+GSC_ALLOW_WRITE=true; 3 prompts; no resources). The only socket the npm package ever opens is the
+`auth login` loopback callback on 127.0.0.1:<ephemeral>, gated by a 48-hex random state with a 5-minute
+timeout, plus PKCE S256 and 0600/0700 token file permissions. The separate Cloudflare Worker build
+fails closed (/mcp -> 500) until all four OAuth settings and ALLOWED_EMAILS are configured, then
+requires an OAuthProvider bearer with scope gsc, re-checks ALLOWED_EMAILS on every call, and verifies
+the Google ID token claims.
+
+Observations (not findings):
+  - callback handler does not check Host or HTTP method; the state comparison is the gate and an
+    attacker without the state only gets 400;
+  - Worker /mcp CORS defaults to Access-Control-Allow-Origin: * unless CORS_ORIGIN is set (no
+    credentials mode; calls need a bearer token, token not readable cross-origin);
+  - README advertises the Worker's OAUTH_* setup; a public deployment URL is not listed in the
+    package; not probed (no Cloudflare account, would need wrangler deploy).
+Not exercised: real Google OAuth consent/token exchange, real Search Console API calls, Worker
+deployment against Cloudflare, write tools, Windows/macOS, Node 18-22, upstream master after 0.4.0.
+No finding, nothing filed upstream.
