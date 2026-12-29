@@ -1,0 +1,58 @@
+### date
+2026-12-29 16:00 (UTC+8) (VM linux x86_64, node v22.24.0, HOME=/tmp/c297/home, cwd=/tmp/c297/wd, proxy env unset, dummy FRAPPE_API_KEY / FRAPPE_API_SECRET only, FRAPPE_URL pointed at a local mock so no request left the VM; no real Frappe instance contacted)
+### version
+frappe-mcp-server 0.6.0 (npm; latest; published 2025-07-30T12:53:05Z, 32 versions, created 2025-03-10; last-week 3,079, 2026-12-21..27; tarball 142,065 B, 105 files / 696,812 B unpacked; ISC; deps @modelcontextprotocol/sdk ^1.17.0, express ^5.1.0, cors ^2.8.5, axios ^1.8.2, frappe-js-sdk ^1.7.0, zod ^3.25.76; engines node >=18)
+tarball https://registry.npmjs.org/frappe-mcp-server/-/frappe-mcp-server-0.6.0.tgz shasum 556c3b8bcb7e302d2c2a5df15fd45c0a3cc3e9ec (= dist.shasum) sha256 26c093b10be8c1afeca927655d3cde361fc97355b748ab4a78952486bd4a6673; integrity sha512-yg1SBzECVXNmGA2R47nXLQz2q8JieFia0CCRLafM/EQc4Jl7kFppQzXyNzUA0jZWAztLqrKJ7LHU5R4L4Ban5Q==
+maintainer geverit4 <geverit4@gmail.com>; bin: frappe-mcp-server -> build/index.js (stdio), mcp-server-publisher -> build/agents/mcp-server-publisher.js
+repository field: github.com/appliedrelevance/frappe_mcp_server -> GitHub API 404 (gone; every published version after the first that names a repo points there). The org's only frappe MCP repo today is appliedrelevance/frappe-mcp-server (created 2025-09-15, 17 stars, Python: src/main.py, pyproject.toml, pushed 2025-09-16, 0 issues) -- a separate project, not the source of this npm package. No SECURITY.md anywhere for this package.
+### source (extracted 0.6.0 tarball, line numbers from build/*.js)
+README: "Transport Support" lists three: stdio (default, `npx frappe-mcp-server`), HTTP (`npm run start-http`, port 51966 = 0xCAFE), Streamable HTTP ("Recommended", `npm run start-streamable`, port 51953 = 0xCAF1); "Remote MCP Server (Streamable HTTP transport) ... 1. Deploy the Streamable HTTP server to a public URL". "Authentication" section only describes the Frappe REST API key/secret (FRAPPE_API_KEY + FRAPPE_API_SECRET); the README never mentions any inbound credential for the HTTP transports nor says they are unauthenticated.
+package.json scripts: "start": "node build/index.js", "start-http": "node build/http-server.js --http", "start-streamable": "node build/streamable-http-server.js".
+build/http-server.js (legacy HTTP, 322 lines):
+  L17: const port = process.env.PORT || 0xCAFE;
+  L18: app.use(cors());                                   -- cors defaults: Access-Control-Allow-Origin: *
+  L93 GET /health, L102 GET /info, L119 GET /tools, L128 POST /call/:toolName, L164 POST /mcp/call, L195 POST / (JSON-RPC)
+  L286: await validateApiCredentials();                   -- the only auth check: startup env check (FRAPPE_API_KEY/SECRET present?), not per request
+  L296: app.listen(port, () => { ... })                   -- no host argument -> all interfaces
+build/streamable-http-server.js (Streamable HTTP, 428 lines):
+  L18: const port = process.env.PORT || 0xCAF1;
+  L19: const sessions = new Map();   L20 SESSION_TIMEOUT = 30 min;  L163 sessions.set(session.id, session) on every anonymous `initialize` (no cap)
+  L22-27: app.use(cors({ origin: process.env.NODE_ENV === 'production' ? 'https://claude.ai' : '*', credentials: true, methods: ['POST','OPTIONS'], allowedHeaders: ['Content-Type','Authorization','x-session-id'] }));
+  L28: app.use(express.json({ limit: '4mb' }));
+  L139 POST / : hand-rolled JSON-RPC (initialize / tools/list / tools/call / notifications/message), no auth, no Host/Origin check
+  L354 GET /health, L364 GET /info
+  L388: await validateApiCredentials();                   -- startup env check only
+  L398: app.listen(port, () => { ... })                   -- no host argument -> all interfaces
+  tools (both HTTP files, 6 read-only): ping, find_doctypes, get_module_list, check_doctype_exists, get_doctype_schema, list_documents
+build/index.js (bin, stdio default): StdioServerTransport only; 28 tools incl. create_document, update_document, delete_document, run_query_report, call_method
+build/api-client.js L3-13: FRAPPE_URL = process.env.FRAPPE_URL || http://localhost:8000; token = `${FRAPPE_API_KEY}:${FRAPPE_API_SECRET}`
+### probe script and output (tmp/c297_probe.sh -> tmp/c297/probe_out.txt, 220 lines; mock Frappe tmp/c297_mock_frappe.py at 127.0.0.1:7999 logging every request to /tmp/c297/mock_frappe.log; env FRAPPE_URL=http://127.0.0.1:7999 FRAPPE_API_KEY=TESTKEY123 FRAPPE_API_SECRET=TESTSECRET456; ss baseline 19)
+== stdio default (node build/index.js, 8 s timeout): initialize -> {"protocolVersion":"2024-11-05","serverInfo":{"name":"frappe-mcp-server","version":"0.6.0"}}; tools/list -> 28 tools; 0 listeners (ss stayed 19)
+== LEGACY HTTP  PORT=7395 node build/http-server.js
+ss: LISTEN 0 511 *:7395 *:* users:(("node",pid=1455,fd=22))      (wildcard, not localhost; log says "http://localhost:7395")
+stderr: Error loading static hints: ENOENT /tmp/c297/wd/src/server_hints   (non-fatal; server starts anyway)
+GET /health  Host: rebind.evil.example -> 200 {"status":"healthy","server":"frappe-mcp-server","version":"0.2.16","transport":"http"}  Access-Control-Allow-Origin: *
+GET /info    Origin: http://evil.example -> 200 ACAO: * ; 6 tools listed
+GET /tools   -> 200 ["ping","find_doctypes","get_module_list","check_doctype_exists","get_doctype_schema","list_documents"]
+POST /  initialize  Host: rebind.evil.example  Origin: http://evil.example -> 200 ACAO: * {"protocolVersion":"2024-11-05","serverInfo":{"name":"frappe-mcp-server","version":"0.2.16"}}
+POST /  tools/list  (no auth) -> 200, 6 tools (inputSchema serializes raw Zod internals)
+POST /call/ping  (no auth) -> 200 {"tool":"ping","success":true,"result":{"content":[{"type":"text","text":"pong"}]}}
+POST /call/list_documents {"doctype":"User","limit":1}  Origin: http://evil.example (no auth) -> 200 {"tool":"list_documents","success":true,"result":{"content":[{"type":"text","text":"[]"}]}}
+   mock Frappe received: {"ts":"2026-12-29T16:00:24","method":"GET","path":"/api/resource/User?order_by=&limit=1&as_dict=true","authorization":"token TESTKEY123:TESTSECRET456","host":"127.0.0.1:7999"}
+OPTIONS /call/ping  Origin: http://evil.example -> 204, Access-Control-Allow-Origin: *, Allow-Methods: GET,HEAD,PUT,PATCH,POST,DELETE, Allow-Headers: content-type
+== STREAMABLE HTTP  PORT=7394 node build/streamable-http-server.js
+ss: LISTEN 0 511 *:7394 *:* users:(("node",pid=1495,fd=22))      (wildcard; log says "http://localhost:7394")
+GET /health  Host: rebind.evil.example -> 200 ACAO: * + Access-Control-Allow-Credentials: true  {"transport":"streamable-http","sessions":0}
+POST /  initialize  Host: rebind.evil.example  Origin: http://evil.example -> 200, x-session-id: b24db4c1-6591-472c-8223-b13c603806ef, serverInfo frappe-mcp-server 0.2.16, ACAO: * + ACAC: true
+POST /  tools/list  Origin: http://evil.example -> 200, 6 tools, ACAO: * + ACAC: true
+POST /  tools/call ping  Origin: http://evil.example -> 200 {"content":[{"type":"text","text":"pong"}]}
+POST /  tools/call list_documents {"doctype":"User","limit":1}  (no Origin, no auth, Accept: application/json, text/event-stream) -> 200 SSE:
+   data: {"jsonrpc":"2.0","id":4,"result":{"streaming":true}}
+   data: {"jsonrpc":"2.0","method":"tools/call/progress","params":{"tool":"list_documents","status":"started"}}
+   data: {"jsonrpc":"2.0","id":4,"result":{"content":[{"type":"text","text":"[]"}]}}
+   mock Frappe received: {"ts":"2026-12-29T16:00:29","method":"GET","path":"/api/resource/User?order_by=&limit=1&as_dict=true","authorization":"token TESTKEY123:TESTSECRET456","host":"127.0.0.1:7999"}
+POST /  tools/call ping  Accept: text/event-stream -> 200 Content-Type: text/event-stream (chunked; progress + final frame; connection stays open to heartbeat)
+OPTIONS /  Origin: http://evil.example -> 204, ACAO: *, ACAC: true, Allow-Methods: POST,OPTIONS, Allow-Headers: Content-Type,Authorization,x-session-id
+== teardown: node children killed by port pid; mock killed; ss back to 19; 0 files under /tmp/c297/home, 0 files in cwd
+### not probed
+real Frappe instance / real FRAPPE_API_KEY (mock only, returns {"data":[],"message":[]}); NODE_ENV=production CORS branch (origin pinned to https://claude.ai -- would break non-Claude clients); the CLI flag `--http` passed by the start-http script (script uses node, flag is ignored); mcp-server-publisher bin; write tools in stdio mode; non-browser attacker with a real Frappe credential; Windows/macOS.

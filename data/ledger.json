@@ -1,13 +1,13 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1024,
-  "servers": 1023,
+  "total_rows": 1025,
+  "servers": 1024,
   "counts": {
    "clean": 563,
-   "findings": 47,
+   "findings": 48,
    "findings_medium": 23,
-   "findings_low": 24,
+   "findings_low": 25,
    "by_design": 34,
    "untested": 379,
    "needs_credentials": 177,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50680344,
-  "weekly_downloads_median": 2825.0,
+  "weekly_downloads_sum_of_listed_rows": 50683423,
+  "weekly_downloads_median": 2828,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10259,6 +10259,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*2.13.1: ClinicalTrials.gov search MCP server (npm; Apache-2.0; repo `cyanheads/clinicaltrialsgov-mcp-server`, 105 stars, 25 forks, 7 open issues, pushed 2026-12-29, no SECURITY.md; published 2026-12-29, 120 versions; tarball 594,614 B, sha256 `8e7956f6…`, 313 files; sole dep `@cyanheads/mcp-ts-core ^0.13.29`; bin `clinicaltrialsgov-mcp-server`). Default stdio: 0 listeners, 8 read-only tools all annotated (search_studies/get_study_record/get_study_document/get_study_count/get_field_values/get_field_definitions/get_study_results/find_eligible), no API key. Opt-in `MCP_TRANSPORT_TYPE=http`: binds `127.0.0.1:3010` (framework `MCP_HTTP_HOST=127.0.0.1`, `MCP_AUTH_MODE=none`), stderr warns CORS is wildcard for CLI clients but browser Origins are restricted to loopback; `Origin: http://rebind.evil.example` → 403 `Invalid origin. DNS rebinding protection.` before the handler, `Origin: http://localhost:9999` → 200, no Origin → 200 (no Host header check); `GET /healthz` 200, `tools/list` 8 tools; not tested: jwt/oauth, `MCP_ALLOWED_ORIGINS` overrides, non-loopback host, live ClinicalTrials.gov tool call, hosted instance — see `findings/clinicaltrialsgov-mcp-server.transport.txt`*"
+  },
+  {
+   "server": "frappe-mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 3079,
+   "tools": 6,
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*0.6.0: MCP server for Frappe / ERPNext (npm; ISC; 32 versions; created 2025-03-10, published 2025-07-30; tarball 142,065 B, sha256 26c093b1…, 105 files / 696,812 B; deps @modelcontextprotocol/sdk ^1.17.0, express ^5.1.0, cors ^2.8.5, frappe-js-sdk ^1.7.0; maintainer geverit4; `repository` -> github.com/appliedrelevance/frappe_mcp_server returns 404, the org's only frappe MCP repo today is a separate Python project; no SECURITY.md). Default bin build/index.js is stdio-only (0 listeners, 28 tools incl. create/update/delete_document, call_method). README documents HTTP (`npm run start-http`, port 51966, build/http-server.js) and Streamable HTTP (`npm run start-streamable`, \"Recommended\", port 51953, build/streamable-http-server.js) and tells remote users to \"Deploy the Streamable HTTP server to a public URL\"; both call `app.listen(port)` with no host -> probed `ss` `LISTEN *:7395` / `*:7394` while logging `http://localhost:<port>`; CORS `app.use(cors())` / `cors({ origin: NODE_ENV === 'production' ? 'https://claude.ai' : '*', credentials: true })` -> `Access-Control-Allow-Origin: *` on every response (Streamable also `Allow-Credentials: true`); no Host/Origin check (`Host: rebind.evil.example` + `Origin: http://evil.example` -> 200 initialize, 6 tools: ping, find_doctypes, get_module_list, check_doctype_exists, get_doctype_schema, list_documents); no inbound auth — startup `validateApiCredentials()` only checks env, anonymous `POST /call/list_documents` and JSON-RPC `tools/call list_documents` -> 200 and the mock Frappe received `GET /api/resource/User?order_by=&limit=1&as_dict=true` with `Authorization: token <env FRAPPE_API_KEY>:<FRAPPE_API_SECRET>`; Streamable stores an unbounded session entry per anonymous initialize; README Authentication section covers only the Frappe API key — repo 404 so private mail draft to geverit4@gmail.com (not sent: project mailbox unusable) — see `findings/frappe-mcp-server.transport.txt`*"
   }
  ]
 }

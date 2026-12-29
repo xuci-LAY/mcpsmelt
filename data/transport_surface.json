@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 114,
+ "audited_servers": 115,
  "by_ledger_verdict": {
-  "finding": 27,
+  "finding": 28,
   "by_design": 12,
   "clean": 66,
   "needs_credentials": 8,
@@ -285,6 +285,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "medium",
    "weekly_downloads": 3470
+  },
+  {
+   "server": "frappe-mcp-server",
+   "ecosystem": "npm",
+   "version": "0.6.0",
+   "listen": "stdio default (build/index.js) opens nothing; README-documented HTTP (`npm run start-http` -> build/http-server.js, port 51966) and Streamable HTTP (`npm run start-streamable` -> build/streamable-http-server.js, port 51953) both call `app.listen(port)` with no host argument and have no HOST variable -> probed `ss` `LISTEN *:7395` / `*:7394` while the log prints `http://localhost:<port>`",
+   "auth": "none — no inbound credential; `validateApiCredentials()` runs once at startup and only checks FRAPPE_API_KEY/FRAPPE_API_SECRET are present in env; anonymous `POST /call/list_documents` and JSON-RPC `tools/call list_documents` reached a mock Frappe with `Authorization: token <env FRAPPE_API_KEY>:<FRAPPE_API_SECRET>`; 6 read-only tools (ping, find_doctypes, get_module_list, check_doctype_exists, get_doctype_schema, list_documents)",
+   "host_origin_guard": "none — `Host: rebind.evil.example` + `Origin: http://evil.example` -> 200 initialize (serverInfo 0.2.16), 200 tools/list, 200 tools/call ping; legacy server routes /health /info /tools /call/:toolName /mcp/call / all open",
+   "cors": "`Access-Control-Allow-Origin: *` on every response: legacy `app.use(cors())`; Streamable `cors({ origin: NODE_ENV === 'production' ? 'https://claude.ai' : '*', credentials: true })` -> also `Access-Control-Allow-Credentials: true`; OPTIONS foreign Origin 204 with Allow-Methods/Allow-Headers",
+   "note": "finding (low): README presents both HTTP modes as supported transports (Streamable is 'Recommended', with 'Deploy the Streamable HTTP server to a public URL') and its Authentication section only covers the Frappe API key; no loopback option, no warning, wildcard CORS, no Host/Origin check, anonymous callers run on the operator's Frappe credentials; Streamable keeps an unbounded session entry per anonymous initialize; repository field github.com/appliedrelevance/frappe_mcp_server 404 -> private mail draft to geverit4@gmail.com (not sent: mailbox unusable), no public issue; same class as ref-tools-mcp (low); mock Frappe only, real Frappe not probed",
+   "evidence": "findings/frappe-mcp-server.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 3079
   },
   {
    "server": "@ardennguyen/zalo-mcp",
