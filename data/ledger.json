@@ -1,13 +1,13 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1019,
-  "servers": 1018,
+  "total_rows": 1020,
+  "servers": 1019,
   "counts": {
    "clean": 560,
-   "findings": 46,
+   "findings": 47,
    "findings_medium": 23,
-   "findings_low": 23,
+   "findings_low": 24,
    "by_design": 33,
    "untested": 379,
    "needs_credentials": 177,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50619675,
-  "weekly_downloads_median": 2828,
+  "weekly_downloads_sum_of_listed_rows": 50621273,
+  "weekly_downloads_median": 2825.0,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10209,6 +10209,16 @@
    "severity": "medium",
    "verdict_raw": "**finding (medium)**",
    "note": "*1.7.0: PDFGate PDF / e-signature MCP server (npm; MIT per LICENSE file, no `license` field in package.json; repo `pdfgate/pdfgate-mcp-server`, 0 stars, pushed 2026-12-27, Issues open, no SECURITY.md; 159 files / 138,354 B; deps @modelcontextprotocol/sdk ^1.29.0 (resolved 1.32.3), pdfgate ^1.6.0, zod ^3.24.0); stdio-only MCP (33 tools) — but `dist/index.js` L21 calls `startWebhookServer(server)` unconditionally before the stdio transport connects, and `dist/webhooks/server.js` L38 `httpServer.listen(port)` has no host argument: `ss` right after spawn (before initialize, no `PDFGATE_API_KEY`) = `LISTEN *:7391` (default 3599, `PDFGATE_WEBHOOK_PORT`), IPv4+IPv6; the signature check only runs `if (hasSecrets())` and the in-memory secret set is filled solely by the `create_webhook` tool in the same process (nothing read from env or disk), so on a fresh start or after any restart **any JSON POST is accepted**: `text/plain` + `Origin: http://evil.example` → 200 `OK`, `x-pdfgate-signature: garbage` → 200 `OK`, 8 MB body → 200 `OK`, POST to the non-loopback IPv4 → 200 `OK`; `resources/read` `pdfgate://events` then returns the 4 injected entries newest-first (8,388,987-byte response, 8 MB pad intact); `GET`/`OPTIONS` 405, no CORS header; README documents port 3599 and suggests ngrok exposure but not the all-interfaces bind, the verify-off default, or memory-only secrets — issue pdfgate/pdfgate-mcp-server#5 — see `findings/pdfgate-mcp-server.transport.txt`*"
+  },
+  {
+   "server": "ref-tools-mcp",
+   "ecosystem": "npm",
+   "weekly_downloads": 1598,
+   "tools": 2,
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*3.0.3: Ref documentation-search MCP server (npm; published 2025-11-04, 20 versions; MIT per LICENSE file, no `license`/`repository` field in package.json; repo `ref-tools/ref-tools-mcp`, 1,194 stars, 12 open issues, Issues open, no SECURITY.md; main still 3.0.3); default stdio opens nothing; opt-in `TRANSPORT=http` (`PORT` default 8080; in `package.json` as `start:http`, in `manifest.json` as the `transport` user config \"for cloud deployment\", in `smithery.yaml` as the platform env; README never mentions it) calls `httpServer.listen(HTTP_PORT)` with no host and has no `HOST` variable → `ss` `LISTEN *:7341`, log says `http://localhost:7341/mcp`; `Access-Control-Allow-Origin: *` (+ Allow-Methods/Allow-Headers) on every response incl. `OPTIONS` 200 and 404; `StreamableHTTPServerTransport` constructed with no `allowedHosts`/`allowedOrigins`/`enableDnsRebindingProtection` (sdk 1.32.0, all off by default) → `Host: evil.example:7341` + `Origin: http://evil.example` `initialize` 200 + session, `tools/list` 200 (2 tools: `ref_search_documentation`, `ref_read_url`), `tools/call` 200 and the mock upstream saw `X-Ref-Api-Key: <env REF_API_KEY>` (env key wins over `?config=`); non-loopback IPv4 `initialize`/`tools/list` 200; `GET /ping` 200 `pong` unauthenticated; `mcp-session-id` not in `Access-Control-Expose-Headers` (so a plain cross-origin page stalls at session creation; DNS rebinding or any LAN client completes); 12 MB body read then 400 `-32700`; logs every request's headers to stderr; hosted api.ref.tools/mcp & Smithery not probed — issue ref-tools/ref-tools-mcp — see `findings/ref-tools-mcp.transport.txt`*"
   }
  ]
 }

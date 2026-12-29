@@ -1,0 +1,42 @@
+### date
+2026-12-29 13:33 (UTC+8) (VM linux x86_64, node v22.24.0, HOME=/tmp/c292/home, cwd=/tmp/c292/wd, proxy env unset, dummy REF_API_KEY only, REF_URL pointed at a local mock so no request left the VM; nothing sent to ref.tools)
+### version
+ref-tools-mcp 3.0.3 (npm; latest; published 2025-11-04T16:01:14Z, 20 versions, created 2025-03-02; last-week 1,598, 2026-12-21..27; tarball 1,585,480 B unpacked, 5 files; package.json has no `license`/`repository`/`homepage` field, LICENSE file = MIT; maintainer mjd <matthew.j.dailey@gmail.com>)
+tarball https://registry.npmjs.org/ref-tools-mcp/-/ref-tools-mcp-3.0.3.tgz shasum 78f7b468662348c3416b55bc309a46e028091d67 (= dist.shasum) sha256 c203f0bf00e569a5d34ce3f5f36ee8ac2990af6bfbf903777ffed58f2baeeb97; integrity sha512-HE8ybPRQYvRPrWyF4NarclKff9lINNAJGUst2XtMSHlW16ov7OJicCKKpzIiAxvF6th3mEMg8ER4YKR7+7YPtw==
+repo github.com/ref-tools/ref-tools-mcp (mcpName io.github.ref-tools/ref-tools-mcp): 1194 stars, 72 forks, 12 open issues, MIT, created 2025-04-22, pushed 2026-12-03; no SECURITY.md, no ISSUE_TEMPLATE, no .github/workflows; default branch main, index.ts 590 lines / 17,351 B, package.json version 3.0.3 (same as npm), lock resolves @modelcontextprotocol/sdk 1.32.0, axios 1.20.0, @modelcontextprotocol/inspector 0.16.8
+### source (index.ts on main, identical to the 3.0.3 bundle dist/index.cjs; line numbers from main)
+L40: const TRANSPORT_TYPE = (process.env.TRANSPORT || 'stdio') as 'stdio' | 'http'
+L41: const HTTP_PORT = parseInt(process.env.PORT || '8080', 10)   -- no HOST variable anywhere
+L222-232: getRefUrl() -> process.env.REF_URL || https://api.ref.tools ; getApiKey() -> process.env.REF_ALPHA || process.env.REF_API_KEY || currentApiKey
+L233-242: getAuthHeaders() -> X-Ref-Api-Key: process.env.REF_API_KEY || currentApiKey ...   (the env key wins over a ?config= key)
+L405: if (transportType === 'http') { const httpServer = createServer(async (req, res) => {
+L411-413: res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS,DELETE'); res.setHeader('Access-Control-Allow-Headers', 'Content-Type, MCP-Session-Id, mcp-session-id')   -- on every response, before any routing; no Access-Control-Expose-Headers
+L415-419: OPTIONS -> 200 empty body; no Origin check
+L453-454: console.error('MCP REQUEST', { headers: req.headers, ... })   -- logs every request header (incl. cookies / any Authorization) to stderr
+L467-475: ?config= base64 JSON { refApiKey } -> currentApiKey = config.refApiKey (reset to undefined in finally, L561)
+L484-488: new StreamableHTTPServerTransport({ sessionIdGenerator: () => randomUUID(), enableJsonResponse: true, onsessioninitialized: ... })   -- allowedHosts / allowedOrigins / enableDnsRebindingProtection are NOT passed (sdk 1.32.0 StreamableHTTPServerTransport constructor defaults _enableDnsRebindingProtection to false)
+L564-566: httpServer.listen(HTTP_PORT, () => { console.error(`Ref MCP Server running on HTTP at http://localhost:${HTTP_PORT}/mcp`) })   -- no host argument -> all interfaces
+L570-576: else -> StdioServerTransport (default)
+tools: ref_search_documentation(query) -> GET <REF_URL>/search_documentation?query=... with X-Ref-Api-Key; ref_read_url(url) -> GET <REF_URL>/read?url=... with the same header (both readOnlyHint: true); tool description says "include ref_src=private to search a user's private docs"
+manifest.json: user_config.transport default "stdio", description "stdio (default, for local use) or http (for cloud deployment)"; user_config.port default "8000"; server.mcp_config.env TRANSPORT=${user_config.transport} PORT=${user_config.port}
+smithery.yaml: build.dockerfile Dockerfile; env: TRANSPORT: "http" (set at the platform layer; the Dockerfile itself only has EXPOSE 8080 + ENTRYPOINT ["node","dist/index.cjs"])
+README: "There are two options ... either via the streamable-http server (recommended) or local stdio server (legacy). This repo contains the legacy stdio server." -- no TRANSPORT / PORT / HTTP section; /ping, the CORS headers and the ?config= parameter are not documented anywhere in the README
+### probe script and output (tmp/c292_probe.sh -> tmp/c292/probe_out.txt; mock upstream tmp/c292/mock_upstream.py at 127.0.0.1:7398)
+== stdio default (no TRANSPORT, 3 s) : 0 node listeners (ss)
+== TRANSPORT=http PORT=7341 REF_API_KEY=ref-key-PROBE-123 REF_URL=http://127.0.0.1:7398 node dist/index.cjs
+LISTEN 0      511            *:7341        *:* users:(("node",pid=1043,fd=22))
+stderr: Ref MCP Server running on HTTP at http://localhost:7341/mcp   (says localhost, binds *)
+== GET /ping -> 200 pong, Access-Control-Allow-Origin: *, Access-Control-Allow-Methods: GET,POST,OPTIONS,DELETE, Access-Control-Allow-Headers: Content-Type, MCP-Session-Id, mcp-session-id
+== OPTIONS /mcp (Origin: http://evil.example, ACRM POST, ACRH content-type,mcp-session-id) -> 200, same three ACAO/ACAM/ACAH headers
+== GET / -> 404 Not found, same three headers (every response carries them)
+== POST /mcp initialize, Host: evil.example:7341, Origin: http://evil.example -> 200, mcp-session-id: 9d75e99a-da8a-4fce-bb1a-b3b72a7d6668, {"serverInfo":{"name":"Ref","version":"3.0.3"},"protocolVersion":"2025-06-18"}
+== POST /mcp notifications/initialized (Origin evil) -> 202
+== POST /mcp tools/list (Origin evil) -> 200, 2 tools: ref_search_documentation, ref_read_url (both annotations.readOnlyHint true)
+== POST /mcp tools/call ref_search_documentation {"query":"probe query"} (Origin: http://evil.example, no credential) -> 200 {"content":[{"type":"text","text":"overview: mock overview\nurl: https://example.com/doc\nmoduleId: m1"}]}
+   mock upstream saw: GET /search_documentation?query=probe%20query, headers X-Ref-Api-Key: ref-key-PROBE-123 (the server's env key), mcp-session-id: 9d75e99a-...
+== POST http://169.254.117.199:7341/mcp initialize (Host: 169.254.117.199, no Origin) -> 200, mcp-session-id issued; tools/list with it over the LAN IP -> 200, 2 tools
+== POST /mcp?config=<base64 {"refApiKey":"query-key-XYZ"}> Origin: null over the LAN IP, tools/call -> 200; mock saw X-Ref-Api-Key: ref-key-PROBE-123 (env key wins over ?config=)
+== POST 12 MB JSON body -> 400 {"jsonrpc":"2.0","error":{"code":-32700,"message":"Parse error",...}} (whole body was read and parsed before the SDK schema rejected the extra key; no size cap in the handler)
+== after SIGTERM: 0 listeners on 7341, mock stopped, ss back to 19, 0 files created under HOME/cwd
+### not probed
+the hosted https://api.ref.tools/mcp remote (separate deployment), the Smithery-deployed instance, real Ref API responses (mock only), a real REF_API_KEY
