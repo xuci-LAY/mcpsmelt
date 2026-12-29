@@ -1,0 +1,31 @@
+# `@listmonk-ops/mcp` 0.25.3: 147-tool Listmonk server that defaults to HTTP on loopback with Host/Origin guards and refuses non-loopback binds without a token (339/week)
+
+**Claim.** `@listmonk-ops/mcp` (bin `listmonk-mcp`, Bun runtime) is a Listmonk MCP server whose default transport is HTTP on `localhost:3000` (not stdio). Every request passes a Host guard (loopback only unless `MCP_HTTP_ALLOWED_HOSTS`), an Origin guard (loopback origins or `MCP_HTTP_ALLOWED_ORIGINS`; `Origin: null` rejected) and an optional `MCP_HTTP_AUTH_TOKEN` Bearer gate; binding a non-loopback address is refused at startup unless the token and both allow-lists are set.
+
+**What we ran (2026-12-29, VM linux x86_64, bun 1.5.0).**
+
+| # | action | result |
+|---|---|---|
+| A | `bun bin/listmonk-mcp.js --port 7391` (no `MCP_HTTP_AUTH_TOKEN`, no Listmonk credential) | started with a warning about the missing Listmonk credential; `ss` → `[::1]:7391` only; `GET /health` 200 `{"status":"ok",...}`; `GET /` 200 `tools_count: 147`; `Host: evil.example` → 403 `Forbidden host` (also on `/health`); `POST /mcp` with `Host: evil.example` → 403; `Origin: http://evil.example` → 403 `Forbidden origin`; `Origin: null` → 403; `Origin: http://localhost:5173` → 200 + `Access-Control-Allow-Origin: http://localhost:5173`; no Origin → 200; `OPTIONS /mcp` loopback Origin → 204 with ACAO and `Allow-Methods: GET,POST,OPTIONS`; `OPTIONS /mcp` evil Origin → 403; `GET /mcp` → 405 `Allow: POST`; HTTP/1.0 without Host → 400; `Host: localhost:7391@evil.example` → 403; `Host: 127.0.0.1:7391` on the `[::1]` listener → 200 |
+| B | tools surface (A) | `/tools/list` → 147 tools, all 147 annotated (`readOnlyHint` 67, `destructiveHint` 47, `idempotentHint` 117, `openWorldHint` 108, `title` 147); MCP `initialize` 200 (`serverInfo listmonk-ops 0.25.3`, protocol 2025-06-18); `tools/call listmonk_ops_health` and `listmonk_status` work with no Listmonk credential; `listmonk_get_lists` without credential → `isError: true` with setup text; `no_such_tool` → `isError: true` `Unknown tool: no_such_tool` (not -32602) |
+| C | `MCP_HTTP_AUTH_TOKEN=secret-tok --port 7392` | `GET /health` and `GET /` without auth 200; `POST /mcp` without auth → 401 + `WWW-Authenticate: Bearer realm="listmonk-ops-mcp"`; wrong bearer → 401; correct `Bearer secret-tok` → 200; `POST /tools/list` no auth 401, with token 200; `POST /mc%70`, `POST //mcp` and `GET /health/` without auth → 401; `GET /%68ealth` → 200 (percent-decoded public health path); `OPTIONS /mcp` loopback Origin without auth → 204; `Authorization: Bearer ` (empty) and `Bearer secret-tok extra` → 401 |
+| D | non-loopback refusals | `--host 0.0.0.0` without token → exit 1 `Refusing non-loopback MCP HTTP binding without MCP_HTTP_AUTH_TOKEN`; token only → exit 1 `Non-loopback MCP HTTP binding requires MCP_HTTP_ALLOWED_HOSTS and MCP_HTTP_ALLOWED_ORIGINS`; `MCP_HTTP_ALLOWED_HOSTS=foo.example` without token → exit 1 `TypeError: MCP HTTP allowed hosts and origins require MCP_HTTP_AUTH_TOKEN`; `--port 99999` → usage error exit 1 |
+| E | `MCP_SERVER_HOST=0.0.0.0`-style full config: `--host 0.0.0.0 --port 7394` + token + `MCP_HTTP_ALLOWED_HOSTS=listmonk.internal` + `MCP_HTTP_ALLOWED_ORIGINS=https://ops.example` | `ss` → `0.0.0.0:7394`; `Host: localhost` without auth → 401, with token → 200; `Host: evil.example` with token → 403; `Host: listmonk.internal` + `Origin: https://ops.example` + token → 200 + ACAO `https://ops.example`; allowed Host + bad Origin → 403 |
+| F | `--stdio` (stdio transport) | `initialize` ok (`serverInfo listmonk-ops 0.25.3`), `tools/list` 147 tools, exit 0 on EOF, no listening socket |
+
+**Where it comes from.**
+
+- `dist/index.js`: `transport` defaults to `http` (`--transport http|stdio`, `--stdio` alias); host = `--host` || `MCP_SERVER_HOST` || `localhost`; port default 3000; `MCP_HTTP_AUTH_TOKEN`, `MCP_HTTP_ALLOWED_HOSTS`, `MCP_HTTP_ALLOWED_ORIGINS` are read only for the HTTP transport; starts via `Bun.serve({ port, hostname, fetch: this.app.fetch })` (`dist/server.js` `listen()`); under Node throws an explicit error instead.
+- `dist/server.js`: `validateHttpRequest()` runs on every request before routing — `requestHostname()` parses the Host header (missing/malformed → 403), rejects non-loopback unless in `allowedHttpHosts`; `Origin` if present must parse to an `http(s)` origin on a loopback hostname or in `allowedHttpOrigins`; when `httpAuthToken` is set, every non-`OPTIONS` request except `GET/HEAD /` and `/health` needs `Authorization: Bearer` (SHA-256 + `timingSafeEqual`), else 401 with `WWW-Authenticate`. `assertSecureHttpBinding()` refuses non-loopback hosts without token + both allow-lists; constructor refuses allow-lists without token. `cors()` reflects only loopback/allowed origins. Routes: `GET /health`, `GET /`, `POST /tools/list`, `POST /tools/call`, `POST /mcp` (`WebStandardStreamableHTTPServerTransport`, `enableJsonResponse`, no session id), request body cap `bodyLimit`.
+- `bin/listmonk-mcp.js`: `#!/usr/bin/env bun`.
+
+**Notes.**
+
+- Default posture is loopback HTTP with no bearer token: any local process can call the 147 tools (including 47 `destructiveHint` ones) — same posture as other unauthenticated loopback servers; Host + Origin guards block browser/DNS-rebinding access, and `MCP_HTTP_AUTH_TOKEN` adds a Bearer gate (row C). Operator choice; documented in `--help`.
+- Any loopback Origin (any port) is trusted and reflected in ACAO — intended for local browser clients; non-loopback origins must be allow-listed.
+- Runtime prerequisite: Bun with `node:sqlite` (`@listmonk-ops/abtest` statically imports `DatabaseSync` from `node:sqlite`); the VM's bun 1.3.3 failed at startup (`No such built-in module: node:sqlite`), bun 1.5.0 worked; Node exits with `@listmonk-ops/mcp requires the Bun runtime`. Environment observation only.
+- Upstream `imjlk/listmonk-ops` (MIT, 3 stars, 0 forks, 1 open issue, pushed 2026-12-18) has a `SECURITY.md` asking for private reports only (GitHub advisories or e-mail) — nothing to report.
+
+**Verdict.** clean (probed).
+
+**Evidence.** `findings/listmonk-ops-mcp.transport.txt`; probes `tmp/c311_probe.py`, `tmp/c311_probe_v4.py`, outputs `tmp/c311_probe_A.txt`, `tmp/c311_probe_B.txt`, `tmp/c311_probe_C.txt`; stdio output `tmp/c311_stdio_out.txt`; tool names `tmp/c311_tool_names.txt`.

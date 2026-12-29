@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 128,
+ "audited_servers": 129,
  "by_ledger_verdict": {
   "finding": 32,
   "by_design": 12,
-  "clean": 75,
+  "clean": 76,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1634,6 +1634,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 377
+  },
+  {
+   "server": "@listmonk-ops/mcp",
+   "ecosystem": "npm",
+   "version": "0.25.3",
+   "listen": "default transport is HTTP on localhost:3000 (not stdio); default `--port 7391` listened on [::1]:7391 only; `--host 0.0.0.0` refused at startup unless MCP_HTTP_AUTH_TOKEN + MCP_HTTP_ALLOWED_HOSTS + MCP_HTTP_ALLOWED_ORIGINS are all set, then binds 0.0.0.0:port; `--stdio` binds nothing",
+   "auth": "optional MCP_HTTP_AUTH_TOKEN Bearer on every non-OPTIONS request except GET/HEAD / and /health (SHA-256 + timingSafeEqual; 401 + WWW-Authenticate: Bearer realm=\"listmonk-ops-mcp\"); unset by default on loopback; encoded/trailing-slash paths still 401",
+   "host_origin_guard": "Host must be loopback (localhost, 127.0.0.1, ::1) unless in MCP_HTTP_ALLOWED_HOSTS; missing/malformed Host rejected; Origin if present must be a loopback http(s) origin or in MCP_HTTP_ALLOWED_ORIGINS; evil Host → 403 Forbidden host (incl. /health), evil Origin and Origin: null → 403 Forbidden origin; non-loopback bind refused unless token + both allow-lists",
+   "cors": "Hono cors() reflects only loopback or allow-listed origins; OPTIONS preflight 204 with loopback origin, 403 with evil origin; allow-methods GET,POST,OPTIONS",
+   "note": "clean (probed): 147-tool Listmonk MCP server (npm; MIT; 36 versions, published 2026-12-18; tarball 69,180 B, sha256 7ea34864…, 144 files; bin listmonk-mcp → bin/listmonk-mcp.js, Bun runtime, engines bun >=1.3.0; deps hono 4.13.23, @modelcontextprotocol/sdk 1.32.2, @listmonk-ops/{abtest,automation,common,openapi,operations}; repo imjlk/listmonk-ops, 3 stars, SECURITY.md private reports only). Observed: default start no token/no Listmonk credential warns then serves [::1]:7391; GET /health 200, GET / 200 tools_count 147; Host evil 403; Origin evil/null 403; loopback Origin reflected; OPTIONS loopback 204, evil 403; GET /mcp 405 Allow POST; HTTP/1.0 no Host 400; tools/list 147 all annotated (readOnlyHint 67, destructiveHint 47, idempotentHint 117, openWorldHint 108); initialize serverInfo listmonk-ops 0.25.3 protocol 2025-06-18; listmonk_ops_health/listmonk_status work without credential, listmonk_get_lists isError true setup text, no_such_tool isError true; token instance: 401 no auth on /mcp, /tools/list, /mc%70, //mcp, /health/, 200 with Bearer secret-tok, GET / and /health public, /%68ealth 200, OPTIONS 204, empty bearer and extra suffix 401; --host 0.0.0.0 without token exit 1, token-only exit 1, allow-list without token exit 1 TypeError, port 99999 usage exit 1; full config binds 0.0.0.0:7394 and 401 no auth / 200 good token / 403 evil Host / 200 allowed Host+Origin / 403 bad Origin; --stdio serves 147 tools, exit 0, no listener. Notes: default no bearer so local processes can call tools; loopback origins (any port) trusted by design; runtime needs Bun with node:sqlite (VM bun 1.3.3 fails No such built-in module: node:sqlite, bun 1.5.0 OK, Node refuses). Not exercised: real Listmonk credential flow/write tools/media upload, Postgres webhook/sequence stores, real browser, Windows/macOS",
+   "evidence": "findings/listmonk-ops-mcp.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 339
   },
   {
    "server": "keycloak-model-context-protocol",

@@ -1,0 +1,149 @@
+listmonk-ops-mcp 0.25.3 — transport surface probe (2026-12-29, VM linux x86_64, bun 1.5.0)
+=========================================================================================
+
+Package
+-------
+npm @listmonk-ops/mcp@0.25.3 (latest), MIT, 339 downloads last week (2026-12-22..28)
+36 versions, latest published 2026-12-18T09:31:46Z
+tarball https://registry.npmjs.org/@listmonk-ops/mcp/-/mcp-0.25.3.tgz
+  69,180 B tarball, sha256 7ea34864d429504626de9226f26eaec3eaecddb862a009a941246faeb3d91fa5,
+  shasum 1405459c75c260039d189a57d4c6fc9ff0d5cb2b, 288,650 B unpacked, 144 files
+bin listmonk-mcp -> bin/listmonk-mcp.js (#!/usr/bin/env bun)
+engines: bun >=1.3.0
+deps: hono 4.13.23, @modelcontextprotocol/sdk 1.32.2, @listmonk-ops/abtest ^0.10.10,
+  @listmonk-ops/automation ^0.15.4, @listmonk-ops/common ^0.8.0,
+  @listmonk-ops/openapi ^0.14.1, @listmonk-ops/operations ^0.25.3
+repository https://github.com/imjlk/listmonk-ops
+GitHub imjlk/listmonk-ops: 3 stars, 0 forks, MIT, not archived, 1 open issue,
+  created 2025-07-12, pushed 2026-12-18
+  SECURITY.md present — private reports only (GitHub Security Advisories or i@m.junglei.kim)
+
+Runtime notes
+-------------
+- VM bun 1.3.3 (/opt/nodejs/22/bin/bun): startup fails
+  "Failed to start server: error: No such built-in module: node:sqlite"
+  cause: node_modules/@listmonk-ops/abtest/dist/index.js statically imports
+  { DatabaseSync } from "node:sqlite"
+- Node v24.24.0: "Error: @listmonk-ops/mcp requires the Bun runtime. Start it with `bun`
+  or the installed `listmonk-mcp` launcher." (exit 1)
+- bun 1.5.0 (npm i bun@1.5.0 into /tmp/c311/buninst): starts normally (this probe)
+- npm install --omit=dev --legacy-peer-deps -> node_modules 37,564,797 B
+
+Static (package root /tmp/c311/lm/package)
+------------------------------------------
+- dist/index.js: DEFAULT transport is "http"; --transport http|stdio; --stdio alias;
+  host = --host || MCP_SERVER_HOST || "localhost"; port default 3000;
+  MCP_HTTP_AUTH_TOKEN / MCP_HTTP_ALLOWED_HOSTS / MCP_HTTP_ALLOWED_ORIGINS read only for http;
+  Bun.serve({ port, hostname, fetch: this.app.fetch })
+- dist/server.js:
+  LOOPBACK_HOSTNAMES = {localhost, 127.0.0.1, ::1}; requestHostname() parses Host header
+  (missing or containing space / ? # @ \ -> undefined -> 403);
+  validateHttpRequest(): Host must be loopback unless in allowedHttpHosts ->
+    Response.json({error:"Forbidden host"}, 403);
+    Origin, if present, must parse to an http(s) origin whose hostname is loopback or in
+    allowedHttpOrigins -> else {error:"Forbidden origin"} 403;
+    if httpAuthToken set and requiresHttpAuthentication(method, decodedPath) and no
+    Bearer match (SHA-256 + timingSafeEqual) -> 401 WWW-Authenticate: Bearer realm="listmonk-ops-mcp";
+  PUBLIC_HTTP_PATHS = {"/", "/health"} (GET/HEAD only); OPTIONS preflight skips auth;
+  assertSecureHttpBinding(): non-loopback hostname without token -> throw
+    "Refusing non-loopback MCP HTTP binding without MCP_HTTP_AUTH_TOKEN";
+    without allowedHttpHosts or allowedHttpOrigins -> throw
+    "Non-loopback MCP HTTP binding requires MCP_HTTP_ALLOWED_HOSTS and MCP_HTTP_ALLOWED_ORIGINS";
+  constructor: allowed hosts/origins without token -> TypeError
+    "MCP HTTP allowed hosts and origins require MCP_HTTP_AUTH_TOKEN";
+  cors(): origin reflected only when isAllowedHttpOrigin(origin) (loopback hostname or allow-list);
+    allowMethods GET,POST,OPTIONS; allowHeaders Accept,Authorization,Content-Type,Last-Event-ID,
+    MCP-Protocol-Version,Mcp-Session-Id;
+  routes: GET /health; GET /; POST /tools/list; POST /tools/call; POST /mcp (others 405 Allow: POST);
+    /mcp uses WebStandardStreamableHTTPServerTransport({enableJsonResponse:true,
+    sessionIdGenerator:undefined, maxRequestBodySize}); bodyLimit on legacy endpoints
+- bin/listmonk-mcp.js: #!/usr/bin/env bun
+
+Dynamic — instance A: default (bun bin/listmonk-mcp.js --port 7391; no MCP_HTTP_AUTH_TOKEN,
+no Listmonk credential; warning about missing Listmonk credential, still starts)
+------------------------------------------------------------------------------------------------
+ss: LISTEN [::1]:7391 (localhost resolved to ::1)
+GET /health (Host localhost:7391) -> 200 {"status":"ok","timestamp":"2026-12-29T15:03:31.522Z"}
+GET / -> 200 {"name":"Listmonk MCP Server","version":"0.25.3",...,"tools_count":147}
+GET /health Host evil.example -> 403 {"error":"Forbidden host"}
+POST /mcp Host evil.example -> 403 {"error":"Forbidden host"}
+POST /mcp Host localhost:7391 Origin http://evil.example -> 403 {"error":"Forbidden origin"}
+POST /mcp Origin: null -> 403 {"error":"Forbidden origin"}
+POST /mcp Origin http://localhost:5173 -> 200 + Access-Control-Allow-Origin: http://localhost:5173
+  initialize result: protocolVersion 2025-06-18, serverInfo {"name":"listmonk-ops","version":"0.25.3"}
+POST /mcp no Origin -> 200 (initialize ok)
+OPTIONS /mcp Origin http://localhost:5173 -> 204 ACAO http://localhost:5173,
+  Access-Control-Allow-Methods: GET,POST,OPTIONS,
+  Access-Control-Allow-Headers: Accept,Authorization,Content-Type,Last-Event-ID,MCP-Protocol-Version,Mcp-Session-Id
+OPTIONS /mcp Origin http://evil.example -> 403 {"error":"Forbidden origin"}
+GET /mcp -> 405 Allow: POST
+HTTP/1.0 without Host header -> 400 (server-level reject)
+Host localhost:7391@evil.example -> 403 {"error":"Forbidden host"}
+Host 127.0.0.1:7391 on [::1] listener -> 200 {"status":"ok",...}
+POST /tools/list -> 200, 147 tools, 147 with annotations:
+  title 147, readOnlyHint true 67, destructiveHint true 47, idempotentHint true 117, openWorldHint true 108
+  first: listmonk_get_lists, listmonk_get_list, listmonk_create_list, listmonk_update_list, listmonk_delete_list
+  last:  listmonk_webhooks_inbound_ingest, listmonk_webhooks_dlq_list, listmonk_webhooks_dlq_replay,
+         listmonk_webhooks_circuit_reset, listmonk_reconcile_user_role_manifest
+POST /mcp initialize -> 200 (protocolVersion 2025-06-18, serverInfo listmonk-ops 0.25.3, tools cap)
+POST /mcp tools/call listmonk_ops_health {} -> 200 content text JSON (checked_at, scope all, ...)
+POST /mcp tools/call listmonk_status {} -> 200 content text JSON (surface mcp, version 0.25.3, target
+  http://localhost:9000/api, auth "none", listmonk configured true, ...)
+POST /mcp tools/call listmonk_get_lists {} (no credential) -> 200 isError: true
+  "Error calling tool listmonk_get_lists: No Listmonk API credential is configured. ..."
+POST /mcp tools/call no_such_tool {} -> 200 isError: true "Error: Unknown tool: no_such_tool"
+
+Dynamic — instance B: MCP_HTTP_AUTH_TOKEN=secret-tok --port 7392 (ss: [::1]:7392)
+------------------------------------------------------------------------------------
+GET /health no auth -> 200
+GET / no auth -> 200
+POST /mcp no auth -> 401 {"error":"Unauthorized"} WWW-Authenticate: Bearer realm="listmonk-ops-mcp"
+POST /mcp Authorization: Bearer wrong -> 401
+POST /mcp Authorization: Bearer secret-tok -> 200 (initialize ok)
+POST /tools/list no auth -> 401; with Bearer secret-tok -> 200
+POST /mc%70 no auth -> 401
+POST //mcp no auth -> 401
+GET /health/ no auth -> 401
+GET /%68ealth no auth -> 200 {"status":"ok",...} (percent-decoded public health path)
+OPTIONS /mcp Origin http://localhost:5173 no auth -> 204 ACAO http://localhost:5173
+POST /mcp Authorization: "Bearer " (empty token) -> 401
+POST /mcp Authorization: "Bearer secret-tok extra" -> 401
+
+Dynamic — refusal paths (bun bin/listmonk-mcp.js, each exits 1)
+--------------------------------------------------------------
+--port 7393 --host 0.0.0.0 (no token) -> exit 1, Error: Refusing non-loopback MCP HTTP binding without MCP_HTTP_AUTH_TOKEN
+--port 7393 --host 0.0.0.0 + MCP_HTTP_AUTH_TOKEN -> exit 1,
+  Error: Non-loopback MCP HTTP binding requires MCP_HTTP_ALLOWED_HOSTS and MCP_HTTP_ALLOWED_ORIGINS
+--port 7393 + MCP_HTTP_ALLOWED_HOSTS=foo.example (no token) -> exit 1,
+  TypeError: MCP HTTP allowed hosts and origins require MCP_HTTP_AUTH_TOKEN
+--port 99999 -> exit 1 "Invalid --port: 99999. Use an integer from 1 to 65535."
+
+Dynamic — instance C: --port 7394 --host 0.0.0.0 + MCP_HTTP_AUTH_TOKEN=secret-tok
+  + MCP_HTTP_ALLOWED_HOSTS=listmonk.internal + MCP_HTTP_ALLOWED_ORIGINS=https://ops.example
+-----------------------------------------------------------------------------------------
+ss: LISTEN 0.0.0.0:7394
+POST /mcp Host localhost:7394 no auth -> 401 WWW-Authenticate: Bearer realm="listmonk-ops-mcp"
+POST /mcp Host localhost:7394 Bearer secret-tok -> 200 (initialize ok)
+POST /mcp Host evil.example Bearer secret-tok -> 403 {"error":"Forbidden host"}
+POST /mcp Host listmonk.internal:7394 Origin https://ops.example Bearer -> 200 + ACAO https://ops.example
+POST /mcp Host listmonk.internal:7394 Origin http://evil.example Bearer -> 403 {"error":"Forbidden origin"}
+
+Dynamic — instance D: --stdio
+-----------------------------
+initialize -> serverInfo {"name":"listmonk-ops","version":"0.25.3"}, protocol 2025-06-18
+tools/list -> 147 tools (400,715 bytes stdout total, 2 JSON lines)
+stdin EOF -> exit code 0; no listening socket (ss showed only instances A/B/C on 7391/7392/7394)
+
+Assessment
+----------
+- Default loopback HTTP: Host guard (403), Origin guard incl. Origin: null (403), CORS reflects only
+  loopback / allow-listed origins; OPTIONS preflight loopback 204, evil 403.
+- Optional MCP_HTTP_AUTH_TOKEN: 401 + WWW-Authenticate on /mcp, /tools/list, /tools/call and
+  encoded/trailing-slash variants; public only GET/HEAD / and /health; OPTIONS exempt.
+- Non-loopback bind is fail-closed: requires token + MCP_HTTP_ALLOWED_HOSTS + MCP_HTTP_ALLOWED_ORIGINS.
+- 147 tools all annotated; no-credential and unknown-tool calls return isError true without crashing.
+- Observation (not a finding): default has no bearer token so local processes can call the 147 tools;
+  any loopback Origin is trusted (design for local browser clients); requires Bun with node:sqlite.
+- Not exercised: a real Listmonk instance and credential flow; write/destructive tools; media upload;
+  webhook/sequence Postgres stores; a real browser client; Windows/macOS; bun versions between 1.3.3 and 1.5.0.
+- Upstream SECURITY.md asks for private reports only; nothing to report (clean).
