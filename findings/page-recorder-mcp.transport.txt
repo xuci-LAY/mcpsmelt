@@ -1,0 +1,113 @@
+c299 transport probe — page-recorder-mcp 1.13.1
+queried 2026-12-29T09:04Z (17:04 CST), vm linux, node v24.24.0, proxies unset
+package: https://registry.npmjs.org/page-recorder-mcp/-/page-recorder-mcp-1.13.1.tgz
+  tarball 448,373 B, shasum 496434e81bba64bfc430488395485dab3ee65fc4
+  sha256 556cac01b15ce2db85e70ff5755bb75f41a34a1d60848bbc4445916c44cc7d0b
+  published 2026-12-24T03:52:37.758Z, 20 versions, created 2026-11-19T02:36:31.191Z, MIT
+  maintainer song3100880856@gmail.com
+  bin: page-recorder-mcp -> bridge/server.js
+  unpacked 1,318,891 B (registry metadata); zero dependencies; engines node >=18
+  weekly downloads 377 (2026-12-21..12-27, api.npmjs.org downloads/point/last-week); last-month 2,459
+repo: mrsxs/page-recorder-mcp (2 stars, 0 forks, 1 open issue, MIT, pushed 2026-12-24T03:48:07Z,
+  default main, has_issues true, archived false, SECURITY.md 404)
+  README: bridge serves MCP stdio / MCP Streamable HTTP (http://127.0.0.1:17321/mcp) / REST (/api/...)
+  README security: "服务只监听 127.0.0.1。带 Origin 头的跨站请求会被拒绝...需要更严格的控制时，设置 --token xxx...
+    用 --host 监听本机以外的地址时必须设置 token，否则服务拒绝启动"
+  README: --port (PR_BRIDGE_PORT, default 17321), --host (PR_BRIDGE_HOST, default 127.0.0.1),
+    --token (PR_BRIDGE_TOKEN, optional on loopback), --max-tools 30, --no-auto-update
+  README: bridge only admits Page Recorder extensions by checking their install dir (trust / --extension-id / --token)
+  package.json scripts.mcp: node bridge/server.js --stdio
+
+STATIC (bridge/server.js, 2706 lines)
+  L157  const PORT = Number(flag('port') || process.env.PR_BRIDGE_PORT || 17321);
+  L158  const HOST = flag('host') || process.env.PR_BRIDGE_HOST || '127.0.0.1';
+  L159  const TOKEN = flag('token') || process.env.PR_BRIDGE_TOKEN || '';
+  L172  if (!IS_LOOPBACK_HOST && !TOKEN) { stderr("监听 ${HOST} 会暴露给本机以外的设备，必须同时设置 --token（或 PR_BRIDGE_TOKEN）"); exit(2) }
+  L2422 function allowed(req, u): Origin must be absent, or chrome-extension:// (trust check) or ^https?://(127.0.0.1|localhost)(:\d+)?$;
+        Sec-Fetch-Site cross-site (non-extension) rejected; if TOKEN: require Authorization "Bearer <TOKEN>" or ?token=<TOKEN> (timingSafeEqual)
+  L2443 function hostAllowed(req): Host name must be 127.0.0.1 / localhost / ::1 / HOST (or a local interface IP when bound to 0.0.0.0/::);
+        Host port, if present, must equal the listening port
+  L2455 function fromStdio(req): x-page-recorder-secret header equals per-process random SECRET (24 bytes hex), written 0600 to bridge-<port>.json while running
+  L2467-2470 route(): hostAllowed -> 403 {"ok":false,"error":"forbidden host"}; allowed -> 403 {"ok":false,"error":"forbidden"(+name page-recorder-bridge on /,/api,/api/status)};
+        ctx.canWrite = IS_LOOPBACK_HOST && (fromStdio(req) || !!TOKEN)
+  L2516-2531 POST /api/owners and POST /api/ext require fromStdio(req) -> else 403 forbidden
+  L2534 POST /api/packages (import) without TOKEN -> 403 IMPORT_NEEDS_TOKEN message
+  L2548 GET .../script with Sec-Fetch-Dest: script -> 403 forbidden script inclusion (XSSI guard)
+  L2608 WS upgrade /ext: requires pathname /ext, hostAllowed, chrome-extension:// Origin, Sec-WebSocket-Key,
+        and token in query if TOKEN set -> else 403; after 101 the extension install dir is verified (trustExtension), untrusted id is closed
+  sendJson (L2403): x-content-type-options nosniff, cross-origin-resource-policy same-origin; no Access-Control-Allow-Origin anywhere
+  no CORS headers emitted; OPTIONS on /mcp falls to 405 allow: POST (after allowed())
+
+DYNAMIC (probe scripts tmp/c299_probe.sh, tmp/c299_probe2.sh; raw outputs tmp/c299_probe_out.txt 194 lines, tmp/c299_probe2_out.txt 131 lines)
+  ss before: 19; HOME=/tmp/c299/home*, PR_BRIDGE_DIR=/tmp/c299/state*, PR_AUTO_UPDATE=0
+  A. --port 7393 --host 0.0.0.0 (no token):
+    rc=2; stderr "[page-recorder-bridge] 监听 0.0.0.0 会暴露给本机以外的设备，必须同时设置 --token（或 PR_BRIDGE_TOKEN）"; no listener
+  B. default: --port 7391 (no token):
+    ss 19 -> 20: LISTEN 127.0.0.1:7391
+    stderr: "[page-recorder-bridge] 已启动：http://127.0.0.1:7391  （MCP: /mcp，REST: /api，扩展: ws://127.0.0.1:7391/ext）"
+    state file bridge-7391.json {pid, version, secret} created mode 0600, removed at exit
+    GET /api/status (no Origin) -> 200 {"ok":true,"name":"page-recorder-bridge","version":"1.13.1","pid":...,"extensionConnected":false,...}
+      headers: content-type application/json; x-content-type-options nosniff; cross-origin-resource-policy same-origin; NO access-control-allow-origin
+    Host header tests on GET /api/status:
+      Host: evil.example:7391 -> 403 {"ok":false,"error":"forbidden host"}
+      Host: evil.example      -> 403 forbidden host
+      Host: 127.0.0.1:9999    -> 403 forbidden host (wrong port)
+      Host: 127.0.0.1:7391 / localhost:7391 / 127.0.0.1 / [::1]:7391 -> 200
+    Origin header tests on GET /api/status:
+      http://evil.example -> 403 forbidden (+name page-recorder-bridge)
+      https://claude.ai -> 403 forbidden
+      http://127.0.0.1.evil.example -> 403 forbidden
+      null -> 403 forbidden
+      chrome-extension://abcdefghijklmnopabcdefghijklmnop -> 403 forbidden (not trusted)
+      http://localhost:9999 -> 200; http://127.0.0.1:9999 -> 200; https://127.0.0.1 -> 200
+    Sec-Fetch-Site tests (no Origin): cross-site -> 403; same-origin -> 200; same-site -> 200; none -> 200
+      Sec-Fetch-Site: cross-site + Origin: http://localhost:9999 -> 403
+    OPTIONS /mcp (Origin: http://evil.example) -> 403 forbidden (no preflight)
+    OPTIONS /mcp (Origin: http://localhost:9999) -> 405 Method Not Allowed, allow: POST
+    GET /mcp -> 405 allow: POST
+    POST /mcp initialize (no Origin) -> 200 JSON: protocolVersion 2025-06-18, serverInfo {"name":"page-recorder","version":"1.13.1"}
+    POST /mcp tools/list (no Origin) -> 200, 27,625 B: 12 tools, 0 with annotations:
+      list_recordings, search_apis, get_recording, run_recording, call_api, read_result, get_script,
+      save_api_docs, set_step_wait, merge_recordings, export_package, import_package
+    POST /mcp tools/list with Origin: http://evil.example -> 403 forbidden
+    POST /mcp tools/list with Host: rebind.evil.example -> 403 forbidden host
+    POST /mcp tools/list with Host: rebind.evil.example:7391 -> 403 forbidden host
+    POST /mcp unknown method foo/bar (no Origin) -> 200 {"error":{"code":-32601,"message":"Method not found: foo/bar"}}
+    POST /api/packages (no token) -> 403 {"ok":false,"error":"导入录制包只接受带 token 的 HTTP 请求：启动桥接服务时加 --token <口令>（或环境变量 PR_BRIDGE_TOKEN）..."}
+    POST /api/ext (no stdio secret) -> 403 {"ok":false,"error":"forbidden"}
+    GET /api/recordings/x/script with Sec-Fetch-Dest: script -> 403 forbidden script inclusion
+    POST /api/recordings/x/run with Origin: http://evil.example -> 403 forbidden
+    POST /api/recordings/foo/run (no Origin, no token) -> reaches handler, waits for a browser extension; no response within curl --max-time 5 (code EXT_WAIT_MS=35000)
+    GET /api/recordings (no ext) -> no response within 6 s (same wait-for-extension path)
+    WS /ext upgrade:
+      Origin: http://evil.example -> HTTP/1.1 403 Forbidden
+      Origin: http://localhost:9999 -> HTTP/1.1 403 Forbidden
+      Origin: chrome-extension://abcdefghijklmnopabcdefghijklmnop -> HTTP/1.1 101 Switching Protocols, then
+        stderr "没认扩展 abcdefghijklmnopabcdefghijklmnop：没找到装着这一版 Page Recorder 的安装目录，确认不了是它。..." and socket closed
+  C. token mode: --port 7392 --token SECRET123 (127.0.0.1:7392)
+    no auth /api/status -> 403 {"ok":false,"error":"forbidden","name":"page-recorder-bridge"}
+    Authorization: Bearer WRONG -> 403; Authorization: Bearer SECRET123 -> 200; GET /api/status?token=SECRET123 -> 200
+    POST /mcp initialize no auth -> 403; with Bearer -> 200 protocolVersion 2025-06-18
+    POST /mcp tools/list with loopback Origin but no auth -> 403
+    grep SECRET123 in stderr -> 0 hits; state bridge-7392.json secret is a separate random per-process value
+  D. wildcard + token: --port 7393 --host 0.0.0.0 --token SECRET123
+    ss: LISTEN 0.0.0.0:7393
+    Host: rebind.evil.example:7393 + Bearer -> 403 forbidden host; Host: rebind.evil.example (no port) + Bearer -> 403 forbidden host
+    Host: <lan-ip>:7393 + Bearer -> 200; Host: <lan-ip>:7393 no Bearer -> 403 forbidden (name page-recorder-bridge)
+    direct http://<lan-ip>:7393/api/status + Bearer -> 200
+    Origin: http://evil.example + Bearer -> 403 forbidden
+    GET /api/recordings + Bearer, no ext -> no response within 6 s (waits for extension)
+    POST /mcp tools/list + Bearer -> 200, 27,625 B
+  E. stdio: --stdio --no-daemon --port 7395
+    stdin: initialize / notifications/initialized / tools/list
+    rc 0; initialize -> protocolVersion 2025-06-18, serverInfo page-recorder 1.13.1; tools/list -> same 12 tools
+    stderr: "[page-recorder-bridge] 已启动：http://127.0.0.1:7395  （MCP: /mcp，REST: /api，扩展: ws://127.0.0.1:7395/ext）" (no-daemon stdio also serves loopback HTTP)
+    default --stdio (without --no-daemon) spawns a background loopback bridge per --help (documented, not separately probed)
+  cleanup: listeners on 7391/7392/7393/7394/7395 killed; ss back to 19; no bridge/server.js processes left
+
+NOT TESTED: real Chrome extension end-to-end (run_recording, call_api, read_result, export_package/import_package with token),
+  LAN sharing listener (lan.js, PR_LAN_PORT 17322, only switched on from the extension popup),
+  data-reporting center server (server/), auto-update, Windows/macOS.
+VERDICT: clean (probed) — loopback-only default bind + Host allowlist before routing (DNS-rebinding guard)
+  + loopback/trusted-extension Origin check + Sec-Fetch-Site cross-site rejection + no CORS headers
+  + refuses to bind beyond loopback without --token + token mode enforced on every route.
