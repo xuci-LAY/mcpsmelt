@@ -1,0 +1,82 @@
+### date
+2026-12-29T11:05–11:06 (UTC+8) (VM linux, node 22.24.0, isolated HOME=/tmp/c287/home, cwd /tmp/c287/wd, proxy env unset)
+### command
+node .../node_modules/@elgato/mcp-server/bin/index.js --http --port 7341 --verbose
+(npm install /tmp/c287/_elgato_mcp-server/pkg.tgz --legacy-peer-deps --registry=https://registry.npmjs.org/ into /tmp/c287/inst)
+### version
+@elgato/mcp-server 0.1.8 (npm; last-week 1,376, 2026-12-21..27; MIT; author Elgato; repo github.com/elgatosf/elgato-mcp-server, 21 stars, 0 open issues, no SECURITY.md, not archived, pushed 2026-10-01; 32 files / 426,479 B unpacked; 10 versions since 2026-02-20; published 2026-10-01T10:46:54Z; bin elgato-mcp-server -> bin/index.js; engines node >=18; deps @modelcontextprotocol/sdk ^1.30.0, @ngrok/ngrok ^1.7.0, cors ^2.8.6, express ^5.2.1; tarball sha256 692595aa051da914fee7f4b606809b96ef3801f6ee808f89e900be070b175282, npm shasum 74d48990448d818329ff67a52bb580d95347b9f2)
+CLI options: --transport <stdio|http> (default stdio), --http (shorthand), --port <n> (default 9090), --ngrok, --help, --verbose. No --host, no auth/token option.
+### startup log (stderr)
+[MCP Bridge] INFO: Initializing MCP Bridge...
+[MCP Bridge] INFO: ClientManager initializing...
+[MCP Bridge] INFO: streamdeck not available, starting in disconnected mode
+[MCP Bridge] INFO: ClientManager initialized. Connected: [none]
+[MCP Bridge] INFO: MCP Bridge initialized.
+[MCP Bridge] INFO: Listening for ready signals on /tmp/elgato-mcp-streamdeck-ready.sock
+[MCP Bridge] INFO: HTTP server listening on port 7341
+### ss -ltnpH (while running)
+LISTEN 0      511            *:7341        *:* users:(("node",pid=1145,fd=23))
+(ss listeners 19 -> 20 -> 19 after SIGTERM; port 7341 closed; /tmp/elgato-mcp-streamdeck-ready.sock removed on shutdown)
+
+### 1) GET /health (no Origin)
+HTTP/1.1 200 OK
+{"status":"ok","AppConnected":false}
+
+### 2) POST /mcp initialize (2025-06-18, no credential, no Origin, Host: 127.0.0.1:7341)
+HTTP/1.1 200 OK
+mcp-session-id: d6eb3f87-ab00-4e90-9e7e-5564c232a54a
+content-type: text/event-stream
+event: message
+data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"resources":{"subscribe":true,"listChanged":true}},"serverInfo":{"name":"Elgato MCP Server","version":"0.1.8","icons":[...]}},"jsonrpc":"2.0","id":1}
+
+### 3) POST notifications/initialized (session header) -> HTTP 202
+### 4) POST tools/list (session header) -> 200 SSE
+[("bridge_status", 217)]
+(only bridge_status when no Elgato app is connected; Stream Deck app tools arrive over IPC and were not observable here)
+
+### 5) POST /mcp initialize with Origin: https://evil.example
+HTTP/1.1 500 Internal Server Error
+X-Powered-By: Express
+Content-Type: text/html; charset=utf-8
+<body><pre>Error: Not allowed by CORS<br> &nbsp; &nbsp;at origin (file:///tmp/c287/inst/node_modules/@elgato/mcp-server/bin/transports/http.js:79:26)<br> ...
+(Express default error handler, HTML stack trace with absolute install path)
+
+### 6) POST /mcp initialize with Origin: http://localhost:9999
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: http://localhost:9999
+mcp-session-id: be1d0cbe-ffc5-4065-9a14-57f2082b836b
+(event: message ... serverInfo Elgato MCP Server 0.1.8)
+
+### 7) GET /health via non-loopback interface address (VM eth0 IP, value not recorded here)
+HTTP 200 {"status":"ok","AppConnected":false}
+
+### 8) POST /mcp initialize with Host: evil.example:7341 (no Origin, no credential)
+HTTP/1.1 200 OK
+mcp-session-id: 93f77180-56ce-4c9a-b25b-60221494c86d
+event: message
+data: {"result":{"protocolVersion":"2025-06-18","capabilities":{...},"serverInfo":{"name":"Elgato MCP Server","version":"0.1.8",...}}}
+
+### 9) OPTIONS /mcp preflight Origin: https://evil.example
+HTTP/1.1 500 Internal Server Error   (no Access-Control-* headers)
+
+### 10) OPTIONS /mcp preflight Origin: http://localhost:3000 (ACRM: POST, ACRH: content-type, mcp-session-id)
+HTTP/1.1 204 No Content
+Access-Control-Allow-Origin: http://localhost:3000
+Vary: Origin, Access-Control-Request-Headers
+Access-Control-Allow-Methods: GET,HEAD,PUT,PATCH,POST,DELETE
+Access-Control-Allow-Headers: content-type, mcp-session-id
+
+### 11) GET /mcp with mcp-session-id + Accept: text/event-stream
+HTTP/1.1 200 OK
+content-type: text/event-stream
+cache-control: no-cache, no-transform
+(SSE stream opened anonymously)
+
+### source (npm 0.1.8 bin/transports/http.js; upstream main src/transports/http.ts 327 lines, blob sha 247fe317e621 — same logic)
+- L231-235 (dist): httpServer = app.listen(port, () => { log.info(`HTTP server listening on port ${port}`); ... }) — no host argument, no HOST env, no --host flag
+- L55-71: isOriginAllowed(origin) returns true for url.hostname localhost | 127.0.0.1 (any port) and for allowedOrigins (only populated with the ngrok URL when --ngrok is used)
+- L72-82: corsOptions origin callback: !origin || isOriginAllowed(origin) -> allow, else new Error("Not allowed by CORS"); app.use(cors(corsOptions)) at L84
+- L92-164: POST/GET/DELETE /mcp handlers — no Authorization check anywhere in http.js (grep auth/token/bearer: only --ngrok NGROK_AUTHTOKEN in utils.js)
+- L177-194: --ngrok: ngrok.forward({ addr: port, authtoken_from_env: true }) -> public tunnel URL pushed into allowedOrigins; no token/allow-list on the MCP endpoint itself
+- README: "Dual Transport Support — stdio and HTTP (for web clients)", "HTTP (for remote access)", "This server runs entirely on your machine ... It does not collect, store, or transmit personal data to external services"; HTTP Endpoints table lists POST/GET/DELETE /mcp and GET /health; no mention of bind address, authentication, or exposure warning.
+- Nothing written to cwd (/tmp/c287/wd) or HOME (/tmp/c287/home); signal socket /tmp/elgato-mcp-streamdeck-ready.sock created at startup and removed on SIGTERM.

@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 105,
+ "audited_servers": 106,
  "by_ledger_verdict": {
-  "finding": 24,
+  "finding": 25,
   "by_design": 10,
   "clean": 62,
   "needs_credentials": 8,
@@ -313,6 +313,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 1845
+  },
+  {
+   "server": "@elgato/mcp-server",
+   "ecosystem": "npm",
+   "version": "0.1.8",
+   "listen": "*:9090 (opt-in `--http` / `--transport http`, default port 9090; `app.listen(port)` with no host argument, no `--host` flag; probed `--http --port 7341` -> ss `*:7341`, LAN IPv4 /health 200)",
+   "auth": "none — no Authorization/token option: anonymous `POST /mcp` initialize 200 + mcp-session-id, tools/list 200 (1 tool bridge_status when no Elgato app is connected), SSE `GET /mcp` 200",
+   "host_origin_guard": "Host unchecked: `Host: evil.example:7341` -> 200 + session; Origin filtered by CORS only: `Origin: https://evil.example` -> 500 `Not allowed by CORS` (Express stack-trace HTML), `Origin: http://localhost:<any port>` -> 200 with reflected ACAO, requests without Origin pass",
+   "cors": "allow-list of localhost/127.0.0.1 on any port (+ the ngrok URL when `--ngrok`); other origins 500 without ACAO; preflight from http://localhost:3000 -> 204",
+   "note": "finding (low): opt-in HTTP mode binds all interfaces with zero auth and no Host validation; CORS blocks non-localhost browser origins; `--ngrok` forwards the same unauthenticated endpoint publicly (source-read); upstream GitHub Issues disabled and no SECURITY.md -> Corsair disclosure security@corsair.com, email drafted (mailbox down)",
+   "evidence": "findings/elgato-mcp-server.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 1376
   },
   {
    "server": "mcp-server",

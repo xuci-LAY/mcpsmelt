@@ -715,6 +715,13 @@ R = [
          cors="n/a — no HTTP listener",
          note="clean (probed): Cognium static-analysis server; 18 tools (initialize protocolVersion 2025-06-18, serverInfo @cognium/mcp-server 1.2.2); unknown tool -> -32602; path roots fail-closed; nothing to report",
          evidence="findings/cognium-mcp-server.transport.txt"),
+    dict(server="@elgato/mcp-server", ecosystem="npm", version="0.1.8",
+         listen="*:9090 (opt-in `--http` / `--transport http`, default port 9090; `app.listen(port)` with no host argument, no `--host` flag; probed `--http --port 7341` -> ss `*:7341`, LAN IPv4 /health 200)",
+         auth="none — no Authorization/token option: anonymous `POST /mcp` initialize 200 + mcp-session-id, tools/list 200 (1 tool bridge_status when no Elgato app is connected), SSE `GET /mcp` 200",
+         host_origin_guard="Host unchecked: `Host: evil.example:7341` -> 200 + session; Origin filtered by CORS only: `Origin: https://evil.example` -> 500 `Not allowed by CORS` (Express stack-trace HTML), `Origin: http://localhost:<any port>` -> 200 with reflected ACAO, requests without Origin pass",
+         cors="allow-list of localhost/127.0.0.1 on any port (+ the ngrok URL when `--ngrok`); other origins 500 without ACAO; preflight from http://localhost:3000 -> 204",
+         note="finding (low): opt-in HTTP mode binds all interfaces with zero auth and no Host validation; CORS blocks non-localhost browser origins; `--ngrok` forwards the same unauthenticated endpoint publicly (source-read); upstream GitHub Issues disabled and no SECURITY.md -> Corsair disclosure security@corsair.com, email drafted (mailbox down)",
+         evidence="findings/elgato-mcp-server.transport.txt"),
 ]
 
 
