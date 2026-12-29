@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 113,
+ "audited_servers": 114,
  "by_ledger_verdict": {
   "finding": 27,
   "by_design": 12,
-  "clean": 65,
+  "clean": 66,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1312,6 +1312,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 4230
+  },
+  {
+   "server": "clinicaltrialsgov-mcp-server",
+   "ecosystem": "npm",
+   "version": "2.13.1",
+   "listen": "127.0.0.1:3010 — framework default `MCP_HTTP_HOST=127.0.0.1`, `MCP_HTTP_PORT=3010` (`@cyanheads/mcp-ts-core` `dist/config/index.js` L236-237); probed `MCP_TRANSPORT_TYPE=http MCP_HTTP_PORT=7393` -> `ss` `LISTEN 127.0.0.1:7393`; stdio default 0 listeners",
+   "auth": "none by default — framework `MCP_AUTH_MODE` default `none` (`config/index.js` L316); `MCP_AUTH_MODE=jwt|oauth` exist, not tested; server is read-only against the public keyless ClinicalTrials.gov v2 API; stderr logs `Authentication is disabled ('none' mode).` and `MCP endpoint is unprotected.`",
+   "host_origin_guard": "Origin guard, loopback-only by default — `httpTransport.js` L286-373: `isAdmittedOrigin` = explicit `MCP_ALLOWED_ORIGINS` or `LOOPBACK_ORIGIN_RE` (localhost / 127.0.0.1 / [::1], any port); `Origin: http://rebind.evil.example` -> 403 `Invalid origin. DNS rebinding protection.`; `Origin: http://localhost:9999` -> 200; no `Origin` -> 200; no Host header check (loopback bind is the boundary)",
+   "cors": "`Access-Control-Allow-Origin: *` + `Vary: Origin` when `MCP_ALLOWED_ORIGINS` is unset (stderr warns: wildcard for CLI clients, browser Origins restricted to loopback); OPTIONS from a foreign Origin answers 204 with the base allow-headers, the POST is the 403; loopback Origin gets the extra Mcp-Method/Mcp-Name/Last-Event-ID headers",
+   "note": "clean (probed): ClinicalTrials.gov search MCP server (npm; Apache-2.0; repo cyanheads/clinicaltrialsgov-mcp-server, 105 stars, 25 forks, pushed 2026-12-29; tarball 594,614 B; sole dep @cyanheads/mcp-ts-core ^0.13.29). Probed node 24.24.0: stdio default initialize 2025-06-18 serverInfo clinicaltrialsgov-mcp-server 2.13.1, tools/list 8 read-only tools all annotated, 0 listeners; HTTP mode loopback-only, foreign Origin 403, loopback Origin 200, no Origin 200, GET /healthz 200, GET /mcp status 200, tools/list 8 tools, unknown tool -> -32602; 0 files written to HOME/cwd; ss back to 19. Not tested: jwt/oauth, MCP_ALLOWED_ORIGINS overrides, non-loopback host, live tool call, hosted instance",
+   "evidence": "findings/clinicaltrialsgov-mcp-server.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 4092
   },
   {
    "server": "@memlab/mcp-server",

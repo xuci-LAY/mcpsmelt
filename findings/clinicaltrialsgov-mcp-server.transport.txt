@@ -1,0 +1,67 @@
+c296 transport probe — clinicaltrialsgov-mcp-server 2.13.1
+queried 2026-12-29T07:35Z (15:35 CST), vm linux, node v24.24.0, proxies unset
+package: https://registry.npmjs.org/clinicaltrialsgov-mcp-server/-/clinicaltrialsgov-mcp-server-2.13.1.tgz
+  tarball 594,614 B, shasum 02be8ba8fcca8e361107823f8e95da3280fcac28
+  sha256 8e7956f65a948d336a33778c513b4889b14069fcfd3ecada864bb1886f43fe42
+  published 2026-12-29T03:15:37.719Z, 120 versions, created 2025-06-17, Apache-2.0
+  maintainer cyanheads <casey@caseyjhand.com>
+  bin: clinicaltrialsgov-mcp-server -> dist/index.js
+  unpacked 2,236,856 B / 313 files
+  sole runtime dep: @cyanheads/mcp-ts-core ^0.13.29 (resolved 0.13.29)
+  weekly downloads 4,092 (2026-12-21..12-27, api.npmjs.org downloads/point/last-week)
+repo: cyanheads/clinicaltrialsgov-mcp-server (105 stars, 25 forks, 7 open issues, Apache-2.0,
+  pushed 2026-12-29T03:14:13Z, default main, has_issues true, SECURITY.md 404)
+  README documents MCP_TRANSPORT_TYPE (stdio default | http), MCP_HTTP_PORT 3010,
+  MCP_AUTH_MODE (none | jwt | oauth, default none); hosted instance https://clinicaltrials.caseyjhand.com/mcp
+  README env table does NOT list MCP_HTTP_HOST (default 127.0.0.1) or MCP_ALLOWED_ORIGINS; framework env schema does
+
+STATIC (node_modules/@cyanheads/mcp-ts-core/dist)
+  config/index.js L236  mcpHttpPort: z.coerce.number().int().min(0).max(65535).default(3010)
+  config/index.js L237  mcpHttpHost: z.string().default('127.0.0.1')
+  config/index.js L316  mcpAuthMode: z.preprocess(emptyStringAsUndefined, z.enum(['jwt','oauth','none']).default('none'))
+  config/index.js L302  mcpAllowedOrigins: z.array(z.string()).optional()
+  mcp-server/transports/http/httpTransport.js L286-373:
+    explicitOrigins = config.mcpAllowedOrigins if non-empty; wildcardExplicitlyAllowed = includes '*'
+    corsOrigin = (!explicitOrigins || wildcard) ? '*' : explicitOrigins
+    isAdmittedOrigin(o) = wildcard || (explicitOrigins ? explicitOrigins.includes(o) : LOOPBACK_ORIGIN_RE.test(o))
+    LOOPBACK_ORIGIN_RE = http(s)://localhost | 127.0.0.1 | [::1], optional port
+    Origin guard middleware on mcpHttpEndpointPath: if Origin present and !isAdmittedOrigin -> 403
+      {"error":"Invalid origin. DNS rebinding protection."}
+    no Host header validation (loopback bind is the boundary)
+
+DYNAMIC (probe script tmp/c296_probe.sh, raw output tmp/c296_probe_out.txt, 158 lines)
+  ss before: 19
+  stdio run (default transport):
+    rc 0; initialize -> protocolVersion 2025-06-18, serverInfo clinicaltrialsgov-mcp-server 2.13.1,
+      capabilities logging/resources/tools/prompts/extensions
+    tools/list -> 8 tools, all with annotations:
+      clinicaltrials_search_studies, clinicaltrials_get_study_record, clinicaltrials_get_study_document,
+      clinicaltrials_get_study_count, clinicaltrials_get_field_values, clinicaltrials_get_field_definitions,
+      clinicaltrials_get_study_results, clinicaltrials_find_eligible
+    stderr: transport stdio; graceful shutdown on STDIN_EOF
+
+  http run: HOME=/tmp/c296/home MCP_TRANSPORT_TYPE=http MCP_HTTP_PORT=7393 node dist/index.js
+    ss after: 20 -> LISTEN 127.0.0.1:7393 (node, pid 1267)
+    stderr warnings:
+      "MCP_ALLOWED_ORIGINS is not set — CORS is wildcard for CLI clients; browser Origin headers are restricted to loopback. Set MCP_ALLOWED_ORIGINS for production deployments accepting remote browser origins."
+      "Authentication is disabled ('none' mode)."
+      "Authentication is disabled; MCP endpoint is unprotected."
+      "HTTP transport listening at http://127.0.0.1:7393/mcp"
+    GET /healthz                          -> 200 {"status":"ok"} + access-control-allow-origin: * + vary: Origin
+    POST /mcp initialize Host: rebind.evil.example (no Origin)
+                                          -> 200 SSE, serverInfo clinicaltrialsgov-mcp-server 2.13.1
+    POST /mcp initialize Origin: http://rebind.evil.example
+                                          -> 403 {"error":"Invalid origin. DNS rebinding protection."}
+                                             (ACAO: * on the 403, vary: Origin)
+    POST /mcp initialize Origin: http://localhost:9999
+                                          -> 200 SSE, initialize result
+    OPTIONS /mcp Origin: http://rebind.evil.example
+                                          -> 204; allow-headers Content-Type,Authorization,Mcp-Session-Id,MCP-Protocol-Version;
+                                             allow-methods GET,POST,DELETE,OPTIONS; ACAO: *
+    OPTIONS /mcp Origin: http://localhost:9999
+                                          -> 204; allow-headers + Mcp-Method,Mcp-Name,Last-Event-ID; ACAO: *
+    POST /mcp tools/list (no Origin)      -> 200 SSE 140,010 B, 8 tools
+    GET /mcp                              -> 200 JSON status document 958 B
+    POST /mcp tools/call {"name":"search_studies"} -> 200 JSON-RPC -32602 "Tool search_studies not found"
+    SIGTERM -> ss final: 19
+    HOME and cwd: no files written

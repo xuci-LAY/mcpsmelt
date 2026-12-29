@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1023,
-  "servers": 1022,
+  "total_rows": 1024,
+  "servers": 1023,
   "counts": {
-   "clean": 562,
+   "clean": 563,
    "findings": 47,
    "findings_medium": 23,
    "findings_low": 24,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50676252,
-  "weekly_downloads_median": 2822,
+  "weekly_downloads_sum_of_listed_rows": 50680344,
+  "weekly_downloads_median": 2825.0,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10249,6 +10249,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*0.19.0: OpenPencil design editor MCP server (npm; MIT; repo `open-pencil/open-pencil`, 11,708 stars, mono-repo `packages/mcp`, pushed 2026-12-28; published 2026-12-24, 51 versions; tarball 195,922 B, sha256 dcd6c6aa...; ships `dist/` + `src/`; bins `mcp`/`openpencil-mcp` stdio, `openpencil-mcp-http` Streamable HTTP; deps @modelcontextprotocol/server ^2.0.0, hono ^5.0.2, @hono/node-server ^2.1.11, ws ^8.23.1). HTTP binary binds loopback only (`127.0.0.1`, default 7600, `PORT=0` disables TCP; probed `ss` `LISTEN 127.0.0.1:7391` and `LISTEN 127.0.0.1:7600`); auth token auto-generated `randomBytes(16)` 32-hex when `OPENPENCIL_MCP_AUTH_TOKEN` unset (discovery mcp.json mode 600), derived clientToken 64-hex scoped to `mcp` only; sha256+timingSafeEqual compare; unauthenticated or wrong token -> 401 `invalid_token` + `WWW-Authenticate` on `/mcp`, `/rpc`, `/files`, `GET /mcp`; client token on `/rpc` -> 403 `insufficient_scope`; `Host: evil.example` + `Origin: http://evil.example` does not bypass auth and gets no ACAO; hono cors allowlist defaults to Tauri webview origins (`tauri://localhost` etc.) so foreign Origin gets no `Access-Control-Allow-Origin` while `tauri://localhost` is echoed; `tools/list` 129 tools (all annotated, no eval; eval needs `OPENPENCIL_MCP_EVAL=1`); `x-mcp-token` header works as documented; WS upgrade 101 then first frame `{\"type\":\"register\",\"token\":null}` (no token leak) and unauthenticated rpc frames get a close frame; `/health` public returns status/version/authRequired only (tools list only with mcp scope); `OPENPENCIL_MCP_AUTH_TOKEN=\"\"` disables auth (warns on TCP) and `OPENPENCIL_MCP_TOKENLESS_CLIENTS=1` are explicit docs opt-ins default off; app-attached tool execution not tested — see `findings/open-pencil-mcp.transport.txt`*"
+  },
+  {
+   "server": "clinicaltrialsgov-mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 4092,
+   "tools": 8,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*2.13.1: ClinicalTrials.gov search MCP server (npm; Apache-2.0; repo `cyanheads/clinicaltrialsgov-mcp-server`, 105 stars, 25 forks, 7 open issues, pushed 2026-12-29, no SECURITY.md; published 2026-12-29, 120 versions; tarball 594,614 B, sha256 `8e7956f6…`, 313 files; sole dep `@cyanheads/mcp-ts-core ^0.13.29`; bin `clinicaltrialsgov-mcp-server`). Default stdio: 0 listeners, 8 read-only tools all annotated (search_studies/get_study_record/get_study_document/get_study_count/get_field_values/get_field_definitions/get_study_results/find_eligible), no API key. Opt-in `MCP_TRANSPORT_TYPE=http`: binds `127.0.0.1:3010` (framework `MCP_HTTP_HOST=127.0.0.1`, `MCP_AUTH_MODE=none`), stderr warns CORS is wildcard for CLI clients but browser Origins are restricted to loopback; `Origin: http://rebind.evil.example` → 403 `Invalid origin. DNS rebinding protection.` before the handler, `Origin: http://localhost:9999` → 200, no Origin → 200 (no Host header check); `GET /healthz` 200, `tools/list` 8 tools; not tested: jwt/oauth, `MCP_ALLOWED_ORIGINS` overrides, non-loopback host, live ClinicalTrials.gov tool call, hosted instance — see `findings/clinicaltrialsgov-mcp-server.transport.txt`*"
   }
  ]
 }
