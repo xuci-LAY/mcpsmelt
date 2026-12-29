@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1028,
-  "servers": 1027,
+  "total_rows": 1029,
+  "servers": 1028,
   "counts": {
-   "clean": 565,
+   "clean": 566,
    "findings": 49,
    "findings_medium": 23,
    "findings_low": 26,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50694748,
-  "weekly_downloads_median": 2825.0,
+  "weekly_downloads_sum_of_listed_rows": 50695076,
+  "weekly_downloads_median": 2822,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10299,6 +10299,16 @@
    "severity": "low",
    "verdict_raw": "**finding (low)**",
    "note": "*0.6.8: Swedish PII redaction MCP server + local LLM proxy (npm; MIT; 30 versions, created 2026-11-26, published 2026-12-26; tarball 1,021,694 B, sha256 2a692043…, 4,125,781 B unpacked, 48 files; deps @huggingface/transformers, tesseract.js, pdfjs-dist, maskera; maintainer joel.hagvall1; repo `joelhagvall/maskera` packages/mcp, 3 stars, 12 open issues, pushed 2026-12-27, SECURITY.md = private advisories only; bin `maskera-mcp -> dist/cli.js`). `maskera-mcp proxy` serves LLM proxy routes + `/mcp` Streamable HTTP + `/_maskera` inspector on one loopback port: default `127.0.0.1:8787`, `--host 0.0.0.0` refused (rc 1, no allow-non-loopback flag); `/mcp`, `/_maskera*` and `/healthz` require loopback Host (foreign host / wrong port -> 403) + same-origin Origin/Sec-Fetch-Site (foreign, `null`, `localhost` mismatch -> 403), no CORS headers, 10 tools all annotated; but every other path (`/v1/messages` etc.) is forwarded with no Host/Origin/Sec-Fetch-Site/Content-Type check: foreign Origin -> 200, `Host: rebind.evil.example:7391` + matching Origin -> 200, `text/plain` cross-site POST -> 200; under DNS rebinding the response is readable and placeholder restore returned vaulted originals (`[PERSONNUMMER_1]` -> `811228-9874`, `[EPOST_1]` -> `anna@example.se`) for the default `proxy` session (no auth header). Private disclosure only (SECURITY.md); mail draft to maintainer, not sent — see `findings/maskera-mcp.transport.txt`*"
+  },
+  {
+   "server": "keycloak-model-context-protocol",
+   "ecosystem": "npm",
+   "weekly_downloads": 328,
+   "tools": 16,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*1.1.0: Keycloak administration MCP server (npm; MIT; 7 versions, created 2025-01-06, published 2026-10-26; tarball 59,664 B, sha256 451e448f…, 291,454 B unpacked, 61 files; deps zod ^4.6.7, @modelcontextprotocol/server ^2.4.0, @keycloak/keycloak-admin-client ^26.8.1; maintainer christophenglisch; repo `ChristophEnglisch/keycloak-model-context-protocol`, 49 stars, 10 forks, 3 open issues, pushed 2026-10-26, SECURITY.md present; engines node >=22; bin `keycloak-model-context-protocol -> dist/index.js`). **Stdio only**: `dist/index.js` imports only `serveStdio` from `@modelcontextprotocol/server/stdio`; no HTTP/SSE/Streamable HTTP code, no `--port`/`--transport` flag; 0 listening sockets and 0 socket fds per stdio session; missing `KEYCLOAK_URL` or credentials → `ConfigError` rc 1; remote plain-`http://` `KEYCLOAK_URL` starts with a WARN that token and credentials travel unencrypted, log words masked with `***`; 16 tools by default (core/groups/roles), 24 with `KEYCLOAK_MCP_TOOLSETS=all`, all annotated (all: 14 readOnlyHint, 10 destructiveHint), `KEYCLOAK_MCP_READ_ONLY=true` leaves only the 14 read-only tools; 4 prompts, 1 resource + 2 templates; `user_delete` on `master` blocked before any upstream call (`Write operations in the 'master' realm are disabled…`); unreachable Keycloak → `isError: true` `Cannot reach Keycloak at …`, session stays alive — see `findings/keycloak-model-context-protocol.transport.txt`*"
   }
  ]
 }

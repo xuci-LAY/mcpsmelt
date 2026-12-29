@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 118,
+ "audited_servers": 119,
  "by_ledger_verdict": {
   "finding": 29,
   "by_design": 12,
-  "clean": 68,
+  "clean": 69,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1508,6 +1508,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 377
+  },
+  {
+   "server": "keycloak-model-context-protocol",
+   "ecosystem": "npm",
+   "version": "1.1.0",
+   "listen": "none — stdio only (`serveStdio` from `@modelcontextprotocol/server/stdio`; no `listen(`, no HTTP/SSE/Streamable HTTP code, no `--port`/`--transport` flag); `ss -ltnpH` by pid and `/proc/<pid>/fd` socket fds: 0 in all three stdio sessions",
+   "auth": "n/a (stdio child process of the MCP client); Keycloak credentials from env only (`KEYCLOAK_CLIENT_ID`/`KEYCLOAK_CLIENT_SECRET` or `KEYCLOAK_USERNAME`/`KEYCLOAK_PASSWORD`, deprecated `KEYCLOAK_ADMIN*` warn); missing `KEYCLOAK_URL` or credentials → `ConfigError` rc 1; remote plain-`http://` `KEYCLOAK_URL` starts with a WARN that token and credentials travel unencrypted; log words masked with `***`",
+   "host_origin_guard": "n/a (no inbound listener); write guard: `user_delete` on `master` → `Write operations in the 'master' realm are disabled. Set KEYCLOAK_MCP_ALLOW_MASTER_WRITE=true to allow them.` before any upstream call; `KEYCLOAK_MCP_READ_ONLY=true` registers only the 14 read-only tools; confirmation default `KEYCLOAK_MCP_REQUIRE_CONFIRMATION=true` (preview then `confirm: true`, code `requireConfirmation` in `dist/guards.js` L44-51)",
+   "cors": "n/a (no HTTP server)",
+   "note": "clean (probed): Keycloak administration MCP server (npm; MIT; 7 versions; repo ChristophEnglisch/keycloak-model-context-protocol, 49 stars, 3 open issues, SECURITY.md present; tarball 59,664 B; deps zod, @modelcontextprotocol/server, @keycloak/keycloak-admin-client). 16 tools by default (core/groups/roles), 24 with `KEYCLOAK_MCP_TOOLSETS=all`, all annotated (all: 14 readOnlyHint, 10 destructiveHint); 4 prompts, 1 resource + 2 templates; unreachable Keycloak → `isError: true`, session stays alive. Outbound only (Keycloak token endpoint + Admin REST API)",
+   "evidence": "findings/keycloak-model-context-protocol.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 328
   },
   {
    "server": "@modelcontextprotocol/server-memory",

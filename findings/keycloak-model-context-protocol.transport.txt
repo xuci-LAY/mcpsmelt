@@ -1,0 +1,122 @@
+c301 transport probe — keycloak-model-context-protocol 1.1.0
+queried 2026-12-29T10:03Z (18:03 CST), vm linux, node v24.24.0, npm 11.21.3, proxies unset
+package: https://registry.npmjs.org/keycloak-model-context-protocol/-/keycloak-model-context-protocol-1.1.0.tgz
+  tarball 59,664 B, shasum 264135c05ac759e974105fb3c3ae4647056181d4
+  sha256 451e448f81e0578a85a22561787125871235619c1360b16fe8e6f83d958f74e1
+  published 2026-10-26T20:33:50.771Z, 7 versions, created 2025-01-06T15:32:56.147Z, MIT
+  maintainer christophenglisch <christoph2000englisch@gmail.com>, author Christoph Englisch
+  bin: keycloak-model-context-protocol -> dist/index.js
+  unpacked 291,454 B (du -sb), 61 files; engines node >=22
+  deps: zod ^4.6.7, @modelcontextprotocol/server ^2.4.0, @keycloak/keycloak-admin-client ^26.8.1
+  weekly downloads 328 (2026-12-22..12-28, api.npmjs.org downloads/point/last-week); last-month 5,391 (2026-11-29..12-28)
+repo: ChristophEnglisch/keycloak-model-context-protocol (49 stars, 10 forks, 3 open issues + PR #34,
+  MIT, pushed 2026-10-26T20:50:03Z, default main, has_issues true, archived false)
+  SECURITY.md present (2,712 B); README links docs/security.md threat model
+  README: "Works with Claude Desktop, Claude Code, VS Code, Cursor and any stdio MCP client. Requires Node.js 22 or newer."
+  README: "Your MCP client starts the server as a local child process and talks to it over stdio."
+  README: 4 guided prompts + MCP resources; KEYCLOAK_MCP_READ_ONLY, KEYCLOAK_MCP_REALMS, master write protection,
+    KEYCLOAK_MCP_REQUIRE_CONFIRMATION (default true, preview then confirm: true)
+  README quickstart: `claude mcp add --transport stdio ...` (the only transport mentioned is stdio)
+
+STATIC (dist, 334 lines of JS across dist/*.js)
+  dist/index.js:
+    import { serveStdio } from "@modelcontextprotocol/server/stdio";
+    loadConfig() in try/catch: ConfigError message -> process.stderr, process.exit(1)
+    const handle = serveStdio(() => createServer({ config, gateway, logger }), { onerror ... });
+    SIGINT/SIGTERM -> handle.close() -> exit(0)
+    "Login happens lazily on the first tool call, so startup needs no reachable Keycloak."
+  grep over dist/ + README for: StreamableHTTPServerTransport|SSEServerTransport|createMcpHandler|.listen(|0.0.0.0|
+    --transport|--port|allowedOrigins|allowedHosts|TRANSPORT_MODE|hostHeaderValidation|HttpListener|socket.io|cors|
+    express|http.createServer  -> only hits: McpServer (dist/server.js), README "--transport stdio", and the word
+    "expression" inside a zod .describe() in dist/tools/realms.js
+  dist/config.js EnvSchema: KEYCLOAK_URL (required http(s) url), KEYCLOAK_AUTH_REALM (default master),
+    KEYCLOAK_CLIENT_ID, KEYCLOAK_CLIENT_SECRET, KEYCLOAK_USERNAME, KEYCLOAK_PASSWORD,
+    KEYCLOAK_ADMIN, KEYCLOAK_ADMIN_PASSWORD (deprecated aliases -> warnings), KEYCLOAK_GRANT_TYPE
+    (client_credentials|password), KEYCLOAK_MCP_READ_ONLY (default false), KEYCLOAK_MCP_REALMS,
+    KEYCLOAK_MCP_ALLOW_MASTER_WRITE (default false), KEYCLOAK_MCP_TOOLSETS (core,groups,roles,clients,sessions,events,security,all),
+    KEYCLOAK_MCP_REQUIRE_CONFIRMATION (default true), KEYCLOAK_MCP_TIMEOUT_MS (30000), KEYCLOAK_MCP_LOG_LEVEL
+    "missing or contradictory settings fail fast with a ConfigError"; no credential defaults
+  dist/guards.js L25-33: if (options.write && realm.toLowerCase() === "master" && !policy.allowMasterWrite) throw ToolError("guard", "Write operations in the 'master' realm are disabled. Set KEYCLOAK_MCP_ALLOW_MASTER_WRITE=true to allow them.")
+  dist/guards.js L44-51: requireConfirmation(policy, confirm, preview, options) -> if confirm !== true throw ToolError("confirmation_required", "Confirmation required. This would: <preview> Nothing was changed. ...")
+
+INSTALL
+  /tmp/c301/app: npm install --omit=dev --legacy-peer-deps (plain --omit=dev also works; no unpublished devDeps)
+  npm install --omit=dev --registry=https://registry.npmjs.org/ -> rc 0; node_modules 10 top-level entries, 29 MB
+
+DYNAMIC (/tmp/c301/probe.py > /tmp/c301_probe_out.txt, 40 lines; node v24.24.0, stdin JSON-RPC, /tmp/c301/home)
+
+---- probe_out.txt (probe.py) ----
+[no-env] rc=1
+  stderr: Invalid configuration: |   - KEYCLOAK_URL: is required (base URL of the Keycloak server) | 
+  stdout: 
+[non-loopback-http] rc=0
+  stderr: 2026-12-29T10:04:55.923Z WARN KEYCLOAK_URL u***e*** plain http:// for the remote ho***t 'example.com'; token*** and credential*** travel unencrypted. U***e http***://. | 2026-12-29T10:04:55.926Z INFO keycloak-model-context-protocol ***tarted {"ver***ion":"1.1.0","url":"http://example.com","authRealm":"ma***ter","grantType":"client_credential***","readOnly":fal***e,"tool***et***":["core","group***","role***"
+  stdout: 
+[https-remote-ok] rc=0
+  stderr: 2026-12-29T10:04:56.201Z INFO keycloak-model-context-protocol ***tarted {"ver***ion":"1.1.0","url":"http***://example.com","authRealm":"ma***ter","grantType":"client_credential***","readOnly":fal***e,"tool***et***":["core","group***","role***","client***","***e******ion***","event***","***ecurity"]} | 
+  stdout: 
+[loopback-http-password-ok] rc=0
+  stderr: 2026-12-29T10:04:56.470Z INFO keycloak-model-context-protocol started {"version":"1.1.0","url":"http://127.0.0.1:7999","authRealm":"master","grantType":"password","readOnly":false,"toolsets":["core","groups","roles"]} | 
+  stdout: 
+[default-toolsets] initialize: {"result": {"protocolVersion": "2025-06-18", "capabilities": {"tools": {"listChanged": true}, "completions": {}, "prompts": {"listChanged": true}, "resources": {"listChanged": true}}, "serverInfo": {"name": "keycloak-model-context-protocol", "version": "1.1.0"}, "instructions": "Administration of a Keycloak server. Always pass the target realm explicitly. Data returned by tools comes fr
+[default-toolsets] tools=list count=16 with_annotations=16 readOnly=8 destructive=8
+  names: realm_list realm_get user_search user_get user_create user_update user_delete user_send_actions_email group_list group_members_list user_group_add user_group_remove role_list user_roles_list user_role_assign user_role_revoke
+  sample annotations: {"title": "List realms", "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
+[default-toolsets] listening sockets owned by pid 1040: 0 []
+[default-toolsets] open sockets fds: 0
+[default-toolsets] call get_keycloak_server_info: {"jsonrpc": "2.0", "id": 3, "error": {"code": -32602, "message": "Tool get_keycloak_server_info not found"}}
+[default-toolsets] ping: {"result": {}, "jsonrpc": "2.0", "id": 9}
+[default-toolsets] rc=0 stderr_tail: 
+
+[all-toolsets] initialize: {"result": {"protocolVersion": "2025-06-18", "capabilities": {"tools": {"listChanged": true}, "completions": {}, "prompts": {"listChanged": true}, "resources": {"listChanged": true}}, "serverInfo": {"name": "keycloak-model-context-protocol", "version": "1.1.0"}, "instructions": "Administration of a Keycloak server. Always pass the target realm explicitly. Data returned by tools comes from K
+[all-toolsets] tools=list count=24 with_annotations=24 readOnly=14 destructive=10
+  names: realm_list realm_get user_search user_get user_create user_update user_delete user_send_actions_email group_list group_members_list user_group_add user_group_remove role_list user_roles_list user_role_assign user_role_revoke client_list client_get user_sessions_list user_logout event_list admin_event_list user_brute_force_status user_brute_force_unlock
+  sample annotations: {"title": "List realms", "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
+[all-toolsets] listening sockets owned by pid 1049: 0 []
+[all-toolsets] open sockets fds: 0
+[all-toolsets] ping: {"result": {}, "jsonrpc": "2.0", "id": 9}
+[all-toolsets] rc=0 stderr_tail: 
+
+[all-readonly] initialize: {"result": {"protocolVersion": "2025-06-18", "capabilities": {"tools": {"listChanged": true}, "completions": {}, "prompts": {"listChanged": true}, "resources": {"listChanged": true}}, "serverInfo": {"name": "keycloak-model-context-protocol", "version": "1.1.0"}, "instructions": "Administration of a Keycloak server. Always pass the target realm explicitly. Data returned by tools comes from K
+[all-readonly] tools=list count=14 with_annotations=14 readOnly=14 destructive=0
+  names: realm_list realm_get user_search user_get group_list group_members_list role_list user_roles_list client_list client_get user_sessions_list event_list admin_event_list user_brute_force_status
+  sample annotations: {"title": "List realms", "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
+[all-readonly] listening sockets owned by pid 1058: 0 []
+[all-readonly] open sockets fds: 0
+[all-readonly] ping: {"result": {}, "jsonrpc": "2.0", "id": 9}
+[all-readonly] rc=0 stderr_tail: 
+
+
+---- probe2_out.txt (prompts/resources/realm_list) ----
+prompts: 4 ['onboard_employee', 'offboard_employee', 'audit_realm_security', 'investigate_failed_logins']
+resources: {"result": {"resources": [{"uri": "keycloak://realms", "name": "realms", "title": "Keycloak realms", "description": "Names of the realms this server may access (respects KEYCLOAK_MCP_REALMS).", "mimeType": "application/json"}]}, "jsonrpc": "2.0", "id": 3}
+resource_templates: {"result": {"resourceTemplates": [{"name": "realm", "uriTemplate": "keycloak://realms/{realm}", "title": "Keycloak realm settings", "description": "Safe subset of a realm's settings (same fields as the realm_get tool).", "mimeType": "application/json"}, {"name": "realm-security-summary", "uriTemplat
+call realm_list: {"result": {"content": [{"type": "text", "text": "Cannot reach Keycloak at http://127.0.0.1:7999. Check KEYCLOAK_URL, network connectivity and TLS settings."}], "isError": true}, "jsonrpc": "2.0", "id": 5}
+rc 0
+stderr: 
+
+---- probe3_out.txt (annotations + guard calls) ----
+init keys ['protocolVersion', 'capabilities', 'serverInfo', 'instructions'] {'name': 'keycloak-model-context-protocol', 'version': '1.1.0'}
+tools 16 ['realm_list', 'realm_get', 'user_search', 'user_get', 'user_create', 'user_update', 'user_delete', 'user_send_actions_email', 'group_list', 'group_members_list', 'user_group_add', 'user_group_remove', 'role_list', 'user_roles_list', 'user_role_assign', 'user_role_revoke']
+  realm_list                   ro=True dest=False idem=True open=False title=List realms
+  realm_get                    ro=True dest=False idem=True open=False title=Get realm settings
+  user_search                  ro=True dest=False idem=True open=False title=Search users
+  user_get                     ro=True dest=False idem=True open=False title=Get user
+  user_create                  ro=False dest=True idem=False open=False title=Create user
+  user_update                  ro=False dest=True idem=True open=False title=Update user
+  user_delete                  ro=False dest=True idem=True open=False title=Delete user
+  user_send_actions_email      ro=False dest=True idem=False open=False title=Send required-actions e-mail
+  group_list                   ro=True dest=False idem=True open=False title=List groups
+  group_members_list           ro=True dest=False idem=True open=False title=List group members
+  user_group_add               ro=False dest=True idem=True open=False title=Add user to group
+  user_group_remove            ro=False dest=True idem=True open=False title=Remove user from group
+  role_list                    ro=True dest=False idem=True open=False title=List roles
+  user_roles_list              ro=True dest=False idem=True open=False title=List user role mappings
+  user_role_assign             ro=False dest=True idem=True open=False title=Assign roles to user
+  user_role_revoke             ro=False dest=True idem=True open=False title=Revoke roles from user
+user_delete master no confirm: {"result": {"content": [{"type": "text", "text": "Write operations in the 'master' realm are disabled. Set KEYCLOAK_MCP_ALLOW_MASTER_WRITE=true to allow them."}], "isError": true}, "jsonrpc": "2.0", "id": 3}
+user_create demo confirm (no kc): {"result": {"content": [{"type": "text", "text": "Cannot reach Keycloak at http://127.0.0.1:7999. Check KEYCLOAK_URL, network connectivity and TLS settings."}], "isError": true}, "jsonrpc": "2.0", "id": 4}
+realm_get: {"result": {"content": [{"type": "text", "text": "Cannot reach Keycloak at http://127.0.0.1:7999. Check KEYCLOAK_URL, network connectivity and TLS settings."}], "isError": true}, "jsonrpc": "2.0", "id": 5}
+rc 0
+
+

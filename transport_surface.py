@@ -806,6 +806,13 @@ R = [
          cors="no CORS headers on any response (no `Access-Control-Allow-Origin`; `OPTIONS /mcp` foreign Origin -> 403, loopback Origin -> 405); `OPTIONS /v1/messages` is forwarded to the upstream",
          note="finding (low): Swedish PII redaction MCP server + loopback LLM proxy (npm; MIT; 30 versions; repo joelhagvall/maskera packages/mcp, 3 stars, 12 open issues, SECURITY.md private-only; tarball 1,021,694 B; rules-only mode, mock upstream). MCP endpoint and inspector are well guarded; the shared-port `/v1` proxy route skips the same checks, so a rebound page can drive it and pull vaulted placeholders back through restore for the default session. Private disclosure only (mail draft to maintainer, not sent)",
          evidence="findings/maskera-mcp.transport.txt"),
+    dict(server="keycloak-model-context-protocol", ecosystem="npm", version="1.1.0",
+         listen="none — stdio only (`serveStdio` from `@modelcontextprotocol/server/stdio`; no `listen(`, no HTTP/SSE/Streamable HTTP code, no `--port`/`--transport` flag); `ss -ltnpH` by pid and `/proc/<pid>/fd` socket fds: 0 in all three stdio sessions",
+         auth="n/a (stdio child process of the MCP client); Keycloak credentials from env only (`KEYCLOAK_CLIENT_ID`/`KEYCLOAK_CLIENT_SECRET` or `KEYCLOAK_USERNAME`/`KEYCLOAK_PASSWORD`, deprecated `KEYCLOAK_ADMIN*` warn); missing `KEYCLOAK_URL` or credentials → `ConfigError` rc 1; remote plain-`http://` `KEYCLOAK_URL` starts with a WARN that token and credentials travel unencrypted; log words masked with `***`",
+         host_origin_guard="n/a (no inbound listener); write guard: `user_delete` on `master` → `Write operations in the 'master' realm are disabled. Set KEYCLOAK_MCP_ALLOW_MASTER_WRITE=true to allow them.` before any upstream call; `KEYCLOAK_MCP_READ_ONLY=true` registers only the 14 read-only tools; confirmation default `KEYCLOAK_MCP_REQUIRE_CONFIRMATION=true` (preview then `confirm: true`, code `requireConfirmation` in `dist/guards.js` L44-51)",
+         cors="n/a (no HTTP server)",
+         note="clean (probed): Keycloak administration MCP server (npm; MIT; 7 versions; repo ChristophEnglisch/keycloak-model-context-protocol, 49 stars, 3 open issues, SECURITY.md present; tarball 59,664 B; deps zod, @modelcontextprotocol/server, @keycloak/keycloak-admin-client). 16 tools by default (core/groups/roles), 24 with `KEYCLOAK_MCP_TOOLSETS=all`, all annotated (all: 14 readOnlyHint, 10 destructiveHint); 4 prompts, 1 resource + 2 templates; unreachable Keycloak → `isError: true`, session stays alive. Outbound only (Keycloak token endpoint + Admin REST API)",
+         evidence="findings/keycloak-model-context-protocol.transport.txt"),
 ]
 
 
