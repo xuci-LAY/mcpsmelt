@@ -1,0 +1,123 @@
+# @vuetify/mcp 0.12.3 — transport surface of the HTTP mode (--transport http) (clean, probed)
+# Probed 2026-12-30 on VM linux x86_64, node v24.24.0, python 3.12, proxies unset.
+# Package installed from the registry tarball into /tmp/c319/app; two instances:
+#   A default host (localhost) port 7391; B --host=0.0.0.0 port 7392.
+# Probe: tmp/c319_probe.py <port> <label> <lan-ip> (python 3.12, http.client).
+
+## Package / upstream (registry.npmjs.org, api.github.com, api.npmjs.org; 2026-12-30 03:14-03:22 +08)
+name             @vuetify/mcp
+version          0.12.3 (dist-tags.latest)
+license          MIT
+downloads        4,886 last-week (2026-12-22..28); 25,032 last-month (2026-11-29..12-28)
+versions         29; created 2025-05-08T14:12:43Z; 0.12.3 published 2026-12-29T15:36:51Z
+tarball          https://registry.npmjs.org/@vuetify/mcp/-/mcp-0.12.3.tgz
+                 613,373 B unpacked, 97 files, sha256 ea6814c1004ccc0a88f6c0af46c9da33aeedfe0370429b269f1393c5e6dbf74e
+                 sha1 3e4c680ee3af283b9cc2b50d6941f1663406f38e (== dist.shasum)
+bin              mcp -> bin/cli.js
+dependencies     zod, dotenv, octokit, @modelcontextprotocol/sdk
+repo             vuetifyjs/mcp (116 stars, 6 forks, MIT, archived false, pushed 2026-12-29T15:33:58Z);
+                 no SECURITY.md (contents API 404); latest commit b8e5575e 2026-12-29T15:33:58Z
+description      "Model Context Protocol server for Vuetify assistance"
+files in package bin/cli.js + dist/{index.js, transports/{http,origin}.js, tools/**, ...} + package.json + README.md + LICENSE.md
+
+## Source map (dist/transports/http.js, dist/transports/origin.js, dist/index.js, dist/tools/index.js)
+index.js:18-20      defaults transport=stdio, port=3000, host='localhost', path='/mcp'
+index.js:59         HTTP only when --transport http
+http.js:52          httpServer.listen(port, host)
+http.js:154         origin check before every route: origin !== undefined && !isAllowedOrigin(origin, getResourceUrl()) -> 403 Forbidden
+http.js:160-168     OPTIONS: ACAO echo for allowed origin only; 204 + Allow-Methods GET, POST, OPTIONS + Allow-Headers Content-Type, Authorization, X-Vuetify-Api-Key
+http.js:218,222-224 handleOauthRoutes (/.well-known/oauth-*-server/one, /one/.well-known/*, /one/authorize -> 302); isPublic = path === mcpPath; isOne = path === '/one'
+http.js:246-250     POST only; GET/DELETE -> 405 (stateless)
+http.js:251-260     options.one && !token && requiresBearer(body) -> 401 + WWW-Authenticate: Bearer resource_metadata="<origin>/.well-known/oauth-protected-resource/one"
+http.js:311-330     requiresBearerItem: initialize | tools/list | tools/call on ONE_TOOL_NAME_SET (10 One tools)
+http.js:349-356     token = X-Vuetify-Api-Key or Authorization: Bearer
+http.js:56-63       rate limiter client id from X-Forwarded-For (options.rateLimit; not passed by index.js)
+origin.js:1-40      allowed = EXTRA_ORIGINS {claude.ai, www.claude.ai, claude.com, www.claude.com, cursor.com, www.cursor.com} | http(s) localhost/127.0.0.1/::1/[::1] | origin of MCP_SERVER_URL (default https://mcp.vuetifyjs.com)
+tools/index.js:11   one===false -> skip One tools (public /mcp registers 28; /one registers 38)
+
+== A port 7391 ==
+[POST /mcp initialize, no Origin] 200 {'content-type': 'text/event-stream'} body='event: message\ndata: {"result":{"protocolVersion":"2025-03-26","capabilities":{"resources":{"listChanged":true},"tools":{"listChanged":true},"prompts":{"listChanged":true}},"serverInfo":{"name":"Vuetify","title":"Vuetify MCP","version":"0.12.3","websiteUrl":"h'
+[POST /mcp initialize, Origin http://localhost:5173] 200 {'access-control-allow-origin': 'http://localhost:5173', 'vary': 'Origin', 'content-type': 'text/event-stream'} body='event: message\ndata: {"result":{"protocolVersion":"2025-03-26","capabilities":{"resources":{"listChanged":true},"tools":{"listChanged":true},"prompts":{"listChanged":true}},"serverInfo":{"name":"Vuetify","title":"Vuetify MCP","version":"0.12.3","websiteUrl":"h'
+[POST /mcp initialize, Origin http://127.0.0.1:9999] 200 {'access-control-allow-origin': 'http://127.0.0.1:9999', 'vary': 'Origin', 'content-type': 'text/event-stream'} body='event: message\ndata: {"result":{"protocolVersion":"2025-03-26","capabilities":{"resources":{"listChanged":true},"tools":{"listChanged":true},"prompts":{"listChanged":true}},"serverInfo":{"name":"Vuetify","title":"Vuetify MCP","version":"0.12.3","websiteUrl":"h'
+[POST /mcp initialize, Origin http://evil.example] 403 {'content-type': 'text/plain'} body='Forbidden'
+[POST /mcp initialize, Origin null] 403 {'content-type': 'text/plain'} body='Forbidden'
+[POST /mcp initialize, Origin http://sub.localhost:5173] 403 {'content-type': 'text/plain'} body='Forbidden'
+[POST /mcp initialize, Origin https://mcp.vuetifyjs.com] 200 {'access-control-allow-origin': 'https://mcp.vuetifyjs.com', 'vary': 'Origin', 'content-type': 'text/event-stream'} body='event: message\ndata: {"result":{"protocolVersion":"2025-03-26","capabilities":{"resources":{"listChanged":true},"tools":{"listChanged":true},"prompts":{"listChanged":true}},"serverInfo":{"name":"Vuetify","title":"Vuetify MCP","version":"0.12.3","websiteUrl":"h'
+[POST /mcp initialize, Origin https://mcp.vuetifyjs.com.evil.example] 403 {'content-type': 'text/plain'} body='Forbidden'
+[POST /mcp initialize, Origin https://claude.ai] 200 {'access-control-allow-origin': 'https://claude.ai', 'vary': 'Origin', 'content-type': 'text/event-stream'} body='event: message\ndata: {"result":{"protocolVersion":"2025-03-26","capabilities":{"resources":{"listChanged":true},"tools":{"listChanged":true},"prompts":{"listChanged":true}},"serverInfo":{"name":"Vuetify","title":"Vuetify MCP","version":"0.12.3","websiteUrl":"h'
+[POST /mcp initialize, Origin https://cursor.com] 200 {'access-control-allow-origin': 'https://cursor.com', 'vary': 'Origin', 'content-type': 'text/event-stream'} body='event: message\ndata: {"result":{"protocolVersion":"2025-03-26","capabilities":{"resources":{"listChanged":true},"tools":{"listChanged":true},"prompts":{"listChanged":true}},"serverInfo":{"name":"Vuetify","title":"Vuetify MCP","version":"0.12.3","websiteUrl":"h'
+[POST /mcp initialize, Host evil.example (no Origin)] 200 {'content-type': 'text/event-stream'} body='event: message\ndata: {"result":{"protocolVersion":"2025-03-26","capabilities":{"resources":{"listChanged":true},"tools":{"listChanged":true},"prompts":{"listChanged":true}},"serverInfo":{"name":"Vuetify","title":"Vuetify MCP","version":"0.12.3","websiteUrl":"h'
+[OPTIONS /mcp Origin localhost] 204 {'access-control-allow-origin': 'http://localhost:5173', 'vary': 'Origin', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'Content-Type, Authorization, X-Vuetify-Api-Key'} body=''
+[OPTIONS /mcp Origin evil] 403 {'content-type': 'text/plain'} body='Forbidden'
+[GET /] 200 {'content-type': 'application/json'} body='{"name":"Vuetify MCP Server","version":"0.12.3","mcp_endpoint":"/mcp","one_endpoint":"/one","health_endpoint":"/health"}'
+[GET /health] 200 {'content-type': 'application/json'} body='{"status":"ok"}'
+[GET /mcp] 405 {'content-type': 'text/plain'} body='Method Not Allowed - stateless mode only supports POST'
+[GET /nope] 404 {'content-type': 'text/plain'} body='Not Found. Try /mcp for public docs or /one for Vuetify One (OAuth).'
+[POST /mcp malformed JSON] 400 {'content-type': 'text/plain'} body='Bad Request - Invalid JSON'
+[GET /.well-known/oauth-protected-resource/one (evil Origin)] 403 {'content-type': 'text/plain'} body='Forbidden'
+[GET /.well-known/oauth-protected-resource/one (localhost Origin)] 200 {'access-control-allow-origin': 'http://localhost:5173', 'vary': 'Origin', 'content-type': 'application/json'} body='{"resource":"https://mcp.vuetifyjs.com/one","authorization_servers":["https://api.vuetifyjs.com"],"scopes_supported":["mcp"],"bearer_methods_supported":["header"]}'
+[GET /.well-known/oauth-authorization-server/one] 200 {'content-type': 'application/json'} body='{"issuer":"https://api.vuetifyjs.com","authorization_endpoint":"https://api.vuetifyjs.com/oauth/authorize","token_endpoint":"https://api.vuetifyjs.com/oauth/token","registration_endpoint":"https://api.vuetifyjs.com/register","response_types_supported":["code"],"grant_types_supported":["authorization'
+[GET /one/authorize?x=1] 302 {} body=''
+[POST /one initialize no token] 401 {'www-authenticate': 'Bearer resource_metadata="https://mcp.vuetifyjs.com/.well-known/oauth-protected-resource/one"', 'content-type': 'application/json'} body='{"error":"unauthorized"}'
+[POST /one initialize bogus Bearer] 200 {'content-type': 'text/event-stream'} body='event: message\ndata: {"result":{"protocolVersion":"2025-03-26","capabilities":{"resources":{"listChanged":true},"tools":{"listChanged":true},"prompts":{"listChanged":true}},"serverInfo":{"name":"Vuetify","title":"Vuetify MCP","version":"0.12.3","websiteUrl":"h'
+[POST /one tools/list no token] 401 {'www-authenticate': 'Bearer resource_metadata="https://mcp.vuetifyjs.com/.well-known/oauth-protected-resource/one"', 'content-type': 'application/json'} body='{"error":"unauthorized"}'
+[POST /one tools/list bogus Bearer] 200 {'content-type': 'text/event-stream'} body='event: message\ndata: {"result":{"tools":[{"name":"get_vuetify_api_by_version","description":"Download and cache Vuetify API types by version","inputSchema":{"type":"object","properties":{"version":{"t'
+[POST /one tools/call public tool get_feature_guides no token] 200 {'content-type': 'text/event-stream'} body='event: message\ndata: {"result":{"content":[{"type":"text","text":"Available Vuetify features:\\n\\naccessibility: Web accessibility (a11y for short), is the inclusive practice of ensuring there are no b'
+[POST /one tools/call ONE tool get_all_bins no token] 401 {'www-authenticate': 'Bearer resource_metadata="https://mcp.vuetifyjs.com/.well-known/oauth-protected-resource/one"', 'content-type': 'application/json'} body='{"error":"unauthorized"}'
+[POST /one tools/call ONE tool get_all_bins bogus Bearer] 200 {'content-type': 'text/event-stream'} body='event: message\ndata: {"result":{"content":[{"type":"text","text":"Invalid Token"}],"isError":true},"jsonrpc":"2.0","id":4}\n\n'
+[POST /mcp tools/list (public path)] 200 {'access-control-allow-origin': 'http://localhost:5173', 'vary': 'Origin', 'content-type': 'text/event-stream'} body='event: message\ndata: {"result":{"tools":[{"name":"get_vuetify_api_by_version","description":"Download and cache Vuetify API types by version","inputSchema":{"ty'
+[LAN connect] refused/err: ConnectionRefusedError(111, 'Connection refused')
+
+== B port 7392 ==
+[POST /mcp initialize, no Origin] 200 {'content-type': 'text/event-stream'} body='event: message\ndata: {"result":{"protocolVersion":"2025-03-26","capabilities":{"resources":{"listChanged":true},"tools":{"listChanged":true},"prompts":{"listChanged":true}},"serverInfo":{"name":"Vuetify","title":"Vuetify MCP","version":"0.12.3","websiteUrl":"h'
+[POST /mcp initialize, Origin http://localhost:5173] 200 {'access-control-allow-origin': 'http://localhost:5173', 'vary': 'Origin', 'content-type': 'text/event-stream'} body='event: message\ndata: {"result":{"protocolVersion":"2025-03-26","capabilities":{"resources":{"listChanged":true},"tools":{"listChanged":true},"prompts":{"listChanged":true}},"serverInfo":{"name":"Vuetify","title":"Vuetify MCP","version":"0.12.3","websiteUrl":"h'
+[POST /mcp initialize, Origin http://127.0.0.1:9999] 200 {'access-control-allow-origin': 'http://127.0.0.1:9999', 'vary': 'Origin', 'content-type': 'text/event-stream'} body='event: message\ndata: {"result":{"protocolVersion":"2025-03-26","capabilities":{"resources":{"listChanged":true},"tools":{"listChanged":true},"prompts":{"listChanged":true}},"serverInfo":{"name":"Vuetify","title":"Vuetify MCP","version":"0.12.3","websiteUrl":"h'
+[POST /mcp initialize, Origin http://evil.example] 403 {'content-type': 'text/plain'} body='Forbidden'
+[POST /mcp initialize, Origin null] 403 {'content-type': 'text/plain'} body='Forbidden'
+[POST /mcp initialize, Origin http://sub.localhost:5173] 403 {'content-type': 'text/plain'} body='Forbidden'
+[POST /mcp initialize, Origin https://mcp.vuetifyjs.com] 200 {'access-control-allow-origin': 'https://mcp.vuetifyjs.com', 'vary': 'Origin', 'content-type': 'text/event-stream'} body='event: message\ndata: {"result":{"protocolVersion":"2025-03-26","capabilities":{"resources":{"listChanged":true},"tools":{"listChanged":true},"prompts":{"listChanged":true}},"serverInfo":{"name":"Vuetify","title":"Vuetify MCP","version":"0.12.3","websiteUrl":"h'
+[POST /mcp initialize, Origin https://mcp.vuetifyjs.com.evil.example] 403 {'content-type': 'text/plain'} body='Forbidden'
+[POST /mcp initialize, Origin https://claude.ai] 200 {'access-control-allow-origin': 'https://claude.ai', 'vary': 'Origin', 'content-type': 'text/event-stream'} body='event: message\ndata: {"result":{"protocolVersion":"2025-03-26","capabilities":{"resources":{"listChanged":true},"tools":{"listChanged":true},"prompts":{"listChanged":true}},"serverInfo":{"name":"Vuetify","title":"Vuetify MCP","version":"0.12.3","websiteUrl":"h'
+[POST /mcp initialize, Origin https://cursor.com] 200 {'access-control-allow-origin': 'https://cursor.com', 'vary': 'Origin', 'content-type': 'text/event-stream'} body='event: message\ndata: {"result":{"protocolVersion":"2025-03-26","capabilities":{"resources":{"listChanged":true},"tools":{"listChanged":true},"prompts":{"listChanged":true}},"serverInfo":{"name":"Vuetify","title":"Vuetify MCP","version":"0.12.3","websiteUrl":"h'
+[POST /mcp initialize, Host evil.example (no Origin)] 200 {'content-type': 'text/event-stream'} body='event: message\ndata: {"result":{"protocolVersion":"2025-03-26","capabilities":{"resources":{"listChanged":true},"tools":{"listChanged":true},"prompts":{"listChanged":true}},"serverInfo":{"name":"Vuetify","title":"Vuetify MCP","version":"0.12.3","websiteUrl":"h'
+[OPTIONS /mcp Origin localhost] 204 {'access-control-allow-origin': 'http://localhost:5173', 'vary': 'Origin', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'Content-Type, Authorization, X-Vuetify-Api-Key'} body=''
+[OPTIONS /mcp Origin evil] 403 {'content-type': 'text/plain'} body='Forbidden'
+[GET /] 200 {'content-type': 'application/json'} body='{"name":"Vuetify MCP Server","version":"0.12.3","mcp_endpoint":"/mcp","one_endpoint":"/one","health_endpoint":"/health"}'
+[GET /health] 200 {'content-type': 'application/json'} body='{"status":"ok"}'
+[GET /mcp] 405 {'content-type': 'text/plain'} body='Method Not Allowed - stateless mode only supports POST'
+[GET /nope] 404 {'content-type': 'text/plain'} body='Not Found. Try /mcp for public docs or /one for Vuetify One (OAuth).'
+[POST /mcp malformed JSON] 400 {'content-type': 'text/plain'} body='Bad Request - Invalid JSON'
+[GET /.well-known/oauth-protected-resource/one (evil Origin)] 403 {'content-type': 'text/plain'} body='Forbidden'
+[GET /.well-known/oauth-protected-resource/one (localhost Origin)] 200 {'access-control-allow-origin': 'http://localhost:5173', 'vary': 'Origin', 'content-type': 'application/json'} body='{"resource":"https://mcp.vuetifyjs.com/one","authorization_servers":["https://api.vuetifyjs.com"],"scopes_supported":["mcp"],"bearer_methods_supported":["header"]}'
+[GET /.well-known/oauth-authorization-server/one] 200 {'content-type': 'application/json'} body='{"issuer":"https://api.vuetifyjs.com","authorization_endpoint":"https://api.vuetifyjs.com/oauth/authorize","token_endpoint":"https://api.vuetifyjs.com/oauth/token","registration_endpoint":"https://api.vuetifyjs.com/register","response_types_supported":["code"],"grant_types_supported":["authorization'
+[GET /one/authorize?x=1] 302 {} body=''
+[POST /one initialize no token] 401 {'www-authenticate': 'Bearer resource_metadata="https://mcp.vuetifyjs.com/.well-known/oauth-protected-resource/one"', 'content-type': 'application/json'} body='{"error":"unauthorized"}'
+[POST /one initialize bogus Bearer] 200 {'content-type': 'text/event-stream'} body='event: message\ndata: {"result":{"protocolVersion":"2025-03-26","capabilities":{"resources":{"listChanged":true},"tools":{"listChanged":true},"prompts":{"listChanged":true}},"serverInfo":{"name":"Vuetify","title":"Vuetify MCP","version":"0.12.3","websiteUrl":"h'
+[POST /one tools/list no token] 401 {'www-authenticate': 'Bearer resource_metadata="https://mcp.vuetifyjs.com/.well-known/oauth-protected-resource/one"', 'content-type': 'application/json'} body='{"error":"unauthorized"}'
+[POST /one tools/list bogus Bearer] 200 {'content-type': 'text/event-stream'} body='event: message\ndata: {"result":{"tools":[{"name":"get_vuetify_api_by_version","description":"Download and cache Vuetify API types by version","inputSchema":{"type":"object","properties":{"version":{"t'
+[POST /one tools/call public tool get_feature_guides no token] 200 {'content-type': 'text/event-stream'} body='event: message\ndata: {"result":{"content":[{"type":"text","text":"Available Vuetify features:\\n\\naccessibility: Web accessibility (a11y for short), is the inclusive practice of ensuring there are no b'
+[POST /one tools/call ONE tool get_all_bins no token] 401 {'www-authenticate': 'Bearer resource_metadata="https://mcp.vuetifyjs.com/.well-known/oauth-protected-resource/one"', 'content-type': 'application/json'} body='{"error":"unauthorized"}'
+[POST /one tools/call ONE tool get_all_bins bogus Bearer] 200 {'content-type': 'text/event-stream'} body='event: message\ndata: {"result":{"content":[{"type":"text","text":"Invalid Token"}],"isError":true},"jsonrpc":"2.0","id":4}\n\n'
+[POST /mcp tools/list (public path)] 200 {'access-control-allow-origin': 'http://localhost:5173', 'vary': 'Origin', 'content-type': 'text/event-stream'} body='event: message\ndata: {"result":{"tools":[{"name":"get_vuetify_api_by_version","description":"Download and cache Vuetify API types by version","inputSchema":{"ty'
+[LAN POST /mcp initialize no Origin] 200 {'content-type': 'text/event-stream'} body='event: message\ndata: {"result":{"protocolVersion":"2025-03-26","capabilities":{"resources":{"listChanged":true},"tools":{"listChanged":true},"prompts":{"listChanged":true}},"serverInfo":{"name":"Vuetify","title":"Vuetify MCP","version":"0.12.3","websiteUrl":"h'
+[LAN POST /mcp initialize Origin evil] 403 {'content-type': 'text/plain'} body='Forbidden'
+
+
+## Extra checks (curl-equivalent via python 3.12, 03:24 +08)
+- /mcp tools/list (no token): 200, 28 tools, all 28 with annotations (title + readOnlyHint etc.)
+- /one tools/list (Bearer bogus-token-c319): 200, 38 tools, all 38 annotated
+- /mcp tools/call get_feature_guides: 200, returns feature list
+- /mcp tools/call get_all_bins: MCP error -32602 Tool get_all_bins not found (One tools not registered on public path)
+- /one tools/call get_all_bins (Bearer bogus): 200 isError true "Invalid Token" (rejected by upstream api.vuetifyjs.com)
+- /one tools/call get_feature_guides (no token): 200 (public tool; same surface as /mcp)
+- run logs: /tmp/c319/run/A.log (35 lines), /tmp/c319/run/B.log (33 lines): initialized / tools/list / tools/call requests
+
+## Verdict: clean (probed)
+Default host localhost -> ss 127.0.0.1 only, LAN refused. Origin guard: foreign, null, sub.localhost and suffix
+tricks -> 403 before routing; only allowlisted origins echoed in ACAO (never *). /one fails closed with 401 +
+OAuth resource metadata for initialize/tools/list/One tool calls; token values are validated upstream ("Invalid Token").
+Observations (not findings): no Host header validation (Host: evil.example -> 200; browser cross-origin still blocked
+by Origin check); public tools callable on /one without token; any Bearer string passes the local gate; --host 0.0.0.0
+exposes the public docs tools with no auth (self-host choice); X-Forwarded-For trusted by rate limiter but limiter not wired.
+Not exercised: real browser, real Vuetify One OAuth against api.vuetifyjs.com, stdio mode, custom --path, MCP_SERVER_URL
+override, Windows/macOS, Node 18-22, master after 0.12.3. No SECURITY.md; nothing to report, no issue filed.
