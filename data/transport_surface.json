@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 108,
+ "audited_servers": 109,
  "by_ledger_verdict": {
-  "finding": 25,
+  "finding": 26,
   "by_design": 11,
   "clean": 63,
   "needs_credentials": 8,
@@ -313,6 +313,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 1376
+  },
+  {
+   "server": "@pdfgate/mcp-server",
+   "ecosystem": "npm",
+   "version": "1.7.0",
+   "listen": "stdio-only MCP (33 tools, no HTTP MCP endpoint in the npm package; the hosted https://mcp.pdfgate.com/server is a separate deployment and was not probed) — but dist/index.js L21 calls startWebhookServer(server) unconditionally at startup, before the stdio transport connects, and dist/webhooks/server.js L38 httpServer.listen(port) has no host argument: probed `ss` right after spawn (before initialize, no PDFGATE_API_KEY) = LISTEN *:7391 (port from PDFGATE_WEBHOOK_PORT, default 3599), IPv4+IPv6",
+   "auth": "none by default on the webhook listener: the signature check only runs `if (hasSecrets())` and the in-memory secret set is filled solely by the create_webhook tool in the same process (nothing read from env or disk), so a fresh start or any restart while a subscription is live accepts any JSON POST — `x-pdfgate-signature: garbage` -> 200 OK; `POST` with `Content-Type: text/plain` and `Origin: http://evil.example` -> 200 OK; `POST` to the non-loopback IPv4 -> 200 OK; accepted events land in the agent-readable MCP resource pdfgate://events (resources/read afterwards returned the 4 injected entries newest-first, 8,388,987-byte response with the 8 MB pad intact)",
+   "host_origin_guard": "none — no Host or Origin check on the webhook listener; foreign `Origin: http://evil.example` -> 200 OK; non-loopback IPv4 POST -> 200 OK",
+   "cors": "no CORS headers (GET / -> 405, OPTIONS / -> 405), but the handler ignores Content-Type and accepts text/plain JSON bodies, so a web page can send a cross-origin POST without a preflight (cannot read the response; the event still lands)",
+   "note": "finding (medium): the stdio server always opens an unauthenticated webhook listener on all interfaces (default *:3599) that needs no API key to start and accepts any JSON POST until create_webhook is called in that process (and again after every restart — secrets are memory-only); no body size cap (8 MB accepted and stored; event array keeps 100 whole objects); injected events become the pdfgate://events resource; README documents the port and ngrok exposure but not the bind, the verify-off default or memory-only secrets; issue pdfgate/pdfgate-mcp-server#5",
+   "evidence": "findings/pdfgate-mcp-server.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "medium",
+   "weekly_downloads": 899
   },
   {
    "server": "@last9/mcp-server",

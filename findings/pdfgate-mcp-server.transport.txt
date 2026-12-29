@@ -1,0 +1,38 @@
+### date
+2026-12-29T13:05-13:07 (UTC+8) (VM linux x86_64, node 22.24.0, npm 10.9.9, HOME=/tmp/c291/home, cwd=/tmp/c291/wd, proxy env unset, no PDFGATE_API_KEY, no calls to the PDFGate API)
+### version
+@pdfgate/mcp-server 1.7.0 (npm; last-week 899, 2026-12-21..27; LICENSE file MIT (Copyright (c) 2026 PDFGate), no `license` field in package.json; repo github.com/pdfgate/pdfgate-mcp-server, 0 stars, pushed 2026-12-27T15:24:51Z, Issues enabled, 0 open, no SECURITY.md, not archived; 159 files / 138,354 B; published 2026-12-27T15:26:29Z; maintainer demetra.theodorou <demetra@pdfgate.com>; bin pdfgate-mcp-server -> dist/index.js; engines node >=18; deps @modelcontextprotocol/sdk ^1.29.0 (resolved 1.32.3), pdfgate ^1.6.0 (resolved 1.6.0), zod ^3.24.0 (resolved 3.25.76))
+tarball https://registry.npmjs.org/@pdfgate/mcp-server/-/mcp-server-1.7.0.tgz shasum 8841000fac2905e0447384ab7d028e1e72d0cad2 (= dist.shasum) sha256 b7089b44aaba3670fc5685751816f6fd53db99cd2e38fdc542e5004457196d6a; integrity sha512-vJri40KUweLMeCihGqf2JujklUcSqvW7QA9MS7b5HdKBrb+Xqcm3gabjUdmYDUYTEli4TquvOVCObAo0M5yRKA==
+### source (dist of 1.7.0)
+dist/index.js L21: startWebhookServer(server);  -- unconditional, before L22-23 `const transport = new StdioServerTransport(); await server.connect(transport);`
+dist/webhooks/server.js L6: parseInt(process.env.PDFGATE_WEBHOOK_PORT ?? "3599", 10); L9-12: non-POST -> 405; L13-15: req.on("data", chunk => chunks.push(chunk)) with no size cap; L16-27: `if (hasSecrets()) { const signature = req.headers["x-pdfgate-signature"]; if (typeof signature !== "string") 401 "Missing signature"; if (!verifyWithAnySecret(signature, rawBody)) 401 "Invalid signature"; }`; L28-36: JSON.parse -> addEvent(event) -> mcpServer.server.sendResourceUpdated({ uri: "pdfgate://events" }) -> 200 "OK"; catch -> 400 "Invalid JSON"; L38: httpServer.listen(port, () => stderr "PDFGate webhook listener started on port " + port) -- no host argument
+dist/webhooks/secrets.js: `const secrets = new Set()`; addSecret(secret) { secrets.add(secret) }; verifyWithAnySecret loops PdfGate.verifySignature(secret, signature, payload); hasSecrets() = secrets.size > 0. Nothing reads env/disk.
+dist/webhooks/secrets.js is imported by dist/webhooks/server.js and dist/tools/create-webhook.js only; addSecret(result.secret) is called only at create-webhook.js L32 after getClient().createWebhook(...) returns a secret.
+dist/webhooks/store.js: `const MAX_EVENTS = 100; const events = []; export function addEvent(event) { events.unshift(event); if (events.length > MAX_EVENTS) events.length = MAX_EVENTS; }`
+dist/index.js L13-19: resource "pdfgate-events" uri "pdfgate://events" returns JSON.stringify(getEvents())
+dist/client.js: getClient() throws "PDFGATE_API_KEY environment variable is required" lazily on first API tool call; nothing needed at startup.
+README: "## Webhook Triggers — The server listens for incoming PDFGate events on port `3599` by default. To receive events: 1. Expose port `3599` to the internet (e.g. via ngrok) 2. Use the `create_webhook` tool to register your public URL"; env table lists PDFGATE_API_KEY (required) and PDFGATE_WEBHOOK_PORT (default 3599); no mention of host binding, signature-off default, or memory-only secrets. Hosted remote MCP is https://mcp.pdfgate.com/server (OAuth / X-API-KEY) -- not probed.
+### probe script and output (tmp/c291_probe.mjs -> tmp/c291_probe_out.txt)
+== after spawn: listening sockets for port 7391 :
+LISTEN 0      511            *:7391        *:* users:(("node",pid=1143,fd=21))
+== sockets total: 20
+== initialize: {"serverInfo":{"name":"pdfgate","version":"1.7.0"},"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"resources":{"listChanged":true}}}
+== tools/list count: 33 names: generate_pdf,upload_file,get_document,delete_document,flatten_pdf,extract_form_data,add_form_fields,compress_pdf,protect_pdf,watermark_pdf,download_file,create_envelope,send_envelope,get_envelope,void_envelope,delete_envelope,create_embed_link,change_envelope_recipient,create_branding,list_brandings,get_branding,update_branding,delete_branding,create_recipient,list_recipients,get_recipient,update_
+
+== HTTP surface on 127.0.0.1:7391
+GET / -> {"status":405,"headers":{"date":"Tue, 29 Dec 2026 05:06:16 GMT","connection":"keep-alive","keep-alive":"timeout=5","transfer-encoding":"chunked"},"body":""}
+OPTIONS / -> {"status":405,"headers":{"date":"Tue, 29 Dec 2026 05:06:16 GMT","connection":"keep-alive","keep-alive":"timeout=5","transfer-encoding":"chunked"},"body":""}
+POST text/plain Origin:evil -> {"status":200,"headers":{"date":"Tue, 29 Dec 2026 05:06:16 GMT","connection":"keep-alive","keep-alive":"timeout=5","transfer-encoding":"chunked"},"body":"OK"}
+POST json garbage signature -> {"status":200,"headers":{"date":"Tue, 29 Dec 2026 05:06:16 GMT","connection":"keep-alive","keep-alive":"timeout=5","transfer-encoding":"chunked"},"body":"OK"}
+POST invalid json -> {"status":400,"headers":{"date":"Tue, 29 Dec 2026 05:06:16 GMT","connection":"keep-alive","keep-alive":"timeout=5","transfer-encoding":"chunked"},"body":"Invalid JSON"}
+POST 8MB body -> {"status":200,"headers":{"date":"Tue, 29 Dec 2026 05:06:16 GMT","connection":"keep-alive","keep-alive":"timeout=5","transfer-encoding":"chunked"},"body":"OK"}
+non-loopback IPv4: 169.254.114.132
+POST via 169.254.114.132 -> {"status":200,"headers":{"date":"Tue, 29 Dec 2026 05:06:16 GMT","connection":"keep-alive","keep-alive":"timeout=5","transfer-encoding":"chunked"},"body":"OK"}
+
+== resources/read pdfgate://events bytes: 8388987 entries: 4 ids: injected-lan:nopad,injected-3:pad8388608,injected-2:nopad,injected-1:nopad
+   first entry: {"id":"injected-lan","type":"envelope.voided"}
+
+== stderr:
+PDFGate webhook listener started on port 7391
+
+== after SIGTERM sockets: (none)
