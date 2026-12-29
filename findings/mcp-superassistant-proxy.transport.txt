@@ -1,0 +1,90 @@
+@srbhptl39/mcp-superassistant-proxy 0.1.10 -- transport surface probe
+Run: 2026-12-29, vm linux, node v24.24.0 (npm 11.21.3), HTTP(S)_PROXY/ALL_PROXY unset, HOME=/tmp/c303/home
+Package: /tmp/c303/app/node_modules/@srbhptl39/mcp-superassistant-proxy (npm install --omit=dev --legacy-peer-deps, 153 packages)
+Probe scripts: tmp/c303_probe.py, tmp/c303_mock_stdio.js, tmp/c303_config.json
+Outputs: tmp/c303_probe1_out.txt (stdio->SSE), tmp/c303_probe2_out.txt + tmp/c303_p2.log (config->SSE), tmp/c303_probe3_out.txt + tmp/c303_p3.log (zero-arg one-command), tmp/c303_p4.log, tmp/c303_p5.log
+
+== Static ==
+package.json: name @srbhptl39/mcp-superassistant-proxy, version 0.1.10, type module,
+  bin {"@srbhptl39/mcp-superassistant-proxy": "dist/index.js"}; no license, author, homepage,
+  repository, bugs, engines fields (keys: name, version, description, keywords, type, files, bin, scripts, dependencies, devDependencies)
+deps: @modelcontextprotocol/sdk ^1.32.2, express ^4.21.2, cors ^2.8.5, body-parser ^1.20.3,
+  ws ^8.18.2, uuid ^11.1.0, yargs ^17.7.2, zod ^3.25.76
+dist/index.js (500 lines):
+  - .option('host', {default: 'localhost', description: '... Use "0.0.0.0" to bind to all interfaces.'})
+  - .option('port', {default: 3006})
+  - .option('cors', {type: 'array', description: 'CORS is enabled by default allowing all origins (*) ...'}) -- no default
+  - zero-arg (no --stdio/--sse/--streamableHttp/--config) branch only:
+        argv.cors ??= [EXTENSIONS_ONLY];   // '/^(chrome|moz|safari-web)-extension:\/\//'
+        resolveDefaultConfig(...) -> ~/.mcp-superassistant/config.json (starter: npx -y @modelcontextprotocol/server-filesystem ~/SuperAssistant)
+  - with any source flag: corsOrigin({argv}) -> !argv.cors -> returns the string '*'  (lib/corsOrigin.js)
+lib/originGuard.js:
+  export function originAllowed(origin, allowed) {
+      if (!origin || !Array.isArray(allowed)) return true;   // '*' string or undefined -> allow every origin
+      return allowed.some(...)
+  }
+  originGuard = (allowed) => (req,res,next) => originAllowed(req.headers.origin, allowed) ? next() : res.status(403).send('Origin not allowed')
+grep originGuard import -> only 3 gateways: configToSse.js, configToStreamableHttp.js, configToWs.js.
+  stdioToSse.js, stdioToWs.js, stdioToStatelessStreamableHttp.js, stdioToStatefulStreamableHttp.js, sseToSse.js, sseToWs.js,
+  streamableHttpToSse.js: only `app.use(cors({ origin: corsOrigin }))`, no originGuard, no Host header check anywhere (no req.headers.host read).
+  Each gateway: app.listen(port, host) -> host default 'localhost' (loopback).
+  No inbound auth/token option (only outbound --header / --oauth2Bearer sent to upstream servers).
+
+== Dynamic ==
+Package fetch: tarball https://registry.npmjs.org/@srbhptl39/mcp-superassistant-proxy/-/mcp-superassistant-proxy-0.1.10.tgz
+  53,240 B, sha256 0f5a1764f9ea9e5e9dff4ea316ee690b83c6119dccfcf6a08455d4d0f85cfcc4, sha1 17d4b4b364f045e1ea5b4f134df8e9021e719745
+  unpacked 107 files, 335,581 B (du -sb) / registry unpackedSize 315,101, fileCount 107
+
+A) stdio->SSE, documented CLI, defaults: node dist/index.js --stdio "node /tmp/c303/mock_stdio.js" --port 7392
+   log: outputTransport sse, CORS: enabled ("*"), Listening on localhost:7392
+   ss -ltnpH: LISTEN 0 511 127.0.0.1:7392
+   GET /sse  Origin: http://evil.example  -> 200, Content-Type text/event-stream, Access-Control-Allow-Origin: *
+     -> data: /message?sessionId=9bb34da6-...
+   POST /message?sessionId=... Origin: http://evil.example Content-Type application/json
+     initialize   -> 202 Accepted, ACAO *
+     tools/list   -> 202 Accepted, ACAO *
+     tools/call mock_echo {"msg":"cross-origin"} -> 202 Accepted
+   SSE stream delivered:
+     {"id":1,"result":{"protocolVersion":"2025-03-26","capabilities":{"tools":{}},"serverInfo":{"name":"mcpsmelt-mock","version":"0.0.1"}}}
+     {"id":2,"result":{"tools":[{"name":"mock_echo",...}]}}
+     {"id":3,"result":{"content":[{"type":"text","text":"mock tool ran: cross-origin"}]}}
+   Same with Host: evil.example:7392 -> identical 200/202 and results (no Host validation).
+   OPTIONS /message Origin http://evil.example -> 204, ACAO *, Allow-Headers content-type, Allow-Methods GET,HEAD,PUT,PATCH,POST,DELETE
+
+B) config->SSE, README "To use a specific config file": node dist/index.js --config /tmp/c303/config.json --port 7393
+   config: {"mcpServers":{"mock":{"command":"node","args":["/tmp/c303/mock_stdio.js"]}}}
+   log: host localhost, CORS: enabled ("*"), Loaded config with 1 servers, Successfully initialized server: mock
+   ss: LISTEN 127.0.0.1:7393
+   GET /sse Origin http://evil.example -> 200 text/event-stream ACAO *
+   POST initialize/tools/list/tools/call -> 202 ACAO *
+   SSE delivered: serverInfo mcp-superassistant-proxy-unified 0.1.10; tools/list -> mock.mock_echo; tools/call -> "mock tool ran: cross-origin"
+   Host: evil.example:7392 -> same results
+   Origin-less client -> same (allowed by design)
+
+C) config->SSE with explicit allowlist: --config ... --port 7395 --cors "/^(chrome|moz|safari-web)-extension:\/\//"
+   GET /sse Origin http://evil.example -> 403 "Origin not allowed"; OPTIONS -> 403
+   (the same array makes originGuard(corsOrigin) active because Array.isArray passes)
+
+D) zero-arg one-command mode: node dist/index.js --port 7394 </dev/null (HOME=/tmp/c303/home, non-TTY)
+   log: Created your config file: /tmp/c303/home/.mcp-superassistant/config.json (filesystem server on ~/SuperAssistant)
+        CORS: enabled (["/^(chrome|moz|safari-web)-extension:\\/\\//"])
+   ss: LISTEN 127.0.0.1:7394
+   GET /sse Origin http://evil.example -> 403 "Origin not allowed" (also with Host evil.example:7392)
+   GET /sse Origin chrome-extension://abcdefghijkl -> 200, ACAO chrome-extension://abcdefghijkl (echoed), tools/list -> filesystem.read_file...
+   Origin-less -> 200, tools/list -> filesystem.* tools
+   OPTIONS Origin evil -> 403
+
+E) config->SSE with --host 0.0.0.0: --config ... --port 7396 --host 0.0.0.0
+   log: host 0.0.0.0, CORS enabled ("*")
+   ss: LISTEN 0 511 0.0.0.0:7396
+   GET http://<host-non-loopback-ip>:7396/sse with Origin: http://evil.example
+     -> HTTP/1.1 200 OK, X-Powered-By: Express, Access-Control-Allow-Origin: *, Content-Type: text/event-stream
+
+Cleanup: proxies on 7392-7396 and npx server-filesystem child killed; ss -ltnpH back to 19; no superassistant/mock_stdio/server-filesystem processes left.
+
+== Not tested ==
+- real Chrome/Firefox browser (requests replayed with raw HTTP Origin/Host headers)
+- WS gateway and streamableHttp gateway dynamically (static: configToWs/configToStreamableHttp call originGuard + allowOrigin like the SSE one;
+  stdioToWs / stdioToStatelessStreamableHttp / stdioToStatefulStreamableHttp do not)
+- Windows / macOS
+- actual harm via a real configured server beyond the mock echo tool and the starter filesystem server tools/list

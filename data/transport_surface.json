@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 120,
+ "audited_servers": 121,
  "by_ledger_verdict": {
-  "finding": 30,
+  "finding": 31,
   "by_design": 12,
   "clean": 69,
   "needs_credentials": 8,
@@ -313,6 +313,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 2612
+  },
+  {
+   "server": "@srbhptl39/mcp-superassistant-proxy",
+   "ecosystem": "npm",
+   "version": "0.1.10",
+   "listen": "default `--host localhost` (loopback): `ss` `127.0.0.1:7392` (stdio->SSE) and `127.0.0.1:7393` (config->SSE), `--port 3006`; `--host 0.0.0.0` → `LISTEN 0.0.0.0:7396` (documented opt-in; no authentication option exists)",
+   "auth": "none inbound (no token/user/password option; `--header` / `--oauth2Bearer` are outbound headers for upstream MCP servers only); the configured stdio servers run as the user",
+   "host_origin_guard": "zero-argument one-command mode (`~/.mcp-superassistant/config.json`): extension-only Origin guard — `Origin: http://evil.example` → 403 `Origin not allowed`, `Origin: chrome-extension://…` → 200 echoed, no-Origin requests allowed by design. With any source flag (`--config`, `--stdio`, `--sse`, `--streamableHttp`) the guard is inert: `corsOrigin()` returns the string `'*'` and `originAllowed()` only checks arrays, so `Origin: http://evil.example` passes; no `Host` check (`Host: evil.example` accepted); only configToSse/configToStreamableHttp/configToWs mount `originGuard`, stdio*/sse*/streamableHttpToSse never do; explicit `--cors <list>` brings the 403 back",
+   "cors": "`Access-Control-Allow-Origin: *` (preflight 204) by default whenever `--cors` is not passed; explicit `--cors` list restricts/echoes allowed origins; zero-arg mode defaults to the extension regex and echoes extension origins",
+   "note": "finding (low): MCP SuperAssistant proxy — local stdio/SSE/Streamable HTTP MCP servers over SSE, WS or Streamable HTTP (npm; no license/repository/author/engines fields; maintainer srbhptl39; 21 versions, published 2026-12-25; tarball 53,240 B; 8 deps incl. express 4.21, cors 2.8, ws 8.18, @modelcontextprotocol/sdk ^1.32.2; README credits supercorp-ai/supergateway). Public issue in srbhptl39/MCP-SuperAssistant (no SECURITY.md; issue #226 asks for a private channel)",
+   "evidence": "findings/mcp-superassistant-proxy.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 1814
   },
   {
    "server": "ref-tools-mcp",

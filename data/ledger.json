@@ -1,13 +1,13 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1030,
-  "servers": 1029,
+  "total_rows": 1031,
+  "servers": 1030,
   "counts": {
    "clean": 566,
-   "findings": 50,
+   "findings": 51,
    "findings_medium": 23,
-   "findings_low": 27,
+   "findings_low": 28,
    "by_design": 34,
    "untested": 379,
    "needs_credentials": 177,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 50696568,
-  "weekly_downloads_median": 2820.5,
+  "weekly_downloads_sum_of_listed_rows": 50698382,
+  "weekly_downloads_median": 2819,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10319,6 +10319,16 @@
    "severity": "low",
    "verdict_raw": "**finding (low)**",
    "note": "*0.5.0: Zendesk Support & Help Center MCP server, fork of `@fruggr/zendesk-mcp-server` adding `ZENDESK_OAUTH_BEARER` (npm; MIT; 9 versions, created 2026-06-01, published 2026-12-04; tarball 61,729 B, sha256 663b31d7…, 285,377 B unpacked, 6 files; deps @modelcontextprotocol/sdk 1.29.0, cheerio 1.2.0, open 11.0.0, zod 4.4.3, unified/rehype/remark chain; maintainers shwetankshrey, ishitamundhra, eternaltangent, amand33p_s; author Digital4Better; repository field `aavaz-ai/zendesk-mcp-server` → GitHub 404, no public tracker; README asks for Redirect URL `http://localhost:3000/callback`; bin `zendesk-mcp-server -> dist/index.js`; engines node >=20). **Stdio MCP only** (no Streamable HTTP/SSE transport, no `--transport`/`--port`); API-token and `ZENDESK_OAUTH_BEARER` modes: 0 listeners; `--mode all` = 38 tools all annotated (26 readOnlyHint), default `namespace` = 3 proxy tools and `single` = 1 proxy tool with no annotations; `--read-only` leaves 26 read-only tools; missing subdomain → ZodError rc 1. In default OAuth 2.1 PKCE mode the first tool call starts a browser flow and `callbackServer.listen(port ?? 3000)` with no host → `ss` `LISTEN *:3000`, reachable over the host's non-loopback address for up to 5 min (README redirect says localhost); auth URL has no `state` (6 params, PKCE S256) and the callback accepts any `/callback?code=…`/`?error=…`; `/callback?error=…&error_description=<img src=x onerror=…><script>…</script>` → 400 `text/html` with the query text verbatim (no CSP/nosniff), fake code → POST to token endpoint with the session's real verifier → 500 page with upstream body pasted raw; listener is one-shot (closes on first request or 5 min). Repo 404 → private mail draft, not sent — see `findings/zendesk-mcp-server.transport.txt`*"
+  },
+  {
+   "server": "@srbhptl39/mcp-superassistant-proxy",
+   "ecosystem": "npm",
+   "weekly_downloads": 1814,
+   "tools": null,
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*0.1.10: MCP SuperAssistant proxy — exposes local stdio/SSE/Streamable HTTP MCP servers over SSE, WebSocket or Streamable HTTP (npm; no license/repository/author/engines fields; maintainer srbhptl39; 21 versions, created 2025-03-28, published 2026-12-25; tarball 53,240 B, sha256 0f5a1764…, 107 files, 315,101 B unpacked; deps @modelcontextprotocol/sdk ^1.32.2, express ^4.21.2, cors ^2.8.5, ws ^8.18.2, body-parser, uuid, yargs, zod; bin dist/index.js; README credits supercorp-ai/supergateway). Defaults: `--host localhost` (`ss` `127.0.0.1:7392`/`:7393`), `--port 3006`, `--cors` array with no default → `corsOrigin()` returns `'*'`. Zero-argument one-command mode (`~/.mcp-superassistant/config.json`, starter `@modelcontextprotocol/server-filesystem ~/SuperAssistant`) sets `argv.cors ??= [EXTENSIONS_ONLY]` and blocks websites (`Origin: http://evil.example` → 403 `Origin not allowed`, extension origin → 200 echoed). **With any source flag** (`--config ./config.json` — the README's multi-server command — or `--stdio`/`--sse`/`--streamableHttp`) `originAllowed()` receives the string `'*'` (it only checks arrays) → guard is a no-op and `cors()` answers `Access-Control-Allow-Origin: *`; only the three `config*` gateways mount `originGuard` (stdio*/sse*/streamableHttpToSse never do) and nothing checks `Host`. Observed: `Origin: http://evil.example` (and `Host: evil.example`) → `GET /sse 200` + ACAO `*`, `POST initialize`/`tools/list`/`tools/call` → 202 ACAO `*`, SSE stream returned `mock tool ran: cross-origin`; `OPTIONS` 204 ACAO `*`. Explicit `--cors \"/^(chrome"
   }
  ]
 }
