@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 110,
+ "audited_servers": 111,
  "by_ledger_verdict": {
   "finding": 27,
   "by_design": 11,
-  "clean": 63,
+  "clean": 64,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1382,6 +1382,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 1508
+  },
+  {
+   "server": "@kickflow/mcp-server",
+   "ecosystem": "npm",
+   "version": "1.5.12",
+   "listen": "none — stdio-only (`new StdioServerTransport()` in dist/index.mjs L184623 is the only transport; probed: 0 listeners, ss 19 -> 19); no HTTP/SSE transport or port/host option",
+   "auth": "n/a — no network listener; local stdio only (token required: CLI `--kickflow-access-token=` or env `KICKFLOW_ACCESS_TOKEN`, missing -> exit 1)",
+   "host_origin_guard": "n/a — no HTTP listener",
+   "cors": "n/a — no HTTP listener",
+   "note": "clean (probed): Kickflow API MCP server; 3 generic tools (discover_apis, get_api_info, call_api; initialize protocolVersion 2025-06-18, serverInfo kickflow 1.5.12); outbound only to KICKFLOW_API_BASE_URL with Bearer token; nothing to report",
+   "evidence": "findings/kickflow-mcp-server.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 992
   },
   {
    "server": "@trycompai/mcp-server",

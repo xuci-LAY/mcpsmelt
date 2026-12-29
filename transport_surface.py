@@ -750,6 +750,13 @@ R = [
          cors="Access-Control-Allow-Origin: * plus Access-Control-Allow-Methods: GET,POST,OPTIONS,DELETE and Access-Control-Allow-Headers: Content-Type, MCP-Session-Id, mcp-session-id on EVERY response (incl. OPTIONS 200 and 404), no Access-Control-Expose-Headers (so a plain cross-origin page cannot read mcp-session-id; DNS rebinding or any LAN client completes the flow)",
          note="finding (low): opt-in HTTP mode has no loopback option, no warning, wildcard CORS, no Host/Origin check although the SDK offers them, and lends the operator's REF_API_KEY to anonymous callers (ref_src=private could search the operator's private docs); logs every request's headers to stderr; no body size cap (12 MB read then 400 -32700); same class as @roarkanalytics/sdk-mcp (low); hosted api.ref.tools/mcp and Smithery not probed; issue ref-tools/ref-tools-mcp",
          evidence="findings/ref-tools-mcp.transport.txt"),
+    dict(server="@kickflow/mcp-server", ecosystem="npm", version="1.5.12",
+         listen="none — stdio-only (`new StdioServerTransport()` in dist/index.mjs L184623 is the only transport; probed: 0 listeners, ss 19 -> 19); no HTTP/SSE transport or port/host option",
+         auth="n/a — no network listener; local stdio only (token required: CLI `--kickflow-access-token=` or env `KICKFLOW_ACCESS_TOKEN`, missing -> exit 1)",
+         host_origin_guard="n/a — no HTTP listener",
+         cors="n/a — no HTTP listener",
+         note="clean (probed): Kickflow API MCP server; 3 generic tools (discover_apis, get_api_info, call_api; initialize protocolVersion 2025-06-18, serverInfo kickflow 1.5.12); outbound only to KICKFLOW_API_BASE_URL with Bearer token; nothing to report",
+         evidence="findings/kickflow-mcp-server.transport.txt"),
 ]
 
 

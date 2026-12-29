@@ -1,0 +1,47 @@
+@kickflow/mcp-server 1.5.12 — transport surface probe
+date: 2026-12-29 (CST)
+host: vm linux, node v22.24.0, proxies unset, HOME=/tmp/c293/home, cwd /tmp/c293/wd
+tarball: https://registry.npmjs.org/@kickflow/mcp-server/-/mcp-server-1.5.12.tgz
+  size 4,811,996 B; sha1 f7cbe139115ed65b5c0514859b0714ff7a1963d0 (= dist.shasum);
+  sha256 3f79b014ea22687b458c93556376de493d85f40aaf026344b5b722859aa8f9ac;
+  integrity sha512-imJ4FbsurEkkmlkrEJgT1JIyYrQn1L1BEbHLVFCflHgZ5Zf5tzC4qWoV++ybxYOrkgPFMM/ujUAGdbpczSraSg==
+  5 files / 75,393,708 B unpacked: LICENSE, package.json, README.md, dist/index.mjs (15,771,067 B, 184,632 lines), dist/index.mjs.map (59,615,059 B)
+  published 2026-12-24T02:18:48Z (first 2025-05-02; 48 versions); dist-tags.latest = 1.5.12; maintainer kobakei <dev@kickflow.com>
+  provenance attestation present (SLSA)
+  repo: github.com/kickflow/kickflow-mcp-server (4 stars, 1 fork, 4 open issues, MIT, created 2025-04-26, pushed 2026-12-29T04:27:10Z, has_issues true, no SECURITY.md, no ISSUE_TEMPLATE, .github/workflows present)
+  package.json bin: {"@kickflow/mcp-server": "dist/index.mjs"} (registry metadata exposes it as mcp-server); engines node >=22.18.0
+  dependencies: @modelcontextprotocol/sdk 1.32.2, axios 1.22.0, zod 4.6.7
+  npm weekly downloads: 992 (api.npmjs.org last-week, 2026-12-21..27, queried 2026-12-29)
+
+STATIC (unpacked under /tmp/c293/package/package)
+- dist/index.mjs L2: import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+  L184561 createServer(): new McpServer({name:"kickflow", version:"1.5.12"}) + registerTool x3
+  L184621-184627: const server = createServer(); const transport = new StdioServerTransport(); await server.connect(transport);
+  L184628: console.error("Kickflow MCP Server running on stdio")
+- No StreamableHTTPServerTransport, no SSEServerTransport, no .listen(, no http.createServer/https.createServer/net.createServer, no express/hono/fastify, no cors/allowedOrigins/allowedHosts/enableDnsRebindingProtection, no 0.0.0.0, no --transport/--port flags.
+- No fs.writeFile/appendFile/mkdir/homedir calls.
+- Token: L184584 parseArguments(): args --kickflow-access-token=<token> (prefix length 24) wins, else process.env.KICKFLOW_ACCESS_TOKEN; L184595-184618 no token -> console.error(Japanese "エラー: Kickflow アクセストークンが必要です ...") + process.exit(1).
+- Outbound (custom-axios-instance): baseURL process.env.KICKFLOW_API_BASE_URL ?? "https://api.kickflow.com"; header name process.env.KICKFLOW_ACCESS_TOKEN_HEADER ?? "Authorization"; KICKFLOW_API_HEADERS JSON object merged first, then `config.headers[KICKFLOW_ACCESS_TOKEN_HEADER] = "Bearer " + accessToken` (token header set last).
+- Tool definitions: discover_apis (no input), get_api_info(operationId), call_api(operationId, pathParams, queryParams, requestBody). Japanese descriptions 81/78/131 chars. No annotations on any tool (readOnlyHint/destructiveHint absent).
+- README.md (233 lines): Claude Desktop/Cursor/Cline stdio config with KICKFLOW_ACCESS_TOKEN; env table lists KICKFLOW_API_BASE_URL, KICKFLOW_ACCESS_TOKEN_HEADER, KICKFLOW_API_HEADERS; no HTTP transport mentioned anywhere.
+- Repo main src/index.ts (75 lines, sha a5061862...) identical transport: StdioServerTransport only, same token check; package.json version 1.5.12; recent commits = lock file maintenance (#545 2026-12-29T04:27:08Z, #544, vite-plus bump #543).
+
+DYNAMIC (npm install --omit=dev --legacy-peer-deps --registry=https://registry.npmjs.org/ into /tmp/c293/package; 125 top-level node_modules dirs; resolved sdk 1.32.2, zod 4.6.7, axios 1.22.0; node dist/index.mjs; newline JSON-RPC over stdio; scripts tmp/c293_probe.py, tmp/c293_probe2.py)
+- no token: rc 1; stderr first line "エラー: Kickflow アクセストークンが必要です"; stdout 0 bytes
+- --help: rc 0; stdout 15 lines usage (options + env table); no "stdio" mention in help text
+- with env KICKFLOW_ACCESS_TOKEN=kf-PROBE-TOKEN-123, KICKFLOW_API_BASE_URL=http://127.0.0.1:7398 (mock python ThreadingHTTPServer):
+  - ss -ltnpH: baseline 19 + mock 127.0.0.1:7398 = 20; while server running: listeners for server pid = [] ; total still 20
+  - initialize -> protocolVersion 2025-06-18, serverInfo {"name":"kickflow","version":"1.5.12"}
+  - notifications/initialized accepted
+  - tools/list -> 3 tools: discover_apis, get_api_info, call_api; annotations: None for all three
+  - tools/call discover_apis -> result text 2,523 chars, 96 lines, first "listCategories: カテゴリの一覧を取得" (local, no outbound request logged)
+  - tools/call get_api_info {operationId:"listCategories"} -> 744 chars JSON Schema (queryParams page default ..., perPage ...)
+  - tools/call call_api {operationId:"listCategories"} -> mock.log: GET /v1/categories?page=1&perPage=25, Authorization: Bearer kf-PROBE-TOKEN-123, Content-Type: application/json, User-Agent axios/1.22.0; mock response returned as tool text, isError unset
+  - tools/call call_api {operationId:"noSuchOperationXYZ"} -> normal tool text "不明なoperationId: noSuchOperationXYZ\ndiscover_apisツールで利用可能なAPIを確認してください。" (isError not set)
+  - stderr: 1 line "Kickflow MCP Server running on stdio"; SIGTERM -> rc -15; ss total back to 20 (mock only); home files [] ; wd files []
+- with NO env token but --kickflow-access-token=kf-CLI-ARG-456 (probe2): initialize ok (kickflow 1.5.12); call_api listCategories -> mock.log: GET /v1/categories?page=1&perPage=25, Authorization: Bearer kf-CLI-ARG-456; SIGTERM rc -15
+- mock stopped afterwards; final ss -ltnpH = 19
+
+NOT EXERCISED: real Kickflow API (https://api.kickflow.com) and real token; write operations via call_api (mock answered GET only); GitHub repo workflows.
+
+VERDICT: clean (probed) — stdio-only binary; 0 listeners; fail-closed without token (exit 1); 3 generic tools; outbound only with operator's token. No inbound network surface; nothing to report upstream (no SECURITY.md and nothing to report).
