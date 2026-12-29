@@ -1,0 +1,116 @@
+# @decap/cli 0.2.1 — transport surface of `decap dev` (express proxy) and `decap login` (not a finding, by design)
+# Probed 2026-12-30 on VM linux x86_64, node v24.24.0 (npm 11.x), python 3.12, proxies unset.
+# Package installed from the registry tarball into /tmp/c318/app; repo dir /tmp/c318/repo (one index.md);
+# sources restored from the bundled *.cjs.map (sourcesContent) into /tmp/c318/decap_src/.
+# Three instances: A default (7391), C BIND_HOST=0.0.0.0 default ORIGIN (7392), D BIND_HOST=0.0.0.0 ORIGIN=* (7393).
+
+## Package / upstream (registry.npmjs.org, api.github.com, api.npmjs.org; 2026-12-30 02:37-02:50 +08)
+name             @decap/cli
+version          0.2.1 (dist-tags.latest)
+license          MIT
+downloads        14,845 last-week (2026-12-22..28); 75,680 last-month (2026-11-29..12-28)
+versions         8; created 2026-10-08T14:40:58Z; 0.2.1 published 2026-12-16T15:52:44Z
+tarball          https://registry.npmjs.org/@decap/cli/-/cli-0.2.1.tgz
+                 334,123 B unpacked, sha256 9c5c8bf810490b80e6f801de785eb381ae0daa21b1bd962a02616284e1f137f2
+                 sha1 d65483168f4690525e0c127e40054ba3b0e4ead9 (== dist.shasum), 9 files
+bin              decap -> ./dist/cli.cjs
+engines          node >=20
+dependencies     joi, zod, cors, dotenv, morgan, express, winston, simple-git, async-mutex, what-the-diff, @modelcontextprotocol/sdk
+repo             decaporg/decap-cms, directory packages/decap (19,519 stars, 3,158 forks, 399 open issues, MIT,
+                 archived false, pushed 2026-12-25T14:27:47Z); repo-root SECURITY.md: private GitHub advisories only,
+                 90-day disclosure; packages/decap/src/dev/server.ts last touched 9324b482 2026-10-23T13:50:33Z
+description      "The Decap command line: run the local proxy server for the CMS, manage Decap Turbo from your terminal, and connect AI agents to it over MCP"
+files in package dist/{cli.cjs, dev.cjs, chunks/722.cjs} + 3 *.cjs.map + package.json + README.md + LICENSE
+
+## Commands and where they touch the network (src/index.ts:96-140, packages/decap/src)
+decap dev        express server for the CMS "proxy" backend (formerly npx decap-server); default PORT 8081
+decap mcp        stdio MCP server (Server + StdioServerTransport, src/mcp.ts:96) — opens no port; API client to DECAP_API_URL
+decap login      one-shot loopback HTTP callback on 127.0.0.1:<random> for the OAuth-style CLI token (PKCE S256)
+decap logout / whoami / <contract commands>   HTTPS calls to DECAP_API_URL (default https://turbo.decapcms.org)
+credentials      $XDG_CONFIG_HOME|~/.config/decap/credentials.json, dir 0700 file 0600 (src/config.ts:18-43)
+
+## Static source (source map, lines as in packages/decap/src)
+src/dev/server.ts:55-103
+  port = parseInt(process.env.PORT || '8081', 10); host = process.env.BIND_HOST
+  host set        -> app.listen(port, host); if !isLoopbackAddress(host) warn
+                     "The proxy has no authentication: anyone who can reach <host>:<port> can read and write files in your repository"
+  host unset      -> listen 127.0.0.1 and ::1 (EADDRNOTAVAIL/EAFNOSUPPORT tolerated); info
+                     "listening on port <p> (this machine only; pass --host 0.0.0.0 to expose it)"
+src/dev/middlewares/common/index.ts:11-75
+  LOCALHOST_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/
+  isLoopbackAddress: localhost | *.localhost | ::1 | 127.x.x.x (case-insensitive, [] stripped)
+  requestGuard (mounted app.use('/api/v1', ...)):
+    allowedOrigin = process.env.ORIGIN || LOCALHOST_ORIGIN
+    originAllowed = origin === undefined || allowedOrigin === '*' || (string ? origin === allowedOrigin : allowedOrigin.test(origin))
+                    else 403 {"error":"Origin <o> is not allowed; set ORIGIN to the CMS origin"}
+    checkHost = !BIND_HOST || isLoopbackAddress(BIND_HOST)
+    if checkHost && !isLoopbackAddress(hostnameOf(Host)) -> 403 {"error":"Host <h> is not allowed"}
+  app.use(cors({ origin: allowedOrigin }))   (the cors package reflects a matching Origin, or sets * for '*')
+  app.use(express.json({ limit: '50mb' }))
+src/dev/middlewares/localFs/index.ts:156-159 / localGit/index.ts:473-476
+  only route: app.post('/api/v1', joi(getSchema), localFsMiddleware|localGitMiddleware)
+src/login.ts:137-209
+  http.createServer; only pathname '/callback' (else 404); state (24 random bytes) checked before error/code;
+  400 'Login link mismatch' without it; 400 without code; 5 min timeout; server.close() once a code resolves;
+  server.listen(0, '127.0.0.1') explicitly
+src/mcp.ts:46-97
+  tools from the API contract operations with mcp metadata, annotations readOnlyHint/destructiveHint/openWorldHint;
+  no token -> lists every tool so an agent can tell the user to sign in; DECAP_TOKEN or stored credentials
+
+## A. default instance (port 7391, no BIND_HOST/ORIGIN)  [tmp/c318_probe_A.txt]
+log              "Decap CMS Proxy Server listening on port 7391 (this machine only; pass --host 0.0.0.0 to expose it)"
+ss               LISTEN 127.0.0.1:7391 (pid 1082 fd 22) + LISTEN [::1]:7391 (pid 1082 fd 23)
+LAN 169.254.117.28:7391   connection refused
+GET / (Host 127.0.0.1:7391)              404 HTML, Vary: Origin, CSP default-src 'none', X-Content-Type-Options nosniff
+GET /api/v1                              404 (only POST is routed)
+POST /api/v1 {"action":"info"} no Origin 200 {"repo":"repo","publish_modes":["simple"],"type":"local_fs"} Vary: Origin
+  Origin http://localhost:5173           200 ACAO http://localhost:5173, Vary: Origin
+  Origin http://127.0.0.1:3000           200 ACAO http://127.0.0.1:3000
+  Origin https://localhost:8443          200 ACAO https://localhost:8443
+  Origin http://evil.example             403 {"error":"Origin http://evil.example is not allowed; set ORIGIN to the CMS origin"} (no ACAO)
+  Origin http://sub.localhost:5173       403
+  Origin null                            403
+  Origin http://127.0.0.1.evil.example   403
+  Host evil.example                      (no Origin) 403 {"error":"Host evil.example is not allowed"}
+  Host evil.localhost:7391               (no Origin) 200   (isLoopbackAddress accepts *.localhost)
+  Host 0.0.0.0:7391                      403
+  Host 127.0.0.1:9999                    200 (port ignored by hostnameOf)
+  Host localhost (no port)               200
+  Host [::1]:7391                        200
+  Host 127.0.0.1.nip.io:7391             403
+  Host LOCALHOST:7391                    200 (case-insensitive)
+OPTIONS /api/v1 Origin localhost:5173    204 ACAO echo, Vary: Origin, Access-Control-Request-Headers,
+                                         Access-Control-Allow-Methods GET,HEAD,PUT,PATCH,POST,DELETE
+OPTIONS /api/v1 Origin evil              403 (guard runs before cors)
+OPTIONS /anything Origin evil            204, no ACAO  (cors is app-wide; no route -> harmless)
+POST bad JSON (Origin localhost:5173)    400 text/html Express default error page: SyntaxError stack incl. /tmp/c318/app/node_modules/... paths
+POST {"action":"zzz"}                    422 {"error":"\"action\" must be one of [info, entriesByFolder, ...]"}
+POST form-encoded action=info            422 {"error":"\"action\" is required"} (express.json only)
+
+## C. BIND_HOST=0.0.0.0, ORIGIN unset (port 7392)  [tmp/c318_probe_C.txt, /tmp/c318/run/C.log]
+log              "listening on 0.0.0.0:7392" + warn "The proxy has no authentication: anyone who can reach 0.0.0.0:7392 can read and write files in your repository"
+ss               0.0.0.0:7392 (pid 1164)
+LAN curl POST {"action":"info"} (Host 127.0.0.1:7392)  200 {"repo":"repo",...}
+Origin http://cms.example                403 (default localhost regex still refuses foreign browser origins)
+Origin http://localhost:5173             200 ACAO echo
+Host evil.example (no Origin)            200 (no Host check when BIND_HOST is not loopback)
+
+## D. BIND_HOST=0.0.0.0, ORIGIN=* (port 7393)  [tmp/c318_probe_D.txt, /tmp/c318/run/D.log]
+log              same no-authentication warning (does not mention ORIGIN=*)
+Origin evil.example / null / no Origin   200 with ACAO: *   (explicit wildcard opt-in)
+LAN curl Origin: evil.example            200 ACAO: *
+
+## Cleanup
+killed 1082 (7391), 1164 (7392), 1171 (7393); ss -ltnpH back to 19; no mock upstream needed.
+
+## Verdict: not a finding (by design)
+Unchanged legacy design: the CMS proxy has no authentication at all and says so (README line 33, startup warning on any
+non-loopback bind). Default is loopback-only (127.0.0.1 + ::1) with a Host allowlist limited to loopback names and an
+always-on Origin guard that refuses foreign browser origins with 403 and never reflects them in CORS; exposing it
+(--host 0.0.0.0 / --origin '*') is an explicit, documented, warned opt-in. `decap mcp` is stdio-only and opens no port;
+`decap login` binds 127.0.0.1 explicitly and validates a 192-bit state before reading anything.
+Observations only: --origin '*' sets ACAO * and drops the Origin guard; *.localhost hostnames pass the Host guard;
+when bound to a non-loopback address the Host guard is off; malformed JSON returns the Express HTML stack page with
+local paths (NODE_ENV unset); X-Powered-By: Express; cors is app-wide (preflight on unknown paths 204 without ACAO).
+Not exercised: real browser, MODE=git with a real git repo and commit flow, Windows/macOS, Node 20-22, decap login
+end-to-end (needs a live Decap Turbo instance), decap mcp tools (needs token), upstream main after 0.2.1.
