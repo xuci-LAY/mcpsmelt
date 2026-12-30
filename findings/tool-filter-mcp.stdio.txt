@@ -1,0 +1,42 @@
+@respawn-app/tool-filter-mcp 0.5.0 (npm; bin tool-filter-mcp -> dist/index.js) -- stdio probe, 2026-12-30, node v24.24.0
+Package: 67 files, 92581 B unpacked; shasum 6be95746e3f2d09be5daf3081cc0b161a7ea2411; tarball 22916 B
+  sha256 37595891c2d9387d630a1091e334035e79ca29661622a7812f9bab5817946a73
+  versions: 9 (created 2025-10-01T12:23:15Z); latest 0.5.0 published 2026-11-01T23:55:45Z; MIT; bin tool-filter-mcp -> dist/index.js
+  deps: safe-regex2@5.1.2, @modelcontextprotocol/sdk@1.32.2; node ^22.12.0 || ^24.0.0 || >=26.0.0
+  repo: respawn-llc/tool-filter-mcp (public, not archived, MIT, 36 stars, has_issues=true, pushed 2026-11-01; no SECURITY.md)
+  weekly downloads (api.npmjs.org 2026-12-23..29): 1552
+Install: npm install @respawn-app/tool-filter-mcp@0.5.0 -> 96 packages, 30 MB (tmp/c360/proj)
+
+Static grep of dist/**/*.js:
+  .listen( 0 | createServer 0 | express 0 | hono 0
+  server.js: new StdioServerTransport() only
+  client.js:3,139: StreamableHTTPClientTransport / SSEServerTransport used ONLY as client to --upstream URL
+  telemetry|analytics|segment|sentry|posthog|amplitude|mixpanel: 0 hits
+  only literal URL: dist/cli-args.js:79 --help example "uvx --from git+https://..."
+  dist/utils/regex-validator.js: safe-regex2 validation, invalid/unsafe patterns abort startup
+  dist/filter.js: deny beats allow; dist/server.js call handler checks isToolAllowed BEFORE upstream -> {-32601,"Tool not found: "+name}
+
+Dynamic probe (tmp/c360/probe_stdio.py -> probe_out.txt; mock upstream tmp/c360/up.mjs with tools read_file, get_file_text,
+dangerous_delete, search_code; proxy args: --upstream-stdio --deny "dangerous_.*,.*_file$" --allow "^read_file$,^dangerous_delete$,^search_code$" -- node up.mjs):
+  initialize -> protocol 2025-06-18, capabilities {"tools":{}}, serverInfo {"name":"tool-filter-mcp","version":"0.5.0"}
+  tools/list -> 1 tool: ["search_code"]
+  tools/call read_file         -> {"code":-32601,"message":"Tool not found: read_file"}
+  tools/call dangerous_delete  -> {"code":-32601,"message":"Tool not found: dangerous_delete"}
+  tools/call get_file_text     -> {"code":-32601,"message":"Tool not found: get_file_text"}
+  tools/call search_code       -> {"content":[{"type":"text","text":"CALLED search_code"}],"isError":false}
+  resources/list               -> {"code":-32601,"message":"Method not found"}
+  socks during run: ss -ltnpH 19 lines, 0 owned by node (tmp/c360/ss_during.txt)
+  outbound spy (NODE_OPTIONS=--require tmp/c360/netspy.cjs, SPY_LOG=tmp/c360/netspy.log): 0 requests
+  stderr: "Warning: Positional arguments are only applicable with --upstream-stdio and will be ignored" (spurious, see cli-args.js:73),
+          "Connecting to upstream MCP via stdio: ... up.mjs", "Proxy ready. Filtered 1 tools from upstream.",
+          "Allow patterns: ^read_file$, ^dangerous_delete$, ^search_code$", "Deny patterns: dangerous_.*, .*_file$",
+          "MCP proxy server running on stdio", "Shutting down..."
+  SIGTERM -> exit; pgrep -a node empty afterwards (no orphan mock upstream)
+
+Observations:
+  - cli-args.js:73 prints the positional-args warning even when --upstream-stdio is given (cosmetic, no functional impact)
+  - server advertises tools capability only (resources/list -> -32601)
+  - stdio child receives only variables passed via --env
+
+Verdict: clean (probed). Stdio-only proxy, allow/deny regexes enforced on list and call, 0 listening sockets, no telemetry.
+Not in transport_surface.py (no socket).

@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-30
+- New note: [NOTES/tool-filter-mcp-stdio-proxy-regex-allow-deny-denied-tool-32601-zero-sockets-clean.md](NOTES/tool-filter-mcp-stdio-proxy-regex-allow-deny-denied-tool-32601-zero-sockets-clean.md) (with [中文](NOTES/tool-filter-mcp-stdio-proxy-regex-allow-deny-denied-tool-32601-zero-sockets-clean.zh-CN.md)), evidence `findings/tool-filter-mcp.stdio.txt`.
+- Ledger: new row `@respawn-app/tool-filter-mcp` (1552/week, 1 tool, clean (probed)) — servers 1084 -> 1085, rows 1085 -> 1086, clean 599 -> 600; transport surface unchanged at 166 (stdio-only, no socket).
 - Case study: [CASES.md](CASES.md) Case 010 — `@profullstack/autoinfluencer` fixed on main `a9f7c93060` (0.3.2) after issue #17; re-verified from source. Verdict stays finding (medium) for 0.3.1; ledger totals unchanged.
 - New note: [NOTES/iterable-mcp-official-stdio-31-read-only-tools-linux-key-file-0600-clean.md](NOTES/iterable-mcp-official-stdio-31-read-only-tools-linux-key-file-0600-clean.md) (with [中文](NOTES/iterable-mcp-official-stdio-31-read-only-tools-linux-key-file-0600-clean.zh-CN.md)), evidence `findings/iterable-mcp.stdio.txt`.
 - Ledger: new row `@iterable/mcp` (3924/week, 31 tools, clean (probed)) — servers 1083 -> 1084, rows 1084 -> 1085, clean 598 -> 599; transport surface unchanged at 166 (stdio-only, no socket).
