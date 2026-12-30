@@ -1,0 +1,44 @@
+@rolino/mcp 0.26.0 (bin rolino-mcp) -- Rolino's local MCP adapter: STDIO only (StdioServerTransport), 170 tools; the hosted Streamable HTTP route is Rolino's server at https://getrolino.com, NOT this package; no inbound socket. clean (probed)
+Probed 2026-12-30 on vm linux x86_64, node v24.24.0, python 3.12, proxies unset. Everything below comes from this run (no Rolino account, no ROLINO_TOKEN; tools that need a token fail closed with AUTH_REQUIRED).
+
+== npm metadata (tmp/c350_npm.json)
+registry.npmjs.org/@rolino/mcp latest = 0.26.0, published 2026-12-29T02:27:43.231Z (created 2026-08-06T14:01:05Z; 33 versions); license MIT; maintainer vladpalacio
+repository git+https://github.com/deifos/rolino.git, directory packages/mcp -> GitHub API /repos/deifos/rolino = 404 and https://github.com/deifos/rolino = 404 (private or unavailable; user deifos id 3372909 exists) -> no public issue tracker / SECURITY.md reachable
+bin {rolino-mcp: dist/bin.js}; type module; engines node ^22.23.4 || ^24.22.1 || >=26.12.1; scripts only dev/build/typecheck (no install/postinstall)
+deps: @modelcontextprotocol/server 2.4.0, @rolino/sdk 0.26.0, @rolino/contracts 0.26.0, @rolino/local-auth 0.26.0, @hono/node-server 2.1.11, zod ^4.6.7
+dist.fileCount 18, shasum bebef45dc3580dcb9fe897f4506770e4000f7628 (= sha1 of packed tarball), unpackedSize 2,807,647
+downloads: 637/week (tmp/c329/scan.json, api.npmjs.org last-week)
+npm install @rolino/mcp@0.26.0 into /tmp/c350/app (registry.npmjs.org) -> 5 top-level dirs in node_modules (@rolino x4 + @hono/node-server), 26 MB
+@rolino/local-auth 0.26.0 (tmp/c350/la/package/dist/index.js, 173 lines) inspected because it resolves the OAuth credential
+
+== package layout (18 files, 2,807,647 B unpacked)
+dist/bin.js 551 B (shebang, mode 755), dist/index.js 452 B (re-exports), dist/chunk-B3YCVDTM.js 360,735 B (all code), plus .cjs copies and .map files; README.md 494 lines, CHANGELOG.md 557 lines, LICENSE, package.json
+
+== static grep of dist/*.js and dist/*.cjs
+.listen( 0 | createServer 0 | http.createServer 0 | express 0 | hono import 0 | StreamableHTTPServerTransport 0
+@hono/node-server: appears only once, as text inside the embedded package.json metadata string (chunk line 2407) -- declared dependency, never imported in the bundle
+StdioServerTransport 1 (import { StdioServerTransport } from "@modelcontextprotocol/server/stdio"; startStdioServer: new StdioServerTransport(); await server.connect(transport))
+orient/strict-origin logic found only inside UI cards: postMessage handlers check event.origin === appOrigin and url.origin === origin; CSP frameDomains/resourceDomains set for http(s) origin (https or localhost/127.0.0.1 only)
+
+== what it does
+dist/bin.js: main() -> resolveMcpConfiguration(process.env) -> startStdioServer({baseUrl, token, timeoutMs}); on any throw prints "Rolino MCP could not start. Check ROLINO_URL, ROLINO_TIMEOUT, and configuration." to stderr and sets exitCode 1 (no stack trace, no secrets).
+resolveMcpConfiguration: baseUrl = normalizeRolinoBaseUrl(env.ROLINO_URL ?? "https://getrolino.com"); token = env.ROLINO_TOKEN ?? createOAuthAccessTokenProvider({baseUrl, env}); timeoutMs from ROLINO_TIMEOUT.
+@rolino/local-auth: token store = $ROLINO_CONFIG_DIR/oauth-tokens.json or ${XDG_CONFIG_HOME:-~/.config}/rolino/oauth-tokens.json (Win: %APPDATA%/Rolino, mac: ~/Library/Application Support/Rolino); written 0600 (temp file + rename); issuer {host}/api/auth, client_id "rolino-cli", resource {host}/api/v1; refresh = POST {issuer}/oauth2/token (grant_type=refresh_token); token bound to [host, issuer, clientId, resource]; retired credentials.json deleted on save. No HTTP listener and no callback server in this package (interactive `rolino auth login` lives in the CLI).
+README: "Rolino supports hosted Streamable HTTP with client-owned OAuth and local STDIO with the shared CLI OAuth session ... This package supplies the local STDIO process". Headless: install only @rolino/mcp with a scoped ROLINO_TOKEN.
+
+== dynamic probe 1: stdio handshake, tools/list, unknown tool, whoami (tmp/c350/probe_out.txt, tmp/c350/probe2_out.txt; node 24.24.0, fresh HOME/XDG, ROLINO_TOKEN/ROLINO_URL unset)
+initialize -> serverInfo {"name":"rolino","version":"0.26.0","description":"Read Rolino workspace and publishing state, prepare drafts, and schedule posts through an exact server-confirmed two-step workflow."}, protocolVersion 2025-06-18, capabilities [resources, tools]; instructions ~700 chars start "Start with whoami ..."
+notification notifications/tools/list_changed received after initialize
+tools/list -> 170 tools: show_internal_review, preview_internal_approval, execute_internal_approval, cancel_internal_review, request_internal_review_changes, request_internal_review_decision, whoami, list_projects, get_project, get_brand_settings, update_brand_settings, create_project, list_media_assets, get_storage_usage, preview_media_cleanup, execute_media_cleanup, get_media_cleanup_status, prepare_media_asset_upload, complete_media_asset_upload, upload_media_asset, list_ideas, list_posts, list_internal_reviews, submit_internal_review, comment_internal_review, get_post, create_draft_post, update_draft_post, get_post_readiness, check_post_delivery, preview_attach_video, execute_attach_video, preview_reschedule_video, execute_reschedule_video, preview_publish_existing_video, execute_publish_existing_video, preview_draft_deletion, execute_draft_deletion, preview_post_schedule_cancellation, execute_post_schedule_cancellation, preview_post_schedule, execute_post_schedule, preview_post_publish, execute_post_publish, list_integration_health, preview_integration_disconnection, execute_integration_disconnection, refresh_delivery_options, list_seo_opportunities, get_seo_opportunity, list_instagram_conversations, get_instagram_conversation, organize_instagram_conversation, draft_instagram_reply, schedule_instagram_reply, preview_auto_reply_action, execute_auto_reply_action, list_auto_... (full list in tmp/c350/probe2_out.txt)
+tools/call no_such_tool {} -> JSON-RPC error {"code": -32602, "message": "Tool no_such_tool not found"}
+tools/call whoami {} -> result isError: true, text {"error":{"code":"AUTH_REQUIRED","message":"Authentication is required.","requestId":"..."}}
+resources/list -> ui://rolino/internal-review/v4.html (rolino-review), ui://rolino/internal-review/v3.html (rolino-review-v3), ui://rolino/blog-target/v1.html, ... (mimeType text/html;profile=mcp-app)
+
+== dynamic probe 2: listening surface (tmp/c350/probe2_out.txt)
+server pid owns 0 lines of `ss -ltnpH | grep pid=<pid>` while idle and after all calls; stderr empty; process exits cleanly on SIGTERM
+VM-wide listeners: 19 at shift self-check (18:32) -> 19 after
+
+== verdict
+clean (probed). Stdio-only local adapter: no HTTP listener, no callback server, no CORS/Host/Origin attack surface of its own; outbound only to ROLINO_URL (default https://getrolino.com) with OAuth bearer; credentials in 0600 file; missing token fails closed with AUTH_REQUIRED; unknown tool returns JSON-RPC -32602; startup errors go to stderr without secrets or stack traces.
+Observations, not findings: (1) @hono/node-server is a declared dependency but never imported in the bundle (unused dep); (2) README links to github.com/deifos/rolino docs, repo returns 404 to the public (private); no public tracker/SECURITY.md reachable, so nothing was reported; (3) 170 tools is a large surface and ~2.8 MB unpacked, most of it embedded HTML UI cards; (4) 33 versions in ~5 months, engines require node ^24.22.1 || >=26.12.1 (or ^22.23.4).
+Not exercised: any authenticated tool call (no Rolino account / token); hosted Streamable HTTP route (that is Rolino's server, not this package); npx cold start.

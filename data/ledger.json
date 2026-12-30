@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1076,
-  "servers": 1075,
+  "total_rows": 1077,
+  "servers": 1076,
   "counts": {
-   "clean": 593,
+   "clean": 594,
    "findings": 61,
    "findings_medium": 27,
    "findings_low": 34,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 51027730,
-  "weekly_downloads_median": 2763.5,
+  "weekly_downloads_sum_of_listed_rows": 51028367,
+  "weekly_downloads_median": 2762,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10759,6 +10759,16 @@
    "severity": "medium",
    "verdict_raw": "**finding (medium)**",
    "note": "*1.4.0: \"Cortex — local-first persistent memory for AI coding agents (MCP server + HTTP API, SQLite, hybrid FTS5 + local embeddings)\" (npm; MIT; 2 versions, 1.4.0 published 2026-10-06; 33 files, 447,868 B unpacked, shasum 05035214…; maintainer gonrocca; deps @modelcontextprotocol/sdk ^1.12.1, better-sqlite3 ^12.10.0; repo github.com/gonzalonicolasr/cortexmem returns 404, no SECURITY.md; homepage cortexmem.com 200). `memoria serve` (`bin/memoria.mjs` L45-49) -> `src/http-server.mjs` L223-224 `host = MEMORIA_HOST"
+  },
+  {
+   "server": "@rolino/mcp",
+   "ecosystem": "npm",
+   "weekly_downloads": 637,
+   "tools": 170,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*0.26.0 (`rolino-mcp`): Rolino's local MCP adapter — `StdioServerTransport` only (bin.js → startStdioServer), 170 tools (posts, approvals, blog, IG inbox, SEO, media); hosted Streamable HTTP is Rolino's cloud at `https://getrolino.com`, not this package (npm; MIT; 33 versions since 2026-08-06, 0.26.0 published 2026-12-29T02:27:43Z; 18 files, 2,807,647 B unpacked, shasum bebef45d…; bin rolino-mcp → dist/bin.js; node ^22.23.4 || ^24.22.1 || >=26.12.1; deps @modelcontextprotocol/server 2.4.0, @rolino/sdk & contracts & local-auth 0.26.0, @hono/node-server 2.1.11, zod ^4.6.7; declared repo deifos/rolino → GitHub 404 / private, no public tracker or SECURITY.md; no install/postinstall). Static: `.listen(`/`createServer`/`http.createServer`/`express`/hono import/`StreamableHTTPServerTransport` 0 in dist; `@hono/node-server` only as text inside embedded package.json metadata (never imported); `StdioServerTransport` 1. @rolino/local-auth: token store `$ROLINO_CONFIG_DIR` or `${XDG_CONFIG_HOME:-~/.config}/rolino/oauth-tokens.json` written 0600, refresh `POST {issuer}/oauth2/token` (client rolino-cli, resource {host}/api/v1), no listener or callback server. Dynamic (node v24.24.0, fresh HOME/XDG, no ROLINO_TOKEN): initialize → serverInfo rolino 0.26.0, protocol 2025-06-18, caps resources+tools, instructions ~700 chars; notifications/tools/list_changed after init; tools/list → 170 tools; `tools/call no_such_tool` → JSON-RPC error -32602 `Tool no_such_tool not found`; `whoami` → isError true AUTH_REQUIRED; resources/list → ui://rolino/… MCP-App HTML cards (postMessage origin checks + CSP); server pid owns 0 listening sockets, VM-wide 19 → 19; stderr empty. Observations: unused @hono/node-server dep; repo 404 to public → nothing reported. Probed tmp/c350/probe_out.txt, tmp/c350/probe2_out.txt. Not in transport_surface.py (no socket). clean (probed) — see `findings/rolino-mcp.stdio.txt`*"
   },
   {
    "server": "@profullstack/hqdesign",
