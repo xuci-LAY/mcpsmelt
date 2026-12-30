@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-30
+- New note: [NOTES/sandbox-anywhere-relay-loopback-default-public-key-bootstrap-per-tenant-bearer-mcp-no-cors-clean.md](NOTES/sandbox-anywhere-relay-loopback-default-public-key-bootstrap-per-tenant-bearer-mcp-no-cors-clean.md) (with [中文](NOTES/sandbox-anywhere-relay-loopback-default-public-key-bootstrap-per-tenant-bearer-mcp-no-cors-clean.zh-CN.md)), evidence `findings/sandbox-anywhere-relay.transport.txt`.
+- Ledger: new row `@sandbox-anywhere/relay` (70/week, 12 tools, clean (probed)) — servers 1067 -> 1068, rows 1068 -> 1069, clean 589 -> 590; transport surface 158 -> 159 (clean 92 -> 93).
 - New note: [NOTES/wraith-deuce-loopback-default-unauth-remote-shell-host-guard-no-cors-ct-gate-clean.md](NOTES/wraith-deuce-loopback-default-unauth-remote-shell-host-guard-no-cors-ct-gate-clean.md) (with [中文](NOTES/wraith-deuce-loopback-default-unauth-remote-shell-host-guard-no-cors-ct-gate-clean.zh-CN.md)), evidence `findings/wraith.transport.txt`.
 - Ledger: new row `@deuce/wraith` (46/week, 13 tools, clean (probed)) — servers 1066 -> 1067, rows 1067 -> 1068, clean 588 -> 589; transport surface 157 -> 158 (clean 91 -> 92).
 - New note: [NOTES/agent-bus-loopback-host-origin-guard-mandatory-bearer-local-trust-bootstrap-clean.md](NOTES/agent-bus-loopback-host-origin-guard-mandatory-bearer-local-trust-bootstrap-clean.md) (with [中文](NOTES/agent-bus-loopback-host-origin-guard-mandatory-bearer-local-trust-bootstrap-clean.zh-CN.md)), evidence `findings/agent-bus.transport.txt`.

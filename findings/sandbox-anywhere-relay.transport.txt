@@ -1,0 +1,124 @@
+# @sandbox-anywhere/relay 0.2.0 (bin sandbox-anywhere-relay -> dist/cli.js, bun >= 1.1.0) — Hono + Bun reverse-tunnel relay + scoped MCP Streamable HTTP:
+# GET /ws/host (host-agent WebSocket tunnel), /v1/* REST control plane (sbaw_ API keys), /mcp/<sandboxId> (hbmcp_ per-sandbox Bearer, MCP SDK stateless JSON), GET /health;
+# default bind 127.0.0.1:8787, keyless POST /v1/keys = documented public bootstrap (fresh tenant), per-tenant 404 isolation, timing-safe token compare,
+# no CORS headers unless --cors, MCP 415 on non-JSON Content-Type and 406 without Accept json+event-stream, Host/Origin never checked. Verdict: clean (probed).
+# Probed 2026-12-30 on VM linux x86_64 (eth0 169.254.113.99), node v24.24.0, bun 1.3.3, python 3.12, proxies unset.
+# Installed: npm install @sandbox-anywhere/relay@0.2.0 --ignore-scripts into /tmp/c341/app (102 packages).
+# Run: bun node_modules/@sandbox-anywhere/relay/dist/cli.js --port 38901 --db /tmp/c341/relay.sqlite   (defaults; 127.0.0.1)
+#      bun node_modules/@sandbox-anywhere/relay/dist/cli.js --port 38902 --host 0.0.0.0 --cors "*" --db /tmp/c341/relay2.sqlite
+# Fake host agent: tmp/c341/host_agent.js (bun; WebSocket ws://127.0.0.1:38901/ws/host with Origin https://evil.example, host.hello mode=ephemeral apiKey=<sbaw_ key>)
+# Probes: tmp/c341/probe.py -> probe_out.txt (53 lines), probe2.py -> probe2_out.txt (46 lines), probe3_out.txt (10 lines), probe4_out.txt (4 lines)
+# Logs: tmp/c341/srv.out, srv.err, srv_cors.out, srv_cors.err, host_agent.log
+
+## Package / upstream (registry.npmjs.org, api.github.com, raw.githubusercontent.com; 2026-12-30)
+name             @sandbox-anywhere/relay
+version          0.2.0 (dist-tags.latest)
+license          MIT
+downloads        70 last-week (api.npmjs.org, 2026-12-22..2026-12-28)
+versions         3 (0.0.0-stage, 0.1.0, 0.2.0); created 2026-12-19T18:25:09Z; modified 2026-12-21T12:38:30Z; 0.2.0 published 2026-12-21T12:38:30Z
+tarball          33 files, dist.unpackedSize 142,693 B, shasum ee147cd25b4736dc52240c50434f0db02013c3a0
+                 files: package.json, dist/{auth,cli,hub,index,mcp-handler,server,sqlite-store,store}.{js,d.ts,js.map,d.ts.map}
+bin              sandbox-anywhere-relay -> dist/cli.js; engines.bun >= 1.1.0; maintainers nghiapd92
+deps             hono ^5.0.3, zod ^4.3.6, @sandbox-anywhere/mcp 0.2.0, @sandbox-anywhere/protocol 0.2.0
+repo             phamnghia/sandbox-anywhere (directory packages/relay), public, MIT, 3 stars, 0 forks, 0 open issues,
+                 created 2026-12-19T17:41:30Z, pushed 2026-12-24T10:02:57Z, default branch main; tree 106 files
+SECURITY.md      31 lines, asks for GitHub private vulnerability reporting only (https://github.com/phamnghia/sandbox-anywhere/security/advisories/new);
+                 in scope: "Authentication or tenant-isolation issues in Relay, DirectShareServer, and /mcp/:sandboxId";
+                 out of scope: "Exposing --direct --host 0.0.0.0 without TLS on an untrusted network (explicit opt-in warning is emitted)"
+
+## Source facts (GitHub main snapshot in tmp/c341/src/)
+- packages/relay/src/cli.ts: hostname = args.host ?? process.env.HOST ?? "127.0.0.1"; port = args.port ?? process.env.PORT ?? "8787";
+  dbPath = --db / SANDBOX_ANYWHERE_RELAY_DB (SqliteRelayStore when given, else in-memory); corsOrigin = --cors / SANDBOX_ANYWHERE_CORS_ORIGIN.
+- packages/relay/src/server.ts:
+  * cors middleware only when options.corsOrigin: cors({ origin, allowMethods: GET/POST/DELETE/OPTIONS, allowHeaders: Authorization, Content-Type, Accept, Mcp-Session-Id, Last-Event-ID, exposeHeaders: Mcp-Session-Id }); skipped for path === "/ws/host".
+  * app.get("/health", c => { ok: true, service: "sandbox-anywhere-relay" })
+  * app.get("/ws/host", c => c.env.upgrade(c.req.raw, { data: { origin } }) or 426)
+  * app.all("/mcp/:sandboxId", handleScopedMcpRequest)
+  * app.post("/v1/keys", CreateApiKeyBodySchema.parse(readJsonOrEmpty) -> createApiKey) — comment: "Public bootstrap endpoint: mint a non-expiring routing API key"; NO auth middleware.
+  * v1.use("*") extracts Bearer (extractBearerToken), store.getApiKeyByHash(hashApiKey(token)), 401 if missing / unknown / revoked / expired; then all /v1/sandboxes/:id* handlers compare sbx.apiKeyId !== apiKey.keyId -> 404.
+  * /v1/sandboxes/:id/rpc restricted to ALLOWED_SANDBOX_RPC_METHODS (sandbox.info, sandbox.close, exec.run, proc.*, fs.*, etc.).
+  * readJsonOrEmpty: Content-Length > MAX_CONTROL_BODY_BYTES (4*1024*1024) or actual body > limit -> LIMIT_EXCEEDED (HTTP 413).
+  * websocket: maxPayloadLength 8 MiB; open -> hub.handleOpen (10 s handshake timer).
+- packages/relay/src/auth.ts: generateToken(prefix, 24) = prefix + crypto.randomBytes(24).toString("base64url"); hashApiKey = sha256 hex;
+  safeTokenEqual: length check then crypto.timingSafeEqual; extractBearerToken = header.match(/^Bearer\s+(.+)$/i)?.[1]?.trim().
+- packages/relay/src/mcp-handler.ts: no token -> 401 {error:"Missing Authorization: Bearer <mcpToken>"}; getSandbox + safeTokenEqual(token, sandbox.mcpToken) fails -> 403 {error:"Forbidden"} (same for unknown sandboxId);
+  closed -> 410, pending -> 503 "not connected yet", not ready or !hub.hasLiveConnection -> 503 "currently offline";
+  else handleSandboxMcpHttpRequest (from @sandbox-anywhere/mcp) = MCP SDK WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true }) per request (stateless, JSON responses).
+- packages/relay/src/hub.ts: only host.hello accepted before authentication; ephemeral: sbaw_ key -> authenticateApiKey -> create/resume sandbox under that key (sessionToken resume allowed, closed -> UNAUTHORIZED);
+  legacy pairing: getPairingByJoinToken, closed -> UNAUTHORIZED, used && !isResume -> UNAUTHORIZED, expired -> UNAUTHORIZED; daemon: key or node token;
+  existingNode.apiKeyId !== ownerApiKeyId -> UNAUTHORIZED "Node \"…\" is owned by another API key"; live node takeover without matching sessionToken -> UNAUTHORIZED "already online under an active session";
+  errors -> JSON-RPC error frame then socket.close(4001, message); handleOpen closes silent sockets 4008 "Handshake timeout" after 10 000 ms.
+- README.md: "no master key and no user management — all nodes, sandboxes, and REST endpoints are isolated strictly by API key (sbaw_..., stored as a SHA-256 hash)";
+  endpoint table: POST /v1/keys "Issue a routing API key (sbaw_...; non-expiring unless ttlMs is passed)"; "MCP endpoints use constant-time Bearer token checks".
+- tests/security-regressions.test.ts: SA-01..SA-20 incl. "SA-06 & SA-10 & SA-12: blocks live daemon hijack, blocks node.* on /v1/sandboxes/:id/rpc, prevents closed sandbox resurrection, and returns uniform 403 on MCP",
+  "SA-19 & SA-20: rejects FIFO named pipes without blocking and restricts SQLite DB permissions to 0600".
+
+## probe_out.txt (tmp/c341/probe.py, default instance 127.0.0.1:38901)
+GET /health: 200 content-type=application/json | {"ok":true,"service":"sandbox-anywhere-relay"}
+GET /: 404 | {"error":"Not Found"}
+GET /v1/keys: 401 | {"error":"Missing Authorization: Bearer <apiKey>"}
+OPTIONS /v1/keys (Origin evil): 401 | {"error":"Missing Authorization: Bearer <apiKey>"}
+OPTIONS /mcp (Origin evil): 401 | {"error":"Missing Authorization: Bearer <mcpToken>"}
+POST /v1/keys empty body: 201 | {"apiKey":"sbaw_Vv-k6Xpe7xZ9Wp3InQGl9TrSI15ftb8n","key":{"keyId":"key_807dc17a22ddd6ab","name":"default","keyPrefix":"sbaw_Vv-k6Xpe7",...}}
+POST /v1/keys {name:probe}: 201 | {"apiKey":"sbaw_yEEB6iU6IUt9LMCVjRCFK9KJkTlPAEKq","key":{"name":"probe",...}}
+POST /v1/keys ttlMs=-1: 400 -32602 zod too_small (minimum 0 exclusive)
+POST /v1/keys bad json: 400 -32700 "Invalid JSON body"
+POST /v1/keys 200-char name: 400 -32602 zod too_big (max 128)
+GET /v1/keys/me no auth: 401 "Missing Authorization: Bearer <apiKey>"
+GET /v1/keys/me wrong key: 401 "Unauthorized"
+GET /v1/keys/me k1: 200 {"key":{"keyId":"key_807dc17a22ddd6ab","name":"default",...}}
+GET /v1/keys/me lowercase bearer: 200; extra spaces "Bearer  k1 ": 200; raw key no Bearer: 401
+POST /v1/pairings k1: 201 {"sandboxId":"sbx_696d7acec0adc4f8","joinToken":"hbjoin_…","expiresAt":"2026-12-30T06:07:54.618Z","mcp":{"url":"http://127.0.0.1:38901/mcp/sbx_696d7acec0adc4f8","token":"hbmcp_…"}}
+GET sandbox as k1: 200; as k2: 404 "Sandbox not found"; DELETE sandbox as k2: 404; k2 GET /v1/sandboxes: {"sandboxes":[]}; k2 GET /v1/nodes: {"nodes":[]}
+POST rpc as k2: 404; POST rpc as k1 (pending): 503 -32006 offline; POST wait as k2: 404
+POST /mcp no auth: 401 Missing Authorization: Bearer <mcpToken>; wrong token: 403 Forbidden; valid token (pending): 503 not connected yet (POST, GET, DELETE alike)
+POST /mcp unknown sbx w/ token: 403 Forbidden; without token: 401
+GET /health Host evil: 200; POST /v1/keys Host evil: 201 (new key minted); GET /health Origin evil: 200; GET /v1/sandboxes Origin evil: 200
+POST /v1/keys 4MiB+100: 413 -32008 "Request body exceeds 4194304 bytes"; text/plain non-json body: 400 -32700; JSON body with Content-Type text/plain: 201
+POST /v1/keys/ : 401; POST /v1//keys: 401; POST /V1/keys: 404; GET /mcp/: 404; GET /mcp: 404; GET /ws/host: 426
+GET /ws/host upgrade Origin evil (no token): 101 upgrade=websocket sec-websocket-accept=…   (upgrade succeeds before any auth)
+DELETE /v1/keys/me k1: 200 {"revoked":true}; then GET /v1/keys/me k1: 401 Unauthorized; GET sandbox k1: 401; POST /mcp/<sbx> w/ its hbmcp token after key revoke: 503 not connected yet  (token still authenticates)
+(also: ls -l /tmp/c341/relay.sqlite* -> -rw------- 0600 user user)
+
+## probe2_out.txt (tmp/c341/probe2.py, live sandbox via fake host agent)
+host agent: bun tmp/c341/host_agent.js 38901 <sbaw key> → RECV {"jsonrpc":"2.0","id":"hello-1","result":{"accepted":true,"sessionToken":"hbsess_…","sandboxId":"sbx_f08c901a1b6ebc28","apiKeyId":"key_29da3caa4c3673fe","mcp":{"url":"http://127.0.0.1:38901/mcp/sbx_f08c901a1b6ebc28","token":"hbmcp_0bHag_…"},"heartbeatIntervalMs":15000}}
+initialize: 200 application/json {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"sandbox-anywhere-sandbox-sbx_f08c901a1b6ebc28","version":"0.1.0"},"jsonrpc":"2.0","id":1}}   (no Mcp-Session-Id header)
+notifications/initialized: 202 (empty); tools/list: 200 12 tools; ping: 200 {"result":{}}
+tools/list names: sandbox_info, bash_exec, process_start, process_list, process_logs, process_write_stdin, process_kill, read_file, write_file, edit_file, list_files, remove_file
+tools/call sandbox_info: 200 content [{"type":"text","text":"{}"}]
+tools/call bash_exec {"command":"echo hi-from-probe; id -un"}: 200 {"result":{"content":[{"type":"text","text":"{\n  \"stdout\": \"ok\\n\", ... exitCode 0 ...}"}]}}   (host_agent.log: RECV {"method":"exec.run","params":{"command":"echo hi-from-probe; id -un"}})
+tools/call unknown tool: 200 isError "MCP error -32602: Tool nope not found"; missing params.name: 200 -32603 zod text; resources/list: 200 -32601 Method not found
+GET /mcp (valid token): 200 content-type=text/event-stream (empty); DELETE /mcp: 200; PUT /mcp: 405 allow=GET, POST, DELETE
+OPTIONS /mcp (valid token, Origin evil, preflight): 405 allow=GET, POST, DELETE (no Access-Control-* headers)
+Origin evil/null/http://127.0.0.1:3000/http://localhost:38901/file:// on initialize: 200 all (Origin never checked)
+Host evil.example / Host 127.0.0.1:38901@evil.com: 200; GET /mcp Host evil Origin evil: 200 text/event-stream
+Content-Type: application/json; charset=utf-8 200; APPLICATION/JSON 200; text/plain 415; x-www-form-urlencoded 415; application/json-patch+json 415; missing 415
+Accept: missing 406; application/json 406; text/event-stream 406; */* 406; text/plain 406  ("must accept both application/json and text/event-stream")
+Mcp-Session-Id: deadbeef-0000: 200 (ignored); MCP-Protocol-Version: 1900-01-01: 200 (ignored); 2025-11-25: 200
+empty body: 400 -32700; batch []: 202; bad json: 400 -32700
+tools/call without initialize: 200 (stateless); path trailing slash: 404; encoded id %2F: 403; upper id: 404
+wrong token live: 403; lowercase bearer: 200; "Bearer   <token>": 200
+3 MiB tool call: 200; 12 MiB tool call: 413 -32000 "Payload Too Large: Request body must not exceed 4194304 bytes"
+
+## probe3_out.txt (second instance --port 38902 --host 0.0.0.0 --cors "*", reached via eth0 169.254.113.99:38902)
+GET /health via eth0: 200 access-control-allow-origin=* access-control-expose-headers=Mcp-Session-Id
+POST /v1/keys via eth0 (Origin evil): 201 access-control-allow-origin=* | new sbaw_ key readable cross-origin
+OPTIONS /v1/keys preflight (Origin evil): 204 ACAO=* allow-headers=Authorization,Content-Type,Accept,Mcp-Session-Id,Last-Event-ID allow-methods=GET,POST,DELETE,OPTIONS vary=Access-Control-Request-Headers
+GET /v1/keys/me Origin evil w/ key: 200 ACAO=*; Origin null: 200 ACAO=*
+OPTIONS /mcp/sbx_x preflight (Origin evil): 204 ACAO=* (same allow lists)
+POST /mcp/sbx_x Origin evil no auth: 401 ACAO=*; GET /health Host evil: 200 ACAO=*
+POST /v1/pairings: 201 ACAO=*; POST /mcp/<sbx> Origin+Host evil w/ token (pending): 503 ACAO=*; via lo Host evil: 503
+
+## probe4 (tmp/c341/ws_bad.js + rapid mint loop; relay restarted for this run)
+SILENT OPEN (no token)  (WebSocket /ws/host, Origin: null) → SILENT CLOSE 4008 Handshake timeout after_ms 10007
+BADKEY RECV {"jsonrpc":"2.0","id":"1","error":{"code":-32001,"message":"Invalid or revoked API key"}} → BADKEY CLOSE 4001 Invalid or revoked API key
+20 rapid POST /v1/keys statuses: [201] elapsed 0.02s   (no rate limit)
+
+## Verdict rationale
+- Default bind 127.0.0.1:38901 only; keyless routes = GET /health + documented POST /v1/keys (fresh empty tenant only; nothing on other tenants: cross-tenant 404 everywhere, /mcp unknown id 403 uniform, no token oracle).
+- API keys stored as sha256, checked per /v1 request, revoked key 401 everywhere; per-sandbox hbmcp token timing-safe compared on /mcp; closed 410 / pending 503 / offline 503.
+- No --cors: no Access-Control-* headers on any response, OPTIONS without token -> 401 (no preflight path); MCP 415 on non-JSON Content-Type, 406 unless Accept lists json + text/event-stream.
+- Body caps 4 MiB (control + MCP), 8 MiB WS; relay.sqlite* 0600; WS tunnel authenticates in first frame, silent sockets closed 4008 after 10 s.
+- Observations (not findings): Host and Origin never checked anywhere (DNS-rebinding on default loopback yields nothing beyond the public bootstrap; with README example --host 0.0.0.0 --cors "*" any page can mint non-expiring keys cross-origin, no rate limit, unauthenticated SQLite writes if --db); API key revocation does not revoke existing sandboxes' hbmcp tokens; stateless GET /mcp empty 200 SSE, DELETE 200 no-op, Mcp-Session-Id / MCP-Protocol-Version ignored; /ws/host upgrades from any Origin; plain HTTP, MCP URLs built from --public-url or request origin.
+- Not exercised: daemon mode node registration + POST /v1/sandboxes on live node, real sbaw CLI host agent, SQLite restart resume, --public-url, TLS reverse proxy, per-method /v1/sandboxes/:id/rpc on a live node, --browser tools, load limits, other monorepo packages.
+- No defect → nothing sent to upstream (SECURITY.md asks for private advisories only). Verdict: clean (probed).
