@@ -1,0 +1,42 @@
+odoox-mcp-connector 1.0.1 (npm; bin odoox-mcp-connector -> index.js) -- stdio-to-SSE bridge probe, 2026-12-31, node v24.24.0
+Package: 3 files, 4468 B unpacked; shasum f95385a08b2916bf82996b9b698164feb6298121; integrity sha512-ngWO+c04Qo4t0zcMAKq7sSwm2gXASBJPaTVX1ONFp/lBhD5rXgSROI4/OPU6EoTuFxCep7mTge76oRT8WtNCew==
+  tarball sha256 b36cc208a284ff76140e7ff95b4a64230e72873097f0941a9985c944a84e46df
+  versions: 1.0.0 (2026-08-04T21:59:08Z), 1.0.1 (2026-08-04T22:37:04Z); MIT; author empty; maintainer recognise <recognate.hub@gmail.com>
+  no repository / homepage; GitHub search "odoox-mcp-connector" 0, "odoox mcp odoo" 0
+  bin odoox-mcp-connector -> index.js; type module; deps @modelcontextprotocol/sdk ^1.0.1
+  weekly downloads (api.npmjs.org 2026-12-23..29): 29
+Install: npm install tmp/c362/pkg.tgz -> 99 packages, 29 MB (tmp/c362/proj); @modelcontextprotocol/sdk resolved 1.32.3
+
+Static (index.js, 2861 B, 84 lines):
+  imports SSEClientTransport (client/sse.js) + StdioServerTransport (server/stdio.js) only
+  no .listen( / createServer / http / express / hono / fetch / process.env / fs writes; no telemetry
+  --url must be argv[len-2]; logs new URL(sseUrl).origin only (not the query string)
+  onmessage handlers relay messages both ways verbatim; error/close -> shutdown() -> process.exit(0)
+  README: Claude Desktop config example with https://<domain>/sse?token=YOUR_JWT_TOKEN
+
+Argument handling:
+  no args -> exit 1, stderr "Usage: npx odoox-mcp-connector --url <SSE_ENDPOINT_URL>"
+  --url "not a url" -> exit 1, stderr "[Connector] Fatal error: Invalid URL"
+
+Probe (tmp/c362/probe_stdio.py -> tmp/c362/probe_out.txt; fake SSE MCP server tmp/c362/proj/fake_sse_server.mjs, SSEServerTransport on 127.0.0.1):
+  connector: node index.js --url "http://127.0.0.1:<port>/sse?token=probe_jwt_123"
+  stderr: [Connector] Connecting to http://127.0.0.1:45611...
+          [Connector] SSE connection established.
+          [Connector] Ready. Proxying messages between Claude and server.
+  stdin initialize -> stdout {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{}},"serverInfo":{"name":"fake-odoox","version":"9.9.9"}}}
+  tools/list -> [{"name":"odoo_search",...}] ; tools/call odoo_search -> {"content":[{"type":"text","text":"fake-result"}]}
+  fake server saw:
+    GET  /sse           host 127.0.0.1:45611 origin null auth null
+    POST /messages?sessionId=...  content-type application/json  (x4: initialize, notifications/initialized, tools/list, tools/call)  origin null auth null
+  ss -ltnpH during run: 20 lines (19 baseline + our fake SSE server 127.0.0.1:45611), 0 owned by the connector (tmp/c362/ss_during.txt)
+  outbound spy (NODE_OPTIONS=--require tmp/c361/netspy.cjs, SPY_LOG=tmp/c362/netspy.log): 5 fetch, all host 127.0.0.1
+    (GET /sse?token=probe_jwt_123, 4x POST /messages?sessionId=...)
+
+Observations:
+  - client sends no Origin header and no Authorization header (token is in the URL query, as documented in README)
+  - dependency @modelcontextprotocol/sdk ^1.0.1 unpinned across majors-of-1.x (resolves to 1.32.3 today)
+  - only legacy HTTP+SSE supported (no Streamable HTTP)
+  - no repository / homepage / GitHub repo found -> nothing to report against
+
+Verdict: clean (probed). Tiny stdio-to-SSE pass-through bridge: 0 listening sockets, 1 outbound host (the --url given), no telemetry, only the origin is logged.
+Not in transport_surface.py (no socket).
