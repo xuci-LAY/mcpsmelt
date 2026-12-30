@@ -1,9 +1,9 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 167,
+ "audited_servers": 168,
  "by_ledger_verdict": {
   "finding": 44,
-  "by_design": 19,
+  "by_design": 20,
   "clean": 95,
   "needs_credentials": 8,
   "timeout": 1
@@ -841,6 +841,20 @@
    "ledger_verdict": "by_design",
    "ledger_severity": null,
    "weekly_downloads": 1845
+  },
+  {
+   "server": "@burtthecoder/mcp-shodan",
+   "ecosystem": "npm",
+   "version": "1.0.43",
+   "listen": "loopback by default and only when opted in: stdio is the default (0 sockets); MCP_TRANSPORT=httpStream starts FastMCP httpStream with MCP_HOST default localhost -> 127.0.0.1:<MCP_PORT 3000> at MCP_ENDPOINT /mcp (index.js L55-66); MCP_HOST=0.0.0.0 binds all interfaces (the Docker image sets 0.0.0.0; README example publishes -p 127.0.0.1:3000:3000)",
+   "auth": "none in either transport: stdio and HTTP accept any client with no inbound credential; the Shodan API key (SHODAN_API_KEY env) is only sent outbound to api.shodan.io as a key= query param (CVEDB calls carry no key). README WARNING and SECURITY.md Trust model state the HTTP transport has no authentication and must stay on localhost or behind an authenticating reverse proxy",
+   "host_origin_guard": "Host is not checked: Host: evil.example:<port> without Origin -> 200, 11 tools. Origin: on the default loopback bind FastMCP 4.30.43 resolveOriginPolicy refuses every non-loopback Origin -> 403 JSON-RPC -32000 'Forbidden: the origin http://evil.example is not allowed' on initialize and tools/list (server logs the refusal); Origin http://localhost:5173 -> 200 with ACAO echoing it. With MCP_HOST=0.0.0.0 the origin policy is not applied: Origin http://evil.example -> 200, no CORS header",
+   "cors": "loopback bind: no Access-Control-Allow-Origin for foreign Origins (OPTIONS -> 204 without ACAO, preflight not granted); loopback Origins are echoed; 0.0.0.0 bind: no ACAO at all",
+   "note": "not a finding (by design): Shodan MCP server (npm; MIT; 30 versions since 2024-12-12, 1.0.43 2026-12-12T02:20:38Z; 17 files, 51,092 B unpacked; shasum da480044…; bin mcp-shodan -> build/index.js; node >=20; deps axios 1.21.1, dotenv ^18.0.6, fastmcp ~4.30.8 (installed 4.30.43), zod ^4.6.7; repo w0h1v/mcp-shodan public, 200 stars, SECURITY.md present; api.npmjs.org 2026-12-23..29 = 1,279/week). FastMCP({name:'shodan-mcp', version:'1.0.43'}), 11 read-only tools (all readOnlyHint true), outbound only axios.get to api.shodan.io (key= query param) and cvedb.shodan.io (no key), 10 s timeout, no telemetry; missing SHODAN_API_KEY -> exit 1. Probe tmp/c372/probe_out.json: stdio initialize serverInfo shodan-mcp 1.0.43, protocol 2025-06-18, 11 tools, no listener; httpStream default binds 127.0.0.1:34079 only; POST /mcp initialize no Origin 200 SSE + mcp-session-id, notifications/initialized 202, tools/list 200 SSE 11 tools no ACAO; Origin evil -> 403 -32000 on initialize and tools/list; Origin http://localhost:5173 -> 200 ACAO echo; Host evil (no Origin) -> 200 11 tools; OPTIONS evil Origin -> 204 no ACAO; GET /health 200 ✓ Ok; tools/call api_info (fake key) -> outbound api.shodan.io 401 -> isError true 'Shodan API error: Request failed with status code 401'; ip_lookup bad ip -> isError validation text; unknown tool -> -32602. probe2_out.json: MCP_HOST=0.0.0.0 -> 0.0.0.0:34989, reachable on LAN address, Origin evil -> 200 no CORS header. README WARNING ('The HTTP transport has no authentication. Keep the port on localhost or behind an authenticating reverse proxy, or anyone who can reach it can spend your query credits.'), env table MCP_HOST default localhost ('The Docker image sets 0.0.0.0'), Docker example -p 127.0.0.1:3000:3000; SECURITY.md Trust model repeats it and lists 'Unauthenticated access to the HTTP streaming transport beyond what is documented' as in scope. Observations: Host header not validated (mitigated for browsers by the loopback Origin policy -> 403); explicit 0.0.0.0 has no auth, no Origin check, no CORS header (documented); GET /mcp opens a long-lived SSE stream; dotenv prints 'injected env (0) from .env' to stderr. Not exercised: real Shodan key success paths, Docker image. No issue filed (by design).",
+   "evidence": "findings/burtthecoder-mcp-shodan.transport.txt",
+   "ledger_verdict": "by_design",
+   "ledger_severity": null,
+   "weekly_downloads": 1279
   },
   {
    "server": "@llmindset/hf-mcp-server",

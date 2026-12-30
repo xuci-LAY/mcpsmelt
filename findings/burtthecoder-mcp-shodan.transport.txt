@@ -1,0 +1,41 @@
+@burtthecoder/mcp-shodan 1.0.43 (npm @burtthecoder/mcp-shodan; bin mcp-shodan -> build/index.js) -- transport probe, 2026-12-31, node v24.24.0
+Package: 17 files, 51,092 B unpacked; shasum da480044a984ac537e6e2e14eaf3e6d41ebf150d; tarball sha256 05019d0c043d9890f20d04735d6d838498c00c84ccda9a25c869b9bfd2af7db0
+  latest 1.0.43 2026-12-12T02:20:38.254Z; created 2024-12-12; 30 versions; MIT; engines node >=20; type module; mcpName io.github.w0h1v/shodan
+  deps: axios 1.21.1, dotenv ^18.0.6, fastmcp ~4.30.8 (installed 4.30.43), zod ^4.6.7
+  repository: w0h1v/mcp-shodan (public, 200 stars, has_issues true, pushed 2026-12-28T06:08:16Z; SECURITY.md present - GitHub private vulnerability reporting; 4 open PRs #41 #44 #45 #46 all Dependabot)
+  weekly downloads (api.npmjs.org 2026-12-23..29): 1279 (168/176/95/119/226/299/196)
+Static:
+  build/index.js: dotenv.config(); if (!process.env.SHODAN_API_KEY) throw new Error("SHODAN_API_KEY environment variable is required."); FastMCP({name:"shodan-mcp", version: pkg.version, instructions}); registerIpLookup ... registerSearchFilters (11)
+  transport = process.env.MCP_TRANSPORT || "stdio"; if httpStream: port = parseInt(MCP_PORT||"3000"), host = MCP_HOST||"localhost", endpoint = MCP_ENDPOINT||"/mcp"; server.start({transportType:"httpStream", httpStream:{host, port, endpoint}}) (no cors option, no auth); else server.start({transportType:"stdio"})
+  build/helpers.js: API_BASE_URL https://api.shodan.io, CVEDB_API_URL https://cvedb.shodan.io, SHODAN_API_KEY from env; queryShodan: axios.get(API_BASE_URL+endpoint, {params:{...params, key: SHODAN_API_KEY}, timeout:10000}); queryCVEDB/queryCPEDB/queryCVEsByProduct: axios.get(CVEDB_API_URL+..., {timeout:10000}) no key; errors -> new UserError(...)
+  all 11 tools annotations: { readOnlyHint: true }; only axios.get used (no post/put/delete); no telemetry
+
+Dynamic (tmp/c372/probe.py -> probe_out.json):
+  stdio default: initialize -> serverInfo {name:"shodan-mcp", version:"1.0.43"}, protocolVersion 2025-06-18, capabilities tools+logging+completions; tools/list -> 11: ip_lookup, shodan_search, cve_lookup, dns_lookup, reverse_dns_lookup, cpe_lookup, cves_by_product, shodan_count, domain_info, api_info, search_filters
+  stderr: "◇ injected env (0) from .env" only
+  no SHODAN_API_KEY: rc 1, stdout "", stderr stack Error: SHODAN_API_KEY environment variable is required.
+  MCP_TRANSPORT=httpStream (MCP_PORT=34079): stderr "Shodan MCP server listening on localhost:34079 at /mcp"; stdout "[FastMCP info] server is running on HTTP Stream at http://localhost:34079/mcp"; ss: 127.0.0.1:34079 only (20 lines = 19 baseline + 1)
+  GET /health -> 200 "✓ Ok"
+  POST /mcp initialize (no Origin) -> 200 text/event-stream, mcp-session-id <uuid>; result serverInfo shodan-mcp 1.0.43, protocol 2025-06-18
+  POST /mcp notifications/initialized -> 202
+  POST /mcp tools/list (no Origin) -> 200 SSE, 11 tools, no access-control-allow-origin
+  POST /mcp initialize Origin: http://evil.example -> 403 {"error":{"code":-32000,"message":"Forbidden: the origin http://evil.example is not allowed"},"id":null,"jsonrpc":"2.0"}
+  POST /mcp tools/list (session) Origin: http://evil.example -> 403 same body
+  POST /mcp tools/list (session) Origin: http://localhost:5173 -> 200, ACAO: http://localhost:5173, 11 tools
+  POST /mcp tools/list (session) Host: evil.example:34079 (no Origin) -> 200, 11 tools
+  OPTIONS /mcp Origin: http://evil.example -> 204, no ACAO; Access-Control-Allow-Methods GET, POST, DELETE, OPTIONS; allow-headers Content-Type, Authorization, Accept, Mcp-Session-Id, Mcp-Protocol-Version, Last-Event-Id, Mcp-Method, Mcp-Name
+  GET /mcp (session, Accept json+text/event-stream) -> long-lived SSE stream (client read timed out, expected)
+  tools/call api_info {} (fake key FAKE_KEY_HTTP) -> outbound GET https://api.shodan.io/api-info?key=FAKE_KEY_HTTP -> 401 -> result isError true "Shodan API error: Request failed with status code 401"
+  tools/call ip_lookup {"ip":"not-an-ip"} -> isError true "Tool 'ip_lookup' parameter validation failed: ip: Invalid input. Please check the parameter types and values according to the tool's schema."
+  tools/call nope_tool {} -> JSON-RPC error -32602 "MCP error -32602: Unknown tool: nope_tool"
+  server stderr: "[FastMCP warning] Refused a request from the origin http://evil.example. A server bound to a loopback address answers pages served from loopback only; name the origins to answer in httpStream.cors.origin." + "Shodan API error: Request failed with status code 401"
+Dynamic (tmp/c372/probe2.py -> probe2_out.json, MCP_HOST=0.0.0.0 MCP_PORT=34989):
+  ss: 0.0.0.0:34989; TCP connect from non-loopback IP 169.254.115.210:34989 succeeded
+  POST /mcp initialize Origin: http://evil.example -> 200 SSE, no ACAO header
+  stderr: "Shodan MCP server listening on 0.0.0.0:34989 at /mcp"; stdout "[FastMCP info] server is running on HTTP Stream at http://0.0.0.0:34989/mcp"
+  after probes: ss -ltnH = 19 lines (baseline), no node process
+fastmcp 4.30.43 resolveOriginPolicy (dist/FastMCP-15fec4a6.js L1956-1976): loopback host + no cors option -> allows loopback Origins only (cors.origin = isLoopbackOrigin), non-loopback host -> no origin policy; #originRefusal (L3095-3110): no Origin header passes, refused Origin -> 403 -32000.
+
+Docs: README "The HTTP transport has no authentication. Keep the port on localhost or behind an authenticating reverse proxy, or anyone who can reach it can spend your query credits."; env table MCP_HOST default localhost "(The Docker image sets 0.0.0.0)"; Docker example -p 127.0.0.1:3000:3000. SECURITY.md Trust model repeats; in scope "Unauthenticated access to the HTTP streaming transport beyond what is documented".
+
+Verdict: not a finding (by design). Default stdio (0 sockets); opt-in HTTP loops back by default and rejects foreign browser Origins (403); explicit 0.0.0.0 is documented in README WARNING and SECURITY.md. No issue filed. transport_surface.py entry added.
