@@ -1,0 +1,25 @@
+create-muse-connector 0.1.0 (npm create-muse-connector; bins create-muse-connector -> dist/cli.js, muse-validate -> dist/validator/cli.js) -- CLI probe, 2026-12-31, node v24.24.0
+Package: 36 files, 98,463 B unpacked; MIT; type module; engines node >=22; zero runtime deps; scripts prepack npm --prefix ../.. run build
+  shasum d84a7ae1c95aef3a82c0a034f2d7a838dcaae45a; tarball sha256 9f9945f9be21149c909e1607401342d02f1f1c43416d8366b59293e1e33c0bfa
+  versions: 0.0.0-stage, 0.1.0; created 2026-11-27T04:03:59Z; latest 0.1.0 2026-11-27T04:05:16Z; maintainer curfew-marathon <jakub.hertyk@gmail.com>
+  repository: curfew-marathon/musekit directory packages/cli -> GitHub 301 to curfew-marathon/create-muse-connector (public, MIT, 0 stars, has_issues true, created 2026-11-27T03:52:12Z, pushed 2026-12-26T16:39:27Z)
+  weekly downloads (api.npmjs.org 2026-12-23..29): 38 (6/9/4/3/4/6/6)
+Static:
+  dist/cli.js 2,716 B; dist/scaffold.js 4,395 B; dist/starter.js 5,300 B; dist/template 15 files; dist/validator 10 files (checks/wire.js 12,354 B, checks/assets.js, checks/endpoint.js, checks/metadata.js, http.js, image.js, cli.js, validate.js, format.js, types.js)
+  no http.createServer/express/Fastify().listen( in the CLIs; template is copied data only
+  scaffold.js: npm view <dep> dist-tags.latest for 6 packages, write files flag wx, spawn(npm, ["install"]) unless --no-install
+  validator env: MUSE_VALIDATE_TOKEN, NO_COLOR; no telemetry
+  http.js schemeProblem(): https required; http only localhost/127.0.0.1/[::1] with --allow-http
+  wire.js: unauthenticated initialize POST (redirect manual) -> expect 401 Bearer -> GET resource_metadata / PRM -> POST endpoint with Authorization Bearer (lines 184, 210); token never sent to metadata URL
+  template config.ts: HOST default 0.0.0.0, PORT 3000; production throws without PUBLIC_BASE_URL (https), DEMO_CLIENT_ID, DEMO_CLIENT_SECRET (rejects dev-only-secret-change-me), DEMO_REDIRECT_URIS (https)
+  template app.ts: hostHeaderValidation(local ? loopback : [publicHost]); localhostOriginValidation() when local; /mcp with McpServer + NodeStreamableHTTPServerTransport + verifyBearerToken
+Dynamic (tmp/c377/probe.py -> probe_out.json; HOME tmp/c377/home; fake HTTP MCP on 127.0.0.1:<ephemeral>):
+  create-muse-connector --help -> rc 0 (0.05 s); muse-validate --help -> rc 0 (0.05 s)
+  muse-validate <fake>/mcp --allow-http --wire-only --json with MUSE_VALIDATE_TOKEN=dummy-token-123 -> rc 1 (0.15 s): POST /mcp initialize (no auth) -> 401 WWW-Authenticate Bearer resource_metadata=...; GET /.well-known/oauth-protected-resource; POST /mcp initialize with Authorization Bearer dummy-token-123; user-agent muse-validate
+  same without token -> rc 1 (0.1 s): 2 requests only; wire.auth skip "no token supplied"
+  muse-validate http://192.0.2.1/mcp --allow-http -> rc 1: endpoint.https fail "--allow-http only applies to localhost, 127.0.0.1 and [::1]"; wire skipped; 0 requests
+  create-muse-connector --name demo-app --yes --no-install --dir scaf/demo-app -> rc 0 (2.08 s), 21 files, package.json pins @modelcontextprotocol/fastify 2.0.1, @modelcontextprotocol/node 2.1.3, @modelcontextprotocol/server 2.6.0, fastify 5.12.10, typescript 7.1.2, @types/node 26.6.12
+  positional + --dir both -> rc 1 "Supply one destination using either the positional directory or --dir."
+  ss 19 -> 19 across all runs (0 listening sockets); HOME files after all runs: none; stderr empty
+
+Verdict: clean (probed). CLI toolkit (scaffold + validator), 0 listening sockets, no telemetry, HOME empty; validator https-only (loopback exempt), Bearer token only to the endpoint passed. Template observations not executed: HOST default 0.0.0.0 vs docs 127.0.0.1, asset fetches follow redirects, npm repository points at old musekit path. Not in transport_surface.py (no socket). Clean -> nothing reported.

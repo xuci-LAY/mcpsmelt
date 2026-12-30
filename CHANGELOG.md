@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-31
+- New note: [NOTES/create-muse-connector-scaffold-and-validator-clis-0-sockets-clean.md](NOTES/create-muse-connector-scaffold-and-validator-clis-0-sockets-clean.md) (with [中文](NOTES/create-muse-connector-scaffold-and-validator-clis-0-sockets-clean.zh-CN.md)), evidence `findings/create-muse-connector.stdio.txt`.
+- Ledger: new row `create-muse-connector` (38/week, 0 tools, clean (probed)) — servers 1101 -> 1102, rows 1102 -> 1103, clean 614 -> 615; transport surface unchanged at 168 (CLI only, no socket).
 - New note: [NOTES/knowall-ai-mcp-business-central-stdio-6-tools-azure-auth-0-sockets-clean.md](NOTES/knowall-ai-mcp-business-central-stdio-6-tools-azure-auth-0-sockets-clean.md) (with [中文](NOTES/knowall-ai-mcp-business-central-stdio-6-tools-azure-auth-0-sockets-clean.zh-CN.md)), evidence `findings/knowall-ai-mcp-business-central.stdio.txt`.
 - Ledger: new row `@knowall-ai/mcp-business-central` (126/week, 6 tools, clean (probed)) — servers 1100 -> 1101, rows 1101 -> 1102, clean 613 -> 614; transport surface unchanged at 168 (stdio-only, no socket).
 - New note: [NOTES/affinity-mcp-bridge-stdio-to-local-sse-passthrough-bridge-0-sockets-clean.md](NOTES/affinity-mcp-bridge-stdio-to-local-sse-passthrough-bridge-0-sockets-clean.md) (with [中文](NOTES/affinity-mcp-bridge-stdio-to-local-sse-passthrough-bridge-0-sockets-clean.zh-CN.md)), evidence `findings/affinity-mcp-bridge.stdio.txt`.

@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1102,
-  "servers": 1101,
+  "total_rows": 1103,
+  "servers": 1102,
   "counts": {
-   "clean": 614,
+   "clean": 615,
    "findings": 65,
    "findings_medium": 28,
    "findings_low": 37,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 51057868,
-  "weekly_downloads_median": 2601.5,
+  "weekly_downloads_sum_of_listed_rows": 51057906,
+  "weekly_downloads_median": 2600,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11019,6 +11019,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*0.1.4 (bin `mcp-business-central` → build/index.js; MIT; 4 files, 25,605 B unpacked; shasum c9b4a47e…, tarball sha256 24f80ad5…; 5 versions, created 2025-10-24, latest 0.1.4 2026-06-04T11:11:18Z; node >=18; deps @azure/identity ^4.0.0 (4.14.1), @modelcontextprotocol/sdk 0.6.0 pinned; no repository field, README links knowall-ai/mcp-business-central, 10 stars, has_issues true; maintainer bengweeks) **Stdio-only** Business Central server (`StdioServerTransport` only; no http.createServer/express/cors/`.listen(`/0.0.0.0; no node:http/node:net) → **0 listening sockets**; env BC_URL_SERVER, BC_COMPANY, BC_AUTH_TYPE (default azure_cli), BC_TENANT_ID, BC_CLIENT_ID, BC_CLIENT_SECRET; exits rc 1 with stderr message when BC_URL_SERVER/BC_COMPANY missing, BC_AUTH_TYPE invalid, or client_credentials vars missing; --help/--version ignored (server starts, rc 0 on EOF). Initialize: serverInfo {name:business-central, version:0.1.0}, protocol 2024-11-05 (SDK 0.6.0), capabilities {tools:{}}; **6 tools** (get_schema, list_items, get_items_by_field, create_item, update_item, delete_item). With BC_URL_SERVER=http://127.0.0.1:<fake> + BC_COMPANY=Fake Co and no az CLI: every tool call returns in 0.00 s `isError: true` `Error: Azure CLI could not be found. …` (token acquisition fails before any HTTP; fake BC server received 0 requests); unknown tool → isError true `Error: Unknown tool: …`; 0 node listeners; HOME empty; no telemetry. Token via @azure/identity AzureCliCredential (default) or ClientSecretCredential → fetch(BC_URL_SERVER …, Authorization: Bearer, Content-Type/Accept application/json); PATCH/DELETE send If-Match (@odata.etag or *); company lookup and get_items_by_field interpolate into OData $filter without escaping quotes. Observations (not findings): serverInfo.version 0.1.0 vs package 0.1.4; protocol 2024-11-05 from pinned SDK 0.6.0; BC_URL_SERVER accepts plain http:// and any host (Bearer token follows it); prepare script runs npm run build when installed from git/unpacked dir; no repository field in npm metadata. Clean → nothing reported."
+  },
+  {
+   "server": "create-muse-connector",
+   "ecosystem": "npm",
+   "weekly_downloads": 38,
+   "tools": 0,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*0.1.0 (bins `create-muse-connector` → dist/cli.js, `muse-validate` → dist/validator/cli.js; MIT; 36 files, 98,463 B unpacked; shasum d84a7ae1…, tarball sha256 9f9945f9…; 2 versions (0.0.0-stage, 0.1.0), created 2026-11-27, latest 0.1.0 2026-11-27T04:05:16Z; node >=22; zero runtime deps; repository curfew-marathon/musekit → GitHub 301 to curfew-marathon/create-muse-connector, 0 stars, has_issues true; maintainer curfew-marathon) **CLI toolkit, not a server**: `create-muse-connector` scaffolds 21 files (Fastify + MCP Streamable HTTP + OAuth 2.1 PKCE template, pinned latest deps) and runs npm view/install; `muse-validate` is a client that POSTs initialize to the URL you pass, GETs resource_metadata / PRM, then POSTs initialize with Bearer **only to the endpoint you passed**; https required, `--allow-http` only for localhost/127.0.0.1/[::1] (non-loopback http → fail, 0 requests). No http.createServer/express/listen in the CLIs (template under dist/template is data, never executed); env read: MUSE_VALIDATE_TOKEN, NO_COLOR; no telemetry. Probe (`tmp/c377/probe.py` → `probe_out.json`, fake MCP on 127.0.0.1, isolated HOME): both --help rc 0; wire probe with token → 3 requests (POST no-auth → 401 challenge, GET metadata, POST with Bearer dummy-token-123); without token → 2 requests, wire.auth skip; non-loopback http → rc 1, 0 requests; scaffold `--name demo-app --yes --no-install --dir …` rc 0 in 2.08 s → 21 files; **0 listening sockets** (ss 19 → 19), HOME empty. Template observations (not executed): config.ts HOST default 0.0.0.0 vs .env.example/README saying 127.0.0.1:3000 (hostHeaderValidation loopback list + localhostOriginValidation + production HTTPS/secret guards in place); dev default secret dev-only-secret-change-me rejected in production; asset-URL fetches follow redirects; npm repository points to old musekit path. Clean → nothing reported."
   },
   {
    "server": "@profullstack/hqdesign",
