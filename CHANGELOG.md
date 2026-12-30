@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-30
+- New note: [NOTES/thespeakup-mcp-cli-stdio-remote-proxy-static-pat-bearer-loopback-url-guard-token-masking-clean.md](NOTES/thespeakup-mcp-cli-stdio-remote-proxy-static-pat-bearer-loopback-url-guard-token-masking-clean.md) (with [中文](NOTES/thespeakup-mcp-cli-stdio-remote-proxy-static-pat-bearer-loopback-url-guard-token-masking-clean.zh-CN.md)), evidence `findings/thespeakup-mcp-cli.stdio.txt`.
+- Ledger: new row `@thespeakup/mcp-cli` (46/week, no tools of its own, clean (probed)) — servers 1068 -> 1069, rows 1069 -> 1070, clean 590 -> 591; transport surface unchanged at 159 (stdio-only client proxy, no socket).
 - New note: [NOTES/sandbox-anywhere-relay-loopback-default-public-key-bootstrap-per-tenant-bearer-mcp-no-cors-clean.md](NOTES/sandbox-anywhere-relay-loopback-default-public-key-bootstrap-per-tenant-bearer-mcp-no-cors-clean.md) (with [中文](NOTES/sandbox-anywhere-relay-loopback-default-public-key-bootstrap-per-tenant-bearer-mcp-no-cors-clean.zh-CN.md)), evidence `findings/sandbox-anywhere-relay.transport.txt`.
 - Ledger: new row `@sandbox-anywhere/relay` (70/week, 12 tools, clean (probed)) — servers 1067 -> 1068, rows 1068 -> 1069, clean 589 -> 590; transport surface 158 -> 159 (clean 92 -> 93).
 - New note: [NOTES/wraith-deuce-loopback-default-unauth-remote-shell-host-guard-no-cors-ct-gate-clean.md](NOTES/wraith-deuce-loopback-default-unauth-remote-shell-host-guard-no-cors-ct-gate-clean.md) (with [中文](NOTES/wraith-deuce-loopback-default-unauth-remote-shell-host-guard-no-cors-ct-gate-clean.zh-CN.md)), evidence `findings/wraith.transport.txt`.

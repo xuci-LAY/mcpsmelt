@@ -1,0 +1,74 @@
+@thespeakup/mcp-cli 0.1.1 (bin mcp-cli) -- stdio proxy to SpeakUp's hosted Streamable HTTP MCP (https://mcp.speak-up.pro/mcp) with a static PAT from env; NO server-side HTTP surface: 0 hits for .listen(/createServer in dist, 0 listening sockets at runtime, the only TCP is an outbound post to the remote
+Probed 2026-12-30 on vm linux x86_64, node v24.24.0, python 3.12, proxies unset. Everything below comes from this run (fake local remote for the dynamic part, no real PAT).
+
+== npm metadata (tmp/c342_npm.json)
+registry.npmjs.org/@thespeakup/mcp-cli latest = 0.1.1, versions 0.1.0 (2026-05-27T16:07:21.254Z) and 0.1.1 (2026-12-10T13:34:27.896Z); modified 2026-12-10T13:34:28.353Z
+license MIT; maintainer new_horizons_pioneer <shelp.dev@gmail.com>; repository git+https://github.com/TheSpeakUp/speakup-mcp-cli.git
+description: "Static-token MCP transport proxy for SpeakUp — bypasses OAuth race in Claude Desktop by reading a long-lived PAT from env and speaking MCP Streamable HTTP to mcp.speak-up.pro."
+bin {mcp-cli: dist/index.js}; type module; engines node >=18.17; deps @modelcontextprotocol/sdk ^1.29.0 (resolved 1.32.3); no install/postinstall scripts in the published manifest
+dist.fileCount 19, shasum 3ec42ba19be338ae74532a9c6c2cd0710bfcc7a2 (= sha1 of the packed tarball), unpackedSize 40322 (du -sb over package/ = 40,322 B)
+downloads: 46/week (tmp/c329/scan.json, api.npmjs.org last-week)
+GitHub TheSpeakUp/speakup-mcp-cli (tmp/c342_gh_repo.json): public, MIT, 0 stars, 0 forks, 0 open issues, created 2026-05-27T10:38:21Z, pushed 2026-12-18T17:04:01Z, not archived
+npm install @thespeakup/mcp-cli@0.1.1 --ignore-scripts into /tmp/c342/app -> 95 packages (99 added incl. root)
+
+== package layout (19 files, 40,322 B unpacked)
+dist/index.js 18 lines (shebang #!/usr/bin/env node, mode 755); dist/config.js 39 lines; dist/log.js 33 lines; dist/proxy.js 136 lines; .d.ts/.map files; package.json; README.md; LICENSE
+
+== static grep of dist/*.js
+.listen( 0 | createServer 0 | http.createServer 0 | express 0 | app.listen 0
+StreamableHTTPServerTransport 0 | StreamableHTTPClientTransport 1 (proxy.js) | StdioServerTransport 1 (proxy.js: new StdioServerTransport() -> onmessage/send back to the MCP client over stdio)
+
+== what it does (dist/config.js, dist/log.js, dist/proxy.js)
+config.loadConfig(env):
+  SPEAKUP_MCP_TOKEN trimmed, required -> ConfigError rc 2 "SPEAKUP_MCP_TOKEN is required..."
+  TOKEN_PATTERN = /^sk_speakup_[A-Za-z0-9_-]{32}$/ -> else ConfigError rc 2 "malformed..."
+  SPEAKUP_MCP_URL trimmed, default https://mcp.speak-up.pro/mcp; new URL() failure -> rc 2; scheme must be http: or https: (else rc 2)
+  http: allowed only when isLoopback(url.hostname): hostname === 'localhost' || '127.0.0.1' || '::1' -> else rc 2 "refuses non-loopback http:// (got <hostname>). Use https:// for remote hosts to prevent token leakage."
+  SPEAKUP_MCP_SERVER_NAME (default speakup, unused), SPEAKUP_MCP_DEBUG === '1' -> debug payload logging
+log.maskToken: input.replace(/sk_speakup_[A-Za-z0-9_-]{32}/g, m => `sk_speakup_***${m.slice(-4)}`) applied to EVERY stderr line in emit(); shortMask for the startup banner (sk_speakup_***<last4>, or sk_speakup_******** for non-prefixed tokens)
+proxy.runProxy(cfg):
+  new StreamableHTTPClientTransport(cfg.url, { requestInit: { headers: { Authorization: `Bearer ${cfg.token}`, 'User-Agent': USER_AGENT } } }) where USER_AGENT = '@thespeakup/mcp-cli/0.1.0' (hard-coded, still 0.1.0 in 0.1.1)
+  new StdioServerTransport(); stdio.onmessage -> remote.send(msg) (JSON.stringify'd debug preview on stderr, truncated 200 chars); remote.onmessage -> stdio.send(msg)
+  errors: remote.onerror -> logger.error(maskToken(err.message)) + exitOnce('remote-error') -> exit code 1; stdio.onclose -> exit 0; SIGINT/SIGTERM -> exit 0; shutdown races remote.close()+stdio.close() against SHUTDOWN_TIMEOUT_MS = 5000
+README Security model: "The PAT is a bearer credential... The proxy refuses non-loopback http:// URLs to prevent accidental plaintext token transmission. Use https:// for any remote endpoint... does not persist the token to disk. It lives in process.env only." Env table: SPEAKUP_MCP_TOKEN (required), SPEAKUP_MCP_URL (default https://mcp.speak-up.pro/mcp), SPEAKUP_MCP_SERVER_NAME, SPEAKUP_MCP_DEBUG. No SECURITY.md in the npm tarball; repo has no SECURITY.md in the API metadata listing shown above.
+
+== dynamic probe 1: config validation (tmp/c342/probe1.py -> probe1_out.txt, 48 lines; empty stdin, 8 s timeout)
+no token -> rc 2 "SPEAKUP_MCP_TOKEN is required..." (token leak in stderr: no)
+sk_speakup_abc -> rc 2 malformed; sk_speakup_ + 31 A + "!" -> rc 2 malformed
+token padded with spaces + SPEAKUP_MCP_URL=ftp://x/mcp -> rc 2 "must use http: or https: scheme, got ftp:"
+SPEAKUP_MCP_URL="not a url" -> rc 2 "is not a valid URL: not a url"
+file:///etc/passwd -> rc 2 scheme file:
+http://mcp.speak-up.pro/mcp -> rc 2 refuses non-loopback http:// (got mcp.speak-up.pro)
+http://localhost.evil.com/mcp -> rc 2 (got localhost.evil.com)
+http://127.0.0.1.:9/mcp -> allowed, normalised to http://127.0.0.1:9/mcp
+http://0x7f000001:9/mcp -> allowed, URL normalises to http://127.0.0.1:9/mcp
+http://[::1]:9/mcp -> rc 2 refuses (got [::1])  <- fail-closed: URL.hostname keeps the brackets, so the '::1' branch never matches
+http://[::ffff:127.0.0.1]:9/mcp -> rc 2 refuses (got [::ffff:7f00:1])
+http://127.0.0.1@evil.com/mcp -> rc 2 refuses (got evil.com)  <- userinfo trick does not pass
+https://127.0.0.1:9/mcp (closed port) -> starts, prints "starting proxy -> https://127.0.0.1:9/mcp (token sk_speakup_***WXYZ)", "http transport ready", "stdio ready — waiting for client", then stdin EOF -> rc 0
+In every case the full token string never appeared in stderr.
+
+== dynamic probe 2: stdio handshake against a fake local remote (tmp/c342/probe2.py -> probe2_out.txt, 68 lines; fake remote 127.0.0.1:39411; SPEAKUP_MCP_DEBUG=1; stdin: initialize + notifications/initialized + tools/list)
+rc 0. stdout carried the remote's JSON-RPC replies verbatim (initialize result: protocolVersion 2025-06-18, serverInfo fake-remote; tools/list result with the remote's tool list).
+stderr: "starting proxy → http://127.0.0.1:39411/mcp (token sk_speakup_***QWXZ)", "http transport ready", "stdio ready — waiting for client"; DEBUG lines for each forwarded message (stdin → http / http → stdout).
+fake remote saw 3 requests, all POST /mcp:
+  Authorization: Bearer sk_spea…QWXZ (full PAT), User-Agent: @thespeakup/mcp-cli/0.1.0, Accept: application/json, text/event-stream, Content-Type: application/json
+  bodies: initialize, notifications/initialized, tools/list (forwarded unchanged)
+full token in stderr? False. full token in stdout? False.
+
+== dynamic probe 2b: remote 400 whose body echoes the token (masking check)
+fake remote answered 400 {"jsonrpc":"2.0","id":1,"error":{"code":-32000,"message":"bad req token=sk_speakup_<the real 32-char body>"}}
+stderr: ERROR http: Streamable HTTP error: Error POSTing to endpoint: {"jsonrpc": "2.0", "id": 1, "error": {"code": -32000, "message": "bad req token=sk_speakup_***QWXZ"}}
+        INFO exiting 1 (remote-error): remote error: ... token=sk_speakup_***QWXZ
+rc 1; stdout empty; full token in stderr? False; masked form present? True.
+
+== dynamic probe 3: listening surface (tmp/c342/probe3.py -> probe3_out.txt, 3 lines)
+node running the proxy with the fake remote: ss -ltnpH lines owned by the proxy pid = 0; ss -tanpH lines owned by the proxy pid = 0 while idle (no request sent yet); VM wide ss -ltnpH 19 baseline before, 20 during (one transient non-proxy listener), 19 after.
+SPEAKUP_MCP_URL=http://alice:s3cret@127.0.0.1:9/mcp -> INFO banner prints the URL verbatim including userinfo: "starting proxy → http://alice:s3cret@127.0.0.1:9/mcp (token sk_speakup_***ZZZZ)" (operator-supplied URL; token still masked).
+
+== dynamic probe 4: redirect handling (tmp/c342/probe4.py -> probe4_out.txt, 7 lines)
+fake remote A (127.0.0.1:39413) answers POST /mcp with 307 Location: http://127.0.0.1:39414/mcp; server B on 39414 records every request.
+A received the POST with Bearer sk_spea…RDIR; B received nothing; proxy stderr: ERROR http: Streamable HTTP error: Error POSTing to endpoint: Redirect to http://127.0.0.1:39414/mcp not followed (redirectPolicy: 'same-origin') -> rc 1 (then "exiting 1 (remote-error)" and a "forward stdin→http failed: ..." line with the same text). The SDK refuses a cross-origin redirect, so the bearer token is not re-sent to the redirect target.
+
+== verdict
+clean (probed). Stdio-only client proxy: opens no port. Exactly one outbound destination, the URL from SPEAKUP_MCP_URL, which must be https:// unless its hostname is literally localhost / 127.0.0.1 (case/hex/decimal forms that URL normalises to 127.0.0.1 pass; localhost.evil.com, userinfo tricks, [::1], [::ffff:127.0.0.1] are refused fail-closed), so a mis-set URL cannot send the static PAT in cleartext to a remote host. The PAT is never written to disk by the proxy and every stderr line goes through maskToken (full PAT echoed in a remote error body was logged as sk_speakup_***QWZ). Redirects are not followed. Observations: [::1] loopback http is refused even though it is loopback; User-Agent still says 0.1.0 in 0.1.1; a URL with userinfo is logged verbatim; the static long-lived PAT in env is the documented design (the hosted OAuth flow is skipped on purpose). Not exercised: the live hosted endpoint mcp.speak-up.pro (no PAT), any tool call beyond the relay, Windows/macOS Claude Desktop integration. Not a finding; nothing sent upstream.
