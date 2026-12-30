@@ -1,0 +1,78 @@
+@mseep/mcp-test 1.0.0 — transport surface evidence
+===================================================
+Probed 2026-12-30 (vm linux x86_64, node v24.24.0, proxies unset, HOME=/tmp/c345/home, cwd /tmp/c345).
+Package: npm @mseep/mcp-test 1.0.0 (ISC; 1 version, published 2026-06-22T06:39:38Z; tarball 16,721 B / 7 entries,
+60,659 B unpacked, shasum 30d8f7a2571845e4e0774159cee5be284cd4a730; maintainer skydeckai; publisher "mseep";
+15 downloads in the week 2026-12-21..12-27, tmp/c329/scan.json).
+bin: mcp-streamable-server -> build/index.js; main index.js; type module; deps @modelcontextprotocol/sdk ^1.11.4,
+dotenv ^16.4.5, express ^5.1.0; npm metadata has NO repository and NO homepage.
+Description: "MCP Streamable HTTP Server tempate test" — a Streamable HTTP MCP server template
+(README title "MCP Streamable HTTP Server Template", Cloudflare Workers worker.js/worker-transport.js also shipped).
+
+Static
+------
+build/index.js (141 lines):
+  L7-8    PORT = parseInt(process.env.PORT || "8123", 10); --port=XXXX overrides
+  L38-60  class NodeAuthUtils: validateApiKey(req) -> authRequired = process.env.MCP_AUTH_REQUIRED === 'true';
+          if (!authRequired) return true;   // auth OFF unless env opts in
+          expected key = process.env.MCP_API_KEY; header name = process.env.MCP_AUTH_HEADER_NAME || 'Authorization';
+          accepted as "Bearer <key>" or raw "<key>"; compared with ===
+  L63-89  authMiddleware: skips OPTIONS and "/", gates only req.path === '/mcp' -> 401 JSON-RPC error
+  L92-97  request logger: console.log('Headers:', req.headers) on EVERY request (prints Authorization verbatim)
+  L98-112 CORS middleware on EVERY response: res.header('Access-Control-Allow-Origin', process.env.CORS_ORIGIN || '*');
+          Allow-Methods 'GET, POST, OPTIONS'; Allow-Headers 'Content-Type, mcp-session-id, Authorization';
+          OPTIONS -> 200 "OK" before auth
+  L121-133 GET / (status JSON), POST + GET /mcp -> MCPServer.handlePostRequest / handleGetRequest
+  L134-136 app.listen(PORT, ...)   // no host argument -> Node wildcard bind
+  No Host header is read anywhere. No Origin header is read anywhere.
+build/server.js (439 lines): 2 tools, get-alerts (state) and get-forecast (latitude, longitude), both fetch
+  NWS_API_BASE (env WEATHER_API_BASE_URL) with fetch(); serverInfo name/version from MCP_SERVER_NAME/_VERSION.
+
+Dynamic (tmp/c345/probe1.sh -> tmp/c345/probe1_out.txt)
+-------------------------------------------------------
+installed: npm i @mseep/mcp-test@1.0.0 --ignore-scripts into /tmp/c345/app (100 packages).
+
+baseline ss -ltnpH | wc -l : 19
+A. PORT=38451 node node_modules/@mseep/mcp-test/build/index.js
+  after start ss: 20
+  LISTEN 0 511 *:38451 *:*    (dual-stack wildcard, IPv4 + IPv6, no host limit)
+  stdout: "MCP Streamable HTTP Server listening on port 38451"; stderr empty
+  GET /  Host: evil.example:38451
+    -> 200; Access-Control-Allow-Origin: *; Allow-Methods: GET, POST, OPTIONS;
+       Allow-Headers: Content-Type, mcp-session-id, Authorization
+       {"status":"MCP Streamable HTTP Server Running","endpoint":"/mcp","methods":["GET","POST"],"version":"1.0.0"}
+  OPTIONS /mcp  Origin: http://evil.example  ACRM: POST  ACRH: content-type
+    -> 200 (ACAO *, Allow-Methods GET, POST, OPTIONS, Allow-Headers Content-Type, mcp-session-id, Authorization)
+  POST /mcp  Origin: http://evil.example  Content-Type: application/json  Accept: application/json, text/event-stream
+    {"jsonrpc":"2.0","id":1,"method":"initialize", ...}
+    -> 200; ACAO: *; {"jsonrpc":"2.0","result":{"protocolVersion":"2024-11-05",
+       "capabilities":{"tools":{},"logging":{}},"serverInfo":{"name":"mcp-server","version":"1.0.0"}},"id":1}
+    (no credential sent, auth is off by default)
+  POST /mcp  Origin: http://evil.example  tools/list
+    -> 200; ACAO: *; 2 tools: get-alerts (state), get-forecast (latitude, longitude)
+  eth0 <VM LAN IP>: GET / -> 200  (reachable from a non-loopback interface)
+B. restart with MCP_AUTH_REQUIRED=true (PORT=38452)
+  POST /mcp without Authorization -> 401
+  GET / with Host: evil.example:38452 -> 200 (root is skipped by authMiddleware by design)
+cleanup: SIGTERM both; final ss 19.
+
+Impact
+------
+Default run: an Express MCP Streamable HTTP endpoint on *:8123 (all interfaces) with no credential and
+ACAO: * on every response, including the OPTIONS preflight. Any web page a user visits can call initialize /
+tools/list / tools/call cross-origin and read the replies (browser CORS allows it outright — no Host check
+is needed for the browser path because ACAO * opens it), and any LAN host can call it directly.
+The tool set is the template's two demo weather tools (NWS get-alerts / get-forecast), so the exposed
+capability is small; the defect is the transport default that the template teaches: wildcard bind, wildcard
+CORS and opt-in (off) auth. With WEATHER_API_BASE_URL overridden by the operator it is an unauthenticated,
+cross-origin-triggerable fetch() primitive against whatever base URL is configured.
+Observation: request logger prints all headers (incl. Authorization) to stdout on every call; the Workers
+entry (worker.js) hard-codes the same ACAO * without auth.
+
+Reporting
+---------
+npm metadata has no repository or homepage; maintainer skydeckai, npm publisher "mseep" (25+ packages in the
+@mseep scope are mirrors, no GitHub repo linked here). No public tracker to file against; no report sent.
+
+Verdict: finding (medium) for @mseep/mcp-test 1.0.0 — Streamable HTTP template binds all interfaces,
+answers cross-origin with ACAO * and has no authentication unless MCP_AUTH_REQUIRED=true.

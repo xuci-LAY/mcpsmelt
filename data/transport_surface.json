@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 160,
+ "audited_servers": 161,
  "by_ledger_verdict": {
-  "finding": 39,
+  "finding": 40,
   "by_design": 19,
   "clean": 93,
   "needs_credentials": 8,
@@ -551,6 +551,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "medium",
    "weekly_downloads": 43
+  },
+  {
+   "server": "@mseep/mcp-test",
+   "ecosystem": "npm",
+   "version": "1.0.0",
+   "listen": "wildcard: build/index.js L134 `app.listen(PORT)` with no host argument -> ss LISTEN *:38451 (default PORT 8123 or --port=); reachable over the VM eth0 address (GET / -> 200)",
+   "auth": "none by default: auth only when MCP_AUTH_REQUIRED === 'true' (validateApiKey returns true otherwise); it then gates only POST /mcp (401 JSON-RPC error) and skips OPTIONS and GET /. No credential was sent for initialize / tools/list -> 200.",
+   "host_origin_guard": "none: Host and Origin are never read. GET / with Host evil.example:38451 -> 200; POST /mcp initialize and tools/list with Origin http://evil.example -> 200.",
+   "cors": "wide open: every response carries Access-Control-Allow-Origin: * (env CORS_ORIGIN), Access-Control-Allow-Methods: GET, POST, OPTIONS, Access-Control-Allow-Headers: Content-Type, mcp-session-id, Authorization; OPTIONS /mcp -> 200 before auth",
+   "note": "finding (medium): Streamable HTTP MCP template — Express + @modelcontextprotocol/sdk (npm; ISC; 1 version published 2026-06-22; 7 entries, 60,659 B unpacked, shasum 30d8f7a2…; maintainer skydeckai, publisher mseep; no repository or homepage in npm metadata; deps @modelcontextprotocol/sdk ^1.11.4, dotenv, express ^5.1.0). Probe tmp/c345/probe1.sh -> probe1_out.txt: ss 19 -> 20, LISTEN *:38451, stderr empty; GET / Host evil -> 200 ACAO *; OPTIONS /mcp Origin evil -> 200 ACAO *; POST /mcp initialize no credential Origin evil -> 200 protocol 2024-11-05 serverInfo mcp-server 1.0.0; tools/list -> 200, 2 tools get-alerts + get-forecast (NWS fetches, WEATHER_API_BASE_URL); eth0 GET / -> 200; MCP_AUTH_REQUIRED=true restart: POST /mcp -> 401, GET / -> 200; cleanup SIGTERM ss 19. Request logger in index.js L92-97 prints req.headers (incl. Authorization) to stdout on every request. Workers entry worker.js hard-codes the same ACAO * without auth. Demo tools only; no public tracker -> nothing sent.",
+   "evidence": "findings/mseep-mcp-test.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "medium",
+   "weekly_downloads": 15
   },
   {
    "server": "mcp-proxy",

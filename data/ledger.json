@@ -1,12 +1,12 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1072,
-  "servers": 1071,
+  "total_rows": 1073,
+  "servers": 1072,
   "counts": {
    "clean": 591,
-   "findings": 59,
-   "findings_medium": 25,
+   "findings": 60,
+   "findings_medium": 26,
    "findings_low": 34,
    "by_design": 41,
    "untested": 380,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 51016982,
-  "weekly_downloads_median": 2769.0,
+  "weekly_downloads_sum_of_listed_rows": 51016997,
+  "weekly_downloads_median": 2765,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10739,6 +10739,16 @@
    "severity": "low",
    "verdict_raw": "**finding (low)**",
    "note": "*0.11.0: \"Declarative AI-era Agentic Software Factory\" — CLI + HTTP/WS control daemon + Web Control Panel + Streamable HTTP MCP on POST /mcp (npm; Apache-2.0; 12 versions since 2026-12-13, 0.11.0 published 2026-12-17; 423 files, 4,876,141 B unpacked, shasum f6ed5da4…; bin sf → dist/src/cli.js; engines node >=22; deps ws, yaml; repo 5102a/personal-hq directory apps/software-factory, 0 stars, ARCHIVED read-only, SECURITY.md: maintenance ended 2026-12-29, no reports, no public vulnerability details). `sf serve` / `sf daemon start` binds 127.0.0.1:18920 by default (probe --port 38441 → ss 127.0.0.1:38441) and mints a random 48-hex-char token per start (daemon.json). Writes: checkWriteAuth = loopback-only Origin test (foreign Origin → 403) then bearer / x-sf-token timingSafeEqual else 401; same Origin test for /api/*, /mcp, WS upgrade; no Access-Control-* header, preflight 403. `Host` is never checked: `Host: evil.example:38441` with no Origin → 200 on every unauthenticated GET /api/v1/* (factories incl. rootDir, global/overview 3,822 B, agent-pool) and on GET / (56,708 B index.html) which injects `<meta name=\"sf-daemon-token\" content=\"<token>\">`; with that token GET /api/v1/factories?discover=1 (else 401) → 200 and POST /mcp tools/list → 200, 69 tools (sf_list_presets, sf_factory_create, sf_workorder_create, …). A DNS-rebinding page therefore reads GET data + token; it cannot write from a browser (POST/PUT/DELETE carry the non-loopback Origin → 403; WS upgrade 403). `--host 0.0.0.0` binds all interfaces with no warning (stderr empty) and serves GET / with token to the LAN. Upstream main (sha 972a74b0…, 2,225 lines) same shape, no Host check. Archived repo: nothing sent. See `findings/software-factory.transport.txt`*"
+  },
+  {
+   "server": "@mseep/mcp-test",
+   "ecosystem": "npm",
+   "weekly_downloads": 15,
+   "tools": 2,
+   "verdict": "finding",
+   "severity": "medium",
+   "verdict_raw": "**finding (medium)**",
+   "note": "*1.0.0: \"MCP Streamable HTTP Server tempate test\" — Express + @modelcontextprotocol/sdk Streamable HTTP template (npm; ISC; 1 version, published 2026-06-22; 7 entries, 60,659 B unpacked, shasum 30d8f7a2…; maintainer skydeckai, publisher mseep; **no repository or homepage in npm metadata**; deps @modelcontextprotocol/sdk ^1.11.4, dotenv ^16.4.5, express ^5.1.0). `mcp-streamable-server` -> `build/index.js` L134 `app.listen(PORT)` with no host -> ss `*:38451` (default 8123, all interfaces); CORS middleware L98-112 sets `Access-Control-Allow-Origin: *` (env `CORS_ORIGIN`) with `Allow-Headers: Content-Type, mcp-session-id, Authorization` on every response and `OPTIONS -> 200` before auth; auth is opt-in only (`MCP_AUTH_REQUIRED === 'true'`, default off — `validateApiKey` returns true), gates only `POST /mcp` (`GET /` skipped); no Host or Origin ever read. Probed: `GET /` with `Host: evil.example:38451` -> 200 ACAO *; `OPTIONS /mcp` Origin evil -> 200; `POST /mcp` initialize and tools/list with `Origin: http://evil.example`, no credential -> 200, protocol 2024-11-05, 2 tools (get-alerts, get-forecast); reachable over eth0; with `MCP_AUTH_REQUIRED=true` POST /mcp -> 401, GET / still 200. Request logger prints all headers incl. Authorization to stdout. Demo tools only (NWS weather fetches); with `WEATHER_API_BASE_URL` overridden it is an unauthenticated cross-origin fetch primitive. No tracker in npm metadata: nothing sent. See `findings/mseep-mcp-test.transport.txt`*"
   }
  ]
 }
