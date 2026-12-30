@@ -1,0 +1,86 @@
+# @taiga-ui/mcp 0.5.0 — transport surface: stdio by default; opt-in --transport http binds 0.0.0.0:8080, stateless, no auth, no Host/Origin check, no CORS headers; read-only public docs (not a finding, by design)
+# Probed 2026-12-30 on VM linux x86_64, node v24.24.0, python 3.12, proxies unset.
+# Package installed from the registry tarball into /tmp/c332/app; run as: node /tmp/c332/app/node_modules/@taiga-ui/mcp/dist/index.js [args]
+# Probes: tmp/c332/probe.py (HTTP 39461), tmp/c332/probe2.py (tools/list + tools/call with rebinding headers), /tmp/c332/stdio_probe.py (default stdio)
+# Outputs: tmp/c332/probe_out.txt, tmp/c332/probe2_out.txt, tmp/c332/stdio_out.txt, tmp/c332/stdio.err, /tmp/c332/a.out, /tmp/c332/a.err
+# Note: LAN addresses are written as <lan-ip> (host IP changes per shift).
+
+## Package / upstream (registry.npmjs.org, api.github.com, api.npmjs.org; 2026-12-30)
+name             @taiga-ui/mcp
+version          0.5.0 (dist-tags.latest; alpha 0.1.0-alpha.16)
+license          Apache-2.0
+downloads        2,992 last-week (2026-12-22..28, api.npmjs.org)
+versions         25; created 2025-10-16T13:18:31Z; 0.5.0 published 2026-12-15T11:07:05Z
+tarball          https://registry.npmjs.org/@taiga-ui/mcp/-/mcp-0.5.0.tgz
+                 51 files, dist.unpackedSize 175,741 B
+                 sha1 018fb0d7a71cda6129cc899d498cf84faad9f8d9 (== dist.shasum)
+                 sha512-E1e7qW2SAdCzTE3uym6XCKi4HCXwmMp6FzVVX7+p5HfKpzs58JRi6/8GXqvRthj5aTh7/PEWXP5xey4+9c65cg==
+                 provenance attestation present (slsa.dev/provenance/v1)
+bin              taiga-ui-mcp -> dist/index.js
+maintainers      marsibarsi, waterplea, vladimir.potekhin, nsbarsukov, splincode, mdlufy
+deps             @modelcontextprotocol/node 2.1.2, @modelcontextprotocol/server 2.4.0, zod 4.6.7
+repo             taiga-family/taiga-ui-mcp, 17 stars, 10 open issues+PRs, archived false, pushed 2026-12-29T00:50:41Z,
+                 default_branch main; SECURITY.md: GET contents /SECURITY.md and /.github/SECURITY.md -> 404 (none)
+upstream main    package.json version 0.5.0; src/index.ts same defaults (no auth/Host/Origin code added)
+upstream issues  11 total, none about HTTP auth/Host/Origin (#143 MCP apps, #37 readonly/local-only flags, #50 tests; 156/81/25/3 closed)
+description      "Model Context Protocol server providing Taiga UI documentation search and scaffolding tools."
+package files    package.json, README.md, LICENSE, dist/index.js (202 lines), dist/cli/{init,remove}.js, dist/server/{server,fetch}.js,
+                 dist/tools/*, dist/schemas/*
+
+## Source (dist/index.js of 0.5.0, 202 lines; same in upstream main src/index.ts)
+ 22-25    config = { transport: 'stdio', port: parsePort(process.env.PORT) (8080), host: process.env.HOST || '0.0.0.0', endpoint: '/mcp' }
+ 27-71    flags: --transport stdio|http, --source-url <url> / --source-url=, --port, --host, --endpoint, -h/--help
+          no auth, token, CORS, Origin or Host option exists
+ 77-100   help text: "--transport <stdio|http> (default: stdio)", "--host <host> HTTP bind host (default: 0.0.0.0)",
+          "PORT, HOST, MCP_ENDPOINT Override HTTP defaults"
+115-125   requires SOURCE_URL or --source-url, else exit 1
+134-169   HTTP branch:
+            const handler = createMcpHandler(() => buildServer(sourceUrl), { onerror });   (fresh McpServer per request, stateless)
+            const nodeHandler = toNodeHandler(handler, { onerror });
+            createServer: path '/health' -> 200 text/plain 'ok'; '/ready' -> 200 'ok' or 503 'documentation not loaded';
+                          path === config.endpoint -> nodeHandler(req, res); else 404 'Not Found'
+            server.keepAliveTimeout = 65_000; headersTimeout = 66_000
+            server.listen(config.port, config.host)
+170-180   stdio branch: serveStdio(() => buildServer(sourceUrl), { onerror })
+dist/server/server.js
+ 11-15    buildServer(sourceUrl): setSourceUrl(sourceUrl); new McpServer({ name: 'taiga-ui-mcp', version }, { capabilities: { tools: {} } })
+ 23-40    instructions text (tool guide)
+No import of hostHeaderValidation / localhostHostValidation / originValidation / hostHeaderValidationResponse from @modelcontextprotocol/node.
+
+## README.md (0.5.0)
+"HTTP transport (Streamable HTTP)": "The server can run as a stateless Streamable HTTP endpoint — useful for remote clients
+and AI Tools Hub registration. Start it with --transport http:"; example includes --host 0.0.0.0; flag list says
+"--host / --port — bind host/port (defaults 0.0.0.0 / $PORT or 8080)"; "/health (liveness) always returns ok, /ready
+(readiness) returns 503 until the documentation is loaded"; Docker section: image runs HTTP mode on port 8080 as the
+unprivileged node user (UID 1000), docs from https://taiga-ui.dev/llms-full.txt unless SOURCE_URL is set.
+No statement about authentication anywhere.
+
+## Probe A — default (stdio)
+cmd        node dist/index.js --source-url=https://taiga-ui.dev/llms-full.txt   (HOME=/tmp/c332/home, cwd /tmp/c332/ws)
+initialize -> {"serverInfo":{"name":"taiga-ui-mcp","version":"0.5.0"},"protocolVersion":"2025-06-18",
+               "capabilities":{"tools":{"listChanged":true}}}
+path       serveStdio only; no HTTP listener in that branch
+
+## Probe B..G — --transport http --port 39461 --source-url https://taiga-ui.dev/llms-full.txt
+log        MCP server listening on http://0.0.0.0:39461/mcp
+listen     ss -> 0.0.0.0:39461
+GET /health                                         -> 200 text/plain {'Content-Type': 'text/plain'}  body: ok
+GET /ready (after docs load)                        -> 200 text/plain  body: ok
+POST /mcp initialize, no Origin, Host 127.0.0.1:39461 -> 200 text/event-stream, no mcp-session-id, no ACAO
+    serverInfo {"name":"taiga-ui-mcp","version":"0.5.0"}, protocolVersion 2025-06-18
+POST /mcp initialize Origin: http://evil.example     -> 200 text/event-stream
+POST /mcp initialize Origin: http://localhost:3000   -> 200 text/event-stream
+POST /mcp initialize Origin http://evil.example:39461 + Host evil.example:39461 (DNS-rebinding shape) -> 200 text/event-stream
+POST /mcp initialize Host evil.example:39461, no Origin -> 200 text/event-stream
+OPTIONS /mcp Origin: http://evil.example, ACRM: POST  -> 405 application/json {"jsonrpc":"2.0","error":{"code":-32000,"message":"Method not allowed."},"id":null}
+GET /mcp (no auth)                                   -> 405 Method not allowed.
+POST /other                                          -> 404 Not Found
+tools/list  (Origin+Host evil.example:39461)         -> 200 SSE, 4 tools:
+   get_overview (no args), get_list_components {query: ""}, get_component_example {names: [..1-20]}, get_migration_guide (no args)
+tools/call get_overview {}                           -> 200 {"title":"Taiga UI - Complete Documentation", sections: [...]}
+tools/call get_list_components {}                    -> 200 {"items":[{"id":"components/Accordion","name":"Accordion",...}, ...]}
+tools/call get_component_example {"component":"Button"} -> 200 isError true "Input validation error: ... names: Invalid input: expected array"
+All responses: no access-control-allow-origin / allow-methods / allow-headers headers emitted.
+
+## Cleanup
+server SIGTERM'd; ss back to 19 listeners (baseline)

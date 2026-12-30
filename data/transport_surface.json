@@ -1,9 +1,9 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 149,
+ "audited_servers": 150,
  "by_ledger_verdict": {
   "finding": 38,
-  "by_design": 17,
+  "by_design": 18,
   "clean": 85,
   "needs_credentials": 8,
   "timeout": 1
@@ -701,6 +701,20 @@
    "ledger_verdict": "by_design",
    "ledger_severity": null,
    "weekly_downloads": 3403
+  },
+  {
+   "server": "@taiga-ui/mcp",
+   "ecosystem": "npm",
+   "version": "0.5.0",
+   "listen": "stdio by default (serveStdio, no listener); opt-in --transport http binds 0.0.0.0:8080 by default (--host default 0.0.0.0, no loopback default; --port defaults to $PORT or 8080)",
+   "auth": "none; no auth/token option exists; /health and /ready open",
+   "host_origin_guard": "none: no Host validation; any Origin accepted server-side (initialize with Origin http://evil.example or DNS-rebinding Origin http://evil.example:39461 + Host evil.example:39461 -> 200)",
+   "cors": "no CORS headers at all (no ACAO/allow-methods/allow-headers); OPTIONS /mcp -> 405; cross-origin browser reads fail, rebinding or non-browser clients get 200",
+   "note": "not a finding (by design): Taiga UI documentation MCP server (npm; Apache-2.0; 25 versions since 2025-10-16, 0.5.0 published 2026-12-15; 51 files, 175,741 B unpacked, shasum 018fb0d7…; bin taiga-ui-mcp -> dist/index.js; repo taiga-family/taiga-ui-mcp 17 stars, no SECURITY.md). Stdio default with 4 read-only tools (get_overview, get_list_components, get_component_example, get_migration_guide). HTTP mode is stateless per request (@modelcontextprotocol/node toNodeHandler(createMcpHandler(...))), README documents it for remote clients, AI Tools Hub and the Dockerfile with --host 0.0.0.0, and only public docs are reachable. Probe tmp/c332/probe_out.txt, probe2_out.txt, stdio_out.txt: ss 0.0.0.0:39461; /health 200 ok; /ready 200 ok; initialize no Origin / evil Origin / localhost Origin / rebinding Origin+Host -> all 200 SSE, no mcp-session-id; tools/list 4 tools; get_overview and get_list_components 200 JSON. Observations: no loopback default, no auth option, no Host check, any-Origin accepted but no CORS headers; buildServer calls module-level setSourceUrl per request.",
+   "evidence": "findings/taiga-ui-mcp.transport.txt",
+   "ledger_verdict": "by_design",
+   "ledger_severity": null,
+   "weekly_downloads": 2992
   },
   {
    "server": "endfield-mcp",
