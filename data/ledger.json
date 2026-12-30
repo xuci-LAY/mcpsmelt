@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1088,
-  "servers": 1087,
+  "total_rows": 1089,
+  "servers": 1088,
   "counts": {
-   "clean": 602,
+   "clean": 603,
    "findings": 64,
    "findings_medium": 28,
    "findings_low": 36,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 51050423,
-  "weekly_downloads_median": 2730.0,
+  "weekly_downloads_sum_of_listed_rows": 51050452,
+  "weekly_downloads_median": 2729,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10879,6 +10879,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*1.0.1 (`odoox-mcp-connector` → index.js): tiny stdio↔legacy-HTTP+SSE pass-through bridge for a remote Odoo MCP server (npm; MIT; 3 files, 4,468 B unpacked, shasum f95385a0…, tarball sha256 b36cc208…; 2 versions, created 2026-08-04T21:59:08Z, `latest` 1.0.1 2026-08-04T22:37:04Z; author empty, maintainer recognize; no repository/homepage, GitHub search 0 repos; dep @modelcontextprotocol/sdk ^1.0.1 → 1.32.3; api.npmjs.org 2026-12-23..29 = 29/week). Static (`index.js`, 84 lines): only SSEClientTransport + StdioServerTransport wired as raw JSON-RPC relay; no `.listen(`, createServer, http, express, hono, fetch, process.env, file writes; logs origin only (not the token query); no telemetry. Dynamic (node v24.24.0, fake local SSE MCP server on 127.0.0.1): no args → exit 1 with usage; bad URL → exit 1 `Fatal error: Invalid URL`; initialize / tools/list / tools/call relayed verbatim end-to-end; remote saw GET /sse?token=… then 4× POST /messages?sessionId=… (JSON), **no Origin header, no Authorization header**; **0 listening sockets owned by the connector** (ss 20 incl. our fake SSE server); outbound spy 5× fetch to 127.0.0.1 only. Observations: README's only auth is token in URL query; SDK dep unpinned `^1.0.1`. No repo to report against. Clean, nothing reported. Probes tmp/c362/probe_out.txt. Not in transport_surface.py (no socket). clean (probed) — see `findings/odoox-mcp-connector.stdio.txt`*"
+  },
+  {
+   "server": "@caellab/xce-cli",
+   "ecosystem": "npm",
+   "weekly_downloads": 29,
+   "tools": 0,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*0.2.0 (`xce`/`xce-mcp` → bin/xce.mjs): stdio MCP client bridge for the XMUER Coding Engine desktop editor (npm; Apache-2.0; 8 files, 45,963 B unpacked, shasum 1decc77b…, tarball sha256 0ddbdbc9…; 3 versions, `latest` 0.2.0 2026-12-10T22:30:48Z; author CaelLab; repository CaelLab-org/scratch-gui dir packages/xce-cli, public, has_issues false; deps ws ^8.18.0, @modelcontextprotocol/sdk ^1.32.2; api.npmjs.org 2026-12-23..29 = 29/week). Static (bin/xce.mjs + lib/{client,config,mcp-server,skill}.mjs): client only; `ws` to ws://127.0.0.1:<port> with hello token from ai-bridge.json, or `fetch` to --url with Authorization: Bearer; StdioServerTransport only; no listen/createServer/telemetry; env reads XCE_APP_DIR/XCE_BRIDGE_FILE/XCE_URL/XCE_KEY/APPDATA. Dynamic (node v24.24.0, fake editor on 127.0.0.1:49631 HTTP + 49632 WS): no target → exit 2; wrong key → 401 → AUTH_HINT (MCP error -32603 / isError true); initialize (protocol 2025-06-18, xce 0.2.0, tools+prompts), tools/list (readOnlyHint), prompts/list (xce_instructions + skill), prompts/get → POST /v1/call xce_read_fast_docs, tools/call → text + image block from {url:data:...}, unknown tool isError true; HTTP log: 3×GET /v1/tools + 4×POST /v1/call all Bearer probe_key, no Origin; WS mode: hello token → welcome → list/call frames; **0 listening sockets** (ss 21 = 19 baseline + our 2 fake listeners); outbound spy 7 fetch + 1 ws upgrade to 127.0.0.1 only. Observation: `xce skill` in HTTP mode writes the API key in plaintext into ./SKILL.md (mode 0644); closed-source desktop HTTP endpoint not audited. Clean, nothing reported (repo has_issues false). Probes tmp/c363/probe_http.txt, probe_ws.txt. Not in transport_surface.py (no socket). clean (probed) — see `findings/caellab-xce-cli.stdio.txt`*"
   },
   {
    "server": "@profullstack/hqdesign",

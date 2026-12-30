@@ -1,0 +1,45 @@
+caellab/xce-cli 0.2.0 (npm; bins xce, xce-mcp -> bin/xce.mjs) -- stdio MCP client bridge probe, 2026-12-31, node v24.24.0
+Package: 8 files, 45963 B unpacked; shasum 1decc77b6d26617a12f609ef93084b82e115c29b; tarball sha256 0ddbdbc9e36a3fd56610b9aa8e8b700d8f46e94746811b0e5373c97ed570941c
+  versions: 0.0.0-stage, 0.1.0, 0.2.0 (2026-12-10T22:30:48Z); Apache-2.0; author CaelLab <contact@caellab.com>
+  repository: git+https://github.com/CaelLab-org/scratch-gui.git dir packages/xce-cli (public, archived false, has_issues FALSE, 1 star, AGPL-3.0)
+  homepage https://engine.xmuer.online/
+  deps: ws ^8.18.0, @modelcontextprotocol/sdk ^1.32.2
+  weekly downloads (api.npmjs.org 2026-12-23..29): 29 (6/3/4/1/7/4/4)
+Install: npm install tmp/c363/pkg.tgz -> 96 packages, 30 MB (tmp/c363/proj)
+
+Static:
+  bin/xce.mjs (8285 B) commands: mcp, tools, instructions, call, skill, doctor, snippets
+  lib/config.mjs: target = --url/XCE_URL -> ai-bridge.json (ws) -> ai-access.json (http 127.0.0.1:<port>/v1)
+  lib/client.mjs: WsClient (ws://127.0.0.1:<port>, hello token, list/call frames, 180 s timeout, cached fallback) | HttpClient (fetch + Authorization: Bearer)
+  lib/mcp-server.mjs: MCP Server name xce version = package version; StdioServerTransport only; tools/list, prompts/list, prompts/get, tools/call; image blocks for images:[{url: data:...}]
+  lib/skill.mjs: skillText({url, key}) -> writes SKILL.md via fs.writeFileSync (cwd, default umask)
+  no listen/createServer/http server/express/hono; no telemetry; env: XCE_APP_DIR, XCE_BRIDGE_FILE, XCE_URL, XCE_KEY, APPDATA
+
+Dynamic (fake editor tmp/c363/proj/fake_editor.mjs: HTTP 127.0.0.1:49631 /v1/*, WS 127.0.0.1:49632; log tmp/c363/editor_req.log):
+  no target -> exit 2 "XMUER Coding Engine is not running, or its bridge has not started..."
+  HTTP mode (xce mcp --url http://127.0.0.1:49631/v1 --key probe_key):
+    initialize -> protocol 2025-06-18, serverInfo xce 0.2.0, capabilities tools+prompts, instructions = TRANSPORT_NOTE (no cache)
+    tools/list -> xce_list_sprites (annotations.readOnlyHint true), xce_write_script
+    prompts/list -> xce_instructions, blocks-reference
+    prompts/get blocks-reference -> POST /v1/call {"name":"xce_read_fast_docs","args":{"name":"blocks-reference"}}
+    tools/call xce_list_sprites -> content text "Sprite1 sprite" isError false
+    tools/call xce_write_script -> text "wrote" + image {type:image, data:AAAA, mimeType:image/png}
+    tools/call no_such_tool -> isError true, text "E_UNKNOWN_TOOL no_such_tool"
+    editor saw: 3x GET /v1/tools, 4x POST /v1/call; headers: authorization Bearer probe_key, host 127.0.0.1:49631, origin ABSENT
+  HTTP mode wrong key: 401 -> AUTH_HINT; CLI exit 1; MCP tools/list JSON-RPC error -32603 AUTH_HINT; tools/call isError true AUTH_HINT
+  WS mode (XCE_APP_DIR with ai-bridge.json {port:49632, token:bridge_tok_123}):
+    ws://127.0.0.1:49632; first frame {"type":"hello","role":"client","token":"bridge_tok_123"}; welcome {tools, skills, instructions: WS_INSTRUCTIONS}
+    3x list, 4x call (xce_read_fast_docs, xce_list_sprites, xce_write_script, no_such_tool); live tools returned; unknown tool isError true "E_UNKNOWN_TOOL: no such tool"
+  ss -ltnpH during probes: 21 lines = 19 baseline + our fake HTTP 49631 + fake WS 49632; 0 owned by CLI (ss_during_http.txt, ss_during_ws.txt)
+  outbound spy (netspy.cjs): HTTP mode 7x fetch to 127.0.0.1 (/v1/tools x3, /v1/call x4); WS mode 1x http upgrade to 127.0.0.1:49632
+  xce skill: WS-only discovery -> SKILL.md placeholder <API_KEY>; HTTP access file enabled (key xce_SKILLTESTKEY123) -> ./SKILL.md 3313 B mode -rw-r--r-- contains key 9 times (line 15 etc.)
+
+Observations:
+  - HTTP endpoint (port 49621) and its Host/Origin/CORS/auth checks live in the closed-source desktop app, not this package; README: off by default, /v1/health unauthenticated liveness only, all other routes need bearer key
+  - `xce skill` in HTTP mode embeds the API key in plaintext into ./SKILL.md (default permissions)
+  - CLI sends no Origin header (non-browser)
+  - repo CaelLab-org/scratch-gui has issues disabled -> nothing to report
+  - ws and SDK deps are caret ranges
+
+Verdict: clean (probed). Client-only stdio MCP bridge: 0 listening sockets, 1 outbound host per run, bearer key on HTTP routes except documented /v1/health, no telemetry.
+Not in transport_surface.py (no socket).

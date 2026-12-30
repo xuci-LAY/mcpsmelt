@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-31
+- New note: [NOTES/caellab-xce-cli-stdio-mcp-bridge-ws-local-bridge-or-bearer-http-0-sockets-clean.md](NOTES/caellab-xce-cli-stdio-mcp-bridge-ws-local-bridge-or-bearer-http-0-sockets-clean.md) (with [中文](NOTES/caellab-xce-cli-stdio-mcp-bridge-ws-local-bridge-or-bearer-http-0-sockets-clean.zh-CN.md)), evidence `findings/caellab-xce-cli.stdio.txt`.
+- Ledger: new row `@caellab/xce-cli` (29/week, 0 tools, clean (probed)) — servers 1087 -> 1088, rows 1088 -> 1089, clean 602 -> 603; transport surface unchanged at 166 (stdio-only client, no socket).
 - New note: [NOTES/odoox-mcp-connector-stdio-to-sse-passthrough-bridge-for-remote-odoo-mcp-zero-sockets-usage-token-in-url-query-clean.md](NOTES/odoox-mcp-connector-stdio-to-sse-passthrough-bridge-for-remote-odoo-mcp-zero-sockets-usage-token-in-url-query-clean.md) (with [中文](NOTES/odoox-mcp-connector-stdio-to-sse-passthrough-bridge-for-remote-odoo-mcp-zero-sockets-usage-token-in-url-query-clean.zh-CN.md)), evidence `findings/odoox-mcp-connector.stdio.txt`.
 - Ledger: new row `odoox-mcp-connector` (29/week, 0 tools, clean (probed)) — servers 1086 -> 1087, rows 1087 -> 1088, clean 601 -> 602; transport surface unchanged at 166 (stdio↔SSE client bridge, no socket).
 - New note: [NOTES/umami-mcp-official-umami-analytics-23-readonly-tools-stdio-0-sockets-stale-server-version-clean.md](NOTES/umami-mcp-official-umami-analytics-23-readonly-tools-stdio-0-sockets-stale-server-version-clean.md) (with [中文](NOTES/umami-mcp-official-umami-analytics-23-readonly-tools-stdio-0-sockets-stale-server-version-clean.zh-CN.md)), evidence `findings/umami-mcp.stdio.txt`.
