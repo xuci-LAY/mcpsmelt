@@ -308,4 +308,46 @@ schema: `server.tool("search", "Search Wikipedia and return matching articles", 
 A description is not documentation for humans here — it is the routing signal the client shows
 the model.
 
+# Case 009 — `@ardennguyen/zalo-agent-cli` (npm, ~3.4k downloads/week): one issue, fixed in the release the same day
+
+中文版：[`CASES.zh-CN.md`](CASES.zh-CN.md)
+
+**Verdict: low → fixed upstream in 4.10.2.** The opt-in HTTP transport (`mcp start --http <port>`) with no token sent `Access-Control-Allow-Origin: *` on every response, answered every preflight `204` and read neither `Host` nor `Origin`. Graded low rather than medium because the transport is opt-in (stdio is the default) and the server refuses to start without a logged-in Zalo account, so the call was made from source, not from a live socket.
+
+**Upstream:** https://github.com/ardennguyen/zalo-agent-cli/issues/161 — opened 2026-12-29 07:15 UTC; maintainer confirmed and invited a PR 2026-12-30 07:23 UTC; fixed by PR #166 ("an HTTP server with no token serves its own machine only", `Fixes #161`), merged 07:56 UTC and released as 4.10.2 at 08:56 UTC. Verification comment: https://github.com/ardennguyen/zalo-agent-cli/issues/161#issuecomment-8215816088
+
+## What was wrong
+
+- `src/mcp/mcp-http-transport.js`: the first middleware set `Access-Control-Allow-Origin: *` and `Allow-Headers: ..., Authorization, ...` and answered `OPTIONS` with `204` — before auth and for any origin.
+- `authOn()` is true only with `--auth <token>`, a named API key or OAuth; otherwise `/mcp` ran with no credential.
+- `toNodeHandler(...)` was given no Host/Origin allow-list, and the SDK's DNS-rebinding protection defaults to off.
+
+## What the fix does (4.10.2)
+
+- New `src/mcp/open-access.js`: `whyNotLocal(req)` returns `peer` / `forwarded` / `host` / `origin` / `null`. With no credential set, the HTTP layer answers `403 local_only` before any route, preflight included, re-evaluated on every request (an API key added or removed at runtime switches the branch).
+- `Access-Control-Allow-Origin` is echoed only for a local `Origin` (`isLocalOrigin`) with `Vary: Origin`; never `*` in the no-credential branch. With a token nothing changed.
+- `ZALO_MCP_LOCAL_PEERS=gateway` for a server that itself runs in a container or VM.
+
+## Checked against the npm release (2026-12-30)
+
+Pulled `@ardennguyen/zalo-agent-cli@4.10.2` (shasum `0950c501cd2f55cdd70e1a6708ca5fa63f34ec2a`) and ran `whyNotLocal` / `isLocalOrigin` on synthetic requests:
+
+| Request (loopback peer unless noted) | `whyNotLocal` |
+|---|---|
+| loopback Host, no Origin | `null` (allowed) |
+| `Origin: http://evil.example` | `origin` |
+| `Host: evil.example:38471` + matching Origin | `host` |
+| `Host: evil.example:38471`, no Origin | `host` |
+| `X-Forwarded-For: 1.2.3.4` | `forwarded` |
+| `Sec-Fetch-Site: cross-site` | `origin` |
+| peer `10.1.2.3` | `peer` |
+| `Origin: http://localhost:3000`, loopback Host | `null`, `isLocalOrigin` true |
+
+Still gated: `mcp start --http` needs a logged-in Zalo account, so no live socket was opened in our environment; the check is the shipped module's own logic plus the repo's `tests/unit/open-access.test.js`.
+
+## What remains
+
+- The credential branch is unchanged: with a token, `Access-Control-Allow-Origin: *` is still sent; the bearer check is what protects it.
+- `mcp start --http --host 0.0.0.0` still binds all interfaces; with no credential only this machine's callers are served, and the docs say to set a token for LAN use.
+
 [End of file.]
