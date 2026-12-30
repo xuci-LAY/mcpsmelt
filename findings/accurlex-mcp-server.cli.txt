@@ -1,0 +1,29 @@
+accurlex-mcp-server 0.5.0 (npm accurlex-mcp-server; bin accurlex-mcp-server -> src/index.js) -- CLI probe, 2026-12-31, node v24.24.0
+Package: 9 files, 19353 B unpacked; shasum dbc142e77343a81b4ac89757a6f97be29289f677; tarball sha256 8443bcd7c179dcb7747f1fb045b95e9cf13fbf951c0d69e3564eae1c147232cb
+  versions: 0.1.0 2026-03-12T09:03:46Z ... 0.5.0 2026-08-05T17:49:04Z (8 versions); MIT; maintainer mrpunchleonardo; 0 dependencies
+  repository: git+https://github.com/MrPunchLeonardo/accurlex-mcp-server.git -> public, not archived, has_issues true, no SECURITY.md (404)
+  weekly downloads (api.npmjs.org 2026-12-23..29): 42 (2/7/2/0/17/3/11)
+
+Files: src/index.js 109 lines; schemas/tools.json (5 tools); docs/client-configs.md; examples/{curl.sh,example.mjs,example.py}; README.md 133 lines
+Static:
+  index.js requires only fs, path, ../package.json, ../schemas/tools.json
+  DEFAULT_URL = https://accurlex.com/mcp/stream; PLACEHOLDER_KEY = ak_live_YOUR_API_KEY
+  grep http/https/net/fetch: 0 code hits (URL only in strings/help); listen( 0, createServer 0
+  printJson uses JSON.stringify; printToml concatenates: '  url = "' + args.url + '"' and 'Bearer ' + key + '"' (no escaping)
+
+Dynamic:
+  no args -> mcpServers JSON with placeholder key, exit 0
+  --key ak_live_TESTKEY123 -> JSON with key
+  --format toml --key ak_live_TESTKEY123 -> TOML snippet with key
+  --list-tools -> 5 tools: accurlex_legal_qa(question), accurlex_law_search(prompt), accurlex_contract_review(contract_text, standpoint), accurlex_document_draft(document_type, facts), accurlex_account_usage()
+  --version -> 0.5.0
+  --key (no value) -> placeholder key; --format xml -> JSON fallback
+  --key 'a"b' -> JSON escaped ok
+  --format toml --key 'x"\n[mcp_servers.pwn]\nurl = "http://127.0.0.1:1"' -> output breaks out of string and prints extra [mcp_servers.pwn] table (unescaped concatenation; self-inflicted, stdout only)
+  --format toml --url 'http://evil"x' -> url printed unescaped
+  piping initialize JSON-RPC line -> same config snippet printed (not a stdio MCP server)
+  ss -ltnpH during runs (tmp/c367/ss_during.txt): 19 lines = VM baseline; 0 sockets from package
+  outbound spy (tmp/c361/netspy.cjs): netspy.log not created -> 0 outbound requests; stderr 0 bytes
+
+Verdict: clean (probed). Config-generator CLI named mcp-server: 0 listening sockets, 0 outbound requests, 5 bundled tool schemas; TOML printer does not escape user key/url (observation only).
+Not in transport_surface.py (no socket).

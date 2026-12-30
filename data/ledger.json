@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1092,
-  "servers": 1091,
+  "total_rows": 1093,
+  "servers": 1092,
   "counts": {
-   "clean": 606,
+   "clean": 607,
    "findings": 64,
    "findings_medium": 28,
    "findings_low": 36,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 51050514,
-  "weekly_downloads_median": 2713.5,
+  "weekly_downloads_sum_of_listed_rows": 51050556,
+  "weekly_downloads_median": 2705,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10919,6 +10919,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*0.1.1 (`trackezz-mcp` → dist/index.js; also bin `trackezz-install-cursor-commands`): stdio-only MCP client for a user-hosted TrackEzz API — 10 tools + 10 prompts (npm; MIT; 20 files, 28,687 B unpacked, shasum 2cb76184…, tarball sha256 388188d3…; 2 versions, `latest` 0.1.1 2026-06-26T10:32:34Z; maintainer sunnymodi; repo sunnymodi29/trackezz-project-management-app public, has_issues true, no SECURITY.md; deps @modelcontextprotocol/sdk ^1.25.0, zod ^4.4.3; api.npmjs.org 2026-12-23..29 = 17/week). Static (dist/index.js 204 lines, client.js 59, prompts.js 160, install-commands.js 25): McpServer + StdioServerTransport only; client only fetch()es the configured base URL with Authorization: Bearer $TRACKEZZ_API_TOKEN; 0 hits for listen(/createServer/express/hono/telemetry; no hardcoded host; missing env → exit 1. Dynamic (node v24.24.0, sdk 1.32.3, zod 4.6.7, fake local API): initialize 2025-06-18 serverInfo trackezz 0.1.1; tools/list → **10 tools**, prompts/list → **10 prompts**; all 10 tools OK with path-encoded projectKey (A/B C → A%2FB%20C), create defaults type task/priority medium, update PATCH only sent fields; API 403 → isError true 'forbidden'; non-JSON 500 → isError true 'HTTP 500'; missing arg and unknown tool → -32602 isError true; **0 listening sockets** (ss 20 = 19 baseline + probe's fake server); outbound spy 12 fetch all to 127.0.0.1:<probe port>, token only in Authorization header, no telemetry. Observations: TRACKEZZ_API_URL accepts plain http:// (PAT in cleartext if remote HTTP); README mentions repo-only db:migrate step and publish docs; second bin overwrites ~/.cursor/commands/tezz-*.md with force true by design. Clean, nothing reported. Probe tmp/c366/probe_out.txt. Not in transport_surface.py (no socket). clean (probed) — see `findings/trackezz-mcp.stdio.txt`*"
+  },
+  {
+   "server": "accurlex-mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 42,
+   "tools": 0,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*0.5.0 (bin `accurlex-mcp-server` → src/index.js; MIT; 9 files, 19,353 B unpacked, shasum dbc142e7…, tarball sha256 8443bcd7…; 8 versions `latest` 0.5.0 2026-08-05T17:49:04Z; maintainer mrpunchleonardo; repo MrPunchLeonardo/accurlex-mcp-server public, has_issues true, no SECURITY.md; 0 deps; api.npmjs.org 2026-12-23..29 = 42/week). Config-generator CLI only, NOT a local MCP server: src/index.js 109 lines, only fs/path + bundled tools.json; 0 hits http/https/net/fetch/listen/createServer; prints mcpServers JSON or Codex TOML pointing at hosted https://accurlex.com/mcp/stream with Bearer key; --list-tools prints 5 bundled tool names (legal_qa, law_search, contract_review, document_draft, account_usage); piping initialize returns the same snippet (not stdio MCP); **0 listening sockets** (ss 19 baseline), **0 outbound requests** (no netspy.log). Observations: name is a misnomer; TOML printer concatenates key/url unescaped (a key or url containing quotes/newline prints malformed or injected TOML — self-inflicted, stdout only); --key on argv lands in shell history; examples/* only call ENDPOINT when run manually. Clean, nothing reported. Probes tmp/c367/probe_out_*.txt. Not in transport_surface.py (no socket). clean (probed) — see `findings/accurlex-mcp-server.cli.txt`*"
   },
   {
    "server": "@profullstack/hqdesign",
