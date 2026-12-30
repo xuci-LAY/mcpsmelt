@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-30
+- New note: [NOTES/whichapi-macro-mcp-loopback-host-origin-guards-optional-bearer-13-tools-clean.md](NOTES/whichapi-macro-mcp-loopback-host-origin-guards-optional-bearer-13-tools-clean.md) (with [中文](NOTES/whichapi-macro-mcp-loopback-host-origin-guards-optional-bearer-13-tools-clean.zh-CN.md)), evidence `findings/whichapi-macro.transport.txt`.
+- Ledger: new row `@whichapi/macro-mcp` (46/week, 13 tools, clean (probed)) — servers 1077 -> 1078, rows 1078 -> 1079, clean 595 -> 596; transport surface 163 -> 164 (clean 94 -> 95).
 - New note: [NOTES/hoshin-kanri-mcp-local-stdio-44-tools-json-files-http-transport-repo-only-clean.md](NOTES/hoshin-kanri-mcp-local-stdio-44-tools-json-files-http-transport-repo-only-clean.md) (with [中文](NOTES/hoshin-kanri-mcp-local-stdio-44-tools-json-files-http-transport-repo-only-clean.zh-CN.md)), evidence `findings/hoshin-kanri-mcp.stdio.txt`.
 - Ledger: new row `hoshin-kanri-mcp` (129/week, 44 tools, clean (probed)) — servers 1076 -> 1077, rows 1077 -> 1078, clean 594 -> 595; transport surface unchanged at 163 (stdio-only, no socket).
 - New note: [NOTES/rolino-mcp-stdio-170-tools-hosted-http-elsewhere-clean.md](NOTES/rolino-mcp-stdio-170-tools-hosted-http-elsewhere-clean.md) (with [中文](NOTES/rolino-mcp-stdio-170-tools-hosted-http-elsewhere-clean.zh-CN.md)), evidence `findings/rolino-mcp.stdio.txt`.
