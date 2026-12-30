@@ -1,0 +1,58 @@
+agent-receipts-mcp 0.1.2 — transport surface probe (finding (low))
+Probed 2026-12-30, VM linux x86_64, node v24.24.0, python 3.12, proxies unset.
+Installed: npm i agent-receipts-mcp@0.1.2 --registry=https://registry.npmjs.org (99 packages, @hono/node-server 1.19.20)
+Env: AGENT_RECEIPTS_DATA=/tmp/c353/data, AR_PORT=18787, PATH/HOME only.
+Evidence: tmp/c353/probe.py -> tmp/c353/probe_out.txt; tmp/c353/probe_stdio.py -> tmp/c353/probe_stdout.txt; tmp/c353/probe_lan.py.
+
+PACKAGE
+  name agent-receipts-mcp 0.1.2 (latest), MIT, 120/week, 3 versions (0.1.0, 0.1.1, 0.1.2), 0.1.2 published 2026-07-17T19:50:27.428Z
+  31 files, 69,787 B unpacked, shasum 11f1863ae3ae4a20444bb02197023cfe75a0b427
+  bin: agent-receipts-mcp -> dist/mcp.js; agent-receipts-verify -> dist/verify-cli.js
+  deps: @hono/node-server ^1.13.0, hono ^4.6.0, @modelcontextprotocol/sdk ^1.12.0, zod ^3.24.0; node >=22.13
+  maintainer dhanush1912; repo dhanushs1912-svg/agent-receipts-mcp (public, MIT, 1 star, pushed 2026-07-17T19:51:14Z, has_issues, no SECURITY.md, one open issue #1 about verifyReceiptOffline own-key fallback)
+
+STDIO (clean)
+  node dist/mcp.js -> initialize serverInfo agent-receipts 0.1.2, protocol 2025-06-18, capabilities tools only
+  tools/list -> 4 tools: issue_receipt, verify_receipt, export_audit_bundle, get_service_info
+  get_service_info -> Ed25519 SPKI public key + schema
+  issue_receipt("probe.test") -> signed receipt sequence 1, stored under AGENT_RECEIPTS_DATA (receipts.db + keys/service-key.pem 0600)
+  tools/call no_such_tool -> result isError: true "MCP error -32602: Tool no_such_tool not found"
+  resources/list -> -32601 Method not found
+  no socket opened; stderr banner "agent-receipts MCP server ready (vault vlt_..., data dir /tmp/c353/data_stdio)"
+
+HTTP API (dist/http.js) — finding (low)
+  start: node dist/http.js -> stdout "agent-receipts API listening on http://localhost:18787"
+  ss -ltnpH: LISTEN 0 511 *:18787 *:* users:(("MainThread",pid=1675))   <- wildcard, all interfaces
+  VM-wide ss 19 -> 20 -> 19 after terminate
+  via non-loopback 169.254.116.38:18788 (AR_PORT=18788): GET /v1/health -> 200 {"ok":true}; banner still says localhost
+  GET /v1/health -> 200 {"ok":true}
+  GET /.well-known/agent-receipts.json -> 200 manifest (service, version, key_id, public_key, endpoints, pricing.free_tier 1,000 receipts/month)
+  POST /v1/vaults {"name":"probe"} (no auth) -> 201 {"vault":{"id":"vlt_...","name":"probe"},"api_key":"ark_...(36 chars)"}
+  POST /v1/vaults Content-Type: text/plain + Origin: https://evil.example -> 201 vault created (simple cross-site POST, no preflight)
+  POST /v1/receipts no key -> 401 {"error":"Missing or invalid API key"}
+  POST /v1/receipts Bearer ark_xxx -> 401
+  POST /v1/receipts Bearer <real key> -> 201 receipt sequence 1, payload_hash sha256:...
+  GET /v1/receipts/:id Bearer -> 200; no auth -> 401
+  GET /v1/receipts/:id Bearer + Origin: https://evil.example -> 200 (no Origin check)
+  GET /v1/export Bearer -> 200 bundle; no auth -> 401
+  GET /v1/health Host: evil.example -> 200 (no Host check)
+  OPTIONS /v1/receipts (Origin https://evil.example, Access-Control-Request-Method POST) -> 404 text/plain, no CORS headers
+  no Access-Control-Allow-* header on any response
+  POST /v1/verify {"receipt":{"schema":"agent-receipts/v1"}} no auth -> 200 {"report":{"valid":false,...}}
+  POST /v1/verify empty body -> 400
+  GET /nope -> 404; DELETE /v1/receipts/:id -> 404
+  no rate limit observed
+
+CODE
+  src/http.ts L88-89: const port = Number(process.env.AR_PORT ?? 8787); serve({ fetch: app.fetch, port }, (info) => { console.log(`agent-receipts API listening on http://localhost:${info.port}`); ... })
+  @hono/node-server 1.19.20 dist/index.js L704: server.listen(options?.port ?? 3e3, options.hostname, ...) with hostname undefined -> wildcard
+  src/http.ts L14-18 authedVault(): Authorization Bearer, sha256 match against vaults.api_key_hash
+  src/http.ts L40-48 POST /v1/vaults no auth; L70 POST /v1/verify no auth
+  crypto.ts newApiKey(): "ark_" + randomBytes(24).toString("base64url")
+  no cors() middleware, no Host/Origin code anywhere in the package
+
+IMPACT / VERDICT
+  finding (low): documented local HTTP API binds all interfaces while logging http://localhost; no Host/Origin guard; no CORS headers;
+  keyless POST /v1/vaults reachable from the network and from a cross-site simple text/plain POST (unlimited vaults / SQLite growth);
+  receipts and export still need the random 256-bit bearer key and cannot be read cross-origin (no CORS).
+  Reported publicly: issue on dhanushs1912-svg/agent-receipts-mcp (no SECURITY.md, issues enabled).

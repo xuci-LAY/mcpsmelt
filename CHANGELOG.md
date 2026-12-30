@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-30
+- New note: [NOTES/agent-receipts-mcp-http-api-binds-all-interfaces-no-host-origin-check-keyless-vault-creation-4-tools-low.md](NOTES/agent-receipts-mcp-http-api-binds-all-interfaces-no-host-origin-check-keyless-vault-creation-4-tools-low.md) (with [中文](NOTES/agent-receipts-mcp-http-api-binds-all-interfaces-no-host-origin-check-keyless-vault-creation-4-tools-low.zh-CN.md)), evidence `findings/agent-receipts-mcp.transport.txt`.
+- Ledger: new row `agent-receipts-mcp` (120/week, 4 tools, finding (low)) — servers 1078 -> 1079, rows 1079 -> 1080, findings 61 -> 62 (low 34 -> 35); transport surface 164 -> 165 (finding 41 -> 42).
 - New note: [NOTES/whichapi-macro-mcp-loopback-host-origin-guards-optional-bearer-13-tools-clean.md](NOTES/whichapi-macro-mcp-loopback-host-origin-guards-optional-bearer-13-tools-clean.md) (with [中文](NOTES/whichapi-macro-mcp-loopback-host-origin-guards-optional-bearer-13-tools-clean.zh-CN.md)), evidence `findings/whichapi-macro.transport.txt`.
 - Ledger: new row `@whichapi/macro-mcp` (46/week, 13 tools, clean (probed)) — servers 1077 -> 1078, rows 1078 -> 1079, clean 595 -> 596; transport surface 163 -> 164 (clean 94 -> 95).
 - New note: [NOTES/hoshin-kanri-mcp-local-stdio-44-tools-json-files-http-transport-repo-only-clean.md](NOTES/hoshin-kanri-mcp-local-stdio-44-tools-json-files-http-transport-repo-only-clean.md) (with [中文](NOTES/hoshin-kanri-mcp-local-stdio-44-tools-json-files-http-transport-repo-only-clean.zh-CN.md)), evidence `findings/hoshin-kanri-mcp.stdio.txt`.
