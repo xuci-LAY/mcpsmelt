@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 162,
+ "audited_servers": 163,
  "by_ledger_verdict": {
   "finding": 41,
   "by_design": 19,
-  "clean": 93,
+  "clean": 94,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -2110,6 +2110,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 46
+  },
+  {
+   "server": "@profullstack/hqdesign",
+   "ecosystem": "npm",
+   "version": "0.1.0",
+   "listen": "loopback: dist/server.js L164-167 server.listen(o.port ?? 4747, o.host || '127.0.0.1') -> ss LISTEN 127.0.0.1:38481 (default 4747)",
+   "auth": "mandatory on every data route: serverKey() = HQDESIGN_KEY env or ~/.config/hqdesign/key (0600) or random 24-byte base64url; timingSafeEqual; /api/v1/* middleware needs Authorization: Bearer or ?key= (no key -> 401); /mcp needs the same key (no key -> 401 + WWW-Authenticate: Bearer; GET -> 405 -32000); unauthenticated: GET /api/health {name,version}, static web app, /p/:token preview (token = sha256('preview:'+key) 24 chars)",
+   "host_origin_guard": "none: Host and Origin are never read in dist/*.js; Host: evil.example on /api/health -> 200; /api/v1/projects with Origin http://evil.example + bearer key -> 200 (no CORS header on API paths)",
+   "cors": "/mcp only: every response incl. 401 carries Access-Control-Allow-Origin: * and Allow-Headers authorization, content-type, mcp-session-id, mcp-protocol-version; OPTIONS -> 204 before auth; API paths send no CORS headers",
+   "note": "clean (probed): CLI + TUI + stdio MCP + opt-in HTTP server serving web app, /api/v1/* and POST /mcp in one process (npm; MIT; 0.1.0 published 2026-12-15; 35 files, 161,411 B unpacked, shasum b07c97c2…; bin hqdesign -> dist/cli.js; node >=22; repo profullstack/hqdesign public, MIT, 0 stars, created 2026-12-15, no SECURITY.md). Probe tmp/c349/probe_out.txt + probe2_out.txt: ss 19 -> 20 -> 19 (one LISTEN 127.0.0.1:38481, pid owns 1 socket); initialize with key + evil Origin -> 200 text/event-stream serverInfo hqdesign 0.1.0 protocolVersion 2025-03-26 (ACAO *); tools/list -> 20 tools (styles, style_get, style_save, style_remove, kinds, prompt, projects, project_get, project_create, project_update, project_remove, generate, revise, auto, write, read, restore, lint, shoot, export); no_such_tool -> isError 'MCP error -32602: Tool no_such_tool not found'; styles works; no key POST /mcp -> 401; OPTIONS /mcp evil Origin -> 204 pre-auth ACAO *; GET /api/v1/ops?key= -> 200. Observations, not findings: /mcp ACAO * incl. 401 and pre-auth 204, no Host/Origin check, ?key= accepted, --host beyond loopback only logs a warning (all data routes still need the key). Not exercised: generate/revise/auto (model key), lint/shoot (headless Chrome), write paths. Clean: key mandatory on every data route; not reported.",
+   "evidence": "findings/hqdesign.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 42
   },
   {
    "server": "@kerneldreams/mcp",

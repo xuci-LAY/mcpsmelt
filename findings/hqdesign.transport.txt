@@ -1,0 +1,49 @@
+hqdesign 0.1.0 — transport surface transcript (2026-12-30, VM linux x86_64, node v24.24.0, proxies unset)
+npm: @profullstack/hqdesign 0.1.0, MIT, repo profullstack/hqdesign, bin hqdesign -> dist/cli.js, node >=22
+install: npm i @profullstack/hqdesign@0.1.0 --registry=https://registry.npmjs.org  (104 packages, /tmp/c349/app)
+start: HQDESIGN_HOME=/tmp/c349/home HQDESIGN_CONFIG=/tmp/c349/conf hqdesign serve -p 38481 --host 127.0.0.1
+  -> "web app http://127.0.0.1:38481/#key=<KEY>", "API .../api/v1 (Authorization: Bearer <KEY>)", "MCP .../mcp"
+  -> ss: LISTEN 127.0.0.1:38481 (loopback only; default port 4747, default host 127.0.0.1)
+
+static (dist/server.js):
+  L20-31 serverKey(): HQDESIGN_KEY env, else ~/.config/hqdesign/key (mode 0600), else crypto.randomBytes(24).toString('base64url') = 32 chars
+  L32 same(): timingSafeEqual
+  L43 preview token = sha256('preview:'+key).base64url.slice(0,24)
+  L49-49 GET /api/health open: {"ok":true,"name":"hqdesign","version":"0.1.0"}
+  L50-56 app.use('/api/v1/*'): key from Authorization: Bearer or ?key= query; missing/mismatch -> 401
+  L105-121 GET /p/:token/:name/*: preview token check (timingSafeEqual) then sendFile under project dir with CSP
+  L126 static web app (index.html, app.js, css) -> no auth
+  L128-163 /mcp: res.setHeader('access-control-allow-origin','*'); allow-headers authorization, content-type, mcp-session-id, mcp-protocol-version;
+         OPTIONS -> 204 before auth; bearer header or ?key= query; missing/mismatch -> 401 {"error":"unauthorized"} + WWW-Authenticate: Bearer;
+         non-POST -> 405 -32000 "Method not allowed."; POST -> StreamableHTTPServerTransport(sessionIdGenerator: undefined) + buildMcp()
+  L164-167 listen(o.port ?? 4747, o.host || '127.0.0.1'); url via localhost only when 0.0.0.0 / ::
+  L166 CLI cli.js serve: --host default 127.0.0.1; non-loopback host prints "listening beyond this machine: anyone with the key can design and delete projects"
+  no Host header read, no Origin header read anywhere in dist/*.js
+
+probes (tmp/c349/probe_out.txt, tmp/c349/probe2_out.txt; key redacted):
+  1 GET /api/health -> 200 {"ok":true,"name":"hqdesign","version":"0.1.0"}
+  2 GET /api/v1/ops no auth -> 401 {"error":"unauthorized: send the hqdesign key as \"Authorization: Bearer <key>\""}
+  3 GET /api/v1/ops Origin: http://evil.example no auth -> 401
+  4 OPTIONS /mcp Origin: http://evil.example (ACRM POST) -> 204, access-control-allow-origin: *, allow-headers listed
+  5 POST /mcp no auth evil Origin -> 401 {"error":"unauthorized"}, ACAO *, WWW-Authenticate: Bearer
+  6 POST /mcp Bearer key evil Origin initialize -> 200 text/event-stream, serverInfo {"name":"hqdesign","version":"0.1.0"},
+    capabilities.tools.listChanged true, instructions ~700 chars, protocolVersion 2025-03-26; ACAO * on the response
+  7 GET /mcp Bearer key -> 405 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Method not allowed."},"id":null}
+  8 GET /api/health Host: evil.example -> 200 (no Host validation)
+  9 GET /api/v1/ops?key=<KEY> -> 200 (query key accepted)
+ 10 tools/list -> 20 tools: styles, style_get, style_save, style_remove, kinds, prompt, projects, project_get, project_create,
+    project_update, project_remove, generate, revise, auto, write, read, restore, lint, shoot, export
+ 11 tools/call no_such_tool -> {"result":{"content":[{"type":"text","text":"MCP error -32602: Tool no_such_tool not found"}],"isError":true}}
+ 12 tools/call styles -> text JSON list of style prompts (read-only, works)
+ 13 GET / no auth -> 200 5402 B (static web app)
+ 14 GET /p/deadbeef/demo/index.html -> 404
+ 15 GET /api/v1/projects Bearer key + Origin: http://evil.example -> 200 [] (no CORS header on API paths, so a page cannot read it; no Origin refusal either)
+ 16 sockets: server pid 1124 owns 1 LISTEN (127.0.0.1:38481) and 1 TCP socket total; VM-wide listeners 20 during run, 19 after stop
+
+observations (not findings):
+  - auth is mandatory on every /api/v1/* and /mcp request; the key is a random 192-bit value auto-generated on first run (0600 file) or HQDESIGN_KEY
+  - /mcp answers with ACAO * (including the 401 and the pre-auth 204 to OPTIONS); the API paths send no CORS headers
+  - neither Host nor Origin is checked on any path (DNS-rebinding precondition on loopback), but every data route requires the bearer key
+  - key may also be passed as ?key= query on /api/v1 and /mcp
+  - explicit --host beyond loopback only logs a warning ("anyone with the key can design and delete projects"), all paths still need the key
+  - /api/health and the static web app (index.html, app.js) are unauthenticated

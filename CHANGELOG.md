@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-30
+- New note: [NOTES/hqdesign-loopback-bearer-key-mcp-wildcard-cors-preauth-options-clean.md](NOTES/hqdesign-loopback-bearer-key-mcp-wildcard-cors-preauth-options-clean.md) (with [中文](NOTES/hqdesign-loopback-bearer-key-mcp-wildcard-cors-preauth-options-clean.zh-CN.md)), evidence `findings/hqdesign.transport.txt`.
+- Ledger: new row `@profullstack/hqdesign` (42/week, 20 tools, clean (probed)) — servers 1074 -> 1075, rows 1075 -> 1076, clean 592 -> 593; transport surface 162 -> 163 (clean 93 -> 94).
 - New note: [NOTES/pinecone-database-mcp-official-stdio-12-tools-hosted-docs-mcp-clean.md](NOTES/pinecone-database-mcp-official-stdio-12-tools-hosted-docs-mcp-clean.md) (with [中文](NOTES/pinecone-database-mcp-official-stdio-12-tools-hosted-docs-mcp-clean.zh-CN.md)), evidence `findings/pinecone-database-mcp.stdio.txt`.
 - Ledger: new row `@pinecone-database/mcp` (10,675/week, 12 tools, clean (probed)) — servers 1073 -> 1074, rows 1074 -> 1075, clean 591 -> 592; transport surface unchanged at 162 (stdio-only, no socket).
 - New note: [NOTES/cortexmem-loopback-http-api-wildcard-cors-no-auth-cross-origin-read-write-medium.md](NOTES/cortexmem-loopback-http-api-wildcard-cors-no-auth-cross-origin-read-write-medium.md) (with [中文](NOTES/cortexmem-loopback-http-api-wildcard-cors-no-auth-cross-origin-read-write-medium.zh-CN.md)) — `@gonrocca/cortexmem` 1.4.0: loopback HTTP API sends `Access-Control-Allow-Origin: *` on every response with `MEMORIA_AUTH_TOKEN` optional; any web page can read and write the memory store cross-origin; repo 404.

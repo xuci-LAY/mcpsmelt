@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1075,
-  "servers": 1074,
+  "total_rows": 1076,
+  "servers": 1075,
   "counts": {
-   "clean": 592,
+   "clean": 593,
    "findings": 61,
    "findings_medium": 27,
    "findings_low": 34,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 51027688,
-  "weekly_downloads_median": 2765,
+  "weekly_downloads_sum_of_listed_rows": 51027730,
+  "weekly_downloads_median": 2763.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10759,6 +10759,16 @@
    "severity": "medium",
    "verdict_raw": "**finding (medium)**",
    "note": "*1.4.0: \"Cortex — local-first persistent memory for AI coding agents (MCP server + HTTP API, SQLite, hybrid FTS5 + local embeddings)\" (npm; MIT; 2 versions, 1.4.0 published 2026-10-06; 33 files, 447,868 B unpacked, shasum 05035214…; maintainer gonrocca; deps @modelcontextprotocol/sdk ^1.12.1, better-sqlite3 ^12.10.0; repo github.com/gonzalonicolasr/cortexmem returns 404, no SECURITY.md; homepage cortexmem.com 200). `memoria serve` (`bin/memoria.mjs` L45-49) -> `src/http-server.mjs` L223-224 `host = MEMORIA_HOST"
+  },
+  {
+   "server": "@profullstack/hqdesign",
+   "ecosystem": "npm",
+   "weekly_downloads": 42,
+   "tools": 20,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*0.1.0 (`hqdesign serve`): CLI + TUI + stdio MCP (`hqdesign mcp`) + opt-in HTTP server serving web app, `/api/v1/*` and `POST /mcp` from one process (npm; MIT; 0.1.0 published 2026-12-15; 35 files, 161,411 B unpacked, shasum b07c97c2…; bin hqdesign → dist/cli.js; node >=22; deps hono, @hono/node-server, @modelcontextprotocol/sdk ^1.12.0, zod, commander, @profullstack/{css,hqtui,modern-css,ai-providers}; repo profullstack/hqdesign public, MIT, 0 stars, created 2026-12-15, no SECURITY.md; no install/postinstall). `dist/server.js`: listens `127.0.0.1:38481` (default `127.0.0.1:4747`) — ss 19 → 20 → 19, pid owns 1 LISTEN socket; `serverKey()` = HQDESIGN_KEY env or `~/.config/hqdesign/key` (0600) or random 24-byte base64url; `timingSafeEqual`; `/api/v1/*` middleware needs `Authorization: Bearer` or `?key=` (no key -> 401); `/mcp` needs the same key (no key -> 401 + WWW-Authenticate: Bearer; GET -> 405 -32000); `/mcp` sets `Access-Control-Allow-Origin: *` on every response and `OPTIONS -> 204` before auth; Host/Origin never read; static web app and `/api/health` (name+version) are unauthenticated; `--host` beyond loopback only logs a warning (all data routes still need the key). Probed: with key + evil Origin initialize → 200 SSE serverInfo hqdesign 0.1.0, protocolVersion 2025-03-26; tools/list → 20 tools (styles, style_get, style_save, style_remove, kinds, prompt, projects, project_get, project_create, project_update, project_remove, generate, revise, auto, write, read, restore, lint, shoot, export); `no_such_tool` → isError `MCP error -32602: Tool no_such_tool not found`; `styles` returns style prompts; `Host: evil.example` on /api/health → 200; `/api/v1/ops?key=` → 200. Not exercised: generate/revise/auto (model key), lint/shoot (headless Chrome), write paths. Clean: key mandatory on every data route; observations (not findings): /mcp `ACAO: *` incl. 401 and pre-auth 204, no Host/Origin check, `?key=` accepted, `--host 0.0.0.0` warns only. Not reported (clean; repo has no SECURITY.md). Probed tmp/c349/probe_out.txt, tmp/c349/probe2_out.txt. clean (probed) — see `findings/hqdesign.transport.txt`*"
   },
   {
    "server": "@pinecone-database/mcp",
