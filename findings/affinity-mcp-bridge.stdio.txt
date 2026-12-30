@@ -1,0 +1,36 @@
+affinity-mcp-bridge 0.2.0 (npm affinity-mcp-bridge; bin affinity-mcp-bridge -> dist/index.js) -- stdio probe, 2026-12-31, node v24.24.0
+Package: 10 files, 31,155 B unpacked (dist/index.js 7,663 B, dist/index.js.map 6,902 B, src/index.ts 7,307 B, README.md 5,701 B, package.json 1,176 B, LICENSE 1,071 B, scripts/smoke-list-tools.mjs 732 B, tsconfig.json 433 B, dist/index.d.ts 66 B, dist/index.d.ts.map 104 B)
+  shasum f262f283c6dc346fe650a257e34d47690fc7560b; tarball sha256 8cdb7a905ea03f8ff00c1781f8c84f09cfe2833dbdcc04d04c62c8d46372c56c
+  latest 0.2.0 2026-06-25T15:55:16.781Z; created 2026-06-24T02:08:12.268Z; 3 versions (0.1.0, 0.1.1, 0.2.0); MIT; type module; engines node >=20; author Andre Carbajal; maintainer andrecarbajal <andre.carbajal.vargas@gmail.com>
+  deps: @modelcontextprotocol/sdk ^1.12.0 (installed 1.32.3); devDeps @types/node ^26.0.1, typescript ^6.0.3
+  repository andre-carbajal/affinity-mcp-bridge (public, MIT, 19 stars, 2 forks, created 2026-06-22, pushed 2026-06-25, has_issues true, 0 open issues, no SECURITY.md); homepage = repo#readme
+  weekly downloads (api.npmjs.org 2026-12-23..29): 167 (22/32/20/17/27/27/22)
+Static (src/index.ts, 288 lines; dist/index.js 7,663 B):
+  imports (src and dist identical): @modelcontextprotocol/sdk client/index.js Client, client/sse.js SSEClientTransport, server/index.js Server, server/stdio.js StdioServerTransport, types.js schemas; no node:http, node:net, node:child_process, node:fs in either file
+  dist/index.js is a plain tsc emit (not minified) of src/index.ts; no process.env keys other than AFFINITY_MCP_CONNECT_TIMEOUT_MS and AFFINITY_MCP_SSE_URL
+  no http.createServer, no express, no cors, no .listen(, no 0.0.0.0; no fetch besides SDK SSE client; no telemetry/registry strings
+  VERSION = "0.1.0" (src/index.ts:20) while package is 0.2.0
+  DEFAULT_SSE_URL = "http://localhost:6767/sse"; CONNECT_TIMEOUT_MS = parseInt(process.env.AFFINITY_MCP_CONNECT_TIMEOUT_MS ?? "5000"); SSE_URL = process.env.AFFINITY_MCP_SSE_URL ?? DEFAULT_SSE_URL
+  server capabilities {tools:{}, resources:{}, prompts:{}}; handlers tools/list (statusTool + upstream tools minus same-name), tools/call (affinity_status local, else client.callTool passthrough), resources/list, resources/read, resources/template/list, prompts/list, prompts/get
+  callWithReconnect: on error freshConnect() then retry once; ListTools falls back to [statusTool]; errors in resources/read & prompts/get are not caught (JSON-RPC -32603)
+Dynamic (tmp/c375/probe.py -> probe_out.json; isolated HOME tmp/c375/home; fake SSE upstream on http://127.0.0.1:<ephemeral>/sse):
+  --version -> stdout '', stderr '', rc 0; --help -> same (flags ignored)
+  upstream down (default localhost:6767): serverInfo {"name":"affinity-mcp-bridge","version":"0.1.0"}, protocol 2025-06-18, capabilities {"tools":{},"resources":{},"prompts":{}}
+    tools/list 0.05 s -> 1 tool: affinity_status
+    affinity_status {} -> isError true; text "Could not connect to Affinity MCP at http://localhost:6767/sse. ..." + checklist; structuredContent {"connected":false,"sseUrl":"http://localhost:6767/sse","lastError":"SSE error: TypeError: fetch failed: connect ECONNREFUSED 127.0.0.1:6767, connect ECONNREFUSED ::1:6767"}
+    tools/call affinity_ping (upstream-only) -> isError true, same help text
+    resources/read {"uri":"aff://x"} -> JSON-RPC error -32603 "SSE error: TypeError: fetch failed: connect ECONNREFUSED ..."
+    0 node listeners; stderr empty; process exits rc 0 in 0.02 s on stdin EOF when no upstream attempt was made
+  unreachable host http://10.255.255.1:6767/sse with AFFINITY_MCP_CONNECT_TIMEOUT_MS=2000: affinity_status in 2.03 s -> isError true, "Last error: Connection timed out after 2000 ms"
+  fake SSE upstream (3 tools incl. decoy affinity_status):
+    outbound: GET /sse (Accept text/event-stream, UA node, Origin null, no Authorization), POST /messages?sessionId=s1 Content-Type application/json: initialize, notifications/initialized, tools/list
+    bridge tools/list -> 3 tools: affinity_status, affinity_ping, affinity_run_script (own statusTool shadows upstream affinity_status)
+    affinity_status -> "Connected to Affinity MCP at http://127.0.0.1:<port>/sse. Found 3 upstream tools." structuredContent {"connected":true,"sseUrl":...,"upstreamToolCount":3,"upstreamTools":["affinity_status","affinity_ping","affinity_run_script"]}
+    tools/call affinity_ping -> {"content":[{"type":"text","text":"pong"}],"structuredContent":{"pong":true}}; affinity_run_script -> "called affinity_run_script"; no_such_tool -> forwarded to upstream ("called no_such_tool")
+    resources/list -> [{"name":"doc","uri":"aff://doc",...}]; resources/read -> contents hello; prompts/list -> [{"name":"p1",...}]; prompts/get -> fake messages
+    0 node listeners; stderr empty
+  upstream closed: tools/list -> 1 tool affinity_status; affinity_status -> isError true with help text for the dead URL
+  stdin EOF after upstream attempt (success or failure): process still alive 6 s later, killed (observation)
+  HOME files after all runs: none
+
+Verdict: clean (probed). Stdio-only bridge to Affinity by Canva's local SSE MCP server: 1 own tool affinity_status + upstream tools passed through, outbound only to AFFINITY_MCP_SSE_URL (default http://localhost:6767/sse), 0 listening sockets, no telemetry, nothing written to HOME. Not in transport_surface.py (no socket). Repo has_issues true, clean -> nothing reported.

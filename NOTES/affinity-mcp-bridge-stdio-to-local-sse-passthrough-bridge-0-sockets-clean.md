@@ -1,0 +1,33 @@
+# `affinity-mcp-bridge` 0.2.0: stdio↔local SSE pass-through bridge (1 own tool + upstream tools, 0 sockets) — clean (probed)
+
+**Claim.** `affinity-mcp-bridge` 0.2.0 (npm; MIT; bin `affinity-mcp-bridge` → `dist/index.js`; 167 downloads last week) is a **stdio-only** bridge that connects an MCP host to Affinity by Canva's local SSE MCP server. It opens **no listening socket**, has no HTTP server, no CORS and no telemetry: it only *makes* an outbound SSE connection to `AFFINITY_MCP_SSE_URL` (default `http://localhost:6767/sse`).
+
+**What we ran (2026-12-31, VM linux x86_64, node v24.24.0, python 3.12, proxies unset; `npm i --omit=dev` of the published tarball into `tmp/c375/proj/package`; fake SSE MCP server on `http://127.0.0.1:<ephemeral>` via `AFFINITY_MCP_SSE_URL`; isolated `HOME=tmp/c375/home`).**
+
+| # | action | result |
+|---|---|---|
+| A | package shape (`tmp/c375/npm.json`, `tmp/c375/affinity.tgz`) | 0.2.0 published 2026-06-25T15:55:16Z; created 2026-06-24; **3 versions** (0.1.0, 0.1.1, 0.2.0); MIT; `type: module`; shasum `f262f283…`, tarball sha256 `8cdb7a90…`; 10 files, 31,155 B unpacked (dist/index.js 7,663 B, src/index.ts 7,307 B, README.md 5,701 B); node >=20; deps `@modelcontextprotocol/sdk ^1.12.0` (installed 1.32.3); author Andre Carbajal; repository `andre-carbajal/affinity-mcp-bridge` (public, MIT, 19 stars, has_issues true, 0 open issues, no SECURITY.md) |
+| B | static reading of `src/index.ts` (288 lines) | only `StdioServerTransport` (server side) and `SSEClientTransport` (client side); no `http.createServer`, `express`, `cors`, `.listen(`, `0.0.0.0`; HTTP server side does not exist in the package; env vars: `AFFINITY_MCP_SSE_URL`, `AFFINITY_MCP_CONNECT_TIMEOUT_MS` (default 5000) |
+| C | `--version` / `--help` | both print nothing and exit rc 0 (flags are ignored; the server starts on stdio and exits on EOF) |
+| D | initialize + `tools/list` + `affinity_status`, no upstream at default `http://localhost:6767/sse` (`tmp/c375/probe.py` → `probe_out.json`) | `serverInfo {name:"affinity-mcp-bridge", version:"0.1.0"}`, protocol 2025-06-18, capabilities `{tools:{}, resources:{}, prompts:{}}`; `tools/list` in 0.05 s → **1 tool** `affinity_status`; `affinity_status {}` → `isError: true`, text starts `Could not connect to Affinity MCP at http://localhost:6767/sse.` + setup checklist, `structuredContent {connected:false, lastError:"SSE error: TypeError: fetch failed: connect ECONNREFUSED 127.0.0.1:6767, connect ECONNREFUSED ::1:6767"}`; an upstream-only tool name (`affinity_ping`) also returns `isError: true` with the same help text; **0 node listeners**, stderr empty |
+| E | unreachable host `http://10.255.255.1:6767/sse`, `AFFINITY_MCP_CONNECT_TIMEOUT_MS=2000` | `affinity_status` returns after 2.03 s, `isError: true`, `Last error: Connection timed out after 2000 ms` |
+| F | fake SSE MCP upstream on `http://127.0.0.1:<ephemeral>/sse` exposing 3 tools (incl. a decoy `affinity_status`) | outbound only `GET /sse` (Accept: text/event-stream, UA node, no auth header) then `POST /messages?sessionId=s1`: `initialize`, `notifications/initialized`, `tools/list`; bridge `tools/list` → **3 tools** `affinity_status, affinity_ping, affinity_run_script` (the bridge's own `affinity_status` shadows the upstream one); `affinity_status` → `Connected to Affinity MCP at http://127.0.0.1:<port>/sse. Found 3 upstream tools.` with `structuredContent {connected:true, sseUrl, upstreamToolCount:3, upstreamTools:[…]}`; `affinity_ping` / `affinity_run_script` / even `no_such_tool` are forwarded verbatim to the upstream `tools/call`; `resources/list`, `resources/read`, `prompts/list`, `prompts/get` are forwarded too; **0 node listeners**, stderr empty |
+| G | upstream dies mid-way (fake server closed) | `tools/list` → 1 tool `affinity_status`; `affinity_status` → `isError: true` with the connection help and the old URL |
+| H | stdin close behaviour | with no upstream attempt the process exits rc 0 in 0.02 s; **after any upstream connection attempt** (successful or failed) the process is still running 6 s after stdin EOF (had to be killed) — observation |
+| I | files written under isolated HOME | none — `HOME` stayed empty after all runs |
+
+**Where it comes from.**
+
+- `src/index.ts`: `SSEClientTransport(new URL(SSE_URL))` with `SSE_URL = process.env.AFFINITY_MCP_SSE_URL ?? "http://localhost:6767/sse"`; `connectWithTimeout` races `client.connect` against `setTimeout(CONNECT_TIMEOUT_MS)`; `callWithReconnect` retries once with `freshConnect()`; the server itself is `new Server(..., {capabilities: {tools:{}, resources:{}, prompts:{}}})` on `new StdioServerTransport()`.
+- Tools: `ListToolsRequestSchema` returns `[statusTool, ...upstreamTools.filter(t => t.name !== "affinity_status")]`, or just `[statusTool]` when the upstream call throws; `CallToolRequestSchema` answers `affinity_status` locally and forwards everything else to `client.callTool(request.params)`.
+- `VERSION = "0.1.0"` is a hard-coded constant (`src/index.ts:20`) while the package is 0.2.0, so both `serverInfo.version` and the client info say 0.1.0.
+- README: documents `npx -y affinity-mcp-bridge`, Claude Desktop / Codex config, and `AFFINITY_MCP_SSE_URL` as the override for a non-default Affinity endpoint; nothing about telemetry or auth (the upstream is Affinity's own local server).
+
+**Notes.**
+
+- (1) Transport: stdio-only, 0 listening sockets — not a transport-surface entry (`transport_surface.py` untouched, stays 168). The bridge is the *client* of a loopback SSE server whose own exposure belongs to Affinity by Canva, not to this npm package.
+- (2) Observations: `serverInfo.version` says `0.1.0` while the package is `0.2.0`; `--help`/`--version` silently ignored; `AFFINITY_MCP_SSE_URL` accepts plain `http://` and any host (no loopback check), so a user who points it elsewhere sends tool calls there with no auth header; an upstream tool named `affinity_status` is shadowed by the bridge's status tool; outbound SSE requests carry no `Authorization` header and `Origin: null`; after an upstream connect attempt the process no longer exits on stdin EOF; `resources/read` and `prompts/get` errors surface as JSON-RPC `-32603` instead of tool-style `isError`.
+- (3) Not exercised: a real Affinity by Canva 3.2 app, a real upstream SSE session, reconnection after an upstream restart in the middle of a call, Windows paths.
+- (4) Not reported: verdict is clean (and the repo has no SECURITY.md, 0 open issues).
+
+**Verdict: clean (probed).** Stdio-only bridge to a local SSE MCP server: 1 own tool (`affinity_status`) plus the upstream tools passed through, outbound only to `AFFINITY_MCP_SSE_URL` (default `http://localhost:6767/sse`), 0 listening sockets, no telemetry, nothing written to HOME.

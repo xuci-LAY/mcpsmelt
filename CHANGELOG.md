@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-31
+- New note: [NOTES/affinity-mcp-bridge-stdio-to-local-sse-passthrough-bridge-0-sockets-clean.md](NOTES/affinity-mcp-bridge-stdio-to-local-sse-passthrough-bridge-0-sockets-clean.md) (with [中文](NOTES/affinity-mcp-bridge-stdio-to-local-sse-passthrough-bridge-0-sockets-clean.zh-CN.md)), evidence `findings/affinity-mcp-bridge.stdio.txt`.
+- Ledger: new row `affinity-mcp-bridge` (167/week, 1 own tool + upstream passthrough, clean (probed)) — servers 1099 -> 1100, rows 1100 -> 1101, clean 612 -> 613; transport surface unchanged at 168 (stdio-only bridge, no socket).
 - New note: [NOTES/figura-mcp-stdio-71-tools-channel-0-sockets-clean.md](NOTES/figura-mcp-stdio-71-tools-channel-0-sockets-clean.md) (with [中文](NOTES/figura-mcp-stdio-71-tools-channel-0-sockets-clean.zh-CN.md)), evidence `findings/figura-mcp.stdio.txt`.
 - Ledger: new row `figura-mcp` (838/week, 71 tools, clean (probed)) — servers 1098 -> 1099, rows 1099 -> 1100, clean 611 -> 612; transport surface unchanged at 168 (stdio-only, no socket).
 - New note: [NOTES/okx-ai-okx-trade-mcp-stdio-73-tools-default-110-all-read-only-hides-writes-0-sockets-clean.md](NOTES/okx-ai-okx-trade-mcp-stdio-73-tools-default-110-all-read-only-hides-writes-0-sockets-clean.md) (with [中文](NOTES/okx-ai-okx-trade-mcp-stdio-73-tools-default-110-all-read-only-hides-writes-0-sockets-clean.zh-CN.md)), evidence `findings/okx-ai-okx-trade-mcp.stdio.txt`.
