@@ -1,0 +1,50 @@
+@avatargaia/canvas-mcp 0.1.4 (npm @avatargaia/canvas-mcp; bin canvas-mcp -> bin/canvas-mcp.js) -- stdio probe, 2026-12-31, node v24.24.0
+Package: 6 files, 57999 B unpacked; shasum dcf59b1b7dafb2826036f0aab4b9a0af0137c94d; tarball sha256 89c6fdba272eaf65e45fe27b3473c719cb60e756237b83bcbc63f52e371048a7
+  versions: 0.1.0 2026-09-12T06:15:15Z ... 0.1.4 2026-10-03T10:35:05Z (5 versions); MIT; maintainers aurora.zhangjy, octopus-arplus; 0 dependencies; engines node >=18
+  repository: git+https://github.com/AvatarGaia/canvas-mcp.git -> public, not archived, has_issues true, no SECURITY.md (404)
+  weekly downloads (api.npmjs.org 2026-12-23..29): 100 (18/15/5/7/21/18/16)
+
+Files: bin/canvas-mcp.js 113 lines; README.md 101; llms-install.md 41; package.json; LICENSE; logo.png
+Static:
+  VERSION const '0.1.0' (stderr banner) vs package 0.1.4
+  URL_ = argOf('--url') || CANVAS_MCP_URL || 'https://agent.avatargaia.top/api/mcp/canvas'
+  TOKEN = argOf('--token') || CANVAS_MCP_TOKEN || CANVAS_MCP_KEY || ''
+  fetch only; no http/https/net/listen/createServer; no telemetry
+  headers: Content-Type application/json, Accept 'application/json, text/event-stream', Authorization 'Bearer <token>' if TOKEN
+  non-ok -> {jsonrpc, id, error:{code:-32000, message:`${status}: ${msg}`}} (msg = body JSON .error or first 300 chars)
+  SSE: filter lines starting 'data:', take LAST, JSON.parse(last.slice(5).trim()); fallback JSON.parse(text); fallback {result:{raw: text.slice(0,500)}}
+  notifications (no id) forwarded, no stdout reply; parse error line -> {id:null,error:{code:-32700,message:'Parse error'}}
+  stdin end -> exit 0 after in-flight count reaches 0 (30ms delay)
+
+Dynamic (fake local upstream http://127.0.0.1:<port>/api/mcp/canvas, CANVAS_MCP_TOKEN=ta_TESTTOKEN123; tmp/c368/probe_stdio.py -> tmp/c368/probe_out.txt):
+  initialize (JSON response) -> result.serverInfo teamagent-canvas 0.4.0
+  notifications/initialized -> forwarded upstream, no stdout line
+  tools/list (SSE single data event) -> result.tools [{list_templates},{publish_kb}]
+  tools/call hello (JSON) -> result.content [text 'echo hello']
+  need_key (401 {"error":"Missing Authorization header"}) -> error -32000 "401: Missing Authorization header"
+  pay (402 {"error":"insufficient credits"}) -> error -32000 "402: insufficient credits"
+  limited (429 {"error":"rate limit"}) -> error -32000 "429: rate limit"
+  raw503 (503 HTML) -> error -32000 "503: <html>503 bad gateway</html>"
+  multievent (progress notification event + result event) -> last data line -> result.content [text done]
+  multiline_sse (data: split over multiple data: lines) -> JSON.parse(last line) fails -> result {"raw": "data: {\ndata:  ..."} truncated 500
+  notjson (200 text/plain) -> result {"raw":"plain text ok"}
+  bad line '{not json' -> {"id":null,"error":{"code":-32700,"message":"Parse error"}}
+  all requests carried Authorization: Bearer ta_TESTTOKEN123, Content-Type application/json, Accept application/json, text/event-stream
+  slow (1s) then stdin close -> response printed, exit 0
+  no token env -> no Authorization header; stderr banner ends '(⚠️ 无令牌)'
+  --url http://127.0.0.1:<port>/cli --token dk_CLITOKEN -> request to /cli with Bearer dk_CLITOKEN (CLI overrides env)
+  --help -> usage to stderr, exit 0
+  unreachable http://127.0.0.1:1/x -> error -32000 "upstream failed: fetch failed"
+  ss -ltnpH during probe (tmp/c368/ss_during.txt): 19 lines = VM baseline; 0 sockets from canvas-mcp
+  outbound spy (tmp/c361/netspy.cjs, tmp/c368/netspy.log): 15 fetch total, host 127.0.0.1 x15 (13 /api/mcp/canvas, 1 /cli, 1 /x), no other host
+
+Observations:
+  - multi-line SSE data: event not reassembled -> falls back to {raw: SSE text}; single-line data events and JSON work
+  - stderr banner v0.1.0 vs package 0.1.4 (cosmetic)
+  - --token on argv visible in ps/shell history; README client config example passes --token in args (env CANVAS_MCP_TOKEN avoids)
+  - --url accepts plain http:// (bearer in cleartext if remote HTTP, user choice)
+  - llms-install.md says Canvas door 13 tools vs README 91 (docs drift inside package)
+  - 200 non-JSON body (first 500 chars) passed through as result.raw
+
+Verdict: clean (probed). Stdio shim to hosted streamable-HTTP endpoint: optional bearer from env or --token, JSON and single-line SSE passthrough, HTTP errors -> -32000, 0 listening sockets, no telemetry.
+Not in transport_surface.py (no socket).
