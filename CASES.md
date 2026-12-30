@@ -350,4 +350,46 @@ Still gated: `mcp start --http` needs a logged-in Zalo account, so no live socke
 - The credential branch is unchanged: with a token, `Access-Control-Allow-Origin: *` is still sent; the bearer check is what protects it.
 - `mcp start --http --host 0.0.0.0` still binds all interfaces; with no credential only this machine's callers are served, and the docs say to set a token for LAN use.
 
+# Case 010 — `@profullstack/autoinfluencer` (npm, ~100 downloads/week): one issue, fixed on main the same day
+
+中文版：[`CASES.zh-CN.md`](CASES.zh-CN.md)
+
+**Verdict: medium → fixed upstream on main (0.3.2, not yet on npm at the time of writing).** `autoinfluencer serve` (default `127.0.0.1:8787`, `local: true`) sent `Access-Control-Allow-Origin: *` on every response, answered every preflight with `204` before any routing, and passed no `authenticate` hook — no auth, no `Host`/`Origin` check. Any web page could read or overwrite the saved persona, queue posts and trigger `publish_due {"confirm": true}`.
+
+**Upstream:** https://github.com/profullstack/autoinfluencer/issues/17 — opened 2026-12-30 12:37 UTC, closed as completed 14:52 UTC by the maintainer with commit `a9f7c93060` ("fix(serve): keep web pages out of the unauthenticated local server (#17) (#18)", version bumped to 0.3.2). Verification comment: https://github.com/profullstack/autoinfluencer/issues/17#issuecomment-8225085787
+
+## What was wrong (0.3.1)
+
+- `src/server.js`: `createHandler` always called `cors(res, opts.cors)` (default `*`), returned `204` for every `OPTIONS` before routing, and never looked at `Host`, `Origin` or `Sec-Fetch-Site`.
+- `serve()` had no `allowedHosts`; `bin/autoinfluencer.js serve` passed only `{ port, host, local: true }`, with no warning that it is unauthenticated.
+
+## What the fix does (`a9f7c93060`)
+
+- `guarded = (opts.local ?? !opts.tools) && !opts.authenticate`: a local server without an `authenticate` hook refuses before routing with `403` and sends no CORS header.
+- `refuse()`: a `Host` that is not `localhost`, an IP literal or an entry in `allowedHosts` → `403 host not allowed`; a present `Origin` must equal `scheme://<Host>` or the explicit `cors` origin; otherwise a present `Sec-Fetch-Site` must be `same-origin` or `none`.
+- `serve()` adds the bind `host` to `allowedHosts`; `--allow-host name[,…]` accepts a tunnel name; `serve` prints `warning: no authentication: ...`.
+
+## Checked against main `a9f7c93060` (2026-12-30)
+
+Ran `node --test test/server.test.js` (4/4 pass, including two new guard tests) and an independent probe against `autoinfluencer serve --port 18790` from the commit tarball (default `127.0.0.1`, isolated `HOME`, seeded `persona.json`):
+
+| Request | Before (0.3.1) | After (`a9f7c93060`) |
+|---|---|---|
+| `GET /api/persona_get` `Origin: https://evil.example` | 200 + `ACAO: *` + persona | 403 `cross-origin request refused`, no CORS header |
+| `Origin: null` / `Origin: http://localhost:1` | 200 + `ACAO: *` | 403, no CORS header |
+| `OPTIONS /api/persona_get` `Origin: evil` | 204 + `ACAO: *` | 403, no CORS header |
+| `Sec-Fetch-Site: cross-site` / `same-site` | 200 | 403 |
+| `Host: evil.example`, `127.0.0.1.evil.example:18790`, `evil.example@127.0.0.1` | 200 | 403 `host not allowed` |
+| `POST /api/queue_add`, `/api/persona_save`, `/api/publish_due {"confirm":true}` from evil Origin | executed | 403, persona.json unchanged |
+| `POST /mcp` initialize / tools/call from evil Origin | executed | 403 |
+| Same-origin `Origin: http://127.0.0.1:18790`, `Host: localhost:18790`, non-browser (no Origin/Sec-Fetch-Site) | 200 | 200, no CORS header |
+| stderr on start | none | `warning: no authentication: ...` |
+
+Evidence: `tmp/c359/probe.py`, `tmp/c359/probe_out.txt`, `tmp/c359_fix_commit.json`.
+
+## What remains
+
+- npm `latest` was still 0.3.1 at 23:06 UTC+8; the release commit is on main and the check is from source.
+- `--host 0.0.0.0` is still an explicit opt-in that binds all interfaces with no auth (now warned); IP-literal `Host` is accepted by design for non-browser tools, and web pages still get 403 (checked with `Origin: https://evil.example` against the LAN address).
+
 [End of file.]

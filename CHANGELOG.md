@@ -5,6 +5,7 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-30
+- Case study: [CASES.md](CASES.md) Case 010 — `@profullstack/autoinfluencer` fixed on main `a9f7c93060` (0.3.2) after issue #17; re-verified from source. Verdict stays finding (medium) for 0.3.1; ledger totals unchanged.
 - New note: [NOTES/iterable-mcp-official-stdio-31-read-only-tools-linux-key-file-0600-clean.md](NOTES/iterable-mcp-official-stdio-31-read-only-tools-linux-key-file-0600-clean.md) (with [中文](NOTES/iterable-mcp-official-stdio-31-read-only-tools-linux-key-file-0600-clean.zh-CN.md)), evidence `findings/iterable-mcp.stdio.txt`.
 - Ledger: new row `@iterable/mcp` (3924/week, 31 tools, clean (probed)) — servers 1083 -> 1084, rows 1084 -> 1085, clean 598 -> 599; transport surface unchanged at 166 (stdio-only, no socket).
 - New note: [NOTES/microvac-mcp-server-stdio-44-tools-rest-client-shared-dep-13mb-fork-clean.md](NOTES/microvac-mcp-server-stdio-44-tools-rest-client-shared-dep-13mb-fork-clean.md) (with [中文](NOTES/microvac-mcp-server-stdio-44-tools-rest-client-shared-dep-13mb-fork-clean.zh-CN.md)), evidence `findings/microvac-mcp-server.stdio.txt`.

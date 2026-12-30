@@ -274,4 +274,46 @@ server.registerTool(
 - 有凭据分支不变：设了 token 仍发 `Access-Control-Allow-Origin: *`，靠 bearer 校验保护。
 - `mcp start --http --host 0.0.0.0` 仍绑定全部网卡；无凭据时只服务本机调用方，文档要求局域网使用时设 token。
 
+# Case 010 — `@profullstack/autoinfluencer`（npm，约 100 次下载/周）：一次 issue，当天在 main 修好
+
+英文版：[`CASES.md`](CASES.md)
+
+**判定：medium → 上游已在 main 修复（0.3.2，撰写时 npm 尚未发布）。** `autoinfluencer serve`（默认 `127.0.0.1:8787`，`local: true`）每个响应都带 `Access-Control-Allow-Origin: *`，任何 `OPTIONS` 在路由前就回 `204`，且不传 `authenticate` 钩子——零鉴权、无 `Host`/`Origin` 校验。任意网页都能读取或覆盖已保存的 persona、入队帖子，并触发 `publish_due {"confirm": true}`。
+
+**上游：** https://github.com/profullstack/autoinfluencer/issues/17 —— 2026-12-30 12:37 UTC 提交，14:52 UTC 被维护者以提交 `a9f7c93060`（"fix(serve): keep web pages out of the unauthenticated local server (#17) (#18)"，版本升到 0.3.2）关闭为 completed。复验评论：https://github.com/profullstack/autoinfluencer/issues/17#issuecomment-8225085787
+
+## 原来错在哪（0.3.1）
+
+- `src/server.js`：`createHandler` 总是调用 `cors(res, opts.cors)`（默认 `*`），任何 `OPTIONS` 在路由前都回 `204`，从不看 `Host`、`Origin` 或 `Sec-Fetch-Site`。
+- `serve()` 没有 `allowedHosts`；`bin/autoinfluencer.js serve` 只传 `{ port, host, local: true }`，也不提示它没有鉴权。
+
+## 修复做了什么（`a9f7c93060`）
+
+- `guarded = (opts.local ?? !opts.tools) && !opts.authenticate`：没有 `authenticate` 钩子的本地服务器在路由前直接 `403`，且不发 CORS 头。
+- `refuse()`：`Host` 不是 `localhost`、IP 字面量或 `allowedHosts` 之一 → `403 host not allowed`；带 `Origin` 时必须等于 `scheme://<Host>` 或显式 `cors` 来源；否则若带 `Sec-Fetch-Site` 必须是 `same-origin` 或 `none`。
+- `serve()` 把绑定 `host` 加入 `allowedHosts`；`--allow-host name[,…]` 接受隧道域名；`serve` 打印 `warning: no authentication: ...`。
+
+## 按 main `a9f7c93060` 复核（2026-12-30）
+
+跑了 `node --test test/server.test.js`（4/4 通过，含两个新增护栏测试），并在提交 tarball 的源码上对 `autoinfluencer serve --port 18790` 做独立探针（默认 `127.0.0.1`、隔离 `HOME`、预置 `persona.json`）：
+
+| 请求 | 修复前（0.3.1） | 修复后（`a9f7c93060`） |
+|---|---|---|
+| `GET /api/persona_get` `Origin: https://evil.example` | 200 + `ACAO: *` + persona | 403 `cross-origin request refused`，无 CORS 头 |
+| `Origin: null` / `Origin: http://localhost:1` | 200 + `ACAO: *` | 403，无 CORS 头 |
+| `OPTIONS /api/persona_get` `Origin: evil` | 204 + `ACAO: *` | 403，无 CORS 头 |
+| `Sec-Fetch-Site: cross-site` / `same-site` | 200 | 403 |
+| `Host: evil.example`、`127.0.0.1.evil.example:18790`、`evil.example@127.0.0.1` | 200 | 403 `host not allowed` |
+| 恶意 Origin 的 `POST /api/queue_add`、`/api/persona_save`、`/api/publish_due {"confirm":true}` | 被执行 | 403，persona.json 未变 |
+| 恶意 Origin 的 `POST /mcp` initialize / tools/call | 被执行 | 403 |
+| 同源 `Origin: http://127.0.0.1:18790`、`Host: localhost:18790`、非浏览器（无 Origin/Sec-Fetch-Site） | 200 | 200，无 CORS 头 |
+| 启动 stderr | 无 | `warning: no authentication: ...` |
+
+证据：`tmp/c359/probe.py`、`tmp/c359/probe_out.txt`、`tmp/c359_fix_commit.json`。
+
+## 还剩什么
+
+- 撰写时（UTC+8 23:06）npm `latest` 仍是 0.3.1；发布提交已在 main，复核基于源码。
+- `--host 0.0.0.0` 仍是显式选择绑全网卡且无鉴权（现在会打警告）；IP 字面量 `Host` 是给非浏览器工具按设计放行的，网页仍被拒（已用 `Origin: https://evil.example` 对局域网地址验证）。
+
 [End of file.]
