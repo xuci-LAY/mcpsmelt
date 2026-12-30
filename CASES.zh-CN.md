@@ -234,4 +234,44 @@ server.registerTool(
 
 如果还用旧重载，描述是在 schema **之前**的那个参数：`server.tool("search", "Search Wikipedia and return matching articles", { query: z.string() }, handler)`。这里的描述不是给人类看的文档，而是客户端展示给模型的路由信号。
 
+# 案例 009 —— `@ardennguyen/zalo-agent-cli`（npm，约 3.4k 下载/周）：一个 issue，当天发布的新版就修了
+
+**判定：low → 4.10.2 已在上游修复。** 可选 HTTP 传输（`mcp start --http <端口>`）在不设 token 时对每个响应都发 `Access-Control-Allow-Origin: *`，每个预检回 `204`，且不读 `Host` 与 `Origin`。判 low 而非 medium：HTTP 是可选开关（默认 stdio），且服务端要求已登录的 Zalo 账号才能启动，所以只能读源码定级，没法开真端口实测。
+
+**上游：** https://github.com/ardennguyen/zalo-agent-cli/issues/161 —— 2026-12-29 07:15 UTC 提交；维护者 2026-12-30 07:23 UTC 确认并欢迎提 PR；PR #166（"an HTTP server with no token serves its own machine only"，`Fixes #161`）07:56 UTC 合入，4.10.2 于 08:56 UTC 发到 npm。复验评论：https://github.com/ardennguyen/zalo-agent-cli/issues/161#issuecomment-8215816088
+
+## 原来的问题
+
+- `src/mcp/mcp-http-transport.js`：第一个中间件设 `Access-Control-Allow-Origin: *`、`Allow-Headers: ..., Authorization, ...`，`OPTIONS` 直接回 `204`——在鉴权之前，且对任何 Origin。
+- `authOn()` 只在有 `--auth <token>`、命名 API key 或 OAuth 时为真；否则 `/mcp` 无凭据开放。
+- `toNodeHandler(...)` 没有 Host/Origin 白名单，SDK 的 DNS 重绑定保护默认关闭。
+
+## 修复做了什么（4.10.2）
+
+- 新增 `src/mcp/open-access.js`：`whyNotLocal(req)` 返回 `peer` / `forwarded` / `host` / `origin` / `null`。无凭据时 HTTP 层在任何路由之前回 `403 local_only`（含预检），逐请求判定（运行中增删 API key 会切换分支）。
+- `Access-Control-Allow-Origin` 只对本地 `Origin` 回显（`isLocalOrigin`），并加 `Vary: Origin`；无凭据分支不再发 `*`。有 token 时行为不变。
+- 服务器自身在容器/虚拟机里运行时可用 `ZALO_MCP_LOCAL_PEERS=gateway`。
+
+## 对 npm 发布版核对（2026-12-30）
+
+拉取 `@ardennguyen/zalo-agent-cli@4.10.2`（shasum `0950c501cd2f55cdd70e1a6708ca5fa63f34ec2a`），用构造请求跑 `whyNotLocal` / `isLocalOrigin`：
+
+| 请求（除注明外 peer 均为回环） | `whyNotLocal` |
+|---|---|
+| 回环 Host，无 Origin | `null`（放行） |
+| `Origin: http://evil.example` | `origin` |
+| `Host: evil.example:38471` + 同源 Origin | `host` |
+| `Host: evil.example:38471`，无 Origin | `host` |
+| `X-Forwarded-For: 1.2.3.4` | `forwarded` |
+| `Sec-Fetch-Site: cross-site` | `origin` |
+| peer `10.1.2.3` | `peer` |
+| `Origin: http://localhost:3000`，回环 Host | `null`，`isLocalOrigin` 为真 |
+
+仍未实机：`mcp start --http` 需已登录 Zalo 账号，本环境没有开真实监听端口；核对依据是发布包内的模块逻辑与仓库的 `tests/unit/open-access.test.js`。
+
+## 还剩什么
+
+- 有凭据分支不变：设了 token 仍发 `Access-Control-Allow-Origin: *`，靠 bearer 校验保护。
+- `mcp start --http --host 0.0.0.0` 仍绑定全部网卡；无凭据时只服务本机调用方，文档要求局域网使用时设 token。
+
 [End of file.]
