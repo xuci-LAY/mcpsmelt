@@ -1,0 +1,47 @@
+@tickernelz/wardmote-mcp-server 2026.1230.3 (bin wardmote-mcp-server -> dist/stdio.js) -- transport surface review, 2026-12-30
+STDIO only: thin MCP wrapper over a remote Wardmote REST API. No inbound socket. Unknown tool -> isError true with -32602 text. Verdict: clean (probed).
+Probed 2026-12-30 on vm linux x86_64, node v24.24.0, python 3.12, proxies unset. No Wardmote account; WARDMOTE_API_URL pointed at http://127.0.0.1:9 (closed port) so /agents/me fails fast and the server stays local.
+
+== npm metadata (tmp/c355_npm.json)
+registry.npmjs.org/@tickernelz/wardmote-mcp-server latest = 2026.1230.3 (dist-tags latest + next), published 2026-12-30T12:13:47.803Z; created 2026-11-08T07:12:42Z; 162 versions total, 27 of them published 2026-12-23..2026-12-30; license MIT; maintainer zhafron
+repository git+https://github.com/tickernelz/wardmote.git, directory packages/mcp-server -> GitHub API /repos/tickernelz/wardmote = 404 (private or absent); no bugs tracker reachable
+bin {wardmote-mcp-server: dist/stdio.js}; main ./dist/index.js; type module; engines node >=24.11.0
+deps: zod ^4.4.3, @modelcontextprotocol/sdk ^1.31.0, @tickernelz/wardmote-shared 2026.1230.3; devDeps @types/node, typescript ^7.0.2, vitest ^5.0.3
+scripts: test "vitest run", build "tsc && node ./scripts/copy-generated.mjs", clean, typecheck -- no preinstall/install/postinstall/prepare
+dist: 54 files, unpackedSize 1,515,682 B, shasum 17a696efef206b9dc5f089aac8bf6c6ab82465b2, tarball sha256 3db68a549d19a8e5abbad0b098905a74f9bde310b36accae8e9803b54a22e320; README in registry = empty (readme_len 0), README.md ships in the tarball
+downloads: 7,901/week (api.npmjs.org point last-week 2026-12-23..2026-12-29; the 2026-12-29 scan snapshot had 8,413/week for 2026.1229.2)
+npm i @tickernelz/wardmote-mcp-server@2026.1230.3 into /tmp/c355 (registry.npmjs.org) -> 96 top-level entries in node_modules; 0 vulnerabilities; @modelcontextprotocol/sdk resolves to 1.32.3 and pulls hono 4.13.28 + @hono/node-server 2.2.0 (the scan's hono hits are this transitive dep, not wardmote code)
+
+== package layout (54 files, 1,515,682 B unpacked; tmp/c355/src/package/)
+dist/index.js 1,765 B (minified: imports McpServer from @modelcontextprotocol/sdk/server/mcp.js, StdioServerTransport from @modelcontextprotocol/sdk/server/stdio.js, ListToolsRequestSchema; exports createWardmoteMcpServer / connectWardmoteMcpServer / runServer)
+dist/stdio.js 148 B (#!/usr/bin/env node; import {runServer} from "./index.js"; runServer().catch(...))
+dist/config.js 2,084 B: readConfigFromEnv() throws "Missing WARDMOTE_API_URL" / "Missing WARDMOTE_API_KEY"; normalizeApiUrl strips trailing slashes and appends /api; toolsets parse (core default, full superset, deprecated all/extended warn once on stderr, openwa optional); WARDMOTE_COMPANY_ID / WARDMOTE_AGENT_ID / WARDMOTE_RUN_ID / WARDMOTE_AGENT_ROLE
+dist/client.js 1,843 B: WardmoteApiClient.requestJson(method, path, {body}) -> fetch(`${apiUrl}/${path}`, {headers: Authorization: Bearer <WARDMOTE_API_KEY>, Accept: application/json, Content-Type: application/json on body, X-Wardmote-Run-Id on write methods}); non-2xx -> WardmoteApiError with status/method/path/body
+dist/tools.js 22,212 B, dist/catalog.js, dist/generated-tools.js, dist/connector-tools.js, dist/openwa-tools.js, dist/tool-overrides.js 15,047 B, dist/route-body-schemas.js, dist/lean-schema.js, dist/board-surface.js, dist/format.js
+dist/generated/api-tools.json (~54k lines), excluded-operations.json, shared-tool-notes.json
+11 *.test.js files are published inside dist/ (board-surface, comment-delivery-contract, config, format, generated-tools, pagination, published-exports, route-body-schemas, route-contract, tool-aliases, tools) -- they reference localhost only as test fixtures and are not imported by index.js
+grep across dist/*.js excluding *.test.js: `hono` 0, `.listen(` 0, `createServer` 0, `Bun.serve` 0, `StreamableHTTP` 0, `SSEServerTransport` 0; the only transports import is `StdioServerTransport` (1) in dist/index.js
+
+== README.md (in tarball)
+- "thin MCP wrapper over the existing Wardmote REST API", config via WARDMOTE_API_URL / WARDMOTE_API_KEY / WARDMOTE_COMPANY_ID / WARDMOTE_AGENT_ID / WARDMOTE_RUN_ID / WARDMOTE_MCP_TOOLSETS / WARDMOTE_MCP_LIST_ANNOTATIONS / WARDMOTE_AGENT_ROLE
+- usage: npx -y @tickernelz/wardmote-mcp-server (stdio) or node packages/mcp-server/dist/stdio.js
+- "Server-hosted endpoint": the Wardmote server (not this package) hosts the same tool surface at POST /api/mcp/wardmote, stateless streamable HTTP, JSON responses, no Mcp-Session-Id, GET/DELETE 405; auth = REST API's Authorization: Bearer <run agent key> + X-Wardmote-Run-Id, agent actors only (board -> 403, missing credential -> 401); companyId/agentId from the authenticated agent, never from a request header; each tools/call re-enters REST over loopback with the caller's bearer. That code lives in the tickernelz/wardmote server repo, which returns 404 to the GitHub API -- NOT in this npm package and NOT reviewable
+- error contract (documented): every failed tools/call is a JSON-RPC success with result.isError true, _meta["wardmote/httpStatus"] when the API answered, (docs say) absent for argument/unknown failures
+- README claims core = 61 tools, ~33 KB of tools/list JSON; probe measured 68 tools / 52,116 B (doc drift)
+
+== DYNAMIC (node v24.24.0 at /opt/fnm/node-versions/v24.24.0/installation/bin; /tmp/c355/node_modules/@tickernelz/wardmote-mcp-server/dist/stdio.js; probe tmp/c355/probe_stdio.py, output tmp/c355/probe_out.txt)
+env per run: PATH, HOME=/tmp/c355, WARDMOTE_API_URL=http://127.0.0.1:9 (closed port), WARDMOTE_API_KEY=probe-key
+- CORE (default): initialize -> protocolVersion 2025-06-18, capabilities {tools: {listChanged: true}}, serverInfo {"name": "wardmote", "version": "0.1.0"} (hardcoded, not the package version 2026.1230.3), instructions = shared tool notes text
+  tools/list -> 68 tools, JSON 52,116 B; first tools: connections_search, connection_request, wardmoteMe, wardmoteInboxLite, wardmoteListAgents, wardmoteListSkills, wardmoteGetAgent, wardmoteListIssues, wardmoteGetIssue, wardmoteGetHeartbeatContext, wardmoteListComments, ...
+  tools/call wardmoteMe {} -> result {content:[{type:text, text:"{\"error\":\"fetch failed\"}"}], isError: true} (no _meta["wardmote/httpStatus"], as documented for non-HTTP failures)
+  tools/call wardmoteListIssues {limit:1} -> isError true "companyId is required because WARDMOTE_COMPANY_ID is not set" (argument error, flattened text)
+  tools/call no_such_tool {} -> result {content:[{type:text, text:"MCP error -32602: Tool no_such_tool not found"}], isError: true} (not a JSON-RPC error object, but isError true + -32602 text)
+  resources/list -> JSON-RPC error -32601 Method not found
+  ss -ltnpH while running: 19 lines total, 0 owned by node; VM-wide 19 before and after; stderr empty; exit code 0 after stdin close
+- FULL (WARDMOTE_MCP_TOOLSETS=full): tools/list -> 491 tools, JSON 238,374 B; same initialize/serverInfo, same isError paths (wardmoteMe fetch failed, no_such_tool -32602 isError true); 0 listening sockets
+- outbound only: one fetch to WARDMOTE_API_URL/agents/me at startup (resolveManagementAuthority), failure swallowed and falls back to WARDMOTE_AGENT_ROLE
+
+== VERDICT
+clean (probed). Published artifact is a stdio-only MCP client: StdioServerTransport only, no listen/createServer/HTTP server code, 0 listening sockets, no inbound surface, no credentials persisted (key comes from env, sent only as Authorization to WARDMOTE_API_URL). Unknown tool -> isError true -32602. Not in transport_surface.py (no socket).
+Observations only (nothing reported): (1) serverInfo.version is hardcoded "0.1.0" while the package is 2026.1230.3; (2) README says 61 core tools / ~33 KB, probe shows 68 / 52,116 B; (3) 11 *.test.js files ship in dist/; (4) the HTTP endpoint POST /api/mcp/wardmote documented in README lives in the private tickernelz/wardmote repo (GitHub 404) and could not be reviewed; (5) release cadence: 162 versions in ~7 weeks, 27 in the last 7 days.
+Not tested: any real Wardmote API call (no account/key); the server-hosted /api/mcp/wardmote endpoint; the full toolset tool bodies beyond tools/list; openwa toolset; board-authority path.
