@@ -1082,6 +1082,15 @@ R = [
          "--token: no/wrong token -> 401, right token -> 200, /health no token {status:ok}, Basic scheme -> {status:ok}. --host 0.0.0.0 without token -> rc 1 'Refusing to bind 0.0.0.0 without --token'. 0.0.0.0 + token -> ss 0.0.0.0:39404, LAN no token 401, token 200, evil Host/Origin 403, LAN same-origin Origin 200. Config with role+session_vars under --http -> rc 1 'Refusing to start in HTTP mode'. "
          "Observations: serverInfo.version hardcoded 1.0.0; /health skips Origin (liveness field only); OPTIONS returns 400 not 405. Not exercised: real SQL, Prisma mode, SSH tunnel, audit log, --token-file, session/body caps, Windows/macOS.",
          evidence="findings/passionfroot-postgres-mcp.transport.txt"),
+    dict(server="@likec4/mcp", ecosystem="npm", version="1.62.0",
+         listen="stdio by default (no listener); opt-in --http (or --port alone) binds 0.0.0.0:33335 hard-coded, no --host option",
+         auth="none by default; opt-in --auth-issuer/--auth-resource -> JWKS bearer on /mcp (401 + WWW-Authenticate); /health always open",
+         host_origin_guard="no Host validation; Origin middleware only when --allowed-origins is given (foreign Origin -> 403 on every route incl. /health and preflight; no Origin passes by design); @hono/mcp StreamableHTTPTransport with no host-protection options",
+         cors="Access-Control-Allow-Origin: * by default (preflight 204, allowHeaders incl. Authorization, mcp-session-id); echoes listed origins when --allowed-origins is set",
+         note="not a finding (by design): LikeC4 architecture-model MCP server (npm; MIT; 56 versions since 2025-04-16, 1.62.0 published 2026-12-16; 60 files, 6,242,060 B unpacked, tarball 1,725,594 B sha256 52cd07c3…; bin likec4-mcp -> bin/likec4-mcp.mjs -> dist/cli.mjs; repo likec4/likec4 6,668 stars, no SECURITY.md; JSDoc says allowedOrigins default any, auth default none). "
+         "Probe tmp/c330/probe_out.txt: stdio initialize LikeC4 1.62.0, 22 tools (21 readOnlyHint; apply-semantic-layout unannotated), no listener; --http --port 39421 -> ss 0.0.0.0:39421, /health 200 {status:ok} ACAO *, evil Origin+Host initialize 200, LAN /health + initialize 200, tools/list with evil Origin+Host 200 and 22 tools incl. apply-semantic-layout; --allowed-origins https://ok.example -> evil Origin 403 on /health, initialize, preflight; ok Origin 200 ACAO echoed; no Origin + evil Host 200; LAN no Origin 200; --auth-issuer without --auth-resource rc 1; --port alone selects HTTP. "
+         "By design per merged upstream PRs likec4/likec4#3680/#3708 (Origin allow-list and OAuth are opt-in; 'Without the flag nothing changes'). Observations: no --host flag; README omits the 0.0.0.0 bind; /health open under OAuth. Not exercised: real tool calls over HTTP beyond tools/list, live OIDC issuer, Windows/macOS.",
+         evidence="findings/likec4-mcp.transport.txt"),
 ]
 
 

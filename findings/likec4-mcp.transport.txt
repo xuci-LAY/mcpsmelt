@@ -1,0 +1,95 @@
+# @likec4/mcp 1.62.0 — transport surface: stdio by default; opt-in --http binds 0.0.0.0:33335, CORS *, no auth, no Host check; --allowed-origins and --auth-issuer are opt-in (not a finding, by design)
+# Probed 2026-12-30 on VM linux x86_64, node v24.24.0, python 3.12, proxies unset.
+# Package installed from the registry tarball into /tmp/c330/app; run as: node /tmp/c330/app/node_modules/@likec4/mcp/bin/likec4-mcp.mjs [args] /tmp/c330/ws
+# Probes: tmp/c330/probe.py (A stdio, B http default, C --allowed-origins, D auth arg check, E --port only); tmp/c330/f.err (HTTP tools/list follow-up)
+# Outputs: tmp/c330/probe_out.txt, tmp/c330/stdio.out, tmp/c330/stdio.err, tmp/c330/{b,c,d,e,f}.{out,err}
+# Note: LAN addresses are written as <lan-ip> (host IP changes per shift).
+
+## Package / upstream (registry.npmjs.org, api.github.com, api.npmjs.org; 2026-12-30)
+name             @likec4/mcp
+version          1.62.0 (dist-tags.latest)
+license          MIT
+downloads        1,963 last-week (2026-12-22..28)
+versions         56; created 2025-04-16T03:22:53Z; 1.62.0 published 2026-12-16T13:34:03Z
+tarball          https://registry.npmjs.org/@likec4/mcp/-/mcp-1.62.0.tgz
+                 1,725,594 B tarball, 60 files, dist.unpackedSize 6,242,060 B
+                 sha256 52cd07c3f2d47225aed62a850580084136dcd24fb518135f47e71b9f670d4db8
+                 sha1 c87ce070739ee74fdefa3ecf0556c706e3b820f8 (== dist.shasum)
+bin              likec4-mcp -> bin/likec4-mcp.mjs (imports ../dist/cli.mjs)
+maintainers      davydkov
+deps             @hono/mcp ^0.3.5, @hono/node-server ^2.1.11, hono ^4.13.23, @modelcontextprotocol/sdk ^1.32.2,
+                 @modelcontextprotocol/ext-apps ^1.7.5, @hpcc-js/wasm-graphviz 1.30.0, chokidar ^5.0.0, zod ^4.6.7, ...
+repo             likec4/likec4 (directory packages/mcp), 6,668 stars, 234 open issues+PRs, archived false,
+                 pushed 2026-12-28T20:33:19Z, default_branch main; SECURITY.md: GET contents -> 404 (none)
+upstream PRs     #3680 merged 2026-12-12 "feat(mcp): restrict the browser origins of the http server" — "Without the flag nothing changes"
+                 #3708 merged 2026-12-16 "feat(mcp): require an oauth access token on the http server" — notes --http has no auth by default
+description      "Model Context Protocol server for LikeC4"
+package files    package.json, README.md, LICENSE, bin/likec4-mcp.mjs, dist/cli.mjs (12,765 B), dist/index.mjs (111 B),
+                 dist/chunks/src.mjs (1,234,177 B bundle), dist/chunks/libs/*, dist/app/*
+
+## Source (upstream main, packages/mcp; same code in the 1.62.0 bundle)
+src/server/StreamableLikeC4MCPServer.ts
+  20-34    interface StreamableLikeC4MCPServerOptions: allowedOrigins "@default any origin"; auth "@default no authentication"
+  40-61    Origin middleware mounted only if allowedOrigins set: origin header present and not listed -> 403 {"code":-32000,"message":"Origin not allowed."}
+  63-70    cors({ origin: allowedOrigins ? [...allowedOrigins] : '*', allowHeaders: [Content-Type, Authorization, mcp-session-id, Last-Event-ID, mcp-protocol-version], exposeHeaders: [mcp-session-id, mcp-protocol-version, WWW-Authenticate] })
+  73       app.get('/health', c => c.json({ status: 'ok' }))   (always open)
+  75-84    if (auth) { metadata routes; app.use('/mcp', bearerAuth(auth)) }   (JWKS sig, iss, aud, exp; 401 + WWW-Authenticate)
+  90-92    new StreamableHTTPTransport({ eventStore: new MemoryEventStore({}) })   (no Host / DNS-rebinding option)
+  144-148   serve({ fetch: app.fetch, hostname: '0.0.0.0', port })   (literal bind address)
+  198       logger.info('MCP server ready at http://0.0.0.0:{port}/mcp', { port })
+src/cli.ts
+  14-35    args: --stdio (default), --http, --port (33335), --allowed-origins, --auth-issuer, --auth-resource, --auth-audience,
+           --auth-client-ids, --auth-scopes, --graphviz, --no-watch, --read-only (default false), WORKSPACE
+  92-96    --stdio with --http/--port -> error "stdio and http are mutually exclusive"
+  98       useStdio = args.stdio || (!args.http && !args.port)   ->  --port alone selects HTTP
+  116-122  startLikeC4MCP({ mcp: useStdio ? 'stdio' : { port, allowedOrigins, auth }, readOnly: args['read-only'] })
+           no --host flag anywhere in the file
+src/__tests__/allowed-origins.spec.ts:13  'accepts any origin by default' expects ACAO '*'
+README.md  help text: "--allowed-origins=<origins> ... (default: any)", "--auth-issuer=<url> require an OAuth access token ...",
+           "--read-only do not register the tools that write to the workspace (apply-semantic-layout)"; no mention of the 0.0.0.0 bind
+
+## Probe A — default (stdio)
+cmd        node bin/likec4-mcp.mjs /tmp/c330/ws  (HOME=/tmp/c330/home, no args)
+stderr     00:36:35.576 INF likec4·mcp Loading LikeC4 from workspace: '/tmp/c330/ws'
+           00:36:35.850 INF likec4·lang workspace: found 1 source files
+           00:36:35.851 INF likec4·mcp Starting MCP stdio server
+           00:36:35.860 INF likec4·mcp LikeC4 MCP Server running on stdio
+initialize serverInfo {"name":"LikeC4","version":"1.62.0"}, protocolVersion 2025-06-18
+tools/list 22 tools: list-projects, read-project-summary, read-element, read-deployment, read-view, search-element,
+           find-relationships, find-relationship-paths, query-graph, query-incomers-graph, query-outgoers-graph,
+           query-by-metadata, query-by-tags, query-by-tag-pattern, batch-read-elements, element-diff, subgraph-summary,
+           removal-impact, list-diffs, apply-semantic-layout (no readOnlyHint), render-view, preview-view
+listeners  none opened (ss unchanged)
+
+## Probe B — --http --port 39421 (no --allowed-origins, no --auth-*)
+listen     ss -> 0.0.0.0:39421              log: "MCP server ready at http://0.0.0.0:39421/mcp"
+GET /health                          -> 200 {"status":"ok"}  ACAO: *
+GET /health Origin: https://evil.example -> 200 {"status":"ok"}  ACAO: *
+POST /mcp initialize                 -> 200 text/event-stream, ACAO: *   (no mcp-session-id header; stateless-looking)
+POST /mcp initialize Origin: https://evil.example  Host: evil.example:39421 -> 200 text/event-stream (session created)
+OPTIONS /mcp Origin: https://evil.example -> 204 ACAO: *, allow-headers: Content-Type,Authorization,mcp-session-id,Last-Event-ID,mcp-protocol-version
+                                            allow-methods: GET,HEAD,PUT,POST,DELETE,PATCH,QUERY
+POST /mcp initialize via <lan-ip>:39421 (no Origin) -> 200 text/event-stream
+GET  /health via <lan-ip>:39421       -> 200 {"status":"ok"}
+follow-up f.* (same flags, port 39431): POST /mcp initialize -> 200 (session id only inside the SSE event, none in headers);
+     POST /mcp tools/list with Origin: https://evil.example + Host: evil.example:39431 -> 200, 22 tools, apply-semantic-layout present
+     (write tool registered because --read-only defaults to false; no session header sent and the call still answered)
+
+## Probe C — --http --port 39422 --allowed-origins https://ok.example
+listen     ss -> 0.0.0.0:39422
+POST /mcp initialize Origin: https://evil.example -> 403 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Origin not allowed."},"id":null} (no ACAO)
+POST /mcp initialize Origin: https://ok.example  -> 200 text/event-stream, ACAO: https://ok.example
+POST /mcp initialize no Origin, Host: evil.example:39422 -> 200 text/event-stream (no Host validation)
+GET /health Origin: https://evil.example -> 403 Origin not allowed.
+OPTIONS /mcp Origin: https://evil.example -> 403
+OPTIONS /mcp Origin: https://ok.example  -> 204 ACAO: https://ok.example
+POST /mcp initialize via <lan-ip>:39422 no Origin -> 200 text/event-stream
+
+## Probe D — --http --port 39423 --auth-issuer https://issuer.example (no --auth-resource)
+rc 1  Error: --auth-issuer requires --auth-resource, the public URL of the MCP endpoint
+
+## Probe E — --port 39424 (no --http)
+listen     ss -> 0.0.0.0:39424   (HTTP mode selected by --port alone)
+
+## Cleanup
+all servers SIGTERM'd; ss back to 19 listeners (baseline)
