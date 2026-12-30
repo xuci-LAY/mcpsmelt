@@ -1,0 +1,96 @@
+@5102a/software-factory 0.11.0 — transport surface evidence
+============================================================
+Probed 2026-12-30 (vm linux x86_64, node v24.24.0, proxies unset, HOME=/tmp/c344/home, cwd /tmp/c344).
+Package: npm @5102a/software-factory 0.11.0 (Apache-2.0; 12 versions, first 0.0.0-stage 2026-12-13T15:31:19Z,
+0.11.0 published 2026-12-17T08:25:06Z; tarball 4,876,141 B unpacked, 423 files, shasum f6ed5da4a8d814c6468f76f8ccc85bc0f21b08b7;
+maintainer 5102a; 118 downloads in the week 2026-12-21..12-27, tmp/c329/scan.json).
+bin: sf -> dist/src/cli.js; engines node >=22; deps ws, yaml.
+repo: 5102a/personal-hq (directory apps/software-factory), Apache-2.0, 0 stars, 0 forks, created 2026-12-13T15:06:25Z,
+      last push 2026-12-29T14:34:32Z, default branch main, ARCHIVED (read-only; open_issues_count 1 = a PR, 0 issues).
+      SECURITY.md: maintenance stopped 2026-12-29 (UTC+8), no security reports or public vulnerability details accepted.
+
+Static
+------
+dist/src/server/index.js (0.11.0, 1931 lines):
+  L59-70   isAllowedLoopbackOrigin(origin, port): !origin -> true; hostname in {127.0.0.1, localhost, ::1} AND port === actualPort
+  L72-83   extractBearerToken(req): Authorization: Bearer   or   x-sf-token
+  L90-94   startFactoryServer(opts): host = opts?.host ?? "127.0.0.1"; port = opts?.port ?? 18920;
+           token = opts?.token ?? crypto.randomBytes(24).toString("hex")   (48 hex chars)
+  L112-123 checkWriteAuth(req, res): if (origin && !isAllowedLoopbackOrigin(origin, actualPort)) -> 403
+           {"error":"Cross-origin write request rejected"}   then bearer/token timingSafeEqual else 401
+  L125     http.createServer(handleHttpRequest)
+  L169-219 server.on("upgrade"): only path /api/v1/ws; if (origin && !isAllowedLoopbackOrigin(origin, actualPort)) -> 403;
+           then full-subscribe event stream (all events) is pushed without any token
+  L228-236 if (pathname.startsWith("/api/") || pathname === "/mcp") { if (origin && !isAllowedLoopbackOrigin(origin, actualPort)) -> 403 }
+           (Host header never read anywhere in the file; no Access-Control-* header written anywhere)
+  L238-249 POST /mcp                               -> checkWriteAuth -> handleMcpJsonRpc (Streamable HTTP, JSON reply, stateless)
+  L251-256 /api/v2/*                               -> checkWriteAuth
+  L259-1735 /api/v1/*                              -> GET routes unauthenticated; every non-GET (and GET /api/v1/factories?discover=1) calls checkWriteAuth
+  L1766-1790 serveWebStatic: GET only; L1783-1786 index.html gets `<meta name="sf-daemon-token" content="${token}">` injected
+           for ANY request that reaches it (no Origin/Host/auth test)
+  L1796-1801 server.listen(requestedPort, host); actualPort = addr.port
+  L1810-1826 daemon.json {pid, host, port, url, wsUrl, token, ...} written 0600-style to kernel.homeDir (default ~/.software-factory)
+dist/src/cli.js (2128 lines):
+  L170-171 usage: sf serve [--host 127.0.0.1] [--port 18920] [--home <dir>]; sf daemon start|status|...  (same defaults)
+  L1459, L1507 getStringFlag(flags, "host", "127.0.0.1") — no loopback check and no warning for a non-loopback --host
+README (package, line 32): "默认绑定 127.0.0.1:18920，写操作强制校验动态 Bearer Token（~/.software-factory/daemon.json）与同源保护"
+Upstream main apps/software-factory/src/server/index.ts (2225 lines, sha 972a74b0…): same shape — isAllowedLoopbackOrigin at L135,
+  token randomBytes(24) at L243, Origin test at L302 (upgrade) / L377 (ws) / L474 (/api/ or /mcp); 0 hits for headers.host / allowedHosts.
+
+Dynamic
+-------
+Installed: npm i @5102a/software-factory@0.11.0 --ignore-scripts into /tmp/c344/app (3 packages: @5102a, ws, yaml); base tarball
+without node_modules fails to start (ERR_MODULE_NOT_FOUND yaml) — normal for a non-bundled package.
+Scripts: tmp/c344/probe1.sh -> probe1_out.txt, probe2.sh -> probe2_out.txt, probe3.sh -> probe3_out.txt.
+
+serve --host 127.0.0.1 --port 38441 --home /tmp/c344/home   (tmp/c344/probe1.sh)
+  stdout: {"status":"listening","url":"http://127.0.0.1:38441","wsUrl":"ws://127.0.0.1:38441/api/v1/ws",
+           "mcpHttpUrl":"http://127.0.0.1:38441/mcp","descriptorPath":"/tmp/c344/home/daemon.json","factoriesCount":1}
+  ss: LISTEN 127.0.0.1:38441 (node, pid = child)   ; ss total 19 -> 20 -> 19 after SIGTERM
+  daemon.json: token = 48 hex chars, pid/host/port/url/wsUrl/version 0.11.0/buildHash/packageRoot/entryPath present
+  GET /api/v1/health                        no Origin                 -> 200 {"ok":true,"service":"software-factory","version":"0.11.0",...}
+  GET /                                     no Origin, Host 127...    -> 200 56,708 B, contains <meta name="sf-daemon-token" content="...">
+  GET /                                     Host: evil.example:38441  -> 200 56,708 B, same meta tag, the real token (1 hit)
+  GET /api/v1/factories                     Host: evil.example:38441  -> 200 JSON defaultFactoryId software-dev, factories[0].rootDir /tmp/c344/home/factories/software-dev
+  GET /api/v1/factories                     Origin: http://evil.example:38441 -> 403 {"error":"Cross-origin access denied"}
+  POST /api/v1/factories                    no token                  -> 401 {"error":"Missing or invalid daemon token. Read ~/.software-factory/daemon.json."}
+  POST /api/v1/factories                    Bearer <token>            -> 500 EISDIR (route exists and passed auth; bad body shape)
+  POST /mcp  {"jsonrpc":"2.0","id":1,"method":"tools/list"}           -> 401 no token
+  POST /mcp  initialize                     Bearer <token>            -> 200 {"result":{"protocolVersion":"2024-11-05",...,"serverInfo":{"name":"software-factory","version":"0.11.0"}}}
+  POST /mcp  initialize                     Bearer <token> + Origin: http://evil.example:38441 -> 403 {"error":"Cross-origin access denied"}
+  POST /api/v1/factories                    Bearer <token> + Origin: http://evil.example:38441 -> 403 {"error":"Cross-origin access denied"}
+  OPTIONS /api/v1/factories (preflight)     Origin: http://evil.example -> 403, no Access-Control-* headers
+  WS  GET /api/v1/ws upgrade  Origin: http://evil.example:38441 -> HTTP/1.1 403 Forbidden
+
+serve --host 0.0.0.0 --port 38442   (tmp/c344/probe2.sh)
+  stdout: listening http://0.0.0.0:38442 ; stderr EMPTY (no warning about a non-loopback bind)
+  ss: LISTEN 0.0.0.0:38442
+  GET /api/v1/health  via eth0 169.254.113.99, Host: evil.example -> 200
+  GET /              via eth0, no Origin -> 200 56,708 B, token meta tag present (1 hit)
+
+serve --host 127.0.0.1 --port 38443 --home /tmp/c344/home   (tmp/c344/probe3.sh)
+  POST /mcp tools/list  Bearer <token>, Host: evil.example:38443, no Origin -> 200; 69 tools
+    (sf_list_presets, sf_get_agent_pool, sf_list_factories, sf_factory_create, sf_factory_use, sf_register_factory,
+     sf_project_list/get/upsert/remove, sf_pipeline_list, sf_flow_list/preview/get/explain, sf_workorder_create, ...)
+  GET /api/v1/factories?discover=1   Bearer <token>, Host: evil.example, no Origin -> 200 ; without token -> 401
+  GET /api/v1/global/overview        Host: evil.example, no Origin -> 200 3,822 B (autonomyEnabled, factories, homeDir ...)
+  GET /api/v1/agent-pool             Host: evil.example, no Origin -> 200
+
+What a DNS-rebinding page can and cannot do (reading the code + the probes above)
+  CAN:  GET any /api/v1/* read route (factories incl. absolute paths, overview, agent-pool, notifications, exceptions, traces ...);
+        GET / and read the daemon token from the injected <meta> tag; then also GET the few token-gated GETs (?discover=1).
+  CANNOT (browser): write. POST/PUT/PATCH/DELETE from a page carry Origin: http://<rebind-host>:port, which is not loopback -> 403
+        (checkWriteAuth L113-116, global Origin test L230-234); WS upgrade carries Origin -> 403 (L175-179); preflight -> 403 and
+        no Access-Control-* header. curl with no Origin but a stolen token would pass checkWriteAuth, but a browser cannot omit Origin.
+  CAVEAT: the token is the same secret the daemon.json holds; anyone who already has local file read has it anyway.
+
+Verdict
+-------
+finding (low) for published 0.11.0: loopback daemon authenticates writes (random 48-hex token, timingSafeEqual) and checks Origin
+on /api/*, /mcp, WS upgrade and writes (foreign Origin -> 403), but never validates the Host header: any Host is accepted, so a
+DNS-rebinding page gets 200 on every unauthenticated GET /api/v1/* read route and on GET /, which injects the daemon token into
+index.html. Impact bounded to read disclosure (+ token disclosure, not usable for cross-origin writes because of the Origin check).
+Observations: --host 0.0.0.0 binds all interfaces with no warning and still serves GET / (with token) to any LAN client without
+Origin; daemon.json stores the token in the home dir (documented). Repo 5102a/personal-hq is archived (read-only) and its
+SECURITY.md asks not to file public issues or disclose vulnerability details -> nothing sent upstream.
+Not exercised: other CLI commands (run/parallel/opt ...), daemon detached start, SSE/trace streams, real factories.

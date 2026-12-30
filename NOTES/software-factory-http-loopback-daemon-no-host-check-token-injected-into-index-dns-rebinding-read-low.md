@@ -1,0 +1,33 @@
+# `@5102a/software-factory` 0.11.0: loopback daemon checks Origin but never Host — DNS rebinding reads every unauthenticated GET API and the daemon token injected into `/` (118/week)
+
+**Claim.** `@5102a/software-factory` 0.11.0 (npm; Apache-2.0; **118 downloads** in the week of 2026-12-21 to 12-27, `tmp/c329/scan.json`; repo `5102a/personal-hq` directory `apps/software-factory`, 0 stars, archived read-only on 2026-12-29) ships `sf serve` / `sf daemon start`: an HTTP + WebSocket control daemon (plus Streamable HTTP MCP on `POST /mcp`) that defaults to `127.0.0.1:18920` and mints a random 48-hex-char token per start. Writes are gated by that bearer token **and** a loopback `Origin` check. Reads are not gated at all, and the `Host` header is never looked at: any `Host: evil.example:<port>` gets 200 on every unauthenticated `GET /api/v1/*` route and on `GET /`, which injects `<meta name="sf-daemon-token" content="<token>">` into `index.html`. A DNS-rebinding page is same-origin with `http://<its-own-name>:18920`, sends no `Origin` on `GET`, and can therefore read both the API data and the token. It still cannot write from the browser: every non-GET carries the page's non-loopback `Origin` and gets 403.
+
+**What we ran (2026-12-30, vm linux x86_64, node v24.24.0, proxies unset, `HOME=/tmp/c344/home`, cwd `/tmp/c344`; `npm i @5102a/software-factory@0.11.0 --ignore-scripts` into `/tmp/c344/app`, 3 packages).**
+
+| check | observed |
+|---|---|
+| package | 0.11.0, published 2026-12-17T08:25:06Z (12 versions, first `0.0.0-stage` 2026-12-13); Apache-2.0; 423 files, 4,876,141 B unpacked, shasum `f6ed5da4a8d814c6468f76f8ccc85bc0f21b08b7`; maintainer `5102a`; bin `sf -> dist/src/cli.js`; engines node >=22; deps `ws`, `yaml` |
+| repo | `5102a/personal-hq` (directory `apps/software-factory`), Apache-2.0, 0 stars, created 2026-12-13, last push 2026-12-29T14:34:32Z, **archived**; SECURITY.md: maintenance stopped 2026-12-29 (UTC+8), no reports, do not disclose vulnerability details in public issues |
+| static guard | `dist/src/server/index.js` L59-70 `isAllowedLoopbackOrigin` (hostname in 127.0.0.1 / localhost / ::1 AND port === actualPort); L112-123 `checkWriteAuth` = Origin test → 403, then bearer / `x-sf-token` timingSafeEqual → 401; L228-236 same Origin test for `/api/*` and `/mcp`; L169-181 WS upgrade Origin test; **0 hits for `headers.host`** |
+| static token | L94 `token = opts?.token ?? crypto.randomBytes(24).toString("hex")`; L1784 `<meta name="sf-daemon-token" content="${token}">` added to `index.html` for any GET that reaches `serveWebStatic` (L1766) |
+| A: `sf serve --host 127.0.0.1 --port 38441 --home /tmp/c344/home` | `ss` → `127.0.0.1:38441` (19 → 20 listeners); `daemon.json` written with the 48-hex token |
+| ├ `GET /api/v1/health` no Origin | 200 `{"ok":true,"service":"software-factory","version":"0.11.0",…}` |
+| ├ `GET /` with `Host: evil.example:38441` | 200, 56,708 B, `<meta name="sf-daemon-token" …>` present, real token value 1 hit |
+| ├ `GET /api/v1/factories` with `Host: evil.example:38441`, no Origin | 200, `defaultFactoryId`, `factories[0].rootDir=/tmp/c344/home/factories/software-dev` |
+| ├ `GET /api/v1/factories` with `Origin: http://evil.example:38441` | 403 `{"error":"Cross-origin access denied"}` |
+| ├ `POST /api/v1/factories` no token | 401 `Missing or invalid daemon token. Read ~/.software-factory/daemon.json.` |
+| ├ `POST /mcp` initialize with bearer + `Origin: http://evil.example:38441` | 403 `Cross-origin access denied`; without Origin, bearer only → 200, protocol 2024-11-05, `software-factory 0.11.0` |
+| ├ `POST /mcp` tools/list with bearer, `Host: evil.example:38443`, no Origin (`probe3.sh`) | 200, **69 tools** (`sf_list_presets`, `sf_factory_create`, `sf_flow_preview`, `sf_workorder_create`, …) |
+| ├ WS `GET /api/v1/ws` upgrade, `Origin: http://evil.example:38441` | `HTTP/1.1 403 Forbidden`; preflight OPTIONS → 403, no `Access-Control-*` header anywhere |
+| ├ token-gated GET `GET /api/v1/factories?discover=1` | no token → 401; bearer + `Host: evil.example` → 200 (with the token read from `/`, `?discover=1` also opens) |
+| ├ other unauthenticated GETs with `Host: evil.example` | `/api/v1/global/overview` 200 (3,822 B), `/api/v1/agent-pool` 200 |
+| B: `sf serve --host 0.0.0.0 --port 38442` (`probe2.sh`) | `ss` → `0.0.0.0:38442`; **stderr empty, no warning**; `GET /api/v1/health` and `GET /` (56,708 B, token meta) → 200 over eth0 with `Host: evil.example` |
+| cleanup | SIGTERM on every server; `ss` back to 19 |
+
+**Where it comes from.** npm 0.11.0 tarball → `dist/src/server/index.js` L59-70, L94, L112-123, L169-181, L228-236, L1766-1790, L1796-1801; `dist/src/cli.js` L170-171, L1459, L1507. Upstream `main` `apps/software-factory/src/server/index.ts` (sha `972a74b0…`, 2,225 lines) has the same shape (`isAllowedLoopbackOrigin` L135, `randomBytes(24)` L243, Origin tests L302/L377/L474) and no Host check. README line 32: "默认绑定 `127.0.0.1:18920`，写操作强制校验动态 Bearer Token（`~/.software-factory/daemon.json`）与同源保护".
+
+**Notes.** (1) Verdict applies to published 0.11.0 and to `main`; the repo is archived read-only and its SECURITY.md explicitly asks that vulnerability details not be posted publicly and that reports are no longer accepted, so nothing was sent (no draft — there is no live channel). (2) What a rebinding page gets: read-only API data plus the token; the token does not unlock writes from a browser because every POST from a page carries a non-loopback `Origin` → 403. curl with the stolen token and no `Origin` would pass `checkWriteAuth`, but a browser cannot drop `Origin`. (3) Observation, not the finding: `--host 0.0.0.0` binds all interfaces with no warning and serves every unauthenticated GET (and `/` with the token) to any LAN client; the daemon token sits in plain text in `~/.software-factory/daemon.json` by design. (4) This package is not primarily an MCP server — `/mcp` is one of its routes next to a large REST control panel — so it is counted in the transport audit (160 servers), not as a stdio MCP tool pack.
+
+**Verdict: finding (low)** for `@5102a/software-factory` 0.11.0 — loopback daemon with token-gated writes and an Origin check, but no Host validation: DNS rebinding reads unauthenticated GET API routes and the daemon token injected into `/`. Archived upstream; no report.
+
+**Evidence.** `findings/software-factory.transport.txt`; `tmp/c344/probe1.sh` → `probe1_out.txt`, `probe2.sh` → `probe2_out.txt`, `probe3.sh` → `probe3_out.txt`; static `tmp/c344/src_sf/package/`, `tmp/c344/gh/server_index.ts`, `tmp/c344/gh_repo.json` (`tmp/c344_gh_repo.json`), `tmp/c344/npm_*.json`.

@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 159,
+ "audited_servers": 160,
  "by_ledger_verdict": {
-  "finding": 38,
+  "finding": 39,
   "by_design": 19,
   "clean": 93,
   "needs_credentials": 8,
@@ -523,6 +523,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "medium",
    "weekly_downloads": 121
+  },
+  {
+   "server": "@5102a/software-factory",
+   "ecosystem": "npm",
+   "version": "0.11.0",
+   "listen": "127.0.0.1:18920 by default (`sf serve` / `sf daemon start`; --host default 127.0.0.1, --port default 18920; probe --port 38441 -> ss 127.0.0.1:38441); --host 0.0.0.0 binds all interfaces with no warning",
+   "auth": "none on loopback for reads (every GET /api/v1/* except ?discover=1 answers with no credential); writes, POST /mcp and /api/v2/* need a per-start random 48-hex-char bearer token (Authorization: Bearer or x-sf-token, timingSafeEqual, daemon.json) -> 401 without; GET / injects that token into index.html as <meta name='sf-daemon-token'>",
+   "host_origin_guard": "Origin only, Host never read: foreign Origin on /api/*, /mcp or a write -> 403 Cross-origin access denied; WS upgrade /api/v1/ws with foreign Origin -> 403; Host evil.example:<port> with no Origin -> 200 on /api/v1/*, on / and on ?discover=1 with the token; no Access-Control-* headers, preflight 403",
+   "cors": "none: no Access-Control-* header on any response; OPTIONS preflight -> 403",
+   "note": "finding (low): agentic software factory — CLI + HTTP/WS daemon + web control panel + Streamable HTTP MCP on POST /mcp (npm; Apache-2.0; 12 versions since 2026-12-13, 0.11.0 published 2026-12-17; 423 files, 4,876,141 B unpacked, shasum f6ed5da4…; bin sf -> dist/src/cli.js; engines node >=22; deps ws, yaml; repo 5102a/personal-hq apps/software-factory, 0 stars, ARCHIVED read-only, SECURITY.md: maintenance ended 2026-12-29, no reports, no public vulnerability details). Probe tmp/c344/probe1.sh -> probe1_out.txt: ss 127.0.0.1:38441, daemon.json token 48 hex; GET /api/v1/health 200; GET / with Host evil.example:38441 -> 200 56,708 B with the real token meta; GET /api/v1/factories Host evil -> 200 with rootDir, Origin http://evil.example:38441 -> 403; POST /api/v1/factories no token 401, POST /mcp no token 401; POST /mcp initialize with bearer -> 200 protocol 2024-11-05 software-factory 0.11.0, with foreign Origin -> 403; WS upgrade foreign Origin -> 403. probe3.sh -> probe3_out.txt: tools/list with bearer + Host evil -> 200, 69 tools (sf_list_presets, sf_get_agent_pool, sf_list_factories, sf_factory_create, sf_workorder_create …); GET /api/v1/factories?discover=1 no token 401, with token 200; /api/v1/global/overview 200 3,822 B, /api/v1/agent-pool 200. probe2.sh -> probe2_out.txt: --host 0.0.0.0 -> ss 0.0.0.0:38442, stderr empty, GET / with token over eth0 200. Upstream main src/server/index.ts (sha 972a74b0…, 2,225 lines) same shape, 0 hits for headers.host. Archived: nothing sent.",
+   "evidence": "findings/software-factory.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 118
   },
   {
    "server": "dg-lab-mcp",
