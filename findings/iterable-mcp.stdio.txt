@@ -1,0 +1,48 @@
+@iterable/mcp 1.9.2 (npm; bin iterable-mcp -> dist/index.js) -- stdio probe, 2026-12-30, node v24.24.0
+Package: 152 files, 401553 B unpacked; shasum 12ae704fc1d476bf5a8394e2fde0b4b0507fb5e3; tarball 93273 B
+  sha256 eabb4ef2d3fffbf6762310a3fd300af4e8193d5ae37d6246f5cb13d7ede97a29
+  versions: 27 (created 2025-11-05); latest 1.9.2 published 2026-12-11T21:01:35Z; MIT; author Greg Methvin
+  deps: @iterable/api, @modelcontextprotocol/sdk, ora, boxen, chalk, figlet, inquirer, commander, cli-table3,
+        @primno/dpapi, gradient-string, @types/json-schema, @alcyone-labs/zod-to-json-schema
+  repo: Iterable/mcp-server (public, MIT, 15 stars, 5 open issues, has_issues=true, pushed 2026-12-11)
+  weekly downloads (api.npmjs.org 2026-12-23..29): 3924
+Install: npm install @iterable/mcp@1.9.2 -> 179 packages, 78 MB (tmp/c358/proj)
+
+Static grep of dist/**/*.js:
+  .listen( 0 | createServer 0 | StreamableHTTP 0 | SSEServerTransport 0 | express 0 | hono 0 | CORS 0
+  StdioServerTransport only (dist/server.js: new StdioServerTransport())
+  telemetry|analytics|segment.io|sentry|posthog|amplitude|mixpanel|datadog|bugsnag: 0 in @iterable/mcp and @iterable/api
+  only absolute URL in @iterable/api/dist: https://api.iterable.com
+  --auto-update: appends @latest to the npx package name (dist/install.js:79); no runtime code pull
+
+Startup without key (HOME=tmp/c358/home2, stdin closed after 6 s):
+  stdout 0 B; exit code 0
+  stderr (177 B): error: Failed to start MCP server Error: No API key found. Please run 'iterable-mcp setup' or set ITERABLE_API_KEY environment variable.
+
+Key store (HOME=tmp/c358/home, ITERABLE_API_KEY=0123456789abcdef0123456789abcdef):
+  ~/.iterable-mcp/ dir 0700; keys.json mode 0600, content {"keys": [], "version": 1}
+  README: Linux plaintext file (0600), macOS Keychain, Windows DPAPI (all documented)
+  short dummy key rejected: API key must be a 32-character lowercase hexadecimal string (falls back to env var)
+
+stdio probe (tmp/c358/probe_stdio.py -> probe_out.txt; ITERABLE_BASE_URL=http://127.0.0.1:9):
+  initialize -> protocol 2025-06-18, capabilities {tools:{}, prompts:{}}, serverInfo {"name":"iterable-mcp","version":"1.9.2"}
+  tools/list -> 31 tools, 19403 B JSON:
+    get_campaigns get_campaign get_campaign_metrics get_child_campaigns get_catalog_item get_catalogs
+    get_catalog_field_mappings get_catalog_items list_experiments get_experiment get_experiment_variants
+    get_experiment_metrics get_experiment_totals get_experiment_trends get_journeys get_lists get_list_size
+    get_channels get_message_types get_snippets get_snippet get_templates get_template_by_client_id
+    get_email_template preview_email_template get_sms_template get_push_template get_inapp_template
+    preview_inapp_template get_user_fields get_webhooks
+  tools/call no_such_tool -> JSON-RPC error -32601 "MCP error -32601: Unknown tool: no_such_tool"
+  resources/list -> -32601 Method not found
+  tools/call get_campaigns -> -32603 "MCP error -32603: Iterable network error: Network error: No response received from Iterable API"
+  stderr: info Configuration: PII=false, Writes=false, Sends=false; Available tools: 31; graceful shutdown on SIGTERM
+  ss -ltnpH while running: 19 lines total, 0 owned by node (tmp/c358/ss_during.txt)
+
+Outbound spy (NODE_OPTIONS=--require tmp/c358/netspy.cjs, hooks http/https.request + global fetch; tmp/c358/probe_tel.py -> probe_tel_out.txt, netspy.log):
+  1 request total across initialize + tools/list + get_campaigns + 12 s idle:
+    http GET 127.0.0.1:9 /api/campaigns?page=1&pageSize=10  bytes=0
+  no telemetry, no other host, no analytics SDK traffic
+
+Verdict: clean (probed). Stdio-only, 31 read-only tools by default, 0 listening sockets, no telemetry, documented 0600 key file.
+Not in transport_surface.py (no socket).

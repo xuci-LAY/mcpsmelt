@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1084,
-  "servers": 1083,
+  "total_rows": 1085,
+  "servers": 1084,
   "counts": {
-   "clean": 598,
+   "clean": 599,
    "findings": 64,
    "findings_medium": 28,
    "findings_low": 36,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 51044341,
-  "weekly_downloads_median": 2745.0,
+  "weekly_downloads_sum_of_listed_rows": 51048265,
+  "weekly_downloads_median": 2759,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10839,6 +10839,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*0.1.1 (`paperclip-mcp-server` → dist/stdio.js): thin stdio MCP wrapper over a Paperclip REST API, published by `microvac-ai/microvac` (a fork of Paperclip) (npm; MIT; maintainer monnierant; created 2026-12-02; **177 versions, 23 published 2026-12-23..29; 155 of the 177 are 0.2.0-rc.*\"; `latest` 0.1.1 published 2026-12-04T09:04:36Z, `beta` 0.2.0-rc.155; 31 files, 98,591 B unpacked, shasum cacb65fb…, tarball 18,798 B sha256 95f6b6ef…; deps zod ^4.6.6, `@paperclipai/shared` → alias npm:@microvac/shared@0.1.1 (13 MB on disk), @modelcontextprotocol/sdk ^1.31.0; node >=24.11.0; no install scripts; dist/tools.test.js (339 lines) ships in dist/; repo microvac-ai/microvac public, MIT, fork, 1 star, **has_issues = false**; api.npmjs.org 2026-12-23..29 = 5,084/week). Static: `dist/index.js` only `StdioServerTransport`; dist grep `.listen(`/`createServer`/`StreamableHTTP`/`SSEServerTransport`/`express`/`hono`/CORS 0; only fetch() calls are `dist/client.js:76` on `PAPERCLIP_API_URL` and `dist/tools.js:31` on the run-scoped `PAPERCLIP_RUNTIME_TOOLS_*` endpoint. Startup gates: no env → exit 1 `Missing PAPERCLIP_API_URL`; no key → exit 1 `Missing PAPERCLIP_API_KEY`. Dynamic (node v24.24.0, API URL closed port 127.0.0.1:9): initialize → protocol 2025-06-18, serverInfo paperclip 0.1.0 (hardcoded, package is 0.1.1); tools/list → **44 tools** (72,418 B); `no_such_tool` → isError true `MCP error -32602: Tool no_such_tool not found`; resources/list → -32601; `paperclipApiRequest` rejects `/api/../secret` and `http://evil.example/x` with \"path must start with / and be relative to /api, and must not contain '..'\" before any fetch; `connections_search` outside a heartbeat → documented error text; 0 listening sockets (ss 19, node 0), stderr empty. Outbound spy (http/https.request + global fetch): the only request in initialize + 2 tool calls + 12 s idle was GET http://127.0.0.1:9/api/agents/me — no telemetry, no other host, none from the aliased shared dep (imports schema constants only, sideEffects false). Observations: hardcoded serverInfo 0.1.0; README usage names upstream `@paperclipai/mcp-server`; test file in dist/; RC churn; 13 MB shared dep. Clean, nothing reported (repo issues disabled). Probes tmp/c357/probe_out.txt, tmp/c357/probe_tel_out.txt. Not in transport_surface.py (no socket). clean (probed) — see `findings/microvac-mcp-server.stdio.txt`*"
+  },
+  {
+   "server": "@iterable/mcp",
+   "ecosystem": "npm",
+   "weekly_downloads": 3924,
+   "tools": 31,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*1.9.2 (`iterable-mcp` → dist/index.js): Iterable's official stdio MCP server for the Iterable REST API (npm; MIT; author Greg Methvin; created 2025-11-05; 27 versions; `latest` 1.9.2 published 2026-12-11T21:01:35Z; 152 files, 401,553 B unpacked, shasum 12ae704f…, tarball 93,273 B sha256 eabb4ef2…; deps @iterable/api, @modelcontextprotocol/sdk, ora, boxen, chalk, figlet, inquirer, commander, @primno/dpapi; node >=20; repo Iterable/mcp-server public, MIT, 15 stars, 5 open issues, has_issues = true; api.npmjs.org 2026-12-23..29 = 3,924/week). Static: `dist/server.js` connects `StdioServerTransport` only; dist grep `.listen(`/`createServer`/`StreamableHTTP`/`SSEServerTransport`/`express`/`hono`/CORS 0; no telemetry/analytics/sentry code in `@iterable/mcp` or `@iterable/api`; only absolute URL in `@iterable/api/dist` is `https://api.iterable.com`; `--auto-update` only appends `@latest` to the npx package name (`dist/install.js:79`). Startup: no key → stderr `Failed to start MCP server Error: No API key found…`, stdout 0 B, **exit code 0**. Key store: `~/.iterable-mcp/keys.json` mode 0600 (dir 0700), plaintext on Linux — documented in README along with macOS Keychain and Windows DPAPI; keys validated as 32-char lowercase hex. Dynamic (node v24.24.0, ITERABLE_BASE_URL = closed port 127.0.0.1:9): initialize → protocol 2025-06-18, caps tools+prompts, serverInfo iterable-mcp 1.9.2; tools/list → **31 tools** (19,403 B), all read-only with default flags; `no_such_tool` → JSON-RPC error -32601 `Unknown tool: no_such_tool`; resources/list → -32601; `get_campaigns` on closed port → -32603 `Iterable network error`; 0 listening sockets (ss 19, node 0). Outbound spy (http/https.request + global fetch): exactly 1 request in initialize + tools/list + get_campaigns + 12 s idle — `GET http://127.0.0.1:9/api/campaigns?page=1&pageSize=10`; no telemetry, no other host. Observations: missing key exits 0 after logging; Linux key file plaintext (documented); 78 MB install; User-Agent carries os+client name to the configured API only. Clean, nothing reported. Probes tmp/c358/probe_out.txt, tmp/c358/probe_tel_out.txt. Not in transport_surface.py (no socket). clean (probed) — see `findings/iterable-mcp.stdio.txt`*"
   },
   {
    "server": "@profullstack/hqdesign",
