@@ -1,0 +1,110 @@
+@mansuf/ai-chat-workstation-relay 1.2.2 — npm CLI never starts a listener (won't start)
+Probed 2026-12-30 ~07:00-07:05 UTC on VM linux x86_64, bun 1.3.3 (engines.bun >= 1.4.0).
+Package: https://registry.npmjs.org/@mansuf/ai-chat-workstation-relay/-/ai-chat-workstation-relay-1.2.2.tgz
+  shasum 96d3af5ffedfbfb1e90fe68a01cb234f87432725, 4 files, 83,965 B unpacked, published 2026-12-30T06:08:45Z
+Repo: https://github.com/mansuf/ai-chat-workstation (public, MIT, 7 stars, 1 fork; has SECURITY.md + bug_report.yml)
+Upstream report: https://github.com/mansuf/ai-chat-workstation/issues/1 (opened 2026-12-30T07:03:39Z as xuci-LAY)
+
+Root cause (source read at main, pushed 2026-12-30T06:05:31Z):
+  packages/mcp-relay/src/cli.ts:63     await import("./index.ts");          <- inside if (command === "start")
+  packages/mcp-relay/src/index.ts:172  if (import.meta.main) {             <- boot block
+  packages/mcp-relay/src/index.ts:201  installShutdownHandlers(startServer());   (startServer at :115 -> Bun.serve)
+  import.meta.main is false for an imported module; Bun.build folds the block to the literal `if (false) {}`
+  (dist/cli.js:2090). Deploy image is unaffected: deploy/mcp-relay/Dockerfile:39 CMD ["bun","packages/mcp-relay/src/index.ts"].
+
+== probe1.sh output (tmp/c343/probe1_out.txt) ==
+== bun 1.3.3; pkg /tmp/c343/src/package (1.2.2 tarball, 4 files)
+== static: dist/cli.js 2201 lines, 81053 bytes
+grep -c 'Bun.serve'      : 0
+grep -c 'startServer'    : 0
+grep -c 'import.meta.main': 0
+grep -n 'if (false)'     : 1042:  if (false) {}
+2090:  if (false) {}
+
+== --help
+rc=0 lines=20
+AI Chat Workstation: MCP Relay Server (v1.2.2)
+
+
+== start, NO env at all (guards in index.ts should have failed closed)
+rc=0 elapsed=0.39s stdout+stderr_bytes=0
+
+== start with full dummy env, PORT=38125
+alive after 1.5s: no
+ss listeners on 38125: 0
+rc=0 elapsed=1.52s out_bytes=0
+
+== no subcommand (defaults to start)
+rc=0 out_bytes=0
+
+== migrate with unreachable DB (control: CLI dispatch works)
+rc=1
+error: connect ECONNREFUSED 127.0.0.1:3399
+   errno: -111,
+ syscall: "connect",
+
+== earlier versions (tarballs unpacked in /tmp/c343/v<ver>/package)
+1.0.0: bytes=79882 Bun.serve=0 import.meta.main=0
+1.1.1: bytes=79882 Bun.serve=0 import.meta.main=0
+1.2.1: bytes=80800 Bun.serve=0 import.meta.main=0
+1.2.2: bytes=81053 Bun.serve=0 import.meta.main=0
+== start on 1.0.0 and 1.2.1 with dummy env
+1.0.0: rc=0 elapsed=0.39s out_bytes=0
+1.2.1: rc=0 elapsed=0.39s out_bytes=0
+== ss listener baseline after probes: 19
+
+== bundled dist/cli.js markers (1.2.2) ==
+2090:  if (false) {}
+    init_transport(),
+    init_store2()
+  ]);
+  MAX_REQUEST_BODY_BYTES = 5 * 1024 * 1024;
+  if (false) {}
+});
+// package.json
+
+== upstream source excerpts ==
+--- cli.ts 58-66 ---
+    await closePool();
+  }
+  process.exit(0);
+}
+if (command === "start") {
+  await import("./index.ts");
+} else {
+  console.error(`acw-relay: unknown command "${command}" (run with --help)`);
+  process.exit(2);
+--- index.ts 170-202 ---
+}
+
+if (import.meta.main) {
+  const production = process.env.NODE_ENV === "production";
+  // Fail closed before listening: a published placeholder is a published HMAC key (AUD-H05).
+  assertSecret("INTERNAL_API_SECRET", INTERNAL_API_SECRET);
+  // An upstream AI reviewer key is a bearer credential: short is fine, unset or published is not.
+  assertOptionalCredential("AI_REVIEW_API_KEY", AI_REVIEW_API_KEY);
+  // OAuth discovery, resource binding and Origin/Host checks all derive from PUBLIC_BASE_URL (AUD-V15-L12).
+  assertPublicBaseUrl(PUBLIC_BASE_URL, production);
+  // Both deploy Dockerfiles set NODE_ENV=production; a dev boot may reuse a throwaway DSN.
+  const databaseProblem = databaseUrlProblem(DATABASE_URL, production);
+  if (databaseProblem !== null) throw new Error(databaseProblem);
+
+  // Every socket died with the previous process: no row may still say online (AUD-H15d).
+  const reset = await hub.resetStaleStatuses();
+  if (reset > 0) console.log("[relay] reset " + reset + " workstation(s) to offline");
+
+  // One-time idempotent migration of v1.x root-level global skills into the primary user's namespace.
+  try {
+    const primaryUserId = await findPrimaryUserId();
+    if (primaryUserId) {
+      const migrated = await migrateLegacyGlobalSkills(primaryUserId);
+      if (migrated.migrated.length > 0) {
+        console.log(`[relay] migrated ${migrated.migrated.length} legacy global skill(s) to primary user namespace`);
+      }
+    }
+  } catch (err) {
+    console.warn("[relay] legacy global skills migration skipped:", err instanceof Error ? err.message : err);
+  }
+
+  installShutdownHandlers(startServer());
+}
