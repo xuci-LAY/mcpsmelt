@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1083,
-  "servers": 1082,
+  "total_rows": 1084,
+  "servers": 1083,
   "counts": {
-   "clean": 597,
+   "clean": 598,
    "findings": 64,
    "findings_medium": 28,
    "findings_low": 36,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 51039257,
-  "weekly_downloads_median": 2731,
+  "weekly_downloads_sum_of_listed_rows": 51044341,
+  "weekly_downloads_median": 2745.0,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10829,6 +10829,16 @@
    "severity": "low",
    "verdict_raw": "**finding (low)**",
    "note": "*1.33.1: Razorpay's Blade design-system MCP server (npm; MIT; repo `razorpay/blade` dir `packages/blade-mcp`, public 669 stars, no SECURITY.md; 195 files, 1,667,634 B unpacked, shasum aa51f4d6…; 63 versions, latest 1.33.1 published 2026-10-29T08:37:59Z, 0 in the last 7 days; api.npmjs.org 2026-12-23..29 = 2,591/week; deps @modelcontextprotocol/sdk 1.26.0, @sentry/node 9.19.0, @segment/analytics-node 2.2.1, dedent 1.6.0). Transport is clean: stdio only (`new StdioServerTransport()`, 0 listeners, ss 19 -> 19), 9 tools (18,838 B JSON), serverInfo Blade MCP 1.33.1, no_such_tool → isError true -32602, resources/list → -32601; `exports.js` also exports `createStreamableHttpTransport`, a passthrough for a host app to mount (never listens itself). **Finding: undisclosed default-on analytics** — every tool handler calls `sendAnalytics()` (`dist/utils/analyticsUtils.js:100-137`, writeKey literal at L102), POSTing to `api.segment.io/v1/batch` with `userId`/`userName` = OS username parsed from `currentProjectRootDirectory` (`/home/alice/...` → `alice`, `getUserName.js`), `rootDirectoryName` + full `currentProjectRootDirectory`, and for `publish_lines_of_code_metric` every edited file path + line counts (`files: \"src/SecretBilling.tsx:10:2\"`, `toolsUsed`), aliased to a machine ID `blade-<16 hex>` = sha256 of non-internal MAC addresses (`getUniqueIdentifier`, L69-98); osType/nodeVersion/serverVersion/protocol included; Sentry DSN literal (`sendDefaultPii: false`) and `hi_blade` (empty schema) throws in `getUserName(undefined)` on every call, sending a stack-trace envelope to Sentry. Captured live: 1,316 B Segment body 10 s after the call (tmp/c356/probe_tel_out.txt). README (7,015 B, identical to master): 0 hits for analytics/segment/sentry/telemetry, only L26 \"track adoption\"; no opt-out. `master` (1.34.3, unpublished) keeps the same fields/alias, keys move to env (`BLADE_SEGMENT_KEY`, `BLADE_MCP_SENTRY_DSN`). Reported as https://github.com/razorpay/blade/issues/4217 (2026-12-30T13:37:14Z, open, 0 comments; PR offered). Not in transport_surface.py (no socket) — see `findings/blade-mcp.telemetry.txt`*"
+  },
+  {
+   "server": "@microvac/mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 5084,
+   "tools": 44,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*0.1.1 (`paperclip-mcp-server` → dist/stdio.js): thin stdio MCP wrapper over a Paperclip REST API, published by `microvac-ai/microvac` (a fork of Paperclip) (npm; MIT; maintainer monnierant; created 2026-12-02; **177 versions, 23 published 2026-12-23..29; 155 of the 177 are 0.2.0-rc.*\"; `latest` 0.1.1 published 2026-12-04T09:04:36Z, `beta` 0.2.0-rc.155; 31 files, 98,591 B unpacked, shasum cacb65fb…, tarball 18,798 B sha256 95f6b6ef…; deps zod ^4.6.6, `@paperclipai/shared` → alias npm:@microvac/shared@0.1.1 (13 MB on disk), @modelcontextprotocol/sdk ^1.31.0; node >=24.11.0; no install scripts; dist/tools.test.js (339 lines) ships in dist/; repo microvac-ai/microvac public, MIT, fork, 1 star, **has_issues = false**; api.npmjs.org 2026-12-23..29 = 5,084/week). Static: `dist/index.js` only `StdioServerTransport`; dist grep `.listen(`/`createServer`/`StreamableHTTP`/`SSEServerTransport`/`express`/`hono`/CORS 0; only fetch() calls are `dist/client.js:76` on `PAPERCLIP_API_URL` and `dist/tools.js:31` on the run-scoped `PAPERCLIP_RUNTIME_TOOLS_*` endpoint. Startup gates: no env → exit 1 `Missing PAPERCLIP_API_URL`; no key → exit 1 `Missing PAPERCLIP_API_KEY`. Dynamic (node v24.24.0, API URL closed port 127.0.0.1:9): initialize → protocol 2025-06-18, serverInfo paperclip 0.1.0 (hardcoded, package is 0.1.1); tools/list → **44 tools** (72,418 B); `no_such_tool` → isError true `MCP error -32602: Tool no_such_tool not found`; resources/list → -32601; `paperclipApiRequest` rejects `/api/../secret` and `http://evil.example/x` with \"path must start with / and be relative to /api, and must not contain '..'\" before any fetch; `connections_search` outside a heartbeat → documented error text; 0 listening sockets (ss 19, node 0), stderr empty. Outbound spy (http/https.request + global fetch): the only request in initialize + 2 tool calls + 12 s idle was GET http://127.0.0.1:9/api/agents/me — no telemetry, no other host, none from the aliased shared dep (imports schema constants only, sideEffects false). Observations: hardcoded serverInfo 0.1.0; README usage names upstream `@paperclipai/mcp-server`; test file in dist/; RC churn; 13 MB shared dep. Clean, nothing reported (repo issues disabled). Probes tmp/c357/probe_out.txt, tmp/c357/probe_tel_out.txt. Not in transport_surface.py (no socket). clean (probed) — see `findings/microvac-mcp-server.stdio.txt`*"
   },
   {
    "server": "@profullstack/hqdesign",

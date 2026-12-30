@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-30
+- New note: [NOTES/microvac-mcp-server-stdio-44-tools-rest-client-shared-dep-13mb-fork-clean.md](NOTES/microvac-mcp-server-stdio-44-tools-rest-client-shared-dep-13mb-fork-clean.md) (with [中文](NOTES/microvac-mcp-server-stdio-44-tools-rest-client-shared-dep-13mb-fork-clean.zh-CN.md)), evidence `findings/microvac-mcp-server.stdio.txt`.
+- Ledger: new row `@microvac/mcp-server` (5084/week, 44 tools, clean (probed)) — servers 1082 -> 1083, rows 1083 -> 1084, clean 597 -> 598; transport surface unchanged at 166 (stdio-only, no socket).
 - New note: [NOTES/blade-mcp-undisclosed-segment-analytics-os-username-project-path-file-names-9-tools-low.md](NOTES/blade-mcp-undisclosed-segment-analytics-os-username-project-path-file-names-9-tools-low.md) (with [中文](NOTES/blade-mcp-undisclosed-segment-analytics-os-username-project-path-file-names-9-tools-low.zh-CN.md)), evidence `findings/blade-mcp.telemetry.txt`.
 - Ledger: new row `@razorpay/blade-mcp` (2591/week, 9 tools, finding (low)) — servers 1081 -> 1082, rows 1082 -> 1083, findings 63 -> 64 (low 35 -> 36); transport surface unchanged at 166 (stdio-only finding, no socket).
 - New note: [NOTES/wardmote-mcp-server-stdio-only-68-core-491-full-tools-rest-client-http-endpoint-repo-only-clean.md](NOTES/wardmote-mcp-server-stdio-only-68-core-491-full-tools-rest-client-http-endpoint-repo-only-clean.md) (with [中文](NOTES/wardmote-mcp-server-stdio-only-68-core-491-full-tools-rest-client-http-endpoint-repo-only-clean.zh-CN.md)), evidence `findings/wardmote-mcp-server.stdio.txt`.

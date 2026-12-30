@@ -1,0 +1,44 @@
+@microvac/mcp-server 0.1.1 (bin paperclip-mcp-server -> dist/stdio.js) -- transport surface review, 2026-12-30
+STDIO only: thin MCP wrapper over a Paperclip REST API. No inbound socket. Unknown tool -> isError true with -32602 text. Verdict: clean (probed).
+Probed 2026-12-30 on vm linux x86_64, node v24.24.0, python 3.12, proxies unset. No Paperclip account; PAPERCLIP_API_URL pointed at http://127.0.0.1:9 (closed port) so calls fail fast; PAPERCLIP_API_KEY=probe-key.
+Outbound spy (NODE_OPTIONS --require tmp/c357/netspy.cjs, hooks http/https.request + global fetch): the only request in initialize + paperclipMe + connections_search + 12 s idle was GET http://127.0.0.1:9/api/agents/me (the configured API URL). No telemetry, no other host.
+
+== npm metadata (tmp/c357_npm__microvac_mcp-server.json)
+registry.npmjs.org/@microvac/mcp-server dist-tags latest = 0.1.1, published 2026-12-04T09:04:36.950Z; beta = 0.2.0-rc.155 (2026-12-29T08:36:43.971Z); created 2026-12-02T22:46:23Z; 177 versions total, 23 published 2026-12-23..2026-12-29 (all 0.2.0-rc.*); license MIT; maintainer monnierant
+repository git+https://github.com/microvac-ai/microvac.git, directory packages/mcp-server -> GitHub API: public, fork=true ("Microvac - personal AI agent orchestrator (fork of Paperclip)"), created 2026-12-01, 1 star, pushed 2026-12-29, default main, archived false, license MIT, **has_issues = false** (18 open_issues_count = PRs), no SECURITY.md reachable via issues
+bin {paperclip-mcp-server: dist/stdio.js}; main ./dist/index.js; type module; engines node >=24.11.0
+deps: zod ^4.6.6, @paperclipai/shared alias npm:@microvac/shared@0.1.1, @modelcontextprotocol/sdk ^1.31.0; no preinstall/install/postinstall/prepare scripts
+dist: 31 files, unpackedSize 98,591 B, shasum cacb65fb1efa6c9c35e934b00dedced8a302d30f, tarball 18,798 B sha256 95f6b6ef98c3b2c3af9a0747baa878643a03f6225dac0d800977706faec16d82
+downloads: api.npmjs.org 2026-12-23..2026-12-29 = 5,084/week (scan snapshot for 0.1.1: 4,378/week)
+install: package.json + dist copied to tmp/c357/proj, npm install --omit=dev --registry=https://registry.npmjs.org --ignore-scripts -> 100 packages, 0 vulnerabilities (as reported by npm); top-level node_modules 96 entries; @modelcontextprotocol/sdk resolves 1.32.3; @paperclipai/shared -> @microvac/shared 0.1.1, 13 MB on disk, 8,073,912 B
+
+== package layout (tmp/c357/mv/package/)
+dist/stdio.js 6 lines: #!/usr/bin/env node; import {runServer} from "./index.js"; runServer().catch(e => {console.error("Failed to start Paperclip MCP server:", e); process.exit(1)})
+dist/index.js 26 lines: createPaperclipMcpServer(config = readConfigFromEnv()) -> new McpServer({name:"paperclip", version:"0.1.0"}); registers tools via server.tool(name, desc, schema.shape, execute); runServer(config = readConfigFromEnv()) -> new StdioServerTransport(); server.connect(transport)
+dist/config.js 27 lines: readConfigFromEnv() throws "Missing PAPERCLIP_API_URL" / "Missing PAPERCLIP_API_KEY"; normalizeApiUrl strips trailing slashes and appends /api; optional PAPERCLIP_COMPANY_ID / PAPERCLIP_AGENT_ID / PAPERCLIP_RUN_ID
+dist/client.js 93 lines: PaperclipApiClient.requestJson(method, path, {body, includeRunId}) -> fetch(new URL(path.slice(1), apiUrl + "/"), {headers: Authorization: Bearer <apiKey>, Accept: application/json, Content-Type on body, X-Paperclip-Run-Id on writes when set}); non-2xx -> PaperclipApiError
+dist/tools.js 367 lines: 44 tools; connections_search / connection_request POST to process.env[PAPERCLIP_RUNTIME_TOOLS_*] with PAPERCLIP_RUNTIME_TOOLS_TOKEN (only inside a Paperclip heartbeat run, else error); paperclipApiRequest escape hatch checks path.startsWith("/") and !path.includes("..") before requestJson
+dist/tools.test.js 339 lines: vitest tests shipped in dist/ (fixtures use http://localhost:3100); not imported by index.js
+dist/format.js 25 lines. No other network target in dist/*.js (grep fetch/ http(s)/ telemetry/ analytics/ segment/ sentry/ posthog: only client.js:76 and tools.js:31)
+grep across dist/*.js: `.listen(` 0, createServer 0, StreamableHTTP 0, SSEServerTransport 0, express 0, hono 0, CORS 0
+shared dep @paperclipai/shared (=@microvac/shared 0.1.1): 13 MB package with unrelated product modules (analytics-consent.js consent-region logic, config-schema, telemetry client modules...); tools.js imports only schema constants from its index; sideEffects false; outbound spy showed no network from it at import time
+
+== README.md (in tarball)
+- "thin MCP wrapper over the existing Paperclip REST API"; env PAPERCLIP_API_URL / PAPERCLIP_API_KEY / PAPERCLIP_COMPANY_ID / PAPERCLIP_AGENT_ID / PAPERCLIP_RUN_ID; PAPERCLIP_RUNTIME_TOOLS_* for run-scoped connection tools
+- usage says `npx -y @paperclipai/mcp-server` (the upstream scope; microvac publishes as @microvac/mcp-server 0.1.1) or node packages/mcp-server/dist/stdio.js
+- tool surface: 2 run-scoped connection tools + read tools + write tools (paperclipCreateIssue, paperclipAddComment, paperclipRequestConfirmation, paperclipUpsertIssueDocument, paperclipControlIssueWorkspaceServices, paperclipCreateApproval...) + escape hatch paperclipApiRequest "limited to paths under /api and JSON bodies"
+- no analytics/telemetry/segment/sentry mention; none observed
+
+== DYNAMIC (node v24.24.0 at /opt/fnm/node-versions/v24.24.0/installation/bin; tmp/c357/proj/dist/stdio.js; probe tmp/c357/probe_stdio.py -> tmp/c357/probe_out.txt, spy tmp/c357/probe_tel.py -> tmp/c357/probe_tel_out.txt)
+- no env: exit 1, stderr "Failed to start Paperclip MCP server: Error: Missing PAPERCLIP_API_URL" (tmp/c357/noenv_err.txt)
+- URL only, no key: exit 1, "Missing PAPERCLIP_API_KEY" (tmp/c357/nokey_err.txt)
+- with PAPERCLIP_API_URL=http://127.0.0.1:9, PAPERCLIP_API_KEY=probe-key:
+  initialize -> protocolVersion 2025-06-18, capabilities {tools: {listChanged: true}}, serverInfo {"name": "paperclip", "version": "0.1.0"} (hardcoded; package is 0.1.1)
+  tools/list -> 44 tools, JSON 72,418 B: connections_search, connection_request, paperclipMe, paperclipInboxLite, paperclipListAgents, paperclipListSkills, paperclipGetAgent, paperclipListIssues, paperclipGetIssue, paperclipGetHeartbeatContext, paperclipListComments, paperclipGetComment, paperclipListIssueApprovals, paperclipListDocuments, paperclipGetDocument, paperclipListDocumentRevisions, paperclipListProjects, paperclipGetProject, paperclipGetIssueWorkspaceRuntime, paperclipControlIssueWorkspaceServices, paperclipWaitForIssueWorkspaceService, paperclipListGoals, paperclipGetGoal, ... + write tools + paperclipApiRequest
+  tools/call no_such_tool {} -> result {content:[{type:text, text:"MCP error -32602: Tool no_such_tool not found"}], isError: true}
+  resources/list -> JSON-RPC error -32601 Method not found
+  tools/call paperclipMe {} (closed port) -> result text {\n  "error": "fetch failed"\n} (isError not set), spy logged GET http://127.0.0.1:9/api/agents/me only
+  tools/call connections_search {query:"x"} -> text "Connection intent tools are available only inside an active Paperclip heartbeat run"
+  tools/call paperclipApiRequest {method:"GET", path:"/api/../secret"} -> text {"error": "path must start with / and be relative to /api, and must not contain '..'"}
+  tools/call paperclipApiRequest {method:"GET", path:"http://evil.example/x"} -> same rejection
+  ss -ltnpH while running: 19 lines total, 0 owned by node; VM-wide 19 before and after; stderr empty; terminated cleanly
