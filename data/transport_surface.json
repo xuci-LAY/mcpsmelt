@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 152,
+ "audited_servers": 153,
  "by_ledger_verdict": {
   "finding": 38,
   "by_design": 19,
-  "clean": 86,
+  "clean": 87,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1970,6 +1970,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 328
+  },
+  {
+   "server": "mcp-gateway-lite",
+   "ecosystem": "npm",
+   "version": "0.2.0",
+   "listen": "all interfaces: server.host default 0.0.0.0, port default 8610 (schema.js:44-45; config.example.yml:2-3); app.listen(host, port) (main.js:46-52). Probed on 0.0.0.0:39610",
+   "auth": "default on: auth.enabled true, tokenEnv MCP_BEARER_TOKEN (schema.js:51-52); loadConfig refuses to start when the env var is missing/empty (loadConfig.js:54-61, 67; observed rc=1). Bearer required on POST /mcp/{adapter} (buildServer.js:129) and /metrics (protectMetrics true, :119-127) -> 401 without/wrong; header must start with 'Bearer ' (apiKey.js:4), sha256 + timingSafeEqual (:9-13); percent-encoded path /mcp/%70ostgres also 401. /health is public when protectHealth is false (:113-117) but returns adapter details only with a valid bearer (summarized otherwise). auth.enabled:false is an explicit opt-out that leaves everything open with no startup warning (observed)",
+   "host_origin_guard": "Origin: onRequest hook on every route (buildServer.js:80-90) -> 403 'Origin is not allowed.' for any Origin header not in security.allowedOrigins (default [], so evil/null/unlisted -> 403 incl. /health and OPTIONS). Host: isHostAllowed (:15-26, 81-84) skipped while allowedHosts is [] (default, documented README.en.md:184); when set (e.g. ['127.0.0.1:39612','ok.example']) foreign Host -> 403 'Host is not allowed.' on /health, /mcp/redis and /metrics; an entry without a port matches any port",
+   "cors": "no CORS headers at all (no cors plugin); foreign-Origin OPTIONS preflight -> 403 from the Origin guard before auth; allowed Origin gets no Access-Control-Allow-* either (README.en.md:185: needs a proxy that handles CORS)",
+   "note": "clean (probed): multi-adapter Streamable HTTP MCP gateway for Postgres, Redis and ClickHouse (npm; MIT; 3 versions since 2026-04-06, 0.2.0 published 2026-12-23; 25 files, 66,170 B unpacked, shasum cf66fc94…; bin mcp-gateway-lite -> dist/main.js, node >=22; deps fastify ^5.12.10, @fastify/rate-limit ^11.3.1, @modelcontextprotocol/sdk ^1.32.3, pg ^8.23.1, redis ^6.4.0, @clickhouse/client ^1.26.0, zod ^4.6.7 …; repo heonny/mcp-gateway-lite public, MIT, 0 stars, 0 open issues, pushed 2026-12-23; SECURITY.md in repo (not in the npm tarball) asks for private reports and says 0.2.0 fixed unauthenticated percent-encoded paths). Defaults: host 0.0.0.0:8610, auth.enabled true, allowedHosts [], allowedOrigins [], protectMetrics true, protectHealth false, rate limit 120/min. Probe tmp/c335/probe_out.txt, tmp/c335/probe2_out.txt: ss 0.0.0.0:39610; no token -> exit 1 'MCP_BEARER_TOKEN is not set'; POST /mcp/postgres no/wrong/lowercase bearer 401; /mcp/%70ostgres wrong bearer 401; valid bearer 200 SSE (mcp-gateway-lite-postgres 0.2.0, protocol 2025-06-18); Origin evil or null -> 403 (with or without bearer); OPTIONS foreign Origin -> 403 no CORS headers; /metrics 401 -> 200 with bearer; GET /mcp/postgres and POST /nope 404; Host evil with allowedHosts [] -> 200; 128 rapid GET /health -> 114x 200, 14x 429 retry-after 50; redis-only instance with local RESP stub: /health anonymous 200 summarized (100 B), with bearer 200 detailed 159 B (latencyMs, ping PONG, dbSize 7), tools/list -> 1 tool 'command'; with allowedHosts/allowedOrigins set: Host evil 403 on /health (+/- bearer), /mcp/redis, /metrics; Origin allowlisted 200, unlisted 403; Host allowlisted without port 200; auth.enabled false: 0.0.0.0, initialize and /metrics without auth 200, no warning. Observations: Host check skipped while allowedHosts [] (a rebound same-origin GET reaches only the summarized /health); auth.enabled:false and the 0.0.0.0 bind start with no warning; StreamableHTTPServerTransport({}) stateless; global in-memory rate limit; SECURITY.md missing from the npm tarball. Not exercised: live Postgres/ClickHouse/real Redis, reverse-proxy deployments, Windows/macOS, Node 22 exactly. No defect; SECURITY.md asks for private reports; nothing sent.",
+   "evidence": "findings/mcp-gateway-lite.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 280
   },
   {
    "server": "@bookmarkdown/mcp-server",

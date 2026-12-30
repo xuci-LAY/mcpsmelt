@@ -1,0 +1,123 @@
+# mcp-gateway-lite 0.2.0 — transport surface: HTTP gateway on 0.0.0.0:8610, refuses to start without MCP_BEARER_TOKEN (auth.enabled true by default), Bearer on POST /mcp/{adapter} and /metrics, any non-allowlisted Origin -> 403 on every route, optional Host allowlist (empty by default, documented); clean (probed)
+# Probed 2026-12-30 on VM linux x86_64, node v24.24.0, python 3.12, proxies unset.
+# Installed from the registry tarball into /tmp/c335/app; run as: node /tmp/c335/app/node_modules/mcp-gateway-lite/dist/main.js --config /tmp/c335/config.yml
+# Probes: tmp/c335/probe.py (port 39610, example config, fake backends), tmp/c335/probe2.py (39611 defaults + fake Redis 127.0.0.1:6390; 39612 with allowedHosts/allowedOrigins), outputs tmp/c335/probe_out.txt, tmp/c335/probe2_out.txt
+# Note: LAN addresses are written as <lan-ip>; port numbers were shifted from the 8610 default only to avoid collisions.
+
+## Package / upstream (registry.npmjs.org, api.npmjs.org, api.github.com; 2026-12-30)
+name             mcp-gateway-lite
+version          0.2.0 (dist-tags.latest)
+license          MIT
+downloads        280 last-week (2026-12-22..28, api.npmjs.org)
+versions         3; created 2026-04-06T05:21:13Z; modified 2026-12-23T12:49:37Z; 0.2.0 published 2026-12-23T12:43:18Z (0.1.0, 0.1.1, 0.2.0)
+tarball          25 files, dist.unpackedSize 66,170 B
+                 shasum cf66fc94745e2d61743d33d8e990168150985f47
+bin              mcp-gateway-lite -> dist/main.js (node >=22.0.0, type module)
+maintainers      heonny (single maintainer)
+deps             fastify ^5.12.10, @fastify/rate-limit ^11.3.1, @modelcontextprotocol/sdk ^1.32.3, pg ^8.23.1, redis ^6.4.0,
+                 @clickhouse/client ^1.26.0, zod ^4.6.7, yaml ^2.9.1, pino ^10.4.0, prom-client ^15.1.3
+repo             https://github.com/heonny/mcp-gateway-lite (public, MIT, 0 stars, 0 open issues, pushed 2026-12-23T13:09:53Z, created 2026-03-26)
+SECURITY.md      in repo (not in npm tarball); "Please do not open a public issue for security-sensitive reports."; private channel first;
+                 "Upgrade to 0.2.0 or later. Earlier versions accept unauthenticated requests on percent-encoded paths."
+                 Hardening Notes include: "Set security.allowedHosts to the hostnames clients use, which blocks DNS rebinding."
+
+## Defaults (dist/config/schema.js, config.example.yml)
+server.host              0.0.0.0                     schema.js:44 (default "0.0.0.0"); config.example.yml:2
+server.port              8610                        schema.js:45; config.example.yml:3
+server.endpoint          mcp                         schema.js:46
+server.requestBodyLimit  1mb                         schema.js:47 (Fastify bodyLimit)
+server.requestTimeoutMs  10000                       schema.js:48 (Fastify requestTimeout)
+auth.enabled             true                        schema.js:51
+auth.tokenEnv            MCP_BEARER_TOKEN            schema.js:52
+auth.protectMetrics      true                        schema.js:53
+auth.protectHealth       false                       schema.js:54
+security.queryLogLevel   redacted                    schema.js:56
+security.allowedHosts    []                          schema.js:60  (config.example.yml:18-21: "Empty allowedHosts skips the Host check")
+security.allowedOrigins  []                          schema.js:61  (config.example.yml:20: Origin header rejected unless listed)
+security.rateLimit       enabled, 60000 ms, 120      schema.js:62-66
+observability            metricsEnabled, /health, /metrics
+
+## Source map (dist/)
+config/loadConfig.js:54-61  validateAuthSecrets: auth.enabled -> resolveEnvValue(auth.tokenEnv) throws "Required environment variable 'MCP_BEARER_TOKEN' is not set." when empty/missing
+config/loadConfig.js:67     called inside loadConfig() before buildServer/listen
+main.js:46-52               await app.listen({ host: config.server.host, port: config.server.port })
+main.js:39-44               startup log: {host, port, endpoint, adapters:[{name,path,type}]} (no warning when host is 0.0.0.0)
+server/buildServer.js:15-26 isHostAllowed: allowedHosts.length === 0 -> true (skip); else lower-cased Host or hostname-of(Host) must equal an entry
+server/buildServer.js:80-90 onRequest hook (all routes): Host not allowed -> 403 {error:"Forbidden",message:"Host is not allowed."};
+                            then Origin !== undefined && !allowedOrigins.includes(origin) -> 403 {error:"Forbidden",message:"Origin is not allowed."}
+server/buildServer.js:77-79 requireAuth -> authenticator.authenticate(request, reply)
+server/buildServer.js:113-117 GET healthPath: onRequest requireAuth only if protectHealth; body = isAuthorized(req) ? full health : summarizeHealth (names + ok only)
+server/buildServer.js:119-127 GET metricsPath: requireAuth if protectMetrics; 404 if metrics disabled
+server/buildServer.js:129     app.post("/{endpoint}/{adapter}", { onRequest: requireAuth }, handler)  -- auth per route (covers percent-encoded paths)
+server/buildServer.js:153     new StreamableHTTPServerTransport({})  -- stateless (no session id), no DNS-rebinding options passed
+server/buildServer.js:159-161 setNotFoundHandler -> 404 {"error":"Not Found"}
+server/buildServer.js:62-67   @fastify/rate-limit registered global:true, max maxRequests, timeWindow windowMs
+auth/apiKey.js:4              extractBearerToken: header startsWith("Bearer ") (case-sensitive)
+auth/apiKey.js:9-13           tokensMatch: sha256(provided) vs sha256(expected) timingSafeEqual
+auth/apiKey.js:17-20          isAuthorized: !enabled -> true; else provided && token && tokensMatch
+auth/apiKey.js:28-34          authenticate: 401 {"error":"Unauthorized","message":"A valid bearer token is required."}
+adapters/redisAdapter.js:24-41 node-redis RESP2; optional password; healthCheck = connect + PING + DBSIZE
+
+## Static observations
+- No CORS headers are set anywhere; there is no @fastify/cors dependency. Origin is only used for the 403 guard.
+- Host header is only checked when security.allowedHosts is non-empty; default [] means Host is not validated (documented at README.en.md:184).
+- Origin guard runs in onRequest for every route and every method, before auth (so OPTIONS preflight from a foreign Origin is 403, not 401/204).
+- Percent-encoded path bypass class from 0.1.x: auth is per route via onRequest on the registered POST route; tested POST /mcp/%70ostgres with a wrong bearer -> 401.
+- auth.enabled:false is a supported setting (README L206); code path makes isAuthorized true, skips startup token requirement, and no startup warning is emitted.
+
+## Dynamic probe — run1: config.example.yml, port 39610, no token (tmp/c335/run1.out)
+A  env -i (no MCP_BEARER_TOKEN) node dist/main.js --config /tmp/c335/config.yml
+   -> exit code 1; "Error: Required environment variable 'MCP_BEARER_TOKEN' is not set." at loadConfig.js:9 (thrown from validateAuthSecrets)
+
+## Dynamic probe — run2: config.example.yml, port 39610, MCP_BEARER_TOKEN=probe-secret-123, dummy POSTGRES_USER/POSTGRES_PASSWORD/REDIS_PASSWORD/CLICKHOUSE_USER/CLICKHOUSE_PASSWORD; backends postgres.example.internal / redis.example.internal / clickhouse.example.internal unresolvable (tmp/c335/srv.err)
+B  ss -ltnpH -> LISTEN 0.0.0.0:39610 (all interfaces); log: host 0.0.0.0 port 39610 endpoint /mcp, adapters postgres/redis/clickhouse
+C  POST /mcp/postgres initialize, no Authorization -> 401 {"error":"Unauthorized","message":"A valid bearer token is required."}
+D  POST /mcp/postgres initialize, "Authorization: Bearer nope" -> 401; "Authorization: bearer probe-secret-123" -> 401 (lowercase scheme rejected)
+E  POST /mcp/%70ostgres initialize, "Authorization: Bearer nope" -> 401 (percent-encoded path still authenticated)
+F  POST /mcp/postgres initialize, valid bearer, no Origin -> 200 Content-Type text/event-stream (203 B):
+   data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"mcp-gateway-lite-postgres","version":"0.2.0"}},"jsonrpc":"2.0","id":1}
+G  POST /mcp/postgres initialize, valid bearer + Origin: http://evil.example -> 403 {"error":"Forbidden","message":"Origin is not allowed."}
+H  POST /mcp/postgres initialize, valid bearer + Origin: null -> 403 Origin is not allowed.
+I  OPTIONS /mcp/postgres, Origin: http://evil.example, Access-Control-Request-Method: POST, no auth -> 403 Origin is not allowed.; no Access-Control-Allow-* headers
+J  GET /metrics no auth -> 401 Unauthorized; GET /metrics valid bearer -> 200 text/plain; version=0.0.4, x-ratelimit-limit 120 (9,918 B)
+K  GET /mcp/postgres valid bearer -> 404 {"error":"Not Found"}; POST /nope valid bearer -> 404 {"error":"Not Found"}
+L  POST /mcp/postgres initialize, valid bearer, Host: evil.example:39610 (no Origin) -> 200 SSE (Host check skipped while allowedHosts is [])
+M  GET /health in run2 -> hung (>20 s) because collectHealth PINGs unreachable backends; auth/Origin still evaluated first: Origin: http://evil.example -> 403 immediately
+   (this is the fake-backend environment, not a product behaviour; /health with a reachable backend is in run3)
+
+## Dynamic probe — run3: only redis adapter on 127.0.0.1:6390 (local RESP stub tmp/c335/fake_redis.py, PING -> +PONG, DBSIZE -> :7), MCP_BEARER_TOKEN=probe-secret-123
+N1 port 39611, allowedHosts [], allowedOrigins []
+   ss -> 0.0.0.0:39611
+   GET /health no auth -> 200 {"ok":true,"service":{"name":"mcp-gateway-lite","endpoint":"/mcp"},"adapters":{"redis":{"ok":true}}} (100 B, summarized)
+   GET /health "Authorization: Bearer nope" -> 200 same summarized body
+   GET /health valid bearer -> 200 159 B: {"ok":true,...,"adapters":{"redis":{"ok":true,"latencyMs":41,"details":{"ping":"PONG","dbSize":7,"db":0}}}}
+   GET /health valid bearer + Host: evil.example -> 200 (same 159 B; Host not checked while allowedHosts [])
+   GET /health no auth + Origin: http://evil.example -> 403 Origin is not allowed.
+   POST /mcp/redis initialize, valid bearer, Host: evil.example:39611 -> 200 SSE
+   POST /mcp/redis initialize, valid bearer, Origin: https://ok.example (not allowlisted here) -> 403 Origin is not allowed.
+   POST /mcp/redis tools/list, valid bearer -> 200 SSE, 1 tool: {"name":"command","description":"Execute an allowlisted read-only Redis command.","inputSchema":{...command:string...}}
+   rate limit: 128 rapid GET /health -> 114x 200, 14x 429 {"error":"Too Many Requests","message":"Rate limit exceeded, retry in 50 seconds"}, retry-after: 50, x-ratelimit-limit: 120
+N2 port 39612, allowedHosts ["127.0.0.1:39612","ok.example"], allowedOrigins ["https://ok.example"]
+   GET /health, Host 127.0.0.1:39612 no auth -> 200 summarized
+   GET /health, Host evil.example (no auth) -> 403 {"error":"Forbidden","message":"Host is not allowed."}
+   GET /health, Host evil.example + valid bearer -> 403 Host is not allowed.
+   POST /mcp/redis initialize, valid bearer + Origin: https://ok.example -> 200 SSE
+   POST /mcp/redis initialize, valid bearer + Origin: http://evil.example -> 403 Origin is not allowed.
+   POST /mcp/redis initialize, valid bearer, no Origin -> 200 SSE
+   POST /mcp/redis initialize, valid bearer, Host evil.example (no Origin) -> 403 Host is not allowed.
+   GET /metrics, valid bearer, Host evil.example -> 403 Host is not allowed.
+   POST /mcp/redis initialize, valid bearer, Host ok.example:39612 -> 200 SSE (entry without port matches any port)
+N3 port 39613, auth.enabled false (explicit opt-out), redis adapter enabled
+   ss -> 0.0.0.0:39613; 0 "warn" lines in log
+   POST /mcp/redis initialize, no auth -> 200 SSE serverInfo mcp-gateway-lite-redis 0.2.0
+   GET /metrics, no auth -> 200 (9,206 B)
+
+## Cleanup
+all four node processes and the fake Redis stub killed; ss -ltnpH back to 19 listening sockets.
+
+## Verdict
+clean (probed) — fail-closed defaults (refuses to start without MCP_BEARER_TOKEN; 401 without/with wrong bearer on POST /mcp/{adapter}, /metrics and percent-encoded paths; constant-time token compare);
+any non-allowlisted Origin -> 403 on every route incl. /health and OPTIONS; allowedHosts works as documented; 0.0.0.0 bind is the documented deployment model behind a reverse proxy or trusted network.
+Observations (not findings): Host check off while allowedHosts [] (a rebound same-origin GET can read only the summarized /health); auth.enabled:false and the 0.0.0.0 bind start without a warning; stateless transport; SECURITY.md not in the npm tarball; global in-memory rate limit.
+Not exercised: live Postgres/ClickHouse/Redis backends, reverse-proxy/X-Forwarded-For deployments, case/trailing-dot edge cases in allowedHosts, Windows/macOS, Node 22 exactly.
+No report sent (no defect; SECURITY.md asks for private reports anyway).

@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-30
+- New note: [NOTES/mcp-gateway-lite-http-all-interfaces-mandatory-bearer-token-default-origin-403-host-allowlist-optional-clean.md](NOTES/mcp-gateway-lite-http-all-interfaces-mandatory-bearer-token-default-origin-403-host-allowlist-optional-clean.md) (with [中文](NOTES/mcp-gateway-lite-http-all-interfaces-mandatory-bearer-token-default-origin-403-host-allowlist-optional-clean.zh-CN.md)), evidence `findings/mcp-gateway-lite.transport.txt`.
+- Ledger: new row `mcp-gateway-lite` (280/week, 3 tools, clean (probed)) — servers 1061 -> 1062, rows 1062 -> 1063, clean 583 -> 584; transport surface 152 -> 153 (clean 86 -> 87).
 - New note: [NOTES/veyanet-mcp-http-all-interfaces-open-reads-documented-cors-rejects-origins-by-design.md](NOTES/veyanet-mcp-http-all-interfaces-open-reads-documented-cors-rejects-origins-by-design.md) (with [中文](NOTES/veyanet-mcp-http-all-interfaces-open-reads-documented-cors-rejects-origins-by-design.zh-CN.md)), evidence `findings/veyanet-mcp.transport.txt`.
 - Ledger: new row `@veyanet/mcp` (92/week, 75 tools, not a finding (by design)) — servers 1060 -> 1061, rows 1061 -> 1062, by_design 40 -> 41; transport surface 151 -> 152 (by_design 18 -> 19).
 - New note: [NOTES/zuwiki-mcp-http-opt-in-loopback-mandatory-bearer-token-no-host-origin-check-clean.md](NOTES/zuwiki-mcp-http-opt-in-loopback-mandatory-bearer-token-no-host-origin-check-clean.md) (with [中文](NOTES/zuwiki-mcp-http-opt-in-loopback-mandatory-bearer-token-no-host-origin-check-clean.zh-CN.md)), evidence `findings/zuwiki-mcp.transport.txt`.
