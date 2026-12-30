@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 150,
+ "audited_servers": 151,
  "by_ledger_verdict": {
   "finding": 38,
   "by_design": 18,
-  "clean": 85,
+  "clean": 86,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1830,6 +1830,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 1508
+  },
+  {
+   "server": "@zuwiki/mcp",
+   "ecosystem": "npm",
+   "version": "0.4.2",
+   "listen": "stdio by default (no listener); opt-in --http binds 127.0.0.1:3333 by default (--host/--port, ZUWIKI_HTTP_HOST/PORT), path /mcp (--path)",
+   "auth": "Bearer required on every /mcp request: parseAuthInfo /^bearer\\s+(.+)$/i accepts any non-empty token, else 401 + WWW-Authenticate: Bearer resource_metadata=...; token is forwarded verbatim to the Zuwiki API (extra.authInfo.token) which validates it (fake token: session + tools/list ok, tools/call isError 401); only GET /.well-known/oauth-protected-resource/mcp is public; stdio mode uses OAuth 2.1 PKCE S256 + state-checked loopback callback on 127.0.0.1; no token/CORS options besides --public-url",
+   "host_origin_guard": "none: no Host or Origin header check anywhere (http.js:13-62,154-169); StreamableHTTPServerTransport created without enableDnsRebindingProtection/allowedHosts/allowedOrigins; Host evil + Origin evil -> 200 initialize",
+   "cors": "no Access-Control-* header on any response; OPTIONS /mcp with foreign Origin -> 401 (auth runs before method dispatch), so browser preflight fails",
+   "note": "clean (probed): Zuwiki documentation and internal-wiki MCP server (npm; MIT; 6 versions since 2026-05-19, 0.4.2 published 2026-09-25; 69 files, 183,044 B unpacked, shasum 44cd901b…; bin zuwiki-mcp -> dist/cli.js, node >=20; deps @modelcontextprotocol/sdk ^1.30.1, open ^10.2.0, zod ^3.25.76; no repository/bugs field, homepage zuwiki.com, GitHub repo search 0, no public tracker or SECURITY.md). Stdio by default with OAuth 2.1 (PKCE S256, RFC 7591 DCR, loopback callback 127.0.0.1 only, state checked, tokens 0600). Opt-in --http documented in README: Probe tmp/c333/probe_out.txt: ss 127.0.0.1:39471; /.well-known/oauth-protected-resource/mcp 200 public metadata; POST /mcp no auth -> 401 + WWW-Authenticate, blank bearer -> 401; OPTIONS foreign Origin -> 401 no CORS headers; Bearer fake -> 200 SSE + mcp-session-id, notifications/initialized 202, tools/list -> 31 tools (read + write), tools/call zuwiki_list_organizations -> isError 'Authentication failed and refresh is not possible: No token source configured.' (fake bearer reached the Zuwiki API, got 401, no refresh in HTTP mode); Host evil + Origin evil -> 200; GET /other -> 404. Observations: no Host/Origin check; tools/list reachable with any made-up bearer (31 tool names, no data); resolvePublicOrigin trusts X-Forwarded-Host for metadata URLs; in-memory stateful sessions. Not exercised: stdio OAuth login end-to-end, real token, --host 0.0.0.0, --public-url, Windows/macOS, SDK exactly 1.30.1 (installed 1.32.3).",
+   "evidence": "findings/zuwiki-mcp.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 1074
   },
   {
    "server": "@kickflow/mcp-server",

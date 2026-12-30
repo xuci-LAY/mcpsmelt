@@ -1,0 +1,101 @@
+# @zuwiki/mcp 0.4.2 — transport surface: stdio default with OAuth 2.1 PKCE loopback (127.0.0.1, state checked); opt-in --http on 127.0.0.1:3333/mcp requires Authorization: Bearer on every request (forwarded verbatim to the Zuwiki API), no Host/Origin check, no CORS headers; 31 tools (clean, probed)
+# Probed 2026-12-30 on VM linux x86_64, node v24.24.0, python 3.12, proxies unset.
+# Package installed from the registry tarball into /tmp/c333/zw; run as: node /tmp/c333/zw/node_modules/@zuwiki/mcp/dist/cli.js --http --port 39471 (HOME=/tmp/c333/home, cwd /tmp/c333/w)
+# Probes: tmp/c333/probe.py (HTTP 39471); outputs: tmp/c333/probe_out.txt; server log tmp/c333/a.err (stdout tmp/c333/a.out empty; message on stderr)
+# Note: LAN addresses are written as <lan-ip> (host IP changes per shift).
+
+## Package / upstream (registry.npmjs.org, api.npmjs.org, api.github.com; 2026-12-30)
+name             @zuwiki/mcp
+version          0.4.2 (dist-tags.latest)
+license          MIT
+downloads        1,074 last-week (2026-12-22..28, api.npmjs.org)
+versions         6; created 2026-05-19T15:57:05Z; modified 2026-09-25T16:01:24Z; 0.4.2 published 2026-09-25T16:01:23Z
+tarball          https://registry.npmjs.org/@zuwiki/mcp/-/mcp-0.4.2.tgz
+                 69 files, dist.unpackedSize 183,044 B
+                 sha1 44cd901b0e162ea081506397a1e6c58a9f27c252 (== dist.shasum)
+                 sha512-7nKiu+Jgp9r9UIzk7XQRhFvZu3Jd4XthJrBc16qwRfhAv9NjZtOsaAJC03M70KhdrwHPjZhepD3u1mYUE26sDg==
+                 no provenance attestation
+bin              zuwiki-mcp -> dist/cli.js (node >=20)
+maintainers      maathis (single maintainer)
+deps             @modelcontextprotocol/sdk ^1.30.1, open ^10.2.0, zod ^3.25.76
+                 (installed closure resolved @modelcontextprotocol/sdk 1.32.3 into /tmp/c333/zw/node_modules)
+repo             repository/bugs fields absent in registry metadata; homepage https://zuwiki.com
+                 GitHub search repositories?q=zuwiki -> total_count 0 (no public GitHub repo, no public issue tracker, no SECURITY.md found)
+description      "Model Context Protocol server for Zuwiki"
+package files    dist/ (cli.js 133 lines, server.js 56, transports/{http,stdio}.js, auth/{flow,client,pkce}.js, api/http.js, tools/*, ...), README.md, LICENSE, package.json
+
+## Source (dist of 0.4.2 as published; installed copy /tmp/c333/zw/node_modules/@zuwiki/mcp)
+dist/cli.js
+  7-9      defaults: http: false, host: process.env.ZUWIKI_HTTP_HOST ?? "127.0.0.1", port: parseIntEnv(process.env.ZUWIKI_HTTP_PORT, 3333)
+  23-33    flags: --http, --stdio(off), --host <host>, --port <port>, --path <path> (default /mcp), --public-url, --base-url, --organization-id
+  93-98    help text: "--http  Use streamable HTTP transport instead of stdio", "--host <host>  HTTP host (default: 127.0.0.1)",
+           "--port <port>  HTTP port (default: 3333)", "--public-url <url>  ... OAuth resource metadata. Defaults to the incoming request's forwarded host."
+dist/transports/http.js (189 lines)
+  13-17    GET /.well-known/oauth-protected-resource/mcp (and .../oauth-protected-resource) -> sendResourceMetadata, no auth (public RFC 9728 metadata)
+  19-23    any other path -> 404 {"error":"not_found"}
+  25-29    const auth = parseAuthInfo(req); if (!auth) sendUnauthorized(...); req.auth = auth
+  31-36    readJsonBody; mcp-session-id lookup: unknown session -> 404 {"error":"unknown_session"}
+  38-51    no session + not initialize -> 400 JSON-RPC -32600; initialize -> createSession(...)
+  54-62    createSession({baseUrl, organizationId, organizationsPath, onSessionInitialized, onSessionClosed}) -> transport.handleRequest(req, res, body)
+  78-83    server.listen(opts.port, opts.host); stderr: "Zuwiki MCP HTTP server listening on http://<host>:<port><path>"
+  85-108   createSession: new StreamableHTTPServerTransport({ sessionIdGenerator: () => randomUUID(), onsessioninitialized }) — no enableDnsRebindingProtection,
+           no allowedHosts, no allowedOrigins; buildServer({baseUrl, organizationId, organizationsPath}) (no perRequestToken, no authManager)
+  112-126  parseAuthInfo: /^bearer\s+(.+)$/i on Authorization; any non-empty string accepted (token/clientId ""/scopes []) — format check only
+  128-138  sendUnauthorized: 401, WWW-Authenticate: Bearer resource_metadata="<publicOrigin>/.well-known/oauth-protected-resource<mcpPath>",
+           JSON {"error":"unauthorized","error_description":"Authorization Header mit Bearer Token erforderlich. Beziehe einen Token vom Zuwiki Auth Server."}
+  154-169  resolvePublicOrigin: opts.publicUrl, else X-Forwarded-Host / X-Forwarded-Proto, else req.headers.host (used only for metadata/401 URLs)
+  No check of Host header or Origin header anywhere in the file.
+dist/server.js (56 lines)
+  24-36    apiContext.getAccessToken(): if opts.perRequestToken -> that token; else extra.authInfo?.token; else opts.authManager.ensureAccessToken(); else throw "No token source configured."
+  39-46    invalidateAndRefreshToken(): perRequestToken -> "Cannot refresh: the bearer token is supplied per request..."; authManager -> refresh; else throw "No token source configured."
+  (HTTP sessions are built without perRequestToken/authManager, so the bearer comes from extra.authInfo?.token, i.e. req.auth set by transports/http.js:30 and passed by the SDK transport)
+dist/api/http.js
+  35-48    fetch with context.getAccessToken(); on first 401 -> invalidateAndRefreshToken(); if that throws ->
+           ApiError("Authentication failed and refresh is not possible: <msg>", 401, "unauthorized") -> tool result isError:true
+dist/auth/flow.js (187 lines) — stdio OAuth 2.1 login
+  5-33     performAuthorizationCodeFlow: PKCE pair + random state; opens browser; callback state !== state -> throw "OAuth state does not match, possible CSRF attempt."
+  50-52    authorize URL: response_type=code, state, code_challenge, code_challenge_method=S256
+  62-93    callback server: only pathname /callback (else 404); requires code AND state; responds 200 "Sign in successful" then resolves
+  113      server.listen(port, "127.0.0.1")  (falls through preferred ports on EADDRINUSE, then port 0)
+  93       redirect_uri = http://127.0.0.1:<ephemeral port>/callback
+
+## README.md (0.4.2)
+L99      "The server uses OAuth 2.1 (Authorization Code Flow with PKCE) against the Zuwiki auth server, with Dynamic Client Registration per RFC 7591 on first start.
+         Access and refresh tokens are stored in ~/.config/zuwiki-mcp/credentials.json with file mode 0600."
+L137-141 flags: "--http  Use streamable HTTP transport instead of stdio", "--host <host>  HTTP host (default 127.0.0.1)", "--port <port>  HTTP port (default 3333)"
+L176-182 "### HTTP mode": "node dist/cli.js --http --port 3333"; "The streamable HTTP endpoint listens at http://127.0.0.1:3333/mcp. Every client must send its own
+         bearer token via the Authorization header on every request. The server forwards that token as is when talking to the Zuwiki API and never persists it.
+         Valid tokens come from the Zuwiki auth server, for example via a client side OAuth flow."
+L192-197 "### Security": tokens stored mode 0600; in HTTP mode the server only forwards incoming bearer tokens and never persists them.
+
+## Probe — opt-in HTTP mode
+cmd        node /tmp/c333/zw/node_modules/@zuwiki/mcp/dist/cli.js --http --port 39471   (HOME=/tmp/c333/home, cwd /tmp/c333/w)
+stderr     Zuwiki MCP HTTP server listening on http://127.0.0.1:39471/mcp
+listen     ss -> 127.0.0.1:39471 only
+A  GET  /.well-known/oauth-protected-resource/mcp (no auth) -> 200 application/json, cache-control public max-age=300
+          {"resource":"http://127.0.0.1:39471/mcp","authorization_servers":["https://zuwiki.com"],"scopes_supported":["wiki:read","wiki:write","offline_access"],
+           "bearer_methods_supported":["header"],"resource_documentation":"https://zuwiki.com/docs/api"}
+B  POST /mcp initialize, no Authorization -> 401, www-authenticate: Bearer resource_metadata="http://127.0.0.1:39471/.well-known/oauth-protected-resource/mcp",
+          {"error":"unauthorized","error_description":"Authorization Header mit Bearer Token erforderlich. ..."}
+C  POST /mcp initialize, "Authorization: Bearer   " (blank) -> 401 (same as B)
+D  OPTIONS /mcp, Origin: http://evil.example, ACRM: POST, ACRH: authorization,content-type,mcp-protocol-version, no auth -> 401, no CORS headers
+E  POST /mcp initialize, Authorization: Bearer fake-token-probe -> 200 text/event-stream, mcp-session-id <uuid>, serverInfo {"name":"zuwiki-mcp","version":"0.1.0"},
+          protocolVersion 2025-06-18, capabilities.tools.listChanged true
+F  POST /mcp notifications/initialized (Bearer fake, session) -> 202
+G  POST /mcp tools/list (Bearer fake, session) -> 200 SSE -> 31 tools:
+          zuwiki_list_organizations, zuwiki_set_active_organization, zuwiki_get_active_organization, zuwiki_list_wikis, zuwiki_list_all_wikis, zuwiki_get_wiki,
+          zuwiki_get_wiki_editor, zuwiki_list_subwikis, zuwiki_create_subwiki, zuwiki_update_subwiki, zuwiki_delete_subwiki, zuwiki_search, zuwiki_create_wiki,
+          zuwiki_update_wiki, zuwiki_delete_wiki, zuwiki_create_category, zuwiki_rename_category, zuwiki_delete_category, zuwiki_create_page, zuwiki_rename_page,
+          zuwiki_delete_page, zuwiki_get_page_content, zuwiki_update_page_content, zuwiki_get_page_settings, zuwiki_update_page_settings, zuwiki_set_page_status,
+          zuwiki_get_page_history, zuwiki_restore_page_history, zuwiki_move_page, zuwiki_reorder_items, zuwiki_apply_editor_order (read + write tools)
+H  POST /mcp tools/call zuwiki_list_organizations {} (Bearer fake, session) -> 200 SSE, jsonrpc result isError:true:
+          "Authentication failed and refresh is not possible: No token source configured."
+          -> the fake bearer WAS sent upstream to the Zuwiki API (api/http.js:36-48: getAccessToken returned fake-token-probe, fetch got 401, refresh impossible in
+             HTTP mode), i.e. session creation does not validate the token locally; the API decides.
+I  POST /mcp initialize, Host: evil.example:39471 + Origin: http://evil.example:39471, Bearer fake -> 200 SSE + session id  (no Host/Origin check)
+J  POST /mcp initialize, Host: evil.example:39471 only, Bearer fake -> 200 SSE
+K  GET  /other -> 404 {"error":"not_found"}
+Note: HTTP sessions are stateful (sessions Map, randomUUID session id; 404 unknown_session); stdio default mode was read statically only (opens browser on login; not run).
+
+## Cleanup
+server terminated; ss back to 19 listeners (baseline)

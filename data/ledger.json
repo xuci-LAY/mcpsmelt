@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1060,
-  "servers": 1059,
+  "total_rows": 1061,
+  "servers": 1060,
   "counts": {
-   "clean": 582,
+   "clean": 583,
    "findings": 58,
    "findings_medium": 25,
    "findings_low": 33,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 51014668,
-  "weekly_downloads_median": 2820.5,
+  "weekly_downloads_sum_of_listed_rows": 51015742,
+  "weekly_downloads_median": 2819,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10619,6 +10619,16 @@
    "severity": "",
    "verdict_raw": "not a finding (by design)",
    "note": "*0.5.0: Taiga UI documentation MCP server (npm; Apache-2.0; 25 versions since 2025-10-16, 0.5.0 published 2026-12-15; 51 files, 175,741 B unpacked, shasum 018fb0d7…; bin taiga-ui-mcp → dist/index.js; repo taiga-family/taiga-ui-mcp 17 stars, no SECURITY.md). Stdio by default (4 read-only tools: get_overview, get_list_components, get_component_example, get_migration_guide). Opt-in `--transport http` (README: stateless remote / AI Tools Hub / Docker) runs node:http + `@modelcontextprotocol/node` toNodeHandler(createMcpHandler(...)) — fresh McpServer per request — binding `0.0.0.0:8080` by default (no `--host` default loopback; `--host`/`--port`/`--endpoint` flags only), no auth option at all, no Host validation, any Origin accepted server-side, no ACAO/CORS headers emitted, `/health` and `/ready` open. Probe tmp/c332/probe_out.txt, probe2_out.txt, stdio_out.txt: stdio initialize taiga-ui-mcp 0.5.0; `--transport http --port 39461` → `ss` 0.0.0.0:39461, /health 200 ok, /ready 200 ok; initialize with no Origin, `Origin: http://evil.example`, `Origin: http://localhost:3000`, and DNS-rebinding `Origin http://evil.example:39461` + `Host evil.example:39461` (and Host alone) → all 200 SSE, no mcp-session-id; tools/list → 4 tools; tools/call get_overview and get_list_components → 200 documentation JSON; OPTIONS /mcp → 405, no ACAO on any response; POST /other → 404. By design: opt-in, documented as stateless remote/container endpoint with 0.0.0.0 default, and only read-only public Taiga UI docs are reachable (no user data, no filesystem, no write tool). Observations: no loopback default, no auth option, no Host check, any-Origin accepted but no CORS headers so cross-origin browser reads fail (preflight 405). — see `findings/taiga-ui-mcp.transport.txt`*"
+  },
+  {
+   "server": "@zuwiki/mcp",
+   "ecosystem": "npm",
+   "weekly_downloads": 1074,
+   "tools": 31,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*0.4.2: Zuwiki documentation and internal-wiki MCP server (npm; MIT; 6 versions since 2026-05-19, 0.4.2 published 2026-09-25; 69 files, 183,044 B unpacked, shasum 44cd901b…; bin zuwiki-mcp → dist/cli.js, node >=20; deps @modelcontextprotocol/sdk ^1.30.1, open ^10.2.0, zod ^3.25.76; registry has no repository/bugs field, homepage zuwiki.com, GitHub repository search returns 0 — no public tracker, no SECURITY.md). Stdio by default with OAuth 2.1 (PKCE S256 + RFC 7591 DCR; loopback callback on 127.0.0.1 only, state checked; tokens 0600). Opt-in `--http` (documented; default 127.0.0.1:3333, path /mcp): only the RFC 9728 metadata `/.well-known/oauth-protected-resource/mcp` is public; every other request needs `Authorization: Bearer <token>` (401 + WWW-Authenticate without one; blank bearer 401; OPTIONS preflight 401, no CORS headers on any response); the token is format-checked only and forwarded verbatim to the Zuwiki API, so a fake bearer opens a session and tools/list (31 tools) but tools/call fails 401; no Host/Origin check (evil Host+Origin → 200) yet mandatory bearer + loopback default + no CORS headers block cross-site and DNS-rebinding pages. Probe tmp/c333/probe_out.txt. clean (probed) — see `findings/zuwiki-mcp.transport.txt`*"
   }
  ]
 }

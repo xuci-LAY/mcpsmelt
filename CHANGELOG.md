@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-30
+- New note: [NOTES/zuwiki-mcp-http-opt-in-loopback-mandatory-bearer-token-no-host-origin-check-clean.md](NOTES/zuwiki-mcp-http-opt-in-loopback-mandatory-bearer-token-no-host-origin-check-clean.md) (with [中文](NOTES/zuwiki-mcp-http-opt-in-loopback-mandatory-bearer-token-no-host-origin-check-clean.zh-CN.md)), evidence `findings/zuwiki-mcp.transport.txt`.
+- Ledger: new row `@zuwiki/mcp` (1,074/week, 31 tools, clean (probed)) — servers 1059 -> 1060, rows 1060 -> 1061, clean 582 -> 583; transport surface 150 -> 151 (clean 85 -> 86).
 - New note: [NOTES/taiga-ui-mcp-http-opt-in-all-interfaces-stateless-no-auth-public-docs-by-design.md](NOTES/taiga-ui-mcp-http-opt-in-all-interfaces-stateless-no-auth-public-docs-by-design.md) (with [中文](NOTES/taiga-ui-mcp-http-opt-in-all-interfaces-stateless-no-auth-public-docs-by-design.zh-CN.md)), evidence `findings/taiga-ui-mcp.transport.txt`.
 - Ledger: new row `@taiga-ui/mcp` (2,992/week, 4 tools, not a finding (by design)) — servers 1058 -> 1059, rows 1059 -> 1060, by_design 39 -> 40; transport surface 149 -> 150 (by_design 17 -> 18).
 - New note: [NOTES/pascal-app-mcp-http-loopback-tokenless-origin-equals-host-dns-rebinding-fixed-on-main.md](NOTES/pascal-app-mcp-http-loopback-tokenless-origin-equals-host-dns-rebinding-fixed-on-main.md) (with [中文](NOTES/pascal-app-mcp-http-loopback-tokenless-origin-equals-host-dns-rebinding-fixed-on-main.zh-CN.md)), evidence `findings/pascal-app-mcp.transport.txt`.
