@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1098,
-  "servers": 1097,
+  "total_rows": 1099,
+  "servers": 1098,
   "counts": {
-   "clean": 610,
+   "clean": 611,
    "findings": 65,
    "findings_medium": 28,
    "findings_low": 37,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 51054990,
-  "weekly_downloads_median": 2642.5,
+  "weekly_downloads_sum_of_listed_rows": 51056737,
+  "weekly_downloads_median": 2612,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10979,6 +10979,16 @@
    "severity": "",
    "verdict_raw": "not a finding (by design)",
    "note": "*1.0.43 (bin `mcp-shodan` → build/index.js; MIT; 17 files, 51,092 B unpacked, shasum da480044…, tarball sha256 05019d0c…; 30 versions since 2024-12-12, 1.0.43 2026-12-12T02:20:38Z; deps axios 1.21.1, dotenv ^18.0.6, fastmcp ~4.30.8 (installed 4.30.43), zod ^4.6.7; node >=20; mcpName io.github.w0h1v/shodan; repo w0h1v/mcp-shodan public, 200 stars, has_issues true, SECURITY.md present; api.npmjs.org 2026-12-23..29 = 1,279/week). **Stdio by default**: `FastMCP({name:\"shodan-mcp\", version:\"1.0.43\"})`, 11 read-only tools (all readOnlyHint true: ip_lookup, shodan_search, cve_lookup, dns_lookup, reverse_dns_lookup, cpe_lookup, cves_by_product, shodan_count, domain_info, api_info, search_filters), `server.start({transportType:\"stdio\"})` → 0 sockets; missing SHODAN_API_KEY → exit 1. Outbound only `axios.get` to api.shodan.io (`key=` query param) and cvedb.shodan.io (no key), 10 s timeout; no telemetry. **Opt-in `MCP_TRANSPORT=httpStream`**: MCP_HOST default `localhost` → binds 127.0.0.1:<MCP_PORT 3000> at `/mcp`, no inbound auth; Host not checked (Host: evil.example → 200, 11 tools); FastMCP 4.30.43 loopback origin policy: `Origin: http://evil.example` → 403 JSON-RPC -32000 on initialize and tools/list, `Origin: http://localhost:5173` → 200 with ACAO echoing it, OPTIONS foreign Origin → 204 without ACAO; `/health` 200 `✓ Ok`; unknown tool → -32602, bad arg → isError validation text, api_info with fake key → isError \"Shodan API error: Request failed with status code 401\". **Explicit `MCP_HOST=0.0.0.0`** → binds all interfaces, reachable on the LAN address, foreign Origin → 200, no CORS header. README WARNING (\"The HTTP transport has no authentication. Keep the port on localhost or behind an authenticating reverse proxy\") and SECURITY.md Trust model document the unauthenticated posture; Docker image sets 0.0.0.0 (README example publishes -p 127.0.0.1:3000:3000). By design — no issue filed. Probes tmp/c372/probe_out.json, probe2_out.json. transport_surface.py entry added*"
+  },
+  {
+   "server": "@okx_ai/okx-trade-mcp",
+   "ecosystem": "npm",
+   "weekly_downloads": 1747,
+   "tools": 73,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*1.5.3 (bin `okx-trade-mcp` → dist/index.js; MIT; 8 files, 1,732,529 B unpacked incl. 1.1 MB source map with sourcesContent; shasum 9c8f9ad2…, tarball sha256 3aee806b…; 120 versions, latest 1.5.3 2026-12-17T02:49:21Z; node >=18; deps @modelcontextprotocol/sdk ^1.26.0 (1.32.3), undici ^6.0.0, smol-toml ^1.3.4, yauzl ^3.2.1; no repository field in npm metadata; OKX maintainers incl. two @okg.com) **Stdio-only** MCP server (`new StdioServerTransport()` + `server.connect`, index.ts L163-164) → **0 listening sockets** (ss: baseline 19 + probe's own fake HTTP server); no HTTP/SSE transport, no `--transport`/`--port` flag, no cors code; the only `listen(` is a Windows named pipe for the okx-auth helper. Tools: **21** with `--modules market` (no credentials needed), **73 by default** (38 readOnlyHint, incl. write tools spot_place_order, swap_close_position, account_transfer), **110 with `--read-only --modules all` and zero write tools** (place_/cancel/amend/transfer/set_leverage/close_position all absent from tools/list). Credentials from env (OKX_API_KEY/OKX_SECRET_KEY/OKX_PASSPHRASE) or ~/.okx/config.toml; fake-creds call → GET /api/v5/account/balance with OK-ACCESS-KEY/SIGN/TIMESTAMP/PASSPHRASE, secret never echoed; no credentials → AuthenticationError \"okx-auth returned empty token.\" (hasAuth false). Outbound only to OKX_API_BASE_URL / site table (www/eea/us/tr.okx.com); fake local OKX API received GET /api/v5/market/ticker, UA okx-trade-mcp/1.5.3. Observations (not findings): tool errors returned as text JSON \"error\": true without isError (unknown tool too, not -32602); OKX_API_BASE_URL accepts plain http://; default modules still list write tools without credentials; audit log ~/.okx/logs/trade-YYYY-MM-DD.log on by default (30-day retention, --no-log off switch; params/results recorded, key names matching apiKey/secretKey/passphrase/password/secret redacted; FAKE creds absent); npm postinstall + 2h runtime check download okx-pilot and okx-auth from static.{jingyunyilian.com,okx.com,coinall.ltd} with sha256 from a checksum.json on the same CDN, HTTPS only, no downgrade redirect, skippable via OKX_PILOT_BINARY_PATH/OKX_AUTH_BIN; startup update check hits npm registry (24h cache, version only); no telemetry. No public repo found from the tarball → nothing reported."
   },
   {
    "server": "@profullstack/hqdesign",
