@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-30
+- New note: [NOTES/veyanet-mcp-http-all-interfaces-open-reads-documented-cors-rejects-origins-by-design.md](NOTES/veyanet-mcp-http-all-interfaces-open-reads-documented-cors-rejects-origins-by-design.md) (with [中文](NOTES/veyanet-mcp-http-all-interfaces-open-reads-documented-cors-rejects-origins-by-design.zh-CN.md)), evidence `findings/veyanet-mcp.transport.txt`.
+- Ledger: new row `@veyanet/mcp` (92/week, 75 tools, not a finding (by design)) — servers 1060 -> 1061, rows 1061 -> 1062, by_design 40 -> 41; transport surface 151 -> 152 (by_design 18 -> 19).
 - New note: [NOTES/zuwiki-mcp-http-opt-in-loopback-mandatory-bearer-token-no-host-origin-check-clean.md](NOTES/zuwiki-mcp-http-opt-in-loopback-mandatory-bearer-token-no-host-origin-check-clean.md) (with [中文](NOTES/zuwiki-mcp-http-opt-in-loopback-mandatory-bearer-token-no-host-origin-check-clean.zh-CN.md)), evidence `findings/zuwiki-mcp.transport.txt`.
 - Ledger: new row `@zuwiki/mcp` (1,074/week, 31 tools, clean (probed)) — servers 1059 -> 1060, rows 1060 -> 1061, clean 582 -> 583; transport surface 150 -> 151 (clean 85 -> 86).
 - New note: [NOTES/taiga-ui-mcp-http-opt-in-all-interfaces-stateless-no-auth-public-docs-by-design.md](NOTES/taiga-ui-mcp-http-opt-in-all-interfaces-stateless-no-auth-public-docs-by-design.md) (with [中文](NOTES/taiga-ui-mcp-http-opt-in-all-interfaces-stateless-no-auth-public-docs-by-design.zh-CN.md)), evidence `findings/taiga-ui-mcp.transport.txt`.

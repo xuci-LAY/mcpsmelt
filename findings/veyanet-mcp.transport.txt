@@ -1,0 +1,103 @@
+# @veyanet/mcp 1.3.1 — transport surface: `npx` starts a Streamable HTTP server on 0.0.0.0:8788 with no bearer by default (open reads, documented public connector), optional MCP_API_KEY bearer on /mcp and /mcp/session, CORS allowlist empty rejects browser Origins, no Host/Origin check; 75 tools (by design, probed)
+# Probed 2026-12-30 on VM linux x86_64, node v24.24.0, python 3.12, proxies unset.
+# Package installed from the registry tarball into /tmp/c334/app; run as: node /tmp/c334/app/node_modules/@veyanet/mcp/dist/cli.js (PORT=39472, no HOST, no MCP_API_KEY; second run with MCP_API_KEY=probe-secret-123)
+# Probes: tmp/c334/probe.py, tmp/c334/tl.py, tmp/c334/count.py; outputs: tmp/c334/probe_out.txt; server logs /tmp/c334/srv.err (run 1), srv2.err, srv3.err
+# Note: LAN addresses are written as <lan-ip> (host IP changes per shift).
+
+## Package / upstream (registry.npmjs.org, api.npmjs.org, api.github.com; 2026-12-30)
+name             @veyanet/mcp
+version          1.3.1 (dist-tags.latest)
+license          MIT
+downloads        92 last-week (2026-12-22..28, api.npmjs.org)
+versions         18; created 2026-09-10T07:00:42Z; modified 2026-12-08T17:22:18Z; 1.3.1 published 2026-12-08T17:22:17Z
+tarball          https://registry.npmjs.org/@veyanet/mcp/-/mcp-1.3.1.tgz
+                 82 files, dist.unpackedSize 2,876,411 B
+                 sha1 9f3db4c1015e23fdfb59a5d7d72c317e7493323a (== dist.shasum)
+bin              veya-mcp -> dist/cli.js (node >=20)
+maintainers      veyanet
+deps             @modelcontextprotocol/sdk ^1.30.0, express ^4.21.2, cors ^2.8.5, express-rate-limit ^7.5.1, zod ^3.24.2,
+                 ethers ^6.17.0, @veyanet/sdk 1.3.1, @noble/hashes 2.4.0, @noble/post-quantum 0.7.1, @solana/kit 5.5.1,
+                 @x402/core 2.28.0, @x402/svm 2.28.0, @xona-labs/xpay 0.2.38
+                 (installed closure resolved @modelcontextprotocol/sdk 1.32.3 into /tmp/c334/app/node_modules)
+repo             https://github.com/veyanet/veya-mcp (public, MIT, not archived, 0 open issues, 0 stars, pushed 2026-12-08T17:19:33Z)
+                 SECURITY.md present: "Do not open public GitHub issues for security vulnerabilities. Report privately to security@veyanet.tech."
+                 SECURITY.md "Supported versions" table lists 1.2.x and 1.1.x only (no 1.3.x row) — doc lag.
+description      "VEYA MCP - Streamable HTTP Model Context Protocol for Robinhood Chain. Default profile is Mainnet."
+
+## Source (src of 1.3.1 as published; installed copy /tmp/c334/app/node_modules/@veyanet/mcp)
+src/cli.ts (14 lines)
+  6-13     no --stdio flag -> startHttpServer(cfg); --stdio -> StdioServerTransport
+src/config.ts
+  69       port: Number(process.env.PORT || 8788)
+  70       host: process.env.HOST || "0.0.0.0"
+  71       publicMcpUrl: (process.env.PUBLIC_MCP_URL || "https://mcp.veyanet.tech/mcp")
+  98-101   corsOrigins: (process.env.CORS_ORIGIN || "").split(",").filter(Boolean)   // empty by default
+  111-114  mcpApiKey: process.env.MCP_API_KEY?.trim() || null   // null by default
+src/http.ts (243 lines)
+  34-36    app.set("trust proxy", 1); app.use(express.json({ limit: "1mb" }))
+  37-48    cors({ origin(origin, cb): no origin -> true; corsOrigins empty -> cb(null,false); in list -> true; else cb(null,false); credentials: true })
+  59-60    GET /health, /healthz (no auth) -> service, version, publicMcpUrl, network, contractAddress, writesEnabled:true, operatorRelayerWrites:false, sealed, paidCallGuard, settlement
+  62-66    GET /stats (no auth) -> tool-call counts
+  68-71    GET /assets/veya-logo{,-light}.png (no auth)
+  74-78    GET /mcp with Accept html -> renderMcpInfoHtml (registered BEFORE auth middleware -> public info page even when MCP_API_KEY is set)
+  81-101   handleMcp: per request new McpServer + new StreamableHTTPServerTransport({ sessionIdGenerator: undefined }) — no enableDnsRebindingProtection / allowedHosts / allowedOrigins; 120 req/min per IP limiter
+  102-114  requireOperatorKey: if (!cfg.mcpApiKey) next(); else extractBearer (auth.ts: /^Bearer\s+(.+)$/i), timingSafeEqual against MCP_API_KEY -> 401 {"error":"unauthorized"}
+  143      app.use("/mcp", mcpLimiter, requireOperatorKey, countToolCalls)   // prefix match: also covers /mcp/session
+  145-147  app.post/get/delete("/mcp", handleMcp)
+  149-203  optional stateful path POST /mcp/session: new session id randomUUID, Map sessions, cap 1000, idle 30 min; unknown sid -> 400 {"jsonrpc":"2.0","error":{"code":-32000,"message":"No valid MCP session"}}
+  211-213  GET / -> renderMcpRootHtml (landing HTML)
+  226-243  app.listen(cfg.port, cfg.host) ; log "listening on http://<host>:<port>"
+  No check of Host header or Origin header anywhere in the file.
+src/auth.ts        extractBearer: Authorization header, /^Bearer\s+(.+)$/i
+src/tools/fleet.ts
+  24-44    veya_run_consensus: scopedKey(apiKey) -> assertKeyRate -> readAccountForKey(cfg, key) -> runConsensus(cfg.validatorNodes, ...)
+  46-72    veya_sealed_execute: scopedKey(apiKey) -> assertKeyRate -> readAccountForKey(cfg, key) -> protectedExec(cfg.sealedNodeUrl, ...)
+  (fleet URLs default http://127.0.0.1:7701..7703 and http://127.0.0.1:7800; only reached after the product API account lookup)
+
+## README.md / docs (1.3.1)
+README L195  env table: HOST "Bind address" default "0.0.0.0"; PORT default 8788; CORS_ORIGIN "Comma-separated Origin allowlist" empty = reject credentialed browser Origin
+README L33   "Own-wallet writes: On-chain tools need a product API key (veya_dev_ / veya_live_) and your funded wallet."
+README L488-503 "Transport, Auth & Reliability": endpoints /, /health, POST /mcp, POST /mcp/session; "CORS_ORIGIN is an allowlist. Empty allowlist rejects credentialed browser Origin values. Server-to-server MCP clients (no Origin) are unaffected."; Auth Model: "Public tools: no key. Product tools: apiKey from the product site. Write tools: same apiKey plus your payerPrivateKey."
+docs/TRANSPORT.md §3  table: GET / none, GET /health none, POST /mcp "None (keys are tool args)", POST /mcp/session none; §9 CORS: no Origin allowed, empty allowlist rejects browser Origin.
+SECURITY.md  "Trust model (short)": "Public tools have no key. That is intentional. Chain writes must still fail without a product apiKey and a funded user payerPrivateKey."; "Fleet URLs default to loopback so a colocated process can reach validators. Those ports must not be on the public firewall."; in-scope list = write-gate bypass, host-signer misuse, key leakage, CORS exfiltration, chain-id mismatch, misleading docs, SSRF via caller URLs.
+
+## Probe run 1 — defaults (PORT=39472, no HOST, no MCP_API_KEY; HOME=/tmp/c334/home, cwd=/tmp/c334/w)
+cmd        node /tmp/c334/app/node_modules/@veyanet/mcp/dist/cli.js
+A  ss     0.0.0.0:39472  (all interfaces; HOST default 0.0.0.0, PORT default 8788)
+B  GET  /health -> 200 application/json {"status":"ok","service":"@veyanet/mcp","version":"1.3.1","publicMcpUrl":"https://mcp.veyanet.tech/mcp","network":"mainnet","contractAddress":"0x87dC582e…","writesEnabled":true,"operatorRelayerWrites":false,"sealed":"AES-256-GCM","paidCallGuard":{"enabled":false},"settlement":"Robinhood Chain mainnet"}
+C  POST /mcp initialize (no Authorization) -> 200 text/event-stream {"serverInfo":{"name":"@veyanet/mcp","version":"1.3.1"},"protocolVersion":"2025-06-18"}
+D  POST /mcp tools/list (no auth) -> 200 SSE, 47,190 bytes -> 75 tools:
+   veya_describe, veya_ping_chain, veya_hash_blake3, veya_verify_transaction, veya_api_health, veya_prove, veya_seal_decision, veya_pq_keygen,
+   veya_pq_sign, veya_pq_verify, veya_run_consensus, veya_sealed_execute, veya_set_tool_policy, veya_route_message, veya_route_secure_message,
+   veya_verify_secure_message, veya_store_memory, veya_read_memory, veya_invalidate_memory, veya_client_run_consensus, veya_pq_fingerprint,
+   veya_public_stats, veya_progress_stats, veya_public_list_agents, veya_public_get_agent, veya_public_list_certificates, veya_public_get_certificate,
+   veya_public_get_execution, veya_verify_commitment_onchain, veya_commitment_exists, veya_read_environment_onchain, veya_read_agent_onchain,
+   veya_guest_login, veya_account, veya_tier, veya_list_environments, veya_get_environment, veya_create_environment, veya_list_agents, veya_deploy_agent,
+   veya_list_api_memory, veya_list_executions, veya_run_protected_execution, veya_boundnet_invoke, veya_list_proofs, veya_anchor_proof,
+   veya_verify_proof_api, veya_writes_status, veya_store_commitment, veya_attest_execution, veya_register_environment, veya_register_pq_onchain,
+   veya_anchor_pq_attestation, veya_permissions_config, veya_permissions_account, veya_wallet_upgrade_confirm, veya_permissions_list,
+   veya_permission_get, veya_permission_request, veya_permission_confirm, veya_permission_spend, veya_permission_pause, veya_permission_resume,
+   veya_permission_revoke, veya_permission_confirm_revoke, veya_emergency_stop, veya_revoke_confirm_many, veya_tasks_config, veya_tasks_list,
+   veya_task_quote, veya_task_get, veya_task_approve, veya_task_run, veya_task_cancel, veya_activity_receipts
+E  tools/call veya_describe {} (no auth) -> 200 SSE result (service, settlement network/contract/explorer/rpc, productApi, sealed, writes text)
+F  tools/call veya_writes_status {} (no auth) -> 200 SSE {"userPaidWrites":true,"operatorRelayerWrites":false,"requires":{"apiKey":"veya_dev_ or veya_live_ from the product site","payerPrivateKey":"your wallet; ..."}, ...}
+G  POST /mcp initialize Origin: http://evil.example (no auth) -> 200 SSE, no Access-Control-Allow-* headers
+H  OPTIONS /mcp Origin: http://evil.example, ACRM: POST -> 200 Allow "GET,HEAD,POST,DELETE" (Express default, NOT a cors preflight), no Access-Control-Allow-* headers
+I  POST /mcp initialize Host: evil.example + Origin: http://evil.example -> 200 SSE  (no Host/Origin check)
+J  POST /mcp/session initialize (no auth) -> 200 SSE, mcp-session-id <uuid>; follow-up tools/list with sid -> 200 SSE -> 75 tools; unknown sid -> 400 {"code":-32000,"message":"No valid MCP session"}
+M  tools/call veya_run_consensus {apiKey:"veya_dev_fake_probe",...} -> 200 SSE isError:true {"error":"fetch failed"} in 0.3 s (readAccountForKey tries the product API before any validator call; api.veyanet.tech not reachable from the probe VM)
+N  GET /mcp Accept: text/html -> 200 html 5,999 bytes (setup page); O GET / -> 200 html 5,999 bytes
+
+## Probe run 2 — MCP_API_KEY=probe-secret-123
+P  POST /mcp initialize (no Authorization) -> 401 {"error":"unauthorized"}
+Q  POST /mcp initialize Bearer wrong -> 401 {"error":"unauthorized"}
+R  POST /mcp initialize Bearer probe-secret-123 -> 200 SSE {"serverInfo":{"name":"@veyanet/mcp","version":"1.3.1"}}
+S  POST /mcp/session initialize (no auth) -> 401 {"error":"unauthorized"}   (middleware is app.use("/mcp", ...) prefix match, so it covers /mcp/session)
+T  GET /mcp Accept: text/html (no auth) -> 200 html 5,999 bytes (info page route registered before auth middleware)
+U  OPTIONS /mcp Origin: http://evil.example (no auth) -> 401 {"error":"unauthorized"}
+
+## Verdict
+not a finding (by design): the default is a public, open-read Streamable HTTP MCP endpoint on 0.0.0.0:8788 with no bearer unless MCP_API_KEY is set — that is stated in README (HOST default 0.0.0.0, "Public tools: no key", POST /mcp "None (keys are tool args)") and in SECURITY.md ("Public tools have no key. That is intentional."). Writes and fleet tools require a product API key (and a user wallet) as tool arguments, and the account lookup runs before any validator/sealed-node call. CORS allowlist is empty by default so browser Origins get no ACAO header and the preflight fails. No Host/Origin validation, loopback fleet tools reachable only after product API lookup, and public info page on GET /mcp with Accept: text/html — observations only. Not in SECURITY.md's in-scope list; SECURITY.md forbids public issues anyway (private: security@veyanet.tech), and no report was sent.
+
+## Cleanup
+server terminated (both runs); ss back to 19 listeners (baseline)

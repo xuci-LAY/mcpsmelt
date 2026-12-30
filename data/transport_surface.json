@@ -1,9 +1,9 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 151,
+ "audited_servers": 152,
  "by_ledger_verdict": {
   "finding": 38,
-  "by_design": 18,
+  "by_design": 19,
   "clean": 86,
   "needs_credentials": 8,
   "timeout": 1
@@ -784,6 +784,20 @@
    "ledger_verdict": "by_design",
    "ledger_severity": null,
    "weekly_downloads": 394
+  },
+  {
+   "server": "@veyanet/mcp",
+   "ecosystem": "npm",
+   "version": "1.3.1",
+   "listen": "all interfaces: HOST default 0.0.0.0, PORT default 8788 (config.ts:69-71) unless HOST/PORT are set; --stdio flag switches to stdio (cli.ts:6-13)",
+   "auth": "none by default: MCP_API_KEY unset -> requireOperatorKey is a no-op (http.ts:102-114, 143), open reads via POST /mcp and /mcp/session; when MCP_API_KEY is set the same middleware demands Authorization: Bearer <MCP_API_KEY> on /mcp and /mcp/session (401 without it; timingSafeEqual). Write/fleet tools take a product apiKey (plus a user wallet) as tool arguments, checked against the product API before any validator call",
+   "host_origin_guard": "none: no Host or Origin header check anywhere (http.ts); StreamableHTTPServerTransport created without enableDnsRebindingProtection/allowedHosts/allowedOrigins; Host evil + Origin evil -> 200 initialize",
+   "cors": "cors middleware with empty default allowlist (CORS_ORIGIN unset) -> cb(null,false): no Access-Control-Allow-* headers for browser Origins; OPTIONS /mcp falls through to Express default 200 Allow 'GET,HEAD,POST,DELETE' (not a CORS preflight), no auth -> 401 when MCP_API_KEY is set",
+   "note": "not a finding (by design): VEYA Protocol MCP server for Robinhood Chain (npm; MIT; 18 versions since 2026-09-10, 1.3.1 published 2026-12-08; 82 files, 2,876,411 B unpacked, shasum 9f3db4c1…; bin veya-mcp -> dist/cli.js, node >=20; deps @modelcontextprotocol/sdk ^1.30.0, express ^4.21.2, cors ^2.8.5, express-rate-limit ^7.5.1, @veyanet/sdk 1.3.1, ethers ^6.17.0 …; repo veyanet/veya-mcp public, 0 open issues; SECURITY.md asks for private reports to security@veyanet.tech and still lists supported versions 1.2.x/1.1.x only). README (HOST default 0.0.0.0; POST /mcp auth 'None (keys are tool args)'; 'Public tools: no key'), docs/TRANSPORT.md §3/§9 and SECURITY.md ('Public tools have no key. That is intentional.') describe the open-read public connector. Probe tmp/c334/probe_out.txt: ss 0.0.0.0:39472; GET /health 200; POST /mcp initialize (no auth) 200 SSE serverInfo @veyanet/mcp 1.3.1, protocol 2025-06-18; tools/list 200 SSE 47,190 bytes -> 75 tools; tools/call veya_describe / veya_writes_status 200 SSE; Origin evil -> 200 no ACAO header; OPTIONS foreign Origin -> 200 Allow, no CORS headers; Host+Origin evil -> 200; POST /mcp/session initialize 200 + UUID, follow-up tools/list 200 -> 75 tools, unknown sid 400 -32000; veya_run_consensus with fake apiKey -> isError 'fetch failed' in 0.3 s (product API lookup precedes validator contact; api.veyanet.tech unreachable from probe VM); with MCP_API_KEY set: no auth 401, wrong Bearer 401, correct Bearer 200, /mcp/session no auth 401, GET /mcp Accept text/html 200 info page without auth. Observations: no Host/Origin check; GET /mcp html info page public even with MCP_API_KEY; /stats and two PNG assets public; in-memory stateful sessions; paid mode (VEYA_PAID_CALLS=1) not tested. Not in SECURITY.md in-scope list; no report sent.",
+   "evidence": "findings/veyanet-mcp.transport.txt",
+   "ledger_verdict": "by_design",
+   "ledger_severity": null,
+   "weekly_downloads": 92
   },
   {
    "server": "@playwright/mcp",
