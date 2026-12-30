@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1065,
-  "servers": 1064,
+  "total_rows": 1066,
+  "servers": 1065,
   "counts": {
-   "clean": 586,
+   "clean": 587,
    "findings": 58,
    "findings_medium": 25,
    "findings_low": 33,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 51016521,
-  "weekly_downloads_median": 2787,
+  "weekly_downloads_sum_of_listed_rows": 51016541,
+  "weekly_downloads_median": 2785.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10669,6 +10669,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*0.1.7: QEMU VM manager (CLI, TUI, stdio MCP) whose `hqvm serve` runs one HTTP process — JSON API `/api/v1`, PWA, noVNC websocket bridge and a stateless Streamable HTTP MCP endpoint on `/mcp` (npm; MIT; 9 versions since 2026-12-15, 0.1.7 published 2026-12-27; 54 files, 362,824 B unpacked, shasum 57115a8e…; bin hqvm → dist/cli.js, node >=20; deps hono ^4.6.14, @hono/node-server ^1.13.7, @modelcontextprotocol/sdk ^1.12.0, ws ^8.18.0, zod ^3.24.1, @novnc/novnc 1.7.0 …; repo profullstack/hqvm public, MIT, 2 stars, 0 open issues; no SECURITY.md). Default bind 127.0.0.1:7780 (HQVM_HOST); -H 0.0.0.0 prints a God-Mode/TLS warning; key = HQVM_KEY or ~/.config/hqvm/key (0600, hqvm_ + 24 random bytes), compared with timingSafeEqual. Probed 127.0.0.1:39780: every /api/v1 route (incl. /rpc and /vms/:name/:action) and POST /mcp → 401 for missing/lowercase/wrong/prefixed/empty key; key accepted as Bearer or ?key=; /api/* and /mcp send ACAO * (by design for the hosted PWA) and no Origin/Host check exists — Origin evil + key → 200, Host evil + key → 200; keyless reads are only /api/health and /api/auth/status (owner name); OPTIONS /api/v1 and /mcp → 204 ACAO * without auth; /api/auth/coinpay/start only for loopback Host (evil → 400); /callback needs a live state; VNC WS upgrade needs key or a 60 s single-use ticket (else 401; key then 409 no VM); /mcp POST-only (GET/PUT/DELETE 405), 406 without dual Accept, 415 text/plain, tools/list 36 tools; no path traversal; unknown GET → index.html 200; 0.1.7 reports VERSION 0.1.6. Probe tmp/c337/probe_out.txt. clean (probed) — see `findings/hqvm.transport.txt`*"
+  },
+  {
+   "server": "@kerneldreams/mcp",
+   "ecosystem": "npm",
+   "weekly_downloads": 20,
+   "tools": 9,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*0.1.0 (`nr-mcp`): machine side of KernelDreams' agent stack — tools read/ls/find/grep/write/edit/apply_patch/exec/process over MCP Streamable HTTP on POST /mcp (JSON replies), host-agent SSE on GET /agent + POST /agent/<session>, optional header-less connector at POST /c/<secret>/mcp (npm; MIT; 2 versions, 0.1.0 published 2026-11-17; 25 files, 67,154 B unpacked, shasum 6e3858bd…; bin nr-mcp → dist/cli.js; deps @kerneldreams/chat-store, @kerneldreams/host-agent, @kerneldreams/tools 0.1.0; repo KernelDreams/kd public, MIT, 0 stars, 0 open issues; no SECURITY.md). Default bind 127.0.0.1:7890 ($listen); config ~/.config/nr-mcp/config.md mode 0600 with a randomBytes(32) base64url token; token read only from Authorization: Bearer, timingSafeEqual. Probed 127.0.0.1:39810: /health 200 keyless (host/platform/arch/version/tool names); /mcp initialize 401 for no/wrong/lowercase/doubled bearer, Basic, ?token=; 200 JSON + UUID session with Bearer; tools/list 9 tools; roots guard blocks abs/../symlink/write/exec-workdir/apply_patch escapes (isError); Origin evil / Host evil + Bearer → 200 (no Origin/Host check), no CORS headers, OPTIONS /mcp 401 no auth / 405 with auth; GET/PUT /mcp 405, bad JSON 400 -32700; /agent 401 no auth, 200 SSE hello with auth, /agent/<sid> ping 200, bad op not_supported, unknown sid 404; /c/<wrong>/mcp 404, /c/<correct>/mcp 200 without bearer, encoded/trailing/traversal 404; DELETE /mcp 200 auth only. Probe tmp/c338/probe_out.txt, tmp/c338/probe2_out.txt. clean (probed) — see `findings/kerneldreams-mcp.transport.txt`*"
   }
  ]
 }

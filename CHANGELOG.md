@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-30
+- New note: [NOTES/kerneldreams-mcp-nr-mcp-loopback-default-mandatory-bearer-roots-guard-no-origin-check-clean.md](NOTES/kerneldreams-mcp-nr-mcp-loopback-default-mandatory-bearer-roots-guard-no-origin-check-clean.md) (with [中文](NOTES/kerneldreams-mcp-nr-mcp-loopback-default-mandatory-bearer-roots-guard-no-origin-check-clean.zh-CN.md)), evidence `findings/kerneldreams-mcp.transport.txt`.
+- Ledger: new row `@kerneldreams/mcp` (20/week, 9 tools, clean (probed)) — servers 1064 -> 1065, rows 1065 -> 1066, clean 586 -> 587; transport surface 155 -> 156 (clean 89 -> 90).
 - New note: [NOTES/hqvm-http-api-mcp-loopback-mandatory-god-mode-key-cors-wildcard-no-origin-check-clean.md](NOTES/hqvm-http-api-mcp-loopback-mandatory-god-mode-key-cors-wildcard-no-origin-check-clean.md) (with [中文](NOTES/hqvm-http-api-mcp-loopback-mandatory-god-mode-key-cors-wildcard-no-origin-check-clean.zh-CN.md)), evidence `findings/hqvm.transport.txt`.
 - Ledger: new row `@profullstack/hqvm` (291/week, 36 tools, clean (probed)) — servers 1063 -> 1064, rows 1064 -> 1065, clean 585 -> 586; transport surface 154 -> 155 (clean 88 -> 89).
 - New note: [NOTES/snapstack-server-loopback-only-host-guard-extension-origin-cors-mcp-origin-unchecked-clean.md](NOTES/snapstack-server-loopback-only-host-guard-extension-origin-cors-mcp-origin-unchecked-clean.md) (with [中文](NOTES/snapstack-server-loopback-only-host-guard-extension-origin-cors-mcp-origin-unchecked-clean.zh-CN.md)), evidence `findings/snapstack-server.transport.txt`.
