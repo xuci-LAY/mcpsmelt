@@ -1,0 +1,43 @@
+givewell-donate 1.1.0 (npm givewell-donate; bins givewell-donate, givewell-donate-mcp -> mcp/server.js) -- stdio probe, 2026-12-31, node v24.24.0
+Package: 21 files, 78656 B unpacked; shasum 68b67874b9d2cb65bd6ffccf12d64346e73ff981; tarball sha256 c1a93606a65789be2c92afbf64781288112e362ca9757ab057af7b0f810c0dd2
+  versions: 1.0.0 (2026-08-16T01:39:25Z), 1.1.0 (2026-08-16T02:06:01Z); MIT; maintainer ajfrai
+  repository: git+https://github.com/ajfrai/givewell-donate.git -> public, not archived, has_issues true, no SECURITY.md, advisories []
+  deps: @modelcontextprotocol/sdk ^1.30.0, viem ^2.55.16 (installed 2.58.16), bitcoinjs-lib ^6.1.6, ecpair ^2.1.0, @bitcoinerlab/secp256k1 ^1.2.0
+  weekly downloads (api.npmjs.org 2026-12-23..29): 20 (0/2/2/7/3/3/3)
+
+Files: mcp/server.js 11733 B (304 lines); lib/eth.js 4360 B (108); lib/usdc.js 9912 B (266); lib/btc.js 4579 B (126); api/*.js 11 files; README 6784; AGENTS 7592; package.json 1121; server.json 1039; .well-known/agent-donation.json 3930; llms.txt 2047
+Install: npm install in tmp/c365/proj (viem 2.58.16, @modelcontextprotocol/sdk 1.32.x)
+
+Static:
+  mcp/server.js: Server + StdioServerTransport only; KEY = process.env.GIVEWELL_DONOR_KEY read at load; requireKey() fixed guidance error
+  tools (5): get_donation_address (no key), prepare_donation (no key; ETH local parseEther / USDC viem prepareUsdcDonation), broadcast_signed_donation (no key; relayEth then relayUsdcTx on WRONG_DEST), check_donation_balance (key), donate_to_givewell (key; parseEther/parseUnits, sends real mainnet tx)
+  constants: GIVEWELL_BTC_ADDRESS 3Jrros5wN2DR8pL8XoWbtRtYL6yjKRFR9y; GIVEWELL_ETH_ADDRESS 0x4647c3B4C5BA4EfA6D8197331de00c26Ce36E8E6; GIVEWELL_USDC_ADDRESS 0xDCE1fb0b1a897E7E2A0433894C07ef6780f54831
+  lib/eth.js relaySignedTx: parseTransaction -> to must equal GIVEWELL_ETH_ADDRESS (WRONG_DEST), value > 0 (ZERO_VALUE), then sendRawTransaction
+  lib/usdc.js relayUsdcTx: native transfer to USDC address or decoded transfer(address,uint256) to USDC address with amount > 0
+  lib/btc.js: MEMPOOL_API https://mempool.space/api (UTXO, fee, broadcast); only library/api handlers, not MCP tools
+  grep mcp+lib: listen( 0, createServer 0, express 0, hono 0, telemetry/analytics/sentry/posthog 0
+  api/*.js: Vercel serverless handlers for hosted deployment (api, pay, donate, eth-donate, usdc-donate, relay, eth-relay, wallets, eth-wallets, usdc-wallets, stats); README says /api/pay unauthenticated by design; not started by MCP binary
+
+Dynamic (no GIVEWELL_DONOR_KEY; tmp/c365/probe_stdio.py -> tmp/c365/probe_out.txt):
+  initialize -> protocol 2025-06-18, capabilities {tools:{}}, serverInfo givewell-donate 1.0.0 (package is 1.1.0)
+  tools/list -> 5 tools
+  get_donation_address BTC -> 3Jrros...FR9y; ETH -> 0x4647...E8E6; USDC -> 0xDCE1...4831 (+ chains ethereum documented / base undocumented)
+  get_donation_address DOGE -> isError true "Error: unsupported asset "DOGE""
+  prepare_donation ETH {from 0x...0001, amount 0.1} -> unsigned {chainId:1, to:GIVEWELL_ETH_ADDRESS, value:"100000000000000000", data:"0x", gas:"21000", type:"eip1559", donating:"0.1 ETH"} ; 0 network calls
+  prepare_donation BTC -> isError true "Error: prepare_donation supports ETH and USDC; got "BTC""
+  broadcast_signed_donation 0xdeadbeef -> isError true "Error: not a valid transaction: ... viem@2.58.16"; no broadcast
+  check_donation_balance (no key) -> isError true "Error: No donor wallet configured. ..."
+  donate_to_givewell (no key) -> isError true same message
+  no_such_tool -> isError true "Error: unknown tool "no_such_tool""
+  prepare_donation USDC {from 0x...0001, amount 1} -> unsigned ERC-20 transfer(0xDCE1...4831, 1000000) {chainId:1, to:0xA0b86991c6218b36c1d19d4a2e9eb0ce3606eb48, value:"0", nonce:0, gas:"63078", maxFeePerGas:"295036937", maxPriorityFeePerGas:"11"}
+  ss -ltnpH during probe (tmp/c365/ss_during.txt): 19 lines = baseline 19; server.js owns 0 sockets
+  outbound spy (tmp/c361/netspy.cjs, tmp/c365/netspy.log): 4 fetch total, all https ethereum.reth.rs/rpc (viem default RPC): eth_getTransactionCount, eth_getBlockByNumber, eth_maxPriorityFeePerGas, eth_estimateGas; triggered only by prepare_donation USDC
+
+Observations:
+  - serverInfo.version 1.0.0 while package version is 1.1.0 (cosmetic)
+  - prepare_donation USDC and check_donation_balance use viem default public RPC (ethereum.reth.rs at probe time): third-party endpoint sees queried from address and amounts
+  - package ships Vercel api/*.js handlers; README states /api/pay is unauthenticated by design; not started by the MCP binary, not audited live
+  - caret dep ranges, no lockfile in tarball
+
+Verdict: clean (probed). Stdio-only donation server: 5 tools, key from env, hardcoded destinations, unknown tool isError true, 0 listening sockets, outbound only public chain RPCs, no telemetry.
+Not in transport_surface.py (no socket).

@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1090,
-  "servers": 1089,
+  "total_rows": 1091,
+  "servers": 1090,
   "counts": {
-   "clean": 604,
+   "clean": 605,
    "findings": 64,
    "findings_medium": 28,
    "findings_low": 36,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 51050477,
-  "weekly_downloads_median": 2725.5,
+  "weekly_downloads_sum_of_listed_rows": 51050497,
+  "weekly_downloads_median": 2722,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10899,6 +10899,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*1.0.1 (`neurogym-mcp-bridge` → bin/neurogym-mcp-bridge.js): Claude Desktop stdio bridge for hosted NeuroGym MCP (Streamable HTTP) (npm; MIT; 5 files, 21,680 B unpacked, shasum f4f7e174…, tarball sha256 d61f7cbf…; 2 versions, `latest` 1.0.1 2026-06-28T18:37:03Z; maintainers codewithabdulrahman, neurogym; repository myneurogym/neurogym dir packages/mcp-claude-bridge → GitHub API 404; dep @modelcontextprotocol/sdk pinned 1.29.0; api.npmjs.org 2026-12-23..29 = 25/week). Static (bin + src/bridge.mjs + src/upload-hydrate.mjs): client only; login POST /mcp/auth/login {email,password} → access_token header (+ optional Authorization: Bearer API_KEY), refresh timer, session recovery; StdioServerTransport + StreamableHTTPClientTransport; no listen/createServer/telemetry; upload_attachment/upload_resources hydrate local file paths → base64Content (≤ 25 MB). Dynamic (node v24.24.0, fake Streamable HTTP server on 127.0.0.1): no creds → exit 1; wrong password → 401 → exit 1 with message only; initialize (2025-06-18, neurogym-fake 9.9.9), tools/list, tools/call get_me → text, unknown tool → JSON-RPC -32602 pass-through; every POST /mcp carries access_token, no Origin; GET /mcp SSE stream opened by SDK; hydration txt/png → base64Content + filename + mimeType with path keys removed, missing file → local isError true and nothing sent; **0 listening sockets** (ss 20 = 19 baseline + our 1 fake server); outbound spy 10 fetch to 127.0.0.1 only (2 login, 8 /mcp). Observations: plaintext password POSTed (https required in prod); hydrate reads any user-supplied absolute path as designed; repo 404. Clean, nothing reported. Probe tmp/c364/probe_out.txt. Not in transport_surface.py (no socket). clean (probed) — see `findings/myneurogym-mcp-claude-bridge.stdio.txt`*"
+  },
+  {
+   "server": "givewell-donate",
+   "ecosystem": "npm",
+   "weekly_downloads": 20,
+   "tools": 5,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*1.1.0 (`givewell-donate` / `givewell-donate-mcp` → mcp/server.js): stdio-only donation MCP server for GiveWell in BTC/ETH/USDC (npm; MIT; 21 files, 78,656 B unpacked, shasum 68b67874…, tarball sha256 c1a93606…; 2 versions, `latest` 1.1.0 2026-08-16T02:06:01Z; maintainer ajfrai; repo ajfrai/givewell-donate public, has_issues true, no SECURITY.md; deps @modelcontextprotocol/sdk ^1.30.0, viem ^2.55.16, bitcoinjs-lib ^6.1.6, ecpair ^2.1.0, @bitcoinerlab/secp256k1 ^1.2.0; api.npmjs.org 2026-12-23..29 = 20/week). Static (mcp/server.js 304 lines + lib/{eth,usdc,btc}.js): Server + StdioServerTransport only; 0 hits for listen(/createServer/express/hono/telemetry; GIVEWELL_DONOR_KEY read from env, destination addresses are module constants, no parameter can redirect; broadcast_signed_donation validates destination before relaying; outbound only viem default public RPC and mempool.space/api (lib only). Dynamic (node v24.24.0, no GIVEWELL_DONOR_KEY): initialize (2025-06-18, serverInfo givewell-donate 1.0.0), tools/list → **5 tools**; get_donation_address BTC/ETH/USDC → three addresses; DOGE → isError true; prepare_donation ETH → unsigned tx with 0 network calls; prepare_donation BTC → isError true; broadcast_signed_donation 0xdeadbeef → isError true, no broadcast; check_donation_balance & donate_to_givewell without key → isError true fixed guidance; unknown tool → isError true; prepare_donation USDC → unsigned ERC-20 transfer object, 4 read-only fetch to ethereum.reth.rs/rpc. **0 listening sockets** (ss 19 = 19 baseline); outbound spy 4 fetch all ethereum.reth.rs/rpc. Observations: serverInfo version 1.0.0 vs package 1.1.0; default public RPC sees queried address/amount; package also ships api/*.js Vercel handlers (hosted /api/pay documented unauthenticated by design, not started by MCP binary). Clean, nothing reported. Probe tmp/c365/probe_out.txt. Not in transport_surface.py (no socket). clean (probed) — see `findings/givewell-donate.stdio.txt`*"
   },
   {
    "server": "@profullstack/hqdesign",
