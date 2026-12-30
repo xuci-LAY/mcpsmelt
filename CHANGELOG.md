@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-31
+- New note: [NOTES/figura-mcp-stdio-71-tools-channel-0-sockets-clean.md](NOTES/figura-mcp-stdio-71-tools-channel-0-sockets-clean.md) (with [中文](NOTES/figura-mcp-stdio-71-tools-channel-0-sockets-clean.zh-CN.md)), evidence `findings/figura-mcp.stdio.txt`.
+- Ledger: new row `figura-mcp` (838/week, 71 tools, clean (probed)) — servers 1098 -> 1099, rows 1099 -> 1100, clean 611 -> 612; transport surface unchanged at 168 (stdio-only, no socket).
 - New note: [NOTES/okx-ai-okx-trade-mcp-stdio-73-tools-default-110-all-read-only-hides-writes-0-sockets-clean.md](NOTES/okx-ai-okx-trade-mcp-stdio-73-tools-default-110-all-read-only-hides-writes-0-sockets-clean.md) (with [中文](NOTES/okx-ai-okx-trade-mcp-stdio-73-tools-default-110-all-read-only-hides-writes-0-sockets-clean.zh-CN.md)), evidence `findings/okx-ai-okx-trade-mcp.stdio.txt`.
 - Ledger: new row `@okx_ai/okx-trade-mcp` (1747/week, 73 tools, clean (probed)) — servers 1097 -> 1098, rows 1098 -> 1099, clean 610 -> 611; transport surface unchanged at 168 (stdio-only, no socket).
 - New note: [NOTES/burtthecoder-mcp-shodan-opt-in-httpstream-loopback-origin-policy-no-auth-documented-by-design.md](NOTES/burtthecoder-mcp-shodan-opt-in-httpstream-loopback-origin-policy-no-auth-documented-by-design.md) (with [中文](NOTES/burtthecoder-mcp-shodan-opt-in-httpstream-loopback-origin-policy-no-auth-documented-by-design.zh-CN.md)), evidence `findings/burtthecoder-mcp-shodan.transport.txt`.

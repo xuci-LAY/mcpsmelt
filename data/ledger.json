@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1099,
-  "servers": 1098,
+  "total_rows": 1100,
+  "servers": 1099,
   "counts": {
-   "clean": 611,
+   "clean": 612,
    "findings": 65,
    "findings_medium": 28,
    "findings_low": 37,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 51056737,
-  "weekly_downloads_median": 2612,
+  "weekly_downloads_sum_of_listed_rows": 51057575,
+  "weekly_downloads_median": 2607.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10989,6 +10989,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*1.5.3 (bin `okx-trade-mcp` → dist/index.js; MIT; 8 files, 1,732,529 B unpacked incl. 1.1 MB source map with sourcesContent; shasum 9c8f9ad2…, tarball sha256 3aee806b…; 120 versions, latest 1.5.3 2026-12-17T02:49:21Z; node >=18; deps @modelcontextprotocol/sdk ^1.26.0 (1.32.3), undici ^6.0.0, smol-toml ^1.3.4, yauzl ^3.2.1; no repository field in npm metadata; OKX maintainers incl. two @okg.com) **Stdio-only** MCP server (`new StdioServerTransport()` + `server.connect`, index.ts L163-164) → **0 listening sockets** (ss: baseline 19 + probe's own fake HTTP server); no HTTP/SSE transport, no `--transport`/`--port` flag, no cors code; the only `listen(` is a Windows named pipe for the okx-auth helper. Tools: **21** with `--modules market` (no credentials needed), **73 by default** (38 readOnlyHint, incl. write tools spot_place_order, swap_close_position, account_transfer), **110 with `--read-only --modules all` and zero write tools** (place_/cancel/amend/transfer/set_leverage/close_position all absent from tools/list). Credentials from env (OKX_API_KEY/OKX_SECRET_KEY/OKX_PASSPHRASE) or ~/.okx/config.toml; fake-creds call → GET /api/v5/account/balance with OK-ACCESS-KEY/SIGN/TIMESTAMP/PASSPHRASE, secret never echoed; no credentials → AuthenticationError \"okx-auth returned empty token.\" (hasAuth false). Outbound only to OKX_API_BASE_URL / site table (www/eea/us/tr.okx.com); fake local OKX API received GET /api/v5/market/ticker, UA okx-trade-mcp/1.5.3. Observations (not findings): tool errors returned as text JSON \"error\": true without isError (unknown tool too, not -32602); OKX_API_BASE_URL accepts plain http://; default modules still list write tools without credentials; audit log ~/.okx/logs/trade-YYYY-MM-DD.log on by default (30-day retention, --no-log off switch; params/results recorded, key names matching apiKey/secretKey/passphrase/password/secret redacted; FAKE creds absent); npm postinstall + 2h runtime check download okx-pilot and okx-auth from static.{jingyunyilian.com,okx.com,coinall.ltd} with sha256 from a checksum.json on the same CDN, HTTPS only, no downgrade redirect, skippable via OKX_PILOT_BINARY_PATH/OKX_AUTH_BIN; startup update check hits npm registry (24h cache, version only); no telemetry. No public repo found from the tarball → nothing reported."
+  },
+  {
+   "server": "figura-mcp",
+   "ecosystem": "npm",
+   "weekly_downloads": 838,
+   "tools": 71,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*0.37.0 (bin `figura-mcp` → dist/index.js; MIT; 3 files, single 301,750 B minified bundle; shasum e87998dc…, tarball sha256 9334a74a…; 42 versions, latest 0.37.0 2026-12-28T12:20:11Z; node >=20; deps @modelcontextprotocol/sdk ^1.29.0 (1.32.3), axios ^1.7.9, package-manager-detector ^1.8.0, zod ^3.25.0; no repository field, homepage figura.so; maintainer adamazad) **Stdio-only** MCP server (single `StdioServerTransport` import; no http.createServer/express/cors/SSE/Streamable HTTP/`.listen(`/0.0.0.0/127.0.0.1 in the bundle) → **0 listening sockets** (ss: 0 node listeners across all runs). Initialize: serverInfo {name:figura, version:0.37.0, title:Figura, websiteUrl:https://figura.so}, protocol 2025-06-18, capabilities {experimental:{claude/channel:{}}, tools:{listChanged:true}}; **71 tools** (figura_whoami, figura_create_fig, figura_generate_fig, figura_revise_fig, figura_save_inspiration, figura_desk_*, figura_release_* …). No token → figura_whoami returns isError true \"No Figura token. Run `figura link` in this repo (or `figura login`, or set FIGURA_TOKEN).\"; fake token FIGURA_TOKEN=fig_FAKE123 + FIGURA_API_URL=http://127.0.0.1:<fake> → startup GET /v1/skills/fig/latest, whoami GET /v1/whoami, list_figs GET /v1/figs?limit=2, create_fig POST /v1/figs, all with Authorization: Bearer and X-Figura-Source: mcp, UA axios/1.23.0; result echoes binding {source:env} plus notice from server header x-figura-latest-mcp. Token from FIGURA_TOKEN or .figura/config.json (project then ~/.figura/config.json); non-GET calls refused when the credential source is global and the project is unlinked unless FIGURA_ALLOW_GLOBAL=1; update advice only from server headers x-figura-min-mcp/x-figura-latest-mcp (no npm registry call); channel mode (experimental claude/channel) watches via fetch to the same API. Observations (not findings): --help/--version silently ignored (rc 0); FIGURA_API_URL accepts plain http://; server-controlled x-figura-latest-mcp header rendered into tool output text; startup runs `ps -A -o pid= -o ppid= -o command=` to inspect the parent chain for channel hosts (FIGURA_CHANNEL=0/1 override); experimental claude/channel advertised even outside Claude Code; nothing written to isolated HOME; no telemetry. Clean, no repository field → nothing reported."
   },
   {
    "server": "@profullstack/hqdesign",

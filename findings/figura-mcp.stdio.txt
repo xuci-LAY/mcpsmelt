@@ -1,0 +1,34 @@
+figura-mcp 0.37.0 (npm figura-mcp; bin figura-mcp -> dist/index.js) -- stdio probe, 2026-12-31, node v24.24.0
+Package: 3 files, 311,562 B unpacked (dist/index.js 301,750 B minified single-file bundle, package.json 1,084 B, README.md 8,728 B)
+  shasum e87998dc55e779946cd7cd9b9f4a0b1df3b36522; tarball sha256 9334a74aebee08d2f03d2a17c6d53a769fc6dddda6faedd5d9267aa63fcf2c6b
+  latest 0.37.0 2026-12-28T12:20:11.826Z; created 2026-06-20T10:37:14.845Z; 42 versions; MIT; type module; engines node >=20
+  deps: @modelcontextprotocol/sdk ^1.29.0 (installed 1.32.3), axios ^1.7.9 (installed axios/1.23.0), package-manager-detector ^1.8.0, zod ^3.25.0
+  repository: absent from npm metadata and package.json; homepage https://figura.so; maintainers: adamazad <adam@adamazad.com>
+  devDependencies: @panofm/figura-core workspace:* (breaks `npm install` inside the unpacked tarball dir: EUNSUPPORTEDPROTOCOL; stripped in tmp/c374/proj/package for the probe; does not affect installing figura-mcp as a dependency)
+  weekly downloads (api.npmjs.org 2026-12-23..29): 838 (39/59/230/81/48/318/63)
+Static (dist/index.js, 301,211 chars, 35 lines):
+  imports: node:child_process execFileSync + execFile, node:fs, axios, @modelcontextprotocol/sdk/server/stdio.js StdioServerTransport (1 occurrence)
+  no http.createServer, no express, no cors, no SSE, no StreamableHTTP, no .listen(, no 0.0.0.0, no 127.0.0.1
+  env vars referenced: FIGURA_TOKEN, FIGURA_API_URL, FIGURA_DESK_TOKEN, FIGURA_ALLOW_GLOBAL, FIGURA_CHANNEL, FIGURA_NO_UPDATE_NOTIFIER, NO_UPDATE_NOTIFIER, CI, CLAUDE_PLUGIN_ROOT, CLAUDE_CODE_REMOTE
+  Le(): FIGURA_TOKEN -> project .figura/config.json -> ~/.figura/config.json; apiUrl = FIGURA_API_URL or config apiUrl or https://api.figura.so; trailing slashes stripped; no scheme check
+  he(): every request: Accept: application/json, Authorization: Bearer <token>, X-Figura-Source: mcp
+  Si()/_t(): non-GET refused when credential source == "global" and FIGURA_ALLOW_GLOBAL != "1"
+  Oi(): FIGURA_CHANNEL=0 -> off, =1 -> on, else execFileSync("ps", ["-A","-o","pid=","-o","ppid=","-o","command="], timeout 2000) walks up to 8 ancestors
+  capabilities: experimental {"claude/channel": {}} always in server capabilities; channel helper Tn created only when Oi() true, uses fetch against the API; vs(e)/watch(e) called when a fig is touched
+  update advice: only from response headers x-figura-min-mcp / x-figura-latest-mcp (30 min TTL cache ~/.figura/update-check-mcp.json; install command via package-manager-detector); no registry.npmjs.org string in bundle
+  instructions: long Figura "sort by what happens next" text + usage notes
+Dynamic (tmp/c374/probe.py -> probe_out.json; isolated HOME tmp/c374/home; fake Figura API http://127.0.0.1:<ephemeral>):
+  --version -> stdout '', stderr '', rc 0; --help -> same (flags ignored, server starts on stdio, EOF -> rc 0)
+  no token, empty HOME: serverInfo {"name":"figura","version":"0.37.0","title":"Figura","websiteUrl":"https://figura.so","icons":[{"src":"https://figura.so/icon.png",...}]}, protocol 2025-06-18, capabilities {"experimental":{"claude/channel":{}},"tools":{"listChanged":true}}
+    tools/list: 71 tools: figura_whoami, figura_set_brand, figura_brand_schema, figura_create_fig, figura_import_fig, figura_compose_fig, figura_upload_asset, figura_generate_fig, figura_fig_scaffold, figura_fig_devices, figura_revise_fig, figura_list_revisions, figura_merge_figs, figura_split_fig, figura_set_access, figura_decide_fig, figura_decisions, figura_update_decision, figura_record_verdict, figura_publish_fig, figura_list_figs, figura_get_fig, figura_comment, figura_open_asks, figura_working, figura_request_feedback, figura_list_sources, figura_sync_source, figura_add_signal, figura_mine_screens, figura_list_screens, figura_update_fig, figura_delete_fig, figura_publish_plan, figura_link_project, figura_project_people, figura_get_plan, figura_save_inspiration, figura_recall_inspiration, figura_list_inspirations, figura_get_inspiration, figura_archive_inspiration, figura_desk_list, figura_desk_save, figura_desk_import, figura_desk_delete, figura_desk_gmail_link, figura_release_listing_get, figura_release_listing_set, figura_release_listing_autofill, figura_release_screenshot_add, figura_release_screenshot_remove, figura_release_screenshot_order, figura_release_app_store_apps, figura_release_link_app, figura_release_policy_get, figura_release_policy_set, figura_release_list, figura_release_get, figura_release_start, figura_release_add_fix, figura_release_retry, figura_release_update, figura_release_draft_notes, figura_release_request_approval, figura_release_approve, figura_release_reject, figura_release_submit, figura_release_withdraw, figura_release_release, figura_release_cancel (71 total)
+    figura_whoami {} -> isError true, text: No Figura token. Run `figura link` in this repo (or `figura login`, or set FIGURA_TOKEN).
+    ss -ltnpH: 0 node listeners; exit rc 0 on stdin close; stderr empty
+  fake token FIGURA_TOKEN=fig_FAKE123, FIGURA_API_URL=http://127.0.0.1:<fake>, fake responses with header x-figura-latest-mcp: 0.99.0:
+    outbound: GET /v1/skills/fig/latest (Bearer fig_FAKE123, X-Figura-Source mcp, UA axios/1.23.0), GET /v1/whoami, GET /v1/figs?limit=2, POST /v1/figs (Content-Type application/json)
+    POST /v1/figs body: {"html":"<h1>x</h1>","title":"probe","toolchain":{"channel":"mcp","mcpVersion":"0.37.0","skill":{"version":null,"hash":null,"status":"absent","drift":"absent"}}}
+    figura_whoami result text: fake JSON + "binding":{"source":"env","configPath":null} + "notice":"figura-mcp 0.37.0 -> 0.99.0 available. Ask the user to update: Update with your package manager's global install, e.g. npm i -g figura-mcp@latest"
+    ss: 0 node listeners; rc 0; stderr empty
+  FIGURA_CHANNEL=1 + FIGURA_NO_UPDATE_NOTIFIER=1: same initialize capabilities, 71 tools; in 3 s only GET /v1/skills/fig/latest; no server notifications; 0 node listeners; rc 0; stderr empty
+  HOME files after all runs: none
+
+Verdict: clean (probed). Stdio-only Figura SaaS MCP server: 71 tools, Bearer token from env or ~/.figura/config.json, outbound only to the configured Figura API base URL, 0 listening sockets, no telemetry, nothing written to HOME. Not in transport_surface.py (no socket). No repository field -> nothing reported.
