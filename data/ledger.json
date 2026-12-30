@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1077,
-  "servers": 1076,
+  "total_rows": 1078,
+  "servers": 1077,
   "counts": {
-   "clean": 594,
+   "clean": 595,
    "findings": 61,
    "findings_medium": 27,
    "findings_low": 34,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 51028367,
-  "weekly_downloads_median": 2762,
+  "weekly_downloads_sum_of_listed_rows": 51028496,
+  "weekly_downloads_median": 2760.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10769,6 +10769,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*0.26.0 (`rolino-mcp`): Rolino's local MCP adapter — `StdioServerTransport` only (bin.js → startStdioServer), 170 tools (posts, approvals, blog, IG inbox, SEO, media); hosted Streamable HTTP is Rolino's cloud at `https://getrolino.com`, not this package (npm; MIT; 33 versions since 2026-08-06, 0.26.0 published 2026-12-29T02:27:43Z; 18 files, 2,807,647 B unpacked, shasum bebef45d…; bin rolino-mcp → dist/bin.js; node ^22.23.4 || ^24.22.1 || >=26.12.1; deps @modelcontextprotocol/server 2.4.0, @rolino/sdk & contracts & local-auth 0.26.0, @hono/node-server 2.1.11, zod ^4.6.7; declared repo deifos/rolino → GitHub 404 / private, no public tracker or SECURITY.md; no install/postinstall). Static: `.listen(`/`createServer`/`http.createServer`/`express`/hono import/`StreamableHTTPServerTransport` 0 in dist; `@hono/node-server` only as text inside embedded package.json metadata (never imported); `StdioServerTransport` 1. @rolino/local-auth: token store `$ROLINO_CONFIG_DIR` or `${XDG_CONFIG_HOME:-~/.config}/rolino/oauth-tokens.json` written 0600, refresh `POST {issuer}/oauth2/token` (client rolino-cli, resource {host}/api/v1), no listener or callback server. Dynamic (node v24.24.0, fresh HOME/XDG, no ROLINO_TOKEN): initialize → serverInfo rolino 0.26.0, protocol 2025-06-18, caps resources+tools, instructions ~700 chars; notifications/tools/list_changed after init; tools/list → 170 tools; `tools/call no_such_tool` → JSON-RPC error -32602 `Tool no_such_tool not found`; `whoami` → isError true AUTH_REQUIRED; resources/list → ui://rolino/… MCP-App HTML cards (postMessage origin checks + CSP); server pid owns 0 listening sockets, VM-wide 19 → 19; stderr empty. Observations: unused @hono/node-server dep; repo 404 to public → nothing reported. Probed tmp/c350/probe_out.txt, tmp/c350/probe2_out.txt. Not in transport_surface.py (no socket). clean (probed) — see `findings/rolino-mcp.stdio.txt`*"
+  },
+  {
+   "server": "hoshin-kanri-mcp",
+   "ecosystem": "npm",
+   "weekly_downloads": 129,
+   "tools": 44,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*4.10.0 (`hoshin-kanri-mcp` → index-local.js): Hoshin Kanri X-Matrix MCP server, LOCAL JSON mode — `serveStdio` only, 44 tools, 9 prompts, data in `HOSHIN_DATA_DIR` or `~/hoshin-data`; the production Streamable HTTP transport (`index-streamable-http.js`, port 3101 behind nginx) is in the repo but not in the package (npm; MIT; 4 versions since 2026-07-07, 4.10.0 published 2026-11-20T09:03:01Z; 28 files, 427,015 B unpacked, shasum 9871e286…; node >=20; deps @modelcontextprotocol/server ^2.4.0, @resvg/resvg-js 2.6.2; repo wellknownmcp/hoshin-kanri public, 0 stars, MIT, pushed 2026-12-21, issues on, SECURITY.md security@hoshin.app; no install/postinstall). Static: `.listen(`/`createServer`/`express`/`node:http`/`node:net`/`child_process`/local `fetch(` 0; `serveStdio` 1; lib/origin.js, lib/safe-endpoint.js, lib/listen-limits.js ship but are not imported by index-local.js (shared with the repo-only HTTP file); `npm start` fails in the installed package because that file is not published. Dynamic (node v24.24.0, fresh HOME): initialize → serverInfo hoshin-kanri-local 4.10.0, protocol 2025-06-18, caps tools+resources+prompts; tools/list → 44 tools; prompts/list → 9; resources/list → hoshin://agenda + ui://hoshin/matrix; `tools/call no_such_tool` → isError true `Unknown tool: no_such_tool`; whoami → local mode; list_matrices → 0; server pid owns 0 listening sockets, VM-wide 19 → 19. Repo HTTP source review only (not installed): Origin allowlist + mandatory Bearer + 256 KB body + session caps, no Host check, `app.listen(PORT)` all interfaces behind nginx. Nothing reported. Probed tmp/c351/probe_out.txt. Not in transport_surface.py (no socket). clean (probed) — see `findings/hoshin-kanri-mcp.stdio.txt`*"
   },
   {
    "server": "@profullstack/hqdesign",

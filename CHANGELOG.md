@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-30
+- New note: [NOTES/hoshin-kanri-mcp-local-stdio-44-tools-json-files-http-transport-repo-only-clean.md](NOTES/hoshin-kanri-mcp-local-stdio-44-tools-json-files-http-transport-repo-only-clean.md) (with [中文](NOTES/hoshin-kanri-mcp-local-stdio-44-tools-json-files-http-transport-repo-only-clean.zh-CN.md)), evidence `findings/hoshin-kanri-mcp.stdio.txt`.
+- Ledger: new row `hoshin-kanri-mcp` (129/week, 44 tools, clean (probed)) — servers 1076 -> 1077, rows 1077 -> 1078, clean 594 -> 595; transport surface unchanged at 163 (stdio-only, no socket).
 - New note: [NOTES/rolino-mcp-stdio-170-tools-hosted-http-elsewhere-clean.md](NOTES/rolino-mcp-stdio-170-tools-hosted-http-elsewhere-clean.md) (with [中文](NOTES/rolino-mcp-stdio-170-tools-hosted-http-elsewhere-clean.zh-CN.md)), evidence `findings/rolino-mcp.stdio.txt`.
 - Ledger: new row `@rolino/mcp` (637/week, 170 tools, clean (probed)) — servers 1075 -> 1076, rows 1076 -> 1077, clean 593 -> 594; transport surface unchanged at 163 (stdio-only, no socket).
 - New note: [NOTES/hqdesign-loopback-bearer-key-mcp-wildcard-cors-preauth-options-clean.md](NOTES/hqdesign-loopback-bearer-key-mcp-wildcard-cors-preauth-options-clean.md) (with [中文](NOTES/hqdesign-loopback-bearer-key-mcp-wildcard-cors-preauth-options-clean.zh-CN.md)), evidence `findings/hqdesign.transport.txt`.

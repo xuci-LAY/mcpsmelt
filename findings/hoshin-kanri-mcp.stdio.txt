@@ -1,0 +1,48 @@
+hoshin-kanri-mcp 4.10.0 (bin hoshin-kanri-mcp) -- Hoshin Kanri X-Matrix MCP server, LOCAL JSON mode: STDIO only (serveStdio), 44 tools, 9 prompts; no inbound socket. The production Streamable HTTP transport (index-streamable-http.js) is NOT in the npm package. clean (probed)
+Probed 2026-12-30 on vm linux x86_64, node v24.24.0, python 3.12, proxies unset. Local mode: no account, no token; data written as plain JSON files to HOSHIN_DATA_DIR or ~/hoshin-data.
+
+== npm metadata (tmp/c351_npm.json)
+registry.npmjs.org/hoshin-kanri-mcp latest = 4.10.0 (dist-tags also stage 3.0.0), published 2026-11-20T09:03:01.343Z (created 2026-07-07T21:03:50Z; 4 versions); license MIT; maintainer well-known-mcp <opensource@wellknownmcp.org>; mcpName io.github.wellknownmcp/hoshin-kanri
+repository git+https://github.com/wellknownmcp/hoshin-kanri.git, directory mcp-server -> GitHub API /repos/wellknownmcp/hoshin-kanri = 200, public, MIT, 0 stars, created 2026-07-30, pushed 2026-12-21, has_issues true, archived false; SECURITY.md present (security@hoshin.app, in scope: both transports, lib/, hosted endpoint https://hoshin.app/mcp, share pages; asks no load/DoS tests)
+bin {hoshin-kanri-mcp: index-local.js}; type module; engines node >=20
+scripts: start "node index-streamable-http.js", start:local "node index-local.js", dev "node --watch index-streamable-http.js" -- index-streamable-http.js is not in the published "files" list (README says so: "not part of the npm package") -> `npm start` from the installed package fails, `start:local` and the bin work
+deps: @modelcontextprotocol/server ^2.4.0, @resvg/resvg-js 2.6.2 (prebuilt PNG renderer, lazily imported on first PNG export); devDeps: @modelcontextprotocol/client 2.4.0, @modelcontextprotocol/node ^2.1.2, dotenv, express ^4.22.3 (not installed by npm consumers)
+files: 28 entries, unpackedSize 427,015 B, shasum 9871e2862d236404ec8082bfdf179dfe1b260ccc
+downloads: 129/week (tmp/c329/scan.json, api.npmjs.org last-week)
+npm install hoshin-kanri-mcp@4.10.0 into /tmp/c351/app (registry.npmjs.org) -> 7 packages, 26 MB
+
+== package layout (28 files, 427,015 B unpacked)
+index-local.js 45,910 B (all handlers); lib/ 23 modules: json-store.js 51,025 B, remote-tools.js 46,911 B, tool-definitions.js 63,694 B, prompt-definitions.js 23,890 B, xmatrix-svg.js 17,973 B, completeness.js 20,000 B, strategic-context.js 22,900 B, roadmap-app-view.js 30,859 B, agenda.js 13,846 B, matrix-view.js 13,533 B, kpi-board.js 13,028 B, org-handlers.js, external-view.js, element-sheets.js, cascade.js, agenda-resource.js, help.js, png.js, kpi-period.js, origin.js, safe-endpoint.js, listen-limits.js, session-room.js, version.js; README.md 6,983 B; package.json; LICENSE
+
+== static grep (index-local.js + lib/*.js)
+.listen( 0 | createServer 0 | http.createServer 0 | express 0 | hono 0 | StreamableHTTP|SSEServerTransport 0 | node:http 0 | node:net 0 | node:dgram 0 | child_process 0 | fetch( 0 in index-local.js and in every lib module index-local.js imports (remote-tools.js only defines callAPI helpers that take an injected apiFor; no call at import time)
+stdio: `import { serveStdio } from '@modelcontextprotocol/server/stdio'`; `new Server(...)`
+lib/origin.js (allowedOrigins / originAllowed: default allowlist hoshin.app, www.hoshin.app, claude.ai, claude.com + loopback origins; no Origin header passes), lib/safe-endpoint.js (assertSafeEndpoint: /api/ ids must match ^[A-Za-z0-9_-]+$), lib/listen-limits.js (createListenLimits: per-principal and total SSE stream caps) are shipped but NOT imported by index-local.js -- they belong to the repo-only Streamable HTTP transport (mcp-server/index-streamable-http.js, 51,997 B, not in the tarball)
+png.js: @resvg/resvg-js loaded lazily; renders capped (MAX_WIDTH 2400, MAX_PIXELS 12,000,000, MAX_PAGES 12)
+
+== repo-only HTTP transport, source review only (tmp/c351/repo/index-streamable-http.js; NOT installed, not run)
+- PORT = process.env.MCP_PORT || 3101; app.listen(PORT) with no host argument (all interfaces; README: production sits on port 3101 behind nginx)
+- global middleware: Origin header absent, allowlisted (MCP_ALLOWED_ORIGINS / default hoshin.app, claude.ai, claude.com) or loopback host -> else 403; Access-Control-Allow-Origin echoes the Origin (or * when absent), Vary: Origin, OPTIONS -> 200; no Host-header check
+- Bearer required on POST/GET/DELETE /mcp via authenticate(): missing token -> 401 + WWW-Authenticate resource_metadata/scope mcp:read mcp:write; token validated by POST {API_BASE}/api/auth/validate-token, forwarded unchanged downstream; no key material held in the transport
+- express.json limit 256 KB; JSON-RPC batch > 20 -> 400; per-principal session caps (50), per-org 200, total 2000; idle sweep 30 min, SSE streams 12 h then re-validate; GET /health and GET /mcp/info unauthenticated (info only)
+- verdict for the npm artifact stays clean (stdio); this HTTP file is not part of hoshin-kanri-mcp@4.10.0 and was not executed
+
+== dynamic probe: stdio handshake, tools/list, prompts/list, resources/list, unknown tool, list_matrices (tmp/c351/probe.py, tmp/c351/probe_out.txt; node 24.24.0, fresh HOME, HOSHIN_DATA_DIR unset -> ~/hoshin-data)
+initialize -> serverInfo {"name":"hoshin-kanri-local","version":"4.10.0"}, protocolVersion 2025-06-18, capabilities [tools, resources, prompts]
+tools/list -> 44 tools: add_idea, update_idea, list_matrices, list_objectives, get_matrix_summary, update_element_status, search_ideas, get_matrix_completeness, get_matrix_data, share_matrix, list_matrix_shares, revoke_matrix_share, get_management_architecture, diagnose_theme_deployment, suggest_meeting_for_topic, get_agenda, schedule_review, record_review, create_matrix, upsert_element, get_cascade, get_kpi_board, set_matrix_parent, set_correlation, show_matrix, get_review, upsert_cadence, upsert_initiative_sheet, set_strategic_context, set_kpi_definition, get_excellence_roadmap, assess_roadmap_item, show_roadmap, show_site_comparison, get_roadmap_translation, translate_roadmap, list_members, archive_matrix, delete_matrix, delete_element, export_matrix_image, whoami, get_help, report_missing_capability
+prompts/list -> 9 prompts
+resources/list -> hoshin://agenda (application/json, subscribable), ui://hoshin/matrix (matrix-view MCP-App HTML), ...
+tools/call no_such_tool {} -> result isError: true, text {"error": "Unknown tool: no_such_tool"} (proper error signal; not -32602 JSON-RPC error)
+tools/call whoami {} -> result isError: false, text {"mode":"local","dataDir":"/tmp/c351/home/hoshin-data","connection":{"kind":"local","canWrite":true},"notes":["Local mode: the matrix is in JSON files on this machine and nothing is sent anywhere. Rights and plans do not apply."],"matrices":[]}
+tools/call list_matrices {} -> {"count": 0, "matrices": []}
+tools/call report_missing_capability (source, index-local.js L1051-1054): localCapabilityReport(args) only -- nothing is sent over the network
+files created by the server on start: ~/hoshin-data/{config.json, cadences.json, ideas.json, themes.json, matrices/} (plain 0644 JSON, contains no credentials)
+
+== listening surface (tmp/c351/probe_out.txt)
+server pid owns 0 lines of `ss -ltnpH | grep pid=<pid>` while idle and after all calls; VM-wide listeners 19 at self-check -> 19 after
+stdout carries only JSON-RPC (stdio MCP); banner goes to stderr; process exits cleanly on SIGTERM
+
+== verdict
+clean (probed). hoshin-kanri-mcp@4.10.0 is a stdio-only server over local JSON files: no HTTP listener, no CORS/Host/Origin surface, no outbound fetch from the local entrypoint, no child processes; 44 tools and 9 prompts answer; unknown tool returns isError:true; whoami/list_matrices work with the default data dir.
+Observations, not findings: (1) package ships lib/origin.js, lib/safe-endpoint.js, lib/listen-limits.js that index-local.js never imports (shared with the repository's non-published HTTP transport); (2) package.json scripts start/dev point at index-streamable-http.js, which is not in the published files list -- `npm start` fails in the installed package while the bin and start:local work (README documents the HTTP transport is not shipped); (3) the repo-only HTTP transport (index-streamable-http.js) defaults to all interfaces on port 3101 behind nginx; its source has Origin allowlist + mandatory Bearer + body/session caps but no Host-header check; (4) repo has SECURITY.md (security@hoshin.app) and issues enabled; no finding found, so nothing was reported; (5) repo 0 stars, 4 npm versions since 2026-07-07.
+Not exercised: PNG export through @resvg/resvg-js; write tools (create_matrix, upsert_element...); the hosted endpoint https://hoshin.app/mcp (out of scope for a local check, and SECURITY.md asks not to run load tests); the repo-only HTTP transport (not installed).
