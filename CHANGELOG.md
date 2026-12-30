@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-30
+- New note: [NOTES/pascal-app-mcp-http-loopback-tokenless-origin-equals-host-dns-rebinding-fixed-on-main.md](NOTES/pascal-app-mcp-http-loopback-tokenless-origin-equals-host-dns-rebinding-fixed-on-main.md) (with [中文](NOTES/pascal-app-mcp-http-loopback-tokenless-origin-equals-host-dns-rebinding-fixed-on-main.zh-CN.md)), evidence `findings/pascal-app-mcp.transport.txt`.
+- Ledger: new row `@pascal-app/mcp` (1,540/week, 89 tools, finding (low)) — servers 1057 -> 1058, rows 1058 -> 1059, findings 57 -> 58 (low 32 -> 33); transport surface 148 -> 149 (finding 37 -> 38).
 - New note: [NOTES/likec4-mcp-http-all-interfaces-any-origin-no-auth-optional-guards-by-design.md](NOTES/likec4-mcp-http-all-interfaces-any-origin-no-auth-optional-guards-by-design.md) (with [中文](NOTES/likec4-mcp-http-all-interfaces-any-origin-no-auth-optional-guards-by-design.zh-CN.md)), evidence `findings/likec4-mcp.transport.txt`.
 - Ledger: new row `@likec4/mcp` (1,963/week, 22 tools, not a finding (by design)) — servers 1056 -> 1057, rows 1057 -> 1058, by_design 38 -> 39; transport surface 147 -> 148 (by_design 16 -> 17).
 - New note: [NOTES/passionfroot-postgres-mcp-http-opt-in-loopback-host-origin-allowlist-mandatory-token-wildcard-refused.md](NOTES/passionfroot-postgres-mcp-http-opt-in-loopback-host-origin-allowlist-mandatory-token-wildcard-refused.md) (with [中文](NOTES/passionfroot-postgres-mcp-http-opt-in-loopback-host-origin-allowlist-mandatory-token-wildcard-refused.zh-CN.md)), evidence `findings/passionfroot-postgres-mcp.transport.txt`.

@@ -1,0 +1,111 @@
+@pascal-app/mcp 1.1.6 — transport surface evidence
+=====================================================
+Probed 2026-12-30 (vm linux x86_64, node v24.24.0, proxies unset, HOME=/tmp/c331/home, cwd /tmp/c331/ws).
+Package: npm @pascal-app/mcp 1.1.6 (MIT; 24 versions, first 2026-05-10T00:41:37Z, 1.1.6 published 2026-11-17T19:01:34Z;
+tarball 924,579 B sha1 68a76b98d667c4a0bc3507ea3805ba55d26ab443, 298 files; maintainers aymericr, wass08;
+published by @pascal-app org; 1,540 downloads in the week 2026-12-21..12-27, npm downloads API, queried 2026-12-29).
+bin: pascal-mcp -> dist/bin/pascal-mcp.js
+deps: @modelcontextprotocol/node ^2.1.2 (resolved 2.1.3), @modelcontextprotocol/server ^2.4.0, @hono/node-server ^2.1.6,
+      @pascal-app/lingo ^0.5.0, @pascal-app/geometry-script ^1.1.6, zod >=4.6.7 <4.7; peer @pascal-app/core ^1.1.6
+repo: pascalorg/editor (directory packages/mcp), 27,087 stars, 63 open issues, MIT, default branch main,
+      last push 2026-12-29T22:01:12Z; SECURITY.md present (private-only: PVR or security@pascal.app).
+Downloads figure: tmp/c329/scan.json (npm downloads API batch, 2026-12-29).
+
+Static
+------
+dist/transports/http.js (1.1.6):
+  L4  DEFAULT_HOST = '127.0.0.1'
+  L28 host = options.host ?? DEFAULT_HOST
+  L29 authToken = options.authToken ?? process.env.PASCAL_MCP_HTTP_TOKEN
+  L30-32 if (!(isLoopbackHost(host) || authToken)) throw ... 'HTTP transport on a non-loopback host requires PASCAL_MCP_HTTP_TOKEN or authToken'
+  L75-80 new NodeStreamableHTTPServerTransport({ sessionIdGenerator: () => randomUUID(), onsessioninitialized })   // no host/origin options
+  L111 httpServer.listen(port, host)
+  L137-177 createHttpGuard(req,res):
+        L138 origin = req.headers.origin
+        L139-142 if (origin && !isOriginAllowed(origin, req.headers.host, allowedOrigins)) -> 403 {"error":"origin_not_allowed"}
+        L143 applyCors(); L144-147 OPTIONS -> 204
+        L153-159 if (options.authToken) { bearer ?? x-pascal-mcp-token; timingSafeEqual else 401 }
+        L160-175 rate limit 120/min per req.socket.remoteAddress on /mcp
+        (no Host header check anywhere)
+  L189-201 isOriginAllowed(origin, requestHost, allowedOrigins):
+        if (isLoopbackHost(parsed.hostname)) return true
+        if (requestHost && normalized === normalizeOrigin(`http://${requestHost}`)) return true
+        if (requestHost && normalized === normalizeOrigin(`https://${requestHost}`)) return true
+        return allowedOrigins.has(normalized)
+  L242-245 isLoopbackHost: localhost, *.localhost, 127.0.0.1, ::1
+  L233-241 normalizeOrigin: `${protocol}//${host}` lowercased
+  (Origin === Host is admitted, so a rebinding origin whose name is also the Host passes.)
+dist/bin/pascal-mcp.js:
+  L20-25 flags: --stdio (default), --http, --port (3917), --host (127.0.0.1), --auth-token, --cors-origin (repeatable), --scene
+  L72-75 connectHttp(createServer, portNum, { host: values.host, authToken: values['auth-token'], allowedOrigins: values['cors-origin'] })
+          --cors-origin defaults to [] (not undefined), so the `?? envAllowedOrigins()` fallback on PASCAL_MCP_HTTP_ORIGINS cannot be reached from the CLI (static).
+  L76-83 /health route exists only when PASCAL_INSTANCE_ID is set (else 404)
+SDK @modelcontextprotocol/node 2.1.3 (installed) exports hostHeaderValidation / localhostHostValidation / originValidation middleware; the package imports none of them.
+
+Upstream state
+--------------
+Pascal PR #1482 "[Security] Security hardening for Pascal Editor" (merged 2026-12-26T22:59:32Z, commit 7579cbf36d) lists:
+  | MCP | Medium | A web page could reach a tokenless local HTTP server through DNS rebinding | Without a token, only requests addressed to a loopback name are answered |
+main packages/mcp/src/transports/http.ts L184-190 now begins createHttpGuard with
+  if (!(options.authToken || isHostAllowed(req.headers.host, allowedOrigins))) -> 403 {"error":"host_not_allowed"}
+and adds isHostAllowed (loopback Host or Host matching an allowed origin).
+npm latest is still 1.1.6 (registry dist-tags latest=1.1.6, modified 2026-11-17); main packages/mcp/package.json version is also 1.1.6.
+=> the published 1.1.6 predates the fix; no npm release carries it yet.
+Repo search (search/issues): "DNS rebinding" -> #1413 (closed, self-hosted editor Host spoof, not MCP), #1482; no separate MCP issue.
+
+Dynamic (tmp/c331/probe.py -> tmp/c331/probe_out.txt; tmp/c331/probe2.py -> tmp/c331/probe2_out.txt; logs /tmp/c331/{a,b,d,e}.{out,err})
+------------------------------------------------------------------------------------------------------------------------
+A  node dist/bin/pascal-mcp.js --http --port 39451
+   listen              : ss -> LISTEN 127.0.0.1:39451 ; stderr "[pascal-mcp] HTTP server listening on 127.0.0.1:39451"
+   /health             : 404 {"error":"not_found"}   (no PASCAL_INSTANCE_ID)
+   POST /mcp initialize, no Origin, Host 127.0.0.1:39451         -> 200 text/event-stream, mcp-session-id header present, serverInfo pascal-mcp-server (see F)
+   POST /mcp initialize, Origin http://evil.example, Host 127.0.0.1:39451 -> 403 {"error":"origin_not_allowed"}   (plain cross-site blocked)
+   OPTIONS /mcp, Origin http://evil.example                      -> 403 {"error":"origin_not_allowed"}, no Access-Control-Allow-Origin
+   POST /mcp initialize, Origin http://evil.example:39451, Host evil.example:39451 -> **200** SSE + session id   (rebinding shape)
+   POST /mcp initialize, no Origin, Host evil.example:39451      -> **200** SSE + session id   (Host never checked)
+   POST /mcp initialize, Origin http://localhost:3000            -> 200 (any loopback origin admitted)
+B  node dist/bin/pascal-mcp.js --http --port 39452, all requests with Origin http://evil.example:39452 + Host evil.example:39452
+   POST /mcp initialize                                          -> 200, session 8689c52b-2bcd-41aa-a13d-adb0520643bc
+   notifications/initialized
+   POST /mcp tools/list                                          -> 200, **89 tools**:
+     get_scene, validate_design, place_design, measure_stair, fit_stair, find_by_type, list_levels, get_node, get_level_summary,
+     get_walls, get_zones, duplicate_level, set_ground_level, verify_scene, set_checkpoint, design_brief, add_wall, set_wall_type,
+     add_fence, add_corner_window, merge_windows, add_level, create_stair, create_roof, move_roofs_to_roof_level, place_items,
+     delete_node, move_node, duplicate_node, create_room, furnish_room, paint, place_in_room, get_site, place_building,
+     search_assets, view_assets, search_materials, cut_floor_opening, remove_floor_opening, set_floor_foundation,
+     set_room_floor_construction, rebase_floor_reference, create_mezzanine, move_zone, duplicate_zone, rotate_zone,
+     lock_outside_faces, set_zone_intent, divide_zone, merge_zones, delete_zone, create_unit, set_unit_members, list_units,
+     run_batch, list_collections, edit_collection, add_column, add_object, author_scene, get_source, measure, view_scene,
+     create_story_shell, add_door, add_window, apply_patch, clear_scene, set_zone, undo, redo, export_json, export_glb,
+     check_collisions, list_templates, create_from_template, create_house_from_brief, create_project, get_project_status,
+     save_scene, load_scene, list_scenes, delete_scene, rename_scene, generate_variants, photo_to_scene,
+     analyze_floorplan_image, analyze_room_photo
+   POST /mcp tools/call get_scene (same forged Origin/Host, no credential) -> 200 SSE, default site node JSON returned
+C  node dist/bin/pascal-mcp.js --http --host 0.0.0.0 --port 39453 (no token)
+   -> exit code 1, Error: HTTP transport on a non-loopback host requires PASCAL_MCP_HTTP_TOKEN or authToken
+D  node dist/bin/pascal-mcp.js --http --host 0.0.0.0 --port 39454 --auth-token sekret-token-123
+   listen 0.0.0.0:39454
+   POST /mcp initialize no token           -> 401 {"error":"unauthorized"}
+   POST /mcp initialize Bearer wrong       -> 401
+   POST /mcp initialize Bearer correct     -> 200 + session
+   POST /mcp initialize X-Pascal-MCP-Token -> 200
+   GET /health no token                    -> 401
+E  node dist/bin/pascal-mcp.js --http --port 39455 --cors-origin https://ok.example
+   POST /mcp initialize Origin https://ok.example -> 200, Access-Control-Allow-Origin: https://ok.example
+   POST /mcp initialize Origin http://evil.example, Host evil.example:39455 -> 403 (Origin has no port, != Host) — with the port
+   included (Origin http://evil.example:39455 + Host evil.example:39455, shape A) the same server answers 200.
+   POST /mcp initialize no Origin -> 200
+F  node dist/bin/pascal-mcp.js (stdio default)
+   initialize -> serverInfo {name: pascal-mcp-server, version: 1.1.6}, protocolVersion 2025-06-18; no listener on 3917
+   (tools/list on stdio did not return within the 2 s read window before the process was stopped; HTTP run above lists the 89 tools)
+After A/B/D/E: SIGTERM -> ss back to baseline 19 ports.
+
+Not exercised: a real browser DNS-rebinding run, any mutating tool call over HTTP (delete_node / clear_scene / export_glb / save_scene),
+the stdio connector @pascal-app/cli, Windows/macOS, Node 22.x, the hosted editor.pascal.app.
+
+Reporting
+---------
+SECURITY.md: "Please do not open a public issue, pull request, or discussion for a security problem. Report it privately through
+either channel: GitHub private vulnerability reporting (preferred) or email security@pascal.app".
+Published 1.1.6 is affected; upstream already fixed it on main (PR #1482). Draft heads-up email: tmp/c331_pascal_mail_draft.txt (not sent:
+project mailbox refresh token invalid). PVR form cannot be submitted through the API.

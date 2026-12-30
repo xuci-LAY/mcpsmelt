@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 148,
+ "audited_servers": 149,
  "by_ledger_verdict": {
-  "finding": 37,
+  "finding": 38,
   "by_design": 17,
   "clean": 85,
   "needs_credentials": 8,
@@ -411,6 +411,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 1598
+  },
+  {
+   "server": "@pascal-app/mcp",
+   "ecosystem": "npm",
+   "version": "1.1.6",
+   "listen": "stdio by default (no listener); opt-in --http binds 127.0.0.1:3917 (default --host 127.0.0.1); non-loopback host without PASCAL_MCP_HTTP_TOKEN/authToken exits 1",
+   "auth": "none on loopback by default; with --auth-token: bearer or x-pascal-mcp-token on every route (401), 0.0.0.0:39454 verified",
+   "host_origin_guard": "no Host validation; Origin guard rejects foreign Origin (403 origin_not_allowed) but admits any Origin equal to http(s)://<request Host> -> DNS rebinding shape (Origin http://evil.example:39451 + Host evil.example:39451) -> 200, 89 tools, get_scene returns data; NodeStreamableHTTPServerTransport created without SDK 2.1.3 hostHeaderValidation",
+   "cors": "ACAO echoed for allowed origins (loopback any port, Host-matching, or --cors-origin list); no ACAO for refused origins; preflight 204 from guard for allowed origin",
+   "note": "finding (low) for published 1.1.6: Pascal 3D editor MCP server (npm; MIT; 24 versions since 2026-05-10, 1.1.6 published 2026-11-17; 298 files, tarball 924,579 B shasum 68a76b98…; bin pascal-mcp -> dist/bin/pascal-mcp.js; repo pascalorg/editor packages/mcp 27,087 stars, 63 open issues, SECURITY.md private-only). Probe tmp/c331/probe_out.txt, probe2_out.txt: stdio default no listener; --http --port 39451 -> ss 127.0.0.1:39451, /health 404 without PASCAL_INSTANCE_ID; foreign Origin with Host 127.0.0.1 -> 403; Origin http://evil.example:39451 + Host evil.example:39451 -> 200 SSE + session; tools/list 200, 89 tools incl. get_scene, export_glb, delete_node, clear_scene, apply_patch; tools/call get_scene 200 with default site JSON, no credential; no Origin + Host evil.example -> 200; --host 0.0.0.0 without token rc 1; with --auth-token 0.0.0.0:39454 -> 401 no/wrong token and /health, 200 right bearer or x-pascal-mcp-token; --cors-origin https://ok.example -> ok Origin 200 echoed, foreign 403, no Origin 200. Upstream main fixed the rebinding gap in PR pascalorg/editor#1482 (merged 2026-12-26, commit 7579cbf36d): isHostAllowed(Host) -> 403 host_not_allowed without a token; npm latest and main package.json still 1.1.6, release pending. Observations: --cors-origin default [] shadows PASCAL_MCP_HTTP_ORIGINS; any http://localhost:<port> origin trusted. Private disclosure only (SECURITY.md: PVR or security@pascal.app); draft email not sent. Not exercised: real browser rebinding, mutating tool calls, @pascal-app/cli connector, Windows/macOS, Node 22.x.",
+   "evidence": "findings/pascal-app-mcp.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 1540
   },
   {
    "server": "@enterpret/zendesk-mcp-server",
