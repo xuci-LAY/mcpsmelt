@@ -1,0 +1,147 @@
+# snapstack-server 1.3.1 — transport surface: loopback-only daemon (hard-coded 127.0.0.1, port 4123), exact loopback Host allowlist on every route, Origin must be absent or chrome-extension:/moz-extension: on the capture routes (evil / null -> 403, no CORS headers), /mcp guarded by Host only via the MCP SDK (Origin unchecked; JSON preflight blocks browsers); clean (probed)
+# Probed 2026-12-30 on VM linux x86_64, node v24.24.0, python 3.12, proxies unset.
+# Installed from the registry tarball into /tmp/c336/app (npm install snapstack-server@1.3.1 --ignore-scripts); run as: SNAPSTACK_PORT=39620 SNAPSTACK_DIR=/tmp/c336/stack HOME=/tmp/c336/home node /tmp/c336/app/node_modules/snapstack-server/snapstack.js run
+# Probe: tmp/c336/probe.py (port 39620), output tmp/c336/probe_out.txt; server log tmp/c336/srv.err
+
+## Package / upstream (registry.npmjs.org, api.npmjs.org, api.github.com; 2026-12-30)
+name             snapstack-server
+version          1.3.1 (dist-tags.latest)
+license          MIT
+downloads        116 last-week (2026-12-22..28, api.npmjs.org)
+versions         12; created 2026-06-08T19:26:14Z; modified 2026-12-13T10:19:06Z; 1.3.1 published 2026-12-13T10:19:06Z
+                 (1.0.0, 1.0.1, 1.0.2, 1.0.3, 1.1.0, 1.1.1, 1.2.0, 1.2.1, 1.2.2, 1.2.3, 1.3.0, 1.3.1)
+tarball          22 files, dist.unpackedSize 123,184 B
+                 shasum 5670c88b83464251e17a249777a4ea73f756820d
+bin              snapstack -> snapstack.js (node >=18, type module)
+maintainers      bgaze (single maintainer)
+deps             @modelcontextprotocol/sdk ^1.29.0 (resolved 1.32.3), zod ^4.4.3, @jsquash/png ^3.1.1, @jsquash/jpeg ^1.6.0,
+                 @jsquash/webp ^1.5.0, @jsquash/resize ^2.1.1
+repo             https://github.com/bgaze/snapstack-server (public, MIT, 1 star, 0 open issues, created 2026-06-08T18:59:40Z,
+                 pushed 2026-12-13T10:30:48Z, default branch main)
+SECURITY.md      none in the repo (root listing: .github, .gitignore, LICENSE, README.md, assets, deploy, eslint.config.js,
+                 glama.json, lib, package-lock.json, package.json, server.json, snapstack.js, test; .github only has workflows)
+
+## Defaults (lib/config.js)
+listen host      127.0.0.1 (hard-coded, no env/option overrides it)   config.js:37; comment :26 "Host is always 127.0.0.1 — this tool never listens on a public interface."
+listen port      4123 (SNAPSTACK_PORT overrides the port only)        config.js:6,36
+stack dir        ~/.snapstack (SNAPSTACK_DIR)                         config.js:5,33-35
+maxBodyBytes     20 * 1024 * 1024                                     config.js:39
+allowedHosts()   [`127.0.0.1:${port}`, `localhost:${port}`]           config.js:42-45
+auth             none on any route (no token, no auth module)
+capture policy   ~/.snapstack/config.json: format webp, quality 0.85, maxWidth 1568, maxSlices 50 (GET /config observed)
+
+## Source map (lib/)
+config.js:6                    DEFAULT_PORT = 4123
+config.js:26,36-39             doc comment; port from SNAPSTACK_PORT; host: '127.0.0.1'; maxBodyBytes 20 MB
+config.js:42-45                allowedHosts(): 127.0.0.1:<port>, localhost:<port>
+server.js:15-34                one http.createServer: pathname === '/mcp' -> handleMcpRequest; else handleCaptureRequest
+server.js:36                   server.listen(config.port, config.host)   -- loopback only
+server.js:37-40                startup log on http://127.0.0.1:<port>: stack dir, /push, /mcp
+mcp-routes.js:31-36            only POST, GET, DELETE; else 405 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Method not allowed"}}
+mcp-routes.js:38-49            fresh McpServer + new StreamableHTTPServerTransport({ sessionIdGenerator: undefined,
+                               enableDnsRebindingProtection: true, allowedHosts: allowedHosts() })  -- NO allowedOrigins
+mcp-routes.js:53               body: readJson(req) -> JSON.parse(raw) (Content-Type not inspected here)
+mcp-tools.js:42-78             tool get_screenshots  (manifest only: number, name, path, url, title, capturedAt, format, bytes, w/h)
+mcp-tools.js:80-101            tool clear_screenshots (destructive; optional numbers)
+mcp-tools.js:103-113           tool count_screenshots
+capture-routes.js:9-11         hostAllowed(req): allowedHosts().includes((req.headers.host || '').toLowerCase())
+capture-routes.js:29,37-40     EXT_ORIGIN = /^(chrome-extension|moz-extension):\/\//; originAllowed: no origin header OR EXT_ORIGIN
+capture-routes.js:42-52        setCors: ACAO only for extension origins; Vary: Origin; Allow-Methods GET, POST, OPTIONS;
+                               Allow-Headers Content-Type, X-Snapstack-Url, X-Snapstack-Title; Allow-Private-Network: true
+capture-routes.js:88-93        every capture route: hostAllowed -> 403 "forbidden host"; originAllowed -> 403 "forbidden origin"
+capture-routes.js:96-100       OPTIONS -> 204 (after the two guards)
+capture-routes.js:102-119      GET /health (ok,name,version,protocol,minClientProtocol), GET /count
+capture-routes.js:122-132,195-220  GET /config; POST /config requires Content-Type application/json -> 415 otherwise
+capture-routes.js:134-136,222-269  POST /push: application/json {dataUrl,url,title} or image/* raw bytes + X-Snapstack-* headers
+capture-routes.js:139-145      GET /list
+capture-routes.js:147-168      /file/<name>: decodeURIComponent (line 148, not in try) -> stack.isValidName -> 400; GET bytes / DELETE
+capture-routes.js:170-177      POST /clear
+capture-routes.js:179-186      POST /reveal: spawn xdg-open/open/explorer with config.dir only (no request input, no shell)
+capture-routes.js:35-36        comment: non-browser clients send no Origin and are unaffected: they already run with the user's rights
+README.md:22                   "It listens only on 127.0.0.1 — nothing ever leaves your machine."
+README.md:142                  /mcp is stateless (fresh server + transport per request)
+README.md:163                  SNAPSTACK_PORT: "Listening port (always on 127.0.0.1)"
+README.md:179                  POST /config: "JSON body only; Host- and Origin-guarded like every capture route"
+SDK webStandardStreamableHttp.js:142-165  validateRequestHeaders: Host must be in allowedHosts (403 Invalid Host header);
+                               Origin checked ONLY if allowedOrigins is configured and non-empty
+SDK webStandardStreamableHttp.js:225-228  GET needs Accept: text/event-stream (406)
+SDK webStandardStreamableHttp.js:470-483  POST needs Accept with both types (406) and Content-Type: application/json (415)
+
+## Static observations
+- Listen address is hard-coded to 127.0.0.1; SNAPSTACK_PORT changes the port only. Starting the daemon showed ss: 127.0.0.1:39620 and no other socket.
+- Capture routes (everything except /mcp) enforce an exact-match Host allowlist (with port) and an Origin allowlist of browser-extension
+  schemes only. Both run before routing, so unknown paths, OPTIONS and /health all get the same 403.
+- /mcp goes straight to handleMcpRequest, which relies on the SDK's DNS-rebinding protection. allowedHosts is passed, allowedOrigins is not,
+  so the SDK compares Host against the loopback pair and ignores Origin.
+- No CORS headers except the reflected ACAO for extension origins on capture routes; /mcp never sets any.
+- No authentication on any route (documented local model).
+
+## Dynamic probe — port 39620 (tmp/c336/probe_out.txt; probe tmp/c336/probe.py)
+1  GET /health Host 127.0.0.1:39620 -> 200 {"ok":true,"name":"snapstack","version":"1.3.1","protocol":1,"minClientProtocol":1} (83 B)
+   GET /health Host localhost:39620 -> 200 same body
+2  GET /health Host evil.example -> 403 {"ok":false,"error":"forbidden host"}
+   GET /health Host evil.example:39620 -> 403 forbidden host
+   GET /health Host 127.0.0.1 (no port) -> 403 forbidden host
+3  GET /health Origin http://evil.example -> 403 {"ok":false,"error":"forbidden origin"}
+   GET /health Origin null -> 403 forbidden origin
+   GET /health Origin chrome-extension://abcd -> 200; ACAO chrome-extension://abcd; Vary Origin; Allow-Methods GET, POST, OPTIONS;
+       Allow-Headers Content-Type, X-Snapstack-Url, X-Snapstack-Title; Allow-Private-Network true
+4  OPTIONS /health Origin chrome-extension://abcd -> 204 with ACAO; Origin evil -> 403; Origin null -> 403
+5  GET /count -> 200 {"count":0}; GET /list -> 200 []; GET /config -> 200 {"format":"webp","quality":0.85,"maxWidth":1568,"maxSlices":50}
+   GET /list Origin evil -> 403 forbidden origin; Origin null -> 403 forbidden origin; Host evil.example -> 403 forbidden host
+   GET /list Origin chrome-extension://abcd -> 200 [] + ACAO chrome-extension://abcd
+   GET /list Host ok no origin -> 200, no ACAO (only Vary: Origin)
+6  POST /config Content-Type text/plain -> 415 {"ok":false,"error":"unsupported content-type"}
+   POST /config json Origin evil -> 403 forbidden origin
+   POST /config json Origin chrome-extension://abcd -> 400 {"ok":false,"error":"invalid config","issues":[...]} + ACAO
+7  POST /push image/png 1x1 (70 B) Origin evil -> 403 forbidden origin (stack unchanged)
+   POST /push image/png no origin (+X-Snapstack-Url, X-Snapstack-Title) -> 200 {"ok":true,"count":1}
+   POST /push image/png Origin chrome-extension://abcd -> 200 {"ok":true,"count":2} + ACAO
+   GET /count -> {"count":2}; GET /list -> manifest [{number:1,name:"01 ...png",url:"https://example.test/a",title:"t",capturedAt,format,width,height,bytes}, ...]
+8  GET /file/<url-encoded name> -> 200 image/png 70 B (the pushed bytes; stored as received, @jsquash conversion is watcher-only, watcher.js:7)
+   GET /file/..%2F..%2Fetc%2Fpasswd -> 400 {"ok":false,"error":"invalid name"}
+   GET /file/%E0%A4%A -> 500 {"ok":false,"error":"URI malformed"} (decodeURIComponent throws; caught by server.js 500 handler; process stayed up)
+9  GET /health X-Forwarded-For 1.2.3.4 -> 200 (header ignored)
+   GET /nope -> 404 {"ok":false,"error":"not found"}
+10 POST /mcp initialize (Host ok, no Origin, Content-Type application/json, Accept application/json, text/event-stream)
+   -> 200 text/event-stream; data: {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},
+      "serverInfo":{"name":"snapstack","version":"1.3.1"}},"jsonrpc":"2.0","id":1}
+   POST /mcp initialize Host evil.example -> 403 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host header: evil.example"},"id":null}
+   POST /mcp initialize Host evil.example:39620 -> 403 Invalid Host header: evil.example:39620
+   POST /mcp initialize Host 127.0.0.1 (no port) -> 403 Invalid Host header: 127.0.0.1
+   POST /mcp initialize Host localhost:39620 -> 200 SSE
+   POST /mcp initialize Origin http://evil.example -> 200 SSE  (Origin not checked on /mcp)
+   POST /mcp initialize Origin null -> 200 SSE
+   POST /mcp initialize Origin chrome-extension://abcd -> 200 SSE
+   OPTIONS /mcp Origin evil + Access-Control-Request-Method POST -> 405 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Method not allowed"},
+       "id":null}, Allow: POST, GET, DELETE, no Access-Control-Allow-* header
+   POST /mcp Content-Type text/plain -> 415 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Unsupported Media Type: Content-Type must be application/json"},"id":null}
+   POST /mcp JSON without Accept text/event-stream -> 406 "Not Acceptable: Client must accept both application/json and text/event-stream"
+   GET /mcp Accept text/event-stream (no Origin) -> 200 text/event-stream, stream stays open >10 s, nothing sent
+   GET /mcp Accept text/event-stream Origin evil -> 200 text/event-stream, stream stays open >10 s, nothing sent
+   GET /mcp Accept text/event-stream Host evil.example -> 403 Invalid Host header: evil.example
+   POST /mcp/%6dcp initialize -> 404 {"ok":false,"error":"not found"} (capture handler; only exact /mcp is routed)
+   POST /MCP initialize -> 404 {"ok":false,"error":"not found"}
+   DELETE /mcp -> 200 empty; DELETE /mcp Origin evil -> 200 empty
+11 POST /mcp tools/list -> 200 SSE: get_screenshots, clear_screenshots, count_screenshots (2984 B)
+   POST /mcp tools/call count_screenshots -> 200 "4 pending screenshot(s) in the SnapStack stack."
+   POST /mcp tools/call clear_screenshots Origin http://evil.example -> 200 "4 screenshot(s) deleted from the SnapStack stack. 0 remaining."
+   GET /count -> {"count":0}
+
+## Cleanup
+daemon killed; ss -ltnpH back to 19 listening sockets (baseline).
+
+## Verdict
+clean (probed) — hard-coded loopback bind only (127.0.0.1:39620 observed, no other socket); exact loopback Host allowlist on every capture
+route and on /mcp (403 otherwise, incl. Host without port); capture-side Origin must be absent or a browser-extension origin (evil and null -> 403
+on GET/POST/OPTIONS, incl. /health, /list, /config, /push, no CORS headers on 403s); ACAO reflected only for extension origins;
+POST /config rejects text/plain (415); /file traversal 400.
+The one gap, /mcp missing an Origin check (SDK allowedOrigins not passed; Origin: evil -> 200 on initialize, tools/call clear_screenshots, DELETE),
+is not reachable from a web page: the SDK requires Content-Type application/json -> preflight -> OPTIONS /mcp is 405 with no CORS headers, and the
+preflight-free text/plain shape is 415. Non-browser clients already run as the user.
+Observations (not findings): /mcp Origin unchecked (inconsistent with capture routes; GET /mcp opens an idle SSE stream even for Origin evil);
+no auth on loopback capture routes is the documented model; malformed percent-encoding under /file/ -> 500 "URI malformed"; /push stores bytes
+as received (conversion is watcher-only); X-Forwarded-For ignored.
+Not exercised: real extension webp/jpg conversion via @jsquash wasm, bodies > 20 MB, watcher / auto-start service, Windows/macOS,
+Node 18/20 exactly, concurrent stream shutdown.
+No report sent (no defect; no SECURITY.md in the repo).
