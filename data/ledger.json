@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1074,
-  "servers": 1073,
+  "total_rows": 1075,
+  "servers": 1074,
   "counts": {
-   "clean": 591,
+   "clean": 592,
    "findings": 61,
    "findings_medium": 27,
    "findings_low": 34,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 51017013,
-  "weekly_downloads_median": 2763.5,
+  "weekly_downloads_sum_of_listed_rows": 51027688,
+  "weekly_downloads_median": 2765,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10759,6 +10759,16 @@
    "severity": "medium",
    "verdict_raw": "**finding (medium)**",
    "note": "*1.4.0: \"Cortex — local-first persistent memory for AI coding agents (MCP server + HTTP API, SQLite, hybrid FTS5 + local embeddings)\" (npm; MIT; 2 versions, 1.4.0 published 2026-10-06; 33 files, 447,868 B unpacked, shasum 05035214…; maintainer gonrocca; deps @modelcontextprotocol/sdk ^1.12.1, better-sqlite3 ^12.10.0; repo github.com/gonzalonicolasr/cortexmem returns 404, no SECURITY.md; homepage cortexmem.com 200). `memoria serve` (`bin/memoria.mjs` L45-49) -> `src/http-server.mjs` L223-224 `host = MEMORIA_HOST"
+  },
+  {
+   "server": "@pinecone-database/mcp",
+   "ecosystem": "npm",
+   "weekly_downloads": 10675,
+   "tools": 12,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*0.4.0 (`pinecone-mcp`): official Pinecone MCP server — `StdioServerTransport` only, 12 tools: `search-docs` (outbound `StreamableHTTPClientTransport` to the fixed hosted docs MCP `https://prod-1-data.ke.pinecone.io/mcp/assistants/pinecone-docs`, tool `get_context`) + 11 Pinecone database tools needing `PINECONE_API_KEY` via `@pinecone-database/pinecone` (npm; Apache-2.0; 21 versions since 0.1.2, 0.4.0 published 2026-10-29; 55 files, 79,790 B unpacked, shasum d2cde3d7…; bin pinecone-mcp → dist/index.js; node >=22.0.0; deps @modelcontextprotocol/sdk ^1.25.3, @pinecone-database/pinecone ^9.1.0, zod ^4.3.6; repo pinecone-io/pinecone-mcp public, Apache-2.0, 72 stars, 39 open issues, has SECURITY.md; no install/postinstall script). Static: `.listen(`/`createServer`/`http.createServer`/`express`/`StreamableHTTPServerTransport` 0 hits in dist; `child_process`/`exec`/`eval` 0 hits; only env read is `{ PINECONE_API_KEY } = process.env`. Dynamic (node v24.24.0, no real key): initialize → serverInfo pinecone-mcp 0.4.0, instructions 1170 chars; tools/list → 12 tools; `tools/call no_such_tool` → isError `MCP error -32602: Tool no_such_tool not found`; `list-indexes` without key → isError fixed guidance \"Do not retry. Ask the user to create an API key at https://app.pinecone.io…\"; `search-docs` reached the real hosted docs endpoint over outbound HTTPS and returned `pinecone-docs.md` text; server pid owns 0 listening sockets (ss -ltnpH / -tanpH), VM-wide 19 → 19; stderr only the missing-key warning + banner. Observations: 11 database tools only exercised up to the no-key guard (no Pinecone account); SECURITY.md requires private reports — nothing to report. Probed tmp/c348/probe_out.txt, tmp/c348/probe2_out.txt. Not in transport_surface.py (no socket). clean (probed) — see `findings/pinecone-database-mcp.stdio.txt`*"
   }
  ]
 }

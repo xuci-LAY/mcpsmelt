@@ -1,0 +1,42 @@
+@pinecone-database/mcp 0.4.0 (bin pinecone-mcp) -- official Pinecone MCP server: stdio only, 12 tools (1 docs tool that calls Pinecone's hosted docs MCP over outbound HTTPS + 11 Pinecone database tools that need PINECONE_API_KEY); NO inbound HTTP surface: 0 hits for .listen(/createServer/http.createServer/express in dist, 0 listening sockets at runtime
+Probed 2026-12-30 on vm linux x86_64, node v24.24.0, python 3.12, proxies unset. Everything below comes from this run (no real PINECONE_API_KEY; the docs tool hit the real hosted docs endpoint).
+
+== npm metadata (tmp/c348_npm.json)
+registry.npmjs.org/@pinecone-database/mcp latest = 0.4.0, published 2026-10-29T17:28:45.884Z (21 versions 0.1.2 .. 0.4.0 incl. 3 -dev builds); license Apache-2.0; maintainer pinecone-ops
+repository git+https://github.com/pinecone-io/pinecone-mcp.git; description "Model Context Protocol server for Pinecone - enables AI assistants to interact with Pinecone indexes and documentation"
+bin {pinecone-mcp: dist/index.js}; type module; engines node >=22.0.0; deps @modelcontextprotocol/sdk ^1.25.3, @pinecone-database/pinecone ^9.1.0, zod ^4.3.6; no install/postinstall scripts in the published manifest
+dist.fileCount 26, shasum d2cde3d748b1311ee4b88827daa12f19a92c33dd (= sha1 of the packed tarball), unpackedSize 79790 (= find -type f sum over package/ = 79,790 B; 55 files incl. 26 .js + 26 .d.ts + package.json + README.md + LICENSE)
+downloads: 10,675/week (tmp/c329/scan.json, api.npmjs.org last-week)
+GitHub pinecone-io/pinecone-mcp (tmp/c348_gh_repo.json): public, Apache-2.0, 72 stars, 26 forks, 39 open issues, created 2025-04-09T17:45:16Z, pushed 2026-12-29T23:18:10Z, not archived, has SECURITY.md (private reports to security@pinecone.io or GitHub advisories)
+npm install @pinecone-database/mcp@0.4.0 into /tmp/c348/app -> "added 100 packages"
+
+== package layout (55 files, 79,790 B unpacked)
+dist/index.js 13 lines (shebang, mode 755); dist/server.js; dist/version.js 17 lines; dist/constants.js 4 lines; dist/error.js 73 lines; dist/tools/common/format-error.js 58 lines; dist/tools/database/* (11 tools + common/); dist/tools/docs/search-docs.js; 26 .d.ts files; package.json; README.md; LICENSE
+
+== static grep of dist/**/*.js
+.listen( 0 | createServer 0 | http.createServer 0 | express 0 | app.listen 0 | StreamableHTTPServerTransport 0
+StreamableHTTPClientTransport 1 (tools/docs/search-docs.js, outbound client only) | StdioServerTransport 1 (index.js: new StdioServerTransport(); server.connect(transport))
+child_process/exec/spawn/eval/new Function: 0 hits; process.env read: only `export const { PINECONE_API_KEY } = process.env;` in constants.js
+
+== what it does
+dist/index.js: setupServer() -> new StdioServerTransport() -> server.connect(transport); logs "Pinecone MCP Server running on stdio" / "Pinecone MCP Server running on stdio" to stderr.
+dist/server.js: new McpServer({name:'pinecone-mcp', version: PINECONE_MCP_VERSION}, {instructions: <1170 chars>}); addDocsTools(server); addDatabaseTools(server).
+dist/version.js: reads ../package.json, falls back to 'unknown' on error (catches, logs to stderr).
+dist/constants.js: DOCS_MCP_URL = https://prod-1-data.ke.pinecone.io/mcp/assistants/pinecone-docs (fixed hosted endpoint); PINECONE_API_KEY destructured from process.env at import.
+dist/tools/docs/search-docs.js: lazily creates a StreamableHTTPClientTransport(new URL(DOCS_MCP_URL)) + Client('pinecone-docs', PINECONE_MCP_VERSION) and calls tool get_context; on any error the tool returns isError text "Failed to search Pinecone documentation: ... Next step: ..." (never crashes). Reconnects on next call (clientPromise reset on failure).
+dist/tools/database/common/pinecone-client.js: if (!PINECONE_API_KEY) throw new Error('PINECONE_API_KEY environment variable is not set, so Pinecone database tools cannot run. Do not retry. ...') -> tool returns isError text telling the user to create a key at app.pinecone.io and restart. Otherwise new Pinecone({apiKey: PINECONE_API_KEY, sourceTag: 'pinecone-mcp@<version>'}).
+dist/tools/common/format-error.js + dist/error.js: z.setErrorMap(errorMap) -> MCP -32602 guidance for bad input; formatError maps known Errors (PineconeNotFoundError etc.) to e.message + '\n\nNext step: ...' (no key material).
+
+== dynamic probe 1: stdio handshake, tools/list, unknown tool, missing key (tmp/c348/probe_out.txt; node 24.24.0, PINECONE_API_KEY unset, stdin: initialize, notifications/initialized, tools/list, tools/call no_such_tool, tools/call list-indexes)
+stderr: "Warning: PINECONE_API_KEY environment variable is not set. Database tools will return an error until it is provided." + "Pinecone MCP Server running on stdio"
+initialize -> serverInfo {name: pinecone-mcp, version: 0.4.0}, instructions 1170 chars, capabilities tools
+tools/list -> 12 tools: search-docs, list-indexes, describe-index, describe-index-stats, create-document-index, upsert-documents, search-document-index, create-index-for-model, upsert-records, search-records, rerank-documents, cascading-search
+tools/call no_such_tool -> {"content":[{"type":"text","text":"MCP error -32602: Tool no_such_tool not found"}],"isError":true} (standard SDK unknown-tool handling, no crash)
+tools/call list-indexes without key -> isError text "PINECONE_API_KEY environment variable is not set, so Pinecone database tools cannot run. Do not retry. Ask the user to create an API key at https://app.pinecone.io ..." (no crash)
+
+== dynamic probe 2: listening surface + hosted docs tool (tmp/c348/probe2_out.txt; server pid checked with ss -ltnpH / -tanpH)
+ss -ltnpH lines owned by server pid: 0; ss -tanpH lines owned by server pid: 0 (idle); VM-wide listener baseline 19 before/after
+tools/call search-docs {query:'x'} -> returned JSON text {file_name: pinecone-docs.md, content: ...} from the hosted docs MCP endpoint over outbound HTTPS (no inbound socket opened; only outbound TCP to prod-1-data.ke.pinecone.io:443)
+
+== verdict
+clean (probed). Official Pinecone stdio server: StdioServerTransport only, 12 tools; 0 hits for any HTTP server/listen in dist and 0 listening sockets owned by the process. The only network egress is (a) the fixed hosted docs endpoint https://prod-1-data.ke.pinecone.io/mcp/assistants/pinecone-docs for search-docs (all other tools refused cleanly when key missing) and (b) Pinecone's API via @pinecone-database/pinecone when PINECONE_API_KEY is provided. No key is ever logged: missing key produces a fixed guidance string, formatError returns e.message only. Unknown tool returns isError with "MCP error -32602: Tool no_such_tool not found". Observations: engines node >=22.0.0; repo has SECURITY.md (private reports to security@pinecone.io); 11 of 12 tools were not exercised end-to-end (no Pinecone account/key) — they are plain SDK wrappers; no defect found, nothing sent upstream. Not in transport_surface.py (no socket).
