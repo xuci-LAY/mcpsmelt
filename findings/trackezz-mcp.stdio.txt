@@ -1,0 +1,41 @@
+@trackezz/mcp 0.1.1 (npm @trackezz/mcp; bins trackezz-mcp -> dist/index.js, trackezz-install-cursor-commands -> dist/install-commands.js) -- stdio probe, 2026-12-31, node v24.24.0
+Package: 20 files, 28687 B unpacked; shasum 2cb761846f028b1c9629812d7c54eec2132db1a8; tarball sha256 388188d316cf19b995d9d0c22c073b1466373bc16709cf87e0a778a5cd67977e
+  versions: 0.1.0 (2026-06-24T09:52:50Z), 0.1.1 (2026-06-26T10:32:34Z); MIT; maintainer sunnymodi
+  repository: git+https://github.com/sunnymodi29/trackezz-project-management-app.git (directory packages/trackezz-mcp) -> public, not archived, has_issues true, no SECURITY.md
+  deps: @modelcontextprotocol/sdk ^1.25.0 (installed 1.32.3), zod ^4.4.3 (installed 4.6.7)
+  weekly downloads (api.npmjs.org 2026-12-23..29): 17 (2/1/4/0/2/1/7)
+
+Files: dist/index.js 204 lines; dist/client.js 59; dist/prompts.js 160; dist/install-commands.js 25; README.md 151 lines; 10 cursor-commands/*.md
+Static:
+  index.js: McpServer({name:"trackezz", version:"0.1.1"}) + StdioServerTransport only
+  requireEnv("TRACKEZZ_API_URL"), requireEnv("TRACKEZZ_API_TOKEN"): missing -> console.error + process.exit(1)
+  client.js: fetch(`${base}${path}`) with Authorization: Bearer <token>, Accept application/json, Content-Type application/json; non-2xx throws TrackEzzApiError(json.error ?? "HTTP <status>")
+  grep: listen( 0, createServer 0, express 0, hono 0, telemetry/analytics/sentry/posthog 0; no hardcoded host
+  install-commands.js: cp cursor-commands/tezz-*.md to ~/.cursor/commands (or ./.cursor/commands with --project), force true; not started by MCP server
+  prompts.js: 10 static prompt templates tezz-* (no network)
+
+Dynamic (fake local HTTP API at 127.0.0.1:<port>, base URL with trailing slash; tmp/c366/probe_stdio.py -> tmp/c366/probe_out.txt):
+  no env -> exit 1 "Missing required environment variable: TRACKEZZ_API_URL"
+  URL only -> exit 1 "Missing required environment variable: TRACKEZZ_API_TOKEN"
+  initialize -> protocol 2025-06-18, capabilities {tools:{listChanged:true}, prompts:{listChanged:true}}, serverInfo trackezz 0.1.1
+  tools/list -> 10 tools: list_projects, get_workspace, list_issues, get_issue, create_issue, update_issue, triage_issue, find_similar_issues, summarize_issue_comments, draft_issue_comment_reply
+  prompts/list -> 10 prompts: tezz-projects, tezz-workspace, tezz-issues, tezz-issue, tezz-create-issue, tezz-update-issue, tezz-triage, tezz-similar-issues, tezz-summarize-comments, tezz-draft-reply
+  list_projects -> GET /api/v1/projects; get_workspace -> GET /api/v1/bootstrap; list_issues("A/B C") -> GET /api/v1/projects/A%2FB%20C/issues; get_issue("i-1") -> GET /api/v1/issues/i-1
+  create_issue {projectKey TE, title t, status todo} -> POST /api/v1/projects/TE/issues body {"title":"t","type":"task","status":"todo","priority":"medium"}
+  update_issue {issueId i-1, status done} -> PATCH /api/v1/issues/i-1 body {"status":"done"}
+  triage_issue -> POST /api/ai/triage; find_similar_issues -> POST /api/ai/similar-issues; summarize_issue_comments -> POST /api/ai/issue-comments {"issueId":"i-1","mode":"summarize"}; draft_issue_comment_reply -> same path {"issueId":"i-1","mode":"draft_reply","hint":"brief"}
+  API 403 {"error":"forbidden"} -> isError true text "forbidden"; non-JSON 500 -> isError true "HTTP 500"
+  list_issues {} -> isError true "MCP error -32602: Input validation error: Invalid arguments for tool list_issues: ... expected string, received undefined at projectKey"
+  no_such_tool -> isError true "MCP error -32602: Tool no_such_tool not found"
+  prompts/get tezz-issues projectKey TE -> prompt text with "Project key: TE"
+  ss -ltnpH during probe (tmp/c366/ss_during.txt): 20 lines = 19 baseline + fake HTTP server; dist/index.js owns 0 sockets
+  outbound spy (tmp/c361/netspy.cjs, tmp/c366/netspy.log): 12 fetch total, all to 127.0.0.1:<port>, payloads = tool arguments; token only in Authorization header
+
+Observations:
+  - TRACKEZZ_API_URL accepts any http:// or https:// string; remote plain HTTP would send PAT in cleartext (user choice)
+  - README setup includes repo-only "npm run db:migrate" step and a "Publish to npm" developer section in the public README
+  - second bin install-commands overwrites same-named tezz-*.md in ~/.cursor/commands with force: true (by design)
+  - API envelope {data} / error field is server-side, exercised only against fake API
+
+Verdict: clean (probed). Stdio-only TrackEzz API client: 10 tools, 10 prompts, PAT from env, outbound only to configured base URL, unknown tool -32602 isError true, 0 listening sockets, no telemetry.
+Not in transport_surface.py (no socket).
