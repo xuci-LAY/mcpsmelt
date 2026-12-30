@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-31
+- New note: [NOTES/knowall-ai-mcp-business-central-stdio-6-tools-azure-auth-0-sockets-clean.md](NOTES/knowall-ai-mcp-business-central-stdio-6-tools-azure-auth-0-sockets-clean.md) (with [中文](NOTES/knowall-ai-mcp-business-central-stdio-6-tools-azure-auth-0-sockets-clean.zh-CN.md)), evidence `findings/knowall-ai-mcp-business-central.stdio.txt`.
+- Ledger: new row `@knowall-ai/mcp-business-central` (126/week, 6 tools, clean (probed)) — servers 1100 -> 1101, rows 1101 -> 1102, clean 613 -> 614; transport surface unchanged at 168 (stdio-only, no socket).
 - New note: [NOTES/affinity-mcp-bridge-stdio-to-local-sse-passthrough-bridge-0-sockets-clean.md](NOTES/affinity-mcp-bridge-stdio-to-local-sse-passthrough-bridge-0-sockets-clean.md) (with [中文](NOTES/affinity-mcp-bridge-stdio-to-local-sse-passthrough-bridge-0-sockets-clean.zh-CN.md)), evidence `findings/affinity-mcp-bridge.stdio.txt`.
 - Ledger: new row `affinity-mcp-bridge` (167/week, 1 own tool + upstream passthrough, clean (probed)) — servers 1099 -> 1100, rows 1100 -> 1101, clean 612 -> 613; transport surface unchanged at 168 (stdio-only bridge, no socket).
 - New note: [NOTES/figura-mcp-stdio-71-tools-channel-0-sockets-clean.md](NOTES/figura-mcp-stdio-71-tools-channel-0-sockets-clean.md) (with [中文](NOTES/figura-mcp-stdio-71-tools-channel-0-sockets-clean.zh-CN.md)), evidence `findings/figura-mcp.stdio.txt`.

@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1101,
-  "servers": 1100,
+  "total_rows": 1102,
+  "servers": 1101,
   "counts": {
-   "clean": 613,
+   "clean": 614,
    "findings": 65,
    "findings_medium": 28,
    "findings_low": 37,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 51057742,
-  "weekly_downloads_median": 2603,
+  "weekly_downloads_sum_of_listed_rows": 51057868,
+  "weekly_downloads_median": 2601.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11009,6 +11009,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*0.2.0 (bin `affinity-mcp-bridge` → dist/index.js; MIT; 10 files, 31,155 B unpacked; shasum f262f283…, tarball sha256 8cdb7a90…; 3 versions, created 2026-06-24, latest 0.2.0 2026-06-25T15:55:16Z; node >=20; deps @modelcontextprotocol/sdk ^1.12.0 (1.32.3); repo andre-carbajal/affinity-mcp-bridge public, MIT, 19 stars, has_issues true, no SECURITY.md) **Stdio-only bridge** to Affinity by Canva's local SSE MCP server: `StdioServerTransport` server + `SSEClientTransport` client only; no http.createServer/express/cors/`.listen(`/0.0.0.0 in the package → **0 listening sockets** (ss: 0 node listeners). Initialize: serverInfo {name:affinity-mcp-bridge, version:0.1.0}, protocol 2025-06-18, capabilities {tools:{}, resources:{}, prompts:{}}; with no upstream `tools/list` returns 1 tool `affinity_status`; `affinity_status {}` → isError true, setup checklist, structuredContent {connected:false, lastError:ECONNREFUSED 127.0.0.1:6767 :::6767}; AFFINITY_MCP_CONNECT_TIMEOUT_MS=2000 against an unreachable host → timeout after 2.03 s. Env: AFFINITY_MCP_SSE_URL (default http://localhost:6767/sse), AFFINITY_MCP_CONNECT_TIMEOUT_MS (default 5000). Fake SSE upstream on 127.0.0.1:<port>: outbound GET /sse (Accept: text/event-stream, UA node, no auth header, Origin null) + POST /messages?sessionId=s1 (initialize, notifications/initialized, tools/list); bridge tools/list → 3 tools (own affinity_status shadows an upstream tool of the same name, plus affinity_ping, affinity_run_script); tool calls, resources/list, resources/read, prompts/list, prompts/get all forwarded verbatim; upstream closed → back to 1 tool and isError help text. Observations (not findings): serverInfo.version 0.1.0 while package is 0.2.0; --help/--version silently ignored (rc 0); AFFINITY_MCP_SSE_URL accepts plain http:// and any host with no loopback check; upstream tool named affinity_status is shadowed; after any upstream connect attempt the process stays alive after stdin EOF; resources/read and prompts/get errors surface as JSON-RPC -32603. Nothing written to isolated HOME; no telemetry. Clean → nothing reported."
+  },
+  {
+   "server": "@knowall-ai/mcp-business-central",
+   "ecosystem": "npm",
+   "weekly_downloads": 126,
+   "tools": 6,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*0.1.4 (bin `mcp-business-central` → build/index.js; MIT; 4 files, 25,605 B unpacked; shasum c9b4a47e…, tarball sha256 24f80ad5…; 5 versions, created 2025-10-24, latest 0.1.4 2026-06-04T11:11:18Z; node >=18; deps @azure/identity ^4.0.0 (4.14.1), @modelcontextprotocol/sdk 0.6.0 pinned; no repository field, README links knowall-ai/mcp-business-central, 10 stars, has_issues true; maintainer bengweeks) **Stdio-only** Business Central server (`StdioServerTransport` only; no http.createServer/express/cors/`.listen(`/0.0.0.0; no node:http/node:net) → **0 listening sockets**; env BC_URL_SERVER, BC_COMPANY, BC_AUTH_TYPE (default azure_cli), BC_TENANT_ID, BC_CLIENT_ID, BC_CLIENT_SECRET; exits rc 1 with stderr message when BC_URL_SERVER/BC_COMPANY missing, BC_AUTH_TYPE invalid, or client_credentials vars missing; --help/--version ignored (server starts, rc 0 on EOF). Initialize: serverInfo {name:business-central, version:0.1.0}, protocol 2024-11-05 (SDK 0.6.0), capabilities {tools:{}}; **6 tools** (get_schema, list_items, get_items_by_field, create_item, update_item, delete_item). With BC_URL_SERVER=http://127.0.0.1:<fake> + BC_COMPANY=Fake Co and no az CLI: every tool call returns in 0.00 s `isError: true` `Error: Azure CLI could not be found. …` (token acquisition fails before any HTTP; fake BC server received 0 requests); unknown tool → isError true `Error: Unknown tool: …`; 0 node listeners; HOME empty; no telemetry. Token via @azure/identity AzureCliCredential (default) or ClientSecretCredential → fetch(BC_URL_SERVER …, Authorization: Bearer, Content-Type/Accept application/json); PATCH/DELETE send If-Match (@odata.etag or *); company lookup and get_items_by_field interpolate into OData $filter without escaping quotes. Observations (not findings): serverInfo.version 0.1.0 vs package 0.1.4; protocol 2024-11-05 from pinned SDK 0.6.0; BC_URL_SERVER accepts plain http:// and any host (Bearer token follows it); prepare script runs npm run build when installed from git/unpacked dir; no repository field in npm metadata. Clean → nothing reported."
   },
   {
    "server": "@profullstack/hqdesign",
