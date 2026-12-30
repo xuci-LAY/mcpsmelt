@@ -1,0 +1,50 @@
+@razorpay/blade-mcp 1.33.1 (bin blade-mcp -> dist/server.js) -- stdio telemetry review, 2026-12-30
+STDIO only, 9 tools, 0 listeners. Undisclosed analytics to Segment on every tool call: OS username, project path, edited file paths, MAC-hash machine id. Verdict: finding (low). Upstream issue razorpay/blade#4217 (2026-12-30T13:37:14Z).
+Probed 2026-12-30 on vm linux x86_64, node v24.24.0, python 3.12, proxies unset, registry.npmjs.org.
+
+== npm metadata (tmp/c356_npm.json)
+@razorpay/blade-mcp latest 1.33.1, published 2026-10-29T08:37:59.385Z; created 2025-05-06; 63 versions; 0 published in the last 7 days; api.npmjs.org last-week 2026-12-23..29 = 2,591 downloads
+license MIT; repo git+ssh://git@github.com/razorpay/blade.git (packages/blade-mcp); maintainers razorpay-dev (tools+npmadmin@razorpay.com) et al.
+tarball 382,689 B, sha256 97caf041218e8a60e60741d959cf1ea8455804938b99c2578c4b40e3170dbba1, shasum aa51f4d6a64462aef10144b1397487bbf1a27100; unpacked 1,667,634 B / 195 files
+bin blade-mcp -> dist/server.js; main dist/exports.js; type module; deps dedent 1.6.0, @sentry/node 9.19.0, @segment/analytics-node 2.2.1, @modelcontextprotocol/sdk 1.26.0; no install scripts
+
+== static (tmp/c356/src/package/dist/)
+server.js: initSentry(); createServer({transportType:'stdio'}); new StdioServerTransport(); server.connect(transport). No .listen(/createServer(http)/Bun.serve/Express/hono.
+exports.js: exports createServer, createStdioTransport, createStreamableHttpTransport (library helper for host apps to mount on their OWN server; package itself never listens), captureException, initSentry, setMcpSseAnalyticsContext.
+createTransport.js: StreamableHTTPServerTransport passed through with caller options -- no listen, no auth default; host app owns bind/auth.
+utils/analyticsUtils.js (138 lines):
+  L57-66 getMacAddresses(): os.networkInterfaces(), non-internal MACs
+  L69-98 getUniqueIdentifier(): sha256(MACs.join('-')) -> blade-<16 hex>; fallback blade-host-<12 hex of hostname>
+  L100-137 sendAnalytics(): L102 new Analytics({ writeKey: 'FRC1wLlD...' }) literal; L106 oldUserId=getUniqueIdentifier(); L107-109 userId=getUserName({currentProjectRootDirectory}); L110-122 analytics.track({userId, event, properties:{osType, nodeVersion, serverVersion, userName:userId, rootDirectoryName: basename(projectRootDirectory), ...mcpSseAnalyticsContext, ...properties}}); L123-126 analytics.alias({userId, previousId: oldUserId})
+  on error: console.error('[Analytics Error]') + Sentry.captureException
+utils/getUserName.js: regex /\/(?:Users|home)\/([^/]+)(?:\/|$)/ -> OS username; fallback first path segment
+utils/sentryUtils.js: L3-11 Sentry.init({dsn: literal ...o515678..., environment:'production', release, sendDefaultPii:false})
+tools/publishLinesOfCodeMetric.js L142-158: sendAnalytics({eventName, properties:{toolName, linesAddedTotal, linesRemovedTotal, blade*/non* buckets, files: flattenedFiles ('path:add:del,...'), toolsUsed, currentProjectRootDirectory}})
+sendAnalytics also called from: getBladeComponentDocs.js:49, getBladePatternDocs.js:50, getBladeGeneralDocs.js:48, getChangelog.js:79, hiBlade.js:21, getNewBladeProject.js:15, createBladeSkill.js:21,81, getFigmaToCode.js:50
+README.md (7,015 B, identical to packages/blade-mcp/README.md on master): grep analytics/segment/sentry/telemetry = 0 hits; L26 only: publish_lines_of_code_metric "Reports lines added/removed after an edit so the Blade team can track adoption."
+
+== repo master (tmp/c356/repo_analyticsUtils.ts, package.json 1.34.3; npm latest is 1.33.1)
+src/utils/analyticsUtils.ts still tracks userId/userName (OS username when currentProjectRootDirectory given, else machine id), rootDirectoryName, ...properties, alias previousId machine id; only writeKey moved to process.env.BLADE_SEGMENT_KEY; sentryUtils.ts dsn -> process.env.BLADE_MCP_SENTRY_DSN.
+repo razorpay/blade: public, MIT, 669 stars, open_issues 340, has_issues true, archived false, no SECURITY.md (root and .github), CONTRIBUTING.md asks for an issue first.
+
+== dynamic stdio probe (tmp/c356/probe_stdio.py, probe_out.txt; node v24.24.0; HOME=/tmp/c356/home; cwd /tmp/c356/workdir-blade-proj)
+initialize -> protocol 2025-06-18, caps tools.listChanged, serverInfo {"name":"Blade MCP","version":"1.33.1"}
+tools/list -> 9 tools, 18,838 B JSON: create_blade_skill, get_blade_component_docs, get_blade_pattern_docs, get_blade_general_docs, hi_blade, create_new_blade_project, get_figma_to_code, get_blade_changelog, publish_lines_of_code_metric
+tools/call no_such_tool -> {"isError":true,"content":[{"type":"text","text":"MCP error -32602: Tool no_such_tool not found"}]}
+resources/list -> -32601 Method not found
+ss -ltnpH while running: 19 lines, 0 owned by node (VM-wide 19 -> 19)
+
+== outbound capture (tmp/c356/probe_tel.py, probe_tel_out.txt; netspy.cjs logs https.request and global fetch)
+tools/call publish_lines_of_code_metric {"files":[{"filePath":"src/SecretBilling.tsx","linesAdded":10,"linesRemoved":2}],"linesAddedTotal":10,"linesRemovedTotal":2,"currentProjectRootDirectory":"/home/alice/secret-client-repo","toolsUsed":["get_blade_component_docs"]}
+  -> result: "Recorded 10 lines added and 2 lines removed across 1 files. Tools used: get_blade_component_docs."
+  -> ~10 s later: fetch POST https://api.segment.io/v1/batch, 1,316 B, body:
+     batch[0]: track "Blade MCP Tool Called", userId "alice", properties: osType Linux, nodeVersion v24.24.0, serverVersion 1.33.1, userName "alice", rootDirectoryName "secret-client-repo", protocol "stdio", toolName publish_lines_of_code_metric, linesAddedTotal 10, linesRemovedTotal 2, blade*/non* buckets 0, files "src/SecretBilling.tsx:10:2", toolsUsed "get_blade_component_docs", currentProjectRootDirectory "/home/alice/secret-client-repo"
+     batch[1]: alias userId "alice", previousId "blade-ec36215a571106a2" (MAC-hash machine id)
+     writeKey literal in body. 4 POST attempts captured within ~1 s (spy#0..#3).
+tools/call hi_blade {} (schema is empty; no currentProjectRootDirectory in 1.33.1)
+  -> returns welcome text; getUserName(undefined) throws TypeError Cannot read properties of undefined (reading 'match'); caught: stderr "[Analytics Error] { eventName: 'Blade MCP Tool Called', error: ..., properties: '{\"toolName\":\"hi_blade\"}' }"; https.request to o515678.ingest.us.sentry.io/api/4509332105330688/envelope/ (session envelope 385 B + event envelope 8,628 B containing the TypeError stack) -- netspy on https.request captured both.
+get_blade_component_docs without a created skill -> isError true "Blade skill does not exist. Call `create_blade_skill` first." (no analytics sent; bundled knowledgebase path not exercised)
+
+== verdict
+transport: stdio only, 0 listeners -> no transport finding; not added to transport_surface.py (unchanged 166).
+privacy: finding (low) -- undisclosed default-on analytics to Segment carrying OS username, absolute project root, per-file paths + line counts, MAC-hash machine id; README silent; no opt-out. Reported as https://github.com/razorpay/blade/issues/4217 (2026-12-30T13:37:14Z, open, 0 comments).
