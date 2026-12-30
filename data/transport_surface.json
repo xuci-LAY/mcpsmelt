@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 166,
+ "audited_servers": 167,
  "by_ledger_verdict": {
-  "finding": 43,
+  "finding": 44,
   "by_design": 19,
   "clean": 95,
   "needs_credentials": 8,
@@ -565,6 +565,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "medium",
    "weekly_downloads": 103
+  },
+  {
+   "server": "@zhilingxing/zlxcli",
+   "ecosystem": "npm",
+   "version": "1.1.24",
+   "listen": "loopback only, one login at a time: no MCP listener (Streamable HTTP client); during `auth login` a callback HTTP server binds 127.0.0.1:<OS-assigned ephemeral port> via findFreePort() then http.createServer(...).listen(port, '127.0.0.1'); ss -ltnpH showed 127.0.0.1:42785 while waiting for the callback; 0 listeners before/after",
+   "auth": "OAuth 2.1: RFC 9728 protected-resource discovery -> RFC 8414 AS metadata -> RFC 7591 dynamic client registration (client_name zlxcli-zlxcli, redirect http://127.0.0.1:<port>/callback, token_endpoint_auth_method none) -> PKCE S256 (43-char code_challenge) -> authorization_code + refresh_token; bearer kept in ~/.cache/.zlxcli/<sha256(url)[:16]>/session.json (dir 0700, files 0600); --no-oauth sends no Authorization",
+   "host_origin_guard": "callback handler does no Host or Origin check and does not check method or path; the gate is a loopback bind + PKCE. It also does no state check: the provider has no state() so the auth URL has no state parameter, and _handleCallbackRequest reads only code and error -> GET /callback?code=FORGED_CODE_001&state=attacker-supplied-state returned the 200 success page and completed the login (GET /anything?code=C2 also 200)",
+   "cors": "n/a (client only; the callback responses are text/html with no CORS headers)",
+   "note": "finding (low): Zhilingxing MCP CLI (npm; MIT; 2 versions 0.0.0-stage + 1.1.24 both 2026-10-10; 4 files, 108,889 B unpacked, dist/zlxcli.js 106,215 B obfuscated single-line bundle; shasum 97c61db0…, tarball sha256 c35577b1…; deps @modelcontextprotocol/sdk ^1.17.0 -> 1.32.3, commander ^12.1.0, open ^11.0.4; node >=18; repository field null, maintainer zhilingxing). Streamable HTTP client: --list, --tool, -i, upload, poll, auth login / logout / status; default https://jz.feichengjiaoyu.com/mcpopen; URL gets channel=<detected>&from=cli; CLIENT_INFO version 1.1.0. Probe tmp/c370/probe_out.txt: discovery + DCR + PKCE S256; auth URL params response_type, client_id, code_challenge, code_challenge_method, redirect_uri, resource, channel, from (no state); callback with ?code=FORGED_CODE_001&state=attacker-supplied-state -> 200 授权成功 (3,648 B) -> POST /token with the session verifier -> Logged in rc 0 -> --list with Bearer; tokens 0600 in 0700 dir; --no-oauth against 401 -> rc 1. Risk limited by loopback ephemeral bind, single login window and PKCE. Observations: raw code concatenated into <client-protocol>://?code= via open for known channels; README omits --no-oauth, upload, poll, channel/from. No repository -> not reported. Suggested: add state() and compare before delivering code; check GET + pathname /callback; encodeURIComponent(code).",
+   "evidence": "findings/zhilingxing-zlxcli.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 58
   },
   {
    "server": "dg-lab-mcp",

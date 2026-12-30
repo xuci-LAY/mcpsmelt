@@ -1,13 +1,13 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1095,
-  "servers": 1094,
+  "total_rows": 1096,
+  "servers": 1095,
   "counts": {
    "clean": 609,
-   "findings": 64,
+   "findings": 65,
    "findings_medium": 28,
-   "findings_low": 36,
+   "findings_low": 37,
    "by_design": 41,
    "untested": 380,
    "needs_credentials": 177,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 51051346,
-  "weekly_downloads_median": 2700,
+  "weekly_downloads_sum_of_listed_rows": 51051404,
+  "weekly_downloads_median": 2686.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10949,6 +10949,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*2026.1129.0 (bin `paperclip-mcp-server` → dist/stdio.js; MIT; 31 files, 98,783 B unpacked, shasum 5c325978…, tarball sha256 f74a6755…; 186 versions, latest 2026.1129.0 2026-11-30T01:21:08Z; maintainer penclipai; repo penclipai/paperclip-cn public, has_issues false, root SECURITY.md; deps @modelcontextprotocol/sdk ^1.32.2 (1.32.3), zod ^4.6.6 (4.6.7), @penclipai/shared 2026.1129.0; engines node >=24.11.0; api.npmjs.org 2026-12-23..29 = 690/week). Stdio-only MCP client over the Paperclip REST API: 44 tools; PAPERCLIP_API_URL + PAPERCLIP_API_KEY bearer from env only; requests carry Authorization: Bearer, Accept: application/json, Content-Type: application/json only with body, X-Paperclip-Run-Id on writes; paperclipApiRequest escape hatch confined to /api (must start with /, no '..'); connections_search/connection_request only work when PAPERCLIP_RUNTIME_TOOLS_* URL + token env set; missing URL or key → stderr + exit 1; no listen/createServer/http/express/cors, no telemetry. Dynamic (node v24.24.0, fake local API): initialize serverInfo paperclip 0.1.0; 44 tools listed; paperclipMe → GET /api/agents/me; listIssues query URL-encoded; getIssue PAP-1/x y → PAP-1%2Fx%20y; createIssue POST with run-id header; comment POST with run-id; GET has no run-id; paperclipApiRequest /../admin and 'me' rejected; bad jsonBody error; 401/404/500 → text content with status/method/path/body; runtime tools POST to configured /runtime URLs with bearer rt_…; without env → clear error, no outbound; unknown tool → -32602 isError true; extra unknown arg stripped by SDK shape validation; tool-level errors returned without isError (observation); malformed stdin line ignored exit 0; **0 listener sockets** (ss 20 = baseline 19 + fake python upstream); outbound spy 13 fetch all host 127.0.0.1 (10 /api + 3 /runtime). Observations: errors not flagged isError; unknown extra args stripped; README lists 42 of 44 tools; serverInfo version 0.1.0 vs calendar version; API URL accepts plain http; env companyId not GUID-validated; malformed stdin line ignored. Clean, nothing reported (repo issues disabled). Probe tmp/c369/probe_out.txt. Not in transport_surface.py (no socket). clean (probed) — see `findings/penclipai-mcp-server.stdio.txt`*"
+  },
+  {
+   "server": "@zhilingxing/zlxcli",
+   "ecosystem": "npm",
+   "weekly_downloads": 58,
+   "tools": 0,
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*1.1.24 (bin `zlxcli` → dist/zlxcli.js, 106,215 B single-line obfuscated bundle; MIT; 2 versions, 0.0.0-stage placeholder + 1.1.24 both 2026-10-10; 4 files, 108,889 B unpacked, shasum 97c61db0…, tarball sha256 c35577b1…; deps @modelcontextprotocol/sdk ^1.17.0 (installed 1.32.3), commander ^12.1.0, open ^11.0.4; node >=18; registry repository null, maintainer zhilingxing → no public tracker, no SECURITY.md). MCP Streamable HTTP **client** (no listening MCP port): `--list`, `--tool`, `-i`, `upload`, `poll`, `auth login / logout / status`; default URL https://jz.feichengjiaoyu.com/mcpopen, override ZLXCLI_SERVER_URL or `--url` (plain http accepted); appends `channel=<detected>&from=cli` to every MCP URL. Only socket: OAuth callback during `auth login` — findFreePort then `http.createServer(handler).listen(port, \"127.0.0.1\")`; `ss` 127.0.0.1:42785 while waiting; 0 otherwise. OAuth 2.1: RFC 9728/8414 discovery, RFC 7591 DCR (`zlxcli-<channel>`, redirect `http://127.0.0.1:<port>/callback`, auth method none), PKCE S256 (43-char challenge), resource param. **Provider has no state(): auth URL carries no `state` (response_type, client_id, code_challenge, code_challenge_method, redirect_uri, resource, channel, from); `_handleCallbackRequest` reads only `code`/`error`, checks no path/method/state; probe `GET /callback?code=FORGED_CODE_001&state=attacker-supplied-state` → 200 success page, token exchange with real verifier, `Logged in` rc 0, `--list` then used the stored bearer; `/anything?code=C2` → 200.** Limited by loopback ephemeral bind + one login window + PKCE. Tokens in ~/.cache/.zlxcli/<sha256(url)[:16]>/session.json, dir 0700, files 0600, atomic temp+rename. `--no-oauth --list` against 401 → rc 1, no token sent/stored. Observations: CLIENT_INFO version 1.1.0 vs package 1.1.24; raw `code` concatenated into `<client-protocol>://?code=` via `open` for known channels; README omits --no-oauth/upload/poll/channel/from. Not reported (no repository field, no tracker). Suggested: add provider.state() + compare before delivering code, check GET + pathname /callback, encodeURIComponent(code). Probes tmp/c370/probe_out.txt. finding (low) — see `findings/zhilingxing-zlxcli.transport.txt`*"
   },
   {
    "server": "@profullstack/hqdesign",

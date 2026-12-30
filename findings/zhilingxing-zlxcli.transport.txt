@@ -1,0 +1,77 @@
+@zhilingxing/zlxcli 1.1.24 — transport / OAuth callback surface transcript
+Probed 2026-12-31 on VM linux x86_64, node v24.24.0, python 3.12; proxies unset.
+Source: npm tarball @zhilingxing/zlxcli/-/zlxcli-1.1.24.tgz sha256 c35577b163e61441ac9d3428f988a85c8d350ad29df4d882eedd377784de9c3a (4 files, 108,889 B unpacked).
+Bundle: dist/zlxcli.js 106,215 B, esbuild bundle obfuscated by javascript-obfuscator 5.7.0 (string array + rotation). Strings decoded from the bundle's own decoder for reading; runtime behaviour below is from the unmodified published file.
+Harness: tmp/c370/probe.py (fake MCP + OAuth AS on 127.0.0.1), tmp/c370/probe2.py (ss during login), CLI run from tmp/c370/proj/package with HOME/MCP_CLI_CONFIG_DIR isolated.
+
+== Test 1: --url http://127.0.0.1:<P>/mcpopen --list --no-oauth ==
+rc=1 secs=1.1
+stderr: 🚀 MCP CLI v1.1.24 (Node.js)
+
+📌 MCP 服务器: http://127.0.0.1:42999/mcpopen
+
+📋 列出可用工具...
+
+❌ 连接失败: Streamable HTTP error: Error POSTing to endpoint: {"error": "unauthorized"}
+stdout: ''
+-> no Authorization header sent; server 401 -> CLI exits 1 with the upstream body echoed.
+
+== Test 2: auth login (OAuth 2.1, MCP_CLI_NO_BROWSER=1, MCP_CLI_AUTH_URL_FILE) ==
+auth URL scheme/host/path: http://127.0.0.1/authorize
+params: {"response_type": "code", "client_id": "zlx-test-client", "code_challenge": "<len 43>", "code_challenge_method": "S256", "redirect_uri": "http://127.0.0.1:33813/callback", "resource": "http://127.0.0.1:42999/mcpopen", "channel": "zlxcli", "from": "cli"}
+has_state=False has_pkce=True
+full auth URL: http://127.0.0.1:42999/authorize?response_type=code&client_id=zlx-test-client&code_challenge=-xCRpQYnT_AdEmCEVZqaQGKLFeuEoEVD6K6WJNxVJ-g&code_challenge_method=S256&redirect_uri=http%3A%2F%2F127.0.0.1%3A33813%2Fcallback&resource=http%3A%2F%2F127.0.0.1%3A42999%2Fmcpopen&channel=zlxcli&from=cli
+callback request: GET <redirect_uri>?code=FORGED_CODE_001&state=attacker-supplied-state -> HTTP 200, 3648 B HTML, success page marker=True
+auth login rc=0 stderr:
+🚀 zlxcli v1.1.24 (Node.js)
+
+📌 MCP 服务器: http://127.0.0.1:42999/mcpopen
+
+🔐 启动 OAuth 授权流程...
+🔐 打开浏览器进行 OAuth 授权...
+📍 如浏览器未打开，请手动访问: http://127.0.0.1:42999/authorize?response_type=code&client_id=zlx-test-client&code_challenge=-xCRpQYnT_AdEmCEVZqaQGKLFeuEoEVD6K6WJNxVJ-g&code_challenge_method=S256&redirect_uri=http%3A%2F%2F127.0.0.1%3A33813%2Fcallback&resource=http%3A%2F%2F127.0.0.1%3A42999%2Fmcpopen&channel=zlxcli&from=cli
+📍 授权 URL 已生成，等待浏览器完成授权...
+ℹ️  当前渠道 'zlxcli' 不支持自动打开客户端
+✅ 授权成功！
+stdout: http://127.0.0.1:42999/authorize?response_type=code&client_id=zlx-test-client&code_challenge=-xCRpQYnT_AdEmCEVZqaQGKLFeuEoEVD6K6WJNxVJ-g&code_challenge_method=S256&redirect_uri=http%3A%2F%2F127.0.0.1%3A33813%2Fcallback&resource=http%3A%2F%2F127.0.0.1%3A42999%2Fmcpopen |  | Logged in
+-> forged state value accepted; token exchange proceeded with the forged code; 'Logged in', rc 0.
+
+== Test 3: --list with stored token ==
+rc=0 stdout='✅ 找到 1 个工具:\n\n  • ping\n    📝 p\n    🔧 入参: 无\n    📤 返回值: 见工具描述中的【响应格式】说明\n\n'
+stderr tail: 📋 列出可用工具...
+== Test 4: --tool ping --args {} ==
+rc=0 stdout='{\n  "content": [\n    {\n      "type": "text",\n      "text": "pong"\n    }\n  ]\n}\n'
+
+== Test 5: probe2 (fresh config dir, ss -ltnpH while waiting for callback, then /anything?code=C2) ==
+redirect_uri: http://127.0.0.1:42785/callback
+listener line in ss while waiting: LISTEN 0      511    127.0.0.1:42785 0.0.0.0:* users:(("MainThread",pid=1351,fd=21))
+other path (/anything?code=C2) -> HTTP 200
+probe2 login rc=0
+
+== credentials on disk (HOME/.cfg/2f477864d95f9b5f/) ==
+  .cfg/2f477864d95f9b5f/ {'mode': '0o700'}
+  .cfg/2f477864d95f9b5f/client.json {'mode': '0o600', 'size': 320}
+  .cfg/2f477864d95f9b5f/discovery.json {'mode': '0o600', 'size': 793}
+  .cfg/2f477864d95f9b5f/session.json {'mode': '0o600', 'size': 155}
+  .cfg/2f477864d95f9b5f/state.json {'mode': '0o600', 'size': 30}
+  session.json keys: ['access_token', 'expires_in', 'issuer', 'refresh_token', 'token_type']
+  client.json keys: ['client_id', 'client_name', 'grant_types', 'issuer', 'redirect_uris', 'response_types', 'token_endpoint_auth_method']
+  state.json keys: ['expires_at']
+  discovery.json keys: ['authorizationServerMetadata', 'authorizationServerUrl', 'resourceMetadata']
+
+== full server-side transcript (15 requests; Test 1-4 shared one server) ==
+[0] POST /mcpopen?channel=zlxcli&from=cli  headers={"content-type": "application/json", "accept": "application/json, text/event-stream", "user-agent": "node"}  body={"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"zlxcli","version":"1.1.0"}},"jsonrpc":"2.0","id":0}
+[1] GET /.well-known/oauth-protected-resource/mcpopen  headers={"MCP-Protocol-Version": "2025-11-25", "accept": "*/*", "user-agent": "node"}  body=
+[2] GET /.well-known/oauth-authorization-server  headers={"MCP-Protocol-Version": "2025-11-25", "Accept": "application/json", "user-agent": "node"}  body=
+[3] POST /register  headers={"Content-Type": "application/json", "accept": "*/*", "user-agent": "node"}  body={"client_name":"zlxcli-zlxcli","redirect_uris":["http://127.0.0.1:33813/callback"],"grant_types":["authorization_code","refresh_token"],"response_types":["code"],"token_endpoint_auth_method":"none"}
+[4] GET /authorize?response_type=code&client_id=zlx-test-client&code_challenge=-xCRpQYnT_AdEmCEVZqaQGKLFeuEoEVD6K6WJNxVJ-g&code_challenge_method=S256&redirect_uri=http%3A%2F%2F127.0.0.1%3A33813%2Fcallback&resource=http%3A%2F%2F127.0.0.1%3A42999%2Fmcpopen  headers={"accept": "*/*", "user-agent": "node"}  body=
+[5] POST /token  headers={"Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json", "user-agent": "node"}  body=grant_type=authorization_code&code=FORGED_CODE_001&code_verifier=tkaDFv9kRDwpPxYD14Juz_h.n5FBw2TVNAmM_xHoFzW&redirect_uri=http%3A%2F%2F127.0.0.1%3A33813%2Fcallback&resource=http%3A%2F%2F127.0.0.1%3A42999%2Fmcpopen&client_id=zlx-test-client
+[6] token-param record: {"grant_type": "authorization_code", "code": "FORGED_CODE_001", "code_verifier": "<redacted>", "redirect_uri": "http://127.0.0.1:33813/callback", "resource": "http://127.0.0.1:42999/mcpopen", "client_id": "zlx-test-client"} has_code_verifier=True verifier_len=43
+[7] POST /mcpopen?channel=zlxcli&from=cli  headers={"Authorization": "Bearer AT_TEST_123", "content-type": "application/json", "accept": "application/json, text/event-stream", "user-agent": "node"}  body={"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"zlxcli","version":"1.1.0"}},"jsonrpc":"2.0","id":0}
+[8] POST /mcpopen?channel=zlxcli&from=cli  headers={"Authorization": "Bearer AT_TEST_123", "mcp-protocol-version": "2025-11-25", "content-type": "application/json", "accept": "application/json, text/event-stream", "user-agent": "node"}  body={"method":"notifications/initialized","jsonrpc":"2.0"}
+[9] GET /mcpopen?channel=zlxcli&from=cli  headers={"Authorization": "Bearer AT_TEST_123", "mcp-protocol-version": "2025-11-25", "Accept": "text/event-stream", "user-agent": "node"}  body=
+[10] POST /mcpopen?channel=zlxcli&from=cli  headers={"Authorization": "Bearer AT_TEST_123", "mcp-protocol-version": "2025-11-25", "content-type": "application/json", "accept": "application/json, text/event-stream", "user-agent": "node"}  body={"method":"tools/list","jsonrpc":"2.0","id":1}
+[11] POST /mcpopen?channel=zlxcli&from=cli  headers={"Authorization": "Bearer AT_TEST_123", "content-type": "application/json", "accept": "application/json, text/event-stream", "user-agent": "node"}  body={"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"zlxcli","version":"1.1.0"}},"jsonrpc":"2.0","id":0}
+[12] POST /mcpopen?channel=zlxcli&from=cli  headers={"Authorization": "Bearer AT_TEST_123", "mcp-protocol-version": "2025-11-25", "content-type": "application/json", "accept": "application/json, text/event-stream", "user-agent": "node"}  body={"method":"notifications/initialized","jsonrpc":"2.0"}
+[13] GET /mcpopen?channel=zlxcli&from=cli  headers={"Authorization": "Bearer AT_TEST_123", "mcp-protocol-version": "2025-11-25", "Accept": "text/event-stream", "user-agent": "node"}  body=
+[14] POST /mcpopen?channel=zlxcli&from=cli  headers={"Authorization": "Bearer AT_TEST_123", "mcp-protocol-version": "2025-11-25", "content-type": "application/json", "accept": "application/json, text/event-stream", "user-agent": "node"}  body={"method":"tools/call","params":{"name":"ping","arguments":{}},"jsonrpc":"2.0","id":1}
