@@ -1,0 +1,47 @@
+myneurogym/mcp-claude-bridge 1.0.1 (npm @myneurogym/mcp-claude-bridge; bin neurogym-mcp-bridge -> bin/neurogym-mcp-bridge.js) -- stdio probe, 2026-12-31, node v24.24.0
+Package: 5 files, 21680 B unpacked; shasum f4f7e1741fa859db09a603cebce0c4af65ff1ffb; tarball sha256 d61f7cbfdd57a04cf2bf2b4ee54813d70ff6aacb8f5e00028a1dbc38a36f831e
+  versions: 1.0.0 (2026-06-26T17:29:12Z), 1.0.1 (2026-06-28T18:37:03Z); MIT; maintainers codewithabdulrahman, neurogym
+  repository: git+https://github.com/myneurogym/neurogym.git dir packages/mcp-claude-bridge -> GitHub API GET /repos/myneurogym/neurogym = 404 Not Found
+  deps: @modelcontextprotocol/sdk 1.29.0 (pinned); engines node >=18
+  weekly downloads (api.npmjs.org 2026-12-23..29): 25 (4/1/4/4/3/6/3)
+Files: bin/neurogym-mcp-bridge.js 49 B; package.json 1108 B; README.md 2310 B; src/bridge.mjs 11496 B; src/upload-hydrate.mjs 6717 B
+Install: npm install in tmp/c364/proj with dep @modelcontextprotocol/sdk 1.29.0
+
+Static:
+  bridge.mjs: MCP_URL = NEUROGYM_MCP_URL || http://localhost:3000; EMAIL/PASSWORD/API_KEY/TOKEN/PASSWORD_ENCRYPTED/DEBUG from env
+    login(): POST /mcp/auth/login {email, password} -> data.data.token, encrypted_password, expires_in
+    buildAuthHeaders(): {Accept: application/json, text/event-stream, access_token: token} (+ Authorization: Bearer API_KEY)
+    StreamableHTTPClientTransport(new URL(MCP_URL + /mcp), {requestInit:{headers: authHeaders}})
+    mcpProxy(): forwards JSON-RPC both ways; recovers on invalid MCP session / Mcp-Session-Id required / Server not initialized (re-init + resend last outbound)
+    refresh timer: expires_in - 5 min (min 60 s); failure -> login(), then exit 1
+    redactSecrets(): JWT, access_token, Authorization Bearer
+    StdioServerTransport; no listen/createServer/http server; no telemetry
+  upload-hydrate.mjs: UPLOAD_HYDRATE_TOOLS = {upload_attachment, upload_resources}; MAX 25 MB
+    looksLikeFilePath: /... or file:// or X:\ (<=4096 chars, not 200+ char base64); reads file -> {base64Content, filename, mimeType}
+    missing file -> makeHydrationToolErrorResponse(id, msg) local result isError true, not forwarded
+
+Dynamic (fake Streamable HTTP server tmp/c364/proj/fake_server.mjs on 127.0.0.1; log tmp/c364/server_req.log; tmp/c364/probe_out.txt):
+  no creds: exit 1 stderr "[neurogym-mcp-bridge] NEUROGYM_MCP_EMAIL and NEUROGYM_MCP_PASSWORD are required"
+  wrong password: POST /mcp/auth/login {email:probe@example.com, password:wrong_pw} -> 401 {"message":"Invalid credentials"} -> exit 1, stderr logs email + "Invalid credentials"
+  good creds: POST /mcp/auth/login {email, password:probe_pw} -> token probe_jwt_token_123, encrypted_password enc_pw_xyz
+    initialize -> protocol 2025-06-18, serverInfo neurogym-fake 9.9.9, capabilities tools
+    notifications/initialized -> HTTP 202
+    tools/list -> get_me, upload_attachment
+    tools/call get_me -> content text probe-user
+    tools/call upload_attachment {file: tmp/c364/sample.txt} -> forwarded {base64Content:"aGVsbG8tcHJvYmUK", filename:"sample.txt", mimeType:"application/octet-stream"}
+    tools/call upload_attachment {path: tmp/c364/sample.png} -> forwarded {base64Content:"iVBORw0KGgpmYWtl", filename:"sample.png", mimeType:"image/png"}
+    tools/call upload_attachment {file:/nonexistent/probe.txt} -> local result isError true "Error: Cannot read local file ..."; not forwarded
+    tools/call no_such_tool -> JSON-RPC error -32602 "Unknown tool: no_such_tool" (pass-through)
+  headers on POST /mcp: accept application/json, text/event-stream; access_token probe_jwt_token_123; host 127.0.0.1:<port>; content-type application/json; Origin ABSENT
+  SDK also issued GET /mcp (Accept text/event-stream) -> fake 400 -> benign "Failed to open SSE stream: Bad Request" logged
+  ss -ltnpH during probe: 20 lines = 19 baseline + our fake server (python pid) ; 0 sockets from bridge (tmp/c364/ss_during.txt)
+  outbound spy (tmp/c361/netspy.cjs): 10 fetch, host 127.0.0.1 only; paths /mcp/auth/login x2, /mcp x8
+
+Observations:
+  - password sent in plaintext JSON body to NEUROGYM_MCP_URL/mcp/auth/login (default http://localhost:3000 -> plaintext http; production must use https)
+  - upload hydration reads any absolute local path supplied in upload_attachment/upload_resources args (<=25 MB) and sends base64 to remote (documented upload feature; exfil path under prompt injection)
+  - repository URL 404 -> cannot report
+  - SDK pinned 1.29.0; refresh timer not unref'd
+
+Verdict: clean (probed). Stdio proxy: 0 listening sockets, 1 outbound host, error pass-through, no telemetry.
+Not in transport_surface.py (no socket).
