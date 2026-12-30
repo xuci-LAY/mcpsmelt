@@ -1,0 +1,60 @@
+autoinfluencer.transport.txt
+@profullstack/autoinfluencer 0.3.1 — HTTP surface probe (finding (medium))
+Date: 2026-12-30 (VM linux x86_64, node v24.24.0, python 3.12, proxies unset)
+Install: npm i @profullstack/autoinfluencer@0.3.1 --registry=https://registry.npmjs.org (in /tmp/c354, 100 packages)
+Env: HOME=/tmp/c354/home AUTOINFLUENCER_HOME=/tmp/c354/home (seeded persona.json)
+Command: node node_modules/@profullstack/autoinfluencer/bin/autoinfluencer.js serve --port 18790
+Banner: autoinfluencer listening on http://127.0.0.1:18790  (/mcp, /api/<tool>, /openapi.json)
+ss: LISTEN 0 511 127.0.0.1:18790 0.0.0.0:* users:(("MainThread",pid=1002,fd=21))
+VM-wide ss count: 19 -> 20 -> 19 after terminate
+
+Package (tmp/c354/src/package, 31 files, 141,323 B unpacked, shasum f9034ba3…, tgz sha256 52ec1056…):
+  bin: autoinfluencer -> bin/autoinfluencer.js
+  deps: zod ^4.1.0, @modelcontextprotocol/sdk ^1.32.2, @profullstack/ai-providers ^0.3.2
+  engines: node >=20; type module; no install/postinstall scripts
+  versions: 0.0.0-stage, 0.1.0, 0.2.0, 0.2.1, 0.3.0, 0.3.1 (2026-11-25T17:47:26.473Z)
+  weekly downloads 2026-12-23..29: 103
+Repo profullstack/autoinfluencer: public, MIT, 1 star, 0 forks, created 2026-11-22, pushed 2026-11-30, issues on, 0 open issues (16 closed PRs), no SECURITY.md (404), .github/ only workflows
+Repo main src/server.js, src/mcp.js, bin/autoinfluencer.js: byte-identical to npm 0.3.1
+
+Source:
+  bin/autoinfluencer.js L247-251: serve [--port 8787] [--host 127.0.0.1] -> serve({ port, host, local: true })  (no authenticate hook)
+  src/server.js L85-88: serve({ port = 8787, host = '127.0.0.1', ...opts }) -> createServer(createHandler(opts)), server.listen(port, host)
+  src/server.js L23: new URL(req.url, `http://${req.headers.host ?? 'localhost'}`)   (Host trusted)
+  src/server.js L24: cors(res, opts.cors)  with default opts.cors = '*'  (L121-126 sets ACAO, allow-methods, allow-headers, expose-headers)
+  src/server.js L25: if (req.method === 'OPTIONS') return end(res, 204)   (before any routing/auth)
+  src/server.js L33-45: needsAuth = /mcp or /api/*; auth only if opts.authenticate supplied (hosted); local CLI supplies none
+  src/server.js L29: openapi(..., `${proto(req)}://${req.headers.host}`)  (Host reflected in servers[0].url)
+  src/server.js L56-64: GET or POST /api/<tool> dispatches any tool; args from body or query
+  src/tools.js L122-167: local:true adds persona_get, persona_save, queue_add, queue_list, publish_due (runDue dryRun = !confirm)
+  src/publishers.js L18-34: publisher stdout (default) | webhook | autopost | myna from AUTOINFLUENCER_CONFIG or ~/.autoinfluencer/config.json
+  src/mcp.js L63-73: handleMcpHttp stateless StreamableHTTPServerTransport per request, no Origin/Host check
+
+Probe (tmp/c354/probe.py -> tmp/c354/probe_out.txt):
+  GET /health                                        200 {"ok":true,"version":"0.3.1"}  ACAO: *
+  GET /                                              200 {"name":"autoinfluencer","version":"0.3.1",...,"tools":[13 names]}
+  GET /openapi.json  Host: evil.example              200 servers:[{"url":"http://evil.example"}]
+  GET /api/persona_get  Origin: https://evil.example 200 saved persona JSON incl. secret_marker PERSONA_PROBE_MARKER_9f3
+  GET /api/queue_list  Origin: https://evil.example  200 {"items":[]}
+  OPTIONS /api/persona_get  Origin: evil (ACRM: POST, ACRH: content-type)  204 No Content  ACAO: *
+  POST /api/queue_add  Origin: evil, JSON             200 {"queued":[{"id":"118ddaf2-…","status":"queued",…}]}
+  GET /api/queue_list after                           200 shows the queued item
+  POST /api/persona_save  Origin: evil, JSON          200 {"saved":"/tmp/c354/home/persona.json",…} -> file now "name":"HIJACKED"
+  POST /api/publish_due {"confirm":true}  Origin: evil 200 {"publisher":"stdout","dryRun":false,"report":[{"id":"118ddaf2-…","status":"sent","result":{"publisher":"stdout"}}]}
+  POST /mcp initialize  Origin: evil                  200 serverInfo autoinfluencer 0.3.1, protocol 2025-06-18
+  POST /mcp tools/list  Origin: evil                  200 13 tools
+  POST /mcp tools/call platforms  Origin: evil        200 result
+  POST /mcp tools/call no_such_tool                   200 result isError:true "MCP error -32602: Tool no_such_tool not found"
+  GET /nope                                           404 {"error":"not found"}
+  PUT /api/draft                                      405 {"error":"use POST"}
+  GET http://169.254.116.38:18790/health              timeout (not reachable on non-loopback)
+  serve --port 18791 --host 0.0.0.0                   ss LISTEN 0.0.0.0:18791 (explicit opt-in)
+
+Impact: any web page the user visits can read (~/.autoinfluencer/persona.json) and overwrite the persona,
+enqueue posts, and run publish_due confirm:true (stdout default; real posting if webhook/autopost/myna configured);
+Host not validated (DNS rebinding also applies). Loopback-only binding limits the network surface.
+Same pattern as @gonrocca/cortexmem 1.4.0 (loopback + ACAO * + OPTIONS pass + auth off + no Host/Origin) -> medium.
+
+Not tested: hosted influencer.marketing.pit.world (own auth/x402), c0mpute generation keys, desktop connector (outbound dk_ token).
+Suggested fix: local default cors to local origin; reject non-loopback Host and foreign Origin (403); require
+Sec-Fetch-Site: same-origin / local Origin or a per-launch bearer token on /api/* and /mcp; warn when serving without auth.

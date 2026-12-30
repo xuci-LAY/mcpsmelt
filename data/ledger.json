@@ -1,12 +1,12 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1080,
-  "servers": 1079,
+  "total_rows": 1081,
+  "servers": 1080,
   "counts": {
    "clean": 596,
-   "findings": 62,
-   "findings_medium": 27,
+   "findings": 63,
+   "findings_medium": 28,
    "findings_low": 35,
    "by_design": 41,
    "untested": 380,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 51028662,
-  "weekly_downloads_median": 2745.0,
+  "weekly_downloads_sum_of_listed_rows": 51028765,
+  "weekly_downloads_median": 2731,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10799,6 +10799,16 @@
    "severity": "low",
    "verdict_raw": "**finding (low)**",
    "note": "*0.1.2: signed audit-receipt MCP server + HTTP API (npm; MIT; 3 versions, 0.1.2 published 2026-07-17T19:50:27Z; 31 files, 69,787 B unpacked, shasum 11f1863a…; bins `agent-receipts-mcp` → dist/mcp.js, `agent-receipts-verify` → dist/verify-cli.js; deps @hono/node-server ^1.13.0, hono ^4.6.0, @modelcontextprotocol/sdk ^1.12.0, zod ^3.24.0; node >=22.13; repo dhanushs1912-svg/agent-receipts-mcp public, MIT, 1 star, pushed 2026-07-17, issues on, no SECURITY.md). stdio clean: 4 tools (issue_receipt, verify_receipt, export_audit_bundle, get_service_info), `no_such_tool` → isError -32602, no socket. **HTTP API (`npm run serve` / `node dist/http.js`, src/http.ts L88-89 `serve({ fetch: app.fetch, port })` with no `hostname` → `@hono/node-server` 1.19.20 `server.listen(port, undefined)`): `ss` `LISTEN *:18787`, reachable on the non-loopback address, while the banner and README say `http://localhost:8787`**; no CORS headers (OPTIONS → 404), no Host/Origin check (`Host: evil.example` 200, `Origin: https://evil.example` 201/200); keyless `GET /v1/health`, `/.well-known/agent-receipts.json`, `POST /v1/verify`, and **`POST /v1/vaults` → 201 + `ark_…` key (24 random bytes), also when sent as `text/plain` + foreign Origin (simple cross-site POST, no preflight), no rate limit**; receipts/export → 401 without the bearer key. Impact: network-wide + cross-site unauthenticated vault creation (SQLite growth), free /v1/verify, exposed health/manifest; no receipt data disclosure (random 256-bit bearer, no CORS). Public issue filed (repo has no SECURITY.md; existing #1 is a different verifier flaw); suggested `hostname: AR_HOST ?? 127.0.0.1`, Host/Origin middleware, JSON-only POST, rate limit on /v1/vaults. Probes tmp/c353/probe_out.txt, probe_stdout.txt, probe_lan.py. finding (low) — see `findings/agent-receipts-mcp.transport.txt`*"
+  },
+  {
+   "server": "@profullstack/autoinfluencer",
+   "ecosystem": "npm",
+   "weekly_downloads": 103,
+   "tools": 13,
+   "verdict": "finding",
+   "severity": "medium",
+   "verdict_raw": "**finding (medium)**",
+   "note": "*0.3.1: persona-driven social posting toolkit (npm; MIT; 6 versions, 0.3.1 published 2026-11-25T17:47:26Z; 31 files, 141,323 B unpacked, shasum f9034ba3…; bin `autoinfluencer` → bin/autoinfluencer.js; deps zod ^4.1.0, @modelcontextprotocol/sdk ^1.32.2, @profullstack/ai-providers ^0.3.2; node >=20; repo profullstack/autoinfluencer public MIT, 1 star, pushed 2026-11-30, issues on, 0 open issues, no SECURITY.md; repo src/server.js, src/mcp.js, bin identical to npm). stdio clean (`autoinfluencer mcp`): no socket. **HTTP API `autoinfluencer serve` (bin L247-251 → serve({port, host:'127.0.0.1', local:true}); `ss` LISTEN 127.0.0.1:18790; src/server.js L24 cors default '*' + L25 OPTIONS → 204 before routing; L33-45 auth only via host-supplied authenticate, CLI passes none; L23/L29 trust Host)**: every response `access-control-allow-origin: *` + `allow-headers … authorization, content-type, mcp-session-id, x-payment…`; 13 tools; `Origin: https://evil.example` → GET /api/persona_get **200** returns saved persona (simple GET readable cross-origin), POST /api/queue_add 200, POST /api/persona_save 200 overwrites persona.json, **POST /api/publish_due {\"confirm\":true} 200 status sent (stdout; would post via configured webhook/autopost/myna)**, POST /mcp initialize/tools/list/tools/call 200 (no_such_tool → isError -32602), `Host: evil.example` reflected in /openapi.json servers url; `--host 0.0.0.0` explicit opt-in binds all interfaces. Impact: any web page can read/overwrite the saved persona, queue posts and trigger publishing against local HTTP; same as cortexmem 1.4.0 → medium. Suggested: local default cors to local origin, reject non-loopback Host/Origin (403), require same-origin/Sec-Fetch-Site or per-launch token on /api and /mcp, warn on unauthenticated serve. Probes tmp/c354/probe_out.txt. finding (medium) — see `findings/autoinfluencer.transport.txt`*"
   },
   {
    "server": "@profullstack/hqdesign",

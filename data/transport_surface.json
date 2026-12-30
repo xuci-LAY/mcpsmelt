@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 165,
+ "audited_servers": 166,
  "by_ledger_verdict": {
-  "finding": 42,
+  "finding": 43,
   "by_design": 19,
   "clean": 95,
   "needs_credentials": 8,
@@ -551,6 +551,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 118
+  },
+  {
+   "server": "@profullstack/autoinfluencer",
+   "ecosystem": "npm",
+   "version": "0.3.1",
+   "listen": "loopback: 127.0.0.1:8787 default (bin/autoinfluencer.js L247-251 host ?? '127.0.0.1'; ss LISTEN 127.0.0.1:18790, VM non-loopback 169.254.116.38:18790 timed out); --host 0.0.0.0 is an explicit opt-in (ss LISTEN 0.0.0.0:18791)",
+   "auth": "none in local `serve` mode: createHandler only checks the host-supplied opts.authenticate hook (src/server.js L33-45), CLI passes only { port, host, local: true }; /health, /openapi.json, /, GET|POST /api/<tool> (13 local tools) and POST /mcp all answer without credentials",
+   "host_origin_guard": "none: Host: evil.example -> 200 and reflected into /openapi.json servers[0].url (src/server.js L23, L29); Origin: https://evil.example accepted on GET /api/persona_get (200), POST /api/queue_add (200), POST /api/persona_save (200), POST /api/publish_due (200) and POST /mcp (200); no Host allowlist, no Origin check, no per-launch token",
+   "cors": "wildcard on every response: access-control-allow-origin: * (+ allow-methods GET, POST, DELETE, OPTIONS; allow-headers authorization, content-type, mcp-session-id, mcp-protocol-version, x-payment, payment-signature) from src/server.js L24 / L121-126; OPTIONS -> 204 before routing (L25)",
+   "note": "finding (medium): persona-driven social posting toolkit (npm; MIT; 6 versions, 0.3.1 published 2026-11-25T17:47:26Z; 31 files, 141,323 B unpacked, shasum f9034ba3…; bin autoinfluencer -> bin/autoinfluencer.js; deps zod ^4.1.0, @modelcontextprotocol/sdk ^1.32.2, @profullstack/ai-providers ^0.3.2; node >=20; repo profullstack/autoinfluencer public MIT, 1 star, pushed 2026-11-30, issues on, 0 open issues, no SECURITY.md). stdio clean (`autoinfluencer mcp`): no socket. HTTP API (`autoinfluencer serve`; tmp/c354/probe_out.txt): banner http://127.0.0.1:18790; GET /health 200; GET / 200 with 13 tools; GET /api/persona_get with evil Origin -> 200 returns saved persona JSON; POST /api/queue_add -> 200 queued; POST /api/persona_save -> 200 overwrote persona.json; POST /api/publish_due confirm:true -> 200 dryRun false status sent (stdout publisher; webhook/autopost/myna if configured); POST /mcp initialize/tools/list/tools/call -> 200, no_such_tool -> isError -32602; OPTIONS -> 204; GET /nope 404, PUT /api/draft 405; ss 19 -> 20 -> 19. Impact: any web page can read and overwrite ~/.autoinfluencer/persona.json, queue posts and trigger publish_due against the local HTTP API; same pattern as @gonrocca/cortexmem 1.4.0 -> medium. Public issue filed; suggested local cors default to local origin, reject non-loopback Host/Origin 403, same-origin/Sec-Fetch-Site or per-launch token on /api and /mcp, warn on unauthenticated serve.",
+   "evidence": "findings/autoinfluencer.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "medium",
+   "weekly_downloads": 103
   },
   {
    "server": "dg-lab-mcp",
