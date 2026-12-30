@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 154,
+ "audited_servers": 155,
  "by_ledger_verdict": {
   "finding": 38,
   "by_design": 19,
-  "clean": 88,
+  "clean": 89,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1970,6 +1970,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 328
+  },
+  {
+   "server": "@profullstack/hqvm",
+   "ecosystem": "npm",
+   "version": "0.1.7",
+   "listen": "loopback only by default: hostName = o.host || HQVM_HOST || '127.0.0.1' (server.js:57), port 7780 / HQVM_PORT (cli.js:240); server.listen(port, hostName) (server.js:242); -H 0.0.0.0|:: prints a God-Mode/TLS warning (cli.js:245-246). Probed on 127.0.0.1:39780 — only socket",
+   "auth": "mandatory God Mode key (HQVM_KEY env, else hqvm_ + randomBytes(24).hex at ~/.config/hqvm/key mode 0600, server.js:22-31; timingSafeEqual compare :33). /api/v1/* middleware accepts 'Bearer <key>' or ?key=<key> (server.js:110-116) -> 401 otherwise; POST /mcp same check (server.js:180-184) -> 401 + WWW-Authenticate: Bearer; VNC websocket upgrade needs ?key= or a 60 s single-use ticket bound to the VM name from POST /api/v1/vms/:name/console (server.js:146-152, 211-225) -> 401 else; keyless routes: GET /api/health, GET /api/auth/status, /api/auth/coinpay/start (Host must be loopback, server.js:76-92), /callback (state+expiry), static web app",
+   "host_origin_guard": "none on /api/v1 or /mcp: Origin evil + Bearer -> 200, Host evil.example + Bearer -> 200, GET /api/v1/vms Host evil -> 200. Only /api/auth/coinpay/start checks Host (loopback regex server.js:76 -> 400 for evil). StreamableHTTPServerTransport({sessionIdGenerator: undefined}) with no enableDnsRebindingProtection / allowedHosts / allowedOrigins (server.js:195). DNS rebinding reaches only the two keyless GETs (health, auth/status); everything else needs the 48-hex-char key",
+   "cors": "wildcard: app.use('/api/*', cors({origin:'*', allowHeaders:['authorization','content-type'], allowMethods:['GET','POST','PATCH','DELETE','OPTIONS'], maxAge:86400})) (server.js:65) -> ACAO * on 200 and 401 alike, OPTIONS /api/v1/vms -> 204 ACAO * allow-headers authorization,content-type without auth. /mcp sets access-control-allow-origin * and allow-headers authorization, content-type, mcp-session-id, mcp-protocol-version before auth; OPTIONS /mcp -> 204 without auth (server.js:173-179). Deliberate: hosted PWA https://hqvm.pwa.pit.world/app/ and the mobile app call a server on another origin (README.md:136-138)",
+   "note": "clean (probed): QEMU VM manager (CLI, TUI, stdio MCP) whose `hqvm serve` runs one HTTP process — JSON API /api/v1, PWA, noVNC websocket bridge and a stateless Streamable HTTP MCP endpoint on /mcp (npm; MIT; 9 versions since 2026-12-15, 0.1.7 published 2026-12-27; 54 files, 362,824 B unpacked, shasum 57115a8e…; bin hqvm -> dist/cli.js, node >=20, ESM; deps hono ^4.6.14, @hono/node-server ^1.13.7, @modelcontextprotocol/sdk ^1.12.0, ws ^8.18.0, zod ^3.24.1, @novnc/novnc 1.7.0, @profullstack/hqtui/css/charts; repo profullstack/hqvm public, MIT, 2 stars, 0 open issues, pushed 2026-12-27, no SECURITY.md). Probe tmp/c337/probe_out.txt (127.0.0.1:39780, HQVM_KEY test key): /api/health 200 {ok,name:hqvm,version:0.1.6} + ACAO *; /api/v1/vms 401 for no key, lowercase bearer, wrong key, key+x, ?key=wrong, ?key=; 200 [] with ?key=<key> or Bearer; Origin evil or Host evil + Bearer -> 200 + ACAO *; OPTIONS /api/v1/vms Origin evil -> 204 ACAO * allow-methods GET,POST,PATCH,DELETE,OPTIONS; POST /api/v1/rpc {op:host} 401 no key / 200 with key; /api/auth/status 200 {coinpay:{available:true,owner:null},w3bs:null} + ACAO * without key; /api/auth/coinpay/start 302 to coinpayportal.com authorize (PKCE S256, redirect_uri loopback /callback) with loopback Host, 400 with Host evil.example; /callback without live state -> 302 /#signin_error=...; WS /api/v1/vms/x/vnc no key / bad ticket / other path -> 401, key accepted then 409 (no such VM); OPTIONS /mcp Origin evil -> 204 ACAO *; POST /mcp initialize 401 no/wrong key, 200 SSE with Bearer, ?key=, Origin evil or Host evil (protocol 2025-06-18, serverInfo hqvm 0.1.6); 406 Accept json only, 415 text/plain, 400 bad JSON; GET/PUT/DELETE /mcp -> 405; tools/list -> 36 tools; /..%2f..%2fetc%2fpasswd, /../dist/cli.js, /vendor/novnc/../../package.json -> 200 index.html (SPA fallback), /%2e%2e/%2e%2e/etc/passwd -> 400, /vendor/novnc/..%2f..%2fpackage.json -> 404; unknown GET -> index.html 200. Observations: wildcard CORS + no Origin/Host check on /api/v1 and /mcp (MCP guidance asks for Origin validation; keyless /api/auth/status exposes the CoinPay owner display name to any page while signed in); key accepted as ?key= and printed in the CLI banner / #key= redirect; package 0.1.7 reports VERSION 0.1.6 (dist/version.js:1); POST /api/v1/vms/x/__proto__ -> 500 TypeError (server.js:143); /mcp POST-only. Not exercised: real CoinPay sign-in/owner match, real VM lifecycle (QEMU not installed), noVNC RFB stream through a ticket, -H 0.0.0.0, Windows/macOS, Electron/Expo apps, Node 20/22 exactly. No defect; no SECURITY.md; nothing sent.",
+   "evidence": "findings/hqvm.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 291
   },
   {
    "server": "mcp-gateway-lite",

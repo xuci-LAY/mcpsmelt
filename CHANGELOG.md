@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-30
+- New note: [NOTES/hqvm-http-api-mcp-loopback-mandatory-god-mode-key-cors-wildcard-no-origin-check-clean.md](NOTES/hqvm-http-api-mcp-loopback-mandatory-god-mode-key-cors-wildcard-no-origin-check-clean.md) (with [中文](NOTES/hqvm-http-api-mcp-loopback-mandatory-god-mode-key-cors-wildcard-no-origin-check-clean.zh-CN.md)), evidence `findings/hqvm.transport.txt`.
+- Ledger: new row `@profullstack/hqvm` (291/week, 36 tools, clean (probed)) — servers 1063 -> 1064, rows 1064 -> 1065, clean 585 -> 586; transport surface 154 -> 155 (clean 88 -> 89).
 - New note: [NOTES/snapstack-server-loopback-only-host-guard-extension-origin-cors-mcp-origin-unchecked-clean.md](NOTES/snapstack-server-loopback-only-host-guard-extension-origin-cors-mcp-origin-unchecked-clean.md) (with [中文](NOTES/snapstack-server-loopback-only-host-guard-extension-origin-cors-mcp-origin-unchecked-clean.zh-CN.md)), evidence `findings/snapstack-server.transport.txt`.
 - Ledger: new row `snapstack-server` (116/week, 3 tools, clean (probed)) — servers 1062 -> 1063, rows 1063 -> 1064, clean 584 -> 585; transport surface 153 -> 154 (clean 87 -> 88).
 - New note: [NOTES/mcp-gateway-lite-http-all-interfaces-mandatory-bearer-token-default-origin-403-host-allowlist-optional-clean.md](NOTES/mcp-gateway-lite-http-all-interfaces-mandatory-bearer-token-default-origin-403-host-allowlist-optional-clean.md) (with [中文](NOTES/mcp-gateway-lite-http-all-interfaces-mandatory-bearer-token-default-origin-403-host-allowlist-optional-clean.zh-CN.md)), evidence `findings/mcp-gateway-lite.transport.txt`.

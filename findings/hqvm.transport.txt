@@ -1,0 +1,97 @@
+# @profullstack/hqvm 0.1.7 — transport surface: `hqvm serve` binds 127.0.0.1:7780 by default, every /api/v1/* route and POST /mcp require the God Mode key (timing-safe compare), VNC websocket needs the key or a 60 s single-use ticket; /api/* and /mcp send Access-Control-Allow-Origin: * and do not check Origin/Host (wildcard CORS is what lets the hosted PWA / mobile app talk to a local server)
+# Probed 2026-12-30 on VM linux x86_64, node v24.24.0, python 3.12, proxies unset.
+# Installed from the registry tarball into /tmp/c337/app (npm install @profullstack/hqvm@0.1.7 --ignore-scripts, 116 packages);
+# run as: HQVM_KEY=<test key> HOME=/tmp/c337/home XDG_CONFIG_HOME=/tmp/c337/cfg node node_modules/@profullstack/hqvm/dist/cli.js serve -p 39780 -H 127.0.0.1
+# Probe: tmp/c337/probe.py (+ inline follow-up), output tmp/c337/probe_out.txt; server log tmp/c337/srv.out, tmp/c337/srv.err
+
+## Package / upstream (registry.npmjs.org, api.github.com; 2026-12-30)
+name             @profullstack/hqvm
+version          0.1.7 (dist-tags.latest)
+license          MIT
+downloads        291 last-week (2026-12-22..28, api.npmjs.org via tmp/c329 scan)
+versions         9; created 2026-12-15T07:22:53Z; modified 2026-12-27T14:58:44Z; 0.1.7 published 2026-12-27T14:58:44Z
+                 (0.0.0-stage, 0.1.0, 0.1.1, 0.1.2, 0.1.3, 0.1.4, 0.1.5, 0.1.6, 0.1.7)
+tarball          54 files, dist.unpackedSize 362,824 B
+                 shasum 57115a8e1ad1fd5796587ac98c4d7a290d265b08
+bin              hqvm -> dist/cli.js (node >=20, type module)
+maintainers      moshcoder, devpreshy
+deps             @hono/node-server ^1.13.7, @modelcontextprotocol/sdk ^1.12.0, hono ^4.6.14, ws ^8.18.0, zod ^3.24.1,
+                 @novnc/novnc 1.7.0, @profullstack/charts ^0.3.0, @profullstack/css ^0.6.3, @profullstack/hqtui ^0.17.0, commander ^12.1.0
+repo             https://github.com/profullstack/hqvm (public, MIT, 2 stars, 0 open issues, created 2026-12-15T06:53:43Z,
+                 pushed 2026-12-27T14:53:00Z, default branch master; 9 issues/PRs, all PRs merged)
+SECURITY.md      none in the repo (root: .github (only workflows), .gitignore, LICENSE, README.md, apps, package.json,
+                 pnpm-lock.yaml, src, test, tsconfig.json, web)
+
+## What the process does (dist/, 0.1.7)
+default bind     o.host || HQVM_HOST || '127.0.0.1'                                    server.js:57; cli.js:240-241
+default port     7780 (HQVM_PORT)                                                       cli.js:240
+key              HQVM_KEY env, else generated 'hqvm_' + randomBytes(24) hex and kept at ~/.config/hqvm/key mode 0600   server.js:22-31
+compare          length check + crypto.timingSafeEqual                                  server.js:33
+cli banner       prints the key in the PWA/API/MCP URLs on stdout; -H 0.0.0.0 or :: prints
+                 "Reachable from other devices on this network. The key is God Mode: put TLS in front of it ..."  cli.js:242-246
+routes           /api/health (no key); /api/auth/status (no key); /api/auth/coinpay/start (Host must be loopback, else 400);
+                 /callback (OAuth redirect target); /api/v1/* (key); /vendor/:pkg/*; static web/ with SPA fallback; /mcp; WS upgrade
+cors             app.use('/api/*', cors({origin:'*', allowHeaders:['authorization','content-type'],
+                 allowMethods:['GET','POST','PATCH','DELETE','OPTIONS'], maxAge:86400}))           server.js:65
+auth (/api/v1)   app.use('/api/v1/*'): Authorization: 'Bearer <key>' OR ?key=<key>; 401 otherwise      server.js:110-116
+/mcp             plain http.createServer branch on pathname '/mcp': sets ACAO * + allow-headers (authorization, content-type,
+                 mcp-session-id, mcp-protocol-version), OPTIONS -> 204 (no auth), auth Bearer or ?key= -> 401, non-POST -> 405,
+                 body read with no size cap, stateless StreamableHTTPServerTransport({sessionIdGenerator: undefined})  server.js:173-206
+VNC websocket    upgrade only for /api/v1/vms/:name/vnc; needs ?key=<key> or a ticket from POST /api/v1/vms/:name/console
+                 (randomBytes(18), 60 s expiry, bound to the VM name, deleted on use); else 401; unknown VM -> 409   server.js:211-237
+README           "hqvm serve listens on 127.0.0.1:7780. Send the key from hqvm key as Authorization: Bearer <key>"; "The key is
+                 full access: read, write and delete. Bind to 0.0.0.0 only on a network you trust, and put HTTPS in front ...";
+                 hosted app https://hqvm.pwa.pit.world/app/ "can talk to your server"                 README.md:166-168, 180-183, 136-138
+
+## Static notes
+- package.json says 0.1.7 but dist/version.js is `export const VERSION = '0.1.6'` -> CLI banner, /api/health and /api/v1/host all report 0.1.6.
+- No Host or Origin validation anywhere except /api/auth/coinpay/start (loopback regex server.js:76, 81-92).
+- Hono cors origin '*' is deliberate: the hosted PWA (https://hqvm.pwa.pit.world/app/) and the Expo mobile app call a server on another origin.
+- Static web root is <pkg>/web; sendFile() does path.normalize(path.join(root, rel)) then requires p.startsWith(root) (no separator appended);
+  /vendor/:pkg/* maps only the 3 known packages (novnc, css, charts).
+- coins: OAuth 2.1 PKCE S256, state = randomBytes(16) base64url, pending entry 600 s, first loopback sign-in becomes owner (sub match),
+  callback redirects to /#key=<key>; fragment is stripped from the URL by web/app.js:127-132.
+
+## Probe (127.0.0.1:39780, ss showed only 127.0.0.1:39780)
+GET /api/health                                  200 {"ok":true,"name":"hqvm","version":"0.1.6"} + ACAO * (with and without Origin: evil)
+GET /api/v1/vms no key / lowercase 'bearer' / wrong key / key+x / ?key=wrong / ?key=   401 + ACAO *
+GET /api/v1/vms?key=<key>                        200 []  (key accepted in the query string)
+GET /api/v1/vms Bearer <key>                     200 []; with Origin: http://evil.example -> 200 + ACAO *; with Host: evil.example -> 200 []
+GET /api/v1/vms/ (no key)                        401
+OPTIONS /api/v1/vms Origin evil (ACRM DELETE, ACRH authorization,content-type) -> 204, ACAO *, allow-methods GET,POST,PATCH,DELETE,OPTIONS, allow-headers authorization,content-type
+GET /api/v1/ops, /api/v1/host, /api/v1/isos     200 with key; /api/v1/host no key -> 401
+POST /api/v1/rpc {"op":"host"}                   no key 401; with key 200 {"result":{hostname,kvm:false,accel:tcg,...}}
+POST /api/v1/vms/x/__proto__ {} with key        500 {"error":"Cannot read properties of undefined (reading 'shape')"} (server.js:143)
+POST /api/v1/vms/x/nosuchaction                 404 unknown action; GET /api/v1/vms/nothere 404 no VM named; POST /api/v1/vms/nothere/console 404
+GET /api/auth/status  Origin evil                200 {"coinpay":{"available":true,"owner":null},"w3bs":null} + ACAO *
+GET /api/auth/coinpay/start (Host 127.0.0.1:39780) 302 https://coinpayportal.com/api/oauth/authorize?...redirect_uri=http%3A%2F%2F127.0.0.1%3A39780%2Fcallback...code_challenge_method=S256
+GET /api/auth/coinpay/start Host evil.example    400 "Sign in with CoinPay works when you open hqvm on the machine itself ..."
+GET /callback (no state / bad state)             302 /#signin_error=That%20sign-in%20link%20expired.%20Try%20again.
+GET /, /index.html, /app.js, /nope, /api/v1/vms%2f   200 index.html (SPA fallback) / app.js 200
+GET /vendor/novnc/..%2f..%2fpackage.json -> 404; /vendor/hqvm/package.json -> 404; /vendor/novnc/../../package.json -> 200 index.html (URL-normalised to /package.json, not in web root)
+GET /..%2f..%2fetc%2fpasswd -> 200 index.html; /%2e%2e/%2e%2e/etc/passwd -> 400; /../dist/cli.js -> 200 index.html; //api/v1/vms -> 200 index.html (no API hit)
+OPTIONS /mcp Origin evil (ACRM POST, ACRH authorization,content-type,mcp-protocol-version) -> 204, ACAO *, allow-headers authorization, content-type, mcp-session-id, mcp-protocol-version
+POST /mcp initialize no key -> 401 www-authenticate: Bearer {"error":"unauthorized"}; wrong key -> 401
+POST /mcp initialize Bearer <key> -> 200 text/event-stream (protocolVersion 2025-06-18, serverInfo hqvm 0.1.6)
+POST /mcp?key=<key> Origin evil -> 200 SSE; Bearer + Origin evil -> 200; Bearer + Host evil.example -> 200 (no Host/Origin check)
+POST /mcp Accept: application/json only (or no Accept) -> 406; Content-Type text/plain -> 415; bad JSON -> 400 -32700
+GET /mcp Bearer -> 405; PUT -> 405; DELETE -> 405 ("Method not allowed.")
+tools/list -> 36 tools: host list get create start stop kill pause resume reset remove update iso_attach iso_eject iso_list iso_catalog iso_add iso_remove snapshots snapshot_create snapshot_restore snapshot_delete clone resize screenshot type_text send_keys clipboard_get clipboard_set serial connections disconnect fleet_list fleet_status fleet_install fleet_call
+WS /api/v1/vms/x/vnc no key -> 401; ?ticket=abc -> 401; other path /ws -> 401; ?key=<key> -> accepted, then 409 Conflict (no such VM)
+
+## Verdict
+clean (probed) — default `hqvm serve` binds 127.0.0.1:7780 only (ss: 127.0.0.1:39780 only); -H 0.0.0.0 prints a "key is God Mode / put TLS in front" warning.
+Every /api/v1/* route (incl. the generic POST /api/v1/rpc and POST /api/v1/vms/:name/:action) and POST /mcp require the key: 401 for
+missing, lowercase scheme, wrong, prefixed or empty values; timingSafeEqual compare. The key is accepted as Authorization: Bearer or ?key=.
+VNC websocket upgrades require the key or a 60 s single-use ticket bound to the VM name. /api/auth/coinpay/start only runs for a loopback Host.
+CORS is wildcard (Access-Control-Allow-Origin: * with authorization allowed) on /api/* and /mcp and OPTIONS is answered 204 without auth;
+that is deliberate (hosted PWA at https://hqvm.pwa.pit.world/app/ and the mobile app call a server on another origin) and with a 48-hex-char
+random key the only keyless reads are GET /api/health (name/version) and GET /api/auth/status (CoinPay owner display name, w3bs state).
+No Host/Origin check on /api/v1 or /mcp: a DNS-rebinding page (Host: evil.example -> 200) reaches only those two keyless GETs.
+Observations (not findings): wildcard CORS + no Origin validation (MCP guidance asks for Origin validation; keyless /api/auth/status exposes
+the owner name to any visited web page); key accepted in the query string (?key=) and printed in the CLI banner / PWA fragment URL;
+0.1.7 package reports VERSION '0.1.6' in the banner, /api/health and host facts; POST /api/v1/vms/x/__proto__ -> 500 TypeError
+(ops[action].schema undefined, server.js:143); GET /mcp|PUT|DELETE -> 405 (POST-only endpoint); unknown paths return index.html 200.
+Not exercised: a real CoinPay sign-in / owner match, a real VM lifecycle (QEMU not installed in this VM), noVNC RFB stream through a
+ticket, 0.0.0.0 bind, Windows/macOS, Electron/Expo apps, Node 20/22 exactly.
+No report sent (no defect; no SECURITY.md in the repo).
