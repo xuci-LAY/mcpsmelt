@@ -1,0 +1,46 @@
+@umami/mcp 0.2.0 (npm; bin umami-mcp -> bin/umami-mcp.js -> dist/cli.js) -- stdio probe, 2026-12-31, node v24.24.0
+Package: 13 files, 768092 B unpacked; shasum f80d93bfece8dd35c7b4c0d776c67f6ac0d1a61e; integrity sha512-C0XdEroy...
+  tarball sha256 7464d94a49805d1a11dd3e145effcf225d308b8c7ce60744a4397f67e037d224
+  versions: 0.1.0, 0.2.0 (created 2026-09-10T07:08:24Z; latest 0.2.0 published 2026-09-10T07:40:45Z); MIT; Umami Software, Inc. <hello@umami.is>
+  bin umami-mcp -> ./bin/umami-mcp.js (imports ../dist/cli.js); engines node >=20
+  deps: @modelcontextprotocol/server ^2.0.0 (installed 2.6.0), @umami/api-client ^0.81.0, zod ^4.4.3
+  repository: (none in package.json); GitHub umami-software/mcp -> 404; no official repo found via search
+  weekly downloads (api.npmjs.org 2026-12-23..29): 577
+Install: npm install @umami/mcp@0.2.0 -> 6 packages, 25 MB (tmp/c361/proj)
+
+Static:
+  cli.js: serveUmamiStdio() -> new UmamiClient(resolveClientOptions(env)) + serveStdio(() => createUmamiMcpServer(...)) from @modelcontextprotocol/server/stdio
+  no .listen( / createServer / express / hono in dist/cli.js or dist/index.js
+  exported createUmamiMcpHttpHandler: library handler; throws "MCP request is missing authInfo. Verify the bearer token before dispatch." when ctx.authInfo absent
+  no telemetry/analytics/segment/posthog/sentry code
+  SERVER_NAME "umami", SERVER_VERSION "0.1.0" (dist/cli.js:1532) while package version is 0.2.0
+  registerTool annotations {READ_ONLY, ...definition.annotations}; logger writes JSON to stderr
+
+Start without creds: exit 1, stderr "Missing credentials. Set UMAMI_API_TOKEN (self-hosted API key or login token) or UMAMI_API_KEY (Umami Cloud)." (tmp/c361/nocreds.err)
+
+Stdio probe with fake Umami API on 127.0.0.1 (UMAMI_API_URL=http://127.0.0.1:<port>/v1, UMAMI_API_TOKEN=umami_probe_key_123):
+  tmp/c361/probe_stdio.py -> tmp/c361/probe_out.txt ; UUID run -> tmp/c361/probe_uuid_out.txt
+  initialize -> protocol 2025-06-18, capabilities {"tools":{"listChanged":true}}, serverInfo {"name":"umami","version":"0.1.0"}
+  tools/list -> 23 tools, all annotations.readOnlyHint true:
+    list_websites, get_website_daterange, get_website_stats, get_website_traffic, get_website_metrics, get_realtime, get_events,
+    get_event_stats, get_event_series, get_event_properties, get_sessions, get_session_stats, get_session, get_annotations,
+    list_segments, list_funnels, run_funnel, get_goals, run_journey, run_retention, run_attribution, get_revenue, get_performance
+  tools/call list_websites -> GET /v1/websites?page=1&pageSize=20&includeTeams=true (Authorization: Bearer umami_probe_key_123) -> data + structuredContent
+  tools/call get_website_stats {} -> isError true: "Input validation error ... websiteId: Invalid input: expected string, received undefined ..."
+  tools/call get_website_stats valid UUID + startAt -> GET /v1/websites/11111111-2222-4333-8444-555555555555/stats?startAt=...&endAt=... -> stats 12/3
+  tools/call get_website_stats without startAt -> isError true validation text
+  tools/call no_such_tool -> {"code":-32602,"message":"Tool no_such_tool not found"}
+  resources/list -> {"code":-32601,"message":"Method not found"}
+  socks during run: ss -ltnpH 20 lines (19 baseline + our fake python API 127.0.0.1:44187), 0 owned by node (tmp/c361/ss_during.txt)
+  outbound spy (NODE_OPTIONS=--require tmp/c361/netspy.cjs, SPY_LOG=tmp/c361/netspy.log): 1 fetch -> 127.0.0.1 /v1/websites?page=1&pageSize=20&includeTeams=true
+  stderr: {"event":"tool_call","tool":"list_websites","ok":true,"durationMs":46}
+          {"event":"tool_call","tool":"get_website_stats","websiteId":"11111111-2222-4333-8444-555555555555","ok":true,"durationMs":39}
+          (no token, no API key, no response data)
+
+Observations:
+  - serverInfo.version "0.1.0" is stale vs package 0.2.0 (cosmetic)
+  - no repository field / no official GitHub repo found -> nothing to report against
+  - zod v4 uuid() rejects non-RFC-shaped version/variant nibbles (expected)
+
+Verdict: clean (probed). Official Umami stdio MCP server: 0 listening sockets, 1 outbound host (configured API), 23 read-only tools, no telemetry.
+Not in transport_surface.py (no socket).

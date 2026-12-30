@@ -4,6 +4,10 @@ Only changes that touch published numbers or what `mcpsmelt-mcp` returns are lis
 row says what changed and why the totals did not move when they did not. Data is regenerated
 by the scripts next to it; nothing here is hand-edited.
 
+## Unreleased — 2026-12-31
+- New note: [NOTES/umami-mcp-official-umami-analytics-23-readonly-tools-stdio-0-sockets-stale-server-version-clean.md](NOTES/umami-mcp-official-umami-analytics-23-readonly-tools-stdio-0-sockets-stale-server-version-clean.md) (with [中文](NOTES/umami-mcp-official-umami-analytics-23-readonly-tools-stdio-0-sockets-stale-server-version-clean.zh-CN.md)), evidence `findings/umami-mcp.stdio.txt`.
+- Ledger: new row `@umami/mcp` (577/week, 23 tools, clean (probed)) — servers 1085 -> 1086, rows 1086 -> 1087, clean 600 -> 601; transport surface unchanged at 166 (stdio-only, no socket).
+
 ## Unreleased — 2026-12-30
 - New note: [NOTES/tool-filter-mcp-stdio-proxy-regex-allow-deny-denied-tool-32601-zero-sockets-clean.md](NOTES/tool-filter-mcp-stdio-proxy-regex-allow-deny-denied-tool-32601-zero-sockets-clean.md) (with [中文](NOTES/tool-filter-mcp-stdio-proxy-regex-allow-deny-denied-tool-32601-zero-sockets-clean.zh-CN.md)), evidence `findings/tool-filter-mcp.stdio.txt`.
 - Ledger: new row `@respawn-app/tool-filter-mcp` (1552/week, 1 tool, clean (probed)) — servers 1084 -> 1085, rows 1085 -> 1086, clean 599 -> 600; transport surface unchanged at 166 (stdio-only, no socket).
