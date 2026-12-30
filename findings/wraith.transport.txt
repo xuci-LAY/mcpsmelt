@@ -1,0 +1,125 @@
+# @deuce/wraith 0.2.0 (bin wraith -> bin/wraith.js shim -> Go binary v0.2.0 commit 13b6bfb3) — terminal-for-agents MCP server:
+# MCP Streamable HTTP on POST /mcp (stateful by default, 13 tools), GET / info, GET /healthz; default bind 127.0.0.1:7799 with auth=none;
+# Host guard on loopback connections (mcp-go v1.6.0 rejectDNSRebinding), no CORS headers, Content-Type must be application/json;
+# optional --token (bad/missing -> 401), non-loopback bind refused without token unless --allow-remote. Verdict: clean (probed).
+# Probed 2026-12-30 on VM linux x86_64, node v24.24.0 (npm shim), python 3.12, proxies unset.
+# Installed from the registry tarball into /tmp/c340/app (npm install @deuce/wraith@0.2.0 --ignore-scripts; node install.js downloaded
+#   wraith_Linux_x86_64.tar.gz from the GitHub release v0.2.0: vendor/linux-x64/wraith 13,287,584 B).
+# Run as: wraith serve --workdir /tmp/c340/work   (then variants on 0.0.0.0:39822 --token, 0.0.0.0:39823 --allow-remote, 127.0.0.1:39824 --stateless)
+# Probes: tmp/c340/probe.py -> probe_out.txt (31 lines), probe2.py -> probe2_out.txt (43 lines), probe3.py -> probe3_out.txt (23 lines),
+#         probe4.py -> probe4_out.txt; logs tmp/c340/srv_default.{out,err}, srv_token.{out,err}, srv_stateless.out, refuse_nonloopback.txt
+
+## Package / upstream (registry.npmjs.org, api.github.com, raw.githubusercontent.com; 2026-12-30)
+name             @deuce/wraith
+version          0.2.0 (dist-tags.latest)
+license          MIT
+downloads        46 last-week (api.npmjs.org, 2026-12-22..2026-12-28)
+versions         3 (0.0.0-stage, 0.1.0, 0.2.0); created 2026-11-26T12:21:57Z; modified 2026-11-26T16:37:54Z; 0.2.0 published 2026-11-26T16:37:54Z
+tarball          6 files, dist.unpackedSize 9,319 B, shasum 4bac13cd39162f25b6b6f247405e4e03aa54f7d1
+                 files: package.json, LICENSE, README.md, bin/wraith.js (58 lines), install.js (99 lines), lib/platform.js (44 lines)
+bin              wraith -> bin/wraith.js (node >= 18; os darwin/linux/win32); scripts.postinstall = "node install.js"
+maintainers      deuce
+deps             none
+repo             https://github.com/d3uceY/Wraith (public, MIT, 1 star, 0 forks, 0 open issues, archived false,
+                 created 2026-11-26T10:22:29Z, pushed 2026-11-26T16:32:15Z, default branch main)
+native binary    wraith 0.2.0 (commit 13b6bfb391c0511750016d4db18b14f367eb708f, built 2026-11-26T16:33:55Z, go1.27.4), 13,287,584 B
+SECURITY.md      present (tmp/c340_security.md, 1,320 B): report privately via GitHub "Report a vulnerability"; defaults: 127.0.0.1:7799;
+                 non-loopback bind refused unless a bearer token or --allow-remote; "DNS-rebinding protection is provided by the
+                 streamable HTTP transport"; /healthz and / no secrets; no sandbox; file_read/file_write can touch any user path;
+                 "Treat the MCP endpoint as remote shell access."
+GitHub issues    0 (open or closed) — tmp/c340_gh_issues.json
+
+## What the process does (GitHub main sources saved under tmp/c340/src/, mcp-go v1.6.0 module sources too)
+default bind     DefaultListen = "127.0.0.1:7799"                                                    internal/mcpserver/server.go
+non-loopback     if !isLoopbackListen(cfg.Listen) && !cfg.AllowRemote && cfg.Token == "" -> error
+                 "refusing to listen on non-loopback address %q without a bearer token; pass --token, or --allow-remote to override"
+                 --allow-remote banner: "WARNING listening remotely without authentication"           cmd/serve.go
+transport        mcpgo.NewStreamableHTTPServer(mcp, WithEndpointPath(cfg.Path), WithStateLess(cfg.StateLess),
+                   WithMaxRequestBodyBytes(16<<20), WithSessionIdleTTL(30m))                        mark3labs/mcp-go v1.6.0
+                 NO WithAllowedHosts, NO WithCORSAllowedOrigins, NO WithDisableLocalhostProtection, NO WithEndpointPath override
+mux              mux.Handle(cfg.Path, mcpHandler); mux.HandleFunc("/healthz", handleHealth); mux.HandleFunc("/", handleInfo)
+                 only the MCP path is wrapped by bearerAuth; / and /healthz are not
+headers          withSecurityHeaders: Cache-Control: no-store, X-Content-Type-Options: nosniff; no Access-Control-* ever emitted
+bearerAuth       strings.CutPrefix(Authorization, "Bearer ") (exact-case scheme) + subtle.ConstantTimeCompare(TrimSpace(rest), want);
+                 fail -> 401 application/json {"error":"missing or invalid bearer token"} + WWW-Authenticate: Bearer realm="wraith"
+host guard       mcp-go server/http_localhost.go rejectDNSRebinding(w, r, allowedHosts): 403 "Forbidden: invalid Host header %q"
+                 when Host is not loopback (localhost / 127.0.0.0/8 / [::1]) or in allowedHosts, AND (allowedHosts configured OR
+                 connection local address from http.LocalAddrContextKey is loopback). With no allowlist, requests arriving via
+                 non-loopback local addresses are never rejected. Wraith configures no allowlist.
+health/info      /healthz: {status,name,version,uptime_ms,sessions,jobs,auth_required}; /: name, version, description, transport,
+                 endpoint, path, auth_required, health, tools[13]; both keyless in token mode
+npm shim         bin/wraith.js: ensureBinary() -> spawn vendor/<platform>-<arch>/wraith; install.js: https GET
+                 github.com/d3uceY/Wraith/releases/download/v<version>/wraith_<Os>_<arch>.tar.gz, gunzip+tar, chmod 0755;
+                 no checksum; WRAITH_SKIP_DOWNLOAD=1 skips
+
+## Observed (probe_out.txt, probe2_out.txt, probe3_out.txt, probe4_out.txt)
+listen           default serve -> ss "LISTEN 127.0.0.1:7799 users:(("wraith",pid=974,...))" only; banner "Auth none (loopback only)";
+                 log 'msg="wraith listening" endpoint=http://127.0.0.1:7799/mcp auth=false'
+GET /            200 {"auth_required":false,"description":"A terminal for AI agents, over MCP streamable HTTP.","endpoint":"http://127.0.0.1:7799/mcp","health":"/healthz","name":"wraith","path":"/mcp","tools":[...13...]}
+GET /healthz     200 {"auth_required":false,"jobs":0,"name":"wraith","sessions":0,"status":"ok","uptime_ms":…,"version":"0.2.0"}
+GET /sse         404 page not found
+GET /mcp (no auth, Accept: text/event-stream) -> 200 text/event-stream, stream opened, no data in 1.2 s
+POST /mcp bad/empty JSON -> 400 {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"request body is not valid json"}}
+POST /mcp initialize -> 200 application/json, Mcp-Session-Id: mcp-session-<uuid>, protocolVersion 2025-06-18,
+                 serverInfo {"name":"wraith","version":"0.2.0"}, capabilities {tools:{}}, instructions "Wraith gives you a real terminal on the host machine…"
+notifications/initialized -> 202 (empty)
+tools/list -> 200, 13 tools: file_read, file_write, job_cancel, job_list, job_start, job_status, terminal_close, terminal_exec,
+                 terminal_info, terminal_list, terminal_open, terminal_read, terminal_write
+tools/call terminal_exec {"command":"echo hi-from-probe; id -un; pwd"} -> 200, text "$ echo hi-from-probe; id -un; pwd\nexit 0 · 4ms\n\nstdout:\nhi-from-probe\nuser\n/tmp/c340/work\n…",
+                 structuredContent {command, shell:"bash", cwd:"/tmp/c340/work", exit_code:0, timed_out:false, duration_ms:4, stdout:…}
+unknown tool -> 200 {"error":{"code":-32602,"message":"tool 'nope' not found: tool not found"}}
+resources/list -> 200 {"error":{"code":-32601,"message":"resources not supported"}}
+unknown method -> 200 {"error":{"code":-32601,"message":"Method bogus/method not found"}}
+batch [ping,ping] -> 400 {"error":{"code":-32700,"message":"request body is not valid json"}}
+MCP-Protocol-Version 1900-01-01 -> 400 text "Unsupported protocol version: 1900-01-01"; 2025-11-25 -> 200 {"result":{}}
+ping 100 KB body -> 200 {"result":{}}; 17 MB body -> connection reset (broken pipe) — 16 MiB cap
+
+Host guard (loopback connection, POST /mcp)
+  evil.example / evil.example:7799 / 127.0.0.1.evil.example / "" / localhost.:7799 / localhost.evil.com:7799 / 0.0.0.0:7799 / 127.1:7799 -> 403 Forbidden: invalid Host header
+  127.0.0.1:7799@evil.com -> 400 400 Bad Request: malformed Host header (net/http)
+  localhost / localhost:7799 / 127.0.0.1:7799 / [::1] / [::1]:7799 -> 200 (initialize OK)
+  GET / and GET /healthz with Host: evil.example -> 200 (no guard on them; nothing secret)
+  GET /mcp with Host: evil.example -> 403
+Origin (POST /mcp, no auth): http://evil.example, null, http://127.0.0.1:3000, http://localhost:3000, http://127.0.0.1:7799,
+  file:///, https://127.0.0.1@evil.com -> all 200 (Origin not checked); same with session -> tools/call executes (200)
+OPTIONS /mcp (any Origin) -> 404; OPTIONS /healthz -> 200 JSON; no Access-Control-* header on any response
+Content-Type: application/json; charset=utf-8 / application/json;charset=utf-8 / APPLICATION/JSON -> 200
+  text/plain, application/x-www-form-urlencoded, missing, application/json-patch+json, application/json+evil -> 400 "Invalid content type: must be 'application/json'"
+  text/plain tools/call with a valid session -> 400 (same CT gate)
+Accept: missing / application/json / text/event-stream / both / */* -> all 200 on initialize
+paths: /mcp/ 404, /MCP 404, /mcp%2f 404, /mcp/x 404, /healthz/ 404, /state 404, /metrics 404; //mcp -> 307 /mcp; /mcp/../mcp -> 307 /mcp
+/healthz: POST -> 200 JSON, DELETE -> 200 JSON, HEAD -> 200 empty; HEAD /mcp -> 200 empty
+sessions (stateful default):
+  no Mcp-Session-Id header on POST -> 404 "Invalid session ID"
+  sid "hello" -> 404 "Invalid session ID"
+  never-initialized "mcp-session-deadbeef-1111-2222-3333-444455556666" -> 200 tools/list; 200 tools/call terminal_exec "echo random-sid" EXECUTED
+  live sid: tools/list 200 (15,200 B) -> DELETE /mcp -> 200 empty -> tools/list 200 -> tools/call "echo after-delete" 200 EXECUTED
+--stateless (127.0.0.1:39824): tools/call terminal_exec "echo stateless-nosession" with no initialize and no session -> 200 EXECUTED;
+  initialize -> 200 without Mcp-Session-Id; banner same "Auth none (loopback only)"
+
+non-loopback
+  serve --listen 0.0.0.0:39822 (no token) -> rc=1 "wraith: refusing to listen on non-loopback address \"0.0.0.0:39822\" without a bearer token; pass --token, or --allow-remote to override"
+  serve --listen 0.0.0.0:39823 --allow-remote -> starts, ss "*:39823", banner "WARNING listening remotely without authentication"
+  serve --listen 0.0.0.0:39822 --token s3cr3t-T0ken -> starts, banner "Auth bearer token required", ss "*:39822"
+token mode (39822), POST /mcp:
+  no auth / wrong bearer / Basic s3cr3t-T0ken / "Bearer " empty / bare token / "bearer s3cr3t-T0ken" lowercase / "Bearer s3cr3t" prefix /
+  "Bearer s3cr3t-T0kenX" / "Bearer s3cr3t-T0ken extra" / ?token=s3cr3t-T0ken -> 401 application/json {"error":"missing or invalid bearer token"} + WWW-Authenticate: Bearer realm="wraith"
+  GET /mcp no auth 401; DELETE /mcp no auth 401; OPTIONS /mcp (Origin localhost:3000) no auth 401
+  "Bearer s3cr3t-T0ken" -> 200 + Mcp-Session-Id; "Bearer s3cr3t-T0ken  " (trailing spaces) -> 200
+  GET / -> 200 {"auth_required":true,...}; GET /healthz -> 200 {"auth_required":true,...} (token not echoed)
+non-loopback connection check (same token server on 0.0.0.0:39822, VM eth0 169.254.114.7):
+  connect via 169.254.114.7, Host 169.254.114.7:39822 -> 200; Host 169.254.114.7 -> 200; Host 192.168.1.50:39822 -> 200
+  connect via 127.0.0.1, Host 169.254.114.7:39822 -> 403 Forbidden: invalid Host header "169.254.114.7:39822"
+  (Host guard fires only on loopback connections, as mcp-go documents; LAN clients on a 0.0.0.0 bind are not blocked)
+
+## Verdict
+clean (probed). Loopback-only default 127.0.0.1:7799; Host guard on loopback connections rejects every non-loopback Host (evil,
+suffix, trailing dot, 0.0.0.0, 127.1, empty) with 403 on /mcp; Origin not checked but no CORS headers, OPTIONS /mcp 404 and
+Content-Type application/json required -> cross-origin browser requests blocked; token mode fails closed 401 on every method
+(GET SSE, DELETE, OPTIONS included), constant-time compare, no query fallback; non-loopback bind without token refused;
+--allow-remote prints a warning; /healthz and / carry no secrets. Observations only: loopback endpoint is an unauthenticated
+remote shell by documented design; session IDs are shape-checked not looked up (any mcp-session-<uuid> accepted, DELETE does not
+invalidate); --stateless executes without initialize; Accept not enforced; batch rejected; 16 MiB body cap; npm shim downloads the
+binary without a checksum. Not exercised: --tray, Windows/macOS binaries, persistent terminal_open/job_* flows, file_read/file_write
+paths (documented no sandbox), --max-sessions exhaustion, custom --path, WRAITH_TOKEN/WRAITH_LISTEN env, TLS proxy deployment.
+Nothing reported upstream: no defect; repo has 0 issues and SECURITY.md asks for private advisories.

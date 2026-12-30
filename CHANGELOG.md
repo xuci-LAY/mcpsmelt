@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-30
+- New note: [NOTES/wraith-deuce-loopback-default-unauth-remote-shell-host-guard-no-cors-ct-gate-clean.md](NOTES/wraith-deuce-loopback-default-unauth-remote-shell-host-guard-no-cors-ct-gate-clean.md) (with [中文](NOTES/wraith-deuce-loopback-default-unauth-remote-shell-host-guard-no-cors-ct-gate-clean.zh-CN.md)), evidence `findings/wraith.transport.txt`.
+- Ledger: new row `@deuce/wraith` (46/week, 13 tools, clean (probed)) — servers 1066 -> 1067, rows 1067 -> 1068, clean 588 -> 589; transport surface 157 -> 158 (clean 91 -> 92).
 - New note: [NOTES/agent-bus-loopback-host-origin-guard-mandatory-bearer-local-trust-bootstrap-clean.md](NOTES/agent-bus-loopback-host-origin-guard-mandatory-bearer-local-trust-bootstrap-clean.md) (with [中文](NOTES/agent-bus-loopback-host-origin-guard-mandatory-bearer-local-trust-bootstrap-clean.zh-CN.md)), evidence `findings/agent-bus.transport.txt`.
 - Ledger: new row `@wenliang9527/agent-bus` (68/week, 11 tools, clean (probed)) — servers 1065 -> 1066, rows 1066 -> 1067, clean 587 -> 588; transport surface 156 -> 157 (clean 90 -> 91).
 - New note: [NOTES/kerneldreams-mcp-nr-mcp-loopback-default-mandatory-bearer-roots-guard-no-origin-check-clean.md](NOTES/kerneldreams-mcp-nr-mcp-loopback-default-mandatory-bearer-roots-guard-no-origin-check-clean.md) (with [中文](NOTES/kerneldreams-mcp-nr-mcp-loopback-default-mandatory-bearer-roots-guard-no-origin-check-clean.zh-CN.md)), evidence `findings/kerneldreams-mcp.transport.txt`.
