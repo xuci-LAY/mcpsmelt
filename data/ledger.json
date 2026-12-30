@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1066,
-  "servers": 1065,
+  "total_rows": 1067,
+  "servers": 1066,
   "counts": {
-   "clean": 587,
+   "clean": 588,
    "findings": 58,
    "findings_medium": 25,
    "findings_low": 33,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 51016541,
-  "weekly_downloads_median": 2785.5,
+  "weekly_downloads_sum_of_listed_rows": 51016609,
+  "weekly_downloads_median": 2784,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10679,6 +10679,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*0.1.0 (`nr-mcp`): machine side of KernelDreams' agent stack — tools read/ls/find/grep/write/edit/apply_patch/exec/process over MCP Streamable HTTP on POST /mcp (JSON replies), host-agent SSE on GET /agent + POST /agent/<session>, optional header-less connector at POST /c/<secret>/mcp (npm; MIT; 2 versions, 0.1.0 published 2026-11-17; 25 files, 67,154 B unpacked, shasum 6e3858bd…; bin nr-mcp → dist/cli.js; deps @kerneldreams/chat-store, @kerneldreams/host-agent, @kerneldreams/tools 0.1.0; repo KernelDreams/kd public, MIT, 0 stars, 0 open issues; no SECURITY.md). Default bind 127.0.0.1:7890 ($listen); config ~/.config/nr-mcp/config.md mode 0600 with a randomBytes(32) base64url token; token read only from Authorization: Bearer, timingSafeEqual. Probed 127.0.0.1:39810: /health 200 keyless (host/platform/arch/version/tool names); /mcp initialize 401 for no/wrong/lowercase/doubled bearer, Basic, ?token=; 200 JSON + UUID session with Bearer; tools/list 9 tools; roots guard blocks abs/../symlink/write/exec-workdir/apply_patch escapes (isError); Origin evil / Host evil + Bearer → 200 (no Origin/Host check), no CORS headers, OPTIONS /mcp 401 no auth / 405 with auth; GET/PUT /mcp 405, bad JSON 400 -32700; /agent 401 no auth, 200 SSE hello with auth, /agent/<sid> ping 200, bad op not_supported, unknown sid 404; /c/<wrong>/mcp 404, /c/<correct>/mcp 200 without bearer, encoded/trailing/traversal 404; DELETE /mcp 200 auth only. Probe tmp/c338/probe_out.txt, tmp/c338/probe2_out.txt. clean (probed) — see `findings/kerneldreams-mcp.transport.txt`*"
+  },
+  {
+   "server": "@wenliang9527/agent-bus",
+   "ecosystem": "npm",
+   "weekly_downloads": 68,
+   "tools": 11,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*0.3.5 (`bus`): CentralSecretariat single-machine multi-IDE / multi-agent coordination bus — MCP Streamable HTTP (stateless) on POST /mcp (11 tools: bus_status, bus_delegate, bus_claim, bus_progress, bus_complete, bus_fail, bus_cancel, bus_seats, bus_lease_table, bus_checkin, bus_checkout), JSON endpoints /state, /revoke, /bootstrap, /healthz (npm; MIT; 11 versions since 2026-12-05, 0.3.5 published 2026-12-13; 62 files, 751,403 B unpacked, shasum 2d1f6cbf…; bin bus → bin/bus.mjs; node >= 22.5; deps @modelcontextprotocol/server ^2.4.0, @modelcontextprotocol/node ^2.1.2, @modelcontextprotocol/client ^2.4.0, zod ^4.2.0; repo wenliang9527/CentralSecretariat public, MIT, 0 stars, 0 open issues, SECURITY.md private advisories only). `bus up` binds 127.0.0.1 hard-coded (default port 17341, config.json port); the MCP SDK's localhostHostValidation() and localhostOriginValidation() run before every route; Bearer token (sha256 looked up in principals.json token_hash; plaintext only in 0600 tokens.json) on /mcp, /state, /revoke. Probed 127.0.0.1:39820: Host evil / empty / suffix → 403, Origin evil / null / suffix / userinfo / file: → 403 on /healthz, /bootstrap and /mcp alike; /mcp no auth, wrong bearer, Basic, empty, GET/PUT/DELETE/OPTIONS → 401; initialize 200 SSE stateless (no Mcp-Session-Id); tools/list 11 tools; 406 without Accept json+SSE, 415 for text/plain, 400 -32700 on bad JSON; no CORS headers, OPTIONS /mcp 401 no auth / 405 with auth / 403 foreign Origin; GET /healthz keyless 200 (version, pid, port, code/src/bin hash prefixes); POST /bootstrap keyless local-trust mint (name validated, 64-hex token returned once, idempotent reuse, 20 new mints/min then 429, bootstrap_enabled:false → 404 without restart); /revoke self 200 then token 401 on /state and /mcp; /state?workspace_root=/etc → 403. Probe tmp/c339/probe_out.txt, probe2_out.txt, probe3_out.txt. clean (probed) — see `findings/agent-bus.transport.txt`*"
   }
  ]
 }

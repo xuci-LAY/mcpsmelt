@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-30
+- New note: [NOTES/agent-bus-loopback-host-origin-guard-mandatory-bearer-local-trust-bootstrap-clean.md](NOTES/agent-bus-loopback-host-origin-guard-mandatory-bearer-local-trust-bootstrap-clean.md) (with [中文](NOTES/agent-bus-loopback-host-origin-guard-mandatory-bearer-local-trust-bootstrap-clean.zh-CN.md)), evidence `findings/agent-bus.transport.txt`.
+- Ledger: new row `@wenliang9527/agent-bus` (68/week, 11 tools, clean (probed)) — servers 1065 -> 1066, rows 1066 -> 1067, clean 587 -> 588; transport surface 156 -> 157 (clean 90 -> 91).
 - New note: [NOTES/kerneldreams-mcp-nr-mcp-loopback-default-mandatory-bearer-roots-guard-no-origin-check-clean.md](NOTES/kerneldreams-mcp-nr-mcp-loopback-default-mandatory-bearer-roots-guard-no-origin-check-clean.md) (with [中文](NOTES/kerneldreams-mcp-nr-mcp-loopback-default-mandatory-bearer-roots-guard-no-origin-check-clean.zh-CN.md)), evidence `findings/kerneldreams-mcp.transport.txt`.
 - Ledger: new row `@kerneldreams/mcp` (20/week, 9 tools, clean (probed)) — servers 1064 -> 1065, rows 1065 -> 1066, clean 586 -> 587; transport surface 155 -> 156 (clean 89 -> 90).
 - New note: [NOTES/hqvm-http-api-mcp-loopback-mandatory-god-mode-key-cors-wildcard-no-origin-check-clean.md](NOTES/hqvm-http-api-mcp-loopback-mandatory-god-mode-key-cors-wildcard-no-origin-check-clean.md) (with [中文](NOTES/hqvm-http-api-mcp-loopback-mandatory-god-mode-key-cors-wildcard-no-origin-check-clean.zh-CN.md)), evidence `findings/hqvm.transport.txt`.

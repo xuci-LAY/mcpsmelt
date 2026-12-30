@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 156,
+ "audited_servers": 157,
  "by_ledger_verdict": {
   "finding": 38,
   "by_design": 19,
-  "clean": 90,
+  "clean": 91,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -2012,6 +2012,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 116
+  },
+  {
+   "server": "@wenliang9527/agent-bus",
+   "ecosystem": "npm",
+   "version": "0.3.5",
+   "listen": "loopback only: srv.listen(boundPort, \"127.0.0.1\") is hard-coded in dist/bus.mjs startServer (http_exports), no 0.0.0.0 option; port from config.json port (default DEFAULTS.port 17341), free-port scan preferred..+19; bound 127.0.0.1:39820 in the probe. Probed on 127.0.0.1:39820 — only socket",
+   "auth": "mandatory bearer on /mcp (all methods, via authedFetch -> toNodeHandler), GET /state and POST /revoke: Authorization: Bearer <token>, regex ^Bearer\\s+(\\S+)$ case-insensitive on the trimmed value, sha256(token) matched to principals.json token_hash (runtime.findPrincipal); plaintext token only in tokens.json mode 0600; fail -> 401 UNAUTHENTICATED before any MCP handling. /revoke is self-only by default, cross-identity needs admin-capability.json (403 without). Keyless: GET /healthz (name, version, code/src/bin hash prefixes, pid, port, started_at, status); POST /bootstrap — documented local-trust mint (SECURITY.md §3, SX-02): body {name, ide?}, 64-hex crypto.randomBytes token returned once, idempotent per ide:name, 20 new mints/min then 429, bootstrap_enabled:false -> 404 live, body cap 4096 B; new principal starts with workspace_roots [] and auto-observes any workspace_root passed on a tool call",
+   "host_origin_guard": "SDK guards on EVERY request before routing: hostGuard = localhostHostValidation() (hostname allowlist localhost / 127.0.0.1 / [::1], port-agnostic) -> 403 JSON-RPC error for Host evil.example, 127.0.0.1.evil.example, 127.0.0.1:39820.evil, empty Host; originGuard = localhostOriginValidation() -> Origin absent passes, a localhost/127.0.0.1/[::1] origin passes any port/scheme, foreign/null/suffix/userinfo/file Origin -> 403; applies to /healthz, /bootstrap, /state, /revoke, /mcp alike",
+   "cors": "none: no Access-Control-* header on any response; OPTIONS /mcp -> 401 without auth, 405 allow POST with Bearer + localhost Origin, 403 with a foreign Origin",
+   "note": "clean (probed): CentralSecretariat single-machine multi-IDE / multi-agent coordination bus — MCP Streamable HTTP (stateless handler, no Mcp-Session-Id issued) on POST /mcp with 11 tools (bus_status, bus_delegate, bus_claim, bus_progress, bus_complete, bus_fail, bus_cancel, bus_seats, bus_lease_table, bus_checkin, bus_checkout), JSON /state, /revoke, /bootstrap, /healthz (npm; MIT; 11 versions since 2026-12-05, 0.3.5 published 2026-12-13; 62 files, 751,403 B unpacked, shasum 2d1f6cbf…; bin bus -> bin/bus.mjs; node >= 22.5; deps @modelcontextprotocol/server ^2.4.0, @modelcontextprotocol/node ^2.1.2 (resolved 2.1.3), @modelcontextprotocol/client ^2.4.0, zod ^4.2.0; repo wenliang9527/CentralSecretariat public, MIT, 0 stars, 0 open issues, pushed 2026-12-14; SECURITY.md asks for private advisories only and registers the keyless POST /bootstrap as local trust, §3-4). Probe tmp/c339/probe_out.txt + probe2_out.txt + probe3_out.txt (127.0.0.1:39820): Host evil/empty/suffix and Origin evil/null/suffix/userinfo/file: -> 403 incl. /healthz and /bootstrap; /mcp no auth, wrong bearer, Basic, empty, GET/PUT/DELETE/OPTIONS -> 401; initialize 200 text/event-stream stateless (serverInfo agent-bus 0.3.5, protocol 2025-06-18, no Mcp-Session-Id); tools/list 11 tools; no Accept json+SSE -> 406, text/plain -> 415, bad JSON -> 400 -32700, batch 200, unknown tool -32602, bogus MCP-Protocol-Version 400; GET/DELETE /mcp 405 allow POST; no CORS headers; GET /healthz keyless 200; POST /bootstrap keyless mint 200 {agent_id, token, created:true}, repeat same token created:false, bad name 400, bad JSON 500 with parser text, >4096 B socket reset, 20 new mints/min then 429 TOO_MANY_REQUESTS, bootstrap_enabled:false -> 404 while /healthz and /state stay 200 (re-enable live); /revoke no auth 401, cross-identity 403, self 200 then token 401 everywhere; /state?workspace_root= empty 400, /etc and /%2e%2e/x 403 WORKSPACE_FORBIDDEN. Observations: /bootstrap is the documented local-trust mint (default on, 20/min, kill switch); a token holder can declare any absolute workspace_root on first tool call (auto-observe) — loopback is trusted per SECURITY.md; /healthz leaks version/pid/port/hash prefixes; bearer parsing accepts lowercase bearer and trailing whitespace, rejects quoted; sha256 hex compared with === (not timingSafeEqual); stateless MCP allows tools/list and tools/call without initialize. Not exercised: bus setup IDE writers, DSH bridge/panel plugins, admin-capability grant path, Windows ACL checks, multi-workspace ambiguity, bus.lock split-brain, large bodies to /state. No defect; nothing sent.",
+   "evidence": "findings/agent-bus.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 68
   },
   {
    "server": "@bookmarkdown/mcp-server",

@@ -1,0 +1,43 @@
+# `@wenliang9527/agent-bus` 0.3.5（`bus`）：默认只绑回环，全路由强制 Host 与 Origin 护栏，`/mcp`、`/state`、`/revoke` 强制 sha256 查表 Bearer，`GET /healthz` 免鉴权，`POST /bootstrap` 为文档写明的本机信任铸币口（限流 20/分钟、可关开关）——无 CORS 头，clean（68/周）
+
+**结论依据.** `@wenliang9527/agent-bus` 0.3.5 是 CentralSecretariat 的单机核心：一条多 IDE / 多 Agent 协作总线，在 `POST /mcp` 上提供 MCP Streamable HTTP（`bus_status`、`bus_delegate`、`bus_claim`、`bus_progress`、`bus_complete`、`bus_fail`、`bus_cancel`、`bus_seats`、`bus_lease_table`、`bus_checkin`、`bus_checkout` 共 11 个工具，无状态处理器），另有 JSON 端点 `/state`、`/revoke`、`/bootstrap` 与 `/healthz`（npm；MIT；2026-12-05 起 11 个版本，`0.3.5` 于 2026-12-13 发布；62 个文件、解包 751,403 B，shasum `2d1f6cbf…`；bin `bus` → `bin/bus.mjs`；node >= 22.5；依赖 `@modelcontextprotocol/server ^2.4.0`、`@modelcontextprotocol/node ^2.1.2`、`@modelcontextprotocol/client ^2.4.0`、`zod ^4.2.0`；仓库 wenliang9527/CentralSecretariat 公开、MIT、0 star、0 open issue、2026-12-01 创建、2026-12-14 推送，SECURITY.md 要求走私密安全通告）。`bus up` **硬编码绑 `127.0.0.1`**（默认端口 17341，`config.json` 的 `port` 可改），把 MCP SDK 的 `localhostHostValidation()` 与 `localhostOriginValidation()` 放在**每个请求**最前面，并在 `/mcp`、`/state`、`/revoke` 上强制 `Authorization: Bearer <64 位十六进制 token>`（token 的 sha256 查 `principals.json` 的 `token_hash`）。免鉴权的只有：`GET /healthz`，以及 SECURITY.md 明文登记的本机信任铸币口 `POST /bootstrap`（回环调用者自助铸造 principal + token；每分钟新铸上限 20 次；`config.json` 写 `"bootstrap_enabled": false` 即 404，免重启生效）。
+
+**实测（2026-12-30，VM linux x86_64，node v24.24.0，python 3.12，已清代理；registry tarball 装到 `/tmp/c339/app`，`--ignore-scripts`；`AGENT_BUS_HOME=/tmp/c339/home`，`config.json` 写 `{"schema_version":1,"port":39820}`，`bus up`）。**
+
+| # | 操作 | 结果 |
+|---|---|---|
+| A | `bus up` | `ss` → **只有 `127.0.0.1:39820`**（`srv.listen(boundPort,"127.0.0.1")`）；stdout `已启动：pid=1111 port=39820`；home 下 `tokens.json` `-rw-------`（明文 token）、`principals.json` 只存哈希、`config.json`、`bus.lock`、`workspaces.json` 0644 |
+| B | `GET /healthz` 无鉴权 | **200** `{"name":"agent-bus","version":"0.3.5","code_hash":"8683be341d2a","src_hash":…,"bin_hash":…,"schema_version":1,"pid":1111,"port":39820,"started_at":…,"status":"ready"}`；`Host: localhost:39820`、`[::1]:39820` 也 200；`/healthz/` → 404 |
+| C | `Host` 护栏：`evil.example`、`127.0.0.1.evil.example`、`127.0.0.1:39820.evil`、空/缺 Host | **403** `{"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host: …" / "Missing Host header"},"id":null}`，`/healthz`、`/bootstrap`、`/mcp` 一律 |
+| D | `Origin` 护栏：`http://evil.example`、`null`、`http://127.0.0.1.evil.com`、`http://localhost.evil.com`、`http://127.0.0.1@evil.com`、`file://` | **403** `Invalid Origin: …` / `Invalid Origin header: …`（OPTIONS 与 `/bootstrap` 上同样） |
+| E | `Origin` 为 `http://localhost:3000`、`http://127.0.0.1:9999`、`https://localhost`、`http://[::1]:3000`（任意端口/协议） | 放行；带有效 bearer 的 `POST /mcp` → **200** SSE `{"result":{}}` |
+| F | `GET /state` 无鉴权、错 bearer、`Basic …`、空 `Bearer `、`Bearer a b` | **401** `{"error":"UNAUTHENTICATED","message":"token 无效：联系用户重跑 bus init"}`；小写 `bearer <tok>`、`Bearer <tok> `（尾空格）**200**；带引号 token 401 |
+| G | 路由：`/`、`/nope`、`/STATE`、`/state/`、`/healthz/`、`/MCP`、`//mcp`、`/mcp%2f` | **404** `{"error":"NOT_FOUND"}`；`/mcp/..%2fstate`、`/mcp/../state`、`/mcp//` 走到鉴权 → 无 token **401** |
+| H | `POST /bootstrap` 无鉴权 `{"name":"probe-a","ide":"probe"}` | **200** `{"agent_id":"prob-4cde","token":"<64 位十六进制>","created":true}`；重复 → **200** 同一 token `created:false`；`Content-Type: text/plain` 也 200；坏名 / 缺名 → **400** `INVALID`；坏 JSON → **500** `BOOTSTRAP_FAILED` + 原始解析报错文本；5000 B body → 连接直接断开（超 4096 B `req.destroy()`）；`GET /bootstrap` → **405** |
+| I | 限流：同一分钟 22 个新名 | 20 次 **200** 后 **429** `TOO_MANY_REQUESTS`（stderr `[bootstrap] ✗ 限流`）；已发过的名字仍 **200** `created:false`（幂等复用不占额） |
+| J | 运行中改 `config.json` 写 `"bootstrap_enabled": false`（不重启） | `POST /bootstrap` → **404** `NOT_FOUND`；`/healthz` 与带 token 的 `/state` 仍 200；去掉该键免重启恢复 |
+| K | `POST /mcp` 无鉴权 / 错 bearer / 小写 `bearer` / Basic / 仅 `?token=`（GET、PUT、DELETE、OPTIONS 全测） | 一律 **401**（鉴权在 MCP 处理器之前）；带 Bearer 的 initialize → **200** `text/event-stream`，`serverInfo agent-bus 0.3.5`，协议 `2025-06-18`，**无 `Mcp-Session-Id` 头**（无状态） |
+| L | `tools/list`（Bearer，带不带 initialize / 会话 id 都一样） | **200**，**11 个工具**：bus_status、bus_delegate、bus_claim、bus_progress、bus_complete、bus_fail、bus_cancel、bus_seats、bus_lease_table、bus_checkin、bus_checkout；缺 `Accept`（需同时接受 json 与 SSE）→ **406**；`Content-Type: text/plain` → **415**；坏/空 JSON → **400** `-32700`；批量 → 200 两条事件；未知工具 `-32602`；未知方法 `-32601`；`MCP-Protocol-Version: 1900-01-01` → **400** |
+| M | `GET /mcp`、`DELETE /mcp` 带 Bearer；`OPTIONS /mcp` 带 Bearer（Origin localhost） | **405** `allow: POST`；全程任何响应都没有 `Access-Control-*` 头 |
+| N | `OPTIONS /mcp` 无鉴权（带不带 Origin） | **401**；带 Bearer + `Origin: evil` → **403** —— 浏览器预检永远过不去 |
+| O | `POST /revoke` 无鉴权 → **401**；GET → **405**；`{}` → **400**；跨身份且无 `admin-capability.json` → **403** `FORBIDDEN`；自吊销 `{"agent_id":"prob-4cde"}` → **200** `{issued_removed:1,tokens_removed:1,mem_removed:1,self_revoked:true}` | 之后同一 token 在 `/state`、`/mcp` 均 **401**，再次 revoke 也 401；stderr `[revoke] … by=prob-4cde` |
+| P | 带 Bearer 的 `GET /state?workspace_root=` / `=/etc` / `=/%2e%2e/x` | **400** `workspace_root 不能为空`；两次 **403** `WORKSPACE_FORBIDDEN`；普通 `GET /state` → **200** `{schema_version:1,generated_at,tasks:[]}` |
+
+**代码出处.**
+
+- `dist/bus.mjs` 的 `startServer`（http_exports）：`srv.listen(boundPort,"127.0.0.1",…)` —— 回环是硬编码，没有 `0.0.0.0` 选项；端口取 `config.json` 的 `port`（默认 `DEFAULTS.port = 17341`，`src/store/base.ts`），在 `preferred..+19` 里找空闲端口（若 `/healthz` 报 `name=agent-bus` 但没有 `bus.lock` 则拒绝启动）。
+- `http.createServer` 处理器最前面：`if(!hostGuard(req,res))return; if(!originGuard(req,res))return;`，其中 `hostGuard = localhostHostValidation()`、`originGuard = localhostOriginValidation()` 来自 `@modelcontextprotocol/node` 2.1.3（主机名白名单 `localhost`、`127.0.0.1`、`[::1]`，不看端口；Origin 缺失放行，其余 403）。
+- `authedFetch`：`verifyBearer(req.headers.get("authorization"))` → 正则 `^Bearer\s+(\S+)$`（大小写不敏感、先 trim），token 的 sha256 对 `principals.json` 的 `token_hash`（`runtime.findPrincipal`）；失败 401 `UNAUTHENTICATED`；再交给 `toNodeHandler({fetch: authedFetch})` 的 `createMcpHandler`。`/state`、`/revoke` 调同一个 `verifyBearer`，`/state` 查 `principal.workspace_roots`（不在名单的 `workspace_root` → 403 `WORKSPACE_FORBIDDEN`）。
+- `/bootstrap`：不收 bearer；`bootstrapPrincipal({home,ide,name})` 铸 64 位十六进制 token，明文只写 `tokens.json`（0600），`principals.json` 只存 sha256；内存 60 秒窗口把新铸限在 `bootstrap_rate_limit ?? 20`（`0` 关闭）；`bootstrap_enabled === false` → 404（每请求重读 `config.json`）；新 principal 起始 `workspace_roots: []`、`joined: false`。
+- `SECURITY.md` §1–4：token 就是认证；存储弱点是本机文件权限；§3 明文登记免鉴权的 `POST /bootstrap`（"谁能上回环谁就能铸身份，防的是远程/跨机，不防本机"）、限流 SX-02、`bootstrap_enabled:false`、`/revoke` 默认只能吊销自己（跨身份须 `admin-capability.json`）；§4：只许本机回环用，勿暴露到局域网/公网。README 也写了单机本地信任模型。
+
+**要点.**
+
+- (1) clean，不是缺陷：硬编码 `127.0.0.1` 绑定；Host 与 Origin 护栏对每条路由（含 `/healthz`、`/bootstrap`）把异源/`null`/后缀/用户信息类取值 403 拒掉；`/mcp`、`/state`、`/revoke` 强制 Bearer，鉴权先于 MCP 处理、失败即 401；全程无 CORS 头（预检无鉴权 401 / 有鉴权 405 / 异源 Origin 403）；token 明文只在 0600 的 `tokens.json`，`principals.json` 只有 sha256；吊销下一请求即生效；`/state` 按工作区过滤。
+- (2) 观察项，非缺陷：免鉴权的 `POST /bootstrap` 是 SECURITY.md §3 写明的本机信任铸币面——任何回环进程都能拿到 principal，且持 token 者第一次工具调用时自报任意绝对路径 `workspace_root` 即被自动 observe 入册，所以回环调用者实际被信任，与 SECURITY.md 自述一致；`GET /healthz` 泄露版本、pid、端口、code/src/bin 哈希前缀与启动时间（CLI 用来探测端口）；`POST /bootstrap` 不看 `Content-Type`，坏 JSON 时 500 里带原始 JSON 解析报错；body 超 4096 B 直接断连接；bearer 解析接受小写 `bearer` 与尾部空白（RFC 9110 方案大小写不敏感 + OWS 去尾），带引号 token 拒绝；token 查表用 sha256 十六进制字符串 `===`（非 `timingSafeEqual`），但比的是摘要且仅回环；MCP 处理器无状态——任意 bearer 不握手 initialize 也能 `tools/list`/`tools/call`（Streamable HTTP 规范允许），不发 `Mcp-Session-Id`。
+- (3) 未测：`bus setup` 写 IDE 配置、DSH bridge/panel 插件、admin-capability 授权路径（只测了无授权的 403）、`bus doctor --security` 的 Windows ACL 检查、多工作区歧义、并发下 `bus.lock` 分裂、真实浏览器流程。
+- (4) 未向上游报告：无缺陷，clean 判定；该仓库 SECURITY.md 只收私密通告。
+
+**判定：clean (probed)。** `bus up` 只绑 `127.0.0.1`；每个请求都过 Host 与 Origin 白名单；`/mcp`、`/state`、`/revoke` 无有效 Bearer 即失败关闭；仅有的免鉴权面是只读 `GET /healthz` 和文档写明、有限流、可关闭的本机信任 `POST /bootstrap`。
+
+**证据.** `findings/agent-bus.transport.txt`；探针 `tmp/c339/probe.py` → `tmp/c339/probe_out.txt`（88 行）、`probe2.py` → `tmp/c339/probe2_out.txt`（23 行）、`probe3.py` → `tmp/c339/probe3_out.txt`（14 行）；服务日志 `tmp/c339/srv.out`、`tmp/c339/srv.err`；安装副本 `/tmp/c339/app/node_modules/@wenliang9527/agent-bus/`（bundle `dist/bus.mjs`，压缩后 365,418 B）；registry 元数据 `tmp/c339_npm.json`；SECURITY.md 快照 `tmp/c339_security.md`；GitHub `tmp/c339_gh_repo.json`。

@@ -1,0 +1,92 @@
+# @wenliang9527/agent-bus 0.3.5 (bin bus) — CentralSecretariat multi-IDE/agent bus: MCP Streamable HTTP (stateless) on POST /mcp + /state + /revoke + /bootstrap + /healthz; hard-coded bind 127.0.0.1 (default port 17341); Host + Origin allowlists on every route; mandatory sha256-lookup Bearer on /mcp, /state, /revoke; keyless GET /healthz and documented local-trust POST /bootstrap (rate limit 20/min, bootstrap_enabled:false -> 404); no CORS headers
+# Probed 2026-12-30 on VM linux x86_64, node v24.24.0, python 3.12, proxies unset.
+# Installed from the registry tarball into /tmp/c339/app (npm install @wenliang9527/agent-bus@0.3.5 --ignore-scripts, 19 packages);
+# run as: AGENT_BUS_HOME=/tmp/c339/home node node_modules/@wenliang9527/agent-bus/bin/bus.mjs up  (config.json {"schema_version":1,"port":39820})
+# Probe: tmp/c339/probe.py -> tmp/c339/probe_out.txt (88 lines), probe2.py -> tmp/c339/probe2_out.txt (23 lines), probe3.py -> tmp/c339/probe3_out.txt (14 lines); server logs tmp/c339/srv.out, tmp/c339/srv.err
+
+## Package / upstream (registry.npmjs.org, api.github.com; 2026-12-30)
+name             @wenliang9527/agent-bus
+version          0.3.5 (dist-tags.latest)
+license          MIT
+downloads        68 last-week (api.npmjs.org, 2026-12-22..2026-12-28)
+versions         11 (0.0.0-stage, 0.1.0, 0.1.1, 0.2.0, 0.2.1, 0.2.2, 0.2.3, 0.3.0, 0.3.3, 0.3.4, 0.3.5); created 2026-12-05T10:11:03Z; modified 2026-12-13T15:40:57Z; 0.3.5 published 2026-12-13T15:40:57Z
+tarball          62 files, dist.unpackedSize 751,403 B
+                 shasum 2d1f6cbfd4484154944522e63764585d61417fcc
+bin              bus -> bin/bus.mjs (ESM); engines node >= 22.5
+maintainers      wenliang9527 (lingliu70323@gmail.com)
+deps             @modelcontextprotocol/server ^2.4.0, @modelcontextprotocol/node ^2.1.2 (resolved 2.1.3), @modelcontextprotocol/client ^2.4.0, zod ^4.2.0
+repo             https://github.com/wenliang9527/CentralSecretariat (public, MIT, 0 stars, 0 open issues, created 2026-12-01T08:07:29Z,
+                 pushed 2026-12-14T00:55:20Z, default branch main, package directory server)
+SECURITY.md      present (tmp/c339_security.md, 5,081 B): token is authentication; storage = local file permissions; §3 registers the
+                 keyless POST /bootstrap ("谁能上回环谁就能铸身份", local trust, not against local users; rate limit SX-02 20 new/min;
+                 bootstrap_enabled:false -> 404 no restart; /revoke self-only unless admin-capability.json); §4 loopback only;
+                 private advisories only, no public issues.
+
+## What the process does (dist/bus.mjs, 365,418 B minified bundle, 0.3.5)
+default bind     srv.listen(boundPort,"127.0.0.1") — hard-coded loopback, no 0.0.0.0 option            startServer (http_exports)
+default port     DEFAULTS.port = 17341; config.json port overrides; free-port scan preferred..+19       src/store/base.ts; loadConfig
+startup lock     ~/.agent-bus/bus.lock {pid,port}; refuses if lock exists or if /healthz says name=agent-bus without lock   acquireStartupLock
+guards           const hostGuard = localhostHostValidation(); const originGuard = localhostOriginValidation()   (@modelcontextprotocol/node 2.1.3)
+                 if(!hostGuard(req,res))return; if(!originGuard(req,res))return;  — before any routing, 403 {"jsonrpc":"2.0","error":{code:-32000,message:"Invalid Host: …"/"Invalid Origin: …"},id:null}
+                 host allowlist: hostname localhost / 127.0.0.1 / [::1], port-agnostic; empty Host -> "Missing Host header";
+                 origin: absent passes; hostname localhost / 127.0.0.1 / [::1] passes any scheme/port; null, foreign, suffix tricks 403
+auth             verifyBearer(header): /^Bearer\s+(\S+)$/i on the trimmed value; token sha256 matched to principals.json token_hash via runtime.findPrincipal; fail -> 401 {error:UNAUTHENTICATED}
+                 applied to: all /mcp* (via authedFetch -> toNodeHandler({fetch:authedFetch}) -> createMcpHandler), GET /state, POST /revoke
+bootstrap        POST /bootstrap (no bearer): body {name, ide?}; validName /^[A-Za-z0-9._-]{1,64}$/; crypto.randomBytes token 64 hex;
+                 plaintext token in tokens.json (0600, key ide:name), only sha256 in principals.json; idempotent for same ide:name (created:false, same token);
+                 memory window 60 s: new mints capped at bootstrap_rate_limit ?? 20 (0 disables), 429 TOO_MANY_REQUESTS; stderr "[bootstrap] 自铸 …" / "[bootstrap] ✗ 限流";
+                 config bootstrap_enabled === false -> 404 NOT_FOUND (re-read per request, no restart); body read capped 4096 B (req.destroy above), error -> 500 BOOTSTRAP_FAILED with raw parser message;
+                 new principal: workspace_roots [], joined false; workspace_root passed on a tool call is auto-observed (observe()) and stored
+healthz          GET /healthz (also /healthz?…): 200 {name:"agent-bus",version,code_hash,src_hash,bin_hash,schema_version,pid,port,started_at,status} (503 while starting)
+state            GET /state (Bearer): ?workspace_root= empty -> 400 INVALID; not in principal.workspace_roots -> 403 WORKSPACE_FORBIDDEN; else 200 {schema_version,generated_at,tasks}
+revoke           POST /revoke (Bearer): agent_id required -> 400; self -> 200 {ok,agent_id,issued_removed,tokens_removed,mem_removed,self_revoked:true}; other agent without admin-capability.json -> 403 FORBIDDEN; stderr "[revoke] … by=…"
+mcp              createMcpHandler -> McpServer {name:"agent-bus",version:VERSION}; stateless (no Mcp-Session-Id issued); methods: POST only, GET/DELETE/OPTIONS -> 405 allow POST (SDK); Accept must include application/json and text/event-stream (else 406);
+                 Content-Type must be application/json (else 415); bad/empty JSON 400 -32700; batch allowed; 11 tools: bus_status, bus_delegate, bus_claim, bus_progress, bus_complete, bus_fail, bus_cancel, bus_seats, bus_lease_table, bus_checkin, bus_checkout
+routes           exact: /healthz(/…?) , /state(/…?), /bootstrap, /revoke, /mcp or /mcp/… ; everything else 404 {"error":"NOT_FOUND"} (case-sensitive; /STATE, /healthz/, /state/, /MCP, //mcp, /mcp%2f 404)
+cors             no Access-Control-* header is ever set
+log              stderr only: startup, [bootstrap], [revoke], [http] unhandled
+
+## Dynamic (127.0.0.1:39820, AGENT_BUS_HOME=/tmp/c339/home, config.json {"schema_version":1,"port":39820})
+A  bus up                 ss -> 127.0.0.1:39820 only; stdout "[agent-bus] 已启动：pid=1111 port=39820"; tokens.json 0600 (plaintext), principals.json/workspaces.json/bus.lock 0644
+B  GET /healthz no auth  200 {"name":"agent-bus","version":"0.3.5","code_hash":"8683be341d2a","src_hash":"a206fbe07020","bin_hash":"497ee49308ac","schema_version":1,"pid":1111,"port":39820,"started_at":"2026-12-30T05:09:14.713Z","status":"ready"}
+   Host localhost:39820 200; Host [::1]:39820 200; /healthz/ 404; /healthz?x=1 200
+C  Host guard             Host evil.example 403 "Invalid Host: evil.example"; 127.0.0.1.evil.example 403; 127.0.0.1:39820.evil 403 "Invalid Host header: …"; Host "" 403 "Missing Host header" (same on /bootstrap, /mcp)
+D  Origin guard           http://evil.example 403 "Invalid Origin: evil.example"; null 403 "Invalid Origin header: null"; http://127.0.0.1.evil.com 403; http://localhost.evil.com 403; http://127.0.0.1@evil.com 403 "Invalid Origin: evil.com"; file:// 403; OPTIONS /healthz Origin evil 403
+E  Origin allowed         http://localhost:3000, http://127.0.0.1:5173, http://localhost:3000, https://localhost, http://[::1]:3000, http://127.0.0.1:9999 — pass (any port/scheme); with valid Bearer POST /mcp ping -> 200 SSE {"result":{}}
+F  GET /state             no auth 401 UNAUTHENTICATED; wrong bearer 401; Basic abc 401; "Bearer " 401; "Bearer a b" 401; "bearer <tok>" 200; "Bearer <tok> " 200 (trim); 'Bearer "<tok>"' 401
+G  routing                /, /nope, /STATE, /state/, /healthz/, /MCP, //mcp, /mcp%2f -> 404 NOT_FOUND; /mcp/..%2fstate, /mcp/../state, /mcp// -> 401 without token; POST /state -> 401
+H  POST /bootstrap        no auth {"name":"probe-a","ide":"probe"} -> 200 {"agent_id":"prob-4cde","token":"<64 hex>","created":true}; again -> 200 same token created:false;
+                          text/plain Content-Type -> 200 (a new identity "probe-t"); bad name "bad name!" -> 400 INVALID; {} -> 400 INVALID; "{not json" -> 500 BOOTSTRAP_FAILED "Expected property name or '}' in JSON at position 1";
+                          5000 B body -> connection closed without response (req.destroy); GET /bootstrap -> 405; Origin evil -> 403; Host evil -> 403
+I  rate limit             22 fresh names in one minute: 20 x 200 then 429 TOO_MANY_REQUESTS; stderr "[bootstrap] ✗ 限流：1 分钟窗内已新铸 20 次（上限 20）";
+                          then {"name":"rl-0"} again -> 200 created:false same token (reuse does not count)
+J  bootstrap_enabled      config.json {"schema_version":1,"port":39820,"bootstrap_enabled":false} while running -> POST /bootstrap 404 NOT_FOUND; GET /healthz 200; GET /state 200 unchanged; remove key -> bootstrap answers again (429 while the window is full, i.e. endpoint live) without restart
+K  POST /mcp auth         no auth 401; wrong bearer 401; GET /mcp no auth 401; DELETE /mcp no auth 401; PUT /mcp no auth 401; OPTIONS /mcp no auth (with/without Origin) 401; POST /mcp/ 401; POST /mcp/../state 401
+   initialize Bearer      200 text/event-stream; event data: protocolVersion 2025-06-18, serverInfo {name:"agent-bus",version:"0.3.5"}, capabilities tools.listChanged true; NO Mcp-Session-Id header;
+                          notifications/initialized -> 202
+L  tools/list             (Bearer, no session ever established) 200 SSE, 11 tools: bus_status bus_delegate bus_claim bus_progress bus_complete bus_fail bus_cancel bus_seats bus_lease_table bus_checkin bus_checkout;
+                          no Accept -> 406; Content-Type text/plain -> 415; body "{bad" -> 400 -32700; empty body -> 400 -32700; batch [ping,ping] -> 200 two events;
+                          tools/call nope -> 200 -32602 "Tool nope not found"; method resources/list -> 200 -32601; MCP-Protocol-Version 1900-01-01 -> 400 "supported versions: 2025-11-25, 2025-06-18, …"
+M  GET/DELETE /mcp Bearer 405 allow POST; OPTIONS /mcp Bearer Origin localhost -> 405 allow POST; OPTIONS /mcp Bearer Origin evil -> 403; no Access-Control-* on any response
+N  POST /revoke           no auth 401; GET 405; {} 400 INVALID; cross agent_id "someone-else" 403 FORBIDDEN; self {"agent_id":"prob-4cde"} 200 {ok:true,agent_id:"prob-4cde",issued_removed:1,tokens_removed:1,mem_removed:1,self_revoked:true};
+                          same token afterwards: /state 401, /mcp 401, revoke again 401; stderr "[revoke] agent_id=prob-4cde issued-=1 tokens-=1 mem-=1 by=prob-4cde"
+O  GET /state?workspace_root=   "" -> 400 INVALID; /etc -> 403 WORKSPACE_FORBIDDEN; /%2e%2e/x -> 403 WORKSPACE_FORBIDDEN; plain /state -> 200 {"schema_version":1,"generated_at":…,"tasks":[]}
+
+## Verdict: clean (probed)
+- Bind hard-coded 127.0.0.1 (default port 17341); tokens.json 0600 with plaintext tokens, principals.json stores sha256 only.
+- Host and Origin allowlists (SDK localhostHostValidation / localhostOriginValidation) run before every route: foreign Host, empty Host, foreign/null/suffix/userinfo Origin -> 403 incl. /healthz and /bootstrap.
+- /mcp, /state, /revoke fail closed 401 without a valid Bearer; auth check precedes MCP handling; revoke takes effect on the next request; /state filters by principal.workspace_roots.
+- No CORS headers anywhere; OPTIONS /mcp 401 without auth, 405 with auth, 403 for a foreign Origin -> cross-origin browser calls fail.
+- Only keyless surfaces: read-only GET /healthz and the documented, rate-limited (20 new/min), switchable (bootstrap_enabled:false -> 404) local-trust POST /bootstrap.
+
+## Observations (not findings)
+- POST /bootstrap is the documented local-trust minting surface (SECURITY.md §3-4): any loopback process can obtain a principal+token; a token holder can declare any absolute workspace_root on first tool call (auto-observe), so loopback = trusted, as the SECURITY.md says. Default on; kill switch verified live.
+- GET /healthz without auth discloses version, pid, port, started_at and code/src/bin hash prefixes (the CLI probes it for port detection).
+- POST /bootstrap ignores Content-Type; malformed JSON -> 500 with the raw parser message; body > 4096 B -> socket reset.
+- Bearer parsing: scheme case-insensitive, trailing OWS trimmed; quoted token rejected; lookup compares sha256 hex with === (not timingSafeEqual) on digests over loopback only.
+- MCP handler is stateless: any valid Bearer can tools/list and tools/call without an initialize handshake and no Mcp-Session-Id is issued (allowed by Streamable HTTP).
+- Port scan preferred..+19; if bus.lock is missing but /healthz answers name=agent-bus, startServer refuses (split-brain guard).
+
+## Not exercised
+- bus setup IDE config writers, DSH bridge/panel plugins, admin-capability grant path (only the absence -> 403), bus doctor --security Windows ACL checks,
+  multi-workspace ambiguity, bus.lock split-brain under concurrency, real browser flows, large (>4 KB) bodies to /state, concurrent rate-limit races.
