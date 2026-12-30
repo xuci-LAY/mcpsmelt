@@ -1,0 +1,58 @@
+@penclipai/mcp-server 2026.1129.0 (npm @penclipai/mcp-server; bin paperclip-mcp-server -> dist/stdio.js) -- stdio probe, 2026-12-31, node v24.24.0
+Package: 31 files, 98783 B unpacked; shasum 5c325978c76acf11b8a01b6b79c0fe6d1d533cdd; tarball sha256 f74a6755a291ab241314d845fbb65efffbbd55632e36375a15663edff4d01620
+  versions: 186 (2026.408.0-canary.0 ... latest 2026.1129.0 2026-11-30T01:21:08.334Z); MIT; maintainer penclipai; engines node >=24.11.0
+  deps: @modelcontextprotocol/sdk ^1.32.2 (installed 1.32.3), zod ^4.6.6 (installed 4.6.7), @penclipai/shared 2026.1129.0
+  repository: penclipai/paperclip-cn (packages/mcp-server) -> public, not archived, 114 stars, pushed 2026-12-28, has_issues false; root SECURITY.md exists (GitHub advisories of paperclipai/paperclip); no SECURITY.md in packages/mcp-server (404)
+  weekly downloads (api.npmjs.org 2026-12-23..29): 690 (12/36/12/98/294/123/115)
+
+Files: dist/stdio.js 6 lines, dist/index.js 26, dist/config.js 27, dist/format.js 25, dist/client.js 93, dist/tools.js 367, dist/tools.test.js 341, README.md 90
+Static:
+  McpServer({name:"paperclip", version:"0.1.0"}) + StdioServerTransport only; server.tool(name, desc, schema.shape, execute)
+  readConfigFromEnv: PAPERCLIP_API_URL (required), PAPERCLIP_API_KEY (required), PAPERCLIP_COMPANY_ID, PAPERCLIP_AGENT_ID, PAPERCLIP_RUN_ID optional
+  missing -> stderr 'Failed to start Paperclip MCP server: Error: Missing PAPERCLIP_API_URL|PAPERCLIP_API_KEY', exit 1
+  normalizeApiUrl: trim, strip trailing '/', append '/api'
+  requestJson: new URL(path.slice(1), `${apiUrl}/`); headers Authorization Bearer key, Accept application/json, Content-Type application/json if body; X-Paperclip-Run-Id on non-GET/HEAD when runId set; non-2xx -> PaperclipApiError(status, method, path, body, message)
+  callRuntimeConnectionTool(endpointEnv): fetch(process.env[endpointEnv]) POST JSON with Authorization Bearer PAPERCLIP_RUNTIME_TOOLS_TOKEN; needs both URL and token else 'Connection intent tools are available only inside an active Paperclip heartbeat run'
+  paperclipApiRequest: rejects !path.startsWith('/') or path.includes('..'); jsonBody JSON.parse
+  formatErrorResponse: plain text content, NO isError
+  no http/https/net/createServer/listen/express/cors; no telemetry
+
+Dynamic (fake local API http://127.0.0.1:<port>, PAPERCLIP_API_KEY=pc_TESTKEY123; tmp/c369/probe_stdio.py -> tmp/c369/probe_out.txt):
+  initialize -> serverInfo {name: paperclip, version: 0.1.0}, protocol 2025-06-18, capabilities tools
+  tools/list -> 44 tools: connections_search, connection_request, paperclipMe ... paperclipApiRequest
+  paperclipMe -> GET /api/agents/me (Bearer pc_TESTKEY123, no CT, no run-id)
+  paperclipListIssues {status:"todo", q:"a b&c=d"} -> GET /api/companies/1111.../issues?status=todo&q=a+b%26c%3Dd
+  paperclipGetIssue {issueId:"PAP-1/x y"} -> GET /api/issues/PAP-1%2Fx%20y
+  paperclipCreateIssue {title:"Probe issue"} -> POST /api/companies/.../issues body {"visibility":"open","title":"Probe issue","workMode":"standard","priority":"medium","requestDepth":0,"allowDuplicate":false} + X-Paperclip-Run-Id 3333...
+  paperclipAddComment {issueId:"PAP-1", body:"hello"} -> POST /api/issues/PAP-1/comments body {"body":"hello"} + X-Paperclip-Run-Id
+  paperclipListAgents -> GET /api/companies/.../agents
+  paperclipApiRequest GET /me -> GET /api/me OK
+  paperclipApiRequest GET /../admin -> {"error":"path must start with / and be relative to /api, and must not contain '..'"}
+  paperclipApiRequest GET 'me' -> same rejection
+  paperclipApiRequest POST /issues jsonBody '{not json' -> {"error":"Expected property name or '}' in JSON at position 1 (line 1 column 2)"}
+  new URL('%2e%2e/admin', '.../api/') stays under /api (slice(1) makes it relative)
+  401 -> {"error":"GET /unauth/x failed with 401","status":401,"method":"GET","path":"/unauth/x","body":{"error":"Unauthorized: bad token"}}
+  500 HTML -> {"error":"GET /html500/x failed with 500", ..., "body":"<html>500 boom</html>"}
+  404 -> {"error":"GET /fail404/x failed with 404: not found", ..., "body":{"error":"not found"}}
+  all of the above returned as content[0].text with isError unset (None)
+  connections_search {query:"gmail"} -> POST /runtime/connections_search Bearer rt_TESTTOKEN456 body {"query":"gmail"}
+  connection_request {service:"gmail"} -> POST /runtime/connection_request body {"service":"gmail"}
+  connections_search {query:"x", bogus:1} -> accepted, upstream body {"query":"x"} (SDK shape strips unknown keys before .strict() schema)
+  no_such_tool -> JSON-RPC error -32602 'Tool no_such_tool not found', isError true
+  no runtime env (or URL without token) -> {"error":"Connection intent tools are available only inside an active Paperclip heartbeat run"}, 0 outbound
+  malformed stdin line 'not json' -> stdout '', stderr '', exit 0
+  ss -ltnpH during probe (tmp/c369/ss_during.txt): 20 lines = baseline 19 + fake python upstream; 0 node listeners
+  outbound spy (tmp/c361/netspy.cjs, tmp/c369/netspy.log): 13 fetch, host 127.0.0.1 x13 (10 /api/*, 3 /runtime/*)
+
+Observations:
+  - tool-level errors (zod, path guard, HTTP 401/404/500) are text content without isError: true
+  - unknown extra args stripped by SDK shape validation before .strict() schema
+  - README lists 42 tools, binary exposes 44 (adds paperclipListSkills, paperclipRequestCheckboxConfirmation)
+  - serverInfo.version 0.1.0 vs package 2026.1129.0
+  - PAPERCLIP_API_URL accepts plain http:// (README example http://localhost:3100)
+  - PAPERCLIP_COMPANY_ID env not GUID-validated before interpolation
+  - malformed stdin line silently ignored, exit 0
+  - non-JSON error body returned verbatim
+
+Verdict: clean (probed). Stdio-only MCP client over Paperclip REST API: bearer from env only, /api-confined escape hatch, run-id on writes, runtime tools gated on env pair, 0 listening sockets, no telemetry.
+Not reported: clean; repo penclipai/paperclip-cn has issues disabled (has_issues false) and SECURITY.md routes to private advisories. Not in transport_surface.py (no socket).
