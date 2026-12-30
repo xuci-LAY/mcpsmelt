@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1096,
-  "servers": 1095,
+  "total_rows": 1097,
+  "servers": 1096,
   "counts": {
-   "clean": 609,
+   "clean": 610,
    "findings": 65,
    "findings_medium": 28,
    "findings_low": 37,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 51051404,
-  "weekly_downloads_median": 2686.5,
+  "weekly_downloads_sum_of_listed_rows": 51053711,
+  "weekly_downloads_median": 2673,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -10959,6 +10959,16 @@
    "severity": "low",
    "verdict_raw": "**finding (low)**",
    "note": "*1.1.24 (bin `zlxcli` → dist/zlxcli.js, 106,215 B single-line obfuscated bundle; MIT; 2 versions, 0.0.0-stage placeholder + 1.1.24 both 2026-10-10; 4 files, 108,889 B unpacked, shasum 97c61db0…, tarball sha256 c35577b1…; deps @modelcontextprotocol/sdk ^1.17.0 (installed 1.32.3), commander ^12.1.0, open ^11.0.4; node >=18; registry repository null, maintainer zhilingxing → no public tracker, no SECURITY.md). MCP Streamable HTTP **client** (no listening MCP port): `--list`, `--tool`, `-i`, `upload`, `poll`, `auth login / logout / status`; default URL https://jz.feichengjiaoyu.com/mcpopen, override ZLXCLI_SERVER_URL or `--url` (plain http accepted); appends `channel=<detected>&from=cli` to every MCP URL. Only socket: OAuth callback during `auth login` — findFreePort then `http.createServer(handler).listen(port, \"127.0.0.1\")`; `ss` 127.0.0.1:42785 while waiting; 0 otherwise. OAuth 2.1: RFC 9728/8414 discovery, RFC 7591 DCR (`zlxcli-<channel>`, redirect `http://127.0.0.1:<port>/callback`, auth method none), PKCE S256 (43-char challenge), resource param. **Provider has no state(): auth URL carries no `state` (response_type, client_id, code_challenge, code_challenge_method, redirect_uri, resource, channel, from); `_handleCallbackRequest` reads only `code`/`error`, checks no path/method/state; probe `GET /callback?code=FORGED_CODE_001&state=attacker-supplied-state` → 200 success page, token exchange with real verifier, `Logged in` rc 0, `--list` then used the stored bearer; `/anything?code=C2` → 200.** Limited by loopback ephemeral bind + one login window + PKCE. Tokens in ~/.cache/.zlxcli/<sha256(url)[:16]>/session.json, dir 0700, files 0600, atomic temp+rename. `--no-oauth --list` against 401 → rc 1, no token sent/stored. Observations: CLIENT_INFO version 1.1.0 vs package 1.1.24; raw `code` concatenated into `<client-protocol>://?code=` via `open` for known channels; README omits --no-oauth/upload/poll/channel/from. Not reported (no repository field, no tracker). Suggested: add provider.state() + compare before delivering code, check GET + pathname /callback, encodeURIComponent(code). Probes tmp/c370/probe_out.txt. finding (low) — see `findings/zhilingxing-zlxcli.transport.txt`*"
+  },
+  {
+   "server": "@cognitionai/metabase-mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 2307,
+   "tools": 87,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*2.2.0 (bin `metabase-mcp-server` → dist/server.js; MIT; 14 files, 198,907 B unpacked, shasum 7d6b5ca0…, tarball sha256 b4ed36e6…; 7 versions, latest 2.2.0 2026-08-17T21:02:54Z; deps fastmcp 3.23.1, mcp-proxy 5.11.2, @modelcontextprotocol/sdk ^0.6.1, axios ^1.8.2, express ^5.1.0, cors ^2.8.5; node >=20.19.0; repo CognitionAI/metabase-mcp-server public, 65 stars, has_issues true, no SECURITY.md in tarball; api.npmjs.org 2026-12-23..29 = 2,307/week). **Stdio-only** FastMCP server (`server.start({transportType: \"stdio\"})`) → **0 listening sockets** (ss: baseline 19 + fake Metabase only); no HTTP/SSE, no telemetry. Requires METABASE_URL + (METABASE_API_KEY → `X-API-Key`, or METABASE_USERNAME/PASSWORD → `POST /api/session` → `X-Metabase-Session`); missing env → exit 1. Tools: **19 by default** (essential: list_dashboards, get_dashboard, execute_query, list_cards, execute_card, …), 61 with `--write`, **87 with `--all`** (README says 81+; `--read` silently ignored). Outbound only to the configured Metabase URL (axios baseURL; sub-path kept: /mb/api/card); API key never printed on 401/500/ECONNREFUSED (isError true, \"Request failed with status code 401\"). Unknown tool / filtered tool → JSON-RPC -32601; schema errors → -32602 (.strict()). Defect found: with username/password auth the **first tool call after startup is sent without X-Metabase-Session → 401** (header set on axios defaults in the interceptor after the request config is built); back-to-back first calls → 2× POST /api/session, both 401; later calls carry the session. Already covered by open upstream PRs #32 / #37 (plus #41 refresh, #39 --read, #40 SSE-bridge hardening) → no new issue filed. Observations: plain http METABASE_URL accepted; express/cors/mcp-proxy deps unused. Probes tmp/c371/meta_probe.json, meta_probe2.json, meta_probe3.json. clean (probed) — not in transport_surface.py (no socket)*"
   },
   {
    "server": "@profullstack/hqdesign",

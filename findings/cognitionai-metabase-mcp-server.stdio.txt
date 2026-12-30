@@ -1,0 +1,42 @@
+@cognitionai/metabase-mcp-server 2.2.0 (npm @cognitionai/metabase-mcp-server; bin metabase-mcp-server -> dist/server.js) -- stdio probe, 2026-12-31, node v24.24.0
+Package: 14 files, 198,907 B unpacked; shasum 7d6b5ca0fbf7fd4dc7bf2789d7c62c2bb9bc2c57; tarball sha256 b4ed36e676ae0270...
+  latest 2.2.0 2026-08-17T21:02:54.811Z; created 2025-08-27; 7 versions (1.0.11 ... 1.0.14, 2.2.0); MIT; engines node >=20.19.0
+  deps: cors ^2.8.5, axios ^1.8.2 (1.23.0), express ^5.1.0, fastmcp 3.23.1, mcp-proxy 5.11.2, abort-controller ^3.0.0, @modelcontextprotocol/sdk ^0.6.1
+  repository: CognitionAI/metabase-mcp-server (public, 65 stars, 27 open issues, pushed 2026-08-17T21:02:56Z, has_issues true, no SECURITY.md in tarball)
+  weekly downloads (api.npmjs.org 2026-12-23..29): 2307 (611/313/240/176/228/338/401)
+Files (dist): server.js 69 lines, client/metabase-client.js 718, tools/additional-tools.js 309, card-tools.js 645, dashboard-tools.js 1172, database-tools.js 400, table-tools.js 530, utils/config.js 42, utils/tool-filters.js
+Static:
+  FastMCP({name:"metabase-server", version:"2.2.0"}); server.start({transportType: "stdio"})  (server.js L67-69); no express/cors/listen usage in dist/
+  tool defs: 87 total (name: "..." occurrences in dist/tools: additional 9, card 21, dashboard 27, database 13, table 17); filter modes essential (default) / write / all; --read ignored
+  loadConfig: METABASE_URL (required), METABASE_USERNAME, METABASE_PASSWORD, METABASE_API_KEY; validateConfig: URL must parse, apiKey or username+password required
+  MetabaseClient: axios.create({baseURL: config.url, headers: {"Content-Type": "application/json"}, timeout: 120000}); apiKey -> defaults.headers.common["X-API-Key"]; username/password -> getSessionToken(): POST /api/session {username,password} -> defaults.headers.common["X-Metabase-Session"] = response.data.id (L81-83); request interceptor: if url !== "/api/session" -> await ensureAuthenticated()
+  no telemetry, no other hosts
+
+Dynamic:
+  env unset -> rc 1, stdout "", stderr stack (Error: METABASE_URL environment variable is required)
+  url only -> rc 1, stderr stack
+  default tools/list -> serverInfo {name:"metabase-server", version:"2.2.0"}, protocol 2025-06-18, capabilities tools+logging+completions; 19 tools: list_dashboards, get_dashboard, get_dashboard_cards, create_dashboard, search_dashboards, list_databases, get_database, execute_query, list_cards, get_card, execute_card, get_card_dashboards, list_tables, get_table, get_field_id, get_collection_items, search_content, list_collections, get_metabase_playground_link
+  --write -> 61 tools; --all -> 87 tools
+  stderr: {"timestamp":...,"level":"info","message":"Using Metabase API Key for authentication."} / "INFO: Tool filtering mode: essential (default)" / "INFO: Only essential tools loaded. Use --all to load all tools."
+  tools/call list_dashboards {} -> GET /api/dashboard   headers x-api-key: mb_test_key_123, content-type application/json, user-agent axios/1.23.0
+  tools/call list_databases {} -> GET /api/database
+  tools/call list_cards {} -> GET /api/card
+  tools/call no_such_tool_xyz {} -> JSON-RPC error -32601 "MCP error -32601: Unknown tool: no_such_tool_xyz"
+  tools/call create_card {} (default mode) -> -32601 Unknown tool: create_card (not registered in essential)
+  tools/call list_users {} (default mode) -> -32601
+  tools/call get_dashboard {"id":7} -> -32602 "Tool 'get_dashboard' parameter validation failed: dashboard_id: Required, root: Unrecognized key(s) in object: 'id'"
+  --all: create_collection {"name":"probe"} -> POST /api/collection body {"name":"probe"} with x-api-key -> 200 result content text
+  METABASE_URL=http://127.0.0.1:<P>/mb/ -> GET /mb/api/card (sub-path preserved)
+  fake 401 -> result isError true "Tool 'get_dashboard' execution failed: Failed to fetch dashboard 7: Request failed with status code 401"; key not in stdout/stderr
+  fake 500 -> isError true "... Request failed with status code 500"
+  port 1 (refused) -> isError true "... connect ECONNREFUSED 127.0.0.1:1"
+  username/password (METABASE_USERNAME=u METABASE_PASSWORD=p):
+    seq call 1: POST /api/session {"username":"u","password":"p"} (x-api-key none, x-metabase-session none) -> {"id":"sess_tok_abc"}; GET /api/dashboard/1 with x-metabase-session NONE -> 401 -> isError true
+    seq call 2: GET /api/dashboard/2 with x-metabase-session sess_tok_abc -> 200
+    two calls back-to-back at start: POST /api/session twice; both GETs without x-metabase-session -> both 401 (ensureAuthenticated has no in-flight lock)
+  ss -ltnpH while running: 0 node listeners (baseline 19 + fake python server)
+  stderr never contains password p / API key
+
+Upstream: open PR #37 "fix: attach session token to request config in interceptor" (2026-05-20), PR #32 "fix: set X-Metabase-Session header on current request in interceptor" (2026-03-23), PR #41 "fix: log in again when the Metabase session expires" (2026-12-21), PR #39 "--read mode rejected", PR #40 "harden the SSE bridge against cross origin and dns rebinding access" (2026-10-30, repo-root sse-server.js not in npm tarball). PR #37/#32 describe the first-call 401 found here -> no new issue filed.
+
+Verdict: clean (probed). Stdio-only FastMCP server for Metabase: 19 tools by default (87 --all), env-only credentials, outbound only to METABASE_URL, 0 listening sockets, no telemetry. Not in transport_surface.py (no socket).
