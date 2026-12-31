@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-31
+- New note: [NOTES/rea-agents-mcp-http-loopback-host-origin-allowlist-refuses-nonloopback-bind-clean.md](NOTES/rea-agents-mcp-http-loopback-host-origin-allowlist-refuses-nonloopback-bind-clean.md) (with [中文](NOTES/rea-agents-mcp-http-loopback-host-origin-allowlist-refuses-nonloopback-bind-clean.zh-CN.md)), evidence `findings/rea-agents.transport.txt`.
+- Ledger: new row `rea-agents` (326,136/week, 288 tools, clean (probed)) — servers 1109 -> 1110, rows 1110 -> 1111, clean 619 -> 620; transport surface 175 -> 176 (clean 99 -> 100).
 - New note: [NOTES/firebase-tools-firebase-mcp-sse-loopback-wildcard-cors-no-host-origin-check-finding.md](NOTES/firebase-tools-firebase-mcp-sse-loopback-wildcard-cors-no-host-origin-check-finding.md) (with [中文](NOTES/firebase-tools-firebase-mcp-sse-loopback-wildcard-cors-no-host-origin-check-finding.zh-CN.md)), evidence `findings/firebase-tools.transport.txt`.
 - Ledger: new row `firebase-tools` (5,407,508/week, 17 tools, finding (medium)) — servers 1108 -> 1109, rows 1109 -> 1110, findings 66 -> 67 (medium 28 -> 29); transport surface 174 -> 175 (finding 45 -> 46).
 - New note: [NOTES/tanstack-ai-mcp-host-side-client-fetch-server-builder-no-listener-oauth-loopback-state-check-clean.md](NOTES/tanstack-ai-mcp-host-side-client-fetch-server-builder-no-listener-oauth-loopback-state-check-clean.md) (with [中文](NOTES/tanstack-ai-mcp-host-side-client-fetch-server-builder-no-listener-oauth-loopback-state-check-clean.zh-CN.md)), evidence `findings/tanstack-ai-mcp.transport.txt`.

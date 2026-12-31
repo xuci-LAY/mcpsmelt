@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1110,
-  "servers": 1109,
+  "total_rows": 1111,
+  "servers": 1110,
   "counts": {
-   "clean": 619,
+   "clean": 620,
    "findings": 67,
    "findings_medium": 29,
    "findings_low": 38,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 60013756,
-  "weekly_downloads_median": 2607.5,
+  "weekly_downloads_sum_of_listed_rows": 60339892,
+  "weekly_downloads_median": 2612,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11099,6 +11099,16 @@
    "severity": "medium",
    "verdict_raw": "**finding (medium)**",
    "note": "*16.0.1 (bin `firebase` → lib/bin/firebase.js; MIT; 1,010 files, 6,158,283 B unpacked, shasum a6524b2c…, sha256 016409d9…; 578 versions since 2014-01-14, 16.0.1 2026-12-17T20:37:46Z; 66 deps incl. @modelcontextprotocol/sdk ^1.32.2, cors ^2.8.5, express ^4.16.4; repo firebase/firebase-tools public 4,510 stars, 1,110 open issues, has_issues true, no SECURITY.md; weekly 5,407,508) **`firebase mcp --mode sse`: loopback Express SSE server with wildcard CORS, no Host/Origin check, no auth**: lib/mcp/index.js L410–411 `app.use(cors())`, L417 `SSEServerTransport(\"/message\", res)`, L459 `app.listen(port, \"127.0.0.1\")`; `firebase mcp` is intercepted in lib/bin/firebase.js L21 before the command's `requireAuth`; options `--mode` stdio or sse (default stdio), `--port` (default 3000). **Live (`tmp/c384/probe*.py`, node v24.24.0, fresh HOME)**: `ss` → `127.0.0.1:39876`; `GET /sse` with `Host: attacker.test` and `Origin: https://attacker.test` → 200 text/event-stream, `Access-Control-Allow-Origin: *`; `OPTIONS /message` → 204 ACAO *, allow-methods GET,HEAD,PUT,PATCH,POST,DELETE; `POST /message?sessionId=…` with foreign Host and Origin → 202 Accepted, initialize answered `serverInfo firebase 0.3.0`; 17 core tools (`--tools core`). Wildcard CORS lets any visited page reach the loopback server. **Issue not filed: open upstream PR #11723 (DiogoCrespi, 2026-12-12) already validates Host and Origin on the SSE server — no duplicate.**"
+  },
+  {
+   "server": "rea-agents",
+   "ecosystem": "npm",
+   "weekly_downloads": 326136,
+   "tools": 288,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*7.2.0 (bin `rea`/`rea-agents` → scripts/rea.mjs; MIT; 11,551 files, 209,872,602 B unpacked incl. bundled node_modules, shasum 1f95845f…, tarball sha256 1c49ea2d…; 39 versions since 2026-07-12, 7.2.0 2026-12-17T00:53:31Z; 44 deps; repo morluto/rea public 517,414 stars, has_issues true, SECURITY.md at root; weekly 326,136) **`rea mcp --http` (Streamable HTTP, `/mcp`) is loopback-only by default with a Host/Origin allowlist and no CORS headers**: dist/mcp/mcpHttpEndpoint-*.js host default `127.0.0.1`, port `0`, `MCP_ALLOWED_HOSTS`; serveStreamableHttp-*.js `hostHeaderAllowlist` (localhost + bound host, loopback only) and `originValidationResponse` run before routing; non-loopback bind without `--allowed-hosts` exits 1. **Live (`tmp/c385/probe*.py`, node v24.24.0, fresh HOME)**: `ss` → `LISTEN 127.0.0.1:39871`; `POST /mcp` Host 127.0.0.1 → 200 SSE initialize with Mcp-Session-Id, tools/list 288 tools, serverInfo rea 7.2.0, no Access-Control-* header; Host attacker.test → 403 Invalid Host; Origin https://attacker.test → 403 Invalid Origin; OPTIONS foreign origin → 403 (same-origin 405 allow GET, POST, DELETE); `--host 0.0.0.0` alone → rc 1 refused; with `--allowed-hosts <lan-ip>` listens `0.0.0.0` and still 403s a `127.0.0.1` Host or foreign Origin. No client auth by design (SECURITY.md; design issue #16160). clean → no issue filed."
   },
   {
    "server": "@profullstack/hqdesign",
