@@ -1405,6 +1405,16 @@ R = [
          "Proxy allowlist checked before connecting: tools/call echo -> echo:hi, resources/read -> contents, ping -> {}; tools/list rejected (MCP method not allowed for UI proxy) with no MCP request; unknown hash -> Unknown server. getServerHash = MD5 of type+url only (headers excluded); duplicate endpoint configs need distinct serverId. "
          "Observations: SDK opens GET SSE after initialize; fresh session and DELETE per call; discoveryFailureMode default continue; proxy errors masked to iframe, original logged to console.error. Not exercised: sse end to end, real iframe/browser proxy, full AG-UI continuation loop, SDK 1.15.0 minimum.",
          evidence="findings/ag-ui-mcp-apps-middleware.transport.txt"),
+    dict(server="@mcp-ui/server", ecosystem="npm", version="6.1.0",
+         listen="none: pure helper library that assembles UIResource objects (rawHtml / blob / externalUrl string) and browser-side helpers; published dist has createServer 0, .listen( 0, node:http 0, node:net 0, express 0, cors 0; live probe ss 19 -> 20 only while the local mock ran, 19 after stop; library opened no socket",
+         auth="n/a: no server, no credential handling; the library reads no env vars and sends no requests",
+         host_origin_guard="n/a server-side; browser helpers post to window.parent with targetOrigin '*' (postUIActionResult, sendExperimentalRequest); sendExperimentalRequest matches replies by event.source === window.parent and JSON-RPC id, no event.origin check",
+         cors="n/a client: no listener, no CORS headers served",
+         note="clean (probed): mcp-ui Server SDK; 34 files, 3,071,540 B unpacked incl. source maps; shasum 5db8728d…; tarball sha256 e202e43a…; 53 versions since 2025-05-16T11:55:11Z, 6.1.0 2026-02-13T00:56:47Z; Apache-2.0; deps @modelcontextprotocol/ext-apps ^0.3.1, @modelcontextprotocol/sdk ^1.25.1; repo MCP-UI-Org/mcp-ui (301 from idosal/mcp-ui), 5,318 stars, has_issues true, root SECURITY.md -> private form. "
+         "Dist/index.mjs (10,210 lines) has fetch( 0 and no listener code. Live (node v22.24.0, tmp/c395/proj, python mock on 127.0.0.1:8512): ESM and CJS load; createUIResource rawHtml text/blob produce mimeType text/html;profile=mcp-app with uri passthrough, blob base64, _meta prefix mcpui.dev/ui-title; non-ui:// uri, unknown content.type, unknown encoding, non-string htmlString throw. "
+         "externalUrl http://127.0.0.1:8512/page returned as text with NO fetch: mock received 0 requests (reqlog.jsonl never created); javascript:alert(1) passes through without scheme validation. Adapters: appsSdk -> text/html+skybridge 13,934 B script in head; mcpApps -> text/html;profile=mcp-app 18,673 B script first; both enabled silent (appsSdk wins) though types allow one. "
+         "Observations: externalUrl mimeType differs from README text/uri-list; targetOrigin '*' inherent to sandboxed srcdoc iframes; repo main sdks/typescript/server adds validateExternalUrl/fetchExternalUrl (redirect follow after one-time check) and drops adapters, not in npm 6.1.0. Not exercised: rendering in @mcp-ui/client or real host, adapter scripts at runtime, _meta.csp.",
+         evidence="findings/mcp-ui-server.transport.txt"),
 ]
 
 

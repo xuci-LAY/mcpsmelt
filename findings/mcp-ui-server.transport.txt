@@ -1,0 +1,44 @@
+@mcp-ui/server 6.1.0 (npm; mcp-ui Server SDK: helper library building UIResource objects) -- transport probe, 2026-12-31, node v22.24.0
+Package: 34 files, 3,071,540 B unpacked (incl. 2 source maps ~1 MB each); tarball 604,808 B; shasum 5db8728dd940aaf3d8a0b2a6219b78737ca7c363; tarball sha256 e202e43a9814d7013b6676f0ece2f1621dad0ed2d0e988b6635c965475b4cd41
+  latest 6.1.0 2026-02-13T00:56:47.232Z; 53 versions since 2025-05-16T11:55:11.925Z; Apache-2.0
+  dependencies @modelcontextprotocol/ext-apps ^0.3.1, @modelcontextprotocol/sdk ^1.25.1; no peerDependencies; no bin; files ["dist"]
+  exports "." (import dist/index.mjs, require dist/index.cjs), "./package.json"
+  repository field absent in package.json; README links github.com/idosal/mcp-ui -> 301 -> MCP-UI-Org/mcp-ui (public, not archived, 5,318 stars, 414 forks, 66 open issues, pushed 2026-09-16T22:07:42Z, has_issues true, Apache-2.0)
+  SECURITY.md: root 200 (410 B, private Google form forms.gle/6WbAJU7m2LSxfY6K6); .github/SECURITY.md 404
+  weekly downloads (api.npmjs.org 2026-12-23..29): 674634 (107505/102991/98844/67200/73415/115514/109165); 2026-12-30: 0 (not yet reported)
+Static (published dist/index.mjs 10,210 lines, dist/index.cjs 1,054 lines):
+  createServer 0; .listen( 0; node:http 0; node:net 0; express 0; cors 0; fetch( 0; validateExternalUrl 0; StreamableHTTPServerTransport 0; SSEServerTransport 0; externalUrl 3; iframeUrl 2; postMessage 26
+  exports (16): InternalMessageType, RESOURCE_MIME_TYPE, RESOURCE_URI_META_KEY, ReservedUrlParams, createUIResource, getAdapterMimeType, getAppsSdkAdapterScript, getMcpAppsAdapterScript, postUIActionResult, sendExperimentalRequest, uiActionResultIntent, uiActionResultLink, uiActionResultNotification, uiActionResultPrompt, uiActionResultToolCall, wrapHtmlWithAdapters
+  createUIResource (Lk, dist L10032-10089): rawHtml requires ui:// uri and string htmlString, optional adapters wrap HTML and set mimeType; externalUrl requires ui:// uri and string iframeUrl -> text = iframeUrl, mimeType = text/html;profile=mcp-app, NO validation and NO fetch; blob -> Buffer base64
+  postUIActionResult (Fk, dist L10101-10103): window.parent && window.parent.postMessage(e, "*")
+  sendExperimentalRequest (Hk, dist L10146-10192): rejects when window.parent === window; posts {jsonrpc, id, method, params} to window.parent with "*"; listener matches event.source === window.parent and data.jsonrpc === "2.0" and data.id === id; no event.origin check; default timeout 30000 ms; timeoutMs 0 disables
+  adapter scripts (getAppsSdkAdapterScript / getMcpAppsAdapterScript): patch parent.postMessage in the guest iframe realm; intercept MCP-UI messages, forward others to original with targetOrigin (default "*")
+Repo main (sdks/typescript/server/src, package.json also version 6.1.0) differs from npm 6.1.0:
+  index.ts 6,985 B (sync createUIResource, sendExperimentalRequest, no adapters / postUIActionResult); types.ts 2,051 B; utils.ts 7,556 B adds validateExternalUrl (http/https only; blocks localhost, 127.0.0.1, 0.0.0.0, [::1], [::], 10/8, 172.16/12, 192.168/16, 169.254/16), fetchExternalUrl (30 s timeout, 10 MB cap, redirect follow), injectBaseTag, utf8ToBase64; main createUIResource is async and fetches externalUrl, adds origin to _meta.csp.baseUriDomains
+Dynamic setup: tmp/c395/proj (package.json + local tarball, npm install --omit=dev --ignore-scripts, 340 MB with express/hono/jose/zod from SDK deps; HOME=tmp/c395/home); python mock.py on 127.0.0.1:8512 logging to reqlog.jsonl; probe.mjs
+Dynamic results (probe_out.txt; reqlog.jsonl never created = 0 requests; ss 19 -> 20 while mock ran -> 19 after stop):
+  ESM and CJS import ok; node v22.24.0
+  RESOURCE_MIME_TYPE text/html;profile=mcp-app; RESOURCE_URI_META_KEY ui/resourceUri
+  rawHtml/text: {type resource, uri ui://demo/1, mimeType text/html;profile=mcp-app, text <h1>hi</h1>}
+  rawHtml/blob + uiMetadata {title:T} + metadata {custom:1}: blob PGI+YmxvYjwvYj4= -> <b>blob</b>; _meta {"mcpui.dev/ui-title":"T","custom":1}
+  externalUrl http://127.0.0.1:8512/page: text = the URL, mimeType text/html;profile=mcp-app, _meta absent; mock got 0 requests
+  externalUrl javascript:alert(1): accepted, text = javascript:alert(1)
+  errors: uri http://x/1 -> MCP-UI SDK: URI must start with 'ui://' when content.type is 'rawHtml'.; content.type nope -> Invalid content.type specified: [object Object]; encoding gz -> Invalid encoding type: gz; htmlString 123 -> content.htmlString must be provided as a string when content.type is 'rawHtml'.
+  adapters appsSdk: mimeType text/html+skybridge, text 13,934 B, <script> inside head
+  adapters mcpApps: mimeType text/html;profile=mcp-app, text 18,673 B starting with <script>
+  both adapters enabled: no throw, mimeType text/html+skybridge
+  wrapHtmlWithAdapters no-head: 18,669 B, starts with <script>
+  getAdapterMimeType: appsSdk text/html+skybridge; mcpApps text/html;profile=mcp-app; none null
+  uiActionResultToolCall/Prompt/Link/Intent/Notification return the expected plain objects
+  vm sandbox: postUIActionResult -> 1 postMessage call args (msg type notify, targetOrigin "*")
+  sendExperimentalRequest inside iframe: postMessage {jsonrpc 2.0, id 1, method x/clipboard/write, params {text:hi}} targetOrigin "*"; reply from source {} ignored (listener retained); reply from window.parent resolves {"ok":1}; listener removed after
+  sendExperimentalRequest without window: ReferenceError window is not defined; as top-level window (parent === window): rejects "sendExperimentalRequest must be called from within an iframe"; postUIActionResult without window: ReferenceError window is not defined
+Observations (not findings):
+  externalUrl mimeType/head drift vs README (README: text/uri-list) and no scheme validation in 6.1.0; server SDK never fetches the URL
+  targetOrigin "*" on both browser helpers is inherent to sandboxed srcdoc iframes (opaque origin); sendExperimentalRequest matches reply by event.source + JSON-RPC id without origin check
+  both adapters runtime-silent (appsSdk wins) although types allow one
+  adapter scripts only patch parent.postMessage inside the guest iframe realm
+  repo main exposes validateExternalUrl/fetchExternalUrl with redirect follow after one-time host check; not present in npm 6.1.0 and not tested
+Not exercised: rendering generated resources in @mcp-ui/client or a real browser host, injected adapter scripts at runtime, _meta.csp behavior
+
+Verdict: clean (probed). transport_surface.py entry added. No issue filed (repo SECURITY.md routes reports to a private form; nothing to report).
