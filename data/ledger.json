@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1138,
-  "servers": 1137,
+  "total_rows": 1139,
+  "servers": 1138,
   "counts": {
-   "clean": 647,
+   "clean": 648,
    "findings": 67,
    "findings_medium": 29,
    "findings_low": 38,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 98883198,
-  "weekly_downloads_median": 2801.0,
+  "weekly_downloads_sum_of_listed_rows": 99375846,
+  "weekly_downloads_median": 2815,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11379,6 +11379,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*3.6.0 (MongoDB MCP server MongoDB tool implementations: 25 tool classes in MongoDBTools, 58 JS files / 5,946 lines, ExportsManager, MCPConnectionManager, DeviceId; 234 files, 688,940 B unpacked, shasum fd1332bb…, tarball sha256 92b70808…, tarball 157,135 B; 22 versions since 2026-08-21T10:04:50Z, latest 3.6.0 2026-12-15T17:05:55Z; Apache-2.0; \"type\": \"module\"; main ./dist/index.js, exports only \".\"; no bin; 14 deps incl. mongodb ^7.10.0, bson, zod, @mongodb-js/mcp-core 3.6.0, @mongodb-js/mcp-types 3.6.0, @mongosh/service-provider-node-driver, node-machine-id 1.1.12; repo mongodb-js/mongodb-mcp-server, 1,178 stars, has_issues true, directory packages/tools-mongodb; weekly 2026-12-24..30 = 493,861). **Zero listeners, zero instrumented network calls at import.** dist/*.js: no listen(, no createServer call, no node:http/https, no express/cors (only the word \"expression\" in descriptions), no Origin/Bearer/Authorization/0.0.0.0, no process.env, no fetch/WebSocket/child_process/net/tls/dgram, no setRequestHandler/McpServer/registerTool. **Live (tmp/c412/proj: local tarball, --omit=dev --ignore-scripts, 314 top-level entries, node_modules 439 MB, ss 19 before and after; probe_out.txt rc 0 / 0 B err)**: import 5,428.81 ms; 84 exports (36 classes, 26 fns); MongoDBTools = 25 tool classes; registerHooks saw 862 loads from 129 distinct npm packages (incl. express, @modelcontextprotocol/server, @mcp-ui/server, @mongodb-js/oidc-plugin, socksv5, opentelemetry) — heavy but no socket; net/http/https/tls/dgram/child_process/fetch hooks 0 calls. **Pure helpers (probe2_out.txt)**: validateConnectionString ok/invalid, getConnectionStringInfo -> {authType scram, hostType local/unknown}, 0 instrumented calls. **DeviceId.create** resolves a 64-char id in <3 s via node-machine-id (cp.exec 1, cp.execFile 1; local only). **Observations (not reported)**: eager import pulls 129 packages incl. Express/OIDC stack; DeviceId shells out via child_process. Not exercised: running any tool against a MongoDB deployment, ExportsManager file writes, HTTP wiring (createServerFromConfig, in another package). Evidence findings/mongodb-js-mcp-tools-mongodb.transport.txt."
+  },
+  {
+   "server": "@mongodb-js/mcp-fetch",
+   "ecosystem": "npm",
+   "weekly_downloads": 492648,
+   "tools": 0,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*3.6.0 (MongoDB MCP server shared proxy-aware fetch / HttpClient factory: 2 exports, 36 lines of JS; 10 files, 16,418 B unpacked, shasum 474c7147…, tarball sha256 c915cbf8…, tarball 5,987 B; 22 versions since 2026-08-21T09:57:42Z, latest 3.6.0 2026-12-15T17:03:56Z; Apache-2.0; \"type\": \"module\"; main ./dist/index.js, exports only \".\"; no bin; 2 deps: node-fetch ^3.3.2, @mongodb-js/devtools-proxy-support ^0.7.19 (resolved 0.7.37); repo mongodb-js/mongodb-mcp-server, 1,178 stars, has_issues true, directory packages/fetch; weekly 2026-12-24..30 = 492,648). **Zero listeners, zero sockets at import/construction.** dist JS (2 files, 37 lines, read in full): no listen(/createServer, no Origin/Bearer/Authorization/0.0.0.0/cors, no child_process/process.env. **Live (tmp/c413/proj: local tarball, --omit=dev --ignore-scripts, 47 packages in 14 s, node_modules 23 MB, ss 19 before and after; probe_out.txt rc 0 / 0 B err)**: import 274 ms; 2 exports; registerHooks saw 56 loads from 14 npm packages; getSharedProxyFetch() memoized (same ref) and creates a DevtoolsProxyAgentWithSystemCA agent with 0 instrumented calls; getDefaultHttpClient() -> {fetch === shared, Request === node-fetch Request}; fetch('http://127.0.0.1:1/') -> ECONNREFUSED with http.request 1 / net.Socket.connect 1 / globalThis.fetch 0. **Proxy env (probe2/probe3)**: HTTP_PROXY and NO_PROXY honored; HTTP_PROXY= (empty) -> 'Unsupported protocol for proxy URL: direct://' with 0 connects. **DEFECT filed in dependency: mongodb-js/devtools-shared#1010** (2026-12-31T18:17:35Z; devtools-proxy-support 0.7.37 returns the sentinel direct:// for an empty *_PROXY var, ProxyAgent and Electron translation reject it; patch + tests in issue, verified on patched dist). Not filed in mongodb-mcp-server (same repo already has our #1830). Evidence findings/mongodb-js-mcp-fetch.transport.txt."
   },
   {
    "server": "@profullstack/hqdesign",

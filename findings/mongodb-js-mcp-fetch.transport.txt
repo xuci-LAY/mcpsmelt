@@ -1,0 +1,32 @@
+@mongodb-js/mcp-fetch 3.6.0 (npm; shared proxy-aware fetch / HttpClient factory of the MongoDB MCP server: 2 exports, 36 lines of JS) -- transport surface: zero listeners, no listen(/createServer/Origin/Bearer/Authorization/0.0.0.0/cors/child_process/process.env in dist JS (2 files, read in full) -- clean (probed); upstream defect filed in dependency @mongodb-js/devtools-proxy-support@0.7.37: mongodb-js/devtools-shared#1010
+Package: 10 files, 16,418 B unpacked; tarball 5,987 B; shasum 474c71470de54ab8933f5d57b2ec30b9f5eb5f9a; tarball sha256 c915cbf8f86af9406f2bcfe6bfcbf7582fc6602c7f9a958f37e17043383f25e7
+  dist-tags latest 3.6.0 (prerelease 3.0.0-prerelease.6, pre 3.1.1-pre.1); 22 versions since 2026-08-21T09:57:42.457Z; 3.6.0 2026-12-15T17:03:56.358Z; SLSA provenance attestation present
+  "type": "module"; main ./dist/index.js; types ./dist/index.d.ts; exports only "."; no bin; no engines; no peerDependencies; repository.directory packages/fetch
+  dependencies (2): node-fetch ^3.3.2, @mongodb-js/devtools-proxy-support ^0.7.19 (resolved 0.7.37); devDependencies vitest, typescript, @types/node
+  weekly downloads (api.npmjs.org 2026-12-24..30): 492648 (76897/67697/49140/47143/89332/81318/81121)
+  repo mongodb-js/mongodb-mcp-server (public, not archived, 1178 stars, 53 open issues, has_issues true, Apache-2.0, default branch main, pushed 2026-12-31T09:04:49Z); same repo already carries our #1830
+Static: dist/index.js (1 line, two re-exports) + dist/proxyFetch.js (36 lines) + 2 .d.ts + 4 .map + package.json + LICENSE
+  grep listen(/createServer/Origin/Bearer/Authorization/0.0.0.0/cors/child_process/process.env in both JS files: 0 hits
+  proxyFetch.js: getSharedProxyFetch() lazily memoizes createFetch({ useEnvironmentVariableProxies: true }) from devtools-proxy-support (globalThis.fetch outside Node); getDefaultHttpClient() -> { fetch: getSharedProxyFetch(), Request: isNodeRuntime() ? node-fetch Request : globalThis.Request }
+Live (tmp/c413/proj: local tarball, --omit=dev --ignore-scripts, 47 packages added in 14 s, 44 top-level entries (3 scoped), node_modules 23 MB; node v22.24.0; proxies unset incl. ambient lowercase no_proxy; ss 19 before and after)
+  probe.mjs -> probe_out.txt rc 0, probe_err.txt 0 B: import 274 ms; 2 exports (getDefaultHttpClient, getSharedProxyFetch); module.registerHooks: 56 non-node: loads from 14 npm packages (@mongodb-js/devtools-proxy-support, @mongodb-js/mcp-fetch, @mongodb-js/socksv5, agent-base, data-uri-to-buffer, debug, fetch-blob, formdata-polyfill, ip-address, lru-cache, ms, node-domexception, node-fetch, system-ca)
+  after getSharedProxyFetch(): instrumented net.Server.listen, net.Socket.connect, http.createServer, http.request, https.createServer, https.request, tls.connect, dgram.createSocket, child_process.spawn/exec/execFile/fork, globalThis.fetch -> {} (0 calls); memoized: second call returns same function; own key agent -> DevtoolsProxyAgentWithSystemCA
+  getDefaultHttpClient() keys fetch, Request; fetch === shared; Request === node-fetch Request (not global); second call: new wrapper, same fetch/Request
+  client.fetch("http://127.0.0.1:1/") -> FetchError ECONNREFUSED 127.0.0.1:1; counters http.request 1, net.Socket.connect 1, globalThis.fetch 0; new client.Request(...) instanceof node-fetch Request; loads unchanged
+  probe2.mjs -> probe2_out.txt rc 0, probe2_err.txt 0 B (proxies unset, then set per run):
+    HTTP_PROXY=http://127.0.0.1:9 -> ECONNREFUSED 127.0.0.1:9 (proxy honored)
+    HTTP_PROXY=http://127.0.0.1:9 NO_PROXY=example.invalid -> ENOTFOUND example.invalid (direct; NO_PROXY honored)
+    HTTPS_PROXY=http://127.0.0.1:9 (HTTP_PROXY unset) -> ENOTFOUND example.invalid (http goes direct)
+    ALL_PROXY=http://127.0.0.1:9 -> proxy used
+    HTTP_PROXY= (empty string) -> FetchError "Unsupported protocol for proxy URL: direct://", 0 connect attempts (https:// still direct in same env)
+  probe3.mjs -> probe3_out.txt rc 0, probe3_err.txt 0 B: with HTTP_PROXY=http://127.0.0.1:9, getSharedProxyFetch() + getDefaultHttpClient() make 0 connect calls at creation; same fetch; agent DevtoolsProxyAgentWithSystemCA
+Upstream defect: @mongodb-js/devtools-proxy-support@0.7.37 (repo mongodb-js/devtools-shared; latest 0.7.37 published 2026-12-21T14:36:54.566Z; main still has the code)
+  repro_out.txt: {"name":"FetchError","msg":"request to http://example.invalid/ping failed, reason: Unsupported protocol for proxy URL: direct://"} connect targets: []
+  proxyConfForEnvVars({HTTP_PROXY:''}) -> map [["http","direct://"]]; proxyForUrl({useEnvironmentVariableProxies:true}, 'http://example.invalid/') -> "direct://"; translateToElectronProxyConfig({useEnvironmentVariableProxies:true}) throws "Unsupported proxy protocol (translating 'direct://')"
+  root cause: proxy-options.ts:55 value || 'direct://'; proxyForUrl returns it (proxy-options.ts:108-110); proxy-agent.ts isValidProtocol (proxies has no 'direct') rejects it
+  duplicate check: searches repo:mongodb-js/devtools-shared for "direct://", "Unsupported protocol for proxy URL", HTTP_PROXY, proxy-options -> 0; repo public, not archived, has_issues true; no prior issue from us
+  patch verified on installed dist/proxy-options.js (then restored): proxyForUrl returns '' for 'direct://'; translate skips 'direct://' -> HTTP_PROXY= goes direct (ENOTFOUND), electron {} , HTTPS_PROXY still selected for https
+  FILED: https://github.com/mongodb-js/devtools-shared/issues/1010 (2026-12-31T18:17:35Z, HTTP 201, open); issue_body.md 5,139 chars + tests for proxy-options.spec.ts
+Observations (not reported): import pulls 56 files / 14 packages / 23 MB node_modules; env proxies read by default (useEnvironmentVariableProxies: true, documented); when both no_proxy and NO_PROXY exist the last in Object.entries(process.env) wins; default Request is node-fetch's by design
+Not exercised: end-to-end fetch through a working HTTP proxy or PAC file; SSH/SOCKS tunnel paths of devtools-proxy-support (Socks5Server.listen only reachable via createSocks5Tunnel); https through a proxy; rest of the mongodb-mcp-server packages
+Verdict: clean (probed); defect in dependency filed as mongodb-js/devtools-shared#1010

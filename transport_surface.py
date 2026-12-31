@@ -1570,6 +1570,13 @@ R = [
          cors="n/a: no HTTP server",
          note="live: import loads 862 modules from 129 npm packages (incl. express, oidc-plugin) in ~5.4 s but 0 instrumented net/http/https/tls/dgram/child_process/fetch calls; pure helpers 0 calls; DeviceId.create shells out to node-machine-id (cp.exec 1, cp.execFile 1, local only); ss 19 before and after",
          evidence="findings/mongodb-js-mcp-tools-mongodb.transport.txt"),
+    dict(server="@mongodb-js/mcp-fetch", ecosystem="npm", version="3.6.0",
+         listen="none: client-side fetch factory (getSharedProxyFetch, getDefaultHttpClient), 2 exports, 36 lines of JS; no listen(/createServer/Origin/Bearer/Authorization/0.0.0.0/cors/child_process/process.env in dist JS",
+         auth="n/a: no HTTP server; only outbound fetch when the embedder calls the returned fetch",
+         host_origin_guard="n/a: no HTTP server, no Host/Origin surface",
+         cors="n/a: no HTTP server",
+         note="live: import 274 ms, 56 loads from 14 npm packages; getSharedProxyFetch() memoized (DevtoolsProxyAgentWithSystemCA) with 0 instrumented net/http/https/tls/dgram/child_process/globalThis.fetch calls; only a real fetch() connects (to 127.0.0.1:1 -> ECONNREFUSED, http.request 1, net.Socket.connect 1); HTTP_PROXY/NO_PROXY honored; DEFECT filed in dependency @mongodb-js/devtools-proxy-support 0.7.37: mongodb-js/devtools-shared#1010 (HTTP_PROXY= empty -> Unsupported protocol for proxy URL: direct://)",
+         evidence="findings/mongodb-js-mcp-fetch.transport.txt"),
 ]
 
 

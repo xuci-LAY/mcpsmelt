@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 203,
+ "audited_servers": 204,
  "by_ledger_verdict": {
   "finding": 46,
   "by_design": 21,
-  "clean": 127,
+  "clean": 128,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1202,6 +1202,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 493861
+  },
+  {
+   "server": "@mongodb-js/mcp-fetch",
+   "ecosystem": "npm",
+   "version": "3.6.0",
+   "listen": "none: client-side fetch factory (getSharedProxyFetch, getDefaultHttpClient), 2 exports, 36 lines of JS; no listen(/createServer/Origin/Bearer/Authorization/0.0.0.0/cors/child_process/process.env in dist JS",
+   "auth": "n/a: no HTTP server; only outbound fetch when the embedder calls the returned fetch",
+   "host_origin_guard": "n/a: no HTTP server, no Host/Origin surface",
+   "cors": "n/a: no HTTP server",
+   "note": "live: import 274 ms, 56 loads from 14 npm packages; getSharedProxyFetch() memoized (DevtoolsProxyAgentWithSystemCA) with 0 instrumented net/http/https/tls/dgram/child_process/globalThis.fetch calls; only a real fetch() connects (to 127.0.0.1:1 -> ECONNREFUSED, http.request 1, net.Socket.connect 1); HTTP_PROXY/NO_PROXY honored; DEFECT filed in dependency @mongodb-js/devtools-proxy-support 0.7.37: mongodb-js/devtools-shared#1010 (HTTP_PROXY= empty -> Unsupported protocol for proxy URL: direct://)",
+   "evidence": "findings/mongodb-js-mcp-fetch.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 492648
   },
   {
    "server": "@mongodb-js/mcp-core",
