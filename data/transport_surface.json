@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 202,
+ "audited_servers": 203,
  "by_ledger_verdict": {
   "finding": 46,
   "by_design": 21,
-  "clean": 126,
+  "clean": 127,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1188,6 +1188,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 520261
+  },
+  {
+   "server": "@mongodb-js/mcp-tools-mongodb",
+   "ecosystem": "npm",
+   "version": "3.6.0",
+   "listen": "none: tool-implementation library (25 MongoDB tool classes, connection manager, exports manager); no listen(/createServer call, no node:http/https, no express/cors reference in dist JS",
+   "auth": "n/a: no HTTP server; outbound MongoDB connections only if a tool such as connect runs (client, not a listening surface)",
+   "host_origin_guard": "n/a: no HTTP server, no Host/Origin surface",
+   "cors": "n/a: no HTTP server",
+   "note": "live: import loads 862 modules from 129 npm packages (incl. express, oidc-plugin) in ~5.4 s but 0 instrumented net/http/https/tls/dgram/child_process/fetch calls; pure helpers 0 calls; DeviceId.create shells out to node-machine-id (cp.exec 1, cp.execFile 1, local only); ss 19 before and after",
+   "evidence": "findings/mongodb-js-mcp-tools-mongodb.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 493861
   },
   {
    "server": "@mongodb-js/mcp-core",

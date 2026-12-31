@@ -1563,6 +1563,13 @@ R = [
          cors="n/a: no HTTP server",
          note="live: import loads only 3 files inside the package and no declared dependency; 0 instrumented network/process calls; ss 19 before and after; exported arrays not frozen (observation); repository.directory says packages/metrics (metadata nit)",
          evidence="findings/mongodb-js-mcp-types.transport.txt"),
+    dict(server="@mongodb-js/mcp-tools-mongodb", ecosystem="npm", version="3.6.0",
+         listen="none: tool-implementation library (25 MongoDB tool classes, connection manager, exports manager); no listen(/createServer call, no node:http/https, no express/cors reference in dist JS",
+         auth="n/a: no HTTP server; outbound MongoDB connections only if a tool such as connect runs (client, not a listening surface)",
+         host_origin_guard="n/a: no HTTP server, no Host/Origin surface",
+         cors="n/a: no HTTP server",
+         note="live: import loads 862 modules from 129 npm packages (incl. express, oidc-plugin) in ~5.4 s but 0 instrumented net/http/https/tls/dgram/child_process/fetch calls; pure helpers 0 calls; DeviceId.create shells out to node-machine-id (cp.exec 1, cp.execFile 1, local only); ss 19 before and after",
+         evidence="findings/mongodb-js-mcp-tools-mongodb.transport.txt"),
 ]
 
 
