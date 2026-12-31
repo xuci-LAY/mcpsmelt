@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-31
+- New note: [NOTES/firebase-tools-firebase-mcp-sse-loopback-wildcard-cors-no-host-origin-check-finding.md](NOTES/firebase-tools-firebase-mcp-sse-loopback-wildcard-cors-no-host-origin-check-finding.md) (with [中文](NOTES/firebase-tools-firebase-mcp-sse-loopback-wildcard-cors-no-host-origin-check-finding.zh-CN.md)), evidence `findings/firebase-tools.transport.txt`.
+- Ledger: new row `firebase-tools` (5,407,508/week, 17 tools, finding (medium)) — servers 1108 -> 1109, rows 1109 -> 1110, findings 66 -> 67 (medium 28 -> 29); transport surface 174 -> 175 (finding 45 -> 46).
 - New note: [NOTES/tanstack-ai-mcp-host-side-client-fetch-server-builder-no-listener-oauth-loopback-state-check-clean.md](NOTES/tanstack-ai-mcp-host-side-client-fetch-server-builder-no-listener-oauth-loopback-state-check-clean.md) (with [中文](NOTES/tanstack-ai-mcp-host-side-client-fetch-server-builder-no-listener-oauth-loopback-state-check-clean.zh-CN.md)), evidence `findings/tanstack-ai-mcp.transport.txt`.
 - Ledger: new row `@tanstack/ai-mcp` (450,584/week, 1 tool, clean (probed)) — servers 1107 -> 1108, rows 1108 -> 1109, clean 618 -> 619; transport surface 173 -> 174 (clean 98 -> 99).
 - New note: [NOTES/conformance-client-mode-mock-servers-wildcard-listen-no-host-origin-guard-finding.md](NOTES/conformance-client-mode-mock-servers-wildcard-listen-no-host-origin-guard-finding.md) (with [中文](NOTES/conformance-client-mode-mock-servers-wildcard-listen-no-host-origin-guard-finding.zh-CN.md)), evidence `findings/conformance.transport.txt`.

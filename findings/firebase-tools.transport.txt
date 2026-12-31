@@ -1,0 +1,37 @@
+firebase-tools 16.0.1 (npm firebase-tools; bin firebase -> lib/bin/firebase.js) -- transport probe, 2026-12-31, node v24.24.0 (delegated: firebase mcp subcommand)
+Package: 1,010 files, 6,158,283 B unpacked; tarball 1,338,035 B; shasum a6524b2c1665eca3badcf436045a1664cb45ac8c; sha256 016409d9c9ddaa172fee5775c290b83000e3db2082a1ea741e3bef48a91ffdf7
+  latest 16.0.1 2026-12-17T20:37:46.864Z; 578 versions since 2014-01-14; MIT; 66 deps incl. @modelcontextprotocol/sdk ^1.32.2, cors ^2.8.5, express ^4.16.4
+  repository: firebase/firebase-tools (public, not archived, 4510 stars, 1324 forks, 1110 open issues, pushed 2026-12-31T00:07:34Z, has_issues true, MIT, SECURITY.md 404 at root and .github/)
+  weekly downloads (api.npmjs.org 2026-12-23..29): 5407508 (983752/812547/671110/604696/616574/856413/862416); 2026-12-30: 0 (not yet reported)
+  install: npm i --omit=dev --ignore-scripts -> 421 packages, 234 MB, 3m24s; module load ~48 s per node start in this VM
+Static:
+  lib/bin/firebase.js L21  if (process.argv[2] === "mcp" || process.argv[2] === "experimental:mcp") require("./mcp").mcp()  -- bypasses command .before(requireAuth)
+  lib/mcp/index.js L410  const app = express();
+  lib/mcp/index.js L411  app.use(cors());            -> ACAO * on every response
+  lib/mcp/index.js L413  const port = options.port || 3000;
+  lib/mcp/index.js L417  new SSEServerTransport("/message", res)   (GET /sse)
+  lib/mcp/index.js L446-457  POST /message -> transports[req.query.sessionId] -> handlePostMessage
+  lib/mcp/index.js L459  app.listen(port, "127.0.0.1", ...)       (loopback bind)
+  lib/bin/mcp.js options: --mode (stdio default, sse), --port (3000), --dir, --only, --tools; --help text documents stdio/sse
+  no Host or Origin check anywhere in lib/mcp/
+Dynamic (tmp/c384/proj/package, HOME=tmp/c384/home fresh, proxies unset):
+  probe.py -> probe_out.json: node lib/bin/firebase.js mcp --mode sse --port 39876 --tools core
+    ss -> LISTEN 127.0.0.1:39876 (loopback only)
+    GET /sse (Host 127.0.0.1) -> 200 text/event-stream, Access-Control-Allow-Origin: *, event: endpoint -> /message?sessionId=4fbb25e1-...
+    GET /sse Host: attacker.test:39876 -> 200 same endpoint event
+    GET /sse Origin: https://attacker.test -> 200 same endpoint event
+    OPTIONS /message (Origin https://attacker.test, ACRM POST, ACRH content-type) -> 204, ACAO *, allow-methods GET,HEAD,PUT,PATCH,POST,DELETE, allow-headers content-type
+    POST /message without live session -> 400 "No active SSE transport connection found for this session" (ACAO *)
+  probe2.py -> probe2_out.json (SSE connection kept open):
+    GET /sse Host: attacker.test:39877 Origin: https://attacker.test -> 200, sessionId 2cd8d92f-8005-4501-8d8e-0bf321bacb97, ACAO *
+    POST /message?sessionId=... (same foreign Host and Origin) JSON-RPC initialize -> 202 Accepted, ACAO *
+    SSE stream -> {"result":{"protocolVersion":"2024-11-05","capabilities":{"tools":{"listChanged":true},"logging":{},"prompts":...,"resources":...},"serverInfo":{"name":"firebase","version":"0.3.0"}},"jsonrpc":"2.0","id":1}
+    POST tools/list -> 202 Accepted
+    listener gone after client close; ss 19 before and after
+  core tools (--tools core): 17 (firebase_login, firebase_logout, firebase_validate_security_rules, firebase_get_project, firebase_list_apps, firebase_list_projects, firebase_get_sdk_config, firebase_create_project, firebase_create_app, firebase_create_android_sha, firebase_get_environment, firebase_update_environment, firebase_init, firebase_get_security_rules, firebase_read_resources, firebase_deploy, firebase_deploy_status)
+Upstream:
+  open PR #11723 "fix(mcp): validate Host and Origin on SSE server to prevent DNS rebinding" (DiogoCrespi, opened 2026-12-12T17:57:42Z, updated 2026-12-14T14:12:20Z, 2 commits, src/mcp/index.ts +40 -3, CHANGELOG.md +1, not draft) -- exact fix for this defect
+  -> per project rule (no duplicate when an open PR already covers it) no issue filed by us
+  tmp/c384_gh_repo.json, tmp/c384_issues_sse.json, tmp/c384_pr11723.json, tmp/c384_pr11723_files.json, tmp/c384_pr11723_comments.json
+
+Verdict: finding (medium). transport_surface.py entry added.

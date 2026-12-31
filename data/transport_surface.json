@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 174,
+ "audited_servers": 175,
  "by_ledger_verdict": {
-  "finding": 45,
+  "finding": 46,
   "by_design": 21,
   "clean": 99,
   "needs_credentials": 8,
@@ -10,6 +10,20 @@
  },
  "note": "Transport exposure is judged against what the server told the user it would do. A gateway that documents listening on every interface is by_design here; a loopback-only tool that accepts a foreign Host header is a finding.",
  "servers": [
+  {
+   "server": "firebase-tools",
+   "ecosystem": "npm",
+   "version": "16.0.1",
+   "listen": "loopback: `firebase mcp --mode sse` calls app.listen(port, \"127.0.0.1\") (lib/mcp/index.js L459), default port 3000; ss shows 127.0.0.1:39876; default mode is stdio (StdioServerTransport); subcommand is opt-in --mode sse",
+   "auth": "none: lib/bin/firebase.js L21 intercepts `firebase mcp` before the command's requireAuth, so a fresh HOME without a Firebase login binds and accepts initialize/tools/list (202 Accepted) and answers initialize (serverInfo firebase 0.3.0); no bearer/token check on /sse or /message",
+   "host_origin_guard": "none: neither /sse nor /message reads Host or Origin; GET /sse with Host attacker.test:39876 and Origin https://attacker.test -> 200 text/event-stream; POST /message?sessionId=... with the same foreign Host and Origin -> 202 Accepted and the server answers initialize",
+   "cors": "wildcard: app.use(cors()) (lib/mcp/index.js L411) -> Access-Control-Allow-Origin: * on /sse and /message; OPTIONS /message -> 204 ACAO *, allow-methods GET,HEAD,PUT,PATCH,POST,DELETE, allow-headers content-type",
+   "note": "finding (medium): Firebase CLI (npm; MIT; 578 versions since 2014-01-14, 16.0.1 2026-12-17T20:37:46Z; 1,010 files, 6,158,283 B unpacked; shasum a6524b2c…; sha256 016409d9…; bin firebase -> lib/bin/firebase.js; 66 deps incl. @modelcontextprotocol/sdk ^1.32.2, cors ^2.8.5, express ^4.16.4; repo firebase/firebase-tools public 4,510 stars, 1,324 forks, 1,110 open issues, has_issues true, no SECURITY.md; weekly downloads 5,407,508 (2026-12-23..29)). `firebase mcp --mode sse` serves the MCP SSE endpoint on loopback with wildcard CORS, no Host/Origin validation and no auth: a page the developer visits can open GET /sse, read the sessionId from the endpoint event, and POST /message JSON-RPC calls, which act with the CLI's stored credentials. 17 core tools with --tools core (firebase_login, firebase_deploy, ...; auto-detection adds more). Evidence tmp/c384/probe_out.json, probe2_out.json. Report: NOT filed - open upstream PR #11723 (DiogoCrespi, 2026-12-12, updated 2026-12-14) already validates Host and Origin on the SSE server; our measurements confirm its description. Observations: --help does not mention CORS/auth posture; serverInfo version firebase 0.3.0; unknown session POST -> 400.",
+   "evidence": "findings/firebase-tools.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "medium",
+   "weekly_downloads": 5407508
+  },
   {
    "server": "@modelcontextprotocol/server-pdf",
    "ecosystem": "npm",
