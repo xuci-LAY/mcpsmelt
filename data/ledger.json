@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1141,
-  "servers": 1140,
+  "total_rows": 1142,
+  "servers": 1141,
   "counts": {
-   "clean": 650,
+   "clean": 651,
    "findings": 67,
    "findings_medium": 29,
    "findings_low": 38,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 100368683,
-  "weekly_downloads_median": 2819,
+  "weekly_downloads_sum_of_listed_rows": 100857188,
+  "weekly_downloads_median": 2820.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11409,6 +11409,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*3.6.0 (MongoDB MCP server's CLI framework: config parser + runner factory, CliMcpHttpServer subclass over @mongodb-js/mcp-http-runners, 46 exports, 30 JS files / 2,291 lines; 122 files, 270,439 B unpacked, shasum e0444237…, tarball sha256 67572f53…, tarball 68,187 B; 22 versions since 2026-08-21T10:00:41Z, latest 3.6.0 2026-12-15T17:07:38Z; Apache-2.0; \"type\": \"module\"; main ./dist/index.js, exports only \".\"; no bin; 15 deps; repo mongodb-js/mongodb-mcp-server, 1,178 stars, has_issues true, directory packages/cli; weekly 2026-12-24..30 = 482,215). **No listen( in own JS; HTTP only through MCPHttpServer (409).** Defaults: transport stdio, httpHost 127.0.0.1, httpPort 3000, allowRequestOverrides false, connectionScope session, httpHeaders {}. **Live (tmp/c415/proj: local tarball, --omit=dev --ignore-scripts, 396 packages / 446 MB, ss 19 before and after; probe_out.txt, probe2_out.txt, probe3_out.txt, probe5.mjs)**: import 7,566 ms; 46 exports; with one echo tool over HTTP on 127.0.0.1: initialize 2025-06-18 -> 200 SSE + mcp-session-id; tools/list; tools/call echo:hi; forged sid -> 404 -32003; --httpHost 0.0.0.0 or \"\" and monitoring 0.0.0.0 refused unless --dangerousHostBinding (then 0.0.0.0 listener); localhost -> 127.0.0.1; ::1 -> [::1]; Host/Origin evil served 200; OPTIONS 200 Allow with no ACAO; text/plain -> 400 -32004; optional httpHeaders gate -> 403 Invalid value for header (also on OPTIONS); allowRequestOverrides=false -> 400 Request overrides are not enabled for any x-mongodb-mcp-* header / mongodbMcp* query; when enabled secrets/transport/binding/telemetry keys stay not-allowed, readOnly/indexCheck one-way true, disabledTools/confirmationRequiredTools append, elicitationTimeoutMs only lower, log level only stricter; disableUntrustedDataWarning is the only loosening knob. **Notes**: prototype-named headers (constructor) TypeError -> generic 400; connectionScope keys on client-supplied mcp-session-id, anonymous 2026-07-28 requests share global scope (code comment: local unauthenticated deployment); IPv6 logged serverAddress http://::1:<port>. Nothing filed (same monorepo already has our #1830). Evidence findings/mongodb-js-mcp-cli.transport.txt."
+  },
+  {
+   "server": "@mongodb-js/mcp-ui",
+   "ecosystem": "npm",
+   "weekly_downloads": 488505,
+   "tools": 0,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*3.6.0 (MongoDB MCP server UI components and registry: `UIRegistry` + lazy `uiLoaders` serving one bundled `list-databases` HTML, 7 JS files / 82 lines + 1.39 MB single-line bundle; 30 files, 2,847,516 B unpacked, shasum b275f89b…, tarball sha256 e70dd37a…, tarball 725,887 B; 22 versions since 2026-08-21T10:04:55Z, latest 3.6.0 2026-12-15T17:09:36Z; Apache-2.0; \"type\": \"module\"; main ./dist/index.js, exports \".\" and \"./registry\"; no bin; no dependencies and no peerDependencies; repo mongodb-js/mongodb-mcp-server, 1,178 stars, has_issues true, directory packages/ui; weekly 2026-12-24..30 = 488,505). **No listen(/createServer/net./http./fetch(/process.env/child_process in own JS; zero sockets.** **Live (tmp/c416/proj: local tarball, --omit=dev --ignore-scripts, 1 package / 2.9 MB, ss 19 before and after; probe1_out.txt)**: import of the main entry FAILS in a clean install (ERR_MODULE_NOT_FOUND react, then @lg-mcp/embeddable-uis + @lg-mcp/hooks, all devDependencies only); `@mongodb-js/mcp-ui/registry` imports in 1 ms; UIRegistry.get(\"list-databases\") -> 1,332,512-char HTML cached, unknown -> null; instrumented listen/connect/http(s).request/dns/dgram = 0 calls, handles []. **Bundled HTML**: no external script, no iframe, no fetch; iframe bridge posts ui-lifecycle-iframe-ready with targetOrigin \"*\" and accepts render-data messages without origin check (React text only); 27 font URLs on d2va9gm4j17fy9.cloudfront.net. **Notes**: get(\"constructor\") returns {} and caches it (prototype lookup); list-databases.d.ts 1.4 MB repeats the HTML; test-setup.js shipped. Nothing filed (same monorepo already has our #1830). Evidence findings/mongodb-js-mcp-ui.transport.txt."
   },
   {
    "server": "@profullstack/hqdesign",

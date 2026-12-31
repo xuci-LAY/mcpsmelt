@@ -1591,6 +1591,13 @@ R = [
          cors="none emitted: OPTIONS /mcp -> 200 Allow: DELETE, GET, HEAD, POST without Access-Control-Allow-Origin; text/plain POST -> 400 -32004 invalid request",
          note="live (tmp/c415/proj, local tarball, 396 packages / 446 MB): 46 exports, import 7,566 ms; one echo tool over HTTP: initialize 2025-06-18 -> 200 SSE + server-issued mcp-session-id, tools/list, tools/call echo:hi, unknown tool -32602, DELETE then 404; pv 2026-07-28 -> negotiates 2025-11-25; allowRequestOverrides=true: secrets/transport/binding/telemetry not-allowed, readOnly/indexCheck one-way true, disabledTools/confirmationRequiredTools append, elicitationTimeoutMs only lower, log level stricter only, disableUntrustedDataWarning plain override (true->false allowed); observations: prototype-named headers (constructor) TypeError -> generic 400, connectionScope keys on client-supplied mcp-session-id with shared global fallback on the 2026-07-28 path (documented), IPv6 logged serverAddress http://::1:<port>; nothing filed (mongodb-js/mongodb-mcp-server already carries our #1830)",
          evidence="findings/mongodb-js-mcp-cli.transport.txt"),
+    dict(server="@mongodb-js/mcp-ui", ecosystem="npm", version="3.6.0",
+         listen="none: UI-string registry library (UIRegistry cache + lazy uiLoaders over one bundled list-databases HTML + one 16-line React component), 7 JS files, 82 lines; no listen(/createServer/net./http./fetch(/process.env/child_process in own JS",
+         auth="n/a: no HTTP server, no inbound surface",
+         host_origin_guard="n/a for the package; the bundled iframe UI posts ui-lifecycle-iframe-ready to window.parent with targetOrigin \"*\" and accepts ui-lifecycle-iframe-render-data from any origin (no event.origin/event.source check; values rendered as React text only)",
+         cors="n/a: no HTTP server",
+         note="live (tmp/c416/proj, local tarball, 1 package / 2.9 MB): main entry import fails in a clean install (ERR_MODULE_NOT_FOUND react; react, @lg-mcp/embeddable-uis, @lg-mcp/hooks are devDependencies only); @mongodb-js/mcp-ui/registry imports in 1 ms; get(list-databases) -> 1,332,512-char HTML cached, unknown -> null, get(constructor) -> {} cached; instrumented listen/connect/request/dns/dgram = 0 calls, handles []; HTML: no external script/iframe/fetch, 27 font URLs on d2va9gm4j17fy9.cloudfront.net; nothing filed (mongodb-js/mongodb-mcp-server already carries our #1830)",
+         evidence="findings/mongodb-js-mcp-ui.transport.txt"),
 ]
 
 

@@ -1,0 +1,29 @@
+# `@mongodb-js/mcp-ui` 3.6.0（MongoDB MCP 服务器的 UI 组件与注册表：`UIRegistry` + 懒加载 `uiLoaders`，只交付一个打包好的 `list-databases` HTML；7 个 JS 文件 / 82 行，外加一个 1.37 MB 的内联 bundle；零监听、零 socket；clean (probed)）
+
+**结论。** `@mongodb-js/mcp-ui` 3.6.0（npm `latest`；Apache-2.0；仓库 `mongodb-js/mongodb-mcp-server`，源码目录 `packages/ui`——就是 MongoDB MCP 服务器作为工具 UI 资源返回的那批 HTML 字符串的出处）。问题：这个包自己会不会开监听或走网络，它交出去的 HTML 在宿主 iframe 里会做什么？
+
+**我们做了什么（2027-01-01，VM linux x86_64——每次运行都 unset 了全部代理变量，包括环境自带的 lowercase `no_proxy`；包解压到 `tmp/c416/src/package/`；探针工程 `tmp/c416/proj/` 用本地 tarball 以 `--omit=dev --ignore-scripts` 安装：1 个包、0.6 秒，`node_modules` 2.9 MB，因为包没有声明任何运行时依赖；node v22.24.0；每次探针前后 `ss -ltnpH` 均为 19）。**
+
+| # | 动作 | 结果 |
+|---|---|---|
+| A | 包信息（`tmp/c416/npm.json`、`dl.json`、`pkg.tgz`） | `latest` 3.6.0；自 2026-08-21T10:04:55.050Z 起 22 个版本；3.6.0 为 2026-12-15T17:09:36.968Z；30 个文件，解包 2,847,516 B；tarball 725,887 B，shasum `b275f89b8d1bd245a1104642be86ae86bdc089a0`，sha256 `e70dd37a5bc8086faa46410ee0a8f3fe107402e2bd6e3dd14e470e814b528eb9`，integrity `sha512-y+g5XkwJ3L2xqyEvh3QZo7lsNU03Us9WW711FCKAyLF+QxIdF4afd+30GTDcaJnbBhOpLmrr2zsHmrKoBspbgA==`；`"type": "module"`；main `./dist/index.js`；exports 有 `.` 与 `./registry`；无 bin；**无 `dependencies`、无 `peerDependencies`**（react、react-dom、`@lg-mcp/embeddable-uis`、`@lg-mcp/hooks` 全是 `devDependencies`）；周下载 2026-12-24..30 = **488,505**（76269/67181/48532/46637/88728/80675/80483） |
+| B | 仓库（`tmp/c416/gh_repo.json`） | `mongodb-js/mongodb-mcp-server` 公开、未归档、1,178 星、53 个 open issue、`has_issues: true`、Apache-2.0、默认分支 `main`、pushed 2026-12-31T09:04:49Z——与 410–415 班同一快照，该 monorepo 已有我方 #1830，因此本包不提任何新 issue |
+| C | 静态（`tmp/c416/src/package/dist/`，28 个 dist 文件：7 个 JS / 82 行、7 个 `.d.ts`、14 个 `.map`） | 自身 JS **无 `listen(`、无 `createServer`、无 `net.`/`http.`、无 `fetch(`、无 `process.env`、无 `child_process`**；整包就是 `UIRegistry`（42 行，懒加载器之上的一个 `Map` 缓存）、`uiLoaders`（12 行，一处 `import("./tools/list-databases.js")`）、一个 16 行的 React 组件，以及一个 1,390,526 B 的单行 HTML bundle（`dist/lib/tools/list-databases.js`，HTML 字符串值 1,332,512 字符），它的 `.d.ts` 又把整段 HTML 复述成字面量类型（1,435,354 B）；`dist/test-setup.js`（1 行 `import "@testing-library/jest-dom/vitest"`）也发进了 tarball，但它只对 vitest 有意义 |
+| D | 实测注册表（`tmp/c416/proj/probe1.mjs` → `tmp/c416/probe1_out.txt`，rc 0，`probe1_err.txt` 0 B） | **干净的消费方安装里 `import("@mongodb-js/mcp-ui")` 直接失败**：`ERR_MODULE_NOT_FOUND: Cannot find package 'react' imported from …/dist/components/ListDatabases/ListDatabases.js`（主入口重导出 `ListDatabases`，后者 import `react/jsx-runtime`、`@lg-mcp/embeddable-uis`、`@lg-mcp/hooks`，三者均未在 `dependencies` 或 `peerDependencies` 声明）；子路径 **`@mongodb-js/mcp-ui/registry` 导入正常（1 ms）**，是唯一无依赖的入口；`new UIRegistry()`：`customUIs` 为 undefined，loader 键只有 `["list-databases"]`；`get("list-databases")` → 1,332,512 字符的字符串，以 `<!doctype html>` 开头，已缓存（`cache.has` 为 true，第二次调用返回同一引用）；`get("nope")` / `get("")` → `null`；`customUIs` 返回 HTML 时优先生效、返回 `null` 时回落到内置 loader；`customUIs` 抛错会向外传播；loader 抛错或返回 `undefined` → `null`，loader 返回空串 → `""` 并写入缓存（cache size 1） |
+| E | 实测副作用（`tmp/c416/proj/probe1.mjs`） | 从 `node_modules/@mongodb-js/mcp-ui/` 载入 6 个模块（index、registry、loaders、组件 x2、list-databases）；被插桩的 `net.Server.listen` / `net.Socket.connect` / `http(s).request` / `dns.lookup` / `dgram.createSocket` 在导入、构造、`get()` 和缓存全程均为 **0 次**；`process._getActiveHandles()` 为 `[]`；无原型污染（`({}).polluted` 为 undefined） |
+| F | 打包 HTML 静态检查（`tmp/c416/src/package/dist/lib/tools/list-databases.js`） | 无 `<script src=`、无 `<iframe>`、无 `import(`、无 `fetch(`；`postMessage` 2 处：应用桥以 **targetOrigin `"*"`** 向 `window.parent` 发送 `{type:"ui-lifecycle-iframe-ready"}`，其 `window.addEventListener("message", h)` 处理函数只要 `data.type === "ui-lifecycle-iframe-render-data"` 就接收，**不校验 `event.origin` 也不校验 `event.source`**（只校验 `payload.renderData` 是对象；值进入 React 文本节点，无法注入 HTML）；`ui/notifications/*` 与 `tools/call` 字符串是内嵌的 MCP/ext-apps 协议 zod schema 定义，不是实际调用；**27 个指向 `https://d2va9gm4j17fy9.cloudfront.net` 的字体 URL**（Euclid Circular A / MongoDB Value Serif 的 `@font-face`）意味着渲染该 UI 资源时会向 MongoDB 的 CDN 发第三方请求，除非宿主 CSP 用 `resourceDomains` 拦掉 |
+
+**来源。**
+
+- `dist/registry/registry.js`：`UIRegistry.get(toolName)` → 可选 `customUIs(toolName)` → `this.cache` → `this.loaders[toolName]`；loader 异常被吞成 `null`。`this.loaders[toolName]` 是普通属性查找，没有自身属性判断，所以原型名会命中原型成员：`get("constructor")` 调用 `Object()` 返回 `{}`（并被缓存），`get("toString")` 调用 `String()` 返回 `""`，`get("__proto__")` 在 try 内抛错后返回 `null`。
+- `dist/lib/loaders.js`：`uiLoaders = { "list-databases": async () => (await import("./tools/list-databases.js")).ListDatabasesHtml }`——包内唯一的动态 import。
+- `dist/components/ListDatabases/ListDatabases.js`：16 行的 React 组件，import `@lg-mcp/embeddable-uis` 与 `@lg-mcp/hooks`（`useRenderData`），两者 npm 上都有（latest 0.1.1 / 0.2.1），但本包未声明依赖。
+- `dist/lib/tools/list-databases.js`：`vite-plugin-singlefile` 产物（单个 `<script type="module">`，1.39 MB），内含 React、zod 与 `@lg-mcp/hooks` 构建的 `ui-lifecycle-iframe-*` 宿主桥。
+
+**备注。**
+
+- (1) 传输面 clean (probed)：这个包是 UI 字符串注册表——导入与使用全程零监听、零 socket、零 DNS/HTTP；它唯一能引发的 I/O 发生在之后渲染该 HTML 字符串的宿主里（一次 CDN 字体请求和一次同窗口范围内的 `postMessage`）。
+- (2) 观察项，未上报（同仓已有我方 #1830；均非服务器传输类发现）：(a) **干净的消费方安装里主入口根本无法导入**——没有 `dependencies`/`peerDependencies`，`import("@mongodb-js/mcp-ui")` 先挂在 `react` 上，接着还需要 `@lg-mcp/embeddable-uis` 与 `@lg-mcp/hooks`；只有 `@mongodb-js/mcp-ui/registry` 能独立工作；(b) 打包的桥以 targetOrigin `"*"` 发送 `ui-lifecycle-iframe-ready`，并接受任意来源的 `ui-lifecycle-iframe-render-data`，持有该 iframe window 引用的页面可以伪造渲染出的数据库列表或 `darkMode`（纯文本，无脚本注入）；(c) HTML 从 `d2va9gm4j17fy9.cloudfront.net` 拉 27 个字体文件；(d) 1.37 MB 的 HTML 又在 `list-databases.d.ts` 里被复述为字面量类型（1.4 MB），还发了一个只对 vitest 有用的 `test-setup.js`；(e) `UIRegistry.get("constructor")` 返回 `{}` 并以该工具名为键缓存。
+- (3) 未验证：在浏览器或 MCP Apps 宿主里真正渲染该 HTML（本机无浏览器）、`ListDatabases` React 组件本身、除 `list-databases` 外的其他 MongoDB 工具 UI（3.6.0 里没有别的）。
+
+**判定：clean (probed)。** 7 个 JS 文件 / 82 行，零 `listen(`、插桩的 socket/DNS/HTTP 调用均为 0；只是一个装着一个打包 HTML 字符串的纯内存注册表；仅观察项，未提 issue（该 monorepo 已有我方 #1830）。

@@ -1,0 +1,40 @@
+@mongodb-js/mcp-ui 3.6.0 (npm; MongoDB MCP server UI components and registry: UIRegistry cache over lazy uiLoaders serving one bundled list-databases HTML; 7 JS files, 82 lines + 1.39 MB single-line HTML bundle) -- transport surface: zero listeners, zero sockets; clean (probed)
+Package: 30 files, 2,847,516 B unpacked; tarball 725,887 B; shasum b275f89b8d1bd245a1104642be86ae86bdc089a0; tarball sha256 e70dd37a5bc8086faa46410ee0a8f3fe107402e2bd6e3dd14e470e814b528eb9
+  integrity sha512-y+g5XkwJ3L2xqyEvh3QZo7lsNU03Us9WW711FCKAyLF+QxIdF4afd+30GTDcaJnbBhOpLmrr2zsHmrKoBspbgA==
+  latest 3.6.0; 22 versions since 2026-08-21T10:04:55.050Z; 3.6.0 2026-12-15T17:09:36.968Z; Apache-2.0; "type": "module"; main ./dist/index.js; exports "." and "./registry"; no bin; no engines; NO dependencies and NO peerDependencies (react, react-dom, @lg-mcp/embeddable-uis, @lg-mcp/hooks are devDependencies only; @lg-mcp/hooks latest 0.2.1, @lg-mcp/embeddable-uis latest 0.1.1 on npm); repository.directory packages/ui
+  weekly downloads (api.npmjs.org 2026-12-24..30): 488505 (76269/67181/48532/46637/88728/80675/80483)
+  repo mongodb-js/mongodb-mcp-server (public, not archived, 1178 stars, 53 open issues, has_issues true, Apache-2.0, default branch main, pushed 2026-12-31T09:04:49Z); same monorepo already carries our #1830 -> nothing filed
+Static (28 dist files + package.json + LICENSE): 7 JS files, 82 lines total; 7 .d.ts; 14 .map
+  JS: dist/index.js 3 lines; dist/components/ListDatabases/index.js 1; dist/components/ListDatabases/ListDatabases.js 16; dist/lib/loaders.js 12; dist/lib/tools/list-databases.js 1 (1,390,526 B single-line vite-plugin-singlefile HTML bundle; HTML string value 1,332,512 chars); dist/registry/registry.js 42; dist/test-setup.js 1 (import "@testing-library/jest-dom/vitest", shipped in tarball)
+  own JS: listen( 0; createServer 0; net. 0; http. 0; fetch( 0; process.env 0; child_process 0; WebSocket 0; eval( 0; new Function 0; XMLHttpRequest 0
+  dist/lib/tools/list-databases.d.ts = 1,435,354 B (repeats the entire HTML as a literal string type)
+  loaders.js: uiLoaders = { "list-databases": async () => (await import("./tools/list-databases.js")).ListDatabasesHtml } (the only dynamic import)
+  ListDatabases.js: imports react/jsx-runtime, @lg-mcp/embeddable-uis (ListDatabases), @lg-mcp/hooks (useRenderData); renders Loading... / Error: <error> / null / <LGListDatabases databases darkMode>
+  registry.js: class UIRegistry { constructor(options) { cache Map; customUIs; loaders = options?.loaders ?? uiLoaders } ; async get(toolName) { if customUIs -> await customUIs(toolName) non-null wins; cache hit; loader = this.loaders[toolName]; !loader -> null; try html = await loader(); undefined -> null; cache.set; return html } catch { return null } }
+Bundled HTML (static, decoded from the JS string):
+  <!doctype html><html lang="en">, title "List Databases", one inline <script type="module" crossorigin>, 0 external <script src=, 0 <iframe>, 0 import(, 0 fetch(
+  embedded libs: React, zod (MCP/ext-apps-style schema strings ui/notifications/sandbox-proxy-ready, sandbox-resource-ready, size-changed, tool-input, tool-input-partial, tool-cancelled, tool-result, host-context-changed, initialized; tools/call), message-channel scheduling
+  host bridge (useRenderData): window.addEventListener("message", h) -> h reads data.type === "ui-lifecycle-iframe-render-data" -> payload.renderData must be an object -> setState; NO event.origin and NO event.source check; on mount window.parent.postMessage({type:"ui-lifecycle-iframe-ready"}, "*") (targetOrigin "*")
+  rendered data used as React text (data.databases, data.darkMode) -> no dangerouslySetInnerHTML / innerHTML on data (innerHTML hits are React DOM internals and DOM-testing-library copy)
+  27 @font-face URLs on https://d2va9gm4j17fy9.cloudfront.net (Euclid Circular A x14, MongoDB Value Serif, woff/woff2/ttf) -> third-party requests when the UI resource renders unless host CSP resourceDomains blocks them
+Live (tmp/c416/proj: local tarball, --omit=dev --ignore-scripts, 1 package in 575 ms, node_modules 2.9 MB; node v22.24.0; all proxies unset incl. ambient lowercase no_proxy; ss 19 before and after)
+  probe1.mjs -> probe1_out.txt rc 0, probe1_err.txt 0 B
+  import("@mongodb-js/mcp-ui") in clean install -> ERR_MODULE_NOT_FOUND: Cannot find package 'react' imported from node_modules/@mongodb-js/mcp-ui/dist/components/ListDatabases/ListDatabases.js; exports null
+  import("@mongodb-js/mcp-ui/registry") -> 1 ms, exports ["UIRegistry"]; typeof function; prototype methods ["constructor","get"]
+  new UIRegistry(): customUIs undefined; Object.keys(u.loaders) ["list-databases"]
+  get("list-databases") -> string length 1,332,512, starts "<!doctype html>\n<html lang=\"en", cache.has true, second call same reference
+  get("nope") null; get("") null; get("constructor") -> object {} (Object() via prototype lookup, cached); get("__proto__") -> null (typeof object, call throws inside try); get("toString") -> string "" (String())
+  customUIs: returns "<html>custom</html>" for "x"; null falls through to bundled loader (len 1,332,512); throwing customUIs propagates Error boom
+  loaders: throwing -> null; returning undefined -> null; returning "" -> "" and cached (cache size 1); {"customUIs": async()=>null, loaders:{}} get("list-databases") -> null
+  no prototype pollution: ({}).polluted undefined, Object.prototype.list undefined
+  instrumented net.Server.listen / net.Socket.connect / http.request / https.request / dns.lookup / dgram.createSocket = 0 calls during import, construction, get, cache; process._getActiveHandles() []
+  modules loaded from node_modules: @mongodb-js/mcp-ui/dist/{index.js, registry/registry.js, lib/loaders.js, components/ListDatabases/index.js, components/ListDatabases/ListDatabases.js, lib/tools/list-databases.js} (6)
+  direct subpath dynamic import of dist/lib/loaders.js: uiLoaders["list-databases"]() -> same 1,332,512-char string (identical reference to registry result), keys ["list-databases"]
+Observations (not filed; same monorepo already has our #1830; none is a server transport finding):
+  (a) main entry is not importable in a clean install: no dependencies/peerDependencies; fails on react/jsx-runtime first, then needs @lg-mcp/embeddable-uis and @lg-mcp/hooks; only the ./registry subpath works standalone
+  (b) bundled iframe bridge posts ui-lifecycle-iframe-ready with targetOrigin "*" and accepts ui-lifecycle-iframe-render-data from any origin without event.origin/event.source checks -> a page holding a reference to the iframe window can spoof the rendered database list or darkMode (text only, no script injection)
+  (c) HTML pulls 27 font files from https://d2va9gm4j17fy9.cloudfront.net (third-party request; needs CSP resourceDomains or fonts fall back)
+  (d) 1.37 MB HTML duplicated as a literal type in list-databases.d.ts (1,435,354 B); vitest-only test-setup.js shipped
+  (e) UIRegistry.get("constructor") returns {} and caches it under the tool name; get("toString") returns "" (prototype lookup without own-property guard)
+Not exercised: rendering the HTML in a browser or an MCP Apps host (no browser here), the ListDatabases React component itself, any other MongoDB tool UI (none shipped in 3.6.0)
+Verdict: clean (probed); nothing filed (mongodb-js/mongodb-mcp-server already carries our #1830)
