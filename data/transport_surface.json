@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 201,
+ "audited_servers": 202,
  "by_ledger_verdict": {
   "finding": 46,
   "by_design": 21,
-  "clean": 125,
+  "clean": 126,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1174,6 +1174,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 559881
+  },
+  {
+   "server": "@mongodb-js/mcp-types",
+   "ecosystem": "npm",
+   "version": "3.6.0",
+   "listen": "none: type-only package, 16 of 19 JS files are export {}; runtime is two constant arrays (TOOL_EXECUTION_DURATION_LABEL_NAMES, SHARED_TIER_METRIC_NAMES); no listen/createServer, no http/net/tls/dgram/child_process/fetch",
+   "auth": "n/a: no HTTP server, no socket, no runnable transport code",
+   "host_origin_guard": "n/a: no HTTP server, no Host/Origin surface",
+   "cors": "n/a: no HTTP server",
+   "note": "live: import loads only 3 files inside the package and no declared dependency; 0 instrumented network/process calls; ss 19 before and after; exported arrays not frozen (observation); repository.directory says packages/metrics (metadata nit)",
+   "evidence": "findings/mongodb-js-mcp-types.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 520261
   },
   {
    "server": "@mongodb-js/mcp-core",

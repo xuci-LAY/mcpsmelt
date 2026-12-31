@@ -1556,6 +1556,13 @@ R = [
          cors="n/a: no HTTP server",
          note="live: import and all probes made 0 instrumented network/process calls; ss 19 before and after; DEFECT filed issue #1830 - NoopMetrics lacks labelNames so SessionStore.addSession throws and MCPHttpServer with NoopMetrics returns 400 for 2025-era POST /mcp initialize",
          evidence="findings/mongodb-js-mcp-core.transport.txt"),
+    dict(server="@mongodb-js/mcp-types", ecosystem="npm", version="3.6.0",
+         listen="none: type-only package, 16 of 19 JS files are export {}; runtime is two constant arrays (TOOL_EXECUTION_DURATION_LABEL_NAMES, SHARED_TIER_METRIC_NAMES); no listen/createServer, no http/net/tls/dgram/child_process/fetch",
+         auth="n/a: no HTTP server, no socket, no runnable transport code",
+         host_origin_guard="n/a: no HTTP server, no Host/Origin surface",
+         cors="n/a: no HTTP server",
+         note="live: import loads only 3 files inside the package and no declared dependency; 0 instrumented network/process calls; ss 19 before and after; exported arrays not frozen (observation); repository.directory says packages/metrics (metadata nit)",
+         evidence="findings/mongodb-js-mcp-types.transport.txt"),
 ]
 
 

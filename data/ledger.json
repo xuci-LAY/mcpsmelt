@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1136,
-  "servers": 1135,
+  "total_rows": 1137,
+  "servers": 1136,
   "counts": {
-   "clean": 645,
+   "clean": 646,
    "findings": 67,
    "findings_medium": 29,
    "findings_low": 38,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 97869076,
-  "weekly_downloads_median": 2785.5,
+  "weekly_downloads_sum_of_listed_rows": 98389337,
+  "weekly_downloads_median": 2787,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11359,6 +11359,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*3.6.0 (MongoDB MCP server runtime-independent core services library: ToolBase, SessionStore, Elicitation, Keychain, InMemoryTransport, StdioRunner; 94 files, 216,101 B unpacked, shasum 5c23e044…, tarball sha256 877527c9…, tarball 58,792 B; 22 versions since 2026-08-21T10:04:20Z, latest 3.6.0 2026-12-15T17:05:29Z; Apache-2.0; \"type\": \"module\"; main ./dist/index.js; no bin; deps zod ^4.4.2, bson ^7.2.0, @mcp-ui/server ^6.1.0, @mongodb-js/mcp-types 3.6.0, @mongodb-js/mongodb-redact ^1.4.19, @modelcontextprotocol/server ^2.4.0; repo mongodb-js/mongodb-mcp-server, 1,178 stars, has_issues true, directory packages/core; weekly 2026-12-24..30 = 488,873, 12-31 = 0 (day not closed)). **Pure library, zero listeners.** dist 23 modules 1,873 lines: listen( 0, createServer 2 (JSDoc), http/net/tls/dgram/child_process/fetch 0, process.env 0; only transport is StdioRunner -> SDK serveStdio on process stdio, plus in-process InMemoryTransport. **Live (tmp/c410/proj: local tarball, --omit=dev --ignore-scripts, 189 packages added, 178 top-level, node_modules 373 MB; ss 19 before and after; probe_out.txt 14 lines)**: import loads clean, 38 exports, instrumented net/http/https/tls/dgram/child_process/fetch hooks 0 hits after import and all tests; UUID v4 valid; Keychain redacts nested class instances and error messages, Map values untouched (documented); InMemoryTransport send/input/close work; SessionStore with label-aware metrics caps at maxSessions 2 (SessionLimitExceededError), closeAllSessions closes 2 transports, counters 2/2/0; Elicitation confirmationRequired returns input_required form request; StdioRunner start/close on stdin /dev/null ok. **DEFECT filed: https://github.com/mongodb-js/mongodb-mcp-server/issues/1830** — NoopMetrics (get() returns shared object without labelNames) makes SessionStore.addSession throw \"Session metric sessionClosed label mismatch: missing [], undeclared [reason]\", and MCPHttpServer 3.6.0 built with NoopMetrics returns 400 -32000 failed to handle request for every 2025-era POST /mcp initialize (tmp/c410/proj3/probe.mjs: NoopMetrics 400 / label-aware 200 / NoopMetrics subclass adding labelNames 200). **Observations (not reported)**: ToolBase self-imports getRandomUUID by package name; SessionStore deprecated; TRANSPORT_PAYLOAD_LIMITS.http informational only (MCPHttpServer uses bodyLimit ?? 1 MiB). Not exercised: ToolBase.invoke with full SDK context, real stdio JSON-RPC round-trip, other monorepo packages. Evidence findings/mongodb-js-mcp-core.transport.txt."
+  },
+  {
+   "server": "@mongodb-js/mcp-types",
+   "ecosystem": "npm",
+   "weekly_downloads": 520261,
+   "tools": 0,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*3.6.0 (MongoDB MCP server shared TypeScript types: 18 .d.ts files, 960 lines; runtime = two string-array constants; 74 files, 79,959 B unpacked, shasum e2d5a9ef…, tarball sha256 d871920c…, tarball 24,478 B; 50 versions since 2026-05-06T13:58:31Z, latest 3.6.0 2026-12-15T17:05:55Z; Apache-2.0; \"type\": \"module\"; no main, exports only \".\"; no bin; deps @mongodb-js/mongodb-redact ^1.4.19, @modelcontextprotocol/server ^2.4.0; repo mongodb-js/mongodb-mcp-server, 1,178 stars, has_issues true, directory packages/types (package.json wrongly says packages/metrics); weekly 2026-12-24..30 = 520,261). **Pure type package, zero listeners.** 16 of 19 JS files are export {}; index.js = 2 re-exports; metrics.js = 5-line array; telemetry.js = 4-line array; no listen/createServer, no http/net/tls/dgram/child_process/fetch, no process.env, no imports beyond ./metrics.js and ./telemetry.js. **Live (tmp/c411/proj: local tarball, --omit=dev --ignore-scripts, 103 top-level entries, node_modules 40 MB; ss 19 before and after; probe_out.txt 11 lines)**: import in 13.33 ms, 2 exports (SHARED_TIER_METRIC_NAMES, TOOL_EXECUTION_DURATION_LABEL_NAMES), 0 callables; registerHooks saw exactly 3 loads, all inside the package, neither declared dependency loaded at runtime; instrumented net/http/https/tls/dgram/child_process/fetch hooks 0 calls after import and all checks. **Observations (not reported)**: exported arrays are not frozen (push succeeded, length 6 -> shared constant mutable by consumers); repository.directory says packages/metrics in npm tarball and on main (copy-paste; real dir packages/types); deprecated session-store/tool types match mcp-core 3.6.0. Not exercised: tsc against .d.ts; other monorepo packages. Evidence findings/mongodb-js-mcp-types.transport.txt."
   },
   {
    "server": "@profullstack/hqdesign",

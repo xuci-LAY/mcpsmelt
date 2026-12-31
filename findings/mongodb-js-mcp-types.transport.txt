@@ -1,0 +1,20 @@
+@mongodb-js/mcp-types 3.6.0 (npm; shared TypeScript types of the MongoDB MCP server: 18 .d.ts files, runtime = two string-array constants) -- transport surface: zero listeners, no listen/createServer, no http/net/tls/dgram/child_process/fetch, no process.env, no imports beyond ./metrics.js and ./telemetry.js, no dependency loaded at import -- clean (probed)
+Package: 74 files, 79,959 B unpacked; tarball 24,478 B; shasum e2d5a9efe8f1c978d546c542d2538f36be3a1a64; tarball sha256 d871920c312e1468ae02867f10a609add0000c0cf1e1fea21db5ef083a4d368d
+  dist-tags latest 3.6.0; 50 versions since 2026-05-06T13:58:31.135Z; 3.6.0 2026-12-15T17:05:55.647Z; SLSA provenance attestation present
+  Apache-2.0; "type": "module"; no main field; types ./dist/index.d.ts; exports only "." (types + default ./dist/index.js); no bin; no engines; no peerDependencies
+  dependencies: @mongodb-js/mongodb-redact ^1.4.19, @modelcontextprotocol/server ^2.4.0; devDependencies: @types/node ^25.6.0, typescript ^5.9.2, vitest ^5.1.2
+  repository https://github.com/mongodb-js/mongodb-mcp-server.git (directory says packages/metrics - copy-paste; real directory packages/types)
+  weekly downloads (api.npmjs.org 2026-12-24..30): 520261 (81689/71053/51229/49686/93628/87096/85880)
+  repo mongodb-js/mongodb-mcp-server (public, not archived, 1178 stars, 53 open issues, has_issues true, Apache-2.0, default branch main, pushed 2026-12-31T09:04:49Z); packages/types/package.json on main = @mongodb-js/mcp-types 3.6.0; packages/metrics = @mongodb-js/mcp-metrics 3.6.0
+Static: dist 74 files = 18 .d.ts (960 lines) + 18 .d.ts.map + 18 .js.map + 19 .js (34 lines) + package.json + LICENSE
+  16 of 19 JS files are just "export {};"; dist/index.js = 2 re-export lines; dist/metrics.js = 5-line array; dist/telemetry.js = 4-line array
+  grep listen / http / cors / Origin / Bearer / 0.0.0.0 in dist/*.js: 0 hits; .d.ts hits are type names only (HttpServerOptions host/port/bodyLimit?/headers?/responseType?/dangerousHostBinding?, TransportType "stdio"|"http", IMetrics.getMetrics(): Promise<string>)
+  no import statements in emitted JS other than ./metrics.js and ./telemetry.js
+Live (tmp/c411/proj: local tarball, --omit=dev --ignore-scripts, 103 top-level entries, node_modules 40 MB; node v22.24.0; ss 19 before and after; probe_out.txt 11 lines, probe_err.txt 0 B, rc 0)
+  import in 13.33 ms; 2 exports (SHARED_TIER_METRIC_NAMES, TOOL_EXECUTION_DURATION_LABEL_NAMES), 0 callables, 2 arrays
+  module.registerHooks load log: exactly 3 loads, all inside package (dist/index.js, dist/metrics.js, dist/telemetry.js); neither declared dependency loaded at runtime
+  instrumented net.Server.listen, net.Socket.connect, http.createServer, http.request, https.createServer, https.request, dgram.createSocket, tls.connect, child_process.spawn/exec/execFile/fork, globalThis.fetch -> {} (0 calls) after import and after all checks
+  TOOL_EXECUTION_DURATION_LABEL_NAMES = ["tool_name","category","status","operation_type","error_type"], frozen false; SHARED_TIER_METRIC_NAMES = ["CONNECTIONS_PERCENT","FLEX_CONNECTIONS_PERCENT","FLEX_DATA_SIZE_TOTAL","LOGICAL_SIZE"], frozen false; push("x") succeeded (length 6)
+Observations (not reported): exported arrays are mutable (not Object.freeze) so a consumer can change the shared constant for the whole process; repository.directory is packages/metrics in both npm tarball and packages/types/package.json on main (copy-paste nit; not worth an issue, repo already has our #1830); IMetrics.getMetrics and ITelemetry are type-only contracts implemented elsewhere
+Not exercised: TypeScript type-checking against .d.ts (no .ts consumer compiled); other MongoDB monorepo packages
+Verdict: clean (probed); no issue filed
