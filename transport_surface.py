@@ -1577,6 +1577,13 @@ R = [
          cors="n/a: no HTTP server",
          note="live: import 274 ms, 56 loads from 14 npm packages; getSharedProxyFetch() memoized (DevtoolsProxyAgentWithSystemCA) with 0 instrumented net/http/https/tls/dgram/child_process/globalThis.fetch calls; only a real fetch() connects (to 127.0.0.1:1 -> ECONNREFUSED, http.request 1, net.Socket.connect 1); HTTP_PROXY/NO_PROXY honored; DEFECT filed in dependency @mongodb-js/devtools-proxy-support 0.7.37: mongodb-js/devtools-shared#1010 (HTTP_PROXY= empty -> Unsupported protocol for proxy URL: direct://)",
          evidence="findings/mongodb-js-mcp-fetch.transport.txt"),
+    dict(server="@mongodb-js/mcp-metrics", ecosystem="npm", version="3.6.0",
+         listen="none: metrics helper library (PrometheusMetrics wrapper over prom-client + createDefaultMetrics), 4 JS files, 91 lines, 6 exports; no listen(/createServer/Origin/Bearer/Authorization/0.0.0.0/cors/child_process/process.env/setInterval/setTimeout/fetch( in dist JS",
+         auth="n/a: no HTTP server; library exports Prometheus text via getMetrics() only",
+         host_origin_guard="n/a: no HTTP server, no Host/Origin surface",
+         cors="n/a: no HTTP server",
+         note="live: import 394.8 ms, 87 loads from 6 npm packages; instrumented net.Server.listen/net.Socket.connect/http(s).createServer/request/tls.connect/dgram.createSocket/child_process/globalThis.fetch = 0 calls at import, construction, recording, scraping; isolated Registry; withLabels shares definitions+registry; reserved labels rejected; collectProcessMetrics starts 0 intervals; labels are caller-spread metadata (upstream test spreads scoped.labels); nothing filed (mongodb-js/mongodb-mcp-server already carries our #1830)",
+         evidence="findings/mongodb-js-mcp-metrics.transport.txt"),
 ]
 
 

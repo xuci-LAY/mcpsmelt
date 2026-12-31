@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 204,
+ "audited_servers": 205,
  "by_ledger_verdict": {
   "finding": 46,
   "by_design": 21,
-  "clean": 128,
+  "clean": 129,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1188,6 +1188,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 520261
+  },
+  {
+   "server": "@mongodb-js/mcp-metrics",
+   "ecosystem": "npm",
+   "version": "3.6.0",
+   "listen": "none: metrics helper library (PrometheusMetrics wrapper over prom-client + createDefaultMetrics), 4 JS files, 91 lines, 6 exports; no listen(/createServer/Origin/Bearer/Authorization/0.0.0.0/cors/child_process/process.env/setInterval/setTimeout/fetch( in dist JS",
+   "auth": "n/a: no HTTP server; library exports Prometheus text via getMetrics() only",
+   "host_origin_guard": "n/a: no HTTP server, no Host/Origin surface",
+   "cors": "n/a: no HTTP server",
+   "note": "live: import 394.8 ms, 87 loads from 6 npm packages; instrumented net.Server.listen/net.Socket.connect/http(s).createServer/request/tls.connect/dgram.createSocket/child_process/globalThis.fetch = 0 calls at import, construction, recording, scraping; isolated Registry; withLabels shares definitions+registry; reserved labels rejected; collectProcessMetrics starts 0 intervals; labels are caller-spread metadata (upstream test spreads scoped.labels); nothing filed (mongodb-js/mongodb-mcp-server already carries our #1830)",
+   "evidence": "findings/mongodb-js-mcp-metrics.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 510622
   },
   {
    "server": "@mongodb-js/mcp-tools-mongodb",
