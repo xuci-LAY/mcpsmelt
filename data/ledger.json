@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1106,
-  "servers": 1105,
+  "total_rows": 1107,
+  "servers": 1106,
   "counts": {
-   "clean": 617,
+   "clean": 618,
    "findings": 65,
    "findings_medium": 28,
    "findings_low": 37,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 51742891,
-  "weekly_downloads_median": 2596.0,
+  "weekly_downloads_sum_of_listed_rows": 53709845,
+  "weekly_downloads_median": 2600,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11059,6 +11059,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*7.0.1 (bin `pi-mcp-adapter` → cli.js; MIT; 269 files, 5,006,143 B unpacked, shasum f4805933…, tarball sha256 2a8cfcb4…; 84 versions since 2026-01-19, 7.0.1 2026-11-04T05:43:33Z; node >=20; type module; pi.extensions ./index.ts; repo nicobailon/pi-mcp-adapter public 1,691 stars, has_issues true, no SECURITY.md, pushed 2026-11-21; weekly 684,901) **MCP client adapter, not a server**: Pi extension registering 1 own tool `mcp` (gateway proxy); `cli.js --help` rc 0, `doctor --json` → `[]` rc 0, 0 listeners (`ss` 19 → 19). **Three loopback-only listeners**: OAuth callback `createServer` + `listen(port, 127.0.0.1)` (RFC 8252 loopback literal, `mcp-oauth-provider.ts` L92-94) requires a 64-hex random state matching `pendingAuths`/`reservedAuthStates` (no state → 400, wrong state → 400, no code → 400, other path → 404, OPTIONS → 400, no `Access-Control-*` header, checked live via `tmp/c380/cbprobe.mjs`); UI host server `listen(port, \"127.0.0.1\")` ports 8377-8396 then 0 with Host allowlist (localhost/127.0.0.1/[::1], else 403) and `?session=` / body token (`randomUUID()`, 403 on mismatch) on every data route; sandbox proxy `listen(0, \"127.0.0.1\")` with the same Host allowlist. **No CORS**: zero `Access-Control` strings in the package. Observations: callback ignores Host header (state still required); UI token compared with `!==`; `/app-bridge.bundle.js` served without token; full OAuth flow and UI server not run end-to-end. Clean → nothing reported."
+  },
+  {
+   "server": "mcp-handler",
+   "ecosystem": "npm",
+   "weekly_downloads": 1966954,
+   "tools": 1,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*2.6.0 (bin `mcp-adapter`/`mcp-handler`/`create-mcp-route` → dist/cli/index.js; Apache-2.0; 24 files, 429,726 B unpacked, shasum ea97468e…, tarball sha256 be4045d9…; 28 versions since 2025-05-08, 2.6.0 2026-12-16T18:28:54Z; node >=20; type commonjs; peer @modelcontextprotocol/server ^2 required; repo vercel-labs/mcp-handler public 722 stars, has_issues true, no SECURITY.md, pushed 2026-12-28; weekly 1,966,954) **Framework-agnostic fetch adapter, no socket of its own**: zero `listen(`/`createServer` calls in the package; `dist/cli/index.js --help` rc 0 (132 B, only an `init` scaffolder that runs package-manager install); `ss` 19 → 19. **Live handler probe** (`createMcpHandler` with one tool `ping`, `tmp/c381/probe.mjs` → `probe_out.json`): `initialize` 200 SSE `serverInfo mcp-typescript server on vercel 0.1.0`; `tools/list` → 1 tool; `tools/call nope` → JSON-RPC -32602; `OPTIONS` with foreign Origin → 405 with **no `Access-Control-*` header**; no CORS header on any MCP response. **Auth helpers**: `withMcpAuth(required: true)` → 401 + `WWW-Authenticate: Bearer … resource_metadata=…` on missing/wrong token, 200 with a valid token; optional mode (default `required: false`) passes anonymous through by design; `protectedResourceHandler` / `metadataCorsOptionsRequestHandler` send `Access-Control-Allow-Origin: *` (public RFC 9728 metadata helper only; `dist/index.js` L1517-1553); `getPublicOrigin` trusts `x-forwarded-host` (proxied `resource` became `http://evil.example/api/mcp`). Observations: no Host/Origin check in the handler (host framework/SDK scope); default serverInfo name/version; requested protocol 2026-07-28 answered as 2025-11-25 with SDK 2.6.0. Clean → nothing reported."
   },
   {
    "server": "@profullstack/hqdesign",
