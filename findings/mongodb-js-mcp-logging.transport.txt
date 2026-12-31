@@ -1,0 +1,40 @@
+@mongodb-js/mcp-logging 3.6.0 (npm; MongoDB MCP server logging utilities: ConsoleLogger, DiskLogger, McpLogger extending RedactingLoggerBase from @mongodb-js/mcp-core; 4 JS files, 106 lines) -- transport surface: zero listeners, zero sockets; clean (probed)
+Package: 18 files, 23,880 B unpacked; tarball 7,649 B; shasum 5a92fdf49bdcd842f1446b01cf52f6642ac3eb3f; tarball sha256 3c367c864b39450df64bd3a67ae98b3e295563c4b3b2bfcb08f70aadea3993a3
+  integrity sha512-fHppgBAFtCT49GlbkaLLHZUoPRhnnbwk1OYGPqICMDrLP70W+fXnk1ejoPt+uUUqgjI99OH0wU3Rc8v7xPb2bQ==
+  latest 3.6.0; 22 versions since 2026-08-21T10:04:28.771Z; 3.6.0 2026-12-15T17:07:11.056Z; Apache-2.0; "type": "module"; main ./dist/index.js; exports "." only; no bin; no engines; dependencies: @mongodb-js/mcp-core 3.6.0 only; no peerDependencies (devDependencies vitest ^5.1.2, typescript ^5.9.2, @types/node ^25.6.0, @mongodb-js/mcp-types 3.6.0, @modelcontextprotocol/core ^2.3.1); repository.directory packages/logging
+  weekly downloads (api.npmjs.org 2026-12-24..30): 482722 (75354/66190/47849/46012/87828/79803/79686)
+  repo mongodb-js/mongodb-mcp-server (public, not archived, 1178 stars, 53 open issues, has_issues true, Apache-2.0, default branch main, pushed 2026-12-31T09:04:49Z); our issues there: #1830 open, #1794 closed; same monorepo already carries our #1830 -> nothing filed
+Static (16 dist files: 4 JS / 106 lines, 4 .d.ts, 8 .map):
+  dist/index.js 4 lines: export { DiskLogger } from "./diskLogger.js"; export { McpLogger } from "./mcpLogger.js"; export { ConsoleLogger } from "./consoleLogger.js"
+  dist/consoleLogger.js 20 lines: class ConsoleLogger extends RedactingLoggerBase { type = "console"; logCore(level, payload) -> console.error("[LEVEL] id.__value - context: message" + attrs " (k=v, ...)") }
+  dist/diskLogger.js 37 lines: class DiskLogger extends RedactingLoggerBase { type = "disk"; logCore -> logWriter[map(level)]("MONGODB-MCP", id, context, message, payload.attributes); flush -> Promise.allSettled([logWriter.flush()]); map info->info, warning->warn, error->error, notice->debug, debug->debug, critical/alert/emergency->fatal }
+  dist/mcpLogger.js 45 lines: class McpLogger extends RedactingLoggerBase { type = "mcp"; logCore: if (!server.isConnected()) return; minimumLevel = MCP_LOG_LEVELS.indexOf(options.logLevel); currentLevel = MCP_LOG_LEVELS.indexOf(level); if minimumLevel > currentLevel return; void dispatchLoggingMessage(level, payload); dispatch: server.sendLoggingMessage({level, data: "[context]: message"}), promise tracked in pendingSends, failures swallowed in try/catch; flush -> Promise.allSettled([...pendingSends]) }
+  own JS: listen( 0; createServer 0; net. 0; http. 0; https. 0; fetch( 0; process.env 0; child_process 0; WebSocket 0; eval( 0; new Function 0; dgram 0; XMLHttpRequest 0; require( 0; import( 0
+  base (@mongodb-js/mcp-core RedactingLoggerBase.log in node_modules): redacts message and each attribute value via keychain.redact unless payload.noRedaction is true, equals this.type, or is an array containing this.type; LoggerBase extends EventEmitter (info/error/debug/notice/warning/critical/alert/emergency helpers, flush)
+Live (tmp/c417/proj: node_modules hard-link copied from tmp/c415/proj/node_modules, which was npm-installed from the registry with @mongodb-js/mcp-logging 3.6.0 and @mongodb-js/mcp-core 3.6.0; diff of dist/ and package.json against the unpacked tarball: identical; node v22.24.0; all proxies unset incl. ambient lowercase no_proxy; ss 19 before and after)
+  probe1.mjs -> probe1_out.txt rc 0, probe1_err.txt 0 B (first draft crashed on a ConsoleLogger constructed without keychain -> TypeError reading 'redact' inside mcp-core RedactingLoggerBase; keychain is a required LoggerConfig field)
+  import 714 ms; exports ["ConsoleLogger","DiskLogger","McpLogger"]; prototype chain RedactingLoggerBase for ConsoleLogger and McpLogger
+  ConsoleLogger.type "console": console.error calls 6:
+    [INFO] 7 - ctx: hello <password> (a=1, secret=<password>)
+    [INFO] 7 - ctx: no attr
+    [INFO] 7 - ctx: raw p@ss noRedaction
+    [INFO] 7 - ctx: raw p@ss console-only
+    [INFO] 7 - ctx: raw <password> disk-only
+    [INFO] 7 - ctx: raw p@ss arr
+  DiskLogger.type "disk", own fields logWriter + keychain: calls info:MONGODB-MCP:7:c:i1:{"k":"<password>"} | warn:...:w1:undefined | error:...:e1:undefined | debug:...:n1:undefined | fatal:...:c1:undefined | fatal:...:a1:undefined | fatal:...:em1:undefined | debug:...:d1:undefined; flush [{"status":"fulfilled"}]
+  DiskLogger without logWriter: TypeError Cannot read properties of undefined (reading 'info') thrown synchronously to caller; throwing writer propagates (writer boom)
+  McpLogger ({server, options:{logLevel}, keychain}): type "mcp", getMcpLogLevel "warning"; info/debug skipped, warning/error/critical sent (3): warning:[c]: warn <password> | error:[c]: err | critical:[c]: crit; isConnected false -> dropped; flush [fulfilled x3]
+  McpLogger send rejection: flush -> [{"status":"rejected","reason":{}}], pendingSends 0, no unhandled rejection; attributes dropped from payload: [{"level":"warning","data":"[myctx]: m"}]
+  McpLogger options.logLevel "nope": indexOf -1 -> minimumLevel -1 -> error message sent (invalid level = most verbose, not rejected)
+  McpLogger without options: TypeError Cannot read properties of undefined (reading 'logLevel')
+  McpLogger with server lacking sendLoggingMessage: unhandledRejection "this.server.sendLoggingMessage is not a function", pendingSends 0, flush []
+  McpLogger slow send: pendingSends 1 and flush not done before resolve; 0 after resolve (flush waits for pending sends)
+  EventEmitter API present: typeof logger.on/emit function
+  instrumented net.Server.listen / http.Server.listen / https.Server.listen / net.Socket.connect / http(s).request / dns.lookup / dgram.createSocket / fs.writeFileSync = 0 calls; process._getActiveHandles() []
+Observations (not filed; same monorepo already has our #1830; none is a server transport finding):
+  (a) unknown options.logLevel string is treated as most verbose (indexOf -1) instead of failing or being silent
+  (b) McpLogger without options throws a bare TypeError
+  (c) McpLogger drops attributes from the message sent to the client
+  (d) a server object lacking sendLoggingMessage produces an unhandled rejection that pendingSends/flush never track
+Not exercised: a real McpServer over an HTTP/stdio transport (stub server used), the LogWriter implementation (lives outside this package)
+Verdict: clean (probed); nothing filed (mongodb-js/mongodb-mcp-server already carries our #1830)

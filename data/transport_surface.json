@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 207,
+ "audited_servers": 208,
  "by_ledger_verdict": {
   "finding": 46,
   "by_design": 21,
-  "clean": 131,
+  "clean": 132,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1258,6 +1258,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 488505
+  },
+  {
+   "server": "@mongodb-js/mcp-logging",
+   "ecosystem": "npm",
+   "version": "3.6.0",
+   "listen": "none: logging helper library (ConsoleLogger, DiskLogger, McpLogger extending RedactingLoggerBase), 4 JS files, 106 lines; no listen(/createServer/net./http./https./fetch(/process.env/child_process/WebSocket/eval( in own JS",
+   "auth": "n/a: no HTTP server, no inbound surface",
+   "host_origin_guard": "n/a: no HTTP server",
+   "cors": "n/a: no HTTP server",
+   "note": "live (tmp/c417/proj, node_modules hard-link copied from npm-installed tmp/c415 tree, tarball diff identical): import 714 ms, 3 exports; Keychain({p@ss:password}) redacts ConsoleLogger/DiskLogger/McpLogger output unless noRedaction names that logger; DiskLogger maps notice->debug and critical/alert/emergency->fatal; McpLogger filters by MCP_LOG_LEVELS index, sends {level, data:[context]: message} with attributes dropped, flush waits pending sends and returns rejected on failure without unhandled rejection; instrumented listen/connect/request/dns/dgram/fs.writeFileSync = 0 calls, handles []; observations: unknown options.logLevel -> indexOf -1 -> most verbose, missing options -> bare TypeError, server without sendLoggingMessage -> untracked unhandled rejection; nothing filed (mongodb-js/mongodb-mcp-server already carries our #1830)",
+   "evidence": "findings/mongodb-js-mcp-logging.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 482722
   },
   {
    "server": "@mongodb-js/mcp-http-runners",

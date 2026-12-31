@@ -1598,6 +1598,13 @@ R = [
          cors="n/a: no HTTP server",
          note="live (tmp/c416/proj, local tarball, 1 package / 2.9 MB): main entry import fails in a clean install (ERR_MODULE_NOT_FOUND react; react, @lg-mcp/embeddable-uis, @lg-mcp/hooks are devDependencies only); @mongodb-js/mcp-ui/registry imports in 1 ms; get(list-databases) -> 1,332,512-char HTML cached, unknown -> null, get(constructor) -> {} cached; instrumented listen/connect/request/dns/dgram = 0 calls, handles []; HTML: no external script/iframe/fetch, 27 font URLs on d2va9gm4j17fy9.cloudfront.net; nothing filed (mongodb-js/mongodb-mcp-server already carries our #1830)",
          evidence="findings/mongodb-js-mcp-ui.transport.txt"),
+    dict(server="@mongodb-js/mcp-logging", ecosystem="npm", version="3.6.0",
+         listen="none: logging helper library (ConsoleLogger, DiskLogger, McpLogger extending RedactingLoggerBase), 4 JS files, 106 lines; no listen(/createServer/net./http./https./fetch(/process.env/child_process/WebSocket/eval( in own JS",
+         auth="n/a: no HTTP server, no inbound surface",
+         host_origin_guard="n/a: no HTTP server",
+         cors="n/a: no HTTP server",
+         note="live (tmp/c417/proj, node_modules hard-link copied from npm-installed tmp/c415 tree, tarball diff identical): import 714 ms, 3 exports; Keychain({p@ss:password}) redacts ConsoleLogger/DiskLogger/McpLogger output unless noRedaction names that logger; DiskLogger maps notice->debug and critical/alert/emergency->fatal; McpLogger filters by MCP_LOG_LEVELS index, sends {level, data:[context]: message} with attributes dropped, flush waits pending sends and returns rejected on failure without unhandled rejection; instrumented listen/connect/request/dns/dgram/fs.writeFileSync = 0 calls, handles []; observations: unknown options.logLevel -> indexOf -1 -> most verbose, missing options -> bare TypeError, server without sendLoggingMessage -> untracked unhandled rejection; nothing filed (mongodb-js/mongodb-mcp-server already carries our #1830)",
+         evidence="findings/mongodb-js-mcp-logging.transport.txt"),
 ]
 
 
