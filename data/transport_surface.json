@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 200,
+ "audited_servers": 201,
  "by_ledger_verdict": {
   "finding": 46,
   "by_design": 21,
-  "clean": 124,
+  "clean": 125,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1174,6 +1174,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 559881
+  },
+  {
+   "server": "@mongodb-js/mcp-core",
+   "ecosystem": "npm",
+   "version": "3.6.0",
+   "listen": "none: pure library, 23 JS modules, no listen and no http/net/tls/dgram/child_process/fetch; StdioRunner delegates to @modelcontextprotocol/server serveStdio on process stdio; InMemoryTransport is in-process",
+   "auth": "n/a: no HTTP server, no socket; exports NoopMetrics, SessionStore, Keychain, Elicitation only",
+   "host_origin_guard": "n/a: no HTTP server, no Host/Origin surface",
+   "cors": "n/a: no HTTP server",
+   "note": "live: import and all probes made 0 instrumented network/process calls; ss 19 before and after; DEFECT filed issue #1830 - NoopMetrics lacks labelNames so SessionStore.addSession throws and MCPHttpServer with NoopMetrics returns 400 for 2025-era POST /mcp initialize",
+   "evidence": "findings/mongodb-js-mcp-core.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 488873
   },
   {
    "server": "@mongodb-js/mcp-http-runners",

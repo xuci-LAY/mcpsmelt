@@ -1,0 +1,30 @@
+@mongodb-js/mcp-core 3.6.0 (npm; runtime-independent core services of the MongoDB MCP server: ToolBase, SessionStore, Elicitation, Keychain, InMemoryTransport, StdioRunner) -- transport surface: zero listeners, no http/net/tls/dgram/child_process/fetch, no process.env, stdio via SDK serveStdio, in-process InMemoryTransport -- clean (probed); DEFECT filed: NoopMetrics breaks SessionStore and 2025-era MCPHttpServer sessions, issue #1830
+Package: 94 files, 216,101 B unpacked; tarball 58,792 B; shasum 5c23e044ba1aae0a21613e10843758f193d07ea6; tarball sha256 877527c982be12d5f3c93360756f8eb03e61a3462a5fe1fa7b44cd8d9aadaec1
+  dist-tags latest 3.6.0, prerelease 3.0.0-prerelease.6, pre 3.1.1-pre.1; 22 versions since 2026-08-21T10:04:20.643Z; 3.6.0 2026-12-15T17:05:29.513Z
+  Apache-2.0; "type": "module"; main ./dist/index.js; exports only "."; no bin; no engines; no peerDependencies
+  dependencies: zod ^4.4.2, bson ^7.2.0, @mcp-ui/server ^6.1.0, @mongodb-js/mcp-types 3.6.0, @mongodb-js/mongodb-redact ^1.4.19, @modelcontextprotocol/server ^2.4.0
+  repository https://github.com/mongodb-js/mongodb-mcp-server.git (directory packages/core)
+  weekly downloads (api.npmjs.org 2026-12-24..30): 488873 (76789/66892/48223/46321/88466/81053/81129); 2026-12-31: 0 (UTC day not closed)
+  repo mongodb-js/mongodb-mcp-server (public, not archived, 1178 stars, 52 open issues, has_issues true, Apache-2.0, default branch main); SECURITY.md absent at root; bug_report.yml template
+Static: dist 23 JS modules, 1873 lines (toolBase 736, sessionStore 251, elicitation 145, keychain 97, logId 96, runners/stdioRunner 59, reactiveResource 55, rest smaller)
+  listen( 0; createServer 2 (JSDoc examples); node:http / node:https / node:net / express / Access-Control / cors / Origin / Authorization / Bearer / 0.0.0.0 / fetch( / WebSocket / http.request all 0; process.env 0
+  only transport: StdioRunner.start() -> serveStdio(() => this.createServer(), { onerror }) from @modelcontextprotocol/server/stdio; InMemoryTransport (Web Streams pair, no I/O)
+  getRandomUUID: require("crypto") in try (throws in ESM) -> globalThis.crypto.randomUUID() -> bson UUID fallback
+Live (tmp/c410/proj: local tarball, --omit=dev --ignore-scripts, 189 packages added, 178 top-level, node_modules 373 MB; node v22.24.0; @modelcontextprotocol/server 2.6.0; ss 19 before and after; probe_out.txt 14 lines, probe_err.txt 0 B)
+  probe.mjs: import loads clean; 38 exports; instrumented net.Server.listen, net.Socket.connect, http.createServer, http.request, https.createServer, https.request, dgram.createSocket, tls.connect, child_process.spawn/exec/execFile/fork, globalThis.fetch -> 0 hits after import and after all tests
+  #1 getRandomUUID -> valid v4 UUID
+  #2 Keychain redacts string, nested class instance (prototype kept), error message to <password>; original unchanged; Date identity kept; Map value returned untouched (documented)
+  #3 InMemoryTransport: start resolves, send reaches output reader, input write triggers onmessage, close fires onclose and stream done
+  #4 SessionStore (label-aware metrics): hasSession true, getSession returns transport, unknown undefined; 3rd addSession over maxSessions 2 -> SessionLimitExceededError; closeAllSessions empties store, closes 2 transports; counts sessionCreated 2, sessionClosed 2, sessionsActive 0
+  #4 with NoopMetrics: addSession THREW "Session metric sessionClosed label mismatch: missing [], undeclared [reason]"
+  #5 Elicitation: supportsElicitation true/false by capabilities; confirmationRequired -> resultType input_required + inputRequests.confirmation (elicitation/create, form); readConfirmation(undefined) and readInput(undefined,'k') -> undefined
+  #6 StdioRunner (stdin /dev/null): start() resolves, no error, no log lines; close() resolves; no socket
+HTTP repro (tmp/c410/proj3/probe.mjs, real McpServer 2.6.0, MCPHttpServer 3.6.0 on 127.0.0.1:0, POST /mcp initialize protocolVersion 2025-03-26; probe3_out.txt 9 lines, probe3_err.txt 0 B)
+  metrics new NoopMetrics(): 400 {"jsonrpc":"2.0","error":{"code":-32000,"message":"failed to handle request"}}, no mcp-session-id, log "Error handling request: Session metric sessionClosed label mismatch: missing [], undeclared [reason]"
+  label-aware metrics (sessionClosed labelNames ["reason"]): 200, mcp-session-id issued, text/event-stream initialize result
+  NoopMetrics subclass overriding only get() to add labelNames (sessionClosed ["reason"], toolExecutionDuration 5 names): 200, session id issued
+Defect: packages/core/src/metrics/noopMetrics.ts noopMetric has no labelNames (get returns shared object); packages/core/src/sessionStore.ts assertLabelsMatch reads metric.labelNames ?? [] and supplies reason for sessionClosed -> throws on addSession; packages/http-runners/src/mcpHttpServer.ts:144-155 passes this.metrics into SessionStore; upstream main 7ffd59f8 unchanged as of 2026-12-29; tests use MockMetrics so never exercised
+Issue filed: https://github.com/mongodb-js/mongodb-mcp-server/issues/1830 (open, 2026-12-31T16:43:33Z) with raw output, patch adding labelNames in NoopMetrics.get(), and test suggestion
+Observations (not reported): ToolBase self-imports getRandomUUID by package name; SessionStore marked deprecated; Keychain leaves Map/Set values unredacted (documented); TRANSPORT_PAYLOAD_LIMITS.http is informational, MCPHttpServer enforces bodyLimit ?? 1 MiB; telemetry property helpers are pure mappers
+Not exercised: ToolBase.invoke with full SDK context, real stdio JSON-RPC round-trip through serveStdio, other MongoDB monorepo packages
+Verdict: clean (probed); DEFECT filed (issue #1830)

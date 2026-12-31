@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2027-01-01
+- New note: [NOTES/mongodb-js-mcp-core-zero-listeners-stdio-inmemory-core-services-clean-defect-noopmetrics-session-store.md](NOTES/mongodb-js-mcp-core-zero-listeners-stdio-inmemory-core-services-clean-defect-noopmetrics-session-store.md) (with [中文](NOTES/mongodb-js-mcp-core-zero-listeners-stdio-inmemory-core-services-clean-defect-noopmetrics-session-store.zh-CN.md)), evidence `findings/mongodb-js-mcp-core.transport.txt`.
+- Ledger: new row `@mongodb-js/mcp-core` (488,873/week, 0 tools, clean (probed); DEFECT filed: issue #1830 `NoopMetrics` breaks 2025-era HTTP sessions) — servers 1134 -> 1135, rows 1135 -> 1136, clean 644 -> 645; transport surface 200 -> 201 (clean 124 -> 125).
 - New note: [NOTES/mongodb-js-mcp-http-runners-loopback-bind-guard-optional-header-gate-no-cors-clean.md](NOTES/mongodb-js-mcp-http-runners-loopback-bind-guard-optional-header-gate-no-cors-clean.md) (with [中文](NOTES/mongodb-js-mcp-http-runners-loopback-bind-guard-optional-header-gate-no-cors-clean.zh-CN.md)), evidence `findings/mongodb-js-mcp-http-runners.transport.txt`.
 - Ledger: new row `@mongodb-js/mcp-http-runners` (482,275/week, 0 tools, clean (probed)) — servers 1133 -> 1134, rows 1134 -> 1135, clean 643 -> 644; transport surface 199 -> 200 (clean 123 -> 124).
 

@@ -1549,6 +1549,13 @@ R = [
          cors="none",
          note="live: four non-loopback hosts and MonitoringServer 0.0.0.0 throw; loopback GET 200 no ACAO, OPTIONS foreign Origin default Allow no ACAO; headers gate 403, bodyLimit 413, forged Host/Origin reaches handler 400 -32600; GET /mcp no session 400 -32001; text/plain 415",
          evidence="findings/mongodb-js-mcp-http-runners.transport.txt"),
+    dict(server="@mongodb-js/mcp-core", ecosystem="npm", version="3.6.0",
+         listen="none: pure library, 23 JS modules, no listen and no http/net/tls/dgram/child_process/fetch; StdioRunner delegates to @modelcontextprotocol/server serveStdio on process stdio; InMemoryTransport is in-process",
+         auth="n/a: no HTTP server, no socket; exports NoopMetrics, SessionStore, Keychain, Elicitation only",
+         host_origin_guard="n/a: no HTTP server, no Host/Origin surface",
+         cors="n/a: no HTTP server",
+         note="live: import and all probes made 0 instrumented network/process calls; ss 19 before and after; DEFECT filed issue #1830 - NoopMetrics lacks labelNames so SessionStore.addSession throws and MCPHttpServer with NoopMetrics returns 400 for 2025-era POST /mcp initialize",
+         evidence="findings/mongodb-js-mcp-core.transport.txt"),
 ]
 
 
