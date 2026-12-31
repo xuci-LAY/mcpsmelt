@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 192,
+ "audited_servers": 193,
  "by_ledger_verdict": {
   "finding": 46,
   "by_design": 21,
-  "clean": 116,
+  "clean": 117,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1118,6 +1118,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 684901
+  },
+  {
+   "server": "@deepseek-ai/dsh-mcp-resources",
+   "ecosystem": "npm",
+   "version": "0.4.0-rc.2",
+   "listen": "none in package: .listen( 0, createServer 0, http:// 0, https:// 0, fetch( 0 (Cordis plugin/service library; network calls are delegated to an injected McpResourceProvider owned by the MCP client plugin). lib/index.js 185 lines 6,409 B + src/index.ts 132 / tools.ts 68 / render.ts 24 lines",
+   "auth": "none in package: no Authorization / Bearer / process.env / cors strings; resource tools require an explicit server name and resolve it in the calling agent's scope before dispatch (unknown server -> ToolArgsError INVALID_ARGS, provider not called)",
+   "host_origin_guard": "not applicable: no listener, no HTTP handling, no headers read; tool arguments validated (server required, uri required for read_mcp_resource)",
+   "cors": "none: no HTTP surface, Access-Control 0, cors 0",
+   "note": "clean (probed): DeepSeek Harness Cordis plugin (deepseek-ai/deepseek-harness, 303,239 stars, 0 open issues, has_issues false, MIT, pushed 2026-12-29T13:05:22Z). 26 files, 49,989 B unpacked, shasum c323aa49…, tarball sha256 39d290f9…; 42 versions since 2026-09-15T03:09:10Z, 0.4.0-rc.2 2026-12-29T11:27:52Z; deps @deepseek-ai/dsh-util-values; peers cordis ~4.3.0, dsh-llm, dsh-scope, dsh-tools, dsh-system-prompt 0.4.0-rc.2; no bin. Live (node v22.24.0, tmp/c402/proj: local tarball + cordis 4.3.0 + dsh-llm/dsh-scope/dsh-tools/dsh-system-prompt 0.4.0-rc.2; node_modules 14 MB; ss 19 before and after; bare Cordis Context + fake tools registry, no socket; probe_out.txt 18 lines, probe2_out.txt 8 lines, probe3_out.txt 5 lines): 0 tools before any provider; register demo -> list_mcp_resources, list_mcp_resource_templates, read_mcp_resource; dispose -> 0 tools; list/read forward {method resources/list|resources/templates/list|resources/read, ...}; missing arg or unknown server -> ToolArgsError INVALID_ARGS before dispatch; provider error propagates as plain Error; cursor forwarded. Renderer: one text block prefixed MCP server: demo; a 1000-char base64 blob replaced by a [binary resource: 1000 base64 characters; available to programmatic callers] description while the canonical value keeps the blob. Observations (not findings): out-of-scope server fails as INVALID_ARGS (documented); provider errors unwrapped; replacer matches any key named blob at any depth; issues disabled upstream; README cross-references files not in the tarball. Not exercised: SystemPrompt service, real dsh-tools registry, dsh-mcp-client transports, PTC mode. No issue filed (clean; issues disabled upstream).",
+   "evidence": "findings/dsh-mcp-resources.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 681969
   },
   {
    "server": "@mcp-ui/server",
