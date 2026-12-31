@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 188,
+ "audited_servers": 189,
  "by_ledger_verdict": {
   "finding": 46,
   "by_design": 21,
-  "clean": 112,
+  "clean": 113,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -979,6 +979,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 9274961
+  },
+  {
+   "server": "@modelcontextprotocol/node",
+   "ecosystem": "npm",
+   "version": "2.1.3",
+   "listen": "none internally: official MCP TypeScript SDK Node.js middleware (NodeStreamableHTTPServerTransport wrapping WebStandardStreamableHTTPServerTransport, toNodeHandler, toWebRequest, Host/Origin guards). dist/index.mjs 16,999 B, index.cjs 17,307 B: .listen( 0, createServer 2 hits both in JSDoc, Access-Control 0, cors 0, eval( 0, new Function 0, child_process 0. Never opens a socket; README recipe binds 127.0.0.1:0 and wires the guards. Probed listener 127.0.0.1:<port> only, closed after; ss 19 before and after",
+   "auth": "n/a in the adapter: no authentication of its own (host app's job); forwards req.auth as authInfo in toNodeHandler; no process.env reads",
+   "host_origin_guard": "opt-in: localhostHostValidation() / localhostOriginValidation() (hostHeaderValidation / originValidation with custom allowlists) return 403 JSON-RPC -32000 on failure. With the README recipe Host localhost / 127.0.0.1 / [::1] (any port, case-insensitive) -> 200, Host evil.example, localhost.evil.example, 127.0.0.1.evil.example, localhost.:port -> 403; Origin http://localhost:9999, https://127.0.0.1, http://[::1]:5173 -> 200, Origin http://evil.example, null, http://127.0.0.1.evil.example, http://localhost.evil.example, http://localhost@evil.example, chrome-extension://abcdef, file://localhost -> 403. Raw transport and toNodeHandler do NO Host/Origin check by default (guards must be wired; enableDnsRebindingProtection default false in the underlying transport, its allowedHosts compares the full Host header incl. port). Guard allowlists match hostname only: Origin http://evil.example@localhost and ftp://localhost pass (values browsers never emit)",
+   "cors": "none: no Access-Control-* headers on any response; OPTIONS with allowed Origin -> 405 allow GET, POST, DELETE; evil Origin -> 403; non-JSON -> 415; body > 4 MiB -> 413",
+   "note": "clean (probed): official MCP TypeScript SDK Node.js adapters (modelcontextprotocol/typescript-sdk, 14,033 stars, 646 open issues, no open issue of ours); 11 files, 168,972 B unpacked, shasum 933b4466…, tarball sha256 3b28cd82…; 13 versions since 2026-04-01T14:46:27Z, 2.1.3 2026-12-17T18:54:51Z; Apache-2.0; deps hono ^4.11.4, @hono/node-server ^1.19.9 or ^2.1.3; peer @modelcontextprotocol/server ^2.6.0; no bin; weekly downloads 2026-12-23..29 = 8,659,617; 2026-12-30 = 1,358,596. Live (node v22.24.0, tmp/c398/proj: local tarball + @modelcontextprotocol/server 2.6.0 + zod 4.6.7; listener 127.0.0.1:0, closed; ss 19 before and after; probe_out.txt, probe2_out.txt, probe3_out.txt): README recipe (localhostHostValidation + localhostOriginValidation + stateful transport) initialize 200 SSE (probe-mcp 1.0.0), tools/list 200 (1 tool ping), no ACAO anywhere; Host/Origin matrix as above; stateful session id from caller generator, no session 400, garbage 400 Parse error, text/plain 415, bogus MCP-Protocol-Version 400, DELETE 200 then 404 Session not found; OPTIONS allowed origin 405 allow GET, POST, DELETE (no CORS headers), evil origin 403. Raw transport without guards: Host evil.example + Origin evil -> 200 (documented: wire the guards). Opt-in enableDnsRebindingProtection with stateful session: evil Host 403, evil Origin 403. toNodeHandler: 4 MiB + 1 B -> 413, content-length 9 MiB -> 413, exactly 4 MiB -> 200, req.auth forwarded as authInfo, parsedBody re-serialized, function third arg (next) ignored, GET/DELETE 200 echo, no CORS headers; toWebRequest maxRequestBodySize 1000 over-limit -> RequestBodyTooLargeError 413; Request.url built from the Host header. Observations: guards hostname-only (userinfo and non-http-scheme origins with hostname localhost pass); no auth in the adapter; 4 MiB in-memory buffer; raw transport and toNodeHandler do no Host/Origin check by default. Not exercised: express/hono/fastify app factories (other packages), real MCP clients, TLS, HTTP/2, concurrent SSE. No issue filed.",
+   "evidence": "findings/node.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 8659617
   },
   {
    "server": "mcp-handler",
