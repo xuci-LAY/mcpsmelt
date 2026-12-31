@@ -1,0 +1,35 @@
+@langchain/mcp-adapters 2.0.3 (npm; LangChain.js MCP client adapter; no bin) -- transport probe, 2026-12-31, node v22.24.0
+Package: 76 files, 1,111,628 B unpacked; tarball 154,454 B; shasum 77b7d66c8f6193fbf99f2b719a26f74b8317624f; tarball sha256 f4c017ccb5b720575f4e0ff9a0a1a845493c638906c83a4b6a9f1b3701dec753
+  latest 2.0.3 2026-11-11T22:03:17.438Z; 35 versions since 2025-03-13T15:30:49.866Z; MIT; type module; main ./dist/index.cjs; engines node >=20.10.0
+  dependencies @modelcontextprotocol/client ^2.4.0, @modelcontextprotocol/core ^2.4.0, zod ^4.6.6; peerDependencies @langchain/core ^1.2.6, @langchain/langgraph ^1.4.18; no bin
+  repository langchain-ai/langchainjs directory libs/langchain-mcp-adapters (public, not archived, 18,412 stars, 3,572 forks, 977 open issues, pushed 2026-12-31T05:46:51Z, has_issues true, MIT); SECURITY.md at root/.github/libs/langchain-mcp-adapters: 404
+  weekly downloads (api.npmjs.org 2026-12-23..29): 398205 (81061/59031/33265/30324/41960/72879/79685); 2026-12-30: 0 (not yet reported)
+  dist: client, connection, content, elicitation, hooks, index, tools, types as .js + .cjs + .d.ts + maps; 8 JS modules, 2,089 lines
+Static:
+  dist/connection.js L5-6 import { Client, SSEClientTransport, StreamableHTTPClientTransport } from "@modelcontextprotocol/client"; import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
+  dist/connection.js L117 await mcpClient.listen({ ...filter, resourceSubscriptions }) -- SDK client change-notification subscription, not net.Server.listen; only .listen( hit in the package
+  dist/connection.js L244/L260/L264 new StreamableHTTPClientTransport(new URL(url), options) / new SSEClientTransport(new URL(url), options) / new StdioClientTransport({...})
+  dist/connection.js L223-270 createClientTransport: stdio when command present, else SSE or Streamable HTTP by url; options carry headers/authProvider/reconnect/sessionId only when present
+  dist/types.js L9-28 oAuthClientProviderSchema = z.custom(requires redirectUrl, clientMetadata, clientInformation(), tokens(), saveTokens(), redirectToAuthorization(), saveCodeVerifier(), codeVerifier()); comment "The SDK remains responsible for parsing OAuth metadata and method results."
+  dist/client.js L151/L304-316 authProvider forwarded (options?.authProvider ?? connection.authProvider), never instantiated
+  grep createServer / Access-Control / express / fastify / hono over dist/*.js + dist/*.cjs: no server framework, no createServer, no CORS code (one "hono" substring inside a word in client.js)
+  README.md L1-33: "manages connections and converts MCP tools and results into LangChain formats"; quickstart new MCPAdapter({ servers: { docs: { url: "https://docs.langchain.com/mcp" } } })
+Dynamic (proj tmp/c390/proj: @langchain/mcp-adapters 2.0.3 + @langchain/core + @langchain/langgraph; npm install --omit=dev --ignore-scripts exit 0, 27 top-level packages, 85 MB; HOME=tmp/c390/home; probe.mjs; node v22.24.0):
+  probe_out.txt:
+    exports HTTPConnectionSchema, MCPAdapter, MCPClientError, MultiServerMCPClient, ToolException, UnauthorizedError, createMCPElicitationResume, loadMcpTools
+    ss listeners 19 before import; 19 after import; 19 before construct; 20 after mock HTTP server listen(127.0.0.1:37475); 20 after construct; 20 while connected; 20 after adapter.close()
+    mock server http://127.0.0.1:37475/mcp answered initialize + tools/list; MCPAdapter.listTools() -> 1 LangChain DynamicStructuredTool (echo)
+    mock requests: "POST /mcp host=127.0.0.1:37475 origin=", "POST /mcp ... origin=", "POST /mcp ... origin=", "GET /mcp ... origin=", "POST /mcp ... origin="  (no Origin header sent by the client)
+    MCPAdapter prototype methods: constructor, config, listToolsets, initializeConnections, listTools, getTools, setLoggingLevel, getClient, listResources, listResourceTemplates, readResource, close, _initializeConnection, _initializeStdioConnection, _setupStdioRestart, _toSSEConnectionURL, _initializeStreamableHTTPConnection, _initializeSSEConnection, _setupSSEReconnect, _loadToolsForServer, _attemptReconnect  (no callTool method)
+    second adapter -> mock 401 server http://127.0.0.1:35645/mcp (WWW-Authenticate: Bearer resource_metadata=http://127.0.0.1:35645/.well-known/oauth-protected-resource):
+      listTools rejected: MCPClientError: Authentication failed for HTTP server "sec" at http://127.0.0.1:35645/mcp. Please check your credentials, authorization headers, or OAuth configuration. Original error: SdkHttpError: Version negotiation f...
+      ss 21 = 19 + mock + mock401: no listener opened by the adapter, no OAuth dance started
+Observations (not findings):
+  client-only adapter library: no HTTP server, no CLI, no bin, no listening socket; only endpoints are the app-supplied servers (url for SSE/Streamable HTTP, command for stdio)
+  OAuth fully delegated: z.custom shape check of caller-supplied OAuthClientProvider, forwarded to the SDK transport; callback listener would belong to the SDK or the app's provider
+  stdio connections spawn the configured command (expected for stdio MCP)
+  reconnect / SSE-reconnect and #forkClient(key, headers) share one connection record keyed by server name, headers, authProvider
+  not exercised: end-to-end stdio connection, SSE-only branch (mock answered GET /mcp with 405), MultiServerMCPClient/loadMcpTools, createMCPElicitationResume, _setupStdioRestart, LangChain agent integration
+No issue filed.
+
+Verdict: clean (probed). transport_surface.py entry added.

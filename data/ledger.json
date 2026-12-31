@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1115,
-  "servers": 1114,
+  "total_rows": 1116,
+  "servers": 1115,
   "counts": {
-   "clean": 624,
+   "clean": 625,
    "findings": 67,
    "findings_medium": 29,
    "findings_low": 38,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 61263016,
-  "weekly_downloads_median": 2700,
+  "weekly_downloads_sum_of_listed_rows": 61661221,
+  "weekly_downloads_median": 2702.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11149,6 +11149,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*0.10.0 (fetch-first MCP server framework, Fiberplane; 53 files, 498,171 B unpacked, shasum f07c7f3d…, tarball sha256 fe5aaeaa…; 45 versions since 2025-09-05, 0.10.0 2025-11-03T11:07:57Z; MIT; 1 runtime dep @standard-schema/spec; no bin; repo fiberplane/mcp-lite public 118 stars, has_issues true, no SECURITY.md; ships src/*.ts; weekly 80,953) **A library, not a server: no listener of its own.** `StreamableHttpTransport.bind(server)` returns `(request, {authInfo?}) => Promise<Response>` (transport-http.ts L124, L311); zero `listen(`/`createServer`/`serve(` in the package; README mounts it via Hono `app.all('/mcp', …)`, Workers fetch, Next.js POST. **Request gate (L321-364)**: `allowedHosts` and `allowedOrigins` are optional arrays checked with `includes()` on the raw `Host`/`Origin` header (exact match incl. port and scheme), mismatch -> 403 JSON-RPC -32000 `Host header validation failed` / `Origin header validation failed`; check skipped when the header is absent; README 'DNS Rebinding Protection' documents both as opt-in ('Always set allowedHosts when running locally'); no OPTIONS branch (405 `Allow: POST, GET, DELETE`), no `Access-Control-*` header anywhere; `handlePost` reads `request.text()` with no Content-Type check; `authInfo` is caller-supplied (context.ts L78), nothing verifies Authorization. **Live (`tmp/c389/proj/srv.mjs` + `probe.py`, node v22.24.0, Hono + @hono/node-server pinned to 127.0.0.1)**: default -> initialize 200 no CORS hdr, Host evil 200, Origin evil 200, OPTIONS 405 no CORS hdr, tools/call text/plain no auth 200 `5`, ctx.authInfo null on /mcp and echoes the object the app passes on /mcp-auth, GET stateless 405, PUT 405; allowedHosts -> evil Host 403, Origin evil still 200; allowedOrigins -> evil Origin 403, ok Origin 200 still no ACAO, OPTIONS 405; both -> both 403; stateful -> Mcp-Session-Id issued, missing MCP-Protocol-Version 400 -32602, bogus/delete-then-call session id still 200 (session id is not an auth boundary). No issue filed; observations: opt-in and exact-string Host/Origin, allowedOrigins is a reject-list only (no CORS grants), text/plain POST reaches tools without preflight. Not exercised: Workers/Next.js runtimes, stateful SSE GET stream, Last-Event-ID replay, batch 2025-03-26, elicitation/sampling adapters, examples/*."
+  },
+  {
+   "server": "@langchain/mcp-adapters",
+   "ecosystem": "npm",
+   "weekly_downloads": 398205,
+   "tools": 0,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*2.0.3 (LangChain.js MCP client adapter; 76 files, 1,111,628 B unpacked, shasum 77b7d66c…, tarball sha256 f4c017cc…; 35 versions since 2025-03-13T15:30:49Z, 2.0.3 2026-11-11T22:03:17Z; MIT; node >=20.10.0; deps @modelcontextprotocol/client ^2.4.0, @modelcontextprotocol/core ^2.4.0, zod ^4.6.6; peers @langchain/core, @langchain/langgraph; no bin; repo langchain-ai/langchainjs public 18,412 stars, has_issues true, no SECURITY.md; weekly 398,205) **Client-only: opens no listener.** Imports only MCP SDK client classes (Client, SSEClientTransport, StreamableHTTPClientTransport, StdioClientTransport; dist/connection.js L5-6); zero createServer, zero server-side listen(, zero Access-Control, no web framework in the package; the single `.listen(` hit is `await mcpClient.listen({…toolsListChanged…})` (connection.js L117), an SDK client subscription. **Transport choice (connection.js L223-270)**: stdio when the connection has `command`; otherwise StreamableHTTPClientTransport for `url` (options passed only when non-empty), SSEClientTransport for the SSE branch; `headers`/`authProvider` forwarded only when present. **Auth (types.js L9-28, client.js L151/L304-316)**: `oAuthClientProviderSchema` is z.custom requiring redirectUrl/clientMetadata/clientInformation/tokens/saveTokens/redirectToAuthorization/saveCodeVerifier/codeVerifier — a pass-through of the caller's OAuthClientProvider; comment: 'The SDK remains responsible for parsing OAuth metadata and method results.' No default provider, no callback server. **Live (`tmp/c390/proj/probe.mjs`, node v22.24.0, npm install --omit=dev --ignore-scripts with peers exit 0, 27 pkgs 85 MB)**: ss 19 before import, 19 after import, 19 before construct, 20 with the mock HTTP server only, 20 while connected, 20 after close; `MCPAdapter({servers:{mock:{url}}})` listTools -> 1 DynamicStructuredTool; mock saw POST /mcp x3 + GET /mcp + POST /mcp, all host 127.0.0.1:37475 with no origin header; MCPAdapter has no callTool method; a second adapter against a 401 endpoint rejected with MCPClientError 'Authentication failed for HTTP server \"sec\" … Original error: SdkHttpError: Version negotiation…' and opened no listener (ss 21 = 19 + two mocks). No issue filed; observations: OAuth delegated to the caller's provider/SDK, stdio spawns the configured command. Not exercised: end-to-end stdio, SSE-only branch, MultiServerMCPClient/loadMcpTools, createMCPElicitationResume, _setupStdioRestart, LangChain agent integration."
   },
   {
    "server": "@profullstack/hqdesign",

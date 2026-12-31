@@ -1355,6 +1355,15 @@ R = [
          "Same class as mcp-handler (381) and @tanstack/ai-mcp (383): a library whose handler emits no CORS headers and answers OPTIONS 405, so a cross-origin page cannot read responses; Host/Origin validation is opt-in and documented. "
          "Live (Hono + @hono/node-server pinned to 127.0.0.1, node v22.24.0): default -> initialize 200 no CORS hdr, Host evil 200, Origin evil 200, OPTIONS 405, text/plain tools/call 200, ctx.authInfo null on /mcp and echoed on /mcp-auth; allowedHosts -> evil Host 403, Origin evil still 200; allowedOrigins -> evil Origin 403, ok Origin 200 still no ACAO; stateful -> missing MCP-Protocol-Version 400 -32602, bogus session id still 200. No issue filed. Not exercised: Workers/Next.js runtimes, stateful SSE GET stream, Last-Event-ID replay, batch 2025-03-26, elicitation/sampling adapters, examples/*.",
          evidence="findings/mcp-lite.transport.txt"),
+    dict(server="@langchain/mcp-adapters", ecosystem="npm", version="2.0.3",
+         listen="none: client-only adapter, no createServer/listen(/Access-Control anywhere in the package; imports only MCP SDK client transports (Client, SSEClientTransport, StreamableHTTPClientTransport, StdioClientTransport; connection.js L5-6); live ss listeners 19 before import, 19 after construct, 20 with the mock HTTP server only, 20 while connected, 20 after close",
+         auth="none built in: OAuthClientProvider is a caller-supplied object validated only by shape (types.js L9-28 z.custom) and forwarded to the SDK transport (authProvider); no default provider, no callback server; a 401 endpoint surfaced as MCPClientError with no listener opened",
+         host_origin_guard="n/a (no listener); outbound requests carry only caller-configured headers - probe requests had no Origin header",
+         cors="n/a (no listener); no Access-Control code in the package",
+         note="clean (probed): LangChain.js MCP client adapter (npm; 76 files, 1,111,628 B unpacked; shasum 77b7d66c…; tarball sha256 f4c017cc…; 35 versions since 2025-03-13T15:30:49Z, 2.0.3 2026-11-11T22:03:17Z; MIT; node >=20.10.0; deps @modelcontextprotocol/client ^2.4.0, @modelcontextprotocol/core ^2.4.0, zod ^4.6.6; peers @langchain/core, @langchain/langgraph; no bin; repo langchain-ai/langchainjs public 18,412 stars, 977 open issues, has_issues true, no SECURITY.md; weekly 398,205). "
+         "Transport choice (connection.js L223-270): stdio when command present, else StreamableHTTPClientTransport or SSEClientTransport for the caller's url; the one .listen( hit is mcpClient.listen({…}) (connection.js L117), an SDK client subscription. "
+         "Live (node v22.24.0): MCPAdapter listTools against a 127.0.0.1 mock Streamable HTTP server -> 1 DynamicStructuredTool, requests POST/GET /mcp with host 127.0.0.1 and no Origin; no callTool method on MCPAdapter; 401 -> MCPClientError, no listener. No issue filed. Not exercised: end-to-end stdio, SSE-only branch, MultiServerMCPClient/loadMcpTools, createMCPElicitationResume, _setupStdioRestart, LangChain agent integration.",
+         evidence="findings/langchain-mcp-adapters.transport.txt"),
 ]
 
 
