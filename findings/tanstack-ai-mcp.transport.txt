@@ -1,0 +1,38 @@
+@tanstack/ai-mcp 1.5.2 (npm @tanstack/ai-mcp; bin tanstack-ai-mcp -> dist/bin/bin.js) -- transport probe, 2026-12-31, node v24.24.0
+Package: 214 files, 7,698,382 B unpacked; shasum 29dc5a9d2321d077531e39a5653ed0c9e4497f9c; tarball sha256 1b7ae29e44006f3f58fc6d8fdd3de694920f95c7bf5387fed5b7a4e160c04952
+  latest 1.5.2 2026-12-23T15:36:03.298Z; 58 versions since 2026-06-05T08:44:09.847Z; MIT
+  deps: @modelcontextprotocol/client ^2.0.0, @modelcontextprotocol/server ^2.0.0, @tanstack/ai ^1.16.0, jiti ^2.4.2, jose ^6.2.12
+  peer: @tanstack/ai-harness ^0.10.0 (optional)
+  exports: ., ./stdio, ./apps, ./server, ./server/stdio, ./connector, ./harness, ./events
+  repository: TanStack/ai (public, not archived, 3,458 stars, 496 forks, 69 open issues, pushed 2026-12-31T00:37:17Z, has_issues true, MIT, SECURITY.md 404)
+  weekly downloads (api.npmjs.org 2026-12-23..29): 450584 (82917/49883/59737/56872/54890/53436/92849); 2026-12-30 not reported yet (0)
+Static (tmp/c383/src/package/src, dist/esm):
+  .listen( sites: 1 -> src/client.ts L403 this.#client.listen({ toolsListChanged: true }) (MCP SDK subscription, not a listener)
+  createServer: 0; Access-Control: 0; literal 0.0.0.0: 0
+  createMCPServer (src/server/create-server.ts L263) -> fetch(request) / handle(request, options); auth -> SDK requireBearerAuth (L283)
+  serveMCPStdio (src/server/stdio.ts): StdioServerTransport only; synthetic Request URL http://127.0.0.1/mcp
+  connector.ts L406-407: startLoopbackReceiver({ signal }) from @tanstack/ai-harness/oauth; state = randomBytes(16).toString('base64url')
+  connector.ts L317: fallback redirectUri http://127.0.0.1/callback
+  oauth-redirect.ts: finishMCPOAuthRedirect -> SDK StreamableHTTPClientTransport.finishAuth(callbackParams); upstream open PR #2539 binds state
+  events/webhook.ts: createMCPEventWebhook verifies Standard Webhooks signature, 401 on failure (Request handler, not a listener)
+Dynamic (tmp/c383/proj/package, npm i --omit=dev --ignore-scripts + npm i --no-save @tanstack/ai-harness@^0.10.0, HOME tmp/c383/home):
+  node dist/bin/bin.js -> rc 0, "Usage: tanstack-ai-mcp generate" (tmp/c383/cli.out)
+  probe.mjs -> probe_out.json:
+    initialize -> 200 text/event-stream, serverInfo weather 1.0.0, protocolVersion 2025-06-18
+    initialize + Host: attacker.test:9999 + Origin: https://attacker.test -> 200 same body
+    initialize + x-forwarded-host: internal.local + x-forwarded-for: 10.0.0.1 -> 200
+    OPTIONS -> 405 Allow: POST, no Access-Control-* header
+    GET -> 405 Allow: POST
+    tools/list -> 200, tool get_weather
+    auth:{} missing -> 401 WWW-Authenticate: Bearer error="invalid_token", error_description="Missing Authorization header"
+    auth wrong token (verifier throws plain Error) -> 500 {"error":"server_error"}
+    auth token without exp -> 401 Token has no expiration time
+  probe_loop.mjs -> probe_loop_out.json:
+    redirectUri http://127.0.0.1:35347/callback; ss: LISTEN 127.0.0.1:35347 (loopback only)
+    GET /foo -> 404; GET /callback -> 400; GET /callback?error=access_denied -> 400
+    GET /callback?code=abc&state=attacker-state (Host: attacker.example) -> 200 Signed in page; waitForCode rejects "Sign-in failed: the state does not match."; listener closed (ss after: none)
+    note: before waitForCode() no request listener is registered -> early request hangs (timeout in first probe run)
+  ss -ltnpH: 19 before and 19 after every run
+Report: none (clean). Observations only.
+
+Verdict: clean (probed). transport_surface.py entry added.

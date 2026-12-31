@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1108,
-  "servers": 1107,
+  "total_rows": 1109,
+  "servers": 1108,
   "counts": {
-   "clean": 618,
+   "clean": 619,
    "findings": 66,
    "findings_medium": 28,
    "findings_low": 38,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 54155664,
-  "weekly_downloads_median": 2601.5,
+  "weekly_downloads_sum_of_listed_rows": 54606248,
+  "weekly_downloads_median": 2603,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11079,6 +11079,16 @@
    "severity": "low",
    "verdict_raw": "**finding (low)**",
    "note": "*0.2.0 (bin `conformance` → dist/index.js, bundled 983,791 B; MIT; 6 files, 1,037,476 B unpacked, shasum d442cd74…, tarball sha256 b7e1852a…; 28 versions since 2025-11-11, 0.2.0 2026-12-17T14:49:32Z; type module; deps express ^5, @modelcontextprotocol/sdk ^1.29, @octokit/rest, jose, undici; repo modelcontextprotocol/conformance public 165 stars, has_issues true, no SECURITY.md; weekly 445,819) **Official MCP conformance harness; client-mode mock servers bind all interfaces**: 11 `.listen(` in dist/index.js, **10 with no host** (`listen(0)`: L1671 ×4, L1688 ×4, L2710, L2744 — http.createServer and express `app.listen(0)` mocks) and 1 loopback (`listen(e, \"127.0.0.1\")`, OAuth callback server, L2725); no `--host` flag; `client --help` rc 0. **Live (`tmp/c382/probe_*.py`)**: `client --scenario initialize` → `ss` shows `*:<port>` during the run (19 → 19 after); `POST http://<non-loopback host addr>:<port>/mcp` initialize with foreign Host and Origin → **200** `serverInfo test-server 1.0.0`, only `Content-Type: application/json` (no CORS, no auth challenge); `client --scenario auth/metadata-default` → two wildcard listeners (mock MCP resource server + mock authorization server). No Host/Origin check, no auth, no CORS header on the mocks; synthetic data only → low. **Issue drafted (`tmp/c382_issue_body.md`) but GitHub create-issue returned 403 Blocked on 2026-12-31 (even for a minimal probe) — not yet filed; retry later.**"
+  },
+  {
+   "server": "@tanstack/ai-mcp",
+   "ecosystem": "npm",
+   "weekly_downloads": 450584,
+   "tools": 1,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*1.5.2 (bin `tanstack-ai-mcp` → dist/bin/bin.js; MIT; 214 files, 7,698,382 B unpacked, shasum 29dc5a9d…, tarball sha256 1b7ae29e…; 58 versions since 2026-06-05, 1.5.2 2026-12-23T15:36:03Z; deps @modelcontextprotocol/client ^2, @modelcontextprotocol/server ^2, @tanstack/ai ^1.16, jiti, jose; peer @tanstack/ai-harness ^0.10.0 optional; repo TanStack/ai public 3,458 stars, has_issues true, no SECURITY.md; weekly 450,584) **Host-side MCP client + fetch server builder; 0 listeners**: only `.listen(` in the package is `client.listen({ toolsListChanged })` (an MCP SDK subscription); `createMCPServer` returns `fetch(request)`/`handle(request)` (app mounts it), `serveMCPStdio` is stdin/stdout only, CLI `tanstack-ai-mcp generate` introspects a server and writes a file (rc 0). **Live (`tmp/c383/probe.mjs`)**: `initialize` → 200 SSE `serverInfo weather 1.0.0`; same with foreign Host and Origin → 200 (no Host/Origin check in the handler; app's job); `OPTIONS` → 405 Allow POST, no `Access-Control-*`; with `auth` set a missing token → 401 + `WWW-Authenticate: Bearer`; `tools/list` → 1 tool. **OAuth loopback (`probe_loop.mjs`, `@tanstack/ai-harness/oauth` 0.10.0)**: `127.0.0.1:35347` only (ss), `/foo` 404, `/callback` no params 400, wrong `state` → `waitForCode` rejects \"the state does not match\", listener closes. Observations only (verifier plain Error → 500; no Host header check on loopback; oauth-redirect state via SDK / open PR #2539). Not reported."
   },
   {
    "server": "@profullstack/hqdesign",
