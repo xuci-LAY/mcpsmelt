@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 189,
+ "audited_servers": 190,
  "by_ledger_verdict": {
   "finding": 46,
   "by_design": 21,
-  "clean": 113,
+  "clean": 114,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1049,6 +1049,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 1269663
+  },
+  {
+   "server": "@modelcontextprotocol/ext-tasks",
+   "ecosystem": "npm",
+   "version": "0.2.3",
+   "listen": "none: pure client / protocol / schema library (core, core/v1, core/v2, client, receiver). dist/**/*.js 20 files, 181,370 B: .listen( 0; createServer 0; http:// 0; https:// 0; 0.0.0.0 0; 127.0.0.1 0; localhost 0; node:http 0; node:net 0; one non-relative import only (@modelcontextprotocol/client in dist/client/sdk-client-adapter.js)",
+   "auth": "n/a: no auth code; Authorization 0, Bearer 0, process.env 0; headers pass-through of caller-supplied options.context.headers and the Mcp-Name task header in dist/client/port.js",
+   "host_origin_guard": "n/a: no server or listener (receiver is an in-process handler binding on an SDK Client)",
+   "cors": "none: Access-Control 0, cors 0, no URLs, no fetch, no EventSource, no WebSocket",
+   "note": "clean (probed): official MCP Tasks extension library (modelcontextprotocol/ext-tasks, 91 stars, 10 open issues, pushed 2026-12-18T18:49:51Z, no open issue of ours); 83 files, 721,587 B unpacked, shasum fd93639b…, tarball sha256 4dac8440…; 3 versions since 2026-09-17T11:57:53Z, 0.2.3 2026-11-04T22:49:43Z; Apache-2.0; deps zod ^4.5.4; peer @modelcontextprotocol/client ^2.2.0 optional; no bin. Live (node v22.24.0, tmp/c399/proj: local tarball + @modelcontextprotocol/client 2.6.0 + @modelcontextprotocol/server 2.6.0 + zod; ss 19 before and after; probe_out.txt, probe2_out.txt, probe4_out.txt, probe5_out.txt): all five entries import; exports core 6, core/v1 31, core/v2 54, client 21, receiver 1; active handles []. Interop defect (low, not a transport exposure): callTool over the SDK InMemoryTransport fails with DispatchError (cause SdkError Invalid result for tools/list: Expected a JSON value) because jsonValueSchema rejects undefined-valued optional keys on the server tool object that survive in-memory object passthrough; over a JSON-serializing wire the same call returns completed and pong:hello. bindTaskReceiver requires the matching client capability, binds, exposes list/cancel/sampling.createMessage capabilities, closes and re-binds cleanly. Issue draft prepared; external POST blocked by GitHub 403 Blocked (same as shifts 382/384). Observations: Mcp-Name overwritten with task id, caller mcp-name filtered; createDefaultTaskId needs crypto.randomUUID. Not exercised: a real 2026-07-28 Tasks server (rawDispatch / v2RequestFraming), cross-process transports.",
+   "evidence": "findings/ext-tasks.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 1155736
   },
   {
    "server": "@bytebase/dbhub",
