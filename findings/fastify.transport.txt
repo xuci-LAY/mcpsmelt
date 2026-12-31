@@ -1,0 +1,46 @@
+@modelcontextprotocol/fastify 2.0.1 (npm; official MCP TypeScript SDK Fastify adapter) -- transport surface: framework adapter, zero listeners, guarded defaults, silent 0.0.0.0 warning
+Package: 11 files, 63,380 B unpacked (du 71,572 B); tarball 12,106 B; shasum dc8e25905aca4dd1c4fbbd417bcd8f5945bc47ea; tarball sha256 32c57d8d520db4ede9a72cedbe3b2f12e267d4c1d1f80e4f9b4cbab5f9a4b325
+  2.0.0-alpha.1 2026-04-01T14:46:11.566Z; 2.0.0 2026-07-27T23:55:16.463Z; 2.0.1 2026-10-02T17:44:49.588Z; 11 releases in npm time map; Apache-2.0; "type": "module"; main ./dist/index.cjs; no bin; exports "." only (import ./dist/index.mjs + types, require ./dist/index.cjs + types)
+  dependencies {}; peerDependencies fastify ^5.2.0, @modelcontextprotocol/server ^2.3.0; engines node >=20
+  repository git+https://github.com/modelcontextprotocol/typescript-sdk.git
+  weekly downloads (api.npmjs.org 2026-12-23..29): 78601 (13164/10045/8133/10581/9491/12389/14798); 2026-12-30: 13038
+  repo modelcontextprotocol/typescript-sdk (public, not archived, 14033 stars, 2588 forks, 647 open issues, pushed 2026-12-29T10:06:14Z, has_issues true, license field NOASSERTION, package.json Apache-2.0) -- same repo as @modelcontextprotocol/node (shift 398), @modelcontextprotocol/express (shift 400), @modelcontextprotocol/hono (shift 401); one repository filed once, no issue filed here
+Static (dist/index.mjs 147 lines 5,675 B; dist/index.cjs 179 lines 6,941 B; maps 10,134 B each; d.mts/d.cts 6,139 B; 5 exports):
+  .listen( 0; listen( 0; createServer 0; Access-Control 0; fetch( 0; EventSource 0; WebSocket 0; XMLHttpRequest 0; eval( 0; new Function 0; child_process 0; execSync 0; spawn( 0; shell: 0; http:// 0; https:// 0; Authorization 0; Bearer 0; process.env 0; cors 0; console.warn 0; app.log.warn 1; addHook 8
+  0.0.0.0 3; ::1 9; 127.0.0.1 10; localhost 32
+  exports: createMcpFastifyApp, hostHeaderValidation, localhostHostValidation, localhostOriginValidation, originValidation
+  L128-146 createMcpFastifyApp(options): const { host = "127.0.0.1", allowedHosts, allowedOrigins } = options; const app = Fastify(); allowedHosts -> hostHeaderValidation(allowedHosts) else host in [127.0.0.1, localhost, ::1] -> localhostHostValidation(); host 0.0.0.0 or :: -> app.log.warn("Server is binding to ... without DNS rebinding protection ..."); allowedOrigins -> originValidation(allowedOrigins) else loopback-class -> localhostOriginValidation(); returns app
+  hooks are onRequest hooks: validateHostHeader(request.headers.host, allowedHostnames) / validateOriginHeader(request.headers.origin, allowedOriginHostnames) from @modelcontextprotocol/server 2.6.0; reply.code(403).send({...})
+  403 header rejections: {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host: …" / "Invalid Origin: …" / "Invalid Origin header: null"},"id":null} (minified -32e3)
+  shared helper semantics: hostname-only exact match, port stripped, case-insensitive, IPv6 entries need brackets; Origin ignores scheme and port, missing/empty Origin passes, parse failures 403; <scheme>://* only for non-http(s) schemes (moz-extension://*), http://* and https://* not honoured
+  no route, no body parser beyond Fastify defaults, no CORS plugin
+Dynamic setup: tmp/c404/proj (package.json type module + local tarball + fastify@5.12.10 + @modelcontextprotocol/server@2.6.0 (+ core 2.6.0); npm install --omit=dev --ignore-scripts; added 53 packages; node_modules 37 MB; HOME=tmp/c404/home); node v22.24.0, npm 10.9.9; probes call app.inject() in-process with an explicit Host header, one listen({port:0, host:'127.0.0.1'}) returned http://127.0.0.1:33869 and was closed at once; ss 19 before and after
+Dynamic results:
+  probe.mjs (probe_out.txt 74 lines, stderr 0 B):
+    default createMcpFastifyApp(): Host 127.0.0.1:3000 200, localhost:3000 200, [::1]:3000 200, 127.0.0.1 200, LOCALHOST:3000 200, evil.example 403 Invalid Host: evil.example, evil.example:3000 403, 127.0.0.1.evil.example 403, localhost.evil.example:3000 403, localhost.:3000 403
+      Origin http://localhost:3000 200, http://127.0.0.1:3000 200, http://[::1]:3000 200, https://localhost 200, http://evil.example 403 Invalid Origin: evil.example, http://127.0.0.1.evil.example 403, null 403 Invalid Origin header: null, not a url 403, file:// 403
+      Host evil.example + Origin http://evil.example 403 (Host first); Host localhost:3000 + Origin http://localhost:3000 200
+      OPTIONS /mcp Origin http://evil.example 403; OPTIONS Host 127.0.0.1:3000 Origin http://127.0.0.1:3000 200 from sample route; no ACAO anywhere
+      GET /sse allowed 200, Host evil.example 403; GET /nope Host evil.example 403; GET /mcp CORS headers: content-type only
+      POST application/json valid 200 parsed object; text/plain 200 as string; application/x-www-form-urlencoded 415 FST_ERR_CTP_INVALID_MEDIA_TYPE; malformed JSON 400 FST_ERR_CTP_INVALID_JSON_BODY
+    host 0.0.0.0 bare: 127.0.0.1:3000 200, evil.example 200, evil.example:3000 200, [::1]:3000 200, evil Host + evil Origin 200
+    host 127.0.0.1 + allowedHosts [myapp.local, localhost]: myapp.local:3000 200, localhost:3000 200, 127.0.0.1:3000 403, MYAPP.LOCAL:3000 200, myapp.local.evil.example 403, evil.example 403; myapp.local + Origin evil 403; myapp.local + Origin http://myapp.local:3000 403
+    host 0.0.0.0 + allowedHosts [myapp.local] + allowedOrigins [myapp.local]: myapp.local:3000 no Origin 200, evil.example 403, myapp.local + Origin evil 403, myapp.local + Origin http://myapp.local:3000 200, evil Host + Origin http://myapp.local:3000 403
+    allowedOrigins [https://*.example.com]: https://a.example.com 403, https://example.com 403, https://a.b.example.com 403, http://a.example.com 403, https://evil.com 403
+    standalone hooks on bare Fastify(): hostHeaderValidation([localhost]) + originValidation([localhost]): allowed 200; Origin evil 403 Invalid Origin: evil.example; Host evil 403; localhostHostValidation(): localhost 200, [::1]:8080 with localhostOriginValidation() 200
+    listen({port:0, host:'127.0.0.1'}) -> http://127.0.0.1:33869, closed
+  probe2.mjs (probe2_out.txt 20 lines, stderr 0 B):
+    app.inject host '' -> substituted to localhost:80 by light-my-request (200), so missing-Host path not exercised
+    remoteAddress 10.0.0.5 + Host 127.0.0.1:3000 -> 200 (Host-header guard only)
+    host 0.0.0.0: app.log.level "" (logging disabled), typeof warn function
+    allowedOrigins https://* / * / http://*: https://a.example.com, http://a.example.com, https://evil.com all 403
+    host ::1: [::1]:3000 200, evil.example 403
+    host 0.0.0.0 + allowedHosts [[::1]]: [::1]:3000 200; allowedHosts [::1] unbracketed: 403
+    host 192.168.1.50: same-host 200, evil.example 200 (no hooks)
+  probe3.mjs (probe3_out.txt 7 lines, stderr 0 B):
+    allowedOrigins [moz-extension://*]: moz-extension://abc-123 200, chrome-extension://abc-123 403, https://evil.com 403
+    host 0.0.0.0: app.log.level "", app.log.warn('PROBE_SENTINEL...') emitted 0 bytes on stdout and stderr; host "::" same level ""
+Observations (not findings): 0.0.0.0/:: warning goes through app.log.warn but Fastify() is created with logging disabled and no logger option is accepted, so the warning is invisible by default; non-localhost host strings other than 0.0.0.0/:: (192.168.1.50) get no guard and no warning; allowedHosts without allowedOrigins under the default loopback host rejects the custom host's own Origin 403; list entries exact hostnames (IPv6 needs brackets, case-insensitive, no http(s) wildcards, moz-extension://* works); Fastify default text/plain parser lets text/plain POST through as a string; README lists three of five exports and omits originValidation / localhostOriginValidation; 403 bodies use JSON-RPC -32000 for pre-JSON-RPC header rejections
+Not exercised: a real Streamable HTTP transport behind Fastify, a real network bind beyond the listen smoke check, fastify below 5.12.10, TLS, sessionful flows, request body size limits
+
+Verdict: clean (probed). No issue filed: clean, same upstream repo modelcontextprotocol/typescript-sdk as shifts 398, 400 and 401 (one repository filed once), external issue POST still 403 Blocked elsewhere.

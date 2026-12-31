@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 194,
+ "audited_servers": 195,
  "by_ledger_verdict": {
   "finding": 46,
   "by_design": 21,
-  "clean": 118,
+  "clean": 119,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1550,6 +1550,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 80953
+  },
+  {
+   "server": "@modelcontextprotocol/fastify",
+   "ecosystem": "npm",
+   "version": "2.0.1",
+   "listen": "none in package: .listen( 0, createServer 0, http:// 0, https:// 0 (framework adapter returning a Fastify instance; listen() smoke on 127.0.0.1:0 closed at once). dist/index.mjs 147 lines 5,675 B + index.cjs 179 lines 6,941 B, 5 exports",
+   "auth": "none in package (no Authorization / Bearer / process.env occurrences; no OAuth helpers here)",
+   "host_origin_guard": "createMcpFastifyApp default host 127.0.0.1: onRequest Host and Origin hooks for localhost-class hosts (403 JSON-RPC -32000 error): Host evil.example 403, Host localhost. 403, Host 127.0.0.1.evil.example 403, Origin http://evil.example 403, Origin null 403, localhost / 127.0.0.1 / [::1] 200, LOCALHOST 200; host ::1 guarded; host 0.0.0.0 warns only via app.log.warn on a logger-disabled Fastify() (silent); allowedHosts given -> hostHeaderValidation (exact hostname, port-agnostic, IPv6 needs brackets), allowedOrigins given -> originValidation; any other host string (e.g. 192.168.1.50) gets no guard and no warning",
+   "cors": "none: Access-Control 0, cors 0, no ACAO header on any probe response (OPTIONS with Origin http://evil.example 403 by the Origin hook; allowed OPTIONS falls through to the user route)",
+   "note": "clean (probed): official MCP TypeScript SDK Fastify adapter (modelcontextprotocol/typescript-sdk, 14,033 stars, 2,588 forks, 647 open issues, pushed 2026-12-29T10:06:14Z; same repo as @modelcontextprotocol/node shift 398, @modelcontextprotocol/express shift 400 and @modelcontextprotocol/hono shift 401, one repository filed once). 11 files, 63,380 B unpacked, shasum dc8e2590…, tarball sha256 32c57d8d…; 2.0.0-alpha.1 2026-04-01T14:46:11Z, 2.0.0 2026-07-27T23:55:16Z, 2.0.1 2026-10-02T17:44:49Z, 11 releases; Apache-2.0; deps none; peers fastify ^5.2.0, @modelcontextprotocol/server ^2.3.0; no bin. Live (node v22.24.0, tmp/c404/proj: local tarball + fastify 5.12.10 + @modelcontextprotocol/server 2.6.0; node_modules 37 MB; ss 19 before and after; probes via app.inject() in-process with explicit Host, one listen(port 0) smoke closed at once; probe_out.txt 74 lines, probe2_out.txt 20 lines, probe3_out.txt 7 lines): default app Host/Origin matrix as above; Host check also on other routes and unknown paths; bodies: JSON 200 parsed, malformed JSON 400 FST_ERR_CTP_INVALID_JSON_BODY, text/plain 200 as string, form-urlencoded 415 FST_ERR_CTP_INVALID_MEDIA_TYPE; standalone hooks on bare Fastify() behave the same. Observations (not findings): 0.0.0.0/:: warning goes to app.log.warn but Fastify() is created with logging disabled and no logger option, so nothing is printed (sentinel test); host 192.168.1.50 no guard and no warning; allowedHosts without allowedOrigins under the default loopback host rejects the custom host's own Origin 403; list entries exact hostnames (IPv6 needs brackets, no http(s) wildcards, moz-extension://* works); text/plain POST reaches the route as a string; README lists three of five exports and omits originValidation / localhostOriginValidation. Not exercised: a real Streamable HTTP transport behind Fastify, a real network bind beyond the listen smoke check, older fastify, TLS, sessionful flows.",
+   "evidence": "findings/fastify.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 78601
   },
   {
    "server": "mcp-clickhouse",
