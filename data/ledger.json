@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1121,
-  "servers": 1120,
+  "total_rows": 1122,
+  "servers": 1121,
   "counts": {
-   "clean": 630,
+   "clean": 631,
    "findings": 67,
    "findings_medium": 29,
    "findings_low": 38,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 72669938,
-  "weekly_downloads_median": 2729,
+  "weekly_downloads_sum_of_listed_rows": 73062223,
+  "weekly_downloads_median": 2730.0,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11209,6 +11209,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*6.1.0 (mcp-ui Server SDK: helper library that builds UIResource objects for MCP servers; 34 files, 3,071,540 B unpacked incl. source maps, shasum 5db8728d…, tarball sha256 e202e43a…; 53 versions since 2025-05-16T11:55:11Z, 6.1.0 2026-02-13T00:56:47Z; Apache-2.0; deps @modelcontextprotocol/ext-apps ^0.3.1, @modelcontextprotocol/sdk ^1.25.1; repo MCP-UI-Org/mcp-ui (301 from idosal/mcp-ui), 5,318 stars, has_issues true, root SECURITY.md -> private form; note: repo main sdks/typescript/server adds validateExternalUrl + fetchExternalUrl and drops adapters, npm 6.1.0 is the older adapter build). **Pure helper library, zero listeners, zero network.** Published dist/index.mjs (10,210 lines) and dist/index.cjs: createServer 0, .listen( 0, node:http 0, node:net 0, express 0, cors 0, fetch( 0, StreamableHTTPServerTransport 0, SSEServerTransport 0. 16 exports: createUIResource, wrapHtmlWithAdapters, getAdapterMimeType, getAppsSdkAdapterScript, getMcpAppsAdapterScript, postUIActionResult, sendExperimentalRequest, 5 uiActionResult helpers, 3 constants, ReservedUrlParams. **Live (node v22.24.0, tmp/c395/proj, python mock on 127.0.0.1:8512; probe_out.txt)**: ESM and CJS both load; createUIResource rawHtml text -> uri ui://demo/1, mimeType text/html;profile=mcp-app, text passthrough; blob -> base64 of the input, _meta merges mcpui.dev/ui-title plus custom keys; non-ui:// uri, unknown content.type, unknown encoding, non-string htmlString all throw MCP-UI SDK errors. externalUrl http://127.0.0.1:8512/page is returned as text without fetching: mock received 0 requests (reqlog.jsonl never created), ss 19 -> 20 only while the mock ran, 19 after stop; javascript:alert(1) passes through with no scheme check. **Adapters**: appsSdk enabled -> mimeType text/html+skybridge, 13,934 B text with script inside head; mcpApps enabled -> text/html;profile=mcp-app, 18,673 B text starting with script; wrapHtmlWithAdapters prepends the 18,669 B script when no head; getAdapterMimeType -> skybridge / mcp-app / null; both adapters enabled does not throw at runtime (appsSdk wins) though types allow only one. **Browser helpers (vm sandbox)**: postUIActionResult posts to window.parent with targetOrigin *; sendExperimentalRequest posts JSON-RPC to parent with *, ignores replies whose event.source is not window.parent, resolves on a parent reply, rejects at top level (must be called from within an iframe); no event.origin check. Observations: externalUrl mimeType/README drift and no scheme validation; targetOrigin * inherent to sandboxed srcdoc iframes; adapter scripts patch parent.postMessage only inside the guest iframe realm; repo main fetchExternalUrl follows redirects after one-time host check (not in npm 6.1.0, untested). Not exercised: rendering via @mcp-ui/client or a real host, injected adapter scripts at runtime, _meta.csp behavior. No issue filed (clean)."
+  },
+  {
+   "server": "@mcp-ui/client",
+   "ecosystem": "npm",
+   "weekly_downloads": 392285,
+   "tools": 0,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*7.1.1 (mcp-ui Client SDK: React host-side SDK that renders MCP Apps UI resources in a sandbox proxy iframe via AppRenderer / AppFrame / AppBridge / PostMessageTransport; 22 files, 718,779 B unpacked, shasum 6fc1bf02…, tarball sha256 059c3ea7…; 67 versions since 2025-05-16T11:55:05Z, 7.1.1 2026-05-09T22:34:39Z; Apache-2.0; deps @modelcontextprotocol/ext-apps ^1.2.0, @modelcontextprotocol/sdk ^1.27.1, zod ^3.23.8; peers react and react-dom ^18 or ^19; no bin; \"type\": \"module\"; repo MCP-UI-Org/mcp-ui, same repo as @mcp-ui/server; weekly downloads 2026-12-23..29 = 392,285, 2026-12-30 = 75,707). **Client-only, zero listeners, zero network.** Published dist/index.mjs (5,908 lines, 342,790 chars) and dist/index.js (78 lines minified UMD): createServer 0, .listen( 0, node:http 0, node:net 0, express 0, cors 0, XMLHttpRequest 0, EventSource 0, sendBeacon 0, localStorage 0, document.cookie 0, eval( 0; fetch and WebSocket hits are prose strings only; new Function only a capability check. 10 ESM exports: AppBridge, AppFrame, AppRenderer, PostMessageTransport, UI_EXTENSION_NAME, UI_EXTENSION_CONFIG, UI_EXTENSION_CAPABILITIES, getResourceMetadata, getUIResourceMetadata, isUIResource. **Live (node v22.24.0, tmp/c396/proj, react 18.3.1, jsdom 24.1.3; probe_*_out.txt)**: ESM import ok (10 exports, all functions/objects); isUIResource true for type resource + ui:// uri (any mimeType incl. text/uri-list), false for https uri; getUIResourceMetadata strips the mcpui.dev/ui- prefix; helpers throw TypeError on null/undefined input. **CommonJS require('@mcp-ui/client') throws TypeError** (Cannot read properties of undefined reading EmbeddedResourceSchema at dist/index.js:77:339): \"type\": \"module\" makes Node parse the UMD dist/index.js as ESM, the UMD exports branch never fires, the globalThis branch crashes and leaves globalThis.McpUiClient = {}. Every version 5.13.1..7.1.1 has require -> dist/index.js (5.13.0 alone had dist/index.cjs). Repo main already fixes it (require -> dist/index.cjs; commit 2b10490910, PR #211 by liady merged 2026-07-08T04:17:32Z) but latest release is still client/v7.1.1, so nothing new to file. **jsdom render (AppRenderer html + sandbox {url, csp})**: one iframe with sandbox attribute hard-coded allow-scripts allow-same-origin allow-forms (sandbox.permissions prop ignored), src = sandbox URL + ?csp=<url-encoded JSON>, host->iframe messages targetOrigin \"*\" (sandbox-resource-ready with html + csp), incoming messages matched only by event.source === iframe.contentWindow (no event.origin check: spoofed origin https://evil.example accepted, wrong source ignored). Observations: broken require in published 7.1.1 (fixed on main, unreleased) — ours throws, PR #211 describes an empty object; permissions override ignored; targetOrigin \"*\" with source-only pinning; csp passed via query and postMessage, enforcement is the proxy's job. Not exercised: real browser sandbox proxy, CSP header enforcement, client-driven read-resource path. No issue filed. Evidence findings/mcp-ui-client.transport.txt."
   },
   {
    "server": "@profullstack/hqdesign",

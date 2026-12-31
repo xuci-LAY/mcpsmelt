@@ -1,0 +1,44 @@
+@mcp-ui/client 7.1.1 (npm; mcp-ui Client SDK: React host-side SDK rendering MCP Apps UI resources in a sandbox proxy iframe) -- transport probe, 2026-12-31, node v22.24.0
+Package: 22 files, 718,779 B unpacked; tarball 157,027 B; shasum 6fc1bf0284201fe3f6a2e28dd08406b47176c2d6; tarball sha256 059c3ea7a7c198b3479a9a973b14a36fc470a7065a12e3614cdc6fba893be370
+  latest 7.1.1 2026-05-09T22:34:39.215Z; 67 versions since 2025-05-16T11:55:05.911Z; Apache-2.0; "type": "module"
+  dependencies @modelcontextprotocol/ext-apps ^1.2.0, @modelcontextprotocol/sdk ^1.27.1, zod ^3.23.8; peerDependencies react ^18 || ^19, react-dom ^18 || ^19; no bin; files ["dist"]
+  main ./dist/index.js; module ./dist/index.mjs; types ./dist/src/index.d.ts; exports "." = {types ./dist/src/index.d.ts, import ./dist/index.mjs, require ./dist/index.js}
+  repository field absent in package.json
+  weekly downloads (api.npmjs.org 2026-12-23..29): 392285 (72428/54496/37145/29202/42554/70369/86091); 2026-12-30: 75707
+  repo MCP-UI-Org/mcp-ui (public, not archived, 5,318 stars, 66 open issues, pushed 2026-09-16T22:07:42Z, has_issues true) -- same repo as the @mcp-ui/server row
+Static (published dist/index.mjs 5,908 lines, 342,790 chars; dist/index.js 78 lines minified UMD):
+  createServer 0; .listen( 0; node:http 0; node:net 0; express 0; cors 0; XMLHttpRequest 0; EventSource 0; sendBeacon 0; localStorage 0; sessionStorage 0; document.cookie 0; eval( 0
+  fetch 2 (both prose strings: a zod describe text "Origins for network requests (fetch/XHR/WebSocket)" and an error message "must be provided to fetch UI resource"); WebSocket 1 (same describe text); new Function 1 (feature check in try/catch)
+  postMessage 1 call site: this.eventTarget.postMessage(i, "*") (dist L5442); addEventListener("message" 2 sites: PostMessageTransport (L5439), sandbox-proxy ready wait (L5616)
+  sandbox attribute hard-coded once: setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms") (L5600)
+  exports (10): AppBridge, AppFrame, AppRenderer, PostMessageTransport, UI_EXTENSION_NAME, UI_EXTENSION_CONFIG, UI_EXTENSION_CAPABILITIES, getResourceMetadata, getUIResourceMetadata, isUIResource
+  AppFrame (Wv, L5659+): buildSandboxUrl adds ?csp=<JSON> (L5655-5657); setupSandboxProxyIframe (Jv, L5599-5619) waits for ui/notifications/sandbox-proxy-ready with c.source === n.contentWindow (L5612); appBridge.connect(new PostMessageTransport(Y.contentWindow, Y.contentWindow)) (L5683-5685); sends ui/notifications/sandbox-resource-ready {html, csp} when connected (L5701-5704)
+  PostMessageTransport (Nv, L5422-5448): ignores only messages whose source !== eventSource; send -> postMessage(i, "*"); no event.origin check
+  AppRenderer (Vv, L5720-5900): builds AppBridge from client (or null); reads UI resource html from client or onReadResource (text, or blob base64; mimeType must be text/html;profile=mcp-app) or uses html prop verbatim
+Repo main (sdks/typescript/client, package.json still 7.1.1) differs from npm 7.1.1 in package.json: main ./dist/index.cjs, require ./dist/index.cjs; vite.config.ts formats ['es','cjs','umd'], fileName index.mjs / index.cjs / index.js with comment "cjs for Node require() compatibility"; AppFrame.tsx same sandbox logic (buildSandboxUrl, setupSandboxProxyIframe)
+  commit 2b10490910 2026-07-08T04:17:32Z "fix: emit CJS build so require('@mcp-ui/client') exposes exports (#211)" by liady (merged); latest release client/v7.1.1 2026-05-09T22:34:40Z
+  npm version history: 5.13.0 (2025-10-13) had main/require dist/index.cjs; 5.13.1 (2025-10-21) through 7.1.1 all point require at dist/index.js
+Dynamic setup: tmp/c396/proj (package.json type module + local tarball + react@18 react-dom@18 jsdom@24, npm install --omit=dev --ignore-scripts, 48 MB, HOME=tmp/c396/home); installed @mcp-ui/client 7.1.1, @modelcontextprotocol/ext-apps 1.7.5, @modelcontextprotocol/sdk 1.32.3, react 18.3.1, react-dom 18.3.1, zod 3.25.76, jsdom 24.1.3; no mock, ss stayed 19
+Dynamic results:
+  ESM import ok: 10 exports (AppBridge function, AppFrame function, AppRenderer object, PostMessageTransport function, UI_EXTENSION_NAME string, UI_EXTENSION_CONFIG object, UI_EXTENSION_CAPABILITIES object, getResourceMetadata function, getUIResourceMetadata function, isUIResource function)
+  UI_EXTENSION_NAME io.modelcontextprotocol/ui; UI_EXTENSION_CONFIG {mimeTypes:["text/html;profile=mcp-app"]}; UI_EXTENSION_CAPABILITIES {io.modelcontextprotocol/ui:{mimeTypes:["text/html;profile=mcp-app"]}}
+  isUIResource({uri ui://demo/app.html, mimeType text/html}) false; {type resource, resource{uri ui://..., mimeType text/html;profile=mcp-app}} true; {type resource, resource{uri ui://..., mimeType text/uri-list}} true; {type resource, resource{uri https://evil/x, mimeType text/html;profile=mcp-app}} false
+  getResourceMetadata returns _meta as-is (null/undefined -> TypeError); getUIResourceMetadata returns only mcpui.dev/ui-* keys with prefix stripped (preferred-frame-size, initial-render-data); null/undefined -> TypeError
+  PostMessageTransport and AppBridge are bundled copies from ext-apps (reference !== separately installed ext-apps 1.7.5)
+  CommonJS require('@mcp-ui/client'): require.resolve -> dist/index.js; require throws TypeError: Cannot read properties of undefined (reading 'EmbeddedResourceSchema') at dist/index.js:77:339; stack show loadESMFromCJS (file parsed as ESM); globalThis.McpUiClient left as {} (empty object)
+  require('@modelcontextprotocol/sdk/types.js') works standalone; require('@modelcontextprotocol/ext-apps/app-bridge') works standalone (51 keys)
+  jsdom (AppRenderer html <h1>hi</h1>, sandbox {url https://sandbox.example/sandbox_proxy.html, csp {connectDomains:[https://api.example], resourceDomains:[https://cdn.example]}}):
+    one iframe appended; sandbox attribute "allow-scripts allow-same-origin allow-forms" (also when sandbox.permissions "allow-scripts" was passed); src https://sandbox.example/sandbox_proxy.html?csp=%7B%22connectDomains%22...%7D; style width 100%, height 600px, background-color transparent
+    host->iframe message after sandbox-proxy-ready: method ui/notifications/sandbox-resource-ready, targetOrigin "*", params {html, csp}
+    message from wrong source (window) ignored: console "Ignoring message from unknown source"
+    message from iframe.contentWindow with spoofed origin https://evil.example accepted: console "Parsed message", "[AppFrame] App initialized"
+    no initialize request sent by host (AppBridge is the host side and answers the guest's initialize; _oninitialize returns protocolVersion/hostCapabilities/hostInfo/hostContext)
+Observations (not findings):
+  published 7.1.1 require path broken in Node (fixed on main by PR #211 2026-07-08, not yet released; ours throws TypeError while PR #211 describes an empty object)
+  SandboxConfig.permissions declared in .d.ts as an override of the iframe sandbox attribute but ignored by AppFrame
+  PostMessageTransport targetOrigin "*" and incoming messages matched by event.source only (no event.origin check)
+  csp delivered via ?csp= query parameter and sandbox-resource-ready postMessage; enforcement belongs to the sandbox proxy
+  metadata helpers throw TypeError on null/undefined input
+Not exercised: real browser sandbox proxy and inner iframe, CSP response header enforcement, AppRenderer client-driven read-resource path, real cross-origin window.postMessage
+
+Verdict: clean (probed). transport_surface.py entry added. No issue filed (only defect already fixed upstream on main, PR #211).
