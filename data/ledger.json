@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1144,
-  "servers": 1143,
+  "total_rows": 1145,
+  "servers": 1144,
   "counts": {
-   "clean": 653,
+   "clean": 654,
    "findings": 67,
    "findings_medium": 29,
    "findings_low": 38,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 101827058,
-  "weekly_downloads_median": 2825.0,
+  "weekly_downloads_sum_of_listed_rows": 102313721,
+  "weekly_downloads_median": 2828,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11439,6 +11439,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*3.6.0 (Atlas telemetry pipeline: `AtlasTelemetry` queue with LRU `EventCache`, `Timer`, `detectContainerEnv`; 6 JS files / 450 lines; 26 files, 69,023 B unpacked, shasum 1b6fa1b2…, tarball sha256 69aadaf1…, tarball 20,536 B; 22 versions since 2026-08-21T10:04:16Z, latest 3.6.0 2026-12-15T17:05:52Z; Apache-2.0; \"type\": \"module\"; main ./dist/index.js, exports \".\" only; no bin; dependencies: lru-cache ^11.5.3, @mongodb-js/mcp-core 3.6.0, @mongodb-js/mcp-types 3.6.0, @mongodb-js/mcp-atlas-api-client 3.6.0, no peerDependencies; repo mongodb-js/mongodb-mcp-server, 1,178 stars, has_issues true, directory packages/atlas-telemetry; weekly 2026-12-24..30 = 487,148). **No listen(/createServer/net./http./https./fetch(/child_process/WebSocket/eval(/new Function in own JS; process.env only DO_NOT_TRACK/container; fs only read-only access on 3 container marker files; egress only via injected apiClient.sendEvents.** **Live (tmp/c418/proj: node_modules hard-link copied from the npm-installed tmp/c415 tree, diff -r identical to tarball, ss 19 before and after; probe1_out.txt, probe2_out.txt)**: import 1,375 ms, 9 exports; BATCH_SIZE 32, SEND_INTERVAL_MS 30000, backoff 60000 doubling capped 3600000; EventCache max 1000 LRU, getEvents/processOldestBatch consume newest first (lru-cache 11 iterates newest->oldest) so batches go out newest-32 first and reversed; Timer unref'd; detectContainerEnv only process.env.container or 3 marker files (false here); enabled false -> events-skipped, nothing cached; DO_NOT_TRACK presence (even \"0\") disables; enabled: device_id + is_container_env merged into properties, sent via apiClient.sendEvents with Keychain redaction and AbortSignal(5 s), 429 -> rate-limited with 60s doubling backoff, generic error keeps events and emits events-send-failed, close() drains 70 in 32+32+6 and is bounded at 5 s on a hung send; instrumented listen/connect/request/dns/dgram/fs.writeFileSync/fetch = 0 calls, handles 0. **Notes**: observations only, not filed (monorepo already has our #1830): newest-first queue vs oldest doc (starves oldest under load), void setup() unhandled rejection on deviceId failure, isScheduled true after fire, getEvents shares objects, close timeout unref'd. Evidence findings/mongodb-js-mcp-atlas-telemetry.transport.txt."
+  },
+  {
+   "server": "@mongodb-js/mcp-atlas-api-client",
+   "ecosystem": "npm",
+   "weekly_downloads": 486663,
+   "tools": 0,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*3.6.0 (Atlas REST API client for MongoDB MCP server packages: `ApiClient` with generated Atlas endpoints + `sendEvents`/`getIpInfo`, `ClientCredentialsAuthProvider` over oauth4webapi, `ApiClientError`; 7 JS files / 912 lines; 30 files, 132,531 B unpacked, shasum 4bfedbea…, tarball sha256 11a7dbea…, tarball 21,028 B; 22 versions since 2026-08-21T10:04:12Z, latest 3.6.0 2026-12-15T17:05:36Z; \"type\": \"module\"; main ./dist/index.js, exports \".\" only; no bin; dependencies: oauth4webapi ^3.8.5, openapi-fetch ^0.17.0, @mongodb-js/mcp-core 3.6.0, @mongodb-js/mcp-types 3.6.0, no peerDependencies; repo mongodb-js/mongodb-mcp-server, 1,178 stars, has_issues true, directory packages/atlas-api-client; weekly 2026-12-24..30 = 486,663). **No listen(/createServer/net./http./https./child_process/WebSocket/eval(/new Function/process.env/fs. in own JS; the 3 fetch( occurrences are this.httpClient.fetch.** **Live (tmp/c419/proj: node_modules hard-link copied from the npm-installed tmp/c415 tree, diff -r identical to tarball, ss 19 before and after; probe1_out.txt, probe2_out.txt)**: only x-request-id is forwarded from incoming context headers; generated methods send User-Agent + Accept application/vnd.atlas.2025-03-12+json; sendEvents posts to /api/private/v1.0/telemetry/events (Bearer) or /api/private/unauth/telemetry/events (no auth), 401 falls back to unauth; default 5,000 ms timeout then an unauth retry on the aborted signal (2 fetch calls, 1 request on wire); ClientCredentialsAuthProvider: POST /api/oauth/token with Basic base64(clientId:clientSecret), grant_type=client_credentials, refuses http:// issuers, caches only with positive expires_in, no concurrent coalescing, revoke POST /api/oauth/revoke without the injected httpClient.fetch and without checking the response. **Notes**: observations only, not filed (monorepo already has our #1830 and merged PR #1720): revoke bypasses injected httpClient.fetch (gap left by #1720), revoke silent on 5xx, root-anchored OAuth URLs vs prefix-dropping relative joins, expires_in missing -> token per call, extractError loses non-JSON error text (unknown error), unauth retry on timeouts/refused, raw TypeError on network failures, dual-case x-request-id collapse, unauthenticated getIpInfo without provider. Evidence findings/mongodb-js-mcp-atlas-api-client.transport.txt."
   },
   {
    "server": "@profullstack/hqdesign",

@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 209,
+ "audited_servers": 210,
  "by_ledger_verdict": {
   "finding": 46,
   "by_design": 21,
-  "clean": 133,
+  "clean": 134,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1272,6 +1272,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 487148
+  },
+  {
+   "server": "@mongodb-js/mcp-atlas-api-client",
+   "ecosystem": "npm",
+   "version": "3.6.0",
+   "listen": "none: REST client only (ApiClient with 88 generated Atlas endpoint methods + sendEvents/getIpInfo, ClientCredentialsAuthProvider, ApiClientError), 7 JS files, 912 lines; no listen(/createServer/net./http./https./child_process/WebSocket/eval(/new Function/process.env/fs.; the 3 fetch( occurrences are this.httpClient.fetch",
+   "auth": "n/a: no HTTP server, no inbound surface; sends Basic to /api/oauth/token and Bearer to Atlas API/telemetry/IP-info paths on the configured baseUrl; refuses http:// issuers via oauth4webapi",
+   "host_origin_guard": "n/a: no HTTP server",
+   "cors": "n/a: no HTTP server",
+   "note": "live (tmp/c419/proj, node_modules hard-link copied from npm-installed tmp/c415 tree, diff -r identical to tarball; probe servers 127.0.0.1 only, HTTPS self-signed for oauth4webapi): only x-request-id forwarded from incoming context headers; generated methods send User-Agent + Accept application/vnd.atlas.2025-03-12+json; sendEvents posts /api/private/v1.0/telemetry/events with Bearer or /api/private/unauth/telemetry/events without auth, 401 falls back to unauth, default 5,000 ms timeout then an unauth retry on the aborted signal (2 fetch calls, 1 request on wire), refused -> 2 attempts then raw TypeError; ClientCredentialsAuthProvider: POST /api/oauth/token Basic base64(clientId:clientSecret) grant_type=client_credentials, caches only with positive expires_in, no concurrent coalescing, revoke POST /api/oauth/revoke without the injected httpClient.fetch and response status never checked; observations only: revoke bypasses injected fetch (gap left by merged PR #1720), silent on 5xx, root-anchored OAuth URLs vs prefix-dropping relative joins, expires_in missing -> token per call, extractError loses non-JSON error text (unknown error), unauth retry on timeouts/refused, dual-case x-request-id collapse, unauthenticated getIpInfo without provider; nothing filed (mongodb-js/mongodb-mcp-server already carries our #1830)",
+   "evidence": "findings/mongodb-js-mcp-atlas-api-client.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 486663
   },
   {
    "server": "@mongodb-js/mcp-logging",
