@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-31
+- New note: [NOTES/payloadcms-plugin-mcp-payload-endpoint-bearer-api-key-gate-no-listeners-clean.md](NOTES/payloadcms-plugin-mcp-payload-endpoint-bearer-api-key-gate-no-listeners-clean.md) (with [中文](NOTES/payloadcms-plugin-mcp-payload-endpoint-bearer-api-key-gate-no-listeners-clean.zh-CN.md)), evidence `findings/payloadcms-plugin-mcp.transport.txt`.
+- `@payloadcms/plugin-mcp` 3.97.0 added to the ledger as clean (probed) (+1 transport surface record, +1 ledger row; totals regenerated).
 - New note: [NOTES/expo-mcp-tunnel-reverse-tunnel-ws-client-stdio-proxy-zero-listeners-close-reconnects-clean.md](NOTES/expo-mcp-tunnel-reverse-tunnel-ws-client-stdio-proxy-zero-listeners-close-reconnects-clean.md) (with [中文](NOTES/expo-mcp-tunnel-reverse-tunnel-ws-client-stdio-proxy-zero-listeners-close-reconnects-clean.zh-CN.md)), evidence `findings/expo-mcp-tunnel.transport.txt`.
 - Ledger: new row `@expo/mcp-tunnel` (336,636/week, 0 tools, clean (probed)) — servers 1131 -> 1132, rows 1132 -> 1133, clean 641 -> 642; transport surface 197 -> 198 (clean 121 -> 122). Issue https://github.com/expo/expo-mcp/issues/42 filed (`close()` reconnects).
 - New note: [NOTES/remit-mcp-server-remit-mail-oauth-bearer-gate-hardcoded-0.0.0.0-container-deploy-clean.md](NOTES/remit-mcp-server-remit-mail-oauth-bearer-gate-hardcoded-0.0.0.0-container-deploy-clean.md) (with [中文](NOTES/remit-mcp-server-remit-mail-oauth-bearer-gate-hardcoded-0.0.0.0-container-deploy-clean.zh-CN.md)), evidence `findings/remit-mcp-server.transport.txt`.

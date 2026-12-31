@@ -1,0 +1,31 @@
+@payloadcms/plugin-mcp 3.97.0 (npm; Payload CMS plugin: mounts POST /api/mcp and GET /api/mcp on the host Payload app behind an API-key bearer gate) -- transport surface: no listener of its own, mandatory Bearer key (HMAC-SHA256 keyed by payload.secret -> payload-mcp-api-keys lookup) before any MCP handling, no CORS headers, GET -> 405 -32000; clean (probed)
+Package: 236 files, 902,594 B unpacked (du -sb 1,021,378 B); tarball 182,743 B; shasum 465cd691707c229be329b30f04c3a73b3fd64f0c; tarball sha256 26fab0289953c444e2ef75b7d961af408c1a1128a1e45510339d801e848b2f64
+  dist-tags latest 3.97.0, beta 4.0.0-beta.15, canary 4.0.0-canary.20261228, internal 4.0.0-internal.6e89cd9; 608 versions since 2025-10-23T14:49:14.823Z; 3.97.0 2026-12-16T18:31:12.679Z, 3.96.0 2026-12-10T20:31:35.732Z
+  MIT; "type": "module"; main dist/index.js; no bin; no engines
+  dependencies: @modelcontextprotocol/sdk 1.32.0, @types/json-schema 7.0.15, json-schema-to-zod 2.6.1, mcp-handler ^1.0.7, zod ^3.25.50; peerDependencies: payload 3.97.0; devDependencies: @payloadcms/eslint-config 3.28.0, payload 3.97.0
+  repository git+https://github.com/payloadcms/payload.git (directory packages/plugin-mcp)
+  weekly downloads (api.npmjs.org 2026-12-23..29): 207589 (43816/29803/22611/20376/21048/34548/35387); 2026-12-30: 33822
+  repo payloadcms/payload (public, not archived, 46426 stars, 4679 forks, 2110 open issues, has_issues true, MIT, pushed 2026-12-30T07:11:45Z, default branch main)
+  3.x branch packages/plugin-mcp/package.json (blob 3674e4ef5ba816ac40694f9575bafb18f5676957) = same 3.97.0 manifest; main = 4.0.0-beta.15 rewritten deps (@modelcontextprotocol/server 2.5.0, tsx 4.23.15)
+  existing upstream issue: payloadcms/payload#17283 (plugin-mcp imports typescript at runtime; closed not_planned 2026-07-10; fixed on 4.x only) -> not re-filed
+Static: src 47 files; dist 47 JS modules, 4778 lines
+  grep over src for listen( / createServer / 0.0.0.0 / Access-Control / cors / Origin / Host / hostname / trustProxy -> 0 hits each
+  src/index.ts pushes payload-mcp-api-keys collection + POST /mcp + GET /mcp endpoints onto the host config
+  src/endpoints/mcp.ts: initializeMCPHandler -> resolveAccessSettings -> getMcpHandler -> mcp-handler createMcpHandler({basePath: routes.api || '/api', disableSse: true, maxDuration: 60})
+  src/mcp/createRequest.ts strips trailing slash; throws AuthenticationError when req.url is missing
+  resolveAccessSettings.ts: Authorization startsWith('Bearer ') -> HMAC-SHA256(payload.secret, key) -> payload.find('payload-mcp-api-keys', where apiKeyIndex equals) -> no doc / no user -> UnauthorizedError; overrideAuth(req, defaultResolver) can replace
+Live (tmp/c408/proj: local tarball + payload@3.97.0, --omit=dev --ignore-scripts, 178 top-level entries, node_modules 158 MB; in-process handler call with fabricated req and stub payload.find; ss 19 before and after)
+  import('@payloadcms/plugin-mcp') without typescript -> ERR_MODULE_NOT_FOUND Cannot find package 'typescript' imported from dist/utils/schemaConversion/convertCollectionSchemaToZod.js; after npm i typescript@5 -> ok ['mcpPlugin']
+  1 POST no Authorization -> UnauthorizedError status 401
+  2 POST Bearer nope -> payload.find apiKeyIndex match false -> 401
+  3 POST lowercase 'bearer <valid>' -> 401 (prefix is case-sensitive)
+  4 POST valid bearer + Host evil.example + Origin https://evil.example -> 200 text/event-stream (cache-control no-cache), initialize result protocolVersion 2025-06-18, serverInfo mcp-typescript server on vercel 0.1.0, capabilities {}; no Access-Control-* header
+  5 GET valid bearer -> 405 JSON -32000 Method not allowed.
+  6 GET no auth -> 401
+  7 POST /api/mcp/ trailing slash -> 200
+  8 POST /api/mcp?x=1 -> 200
+  9 POST valid bearer no Accept -> 406 JSON -32000 Not Acceptable: Client must accept both application/json and text/event-stream
+  10 POST valid bearer content-type text/plain -> 406 same
+  11 OPTIONS with Origin https://evil.example + Access-Control-Request-Method POST -> UnauthorizedError 401, no CORS headers
+Not exercised: full Payload boot (DB adapter, Next router, host body limit), real payload-mcp-api-keys doc, real collection tool calls, experimental tools, overrideAuth
+Verdict: clean (probed); no issue filed

@@ -1535,6 +1535,13 @@ R = [
          "DEFECT filed: close() does not stop the tunnel — ws.close() emits close code 1005 which is not in NON_RECONNECTABLE_CLOSE_CODES, the close listener calls scheduleReconnect(), so after TunnelMcpServerProxy.close() a new WebSocket opens ~reconnectInterval later and connected is true again (probe2.mjs: opened 1 -> 2 -> 3, connected false -> true -> true); same code on main (blob 9259034) and in 0.3.1. Issue https://github.com/expo/expo-mcp/issues/42 opened 2026-12-31 (HTTP 201; first external issue POST through after shifts 382-399 403 Blocked). "
          "Observations (not findings): CompositeMcpServerProxy.start() rejects ECONNREFUSED when the tunnel server is down although stdio started; the 1 MB cap compares UTF-16 string length not bytes; tunnel-path tools/call passes arguments without inputSchema validation; handshake always sends the absolute projectRoot. Not exercised: a real expo-mcp host, a real stdio client session.",
          evidence="findings/expo-mcp-tunnel.transport.txt"),
+    dict(server="@payloadcms/plugin-mcp", ecosystem="npm", version="3.97.0",
+         listen="none - Payload plugin mounts POST and GET /api/mcp on the host Payload app; no socket code in the package",
+         auth="mandatory API key: Authorization startsWith \"Bearer \" -> HMAC-SHA256(payload.secret, key) -> lookup apiKeyIndex in payload-mcp-api-keys; missing or unknown -> UnauthorizedError 401; overrideAuth can replace",
+         host_origin_guard="none in the plugin (host Payload app scope); bearer key is the gate; no CORS headers, OPTIONS -> 401",
+         cors="none",
+         note="GET /api/mcp with valid key -> 405 -32000; trailing slash and query ok; missing Accept -> 406; lowercase bearer -> 401; 3.x imports typescript undeclared (upstream #17283, 4.x only fix)",
+         evidence="findings/payloadcms-plugin-mcp.transport.txt"),
 ]
 
 

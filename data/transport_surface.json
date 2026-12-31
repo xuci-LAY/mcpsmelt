@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 198,
+ "audited_servers": 199,
  "by_ledger_verdict": {
   "finding": 46,
   "by_design": 21,
-  "clean": 122,
+  "clean": 123,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1384,6 +1384,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 238231
+  },
+  {
+   "server": "@payloadcms/plugin-mcp",
+   "ecosystem": "npm",
+   "version": "3.97.0",
+   "listen": "none - Payload plugin mounts POST and GET /api/mcp on the host Payload app; no socket code in the package",
+   "auth": "mandatory API key: Authorization startsWith \"Bearer \" -> HMAC-SHA256(payload.secret, key) -> lookup apiKeyIndex in payload-mcp-api-keys; missing or unknown -> UnauthorizedError 401; overrideAuth can replace",
+   "host_origin_guard": "none in the plugin (host Payload app scope); bearer key is the gate; no CORS headers, OPTIONS -> 401",
+   "cors": "none",
+   "note": "GET /api/mcp with valid key -> 405 -32000; trailing slash and query ok; missing Accept -> 406; lowercase bearer -> 401; 3.x imports typescript undeclared (upstream #17283, 4.x only fix)",
+   "evidence": "findings/payloadcms-plugin-mcp.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 207589
   },
   {
    "server": "mcp-grafana",
