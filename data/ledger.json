@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1112,
-  "servers": 1111,
+  "total_rows": 1113,
+  "servers": 1112,
   "counts": {
-   "clean": 621,
+   "clean": 622,
    "findings": 67,
    "findings_medium": 29,
    "findings_low": 38,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 61077504,
-  "weekly_downloads_median": 2642.5,
+  "weekly_downloads_sum_of_listed_rows": 61143424,
+  "weekly_downloads_median": 2673,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11119,6 +11119,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*2.21.0 (`mcp-inspector --web`; official MCP Inspector v2 single package; 45 files, 7,588,014 B unpacked, shasum 4d15f74e…, tarball sha256 bfd2ed66…; 92 versions since 2024-11-19, 2.21.0 2026-12-26T07:10:59Z; 22 deps; repo modelcontextprotocol/inspector public 11,602 stars, has_issues true, SECURITY.md at root; weekly 737,612) **Web UI = loopback + Host allowlist + Origin-checked token API + non-loopback refused**: clients/web/build/index.js L1032 DEFAULT_BIND_HOST 127.0.0.1, `HOST=0.0.0.0` throws unless DANGEROUSLY_BIND_ALL_INTERFACES=true; L1043-1125 Host allowlist middleware (127.x/localhost/IP literals/MCP_INSPECTOR_ALLOWED_HOSTS) → 403; L6959 origin middleware then L6963 auth middleware (MCP_INSPECTOR_API_TOKEN or randomBytes(32)); L1168 sandbox port SERVER_PORT ?? 6275. **Live (`tmp/c386/probe*.py`, node v24.24.0, fresh HOME, npm install --omit=dev --ignore-scripts)**: ss → LISTEN 127.0.0.1:39881, 127.0.0.1:6275, 127.0.0.1:6278 (one pid); GET / → 200 HTML with token, Host evil.test:39881 → 403; sandbox Host evil.test:6275 → 403; OPTIONS /api/ Origin https://evil.test → 403 Invalid origin; GET/POST /api/servers without token → 401, with Authorization: Bearer → 401, correct x-mcp-remote-auth: Bearer <token> → 200 JSON mcpServers; token + foreign Origin → 403; token + same origin POST → 400 Invalid id (schema reached only after auth); no wildcard ACAO; HOST=0.0.0.0 → rc 1 refused. By design the token is in GET / (guards cross-origin browser requests, not local access). clean → no issue filed."
+  },
+  {
+   "server": "mcp-use",
+   "ecosystem": "npm",
+   "weekly_downloads": 65920,
+   "tools": 0,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*2.15.0 (v2 TypeScript server framework on the MCP v2 SDK; 180 files, 1,976,845 B unpacked, shasum 5a4cdb80…, tarball sha256 1ff96870…; 934 versions since 2025-04-20, 2.15.0 2026-12-29T20:19:30Z; MIT; 9 deps incl. hono, jose, `@modelcontextprotocol/{core,client,server}` 2.6.0; bin `mcp-use` -> dist/bin.js delegates to `@mcp-use/cli`; repo mcp-use/mcp-use public 11,120 stars, has_issues true, SECURITY.md at root; weekly 65,920) **Server framework = loopback default + Host validation on localhost-class binds + no CORS/Origin by default + 415 on non-JSON bodies**: dist/index.js L1 resolveListenHost = explicit ?? HOST ?? config ?? 127.0.0.1; L43 `#ie(\"listen\", host)` turns Host validation on for 127.0.0.1/localhost/::1 by default (additive `allowedHosts` hostnames), Origin validation only when `allowedOrigins` is set, `cors` middleware only when `cors` is set, warning to stderr when no host list applies; chunk-T4IONWAR.js L1 hostValidationMiddleware/originValidationMiddleware delegate to the SDK's hostHeaderValidationResponse/originValidationResponse. **Live (`tmp/c387/probe.py`, `probe6.py`, node v24.24.0, fresh HOME, npm install --omit=dev --ignore-scripts)**: default -> ss LISTEN 127.0.0.1:39301; POST /mcp initialize 200 text/event-stream, tools/list 200 with `add`; Host evil.test -> 403 Invalid Host on GET html and POST; foreign Origin POST -> 200 with no Access-Control-* header; OPTIONS foreign Origin -> 405; text/plain or form body -> 415; GET / -> 404. allowedHosts/allowedOrigins hostname form -> ok.example.test 200 (http/https/port-agnostic, localhost-class 200), sub.ok.example.test 403, Origin null 403, evil.test 403 Invalid Origin, OPTIONS evil 403. cors:{} -> reflects Origin (ACAO: https://evil.test) and 204 preflight (opt-in). HOST=0.0.0.0 -> binds *, stderr warning \"without Host validation… set allowedHosts\", Host evil.test accepted, no CORS. No issue filed; observations: allowedOrigins needs bare hostnames (full URL fails closed 403), initialize answered 2025-11-25 when asked for 2026-07-28, public landing page at GET /mcp text/html. Not exercised: oauth option, server.fetch, @mcp-use/cli dev mode / /mcp/inspector, views/assets, tasks/events."
   },
   {
    "server": "@profullstack/hqdesign",

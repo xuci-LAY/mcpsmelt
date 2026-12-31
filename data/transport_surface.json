@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 177,
+ "audited_servers": 178,
  "by_ledger_verdict": {
   "finding": 46,
   "by_design": 21,
-  "clean": 101,
+  "clean": 102,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1410,6 +1410,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 66328
+  },
+  {
+   "server": "mcp-use",
+   "ecosystem": "npm",
+   "version": "2.15.0",
+   "listen": "loopback by default: `MCPServer.listen()` binds resolveListenHost(explicit ?? HOST ?? config.host ?? \"127.0.0.1\") on resolveListenPort(arg ?? PORT ?? config.port ?? 3000); live (tmp/c387/probe.py 39301): ss -> LISTEN 127.0.0.1:39301; with HOST=0.0.0.0: LISTEN 0.0.0.0:39305 plus the stderr warning \"without Host validation\"",
+   "auth": "none built in (framework; no bearer by default) — the guard rails are Host/Origin validation, not authentication; OAuth provider option not exercised",
+   "host_origin_guard": "Host validated on localhost-class binds: hostValidationMiddleware -> SDK hostHeaderValidationResponse, 403 Invalid Host for Host evil.test:39301 on GET html and POST initialize; allowedHosts/allowedOrigins (hostname lists, additive, port/scheme-agnostic) -> ok.example.test 200, sub.ok.example.test 403, Origin null 403; Origin validation only when allowedOrigins is set (when set: foreign Origin POST 403 Invalid Origin, OPTIONS 403); non-JSON bodies 415 and OPTIONS 405 by default; HOST=0.0.0.0 drops Host validation with a stderr warning (opt-in)",
+   "cors": "off by default (no Access-Control-* headers, OPTIONS 405); cors:{} opt-in reflects the request Origin (ACAO: https://evil.test, Vary: Origin) and answers 204 preflight",
+   "note": "clean (probed): v2 TypeScript server framework on the MCP v2 SDK (npm; 180 files, 1,976,845 B unpacked; shasum 5a4cdb80…; tarball sha256 1ff96870…; 934 versions since 2025-04-20, 2.15.0 2026-12-29T20:19:30Z; MIT; 9 deps; bin mcp-use -> dist/bin.js delegates to @mcp-use/cli; repo mcp-use/mcp-use public 11,120 stars, 156 open issues, has_issues true, SECURITY.md at root; weekly 65,920). dist/index.js L1 resolveListenHost default 127.0.0.1; L43 #ie(\"listen\", host) turns Host validation on for 127.0.0.1/localhost/::1 by default, Origin validation only when allowedOrigins is set, cors middleware only when cors is set, warning when no host list applies; chunk-T4IONWAR.js L1 delegates to the SDK middleware. Live (tmp/c387/probe.py, probe6.py): default -> LISTEN 127.0.0.1:39301, POST /mcp initialize 200 text/event-stream, tools/list 200, Host evil.test 403 Invalid Host, foreign Origin POST 200 without ACAO, OPTIONS 405, text/plain body 415. No issue filed. Observations: allowedOrigins needs bare hostnames (full URL fails closed 403), initialize answered 2025-11-25 when asked for 2026-07-28, public landing page at GET /mcp text/html. Not exercised: oauth option, server.fetch, @mcp-use/cli dev mode.",
+   "evidence": "findings/mcp-use.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 65920
   },
   {
    "server": "@open-pencil/mcp",

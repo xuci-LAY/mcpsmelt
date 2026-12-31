@@ -1,0 +1,51 @@
+mcp-use 2.15.0 (npm; bin mcp-use -> dist/bin.js -> @mcp-use/cli runBin; v2 TypeScript server framework on the official MCP v2 SDK) -- transport probe, 2026-12-31, node v24.24.0
+Package: 180 files, 1,976,845 B unpacked; tarball 525,430 B; shasum 5a4cdb801865bd8c9363f8c47a11036996389461; tarball sha256 1ff96870fe9282d90a5b3da03c7a2f40189dc6a334e7d7f619036f2c0d006272
+  latest 2.15.0 2026-12-29T20:19:30.263Z; 934 versions since 2025-04-20T09:08:39.373Z; MIT; engines node >=22.22.2; 9 deps (hono ^4.13.23, jose ^6.1.3, oauth4webapi ^3.8.8, @mcp-use/cli 5.7.1, @mcp-use/inspector 20.6.0, @modelcontextprotocol/core 2.6.0, @modelcontextprotocol/client 2.6.0, @modelcontextprotocol/server 2.6.0, @modelcontextprotocol/ext-apps 2.0.3)
+  repository: mcp-use/mcp-use (public, not archived, 11120 stars, 1599 forks, 156 open issues, pushed 2026-12-29T20:24:59Z, has_issues true), npm directory libraries/typescript/packages/server
+  SECURITY.md at root: 200 (GitHub private advisories or security@manufact.com); .github/SECURITY.md: 404
+  weekly downloads (api.npmjs.org 2026-12-23..29): 65920 (6725/4828/12896/5446/8352/10698/16975); 2026-12-30: 0 (not yet reported)
+Static (dist/index.js 43 lines, bundled):
+  L1: var lr="127.0.0.1"; resolveListenHost(e,t,n=process.env) = explicit ?? env.HOST ?? config ?? "127.0.0.1"; resolveListenPort = explicit ?? env.PORT ?? config ?? 3000
+  L43 listen(): host = resolveListenHost(options.host, config.host); port = resolveListenPort(arg, config.port); then #u("listen", boundPort, host)
+  L43 #ie(t,n): hosts = allowedHosts !== undefined ? union(localhostAllowedHostnames, allowedHosts) : (t==="listen" && host in [127.0.0.1, localhost, ::1] ? localhostAllowedHostnames : undefined); origins = allowedOrigins !== undefined ? union(localhostAllowedOrigins, allowedOrigins) : undefined
+  L43 #u: chain = [requestLog, jsonBody], unshift corsFetchMiddleware only if config.cors set, unshift hostValidationMiddleware(hosts) if hosts defined, push originValidationMiddleware(origins, true, ...) if origins defined; if hosts undefined and listen -> console.warn("[mcp-use] listen() is serving on <host> without Host validation. Behind a platform edge ... set allowedHosts to restrict it.")
+  chunk-T4IONWAR.js L1: hostValidationMiddleware -> @modelcontextprotocol/server hostHeaderValidationResponse; originValidationMiddleware -> originValidationResponse (GET/HEAD skipped unless allow flag)
+  chunk-T4IONWAR.js L1 jsonBodyMiddleware: parses application/json body; non-JSON bodies rejected later with 415
+  dist/config.d.ts: host default 127.0.0.1; allowedHosts "extra allowed hostnames ... additive"; allowedOrigins "extra allowed origin hostnames ... When unset, Origin validation is off (SDK-aligned). When set, Origin is validated only on non-GET/HEAD requests"; cors "Off when omitted"; cors {} reflects request Origin, "*" needs explicit opt-in
+Dynamic (HOME=tmp/c387/home, proxies unset; tarball in tmp/c387/proj/package, npm install --omit=dev --ignore-scripts -> node_modules 47 entries, 97 MB; probe server tmp/c387/srv.mjs = new MCPServer({name:"probe-srv",version:"1.0.0"}) + tool add + server.listen(PORT)):
+  probe.py 39301 (default) -> probe1_out.txt:
+    ss: LISTEN 127.0.0.1:39301
+    GET /mcp Accept:text/html Host 127.0.0.1:39301 -> 200 text/html public landing page ("probe-srv MCP Server — Connect with Claude Code, Cursor & VS Code")
+    POST /mcp initialize (protocolVersion 2026-07-28) Host 127.0.0.1:39301 -> 200 text/event-stream, result protocolVersion 2025-11-25, serverInfo probe-srv 1.0.0
+    POST /mcp initialize Host evil.test:39301 -> 403 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Host: evil.test"}}
+    GET /mcp Accept:text/html Host evil.test:39301 -> 403 Invalid Host: evil.test
+    POST /mcp initialize Host ok Origin https://evil.test -> 200 text/event-stream, no Access-Control-* header
+    OPTIONS /mcp Origin https://evil.test Access-Control-Request-Method POST -> 405 {"code":-32000,"message":"Method not allowed."}
+    POST /mcp tools/list -> 200 SSE with tools [{name: add, inputSchema {a,b}}]
+    GET / -> 404; GET /mcp/unknown -> 404; GET / Host evil -> 403 Invalid Host
+    SIGTERM -> rc 0, ss 19
+  probe.py 39303 (allowedHosts ["ok.example.test"], allowedOrigins ["https://ok.example.test"] URL form) -> probe2_out.txt:
+    Host evil.test -> 403 Invalid Host: evil.test; Origin https://evil.test POST -> 403 Invalid Origin: evil.test; OPTIONS Origin evil -> 403 Invalid Origin: evil.test; no-Origin POST -> 200
+  probe6.py allowed2 39307 (allowedHosts ["ok.example.test"], allowedOrigins ["ok.example.test"] hostname form) -> probe6_out.txt:
+    Origin https://ok.example.test -> 200; http://ok.example.test -> 200; https://ok.example.test:8443 -> 200; https://sub.ok.example.test -> 403 Invalid Origin: sub.ok.example.test; Origin null -> 403 Invalid Origin header: null; no Origin -> 200; Origin http://localhost:5173 -> 200
+    Host ok.example.test:39307 POST -> 200; Host sub.ok.example.test:39307 -> 403 Invalid Host: sub.ok.example.test; Host ok.example.test:39307 GET html -> 200; GET html Origin https://evil.test -> 200 (Origin only checked on non-GET/HEAD)
+    OPTIONS Origin ok -> 405 Method not allowed.
+  probe.py 39304 (cors {}) -> probe3_out.txt:
+    POST Origin https://evil.test -> 200 with access-control-allow-origin: https://evil.test, vary: Origin, access-control-allow-methods: GET, HEAD, POST, OPTIONS, access-control-allow-headers: Content-Type, Authorization, mcp-protocol-version, mcp-method, mcp-name
+    OPTIONS Origin https://evil.test -> 204 with same headers (opt-in)
+  probe.py 39305 (HOST=0.0.0.0) -> probe4_out.txt:
+    ss: LISTEN 0.0.0.0:39305
+    stderr: [mcp-use] listen() is serving on 0.0.0.0 without Host validation. Behind a platform edge that only routes your own domains this is expected; if this process is reachable directly, set allowedHosts to restrict it.
+    Host evil.test POST initialize -> 200; Host evil.test GET html -> 200; Origin evil POST -> 200 no ACAO; OPTIONS -> 405; GET / -> 404
+  probe6.py default 39308 -> probe7_out.txt:
+    Content-Type text/plain (with or without Origin evil) -> 415 {"code":-32000,"message":"Unsupported Media Type: Content-Type must be application/json"}
+    Content-Type application/x-www-form-urlencoded -> 415; GET /mcp Accept application/json -> 204; DELETE /mcp -> 204; PUT /mcp -> 405
+Observations:
+  allowedOrigins expects bare hostnames: a full URL entry ("https://ok.example.test") fails closed with 403 Invalid Origin; assertServerConfig does not validate entries
+  initialize answered protocolVersion 2025-11-25 when asked for 2026-07-28 (SDK negotiation)
+  GET /mcp with Accept: text/html serves a public landing page naming the server (no secrets)
+  non-loopback bind drops Host validation and only warns (documented as the platform-edge mode; host: "0.0.0.0" doc says allowedHosts restricts direct exposure)
+  not exercised: oauth option, server.fetch behind an edge, @mcp-use/cli dev mode / /mcp/inspector (separate package), views/assets routes, tasks/events
+No issue filed.
+
+Verdict: clean (probed). transport_surface.py entry added.
