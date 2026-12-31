@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 205,
+ "audited_servers": 206,
  "by_ledger_verdict": {
   "finding": 46,
   "by_design": 21,
-  "clean": 129,
+  "clean": 130,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1258,6 +1258,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 482275
+  },
+  {
+   "server": "@mongodb-js/mcp-cli",
+   "ecosystem": "npm",
+   "version": "3.6.0",
+   "listen": "opt-in only: default transport stdio; --transport http binds httpHost 127.0.0.1:3000 through @mongodb-js/mcp-http-runners MCPHttpServer (CliMcpHttpServer subclass); --httpHost 0.0.0.0 / empty refused at start unless --dangerousHostBinding (monitoring server same guard); localhost -> 127.0.0.1; ::1 -> [::1]; no listen( in own 30 JS files",
+   "auth": "none by default (code comment: local, unauthenticated deployment); optional static header gate via httpHeaders config (wrong/missing header -> 403 Invalid value for header on POST, GET and OPTIONS); allowRequestOverrides=false default -> any x-mongodb-mcp-* header or mongodbMcp* query -> 400 Request overrides are not enabled; forged mcp-session-id -> 404 -32003",
+   "host_origin_guard": "none: Host: evil.example and Origin: http://evil.example served 200 (POST initialize and tools/list); no Host/Origin validation in the package or its MCPHttpServer dependency",
+   "cors": "none emitted: OPTIONS /mcp -> 200 Allow: DELETE, GET, HEAD, POST without Access-Control-Allow-Origin; text/plain POST -> 400 -32004 invalid request",
+   "note": "live (tmp/c415/proj, local tarball, 396 packages / 446 MB): 46 exports, import 7,566 ms; one echo tool over HTTP: initialize 2025-06-18 -> 200 SSE + server-issued mcp-session-id, tools/list, tools/call echo:hi, unknown tool -32602, DELETE then 404; pv 2026-07-28 -> negotiates 2025-11-25; allowRequestOverrides=true: secrets/transport/binding/telemetry not-allowed, readOnly/indexCheck one-way true, disabledTools/confirmationRequiredTools append, elicitationTimeoutMs only lower, log level stricter only, disableUntrustedDataWarning plain override (true->false allowed); observations: prototype-named headers (constructor) TypeError -> generic 400, connectionScope keys on client-supplied mcp-session-id with shared global fallback on the 2026-07-28 path (documented), IPv6 logged serverAddress http://::1:<port>; nothing filed (mongodb-js/mongodb-mcp-server already carries our #1830)",
+   "evidence": "findings/mongodb-js-mcp-cli.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 482215
   },
   {
    "server": "mongodb-mcp-server",
