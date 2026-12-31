@@ -1,0 +1,35 @@
+@modelcontextprotocol/express 2.0.3 (npm; official MCP TypeScript SDK Express adapter) -- transport surface: framework adapter, no listener, guarded defaults
+Package: 11 files, 97,793 B unpacked; tarball 17,137 B; shasum 52f21b4fa3c29503cf36ec90d83d49e12d0a40f0; tarball sha256 a4b994491e4a12c4f624e5cf4fa9b3f14ed30d5a4959d27fd0f985f7fa088e5c
+  latest 2.0.3 2026-12-17T18:53:20.229Z; 12 versions since 2026-04-01T14:46:10.228Z; Apache-2.0; "type": "module"; main ./dist/index.cjs; no bin; exports "." only (import ./dist/index.mjs + types, require ./dist/index.cjs + types)
+  dependencies cors ^2.8.5; peerDependencies express ^4.18.0 || ^5.0.0, @modelcontextprotocol/server ^2.6.0; engines node >=20
+  repository git+https://github.com/modelcontextprotocol/typescript-sdk.git
+  weekly downloads (api.npmjs.org 2026-12-23..29): 559881 (108941/86506/59236/50046/57068/97399/100685); 2026-12-30: 89795
+  repo modelcontextprotocol/typescript-sdk (public, not archived, 14033 stars, 647 open issues, pushed 2026-12-29T10:06:14Z, has_issues true, license field NOASSERTION, package.json Apache-2.0) -- same repo as @modelcontextprotocol/node (shift 398); one repository filed once, no issue filed here
+Static (dist/index.mjs 265 lines 10,441 B; dist/index.cjs 306 lines 12,087 B; 8 exports):
+  .listen( 0; createServer 0; Access-Control 0; fetch( 1 (doc comment only); EventSource 0; WebSocket 0; XMLHttpRequest 0; sendBeacon 0; eval( 0; new Function 0; child_process 0; http:// 0; https:// 0
+  0.0.0.0 3; 127.0.0.1 10; ::1 9; localhost 32; Authorization 4; Bearer 9; process.env 2 (MCP_DANGEROUSLY_ALLOW_INSECURE_ISSUER_URL at module load, L199); cors 3 (import + router.use(cors()) in metadataHandler L225); console.warn 3
+  exports: createMcpExpressApp, getOAuthProtectedResourceMetadataUrl, hostHeaderValidation, localhostHostValidation, localhostOriginValidation, mcpAuthMetadataRouter, originValidation, requireBearerAuth
+  L134-155 createMcpExpressApp: host default 127.0.0.1; allowedHosts -> hostHeaderValidation(allowedHosts) else localhost-class host -> localhostHostValidation(); host === 0.0.0.0 or :: -> console.warn only; other host strings -> no Host check and no warning; allowedOrigins -> originValidation(allowedOrigins) else localhost-class host -> localhostOriginValidation(); app.use(express.json({inflate: false, ...jsonLimit}))
+  L25-41 / L76-92 middlewares: 403 with JSON-RPC error body code -32000 (minified -32e3) "Invalid Host: …" / "Invalid Origin: …"
+  L175-195 requireBearerAuth: verifyBearerToken(req.headers.authorization, resolved); OAuthError -> bearerAuthChallengeResponse status + WWW-Authenticate; non-OAuth -> 500 ServerError
+  L223-262 metadataHandler: router.use(cors()) default (ACAO *, no credentials, Vary: Access-Control-Request-Headers on preflight), allowedMethods GET/OPTIONS, GET / -> JSON metadata; mcpAuthMetadataRouter mounts /.well-known/oauth-protected-resource<pathname> and /.well-known/oauth-authorization-server; insecure issuer env constant read once at import
+Dynamic setup: tmp/c400/proj (package.json type module + local tarball + express@5.3.0 + @modelcontextprotocol/server@2.6.0 + cors 2.8.6; npm install --omit=dev --ignore-scripts; node_modules 26 MB; HOME=tmp/c400/home); node v22.24.0, npm 10.9.9; own test servers bound 127.0.0.1 ephemeral ports; ss 19 before and after
+Dynamic results:
+  probe.mjs (probe_out.txt 76 lines, stderr has express default error-handler stack for 413/415 only):
+    A default createMcpExpressApp(): Host 127.0.0.1:PORT 200, localhost:PORT 200, evil.example 403, evil.example:PORT 403, evil.example:80 403; Origin http://localhost:PORT 200, http://127.0.0.1:PORT 200, http://[::1]:PORT 200, http://evil.example 403, http://127.0.0.1.evil.example 403, null 403 ("Invalid Origin header: null"); no access-control-allow-origin on any
+    B host 0.0.0.0 + allowedHosts [myapp.local, localhost], no allowedOrigins: Host myapp.local:PORT 200; Host evil.example 403; Host myapp.local + Origin http://evil.example 200
+    C host 0.0.0.0 bare: evil Host + evil Origin 200; one console.warn "binding to 0.0.0.0 without DNS rebinding protection"
+    D host 192.168.1.50: evil Host + evil Origin 200, zero warnings
+    E jsonLimit 1kb + 3 KB body -> 413; gzip body -> 415; text/plain body passes through route with no parsed body
+    F default limit 200 KB body -> 413
+    G metadata router on default app (allowedHosts localhost-class): Origin evil http://evil.example GET -> 403 (app Origin guard); POST -> 405 Allow GET, OPTIONS with ACAO *; HEAD -> 405; wrong/missing path -> 404
+    H requireBearerAuth: none -> 401 WWW-Authenticate Bearer error="invalid_token", error_description="Missing Authorization header", scope="mcp:read", resource_metadata="http://127.0.0.1:3000/.well-known/oauth-protected-resource/mcp"; bad -> 401; Bearer good / bearer good -> 200 req.auth {token, clientId, scopes, expiresAt, resourceMetadataUrl}; Basic -> 401 invalid format
+  probe2.mjs (probe2_out.txt, stderr 0 B):
+    bare express + hostHeaderValidation([good.example]) + originValidation([good.example]): good/good 200; host good.example:443 + origin https://good.example 200; host sub.good.example 403; host evil.example 403; origin http://evil.example 403; no origin 200; empty Origin 200; Origin null 403
+    createMcpExpressApp({allowedHosts: [myapp.local, localhost, 127.0.0.1]}): Host myapp.local + Origin http://myapp.local -> 403 Invalid Origin myapp.local; Host myapp.local no Origin -> 200; Host myapp.local + Origin http://localhost:3000 -> 200
+    default app + mcpAuthMetadataRouter: OPTIONS asm Origin 127 -> 204 ACAO * Vary Access-Control-Request-Headers; GET asm Origin 127 -> 200 ACAO *; GET asm Origin evil -> 403 no ACAO; GET asm no Origin -> 200 ACAO *; GET prm with query -> 200 {"resource":"http://127.0.0.1:3000/mcp","authorization_servers":["https://auth.example"]}
+  helper semantics (@modelcontextprotocol/server 2.6.0): validateHostHeader hostname-only exact match (port stripped; *.example and .* not patterns; trailing-dot FQDN rejected); validateOriginHeader hostname-only (scheme/port ignored; localhost.evil.example rejected; null and file:// rejected; "" and undefined pass; moz-extension://* admits moz-extension ids only)
+Observations (not findings): allowedHosts without allowedOrigins under default loopback host rejects the custom hostname's own Origin 403; non-localhost host strings (192.168.1.50) get no guard and no warning; 0.0.0.0 + allowedHosts only accepts any Origin (documented default); metadata HEAD -> 405; CORS * on public OAuth discovery docs deliberate; MCP_DANGEROUSLY_ALLOW_INSECURE_ISSUER_URL read at module load; hostname-only exact matching
+Not exercised: express 4.x, real MCP Streamable HTTP transport mounted on the app (@modelcontextprotocol/node, shift 398), TLS, multi-process deployment
+
+Verdict: clean (probed). No issue filed: clean, same upstream repo modelcontextprotocol/typescript-sdk as shift 398 (one repo filed once), external issue POST still 403 Blocked elsewhere.
