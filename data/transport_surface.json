@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 211,
+ "audited_servers": 212,
  "by_ledger_verdict": {
   "finding": 46,
   "by_design": 21,
-  "clean": 135,
+  "clean": 136,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1300,6 +1300,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 485469
+  },
+  {
+   "server": "@mongodb-js/mcp-setup",
+   "ecosystem": "npm",
+   "version": "3.6.0",
+   "listen": "none: CLI setup wizard library (runSetup + SetupCliHandler) with no HTTP/MCP server code, 8 JS files, 1,159 lines; no listen(/createServer/net./http./https./WebSocket/eval(/new Function/dgram/fetch(/require(; instrumented net/http/child_process/dns calls at import and after use: 0",
+   "auth": "n/a: no HTTP server, no inbound surface; telemetry only when config.telemetry === 'enabled' via @mongodb-js/mcp-atlas-telemetry/mcp-atlas-api-client/mcp-fetch (shifts 418-419)",
+   "host_origin_guard": "n/a: no HTTP server",
+   "cors": "n/a: no HTTP server",
+   "note": "live (tmp/c421/proj, node_modules hard-link copied from npm-installed tmp/c415 tree + npm install of the tarball, diff -r identical, no Docker daemon): import 7,156 ms, 11 exports, registry of 6 AI tools (cursor/vscode/windsurf/claudeDesktop/claudeCode/opencode); updateConfig edits JSONC in place via jsonc-parser (keeps comments and other servers) and merges new env keys into the old env (STALE_KEY/STALE/KEEP survive), new files 0644; readConfig uses JSON.parse so a JSONC comment yields an empty config; malformed JSONC is patched and written back still invalid; installSkills spawns npx with fixed argv ['--yes','skills@1','add','mongodb/agent-skills','--agent',id,'-y','-g'] (shell: true) and reports exit 7/143/127 as failed (the -1 sentinel for signal/ENOENT is unreachable on Linux); openConfigSettings runs exec xdg-open cursor://file<path> | vscode://file<path> | plain path (claudeDesktop); SetupTelemetry emits 13 stages with one UUID setup_session_id and carries only booleans, counts, stage names, tool key and error class names (no connection string, secret or ID value); observations: env merge keeps stale credentials, 0644 plaintext config, strict JSON.parse readConfig, malformed JSONC written back invalid, shell:true makes -1 sentinels unreachable, runSetup process.exit makes SetupCliHandler onExit unreachable, sticky telemetry context, Windows exec path interpolation, empty env:{} written; nothing filed (mongodb-js/mongodb-mcp-server already carries our #1830)",
+   "evidence": "findings/mongodb-js-mcp-setup.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 483931
   },
   {
    "server": "@mongodb-js/mcp-logging",
