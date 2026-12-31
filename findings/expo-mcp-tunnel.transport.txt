@@ -1,0 +1,52 @@
+@expo/mcp-tunnel 0.2.4 (npm; Expo MCP tunnel client: outbound WebSocket reverse tunnel + stdio MCP server proxy) -- transport surface: zero listeners, one outbound WebSocket to <remoteUrl>/tunnel with caller-supplied wsHeaders; close() reconnects (issue expo/expo-mcp#42 filed 2026-12-31)
+Package: 22 files, 41,734 B unpacked (du -sb 49,926 B); tarball 9,204 B; shasum 77ee0542cee7fc0dabee5d483aa920c24dd11f11; tarball sha256 d8aa53d93350b3fecec97ff93ff46f14856f44c30738f5f2dd34e28e32211c26
+  dist-tags latest 0.2.4 (2026-02-12T15:14:30.812Z), next 0.3.1 (2026-06-26T08:47:52.494Z); 16 versions since 0.0.1 (created 2025-07-30T12:19:03.561Z); 0.1.0 2025-10-28T16:04:03.062Z, 0.2.0 2025-11-27T10:25:50.503Z, 0.2.4 2026-02-12T15:14:30.812Z, 0.3.0 2026-06-25T20:30:45.303Z, 0.3.1 2026-06-26T08:47:52.494Z
+  MIT; "type": "module"; main dist/index.js; no bin; no engines
+  dependencies: ws ^8.18.3 (8.23.4 installed), zod ^3.25.76 (3.25.76), zod-to-json-schema ^3.24.6; peerDependencies: @modelcontextprotocol/sdk ^1.26.0 (1.32.3 installed); devDependencies: @modelcontextprotocol/sdk ^1.26.0, @types/bun ^1.2.21, @types/node ^22.18.0, @types/ws ^8.18.1, prettier ^3.6.2, typescript ^5.9.2
+  repository git+https://github.com/expo/expo-mcp.git (directory packages/mcp-tunnel)
+  weekly downloads (api.npmjs.org 2026-12-23..29): 336636 (66107/49646/39818/35142/32265/56234/57424); 2026-12-30: 56181
+  repo expo/expo-mcp (public, not archived, 9 stars, 13 forks, 22 open issues, has_issues true, MIT, pushed 2026-07-29T10:58:22Z, default branch main); no SECURITY.md at root (.github holds only workflows); root listing: .github .gitignore .prettierrc .vscode LICENSE README.md bun.lock bunfig.toml eslint.config.mjs package.json packages tsconfig.base.json; packages/mcp-tunnel: package.json src tsconfig.build.json tsconfig.json
+  no existing issue about close()/reconnect (search/issues repo:expo/expo-mcp close OR reconnect OR disconnect -> 7 hits, none on close())
+  main source packages/mcp-tunnel/src/ReverseTunnelClientTransport.ts blob 925903450b20d680be54426ad0b43a4b776ac37a has the same close listener and close(); 0.2.4 and 0.3.1 ReverseTunnelClientTransport.js are byte-identical
+Static: dist 594 JS lines over 6 modules (ReverseTunnelClientTransport.js 174, TunnelMcpServerProxy.js 242, StdioMcpServerProxy.js 40, CompositeMcpServerProxy.js 46, constants.js 86, index.js 5; types.js 1)
+  grep listen( / createServer / cors / Access-Control / 0.0.0.0 -> 0 hits each; the only socket is new WebSocket(this.remoteUrl, { headers: this.wsHeaders }) from ws
+  this.remoteUrl = remoteUrl.endsWith('/tunnel') ? remoteUrl : remoteUrl + '/tunnel'
+  MAX_MESSAGE_SIZE = 1024 * 1024; DEFAULT_RECONNECT_INTERVAL = 5000
+  NON_RECONNECTABLE_CLOSE_CODES = {1008 POLICY_VIOLATION, 4002 CLIENT_BANNED, 4003 MULTIPLE_CLIENTS_CONNECTED, 4004 STALE_CLIENT}
+  ReverseTunnelClientTransport options: { projectRoot, devServerUrl, reconnectInterval?, wsHeaders?, logger? }; handshakeData = { projectRoot, devServerUrl }
+  connect(): ws.on('close', (code, reason) => { ... if (NON_RECONNECTABLE_CLOSE_CODES.has(code)) { isServerAborted = true; onServerAbort?.(reason, code); return; } this.scheduleReconnect(); })
+  close(): clears reconnectTimer; if (ws) { ws.close(); ws = undefined; } isConnected = false; onConnectionChange?.(false)   <-- no isClosed flag
+  send(): if (JSON.stringify(message).length > MAX_MESSAGE_SIZE) ws.send({jsonrpc:'2.0', id: message.id, error:{code:-32603, message:'Message size exceeds the maximum supported size: size[..] max[..]'}})
+  TunnelMcpServerProxy: registerTool/Prompt/Resource serialize (zodToJsonSchema), send immediately when connected, refreshAllRegistrations on every connect; handleIncomingMessage only handles messages with id and method: tools/call -> registered tool callback; prompts/get; resources/read by exact uri; default -> -32601 Method not found; callback throw -> -32603
+  StdioMcpServerProxy: McpServer from @modelcontextprotocol/sdk/server/mcp.js + StdioServerTransport from @modelcontextprotocol/sdk/server/stdio.js; name default 'Expo MCP Server', version '1.0.0'; start() = server.connect(transport)
+  CompositeMcpServerProxy: stdioProxy + tunnelProxy side by side; start() = Promise.all([stdioProxy.start(), tunnelProxy.start()]); passes no logger -> console
+Dynamic setup: tmp/c407/proj (package.json type module + local tarball + @modelcontextprotocol/sdk; npm install --omit=dev --ignore-scripts; added 100 packages in 30s; node_modules 26,768 KB; node v22.24.0); local ws WebSocketServer on 127.0.0.1:0 path /tunnel; ss 19 before and after
+  probe.mjs (probe_out.txt 24 lines, probe_err.txt 494 B = 3 console lines from the Composite default logger, rc 0):
+    request GET /tunnel with caller's headers verbatim: authorization: Bearer probe-token (no Origin header sent)
+    handshake {"jsonrpc":"2.0","method":"handshake","params":{"projectRoot":"/tmp/fake-project","devServerUrl":"http://127.0.0.1:8081"}}
+    register_mcp_tool (buffered before start): {"name":"hello","description":"say hi","inputSchema":{"type":"object","properties":{"who":{"type":"string"}},"required":["who"],"additionalProperties":false,"$schema":"http://json-schema.org/draft-07/schema#"}}; register_mcp_prompt keys name,description,argsSchema; register_mcp_resource {name r1, description res, mimeType text/plain, uri file:///one}
+    register_mcp_tool after connect sent immediately (name after)
+    tools/call hello {who:'there'} -> {"content":[{"type":"text","text":"hi there"}]}
+    tools/call nope -> -32603 "Tool not found: nope"
+    unknown/method -> -32601 "Method not found: unknown/method"
+    prompts/get p1 -> {"messages":[{"role":"user","content":{"type":"text","text":"P x"}}]}
+    resources/read file:///one -> {"contents":[{"uri":"file:///one","text":"R1"}]}
+    tools/call hello with {} -> result "hi undefined" (tunnel path passes arguments without inputSchema validation)
+    notification without id, response without method, non-JSON frame -> no reply (pending [])
+    tool result > 1 MB -> {"jsonrpc":"2.0","id":18,"error":{"code":-32603,"message":"Message size exceeds the maximum supported size: size[1048660] max[1048576]"}}
+    server close 1008 "auth failed" -> onServerAbort("auth failed", 1008), connections stay 1, connected false
+    abrupt terminate (1006) -> reconnect after reconnectInterval, connected true
+    ReverseTunnelClientTransport to ws://127.0.0.1:1 -> start() rejects ECONNREFUSED
+    CompositeMcpServerProxy with tunnel down -> start() rejects ECONNREFUSED although stdio started
+  probe2.mjs (probe2_out.txt 6 lines, stderr 0 B, rc 0; reconnectInterval 250; local ws server):
+    A started: opened= 1 openSockets= 1 connected= true
+    A close() returned: opened= 1 openSockets= 1 connected= false
+    A +900ms after close(): opened= 2 openSockets= 1 connected= true
+    A +1700ms after close(): opened= 2 openSockets= 1 connected= true
+    A second close(): opened= 3 openSockets= 1 connected= true
+    => close() never stops the tunnel: ws.close() emits close with code 1005, not in NON_RECONNECTABLE_CLOSE_CODES, so scheduleReconnect() runs
+Issue filed: https://github.com/expo/expo-mcp/issues/42 (HTTP 201, 2026-12-31, state open, status Backlog); body tmp/c407/issue_body.md; response tmp/c407/issue_resp.json; title "[mcp-tunnel] close() does not stop the tunnel — the client reconnects right after TunnelMcpServerProxy.close()"
+Observations (not findings): CompositeMcpServerProxy.start() rejects when the tunnel server is down although stdio started; 1 MB cap compares UTF-16 string length not bytes; tunnel-path tools/call passes arguments without inputSchema validation; handshake always sends the absolute projectRoot; wsHeaders are caller-supplied with no defaults
+Not exercised: a real expo-mcp host on the tunnel, a real stdio client session against StdioMcpServerProxy
+
+Verdict: clean (probed) on the transport surface (zero listeners, outbound WebSocket client only); issue expo/expo-mcp#42 filed for the close() reconnection defect.

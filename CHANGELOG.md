@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-31
+- New note: [NOTES/expo-mcp-tunnel-reverse-tunnel-ws-client-stdio-proxy-zero-listeners-close-reconnects-clean.md](NOTES/expo-mcp-tunnel-reverse-tunnel-ws-client-stdio-proxy-zero-listeners-close-reconnects-clean.md) (with [中文](NOTES/expo-mcp-tunnel-reverse-tunnel-ws-client-stdio-proxy-zero-listeners-close-reconnects-clean.zh-CN.md)), evidence `findings/expo-mcp-tunnel.transport.txt`.
+- Ledger: new row `@expo/mcp-tunnel` (336,636/week, 0 tools, clean (probed)) — servers 1131 -> 1132, rows 1132 -> 1133, clean 641 -> 642; transport surface 197 -> 198 (clean 121 -> 122). Issue https://github.com/expo/expo-mcp/issues/42 filed (`close()` reconnects).
 - New note: [NOTES/remit-mcp-server-remit-mail-oauth-bearer-gate-hardcoded-0.0.0.0-container-deploy-clean.md](NOTES/remit-mcp-server-remit-mail-oauth-bearer-gate-hardcoded-0.0.0.0-container-deploy-clean.md) (with [中文](NOTES/remit-mcp-server-remit-mail-oauth-bearer-gate-hardcoded-0.0.0.0-container-deploy-clean.zh-CN.md)), evidence `findings/remit-mcp-server.transport.txt`.
 - Ledger: new row `@remit/mcp-server` (54,093/week, clean (probed)) — servers 1130 -> 1131, rows 1131 -> 1132, clean 640 -> 641; transport surface 196 -> 197 (clean 120 -> 121).
 - New note: [NOTES/dsh-mcp-manager-deepseek-harness-settings-driven-fleet-manager-zero-listeners-validation-clean.md](NOTES/dsh-mcp-manager-deepseek-harness-settings-driven-fleet-manager-zero-listeners-validation-clean.md) (with [中文](NOTES/dsh-mcp-manager-deepseek-harness-settings-driven-fleet-manager-zero-listeners-validation-clean.zh-CN.md)), evidence `findings/dsh-mcp-manager.transport.txt`.
