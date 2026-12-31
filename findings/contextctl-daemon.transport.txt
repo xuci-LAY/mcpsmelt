@@ -1,0 +1,33 @@
+@contextctl/daemon 1.1.3 (npm @contextctl/daemon; bin contextctl -> bin/contextctl.mjs) -- transport probe, 2026-12-31, node v24.24.0
+Package: 261 files, 1,229,740 B unpacked; shasum 584792346776c4be13371f88240257fb3306d9e7; tarball sha256 620fcfbe9e27aa182c1208a0e0e54e4532c63ed785974ba87dc5b6972985bc64
+  latest 1.1.3 2026-08-31T05:14:00.458Z; 1.1.2 2026-08-30; created 2026-08-30; MIT; type module; engines node >=24.18.0 <25; no npm scripts
+  deps: @contextctl/ingestion-indexing 1.1.3, @contextctl/registry-lifecycle 1.1.3, @contextctl/selection-delivery 1.1.3 (onnxruntime-node 1.29.0 etc. resolved)
+  repository: TEAM-SEAM-contextctl/contextctl (public, 3 stars, has_issues true, pushed 2026-09-10T04:12:01Z, 1 open issue, SECURITY.md to private advisories)
+  weekly downloads (api.npmjs.org 2026-12-23..29): 24 (0/3/2/2/10/2/5)
+Static (dist/main.js 736 lines; @contextctl/selection-delivery http-query-handler.js 131 lines, node-http-server.js 157 lines):
+  L502-519 readHttpPort: undefined unless CONTEXTCTL_HTTP_PORT set (absent = do not listen; comment: query surface is unauthenticated, opening must be operator-requested)
+  L521-536 readHttpBinding: default 127.0.0.1; CONTEXTCTL_HTTP_HOST without PORT -> TypeError; non-isLoopbackAddress -> TypeError "CONTEXTCTL_HTTP_HOST must be a numeric loopback address because v1 HTTP has no authentication"; hostnames incl localhost refused
+  L538-545 isLoopbackAddress: ::1 or strict 127.a.b.c decimal octets
+  L547-568 listenHttpServer: re-checks isLoopbackAddress then server.listen(port, host)
+  L585 runDaemon: readHttpBinding before opening databases/assets; L652-663 createDeliveryHttpServer + listen only if binding; L704 MCP = runStdioServer; only one listen( in the package
+  http-query-handler: RESOLVE_PATH /v1/context/resolve (L4); non-POST on path -> 405 method_not_allowed (L22-29); other paths -> 404 not_found; body must be JSON object with string query else 400 invalid_request; no auth, no Origin/Host inspection
+  SECURITY.md: "The optional HTTP surface is unauthenticated and restricted to numeric loopback addresses. Put authentication and TLS in a separate proxy if it must be reached across a network."
+Dynamic (tmp/c379/probe.py -> probe_out.json; stub Qdrant on 127.0.0.1:38470 never contacted; HOME tmp/c379/home; install-assets --yes 396.1 MiB):
+  no CONTEXTCTL_QDRANT_URL: rc 0 stderr [qdrant_endpoint_required], ss 19 -> 19
+  no CONTEXTCTL_HTTP_PORT: alive, stdio only, ss unchanged, rc 0 on stdin close
+  stdio: initialize -> serverInfo {name:"contextctl-selection", version:"0.0.0"}, protocolVersion 2025-06-18, capabilities tools; tools/list -> 1 tool resolve_context {query: string, maxContextCharacters?: number}
+  CONTEXTCTL_HTTP_PORT=38461: ss 127.0.0.1:38461 (21 lines = baseline 19 + stub + daemon)
+  GET / (Host evil.example) -> 404 {"error":{"code":"not_found","retriable":false}}
+  GET /v1/context/resolve -> 400 invalid_request
+  OPTIONS /v1/context/resolve (Origin https://evil.example, ACRM POST, ACRH content-type) -> 405 method_not_allowed, no Access-Control-* header
+  POST /v1/context/resolve (Host evil.example:38461, Origin https://evil.example, no credential) -> 200 {"query":"what is contextctl","policy":{"payloadSchemaVersion":3,"scoring":"selection-lexical-v4",...}}, content-type application/json, no CORS header
+  POST text/plain notjson -> 400 invalid_request; POST [] -> 400 invalid_request
+Dynamic (tmp/c379/probe2.py -> probe2_out.json):
+  CONTEXTCTL_HTTP_HOST=0.0.0.0 + PORT -> rc 8 "CONTEXTCTL_HTTP_HOST must be a numeric loopback address because v1 HTTP has no authentication"
+  CONTEXTCTL_HTTP_HOST=localhost + PORT -> rc 8 same message
+  CONTEXTCTL_HTTP_HOST=127.0.0.1 without PORT -> rc 8 "CONTEXTCTL_HTTP_HOST requires CONTEXTCTL_HTTP_PORT"
+  CONTEXTCTL_HTTP_HOST=127.0.0.2 PORT=38463 -> ss 127.0.0.2:38463; POST no credential Origin evil -> 200; connect via 169.254.113.178:38463 -> Connection refused
+  after probes ss back to 19 (stub stopped), rc 0 on SIGTERM
+Docs: SECURITY.md operational boundaries (unauthenticated, numeric loopback only, proxy for network); Korean configuration doc: HTTP off by default, CONTEXTCTL_HTTP_PORT enables, CONTEXTCTL_HTTP_HOST default 127.0.0.1 numeric loopback only, no auth layer in v1 HTTP
+
+Verdict: not a finding (by design). No issue filed. transport_surface.py entry added.
