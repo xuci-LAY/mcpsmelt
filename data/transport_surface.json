@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 195,
+ "audited_servers": 196,
  "by_ledger_verdict": {
   "finding": 46,
   "by_design": 21,
-  "clean": 119,
+  "clean": 120,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1202,6 +1202,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 450584
+  },
+  {
+   "server": "@deepseek-ai/dsh-mcp-manager",
+   "ecosystem": "npm",
+   "version": "0.4.0-rc.2",
+   "listen": "none in package: .listen( 0, createServer 0, net.connect 0, http.request 0, http:// 0, https:// 0, fetch( 0, child_process 0, spawn( 0. lib/index.js 689 lines 28,412 B + server-row 63 + typert.host 389 + typert.remote-client 180; Cordis plugin (McpServerManager, service mcpManager, inject ['tools']), connections/probes/OAuth delegated to the injected @deepseek-ai/dsh-mcp-client host",
+   "auth": "none in package (no Bearer / process.env / header handling; Authorization occurrences are McpOAuthAuthorization type names); OAuth flows delegated to the mcp-client host",
+   "host_origin_guard": "none in package (no 0.0.0.0 / 127.0.0.1 / localhost / cors occurrences); entries are validated at mount/write: wrong-transport fields, missing command or url, OAuth on stdio, bad server names, malformed credential templates and duplicate OAuth credentialKey refuse the whole config (probed: mounted false with named errors); url scheme is not checked at write time (not a url and ftp:// accepted at mount, fail at connect as reconnecting with lastError)",
+   "cors": "none (Access-Control 0, cors 0)",
+   "note": "clean (probed): DeepSeek Harness plugin (deepseek-ai/deepseek-harness, 303,271 stars, 38,234 forks, 0 open issues, has_issues false, MIT, pushed 2026-12-29T13:05:22Z; same repo as @deepseek-ai/dsh-mcp-resources shift 402; issues disabled upstream). 48 files, 263,285 B unpacked, shasum d56f997b…, tarball sha256 07c2a38e…; 0.4.0-rc.1 2026-12-26T16:15:54Z, 0.4.0-rc.2 2026-12-29T11:37:24Z, 22 versions; MIT; deps zod 4.6.6, dsh-timeout, schemastery; peers cordis ~4.3.0, cordis-plugin-loader ~1.3.0, dsh-mcp-client/tools/util-values/typert-protocol/credentials 0.4.0-rc.2; no bin. Live (node v22.24.0, tmp/c405/proj: local tarball + peers; 42 packages, node_modules 29 MB; bare Cordis Context with fake tools registry; ss 19 before and after; probe_out.txt 18 lines, probe2_out.txt 12 lines, probe3_out.txt 18 lines, stderr 0 B each): empty servers mounts with list() []; invalid entries refused at mount with named messages (stdio without command, stdio with url/headers, streamable-http without url or with command, OAuth on stdio, bad server name, bad template, transport sse, startupTimeoutMs 0, duplicate OAuth key); a url of not a url or ftp:// accepted at mount then reconnecting with lastError (Invalid URL / unknown scheme); enabled false listed disabled and never spawned; dead stdio -> reconnecting attempt 1 spawn ENOENT, retry warnings 500ms then 1000ms (attempt n/10); dead http 127.0.0.1:1 -> reconnecting fetch failed bad port; probe deadstdio/deadhttp -> ok false stage connect closeConfirmed true; probe of a disabled entry runs anyway; register() returns disposer, refuses duplicates and configured names, validates entries. Observations (not findings): url scheme not validated at write time; failing servers retry by default (maxAttempts 10); one invalid entry fails the whole manager row (README states this); probe of a disabled entry is allowed; issues disabled upstream. Not exercised: a real successful stdio or Streamable HTTP connection, typert remote bridge, real credentials/OAuth flows, watch streams, whenSettled.",
+   "evidence": "findings/dsh-mcp-manager.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 425925
   },
   {
    "server": "@notionhq/notion-mcp-server",

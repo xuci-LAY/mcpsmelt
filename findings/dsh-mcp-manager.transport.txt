@@ -1,0 +1,39 @@
+@deepseek-ai/dsh-mcp-manager 0.4.0-rc.2 (npm; DeepSeek Harness Cordis plugin: McpServerManager) -- transport surface: plugin library, zero listeners, zero network of its own, write-time entry validation, delegates connections/probes/OAuth to dsh-mcp-client host
+Package: 48 files, 263,285 B unpacked (du 287,861 B); tarball 61,348 B; shasum d56f997b1be6c39881bc32e729cc9dfb514ed4f0; tarball sha256 07c2a38e61bad25f6426acadba6a1a758a74fb3d955f9e582f72250a8fedd6ff
+  0.4.0-alpha.1 2026-12-23T14:24:19.276Z; 0.4.0-rc.1 2026-12-26T16:15:54.191Z; 0.4.0-rc.2 2026-12-29T11:37:24.440Z; 22 versions in npm time map from 0.0.0-stage 2026-11-12T02:12:55.396Z to 0.4.1-alpha.1 2026-12-29T13:16:26.068Z
+  MIT; "type": "module"; main lib/index.js; no bin; exports ., ./types, ./typert, ./remote, ./server, ./src/*, ./locale/*.json, ./server/locale/*.json, ./package.json
+  dependencies zod 4.6.6, @deepseek-ai/dsh-timeout 0.4.0-rc.2, @deepseek-ai/schemastery ~3.21.0
+  peerDependencies @deepseek-ai/cordis ~4.3.0, cordis-plugin-loader ~1.3.0, dsh-mcp-client 0.4.0-rc.2, dsh-tools 0.4.0-rc.2, dsh-util-values 0.4.0-rc.2, dsh-typert-protocol 0.4.0-rc.2, dsh-credentials 0.4.0-rc.2; no engines
+  repository git+https://github.com/deepseek-ai/deepseek-harness.git (directory packages/mcp/mcp-manager)
+  weekly downloads (api.npmjs.org 2026-12-23..29): 425925 (58399/56710/50440/55517/58825/73903/72431); 2026-12-30: 71560
+  repo deepseek-ai/deepseek-harness (public, not archived, 303271 stars, 38234 forks, 0 open issues, has_issues false, MIT, pushed 2026-12-29T13:05:22Z, default branch master) -- same repo as @deepseek-ai/dsh-mcp-resources (shift 402); issues disabled upstream
+Static (lib/index.js 689 lines 28,412 B; lib/server-row.js 63 lines 2,602 B; lib/typert.host.js 389 lines 35,023 B; lib/typert.remote-client.js 180 lines 19,217 B; src/index.ts 646 lines, src/entry.ts 77 lines, src/types.ts 51 lines, src/server-row.ts 47 lines; README.md / README.zh.md 255 lines each; 16 locale JSON):
+  .listen( 0; createServer 0; net.connect 0; http.request 0; child_process 0; execSync 0; spawn( 0; eval( 0; new Function 0; Access-Control 0; cors 0; 0.0.0.0 0; 127.0.0.1 0; localhost 0; fetch( 0; WebSocket 0; EventSource 0; process.env 0; Bearer 0; http:// 0; https:// 0
+  Authorization 16 (all McpOAuthAuthorization type / authorization identifiers and doc comments); stdio 43 (field names, validation messages, docs)
+  exports default McpServerManager extends TypertRemoteService (super(ctx,'mcpManager'), static inject ['tools'], static Config schema with volatile servers dict); methods list, whenSettled, restart, probeFromClient (@Remote), probe, startAuthorization, cancelAuthorization, signOut, register, watch (@Remote stream)
+  constructor: new McpClientHost(ctx) from @deepseek-ai/dsh-mcp-client; validateEntries(config.servers.get())
+  validateEntries: host.validate (mcp-client) + per-transport rules: stdio requires command, no url/headers; streamable-http requires url, no command/args/env/cwd; OAuth only on streamable-http with unique credentialKey
+Dynamic setup: tmp/c405/proj (package.json type module + local tarball + @deepseek-ai/cordis 4.3.0, cordis-plugin-loader 1.3.0, dsh-mcp-client 0.4.0-rc.2, dsh-tools 0.4.0-rc.2, dsh-util-values 0.4.0-rc.2, dsh-typert-protocol 0.4.0-rc.2, dsh-credentials 0.4.0-rc.2; npm install --omit=dev --ignore-scripts; added 42 packages; node_modules 29 MB; HOME=tmp/c405/home); node v22.24.0, npm 10.9.9; bare Cordis Context with fake tools registry and stub credentials; ss 19 before and after
+Dynamic results:
+  probe.mjs (probe_out.txt 18 lines, stderr 0 B):
+    empty servers {} mounts; ctx.mcpManager.list() []; ss 19
+    rejected at mount: stdio without command -> servers.a: a stdio server requires "command"; stdio + url -> "url" is not a stdio field — remove it or set transport: streamable-http; stdio + headers -> "headers" is not a stdio field …; streamable-http without url -> a streamable-http server requires "url"; streamable-http + command -> "command" is not a streamable-http field …; OAuth on stdio -> servers.a: OAuth requires streamable-http; bad name "bad name!" and 40-char name -> server name must match /^[A-Za-z0-9_-]{1,32}$/; duplicate OAuth credentialKey -> schema refusal; bad template ${credential:} -> servers.a.env.TOK: "${credential:}" is not a template token — use ${credential:REF}
+    accepted at mount, failed at connect: url "not a url" -> reconnecting attempt 1 lastError mcp-client(a): startup: TypeError: Invalid URL; url "ftp://example.com/mcp" -> reconnecting attempt 1 lastError SdkError: Version negotiation probe failed: fetch failed, cause: unknown scheme
+    enabled false -> listed status disabled
+  probe2.mjs (probe2_out.txt 12 lines, stderr 0 B): captured ctx.logger.error messages for the mount refusals: B1..B8, duplicate oauth key, bad template, transport "sse" -> invalid config: $.servers.a.transport expected "stdio" or "streamable-http" but got "sse"; startupTimeoutMs 0 -> expected number >= 1 but got 0
+  probe3.mjs (probe3_out.txt 18 lines, stderr 0 B):
+    mount off (stdio disabled), deadstdio (stdio /nonexistent/bin/xyz), deadhttp (http http://127.0.0.1:1/mcp):
+      list: off disabled; deadstdio reconnecting attempt 1 lastError spawn /nonexistent/bin/xyz ENOENT; deadhttp reconnecting attempt 1 lastError Version negotiation probe failed: fetch failed … bad port
+      warnings: connection attempt failed …; connection failed; retrying in 500ms (attempt 1/10) then 1000ms (attempt 2/10) (default maxAttempts 10, exponential backoff)
+    restart("nope") -> mcp-manager: unknown server "nope" — it is neither configured nor registered
+    probe("nope") -> mcp-manager: unknown server "nope"
+    probe("deadstdio") -> {"ok":false,"stage":"connect","message":"mcp-client(deadstdio): connect: Error: spawn /nonexistent/bin/xyz ENOENT","durationMs":3,"closeConfirmed":true}
+    probe("deadhttp") -> {"ok":false,"stage":"connect","message":"… fetch failed … bad port","durationMs":1,"closeConfirmed":true}
+    probe("off") on disabled entry runs anyway -> {"ok":false,"stage":"connect","message":"… spawn x ENOENT","durationMs":5,"closeConfirmed":true}
+    signOut / startAuthorization on non-OAuth -> mcp-manager: OAuth is not configured for this server
+    register("reg1", {transport:"stdio", command:"/nonexistent/bin/xyz"}) returns a disposer; list shows reg1 configured true reconnecting attempt 1; second register("reg1") -> mcp-manager: server "reg1" is already configured or registered; register("off") -> same message; register("regbad", {transport:"stdio"}) throws servers.regbad: a stdio server requires "command"; disposer removes reg1 from list
+    ss end 19
+Observations (not findings): url is not validated as URL or http(s) scheme at write time ("not a url" and ftp:// accepted at mount, fail at connect as reconnecting + lastError); failing servers retry by default (maxAttempts 10, backoff 500ms doubling); one invalid entry in servers fails the whole manager row (README states this); probe of a disabled entry is allowed; register() refuses name collisions with configured entries; issues disabled on deepseek-ai/deepseek-harness (has_issues false); Authorization occurrences are McpOAuthAuthorization type names only
+Not exercised: a real successful stdio or Streamable HTTP connection through the mcp-client host, typert remote bridge, real credentials records and OAuth flows, Settings volatile updates, watch streams, whenSettled
+
+Verdict: clean (probed). No issue filed: plugin library with zero listeners; upstream repo has issues disabled; same repo as shift 402; external issue POST still 403 Blocked elsewhere.
