@@ -1487,6 +1487,16 @@ R = [
          "Renderer: one text block prefixed MCP server: demo; a 1000-char base64 blob replaced by a [binary resource: 1000 base64 characters; available to programmatic callers] description while the canonical value keeps the blob. "
          "Observations (not findings): out-of-scope server fails as INVALID_ARGS (documented); provider errors unwrapped; replacer matches any key named blob at any depth; issues disabled upstream; README cross-references files not in the tarball. Not exercised: SystemPrompt service, real dsh-tools registry, dsh-mcp-client transports, PTC mode. No issue filed (clean; issues disabled upstream).",
          evidence="findings/dsh-mcp-resources.transport.txt"),
+    dict(server="add-mcp", ecosystem="npm", version="2.8.0",
+         listen="none: CLI config installer. .listen( 0, createServer 0, http.request 0, net.connect 0, child_process 0, exec/spawn/fork 0; imports no http/https/net/tls module. dist/index.js 2,599 lines 90,898 B + chunk 3,307 lines 103,630 B + lib.js 91 lines 2,800 B",
+         auth="no inbound surface. Authorization/Bearer strings are validation only: fx rejects a literal Authorization header (use --bearer-token-env, header_env or oauth) and --bearer-token-env must be an env-var name",
+         host_origin_guard="not applicable: no listener, no HTTP handling; the only outbound call is a header-less, body-less GET to a registry search URL",
+         cors="none: no HTTP surface, Access-Control 0, cors 0",
+         note="clean (probed): neon-solutions/add-mcp CLI that writes MCP server entries into 30+ coding-agent configs (JSON/TOML/YAML) in a fake project under an isolated HOME. 8 files, 256,059 B unpacked, shasum b163c1eb…, tarball sha256 f87395b1…; 51 versions since 0.0.1 2025-06-12T17:25:24Z, 2.8.0 2026-12-11T21:15:55Z; Apache-2.0; deps yaml, chalk, commander, smol-toml, jsonc-parser, @clack/prompts; engines node >=18; repo 347 stars, 49 open issues, has_issues true. "
+         "Single fetch (searchRegistry, dist/index.js L448-490): GET https://add-mcp.com/registry/api/v1/servers or https://registry.modelcontextprotocol.io/v0.1/servers with version=latest, limit=100, search=<query>, source=cli, no headers, no body; legacy mcp.agent-tooling.dev migrated. "
+         "Live (node v22.24.0, npm 10.9.9, tmp/c403/proj: local tarball, 10 packages, node_modules 3.0 MB; fake HOME left empty; fake project tmp/c403/fakeproj; ss 19 before and after): --help rc 0 (65 lines); add subcommand rejects a second positional arg; list-agents prints the table; add-mcp @modelcontextprotocol/server-memory -a claude-code -y rc 0 wrote fakeproj/.mcp.json (npx -y @modelcontextprotocol/server-memory) without starting it; remote URL with -t http -h Authorization placeholder for cursor rc 0 wrote fakeproj/.cursor/mcp.json with the literal placeholder header. "
+         "Observations (not findings): find/search sends the query text to add-mcp.com and the official registry (documented, no tokens or config attached); first find/search persists ~/.config/add-mcp/config.json; placeholders stored literally; sync in-process. Not exercised: live find/search request, interactive prompts, all 30+ agents, programmatic API. No issue filed (clean).",
+         evidence="findings/add-mcp.transport.txt"),
 ]
 
 

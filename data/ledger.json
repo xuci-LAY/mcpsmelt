@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1128,
-  "servers": 1127,
+  "total_rows": 1129,
+  "servers": 1128,
   "counts": {
-   "clean": 637,
+   "clean": 638,
    "findings": 67,
    "findings_medium": 29,
    "findings_low": 38,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 95157627,
-  "weekly_downloads_median": 2763.5,
+  "weekly_downloads_sum_of_listed_rows": 95795084,
+  "weekly_downloads_median": 2765,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11279,6 +11279,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*0.4.0-rc.2 (DeepSeek Harness Cordis plugin: McpResourceRuntime + three shared model tools list_mcp_resources, list_mcp_resource_templates, read_mcp_resource; 26 files, 49,989 B unpacked, shasum c323aa49…, tarball sha256 39d290f9…; 42 versions since 2026-09-15T03:09:10Z, 0.4.0-rc.2 2026-12-29T11:27:52Z; MIT; deps @deepseek-ai/dsh-util-values; peers cordis ~4.3.0, dsh-llm, dsh-scope, dsh-tools, dsh-system-prompt 0.4.0-rc.2; no bin; \"type\": \"module\"; main lib/index.js; repo deepseek-ai/deepseek-harness; weekly downloads 2026-12-23..29 = 681,969, 2026-12-30 = 96,128). **Plugin library, zero listeners, zero network in package.** lib/index.js 185 lines 6,409 B + src/index.ts 132 / tools.ts 68 / render.ts 24 lines: .listen( 0; createServer 0; Access-Control 0; fetch( 0; EventSource 0; WebSocket 0; XMLHttpRequest 0; http:// 0; https:// 0; Authorization 0; Bearer 0; process.env 0; cors 0; stdio 0; spawn 0; export McpResourceRuntime only. **Live (node v22.24.0, tmp/c402/proj: local tarball + @deepseek-ai/cordis 4.3.0 + dsh-llm/dsh-scope/dsh-tools/dsh-system-prompt 0.4.0-rc.2; node_modules 14 MB; ss 19 before and after; bare Cordis Context with fake tools registry, no socket; probe_out.txt 18 lines, probe2_out.txt 8 lines, probe3_out.txt 5 lines)**: before any provider 0 tools; register demo -> exactly list_mcp_resources, list_mcp_resource_templates, read_mcp_resource; dispose -> 0 tools. list_mcp_resources {server} -> resources array; missing server -> ToolArgsError INVALID_ARGS; unknown server -> ToolArgsError INVALID_ARGS unavailable in this agent's scope and provider not called; read_mcp_resource forwards {method resources/read, uri}; missing uri -> ToolArgsError; provider error propagates as plain Error; cursor forwarded. Renderer: one text block prefixed MCP server: demo, a 1000-char blob replaced by [binary resource: 1000 base64 characters; available to programmatic callers], original value untouched; isConcurrencySafe true for valid args. Observations (not findings): out-of-scope server fails as INVALID_ARGS (documented); provider errors unwrapped; replacer matches any key named blob; repo deepseek-ai/deepseek-harness has has_issues false (0 open issues, issues disabled); README cross-references files not in the tarball. No issue filed (clean; issues disabled upstream; external POST still 403 Blocked). Not exercised: SystemPrompt service, real dsh-tools registry, dsh-mcp-client transports, PTC mode. Evidence findings/dsh-mcp-resources.transport.txt."
+  },
+  {
+   "server": "add-mcp",
+   "ecosystem": "npm",
+   "weekly_downloads": 637457,
+   "tools": 0,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*2.8.0 (neon-solutions CLI that installs MCP server entries into 30+ coding-agent configs in JSON/TOML/YAML; 8 files, 256,059 B unpacked, shasum b163c1eb…, tarball sha256 f87395b1…; 51 versions since 0.0.1 2025-06-12T17:25:24Z, 2.8.0 2026-12-11T21:15:55Z; Apache-2.0; bin add-mcp -> dist/index.js; main ./dist/lib.js; deps yaml, chalk, commander, smol-toml, jsonc-parser, @clack/prompts; engines node >=18; repo neon-solutions/add-mcp 347 stars, 49 open issues; weekly downloads 2026-12-23..29 = 637,457, 2026-12-30 = 126,427). **CLI config installer, zero listeners, no MCP transport.** dist/index.js 2,599 lines 90,898 B; chunk 3,307 lines 103,630 B; lib.js 91 lines 2,800 B: .listen( 0; createServer 0; http.request 0; net.connect 0; child_process 0; exec/spawn/fork 0; eval( 0; Access-Control 0; 0.0.0.0 0; 127.0.0.1 0; cors 0; fetch( 1; process.env 19 (config-dir paths only); imports no http/https/net/tls module. The single fetch (searchRegistry, dist/index.js L448-490) is a header-less, body-less GET to the registry search URL with version=latest, limit=100, search=<query>, source=cli (add-mcp.com/registry/api/v1/servers or registry.modelcontextprotocol.io/v0.1/servers; legacy mcp.agent-tooling.dev migrated). Authorization/Bearer strings are validation only (fx rejects a literal Authorization header; --bearer-token-env must be an env-var name). **Live (node v22.24.0, npm 10.9.9, tmp/c403/proj: local tarball, 10 packages, node_modules 3.0 MB; fake HOME tmp/c403/home left empty; fake project tmp/c403/fakeproj; ss 19 before and after)**: --help rc 0 (65 lines); add subcommand rejects a second positional arg (rc 1); list-agents prints the table; add-mcp @modelcontextprotocol/server-memory -a claude-code -y rc 0 wrote fakeproj/.mcp.json {command npx, args [-y, @modelcontextprotocol/server-memory]} without starting it; add-mcp https://example.com/mcp -a cursor -y -t http -h 'Authorization: Bearer ${MY_TOKEN}' rc 0 wrote fakeproj/.cursor/mcp.json with url and the literal placeholder header. Observations (not findings): find/search sends the query text to the add-mcp.com registry and the official registry (documented, no tokens or config attached); first find/search persists ~/.config/add-mcp/config.json; header placeholder stored literally; top-level form works while add subcommand takes only one positional. No issue filed (clean). Not exercised: live find/search request, interactive prompts, all 30+ agents, programmatic API. Evidence findings/add-mcp.transport.txt."
   },
   {
    "server": "@profullstack/hqdesign",
