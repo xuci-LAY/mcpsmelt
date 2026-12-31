@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 213,
+ "audited_servers": 214,
  "by_ledger_verdict": {
   "finding": 46,
   "by_design": 21,
-  "clean": 137,
+  "clean": 138,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1314,6 +1314,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 485469
+  },
+  {
+   "server": "@mongodb-js/mcp-tools-assistant",
+   "ecosystem": "npm",
+   "version": "3.6.0",
+   "listen": "none: two read-only Tool classes (search-knowledge, list-knowledge-sources; 5 JS files, 151 lines) that only call getSharedProxyFetch() from @mongodb-js/mcp-fetch; no listen(/createServer/http./net./WebSocket/dgram/eval(/new Function/process.env/import(/require(/fs./child_process; system ss 19 before and after",
+   "auth": "n/a: no HTTP server, no inbound surface; outbound calls to the fixed public knowledge-base API carry only x-request-origin + user-agent, no Authorization/Cookie/API key",
+   "host_origin_guard": "n/a: no HTTP server",
+   "cors": "n/a: no HTTP server",
+   "note": "live (tmp/c423/proj, node_modules hard-link copied from npm-installed tmp/c415 tree + npm install of the tarball, diff -r identical): import 2,248 ms, 6 exports, AssistantTools 2 (search-knowledge args query/limit/dataSources; list-knowledge-sources no args), both registered 2/2 on a mock MCP server (readOnlyHint true, destructiveHint false, requiresConfirmation false); local 127.0.0.1 mock via assistantBaseUrl: POST /api/v1/content/search body = validated args, GET /api/v1/content/sources, headers accept/accept-encoding/content-type/user-agent/x-request-origin only; results wrapped in formatUntrustedData <untrusted-user-data-uuid> boundary; 404/500/429 -> isError true Failed to ... <statusText> (body ignored); malformed 200 throws SyntaxError/TypeError surfaced by ToolBase.handleError; redirects followed with headers re-sent; observations: assistantBaseUrl without trailing slash drops last path segment (new URL(endpoint, base)), file:// and ftp:// accepted at ctor, limit z.number() without .int() accepts 2.5, results set to the string abc -> Found 3 results, list-knowledge-sources assumes versions[] on each dataSource, no fetch timeout/abort signal, disabledTools ['*'] does not disable; nothing filed (mongodb-js/mongodb-mcp-server already carries our #1830)",
+   "evidence": "findings/mongodb-js-mcp-tools-assistant.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 484344
   },
   {
    "server": "@mongodb-js/mcp-setup",

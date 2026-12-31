@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1148,
-  "servers": 1147,
+  "total_rows": 1149,
+  "servers": 1148,
   "counts": {
-   "clean": 657,
+   "clean": 658,
    "findings": 67,
    "findings_medium": 29,
    "findings_low": 38,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 103769276,
-  "weekly_downloads_median": 2837.0,
+  "weekly_downloads_sum_of_listed_rows": 104253620,
+  "weekly_downloads_median": 2837,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11479,6 +11479,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*3.6.0 (Atlas Admin API tool library for MongoDB MCP server: 27 tools for clusters, projects, DB users, access lists, alerts, metrics, performance advisor, logs and Atlas Streams; 47 JS files / 8,549 lines; 190 files, 875,553 B unpacked, sha1 2142ce95…, tarball sha256 3f67774d…, tarball 179,321 B; 21 versions since 2026-08-21T10:04:45Z, latest 3.6.0 2026-12-15T17:06:16Z; \"type\": \"module\"; main ./dist/index.js, exports \".\" only; no bin; no engines; no license field (Apache-2.0 LICENSE file); dependencies: @mongodb-js/mcp-atlas-api-client/mcp-core/mcp-metrics/mcp-tools-mongodb/mcp-types 3.6.0, mongodb-connection-string-url ^7.0.2, zod ^4.4.2; no peerDependencies; repo mongodb-js/mongodb-mcp-server, 1,178 stars, has_issues true, directory packages/tools-atlas; weekly 2026-12-24..30 = 486,155). **Zero listeners, pure tool library over the injected server.apiClient: listen(/createServer/http./WebSocket/eval(/new Function/dgram/fetch(/require(/process.env/fs./child_process all 0; net. and https. hits are doc strings in streams/build.js, mongodb:// hits are comments in connectCluster.js.** **Live (tmp/c422/proj: node_modules hard-link copied from the npm-installed tmp/c415 tree + npm install of the tarball, diff -r identical, node v22.24.0, ss 19 before and after; probe1_out.txt, probe2_out.txt, probe3_out.txt)**: import 6,475 ms, 59 exports, AtlasTools 27 (15 read, 7 create, 3 update, 1 delete, 1 connect), 156 argument names, descriptions all present (7,215 chars), verifyAllowed true only with apiClientId + apiClientSecret (27/27 registered on a mock MCP server, 16 readOnly-allowed, 4 destructive); connect-cluster temp user credentials stay inside the URI and are redacted from driver errors; redactSensitiveKeys masks secret-key values by name only (connectionString/uri strings pass through; Date/Map/Set become {}, circular input RangeError); redactSubmittedSecrets matches submitted string values in error messages (numeric secrets not collected); ensureCurrentIpInAccessList returns skipped/added/already-present/failed and never throws; create-access-list hides currentIpAddress when the client cannot look it up. **Notes**: observations only, not filed (monorepo already has our #1830): key-name-only redaction misses connection strings, Date/Map/Set/Buffer/circular corruption in redactSensitiveKeys, 409 only recognized as ApiClientError, full entry JSON in debug log, handleError reads response.status without optional chaining and mutates error.message, numeric secrets unredacted, inspectProcessor raw output, totalCount<=0 fallback, validation text mismatch. Evidence findings/mongodb-js-mcp-tools-atlas.transport.txt."
+  },
+  {
+   "server": "@mongodb-js/mcp-tools-assistant",
+   "ecosystem": "npm",
+   "weekly_downloads": 484344,
+   "tools": 2,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*3.6.0 (MongoDB knowledge-base assistant tools for the MongoDB MCP server: `search-knowledge` (POST content/search) + `list-knowledge-sources` (GET content/sources); 5 JS files / 151 lines; 22 files, 31,182 B unpacked, sha1 a6a0cbde…, tarball sha256 517dd4ec…, tarball 9,428 B; 22 versions since 2026-08-21T10:04:36Z, latest 3.6.0 2026-12-15T17:07:15Z; \"type\": \"module\"; main ./dist/index.js, exports \".\" only; no bin; no engines; no license field (Apache-2.0 LICENSE file); dependencies: @mongodb-js/mcp-core 3.6.0, @mongodb-js/mcp-fetch 3.6.0, yaml ^2.8.1, zod ^4.4.2; no peerDependencies; repo mongodb-js/mongodb-mcp-server, 1,178 stars, has_issues true, directory packages/tools-assistant; weekly 2026-12-24..30 = 484,344). **Zero listeners: listen(/createServer/http./net./WebSocket/eval(/new Function/dgram/child_process/process.env/import(/require(/fs./child_process all 0; only outbound path is getSharedProxyFetch() from @mongodb-js/mcp-fetch to the fixed public knowledge-base API with no credentials.** **Live (tmp/c423/proj: node_modules hard-link copied from the npm-installed tmp/c415 tree + npm install of the tarball, diff -r identical, node v22.24.0, ss 19 before and after; probe1_out.txt, probe2_out.txt, probe3_out.txt)**: import 2,248 ms, 6 exports, AssistantTools 2 (search-knowledge: query/limit/dataSources; list-knowledge-sources: no args), both read-only and registered 2/2 on a mock MCP server; local 127.0.0.1 mock: POST /api/v1/content/search body = validated args, GET /api/v1/content/sources, headers x-request-origin + user-agent only (no Authorization), results wrapped in <untrusted-user-data-uuid>; 404/500/429 -> isError statusText; malformed 200 -> raw SyntaxError/TypeError surfaced by handleError; redirects followed with headers. **Notes**: observations only, not filed (monorepo already has our #1830): assistantBaseUrl without trailing slash drops last segment, limit accepts 2.5, non-2xx drops error body, results:\"abc\" says Found 3 results, list assumes versions[], no fetch timeout, redirect carries headers, disabledTools ['*'] no-op. Evidence findings/mongodb-js-mcp-tools-assistant.transport.txt."
   },
   {
    "server": "@profullstack/hqdesign",
