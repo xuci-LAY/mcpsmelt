@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 172,
+ "audited_servers": 173,
  "by_ledger_verdict": {
-  "finding": 44,
+  "finding": 45,
   "by_design": 21,
   "clean": 98,
   "needs_credentials": 8,
@@ -36,6 +36,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "medium",
    "weekly_downloads": 463516
+  },
+  {
+   "server": "@modelcontextprotocol/conformance",
+   "ecosystem": "npm",
+   "version": "0.2.0",
+   "listen": "wildcard: client-mode mock servers use .listen(0) with no host in 10 of the 11 listen sites (dist/index.js L1671 x4, L1688 x4 http.createServer; L2710, L2744 express app.listen(0)); ss during client --scenario initialize shows *:37933, auth/metadata-default shows *:38793 and *:43071; ephemeral port; the only loopback listener is the OAuth callback server (listen(e, 127.0.0.1), L2725); no --host flag",
+   "auth": "none: mock MCP server and mock authorization server accept requests with no credential (initialize over a non-loopback address -> 200); scenario data is synthetic",
+   "host_origin_guard": "none on the mocks: Host and Origin are never read; POST /mcp initialize with foreign Host and Origin to a non-loopback address -> 200 serverInfo test-server 1.0.0 (the Host/Origin checks in the bundle are the server-side scenarios that test the target server, not the harness mock)",
+   "cors": "none: no Access-Control-* header on mock MCP responses (only Content-Type: application/json)",
+   "note": "finding (low): official MCP conformance framework (npm; MIT; 28 versions since 2025-11-11, 0.2.0 2026-12-17T14:49:32Z; 6 files, 1,037,476 B unpacked; shasum d442cd74…; tarball sha256 b7e1852a…; bin conformance -> dist/index.js bundled 983,791 B; deps express ^5.1.0, @modelcontextprotocol/sdk ^1.29.0, @octokit/rest, jose, undici; repo modelcontextprotocol/conformance public 165 stars, 148 forks, 247 open issues, has_issues true, no SECURITY.md; weekly downloads 445,819 (2026-12-23..29)). Client-mode mock servers bind all interfaces with listen(0) and no host; they answer initialize on a non-loopback address with any Host/Origin, no auth, no CORS header, whole time the client under test runs (default per-scenario timeout 30 s; hung clients keep it alive). Synthetic data only -> low. Evidence tmp/c382/probe_bind_out.json, probe_lan_out.json, probe_auth_out.json. Report: issue drafted (tmp/c382_issue_body.md); GitHub create-issue API returned 403 Blocked on 2026-12-31 (also for a minimal probe) -> not yet filed, retry later. Observations: callback /callback handler does not check state itself (test asserts it afterwards); no telemetry.",
+   "evidence": "findings/conformance.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 445819
   },
   {
    "server": "@hostinger/mcp",

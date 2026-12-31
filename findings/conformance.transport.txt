@@ -1,0 +1,35 @@
+@modelcontextprotocol/conformance 0.2.0 (npm @modelcontextprotocol/conformance; bin conformance -> dist/index.js) -- transport probe, 2026-12-31, node v24.24.0
+Package: 6 files, 1,037,476 B unpacked; shasum d442cd748b1bd8a16a4d1871300359e5b015a475; tarball sha256 b7e1852a896cf6ce56eda0e0c539f1f090b3044dfbe6dedfe0ddae0c5efa81ef; dist/index.js 983,791 B, 2817 lines
+  latest 0.2.0 2026-12-17T14:49:32.703Z; 28 versions since 2025-11-11T13:52:03Z; MIT; type module; author Anthropic PBC
+  deps: @modelcontextprotocol/sdk ^1.29.0, @octokit/rest ^22.0.0, ajv ^8.20.0, ajv-formats ^3.0.1, commander ^14.0.2, eventsource-parser ^3.0.8, express ^5.1.0, jose ^6.1.2, undici ^7.25.0, yaml ^2.8.2, zod ^4.3.6
+  repository: modelcontextprotocol/conformance (public, not archived, 165 stars, 148 forks, 247 open issues, pushed 2026-12-29T09:39:21Z, has_issues true, SECURITY.md 404)
+  weekly downloads (api.npmjs.org 2026-12-23..29): 445819 (85135/77248/63459/51138/49906/57817/61116)
+Static (grep on dist/index.js):
+  .listen( sites: 11 total
+    L1671 x4  listen(0, () => { ... serverUrl: http://localhost:${port} })   http.createServer mock servers (client scenarios)
+    L1688 x4  listen(0, ...)                                                  http.createServer mock servers (client scenarios)
+    L2710     this.app.listen(0)                                              express mock app (elicitation-defaults / request-state)
+    L2744     n.listen(0)                                                     express mock apps incl. auth-scenario mock authorization server
+    L2725     t.listen(e, "127.0.0.1", ...)                                  OAuth callback server (loopback, OK)
+  Access-Control: 0 hits; literal 0.0.0.0: 0 hits; sentry/posthog/mixpanel: 0 hits
+  mock handlers do not read Host or Origin
+Dynamic (tmp/c382/proj/package, npm i --omit=dev --ignore-scripts, HOME tmp/c382/home):
+  node dist/index.js --help -> rc 0; commands: client, server, authorization, tier-check, new-sep, sdk, traceability, list, help
+  client --help -> no --host / binding option; --command appended with mock URL: "Executing client: <command> http://localhost:<port>"
+  list -> server scenarios (~60), client scenarios (~45), authorization server scenarios (3); incl. dns-rebinding-protection, http-header-validation
+  client --command ./dummy_client.sh --scenario initialize --timeout 20000 (dummy sleeps 8 s; tmp/c382/probe_bind.py -> probe_bind_out.json):
+    new listener during run: *:37933 users:(("MainThread",pid=1578,fd=21)); ss 19 before/after
+  client --command ./dummy_client.sh --scenario auth/metadata-default (probe_auth.py -> probe_auth_out.json):
+    new listeners: *:38793, *:43071 (same pid 1644); ss 19 after exit
+  LAN request (probe_lan.py -> probe_lan_out.json), host non-loopback address, port 45807:
+    POST /mcp initialize, headers Host: evil.example:45807, Origin: https://evil.example, Accept: application/json, text/event-stream
+    -> 200, body {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-11-25","serverInfo":{"name":"test-server","version":"1.0.0"},"capabilities":{}}}
+    -> response headers: Content-Type: application/json (no Access-Control-*, no WWW-Authenticate)
+    GET / -> 400
+  ss -ltnpH: 19 before and 19 after every run
+Upstream report:
+  Issue body drafted: tmp/c382_issue_body.md, request tmp/c382_issue_req.json
+  POST https://api.github.com/repos/modelcontextprotocol/conformance/issues -> 403 {"message":"Blocked"} on 2026-12-31 (3 attempts, incl. minimal title/body probe; own repo xuci-LAY/mcpsmelt issue create returned 201 and the probe issue was deleted again)
+  Not filed yet; retry later.
+
+Verdict: finding (low). transport_surface.py entry added.
