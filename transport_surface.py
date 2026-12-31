@@ -1542,6 +1542,13 @@ R = [
          cors="none",
          note="GET /api/mcp with valid key -> 405 -32000; trailing slash and query ok; missing Accept -> 406; lowercase bearer -> 401; 3.x imports typescript undeclared (upstream #17283, 4.x only fix)",
          evidence="findings/payloadcms-plugin-mcp.transport.txt"),
+    dict(server="@mongodb-js/mcp-http-runners", ecosystem="npm", version="3.6.0",
+         listen="inside the library, only behind the guard: start() calls checkHttpHost() then this.app.listen(port, host); nothing binds on import; abstract MCPHttpServer with no default port or host",
+         auth="none in the package - auth is the host's job via registerMiddlewares() (empty hook); optional http.headers exact-match gate in MCPHttpServer.setupRoutes (403 before routing)",
+         host_origin_guard="bind-time only: checkHttpHost() allows just 127.0.0.1, localhost, ::1; 0.0.0.0, ::, LAN IP, hostname or \"\" throw unless dangerousHostBinding: true (then logs a warning); no Host/Origin header check",
+         cors="none",
+         note="live: four non-loopback hosts and MonitoringServer 0.0.0.0 throw; loopback GET 200 no ACAO, OPTIONS foreign Origin default Allow no ACAO; headers gate 403, bodyLimit 413, forged Host/Origin reaches handler 400 -32600; GET /mcp no session 400 -32001; text/plain 415",
+         evidence="findings/mongodb-js-mcp-http-runners.transport.txt"),
 ]
 
 

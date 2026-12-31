@@ -1,0 +1,25 @@
+@mongodb-js/mcp-http-runners 3.6.0 (npm; Express 5 HTTP transport runners for MongoDB MCP servers: ExpressBasedHttpServer, MCPHttpServer, MonitoringServer, StreamableHttpRunner) -- transport surface: no bind on import; start() refuses non-loopback hosts (0.0.0.0, ::, LAN IP, hostname, "") unless dangerousHostBinding; optional exact-match http.headers gate 403; body limit 413; no CORS headers; auth left to host middleware; clean (probed)
+Package: 30 files, 104,119 B unpacked; tarball 27,487 B; shasum 4d2d0f728b8dad329d73db69b47ebb61ebf9b449; tarball sha256 4b420a05eb08d855a444e03750e9fff3c69dd00c5da8bcde2222c89a01fb05d9
+  dist-tags latest 3.6.0, prerelease 3.0.0-prerelease.6, pre 3.1.1-pre.1; 22 versions since 2026-08-21T10:04:24.475Z; 3.6.0 2026-12-15T17:04:46.709Z, 3.5.0 2026-12-09T19:42:31.550Z
+  Apache-2.0; "type": "module"; main ./dist/index.js; exports only "."; no bin; no engines; no peerDependencies
+  dependencies: @mongodb-js/mcp-core 3.6.0, @modelcontextprotocol/node ^2.1.1, @modelcontextprotocol/server ^2.4.0, express ^5.3.0
+  repository https://github.com/mongodb-js/mongodb-mcp-server.git (directory packages/http-runners)
+  weekly downloads (api.npmjs.org 2026-12-24..30): 482275 (75306/66151/47760/45961/87765/79738/79594); 2026-12-31: 0 (UTC day not closed)
+  repo mongodb-js/mongodb-mcp-server (public, not archived, 1178 stars, 52 open issues, has_issues true, Apache-2.0, pushed 2026-12-31T09:04:49Z, default branch main)
+  HttpServerOptions in @mongodb-js/mcp-types 3.6.0: host: string; port: number; bodyLimit?: number; headers?: Record<string, string>; responseType?: "sse"|"json"; dangerousHostBinding?: boolean
+Static: dist 7 JS modules, 887 lines (expressBasedHttpServer 102, mcpHttpServer 188, legacyMcpHttpHandler 461, monitoringServer 71, streamableHttpRunner 34, utils 20, index 11)
+  listen( 1 (this.app.listen(port, host, cb) in expressBasedHttpServer.js:54); Access-Control 0; cors 0; Origin 0; Authorization 0; Bearer 0; 0.0.0.0 1 (comment); createServer 10 (abstract createServerForRequest hook + callback names); Host 12 (checkHttpHost / log ids); trust proxy 1
+  checkHttpHost: safeHosts = {127.0.0.1, localhost, ::1}; non-loopback throws unless dangerousHostBinding === true, then logger.warning(streamableHttpTransportHttpHostWarning)
+  MCPHttpServer.setupRoutes: express.json({limit: bodyLimit ?? 1 MiB}); optional http.headers exact-match middleware -> 403; registerMiddlewares() hook (auth is the host's job); POST /mcp -> legacy or modern handler, GET/DELETE /mcp -> legacy handler
+  MonitoringServer: /health only with feature health-check (Cache-Control: no-store); /metrics only with feature metrics/process-metrics and metrics.getMetrics
+Live (tmp/c409/proj: local tarball, --omit=dev --ignore-scripts, 191 packages, 178 top-level, node_modules 381 MB; node v22.24.0; ss 19 before and after)
+  probe.mjs: host 0.0.0.0 -> throws Refusing to bind ... pass --dangerousHostBinding or set the MDB_MCP_DANGEROUS_HOST_BINDING environment variable; host "" -> throws (<all interfaces>); host :: -> throws; host 192.168.1.5 -> throws
+  probe.mjs #5 127.0.0.1:0 -> GET /ping 200 {"ok":true} no ACAO/ACAC/ACAM; OPTIONS with Origin https://evil.example -> 200 Allow GET, HEAD, no ACAO; GET with Host evil.example + Origin evil -> 200; after stop -> ECONNREFUSED
+  probe.mjs #7 host 0.0.0.0 + dangerousHostBinding true -> starts, warning logged, stopped
+  probe.mjs #8 MonitoringServer health-check: GET /health 200 {"status":"ok","version":"3.6.0",...} cache-control no-store; forged Host/Origin 200 no ACAO; GET /metrics 404; POST /health 404
+  probe.mjs #9 metrics feature: GET /metrics 200 text/plain "probe_metric 1"; #10 MonitoringServer 0.0.0.0 -> throws; #11 StreamableHttpRunner calls mcp.start,mon.start,mcp.stop,mon.stop
+  probe2.mjs #A MCPHttpServer headers {x-api-key: probe-secret} bodyLimit 2048: POST /mcp no header -> 403 Invalid value for header "x-api-key"; wrong -> 403; OPTIONS evil Origin no key -> 403 no ACAO; right header + 3000 B -> 413 HTML PayloadTooLargeError (limit 2048 received 3000); right header + forged Host/Origin + {} -> 400 -32600, no ACAO
+  probe2.mjs #B no gate: POST /mcp forged Host/Origin -> 400 -32600; GET /mcp no session -> 400 -32001 session id is required; POST text/plain -> 415 -32000; GET /nonexistent -> 404 HTML
+Observations (not findings): base ExpressBasedHttpServer has only the bind guard (headers gate and bodyLimit are wired in MCPHttpServer.setupRoutes); 413 and 404 are Express HTML pages; trust proxy enabled unconditionally; no Host/Origin validation and no CORS in the library by design; auth is the subclass/host's job
+Not exercised: real MCPHttpServer subclass with a real server and session lifecycle over /mcp, TLS, HTTP/2, responseType (declared in mcp-types, unused here), process-metrics feature, full mongodb-mcp-server boot
+Verdict: clean (probed); no issue filed

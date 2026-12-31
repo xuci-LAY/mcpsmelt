@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1134,
-  "servers": 1133,
+  "total_rows": 1135,
+  "servers": 1134,
   "counts": {
-   "clean": 643,
+   "clean": 644,
    "findings": 67,
    "findings_medium": 29,
    "findings_low": 38,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 96897928,
-  "weekly_downloads_median": 2780.5,
+  "weekly_downloads_sum_of_listed_rows": 97380203,
+  "weekly_downloads_median": 2784,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11339,6 +11339,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*3.97.0 (Payload CMS plugin: mcpPlugin adds the payload-mcp-api-keys collection and mounts POST /api/mcp + GET /api/mcp on the host Payload app's router; no socket of its own; 236 files, 902,594 B unpacked, shasum 465cd691…, tarball sha256 26fab028…, tarball 182,743 B; 608 versions since 2025-10-23T14:49:14Z, latest 3.97.0 2026-12-16T18:31:12Z; MIT; \"type\": \"module\"; main dist/index.js; no bin; deps @modelcontextprotocol/sdk 1.32.0, mcp-handler ^1.0.7, json-schema-to-zod 2.6.1, zod ^3.25.50; peer payload 3.97.0; repo payloadcms/payload, 46,426 stars, has_issues true, main rewritten as 4.0.0-beta.15; weekly 2026-12-23..29 = 207,589, 12-30 = 33,822). **Mounted handler, mandatory bearer key.** src 47 files, dist 47 modules 4,778 lines: zero hits for listen(, createServer, 0.0.0.0, cors, Access-Control, Origin, Host. Every /api/mcp request first goes through resolveAccessSettings: Authorization startsWith('Bearer ') -> HMAC-SHA256(payload.secret, key) -> lookup apiKeyIndex in payload-mcp-api-keys; missing or unknown -> UnauthorizedError (401). Only then mcp-handler runs (basePath routes.api or /api, disableSse true, maxDuration 60). **Live (tmp/c408/proj: local tarball + payload@3.97.0, --omit=dev --ignore-scripts, 178 entries, node_modules 158 MB; in-process handler with fabricated req and stub payload.find; ss 19 before and after; probe_out.txt 11 cases)**: no Authorization -> 401; wrong bearer -> 401; lowercase 'bearer <key>' -> 401 (prefix is case-sensitive); valid bearer + Host evil.example + Origin https://evil.example -> 200 text/event-stream initialize (protocolVersion 2025-06-18, serverInfo mcp-typescript server on vercel 0.1.0), no ACAO; GET with valid key -> 405 -32000 Method not allowed; GET without auth -> 401; trailing slash and query string -> 200; missing Accept -> 406; OPTIONS with foreign Origin -> 401, no CORS headers. **Observations (not findings)**: Bearer prefix case-sensitive; GET always 405; plugin does not check Host/Origin itself (bearer is the gate, no CORS headers so no browser preflight passes); overrideAuth hands the gate to host code; default serverInfo from mcp-handler; on 3.x the plugin imports typescript at runtime without declaring it, so import(plugin) fails with ERR_MODULE_NOT_FOUND under --omit=dev (probe_import_nots.txt) - already upstream payloadcms/payload#17283, closed not_planned for 3.x (fixed on 4.x only), so no new issue. Not exercised: full Payload boot, real API-key doc, real tool calls, experimental tools. No issue filed. Evidence findings/payloadcms-plugin-mcp.transport.txt."
+  },
+  {
+   "server": "@mongodb-js/mcp-http-runners",
+   "ecosystem": "npm",
+   "weekly_downloads": 482275,
+   "tools": 0,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*3.6.0 (MongoDB MCP server Express 5 HTTP transport runners: ExpressBasedHttpServer, MCPHttpServer, MonitoringServer, StreamableHttpRunner; 30 files, 104,119 B unpacked, shasum 4d2d0f72…, tarball sha256 4b420a05…, tarball 27,487 B; 22 versions since 2026-08-21T10:04:24Z, latest 3.6.0 2026-12-15T17:04:46Z; Apache-2.0; \"type\": \"module\"; main ./dist/index.js; no bin; deps @mongodb-js/mcp-core 3.6.0, @modelcontextprotocol/node ^2.1.1, @modelcontextprotocol/server ^2.4.0, express ^5.3.0; repo mongodb-js/mongodb-mcp-server, 1,178 stars, has_issues true, directory packages/http-runners; weekly 2026-12-24..30 = 482,275, 12-31 = 0 (day not closed)). **Framework library, loopback-only bind guard, no CORS.** dist 7 modules 887 lines: listen( 1 (behind checkHttpHost), Access-Control 0, cors 0, Origin 0, Authorization 0, Bearer 0, 0.0.0.0 1 (comment); start() refuses any host outside {127.0.0.1, localhost, ::1} unless dangerousHostBinding: true (then logs a warning). **Live (tmp/c409/proj: local tarball, --omit=dev --ignore-scripts, 191 packages, node_modules 381 MB; listeners on 127.0.0.1:0 and one opt-in 0.0.0.0:0, all closed; ss 19 before and after; probe_out.txt 20 lines, probe2_out.txt 11 lines)**: hosts 0.0.0.0, \"\", ::, 192.168.1.5 all throw; MonitoringServer 0.0.0.0 throws; loopback GET -> 200 with no ACAO, OPTIONS foreign Origin -> default Allow, no ACAO; forged Host/Origin -> 200 (no Host/Origin check by design); MCPHttpServer with http.headers {x-api-key}: missing or wrong -> 403 before routing, OPTIONS -> 403, right header + 3000 B body over limit 2048 -> 413, right header + {} -> 400 -32600; no gate: POST /mcp -> 400 -32600, GET /mcp no session -> 400 -32001, text/plain -> 415, unknown path -> 404; MonitoringServer /health 200 (cache-control no-store) only with feature health-check, /metrics only with feature metrics; StreamableHttpRunner delegates start/close. **Observations (not findings)**: headers gate and bodyLimit live in MCPHttpServer, not in the base class; 413/404 are Express HTML pages; trust proxy enabled; no Host/Origin validation in the library (host's job). Not exercised: real MCPHttpServer subclass and session lifecycle over /mcp, TLS, responseType, process-metrics, full server boot. No issue filed. Evidence findings/mongodb-js-mcp-http-runners.transport.txt."
   },
   {
    "server": "@profullstack/hqdesign",

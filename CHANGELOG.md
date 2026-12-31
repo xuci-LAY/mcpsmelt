@@ -4,6 +4,10 @@ Only changes that touch published numbers or what `mcpsmelt-mcp` returns are lis
 row says what changed and why the totals did not move when they did not. Data is regenerated
 by the scripts next to it; nothing here is hand-edited.
 
+## Unreleased — 2027-01-01
+- New note: [NOTES/mongodb-js-mcp-http-runners-loopback-bind-guard-optional-header-gate-no-cors-clean.md](NOTES/mongodb-js-mcp-http-runners-loopback-bind-guard-optional-header-gate-no-cors-clean.md) (with [中文](NOTES/mongodb-js-mcp-http-runners-loopback-bind-guard-optional-header-gate-no-cors-clean.zh-CN.md)), evidence `findings/mongodb-js-mcp-http-runners.transport.txt`.
+- Ledger: new row `@mongodb-js/mcp-http-runners` (482,275/week, 0 tools, clean (probed)) — servers 1133 -> 1134, rows 1134 -> 1135, clean 643 -> 644; transport surface 199 -> 200 (clean 123 -> 124).
+
 ## Unreleased — 2026-12-31
 - New note: [NOTES/payloadcms-plugin-mcp-payload-endpoint-bearer-api-key-gate-no-listeners-clean.md](NOTES/payloadcms-plugin-mcp-payload-endpoint-bearer-api-key-gate-no-listeners-clean.md) (with [中文](NOTES/payloadcms-plugin-mcp-payload-endpoint-bearer-api-key-gate-no-listeners-clean.zh-CN.md)), evidence `findings/payloadcms-plugin-mcp.transport.txt`.
 - `@payloadcms/plugin-mcp` 3.97.0 added to the ledger as clean (probed) (+1 transport surface record, +1 ledger row; totals regenerated).
