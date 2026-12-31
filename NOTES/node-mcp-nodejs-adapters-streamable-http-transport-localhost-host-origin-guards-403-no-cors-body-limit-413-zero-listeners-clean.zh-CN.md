@@ -2,7 +2,7 @@
 
 **结论。** `@modelcontextprotocol/node` 2.1.3（npm；Apache-2.0；仓库 `modelcontextprotocol/typescript-sdk`，官方 TypeScript SDK 单仓；2026-04-01T14:46:27Z 起 13 个版本，2.1.3 发布于 2026-12-17T18:54:51Z；11 个文件，解包 168,972 B；tarball 39,009 B，shasum `933b4466405aef8ae33c69c3fae004faec9bb235`，sha256 `3b28cd820d2aa5253fe142c6491eceb26ac79419782b89a5e2abac459788079f`；依赖 `hono ^4.11.4`、`@hono/node-server ^1.19.9` 或 `^2.1.3`；peer `@modelcontextprotocol/server ^2.6.0`；周下载 2026-12-23..29 = 8,659,617）。这是中间件库：包在 `WebStandardStreamableHTTPServerTransport` 外的 Node `IncomingMessage` / `ServerResponse` 适配层，外加两个给手搭 `node:http` 服务器用的 `Host` / `Origin` 守卫工厂。它自身从不打开 socket；README 里的配方显式绑 `127.0.0.1` 并把两个守卫放在前面。判定：**clean (probed)**，未提 issue。
 
-**我们做了什么（2026-12-31，VM linux x86_64，node v22.24.0，npm 12.2.3，隔离 HOME，取消代理；包解到 `tmp/c398/src/package/`；探针工程 `tmp/c398/proj/` 从本地 tarball 安装，另装 `@modelcontextprotocol/server` 2.6.0 与 zod 4.6.7，26 MB；三个探针脚本 `probe.mjs`、`probe2.mjs`、`probe3.mjs`，stderr 各 0 字节；监听都绑 `127.0.0.1:0` 并已关闭，`ss -ltnpH` 前后都是 19）。**
+**我们做了什么（2026-12-31，VM linux x86_64，node v22.24.0，npm 10.9.9，隔离 HOME，取消代理；包解到 `tmp/c398/src/package/`；探针工程 `tmp/c398/proj/` 从本地 tarball 安装，另装 `@modelcontextprotocol/server` 2.6.0 与 zod 4.6.7，26 MB；三个探针脚本 `probe.mjs`、`probe2.mjs`、`probe3.mjs`，stderr 各 0 字节；监听都绑 `127.0.0.1:0` 并已关闭，`ss -ltnpH` 前后都是 19）。**
 
 | # | 动作 | 结果 |
 |---|---|---|
