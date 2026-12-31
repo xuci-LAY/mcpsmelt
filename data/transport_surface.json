@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 183,
+ "audited_servers": 184,
  "by_ledger_verdict": {
   "finding": 46,
   "by_design": 21,
-  "clean": 107,
+  "clean": 108,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -951,6 +951,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 13624236
+  },
+  {
+   "server": "@ai-sdk/mcp",
+   "ecosystem": "npm",
+   "version": "2.0.122",
+   "listen": "none: client-only library (Vercel AI SDK MCP client); src/ and dist/ have zero createServer / .listen( / node:http / node:net; the http, sse and stdio transports are outbound only; live probe ss 19 -> 20 only for the python mock server, 20 during client runs, 19 after stop",
+   "auth": "client side: no credentials sent by default (no Authorization, Cookie or Origin on requests); OAuth client provider optional (authProvider, PKCE via pkce-challenge, redirect:'error' on credential POSTs); 401 without authProvider throws MCPClientError without any /.well-known discovery request",
+   "host_origin_guard": "n/a client: no listening endpoint; HTTP transport requests carry no Origin header and the client does not validate any Origin/Host response header; OAuth hardening: isOAuthLoopbackHost (localhost, *.localhost, 127.0.0.1, [::1], ::1) allowed only for a locally configured OAuth server via assertSafeOAuthEndpoint allowLoopback, otherwise validateDownloadUrl; issuer and same-origin checks on authorization response, authorization server metadata, discovery URL and protected-resource metadata URL",
+   "cors": "n/a client: no listener, no CORS headers served; requests are plain Node fetch (runtime adds sec-fetch-mode: cors)",
+   "note": "clean (probed): Vercel AI SDK MCP client createMCPClient (http/sse/stdio/WebMCP/mock transports); 41 files, 1,049,570 B unpacked; shasum 6447522c…; tarball sha256 49f17767…; 407 versions since 2025-10-24T16:57:19Z, 2.0.122 2026-12-23T19:43:54Z; Apache-2.0; deps cross-spawn, pkce-challenge, @ai-sdk/provider, @ai-sdk/provider-utils; peer zod; repo vercel/ai 28,824 stars, has_issues true, .github/SECURITY.md present (Vercel HackerOne). Live vs mock MCP server: server/discover probe (mcp-method header, 2026-07-28, _meta envelope) -> -32601 -> initialize 2025-11-25 -> GET SSE -> notifications/initialized -> tools/list -> tools/call echo 200; headers sent: accept, content-type application/json, mcp-protocol-version, user-agent ai-sdk/2.0.122 node.js/22, sec-fetch-mode cors; no Origin / Cookie / Authorization. Redirect: default redirect:'error' refused a 302 (TypeError fetch failed, single request); redirect:'follow' opt-in followed it. 401 without authProvider: error only, no discovery requests. Webhook signature verify (mcp-event-signature.ts): Standard Webhooks v1, HMAC-SHA256 via crypto.subtle.verify, 300 s timestamp window, multiple v1 signatures, whsec_ secret 24-64 bytes. Observations: protocolVersionDiscovery default true; redirect:'follow' opt-in follows; README points to ai-sdk.dev. Not exercised: sse, stdio, WebMCP, OAuth with authProvider end to end, experimental_events webhooks, MCP Apps resource reading, mock transport.",
+   "evidence": "findings/ai-sdk-mcp.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 9274961
   },
   {
    "server": "mcp-handler",

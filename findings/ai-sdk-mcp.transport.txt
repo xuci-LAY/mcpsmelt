@@ -1,0 +1,42 @@
+@ai-sdk/mcp 2.0.122 (npm; Vercel AI SDK MCP client: createMCPClient, http / sse / stdio / WebMCP / mock transports) -- transport probe, 2026-12-31, node v22.24.0
+Package: 41 files, 1,049,570 B unpacked; tarball 223,502 B; shasum 6447522c6723e02a98d773a912470af094689eef; tarball sha256 49f177678257beca0da04520bb91b57a9f4ea877021fd0bf85e6215053cef09a
+  latest 2.0.122 2026-12-23T19:43:54.509Z; 407 versions since 2025-10-24T16:57:19.176Z; Apache-2.0
+  dependencies cross-spawn ^7.1.1, pkce-challenge ^5.0.1, @ai-sdk/provider 4.0.43, @ai-sdk/provider-utils 5.0.99; peerDependencies zod ^3.25.76 || ^4.1.8
+  exports "." (dist/index.js), "./mcp-stdio" (dist/mcp-stdio/index.js); no bin; no README in registry (tarball README.md 1,218 B); CHANGELOG.md 54,288 B
+  repository vercel/ai directory packages/mcp (public, not archived, 28,824 stars, 6,144 forks, 2,129 open issues, pushed 2026-12-30T06:27:02Z, has_issues true)
+  SECURITY.md: .github/SECURITY.md 200 (457 B: Vercel HackerOne https://hackerone.com/vercel or responsible.disclosure@vercel.com); root 404; packages/mcp/SECURITY.md 404
+  weekly downloads (api.npmjs.org 2026-12-23..29): 9274961 (1985676/1516535/1068251/848860/928709/1377791/1549139); 2026-12-30: 0 (not yet reported)
+  src: 29 .ts files, 9,309 lines; dist/index.js 4,102 lines, dist/mcp-stdio/index.js 520 lines
+Static (listeners):
+  src and dist: createServer 0; .listen( 0; node:http 0; node:net 0; from 'http' 0; require('http') 0; 0.0.0.0 0
+Static (transports):
+  src/tool/mcp-http-transport.ts 762 lines (Streamable HTTP); mcp-sse-transport.ts 376; mcp-stdio/mcp-stdio-transport.ts + create-child-process.ts + get-environment.ts (spawns child process via cross-spawn); webmcp-transport.ts 326 (browser navigator.modelContext); mock-mcp-transport.ts 375; mcp-client.ts 2,652; oauth.ts 1,768
+Static (HTTP / OAuth):
+  dist/index.d.ts MCPTransportConfig: type 'sse' | 'http'; url; headers; authProvider; redirect?: 'follow' | 'error' ("'error': Reject any redirect response with an error. @default 'error'"); initialSessionId; initialProtocolVersion; onSessionIdChange; onSessionExpired
+  dist/index.d.ts MCPClientConfig: transport; protocolVersionDiscovery (default true, probes server/discover before legacy initialize); initializationOptions; onUncaughtError; maxRetries (default 0); initialInitializeResult; clientName (default ai-sdk-mcp-client); version (default 1.0.0); capabilities
+  oauth.ts L162-175 isOAuthLoopbackHost(): localhost, *.localhost, 127.0.0.1, [::1], ::1 (trailing dots stripped)
+  oauth.ts L183-189 assertSafeOAuthEndpoint(endpointUrl, { allowLoopback = false }): loopback http/https allowed only when allowLoopback; otherwise validateDownloadUrl(endpointUrl.href); comment L183-188: "Credential POSTs use fetchWithValidatedEndpoint, which enforces redirect: 'error' so the authorization code, PKCE verifier, and client secret are never replayed to a redirect target."
+  oauth.ts L223 "OAuth authorization response issuer ... does not match expected issuer"; L359 "OAuth protected resource metadata URL ... must have the same origin as the MCP server URL"; L714 "OAuth authorization server metadata issuer ... does not match expected issuer"; L740 "OAuth discovery URL changed authorization-server origin"; L848 authorization URL sets redirect_uri, code_challenge (pkce-challenge), state
+Static (webhook signature, mcp-event-signature.ts, 79 lines):
+  createMCPEventSecret(): whsec_ + base64 of 32 random bytes; decodeMCPEventSecret(): whsec_ prefix, base64 charset, 24-64 bytes
+  verifyMCPEventSignature({headers, body, secret}): requires webhook-id, webhook-timestamp (digits, abs(now - ts) <= 300), webhook-signature; HMAC-SHA256 via crypto.subtle.verify over `${id}.${timestamp}.` + body bytes; loops over space-separated signatures, accepts any valid v1,<base64>; malformed skipped
+Dynamic setup: tmp/c393/proj (package.json @ai-sdk/mcp 2.0.122 + zod ^4.1.8; npm install --omit=dev --ignore-scripts, 15 packages, 14 MB, HOME=tmp/c393/home); python mock MCP server mock.py on 127.0.0.1:8501 (logs to reqlog.jsonl: POST server/discover -> -32601 for unknown methods, initialize echoes protocolVersion 2025-06-18, tools/list [echo], tools/call echo; /redir -> 302 to /mcp; /401 -> 401 with WWW-Authenticate Bearer resource_metadata)
+Dynamic 1 -- client vs mock (tmp/c393/proj/probe_out.txt, reqlog.jsonl):
+  ss baseline 19; after mock start 20; during and after client run 20; after mock stop 19 (library opens no socket)
+  node probe.mjs http://127.0.0.1:8501/mcp: serverInfo {"name":"mock","version":"1.0"}; tools ['echo']; callTool echo {t:hello} -> echo:hello; closed
+  request sequence: POST /mcp server/discover (mcp-method: server/discover, mcp-protocol-version: 2026-07-28, _meta envelope), POST /mcp initialize (mcp-protocol-version: 2025-11-25, clientInfo ai-sdk-mcp-client 1.0.0), GET /mcp accept text/event-stream, POST notifications/initialized, GET /mcp, POST tools/list, POST tools/call
+  headers sent: accept application/json, text/event-stream; content-type application/json; mcp-protocol-version; user-agent ai-sdk/2.0.122 node.js/22; accept-language *; sec-fetch-mode cors; accept-encoding gzip, deflate; no Origin; no Cookie; no Authorization
+Dynamic 2 -- redirect:
+  default URL /redir: ERR TypeError fetch failed; only the first POST /redir logged (redirect refused)
+  redirect:'follow': follows the 302 (POST -> GET /mcp, mock 405) -> MCPClientError MCP HTTP Transport Error: POSTing to endpoint (HTTP 405)
+Dynamic 3 -- 401 without authProvider:
+  POST /401 -> MCPClientError MCP HTTP Transport Error: POSTing to endpoint (HTTP 401): {"error": "unauthorized"}; no /.well-known/* requests in reqlog.jsonl (OAuth only with authProvider)
+Observations (not findings):
+  protocolVersionDiscovery default true: first POST is server/discover with 2026-07-28 envelope, legacy initialize follows on -32601
+  redirect:'follow' is an explicit opt-in and does follow 302s
+  sec-fetch-mode: cors is sent on Node fetch requests (runtime fetch)
+  webhook signature verify uses crypto.subtle.verify, 300 s timestamp window, multiple v1 signatures for rotation
+  README minimal, points to ai-sdk.dev; .github/SECURITY.md routes reports to Vercel HackerOne / responsible.disclosure@vercel.com
+Not exercised: sse transport, stdio transport (child process spawn), WebMCP transport (browser navigator.modelContext), OAuth flow with authProvider end to end, experimental_events webhook subscription lifecycle, MCP Apps resource reading / fingerprint drift, mock transport, createMCPTools with an AI SDK model
+
+Verdict: clean (probed). transport_surface.py entry added. No issue filed.

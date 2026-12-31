@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1118,
-  "servers": 1117,
+  "total_rows": 1119,
+  "servers": 1118,
   "counts": {
-   "clean": 627,
+   "clean": 628,
    "findings": 67,
    "findings_medium": 29,
    "findings_low": 38,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 62034595,
-  "weekly_downloads_median": 2713.5,
+  "weekly_downloads_sum_of_listed_rows": 71309556,
+  "weekly_downloads_median": 2722,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11179,6 +11179,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*2.4.0 (NestJS MCP strategy: McpStrategy + StreamableHttpTransport self-mounts POST/GET/DELETE at /mcp on the Nest HTTP adapter, StdioTransport for stdio; 278 files, 1,194,499 B unpacked, shasum 012166b4…, tarball sha256 aa0569ab…; 171 versions since 2025-01-26T18:32:51Z, 2.4.0 2026-12-22T22:51:44Z; MIT; dep path-to-regexp; peers @nestjs/core/@nestjs/common/@nestjs/microservices/@modelcontextprotocol/core/@modelcontextprotocol/node/@modelcontextprotocol/server/zod/rxjs/reflect-metadata, optional express and @nestjs/platform-fastify; repo rekog-labs/MCP-Nest public 738 stars, has_issues true, no SECURITY.md; weekly 309,062) **No listener of its own; framework library.** streamable-http.transport.ts: security {allowedOrigins, allowedHosts} is off by default (JSDoc 'Off by default… omit it and it is skipped'; docs/protocol-revisions.md and docs/SPEC-2026-07-28-SUPPORT.md say 'Off unless configured') and when set rejectedByHeaderValidation() uses the SDK validateOriginHeader/validateHostHeader and answers 403 JSON-RPC -32000 on POST/GET/DELETE before reading the body. Self-mounted route is outside the Nest pipeline (no guards/interceptors); a @Controller() extending StreamableHttpController owns the route and disables self-mount. Defaults: endpoint /mcp, stateless JSON, protocol dual, stepUpAuthorization false. **Live (TypeScript Nest app in tmp/c392/proj, node v22.24.0, @nestjs/core 11.2.16, app.listen 127.0.0.1; tmp/c392/proj/probe_out.txt)**: ss 19 -> 20, listen 127.0.0.1:8401 only; log 'MCP streamable-http transport mounted at /mcp (stateless)'; initialize 2025-06-18 200 JSON serverInfo probe-mcp-nest 1.0.0, no session id; tools/list 1 tool with _meta.securitySchemes [{type:noauth}]; tools/call 200 Hello, probe!; default: Origin evil 200, Host evil 200; text/plain and form bodies 415 Unsupported Media Type (SDK); GET/DELETE 405 in stateless mode; OPTIONS 404 from Nest (no CORS headers); invalid and empty body 400 -32700; unknown method -32601; unknown tool -32602; 2026-07-28 header with legacy initialize body 400 -32020; protocolVersion 2025-03-26 echoed 200. **security localhost**: Origin evil 403 Invalid Origin, Origin null 403, Origin http://evil.localhost 403, Origin localhost:3000 / 127.0.0.1:9999 / [::1]:3000 / https://localhost 200, no Origin 200; Host evil 403 Invalid Host, Host localhost:8402 200; tools/call Origin evil 403; text/plain + Origin evil 403. **custom allowlist**: Host 127.0.0.1:8403 403, Host mcp.example.com + Origin https://app.example.com 200, ports ignored, sub.mcp.example.com 403, MCP.EXAMPLE.COM 200. **0.0.0.0 bind without security**: listen 0.0.0.0:8405, no warning from the library, tools/call with Host evil + Origin evil 200. **statefulMode**: UUID mcp-session-id over SSE, bogus sid 404 -32001, missing sid 400, DELETE with sid 200 then 404. **modern era**: header 2026-07-28 without _meta envelope 400 -32602. Observations: root README never mentions security/allowedOrigins/allowedHosts/DNS rebinding (only docs/ and .d.ts); self-mount bypasses guards (documented); no bind-address warning (no listener); allowlist is hostname-only so any port and scheme pass; stateful session id is not an auth boundary. Not exercised: Fastify adapter, StdioTransport, @rekog/mcp-nest-auth, ToolScopes/ToolRoles, stepUpAuthorization, multiple servers, dynamic capabilities, resources/prompts, guarded controller live, 2026-07-28 end to end. No issue filed (clean)."
+  },
+  {
+   "server": "@ai-sdk/mcp",
+   "ecosystem": "npm",
+   "weekly_downloads": 9274961,
+   "tools": 0,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*2.0.122 (Vercel AI SDK MCP client: createMCPClient with http / sse / stdio / WebMCP / mock transports; 41 files, 1,049,570 B unpacked, shasum 6447522c…, tarball sha256 49f17767…; 407 versions since 2025-10-24T16:57:19Z, 2.0.122 2026-12-23T19:43:54Z; Apache-2.0; deps cross-spawn, pkce-challenge, @ai-sdk/provider, @ai-sdk/provider-utils; peer zod; exports . and ./mcp-stdio; repo vercel/ai packages/mcp public 28,824 stars, has_issues true, .github/SECURITY.md present; weekly 9,274,961) **Client-only, zero listeners.** src/ and dist/: createServer 0, .listen( 0, node:http 0, node:net 0. HTTP transport requests default to redirect:'error' (MCPTransportConfig.redirect doc). oauth.ts: isOAuthLoopbackHost (localhost, *.localhost, 127.0.0.1, [::1], ::1), assertSafeOAuthEndpoint with allowLoopback only for a locally configured OAuth server else validateDownloadUrl, fetchWithValidatedEndpoint uses redirect:'error' so the authorization code, PKCE verifier and client secret are never replayed to a redirect target, issuer and same-origin checks on authorization response, authorization server metadata, discovery URL and protected-resource metadata URL. mcp-event-signature.ts verifies Standard Webhooks v1 (webhook-id, timestamp within 300 s, HMAC-SHA256 via crypto.subtle.verify, multiple v1 signatures for rotation, whsec_ secret of 24-64 bytes). **Live (node v22.24.0, TypeScript-free ESM probe in tmp/c393/proj, python mock MCP server on 127.0.0.1:8501; tmp/c393/proj/probe_out.txt, reqlog.jsonl)**: ss 19 -> 20 only for the mock, stays 20 while the client runs, 19 after stop (the library opens no socket). Flow: POST server/discover (mcp-method header, mcp-protocol-version 2026-07-28, _meta envelope) -> -32601 -> POST initialize 2025-11-25 -> GET /mcp SSE -> notifications/initialized -> tools/list -> tools/call echo -> echo:hello. Headers sent: accept application/json, text/event-stream; content-type application/json; mcp-protocol-version; user-agent ai-sdk/2.0.122 node.js/22; sec-fetch-mode cors; no Origin, no Cookie, no Authorization. Redirect default: 302 -> TypeError fetch failed (one request only); redirect:'follow' opt-in follows (POST becomes GET, mock 405). 401 without authProvider -> MCPClientError HTTP 401, no /.well-known discovery requests in the log. Observations: protocolVersionDiscovery default true; redirect:'follow' opt-in follows; sec-fetch-mode cors sent by runtime fetch; README points to ai-sdk.dev; .github/SECURITY.md routes to Vercel HackerOne. Not exercised: sse transport, stdio transport, WebMCP transport, OAuth flow with authProvider end to end, experimental_events webhooks, MCP Apps resource reading, mock transport, createMCPTools with a model. No issue filed (clean)."
   },
   {
    "server": "@profullstack/hqdesign",
