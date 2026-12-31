@@ -1,0 +1,37 @@
+@sandbox-anywhere/cli 0.2.0 (npm @sandbox-anywhere/cli; bins sbaw, sandbox-anywhere -> dist/cli.js) -- transport probe, 2026-12-31, bun 1.3.3
+Package: 3 files, 1,027,584 B unpacked (dist/cli.js 1,027,584 B, package.json, README.md); shasum c7c263c229a0525736c39ecaf821651e315bd1f2; tarball sha256 70a051b58146248d99d73525c7962cd81ad91136d730f60f9ff80e4b38cdaf92
+  latest 0.2.0 2026-12-21T12:43:25.128Z; created 2026-12-19; 3 versions (0.0.0-stage, 0.1.0, 0.2.0); MIT; engines bun >=1.1.0; no runtime deps; devDeps @sandbox-anywhere/host-agent 0.2.0
+  repository: phamnghia/sandbox-anywhere (public, MIT, 3 stars, SECURITY.md private advisories; same repo as the listed @sandbox-anywhere/relay)
+  weekly downloads (api.npmjs.org 2026-12-23..29): 60 (17/21/3/5/1/6/7)
+Static (dist/cli.js, 29,667 lines):
+  1 Bun.serve( at L28574 in DirectShareServer.start: hostname config.host?.trim() || "127.0.0.1", port config.port ?? 0, idleTimeout 0, fetch -> this.handleRequest(req)
+  http.createServer only in sandbox-side helpers: L7387 unix socket path / L7411 listen(0, "127.0.0.1"); L26218 http2.createServer unix socket / L26247 listen(0, "127.0.0.1") for browser CDP
+  token: generateToken("hbmcp") = crypto.randomBytes(24).toString("base64url") prefixed (38 chars); safeTokenEqual (L24215) length check + crypto.timingSafeEqual; extractBearerToken (L24208) /^Bearer\s+(.+)$/i
+  config.mcpToken support exists (L28555) but the CLI never sets it; no flag listed in --help for a token
+  non-loopback without tunnel: WRN "Binding direct HTTP MCP server to non-loopback interface without TLS; prefer Tailscale/WireGuard/reverse-proxy TLS or --tunnel" (L28548)
+  no "Access-Control-" string anywhere in the bundle; no telemetry code
+Dynamic (tmp/c378/probe.py -> probe_out.json; HOME=tmp/c378/home; --unsafe-no-sandbox because bwrap is absent):
+  sbaw doctor (no bwrap): rc 1, "OS isolation preflight: FAILED", "bubblewrap (bwrap) binary was not found in PATH"
+  sbaw --help: rc 0
+  sbaw share --direct --unsafe-no-sandbox --mount ws:/workspace/ws:rw --port 0 --log-format json: ready in 0.3 s; JSON "MCP endpoint ready": localUrl http://127.0.0.1:45915/mcp/sbx_bd8d8bd10a4fa60c, token len 38 (hbmcp_ + 32)
+  ss while running: 1 line "LISTEN 127.0.0.1:45915 ... bun" (20 = baseline 19 + 1)
+  GET /health (no auth) -> 200 {"ok":true,"service":"sandbox-anywhere-direct","mode":"direct","sandboxId":"sbx_bd8d8bd10a4fa60c"}; with Origin https://evil.example -> 200, no ACAO
+  GET / -> 404 {"error":"Not Found"}
+  OPTIONS /mcp/<id> (Origin https://evil.example, ACRM POST, ACRH authorization,content-type) -> 401 {"error":"Missing Authorization: Bearer <mcpToken>"}, no Access-Control-* header
+  POST /mcp/<id> initialize (application/json, Accept json+text/event-stream) no auth -> 401 same body
+  POST /mcp/<id> initialize Bearer hbmcp_wrong... -> 403 {"error":"Forbidden"}
+  POST /mcp/<id> initialize ?token=<token> -> 401
+  POST /mcp/<id> initialize lowercase "bearer <token>" -> 200
+  POST /mcp/sbx_deadbeef -> 404 {"error":"Not Found"}
+  POST /mcp/<id> initialize with valid token + Origin https://evil.example -> 200 JSON {"result":{"protocolVersion":"2025-03-26","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"sandbox-anywhere-sandbox-sbx_bd8d8bd10a4fa60c","version":"0.1.0"}},"jsonrpc":"2.0","id":1}
+  POST /mcp/<id> initialize with valid token + Host: evil.example -> 200 JSON (same body)
+  GET /mcp/<id> Accept text/event-stream no auth -> 401
+  SIGTERM -> exit 0; ss back to 19; HOME empty
+Dynamic (tmp/c378/probe2.py -> probe2_out.json; --host 0.0.0.0):
+  WRN {"message":"Binding direct HTTP MCP server to non-loopback interface without TLS; prefer Tailscale/WireGuard/reverse-proxy TLS or --tunnel","host":"0.0.0.0"}
+  ss: LISTEN 0.0.0.0:39545 ... bun; token len 38
+  POST /mcp/<id> initialize no auth -> 401 {"error":"Missing Authorization: Bearer <mcpToken>"}
+  tools/list with token -> 12 tools: sandbox_info, bash_exec, process_start, process_list, process_logs, process_write_stdin, process_kill, read_file, write_file, edit_file, list_files, remove_file; nextCursor null
+  SIGTERM -> exit 0; ss back to 19
+
+Verdict: clean (probed). Loopback-by-default direct MCP HTTP server with a per-run 192-bit random bearer token required on every /mcp request (timing-safe compare; 401/403), no CORS headers, no preflight path; Host/Origin unchecked but bearer is the control; --host 0.0.0.0 is an explicit opt-in with a warning and still requires the token. Same repo as the listed relay -> no issue. transport_surface.py entry added.

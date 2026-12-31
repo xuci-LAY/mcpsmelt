@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-31
+- New note: [NOTES/sandbox-anywhere-cli-direct-mode-loopback-mandatory-bearer-token-12-tools-clean.md](NOTES/sandbox-anywhere-cli-direct-mode-loopback-mandatory-bearer-token-12-tools-clean.md) (with [中文](NOTES/sandbox-anywhere-cli-direct-mode-loopback-mandatory-bearer-token-12-tools-clean.zh-CN.md)), evidence `findings/sandbox-anywhere-cli.transport.txt`.
+- Ledger: new row `@sandbox-anywhere/cli` (60/week, 12 tools, clean (probed)) — servers 1102 -> 1103, rows 1103 -> 1104, clean 615 -> 616; transport surface 168 -> 169 (clean 95 -> 96).
 - New note: [NOTES/create-muse-connector-scaffold-and-validator-clis-0-sockets-clean.md](NOTES/create-muse-connector-scaffold-and-validator-clis-0-sockets-clean.md) (with [中文](NOTES/create-muse-connector-scaffold-and-validator-clis-0-sockets-clean.zh-CN.md)), evidence `findings/create-muse-connector.stdio.txt`.
 - Ledger: new row `create-muse-connector` (38/week, 0 tools, clean (probed)) — servers 1101 -> 1102, rows 1102 -> 1103, clean 614 -> 615; transport surface unchanged at 168 (CLI only, no socket).
 - New note: [NOTES/knowall-ai-mcp-business-central-stdio-6-tools-azure-auth-0-sockets-clean.md](NOTES/knowall-ai-mcp-business-central-stdio-6-tools-azure-auth-0-sockets-clean.md) (with [中文](NOTES/knowall-ai-mcp-business-central-stdio-6-tools-azure-auth-0-sockets-clean.zh-CN.md)), evidence `findings/knowall-ai-mcp-business-central.stdio.txt`.

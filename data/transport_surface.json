@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 168,
+ "audited_servers": 169,
  "by_ledger_verdict": {
   "finding": 44,
   "by_design": 20,
-  "clean": 95,
+  "clean": 96,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -2152,6 +2152,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 64
+  },
+  {
+   "server": "@sandbox-anywhere/cli",
+   "ecosystem": "npm",
+   "version": "0.2.0",
+   "listen": "loopback by default and only in the opt-in `sbaw share --direct` mode (and `--tunnel`, which implies it): DirectShareServer.start() Bun.serve({hostname: config.host?.trim() || \"127.0.0.1\", port: config.port ?? 0}) -> ss only 127.0.0.1:45915 (bun), ephemeral port; default `share` and `daemon` dial out to the relay over WebSocket only (no listener); `--host 0.0.0.0` binds all interfaces and logs a WRN about no TLS",
+   "auth": "credential_required: every /mcp/<sandboxId> request needs `Authorization: Bearer hbmcp_…`, 24 random bytes base64url (38 chars) generated per start, no CLI flag or env to set it; crypto.timingSafeEqual on equal-length buffers. Probed: no token (POST, GET, and OPTIONS) -> 401 \"Missing Authorization: Bearer <mcpToken>\"; wrong token -> 403 \"Forbidden\"; unknown sandbox path -> 404; ?token= in query -> 401; lowercase `bearer` accepted -> 200; GET /health is unauthenticated and returns the sandboxId; --host 0.0.0.0 still 401 without the token",
+   "host_origin_guard": "none: Host and Origin are never checked. With the valid bearer token: Origin https://evil.example -> 200 initialize, Host: evil.example -> 200 initialize; without the token both -> 401. The 192-bit random bearer is the control against cross-site and DNS-rebound pages; no Access-Control-* header exists anywhere in the bundle and OPTIONS without a token -> 401, so no browser preflight path",
+   "cors": "none: no Access-Control-* header on any response; OPTIONS preflight without token -> 401",
+   "note": "clean (probed): Sandbox Anywhere standalone CLI (npm; MIT; 3 versions 0.0.0-stage/0.1.0/0.2.0, 0.2.0 2026-12-21T12:43:25Z; 3 files, 1,027,584 B unpacked, dist/cli.js 1,027,584 B; shasum c7c263c2…; bins sbaw and sandbox-anywhere -> dist/cli.js; engines bun >=1.1.0; zero runtime deps; repo phamnghia/sandbox-anywhere public, 3 stars, SECURITY.md private advisories; api.npmjs.org 2026-12-23..29 = 60/week). Probe tmp/c378/probe_out.json (probed with --unsafe-no-sandbox because bwrap is absent on the VM): `sbaw doctor` fails without bwrap; `share --direct --port 0` ready in 0.3 s -> 127.0.0.1:45915 only; GET /health 200 {ok, service sandbox-anywhere-direct, mode direct, sandboxId}; GET / 404; POST initialize no auth 401, wrong token 403, foreign Origin/Host with token 200 (protocol 2025-03-26, stateless JSON, serverInfo version 0.1.0), no CORS header, OPTIONS foreign Origin -> 401; SIGTERM exit 0, ss 19 -> 20 -> 19, HOME untouched. probe2_out.json: --host 0.0.0.0 WRN no TLS, 0.0.0.0:39545, no-auth 401, tools/list with token -> 12 tools (sandbox_info, bash_exec, process_start, process_list, process_logs, process_write_stdin, process_kill, read_file, write_file, edit_file, list_files, remove_file). Observations: /health leaks sandboxId unauthenticated; Host/Origin unchecked (bearer is the control); serverInfo.version 0.1.0 vs package 0.2.0; --unsafe-no-sandbox disables OS isolation (dev-only). Not exercised: relay-connected share/daemon, --tunnel, real sandboxed tool calls, --browser. Same repo as the listed @sandbox-anywhere/relay; no issue filed.",
+   "evidence": "findings/sandbox-anywhere-cli.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 60
   },
   {
    "server": "@deuce/wraith",

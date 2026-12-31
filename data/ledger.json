@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1103,
-  "servers": 1102,
+  "total_rows": 1104,
+  "servers": 1103,
   "counts": {
-   "clean": 615,
+   "clean": 616,
    "findings": 65,
    "findings_medium": 28,
    "findings_low": 37,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 51057906,
-  "weekly_downloads_median": 2600,
+  "weekly_downloads_sum_of_listed_rows": 51057966,
+  "weekly_downloads_median": 2596.0,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11029,6 +11029,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*0.1.0 (bins `create-muse-connector` → dist/cli.js, `muse-validate` → dist/validator/cli.js; MIT; 36 files, 98,463 B unpacked; shasum d84a7ae1…, tarball sha256 9f9945f9…; 2 versions (0.0.0-stage, 0.1.0), created 2026-11-27, latest 0.1.0 2026-11-27T04:05:16Z; node >=22; zero runtime deps; repository curfew-marathon/musekit → GitHub 301 to curfew-marathon/create-muse-connector, 0 stars, has_issues true; maintainer curfew-marathon) **CLI toolkit, not a server**: `create-muse-connector` scaffolds 21 files (Fastify + MCP Streamable HTTP + OAuth 2.1 PKCE template, pinned latest deps) and runs npm view/install; `muse-validate` is a client that POSTs initialize to the URL you pass, GETs resource_metadata / PRM, then POSTs initialize with Bearer **only to the endpoint you passed**; https required, `--allow-http` only for localhost/127.0.0.1/[::1] (non-loopback http → fail, 0 requests). No http.createServer/express/listen in the CLIs (template under dist/template is data, never executed); env read: MUSE_VALIDATE_TOKEN, NO_COLOR; no telemetry. Probe (`tmp/c377/probe.py` → `probe_out.json`, fake MCP on 127.0.0.1, isolated HOME): both --help rc 0; wire probe with token → 3 requests (POST no-auth → 401 challenge, GET metadata, POST with Bearer dummy-token-123); without token → 2 requests, wire.auth skip; non-loopback http → rc 1, 0 requests; scaffold `--name demo-app --yes --no-install --dir …` rc 0 in 2.08 s → 21 files; **0 listening sockets** (ss 19 → 19), HOME empty. Template observations (not executed): config.ts HOST default 0.0.0.0 vs .env.example/README saying 127.0.0.1:3000 (hostHeaderValidation loopback list + localhostOriginValidation + production HTTPS/secret guards in place); dev default secret dev-only-secret-change-me rejected in production; asset-URL fetches follow redirects; npm repository points to old musekit path. Clean → nothing reported."
+  },
+  {
+   "server": "@sandbox-anywhere/cli",
+   "ecosystem": "npm",
+   "weekly_downloads": 60,
+   "tools": 12,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*0.2.0 (`sbaw` / `sandbox-anywhere` → dist/cli.js; MIT; 3 files, 1,027,584 B unpacked, shasum c7c263c2…, tarball sha256 70a051b5…; 3 versions 0.0.0-stage/0.1.0/0.2.0 since 2026-12-19, 0.2.0 2026-12-21T12:43:25Z; bun >=1.1.0; zero runtime deps; repo phamnghia/sandbox-anywhere public, 3 stars, SECURITY.md private advisories; api.npmjs.org 2026-12-23..29 = 60/week). **`sbaw share --direct`**: `Bun.serve({hostname: config.host ?? \"127.0.0.1\", port: config.port ?? 0})` → only listener `127.0.0.1:45915` (bun), ephemeral port; per-run `hbmcp_` token = 24 random bytes base64url (38 chars, no flag/env to set it) checked with `crypto.timingSafeEqual` on every `/mcp/<sandboxId>` request: missing 401 `Missing Authorization: Bearer <mcpToken>`, wrong 403 `Forbidden`, unknown sandbox path 404, `?token=` ignored 401, lowercase `bearer` accepted 200; no `Access-Control-*` header anywhere, `OPTIONS` without token → 401 (no preflight path); `Host`/`Origin` unchecked (foreign Origin/Host with the valid token → 200 initialize, protocol 2025-03-26, stateless JSON, serverInfo version 0.1.0); `GET /health` unauthenticated → sandboxId. **`--host 0.0.0.0` opt-in**: WRN about no TLS, binds all interfaces, still 401 without the token; tools/list with token → **12 tools** (sandbox_info, bash_exec, process_start, process_list, process_logs, process_write_stdin, process_kill, read_file, write_file, edit_file, list_files, remove_file). Default `share`/`daemon` dial out to the relay over WebSocket only. `sbaw doctor` fails without bwrap; probed with `--unsafe-no-sandbox` (dev-only). Zero telemetry; HOME untouched; ss 19→20 while running →19 after SIGTERM. Clean — same repo as the already-listed @sandbox-anywhere/relay so no issue. Probes tmp/c378/probe_out.json, probe2_out.json. transport_surface.py entry added*"
   },
   {
    "server": "@profullstack/hqdesign",
