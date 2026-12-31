@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 208,
+ "audited_servers": 209,
  "by_ledger_verdict": {
   "finding": 46,
   "by_design": 21,
-  "clean": 132,
+  "clean": 133,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1258,6 +1258,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 488505
+  },
+  {
+   "server": "@mongodb-js/mcp-atlas-telemetry",
+   "ecosystem": "npm",
+   "version": "3.6.0",
+   "listen": "none: telemetry client pipeline (AtlasTelemetry queue, LRU EventCache, Timer, detectContainerEnv), 6 JS files, 450 lines; no listen(/createServer/net./http./https./fetch(/child_process/WebSocket/eval(/new Function in own JS; process.env only DO_NOT_TRACK/container; fs only read-only access on container marker files",
+   "auth": "n/a: no HTTP server, no inbound surface; outbound only via caller-injected apiClient.sendEvents",
+   "host_origin_guard": "n/a: no HTTP server",
+   "cors": "n/a: no HTTP server",
+   "note": "live (tmp/c418/proj, node_modules hard-link copied from npm-installed tmp/c415 tree, diff -r identical to tarball): import 1,375 ms, 9 exports; BATCH_SIZE 32, SEND_INTERVAL_MS 30000, backoff 60000 doubling capped at 3600000; EventCache max 1000 LRU but getEvents/processOldestBatch consume newest first (lru-cache 11 iterates newest->oldest) so batches take the newest 32 and go out reversed; enabled false -> events-skipped, DO_NOT_TRACK presence (even 0) disables; enabled: device_id + is_container_env merged into properties, Keychain redaction applied, AbortSignal(5 s) passed to sendEvents, 429 -> rate-limited with backoff, generic error keeps events, close() drains 70 as 32+32+6 and returns after 5,001 ms on a hung send; instrumented listen/connect/request/dns/dgram/fs.writeFileSync/fetch = 0 calls, handles 0; observations only (newest-first queue vs oldest doc, void setup() unhandled rejection on deviceId failure, isScheduled true after fire, getEvents shares event objects, close timeout unref'd); nothing filed (mongodb-js/mongodb-mcp-server already carries our #1830)",
+   "evidence": "findings/mongodb-js-mcp-atlas-telemetry.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 487148
   },
   {
    "server": "@mongodb-js/mcp-logging",
