@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 196,
+ "audited_servers": 197,
  "by_ledger_verdict": {
   "finding": 46,
   "by_design": 21,
-  "clean": 120,
+  "clean": 121,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1662,6 +1662,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 64312
+  },
+  {
+   "server": "@remit/mcp-server",
+   "ecosystem": "npm",
+   "version": "31.1.1",
+   "listen": "dist/main.js: serve({ fetch, hostname: \"0.0.0.0\", port }) from @hono/node-server, port from MCP_PORT default 8790, no bind-address env; shipped deploy/vps/caddy/routes.caddy reverse-proxies mcp:8080 on MCP_PUBLIC_ORIGIN; startup refuses without MCP_AUTH_SECRET (32+ chars), MCP_PUBLIC_ORIGIN (bare origin), MCP_PAGE_ASSETS_DIR",
+   "auth": "OAuth bearer gate on every MCP route: /mcp and /mcp/api require Authorization: Bearer (missing -> 401 JSON unauthorized + WWW-Authenticate Bearer resource_metadata=… scope=…; rejected -> 401 invalid_token); verifier is better-auth (trustedOrigins [origin], disableOriginCheck false, basePath /auth, sign-in rate limit 5/min)",
+   "host_origin_guard": "none in createMcpApp: no Host or Origin check; valid bearer with Host evil.example and Origin https://evil.example -> 200 initialize on /mcp (the bearer is the gate); no Access-Control header anywhere (OPTIONS /mcp -> 401); pages carry CSP default-src 'none', X-Frame-Options DENY, nosniff, no-store",
+   "cors": "none (Access-Control 0 in dist, no cors import), no preflight handling",
+   "note": "clean (probed): Remit mail MCP connector (remit-mail/reader, 1 star, 14 open issues, has_issues true, MIT, pushed 2026-12-31T13:40:55Z; no SECURITY.md). 99 files, 929,457 B unpacked, shasum 0a08223b…, tarball sha256 7e2859c2…; latest 31.1.1 2026-12-31T11:41:10Z; 333 versions since 2026-11-11T22:51:16Z; MIT; type module; exports ./app -> dist/app-entry.js; no bin; 24 deps incl. @modelcontextprotocol/sdk 1.32.1, better-auth ^1.7.27, @hono/node-server ^2.1.3, @remit/backend >=40.0.1, @remit/auth-service >=6.0.0. Live (tmp/c406/proj: local tarball + 358 packages, node_modules 356 MB, tsx 4.x; createMcpApp in-process with stub authRoutes/verifier/Proxy apiClient; ss 19 before and after; probe_out.txt 20 lines, probe2_out.txt 12 lines, stderr 0 B each): POST /mcp no auth -> 401 unauthorized with resource_metadata challenge; bad bearer -> 401 invalid_token; OPTIONS /mcp foreign Origin -> 401 no ACAO; GET /mcp no auth -> 401, with bearer -> 200 text/event-stream; DELETE /mcp with bearer -> 200 {}; POST /mcp/api no auth / bad bearer -> 401; well-known oauth-protected-resource/mcp and /mcp/api -> 200 public metadata; 10 MB + 16 B body -> 413 payload_too_large before auth; bearer without Content-Type -> 415. signIn mode: GET /login 200, POST /login wrong password foreign Origin -> 401 (headers forwarded to authRoutes.signIn), GET /consent known 200 / unknown 400, POST /consent -> 302 forwarded to authRoutes.consent, GET /device no session -> 302 /login?return_to=…, GET and OPTIONS /auth/ok -> authRoutes.handle with no CORS header added. Observations (not findings): bind address hardcoded 0.0.0.0 with no MCP_HOST variable; no Host/Origin check in createMcpApp; 10 MB body read enforced before bearer check; @remit/auth-service 6.0.0 and @remit/drizzle-service 24.0.1 export raw ./src/*.ts so plain Node 22.24.0/24.24.0 ESM import fails ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING (needs tsx); registry metadata lists ./src/app-entry.ts while the tarball points at ./dist/app-entry.js. Not exercised: the real better-auth handler, a real OAuth flow, a real backend call, main.js boot. No issue filed.",
+   "evidence": "findings/remit-mcp-server.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 54093
   },
   {
    "server": "@open-pencil/mcp",
