@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1119,
-  "servers": 1118,
+  "total_rows": 1120,
+  "servers": 1119,
   "counts": {
-   "clean": 628,
+   "clean": 629,
    "findings": 67,
    "findings_medium": 29,
    "findings_low": 38,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 71309556,
-  "weekly_downloads_median": 2722,
+  "weekly_downloads_sum_of_listed_rows": 71995304,
+  "weekly_downloads_median": 2725.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11189,6 +11189,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*2.0.122 (Vercel AI SDK MCP client: createMCPClient with http / sse / stdio / WebMCP / mock transports; 41 files, 1,049,570 B unpacked, shasum 6447522c…, tarball sha256 49f17767…; 407 versions since 2025-10-24T16:57:19Z, 2.0.122 2026-12-23T19:43:54Z; Apache-2.0; deps cross-spawn, pkce-challenge, @ai-sdk/provider, @ai-sdk/provider-utils; peer zod; exports . and ./mcp-stdio; repo vercel/ai packages/mcp public 28,824 stars, has_issues true, .github/SECURITY.md present; weekly 9,274,961) **Client-only, zero listeners.** src/ and dist/: createServer 0, .listen( 0, node:http 0, node:net 0. HTTP transport requests default to redirect:'error' (MCPTransportConfig.redirect doc). oauth.ts: isOAuthLoopbackHost (localhost, *.localhost, 127.0.0.1, [::1], ::1), assertSafeOAuthEndpoint with allowLoopback only for a locally configured OAuth server else validateDownloadUrl, fetchWithValidatedEndpoint uses redirect:'error' so the authorization code, PKCE verifier and client secret are never replayed to a redirect target, issuer and same-origin checks on authorization response, authorization server metadata, discovery URL and protected-resource metadata URL. mcp-event-signature.ts verifies Standard Webhooks v1 (webhook-id, timestamp within 300 s, HMAC-SHA256 via crypto.subtle.verify, multiple v1 signatures for rotation, whsec_ secret of 24-64 bytes). **Live (node v22.24.0, TypeScript-free ESM probe in tmp/c393/proj, python mock MCP server on 127.0.0.1:8501; tmp/c393/proj/probe_out.txt, reqlog.jsonl)**: ss 19 -> 20 only for the mock, stays 20 while the client runs, 19 after stop (the library opens no socket). Flow: POST server/discover (mcp-method header, mcp-protocol-version 2026-07-28, _meta envelope) -> -32601 -> POST initialize 2025-11-25 -> GET /mcp SSE -> notifications/initialized -> tools/list -> tools/call echo -> echo:hello. Headers sent: accept application/json, text/event-stream; content-type application/json; mcp-protocol-version; user-agent ai-sdk/2.0.122 node.js/22; sec-fetch-mode cors; no Origin, no Cookie, no Authorization. Redirect default: 302 -> TypeError fetch failed (one request only); redirect:'follow' opt-in follows (POST becomes GET, mock 405). 401 without authProvider -> MCPClientError HTTP 401, no /.well-known discovery requests in the log. Observations: protocolVersionDiscovery default true; redirect:'follow' opt-in follows; sec-fetch-mode cors sent by runtime fetch; README points to ai-sdk.dev; .github/SECURITY.md routes to Vercel HackerOne. Not exercised: sse transport, stdio transport, WebMCP transport, OAuth flow with authProvider end to end, experimental_events webhooks, MCP Apps resource reading, mock transport, createMCPTools with a model. No issue filed (clean)."
+  },
+  {
+   "server": "@ag-ui/mcp-apps-middleware",
+   "ecosystem": "npm",
+   "weekly_downloads": 685748,
+   "tools": 0,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*0.1.3 (AG-UI middleware for MCP Apps: client-side MCP SDK transport for http / sse servers; 11 files, 115,944 B unpacked, shasum 7b7f1ba4…, tarball sha256 45e36022…; 7 versions since 2025-12-05T12:39:48Z, 0.1.3 2026-10-30T21:04:35Z; MIT; deps @modelcontextprotocol/sdk ^1.15.0; peers @ag-ui/client >=1.0.0, rxjs 7.8.1; repo ag-ui-protocol/ag-ui middlewares/mcp-apps-middleware public 24,135 stars, has_issues true, root SECURITY.md to security@copilotkit.ai; weekly 685,748) **Client-only middleware, zero listeners.** dist and src: createServer 0, .listen( 0, node:http 0, node:net 0, 0.0.0.0 0, express 0, cors 0, StreamableHTTPServerTransport 0, SSEServerTransport 0; client transports StreamableHTTPClientTransport and SSEClientTransport only. buildMCPTransport rejects non-http(s) URLs and embedded credentials (username/password); createTrustedFetch(origin) pins every transport request to the configured origin and forces redirect:'error', DELETE gets a 3 s AbortSignal.timeout; proxy allowlist tools/call, resources/read, notifications/message, ping checked before connecting; upstream errors masked to 'MCP request failed'; getServerHash = MD5 of type+url only (headers excluded); duplicate endpoint configs need distinct serverIds. **Live (node v22.24.0, tmp/c394/proj, two python mocks on 127.0.0.1:8502/8503; probe_out.txt, reqlog.jsonl)**: ss 19 -> 21 for the mocks, stays 21 while the library runs, 19 after stop. Discovery injects echo and plain (app-visibility tool hidden); flow POST initialize 2025-11-25 (extensions io.modelcontextprotocol/ui text/html;profile=mcp-app, clientInfo mcp-apps-middleware 1.0.0) -> notifications/initialized -> tools/list -> GET SSE (mock 405) -> DELETE; configured Authorization forwarded; 22 logged requests with 0 Origin and 0 Cookie. URL with user:pass or ftp: rejected before any request. Cross-origin 302 to 8503: refused (fetch failed, unexpected redirect), 0 requests reached 8503; same-origin 307 also refused. Proxy tools/list rejected with no MCP request logged; unknown hash -> Unknown server; tools/call echo -> echo:hi; resources/read -> contents; ping -> {}. Constructor rejects duplicate endpoint without serverId and duplicate serverId. Observations: SDK opens GET SSE after initialize; fresh session per discovery/proxy call with DELETE; discoveryFailureMode default continue; MD5 hash is an identifier not a secret. Not exercised: sse end to end, real iframe/browser proxy, full AG-UI continuation loop, multi-server discovery, SDK 1.15.0 minimum. No issue filed (clean)."
   },
   {
    "server": "@profullstack/hqdesign",

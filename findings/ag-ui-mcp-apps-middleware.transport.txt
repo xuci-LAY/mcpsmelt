@@ -1,0 +1,47 @@
+@ag-ui/mcp-apps-middleware 0.1.3 (npm; AG-UI middleware for MCP Apps: client-side MCP SDK transport for http / sse servers) -- transport probe, 2026-12-31, node v22.24.0
+Package: 11 files, 115,944 B unpacked; tarball 31,922 B; shasum 7b7f1ba4be20ecec9dff2bf098dd1fef659de805; tarball sha256 45e36022e85e83231bb7d2066f8008f43903adbf6a7b9b9e3325b037ab9a5786
+  latest 0.1.3 2026-10-30T21:04:35.345Z; 7 versions since 2025-12-05T12:39:48.591Z (0.0.1, 0.0.2, 0.0.3, 0.1.0, 0.1.1, 0.1.2, 0.1.3); MIT
+  dependencies @modelcontextprotocol/sdk ^1.15.0; peerDependencies @ag-ui/client >=1.0.0, rxjs 7.8.1; files ["dist/**"]; no bin
+  exports "." (require dist/index.js, import dist/index.mjs), "./package.json"
+  repository ag-ui-protocol/ag-ui directory middlewares/mcp-apps-middleware (public, not archived, 24,135 stars, 2,050 forks, 799 open issues, pushed 2026-12-31T08:25:16Z, has_issues true, MIT)
+  repo package.json version 0.1.3 (same as published); packages/ag-ui-middleware/package.json 404
+  SECURITY.md: root 200 (CopilotKit security policy, security@copilotkit.ai, do not discuss publicly); .github/SECURITY.md 404
+  weekly downloads (api.npmjs.org 2026-12-23..29): 685748 (128042/121530/67685/60702/55808/120406/131575); 2026-12-30: 0 (not yet reported)
+  dist/index.js 2 lines (minified bundle), dist/index.mjs 2 lines, dist/index.d.ts 130 lines; src index.ts 1,006 lines (33,755 B), trusted-fetch.ts 19 lines (648 B)
+Static (listeners):
+  dist/index.js: createServer 0; .listen( 0; node:http 0; node:net 0; 0.0.0.0 0; express 0; cors 0; StreamableHTTPServerTransport 0; SSEServerTransport 0; StdioClientTransport 0; StreamableHTTPClientTransport 1; SSEClientTransport 1; Origin 0; Authorization 0
+Static (transport build, src/index.ts L108-136 + trusted-fetch.ts):
+  new URL(config.url); protocol must be http: or https: and username/password must be empty, else throw "MCP URL must use HTTP(S) without embedded credentials"
+  trustedFetch = createTrustedFetch(endpoint.origin); options = { requestInit: { headers: config.headers, redirect: "error" }, fetch: trustedFetch }
+  type "sse" -> lazy import SSEClientTransport, else StreamableHTTPClientTransport
+  createTrustedFetch(origin): if url.origin !== origin reject "MCP transport changed origin"; fetch(target, { ...init, redirect: "error", DELETE -> signal AbortSignal.timeout(3_000) })
+Static (proxy path, index.ts L495-590):
+  executeMCPRequest allowlist before connecting: tools/call, resources/read, notifications/message, ping; else throw "MCP method not allowed for UI proxy: <method>"
+  catch: console.error("MCP proxy request failed", { serverId, serverHash }, error); throw new Error("MCP request failed") (iframe never sees upstream body)
+  closeMCPConnection: Promise.race([transport.terminateSession(), 3000 ms timer]) then client.close()
+  getServerHash: md5(JSON.stringify({type, url})) -- headers excluded
+  constructor: same endpoint without distinct serverIds -> "MCP servers sharing an endpoint require distinct serverId values"; duplicate serverId -> "MCP servers require distinct serverId values"
+Dynamic setup: tmp/c394/proj (package.json @ag-ui/mcp-apps-middleware 0.1.3 + @ag-ui/client latest (1.0.9) + rxjs 7.8.1; npm install --omit=dev --ignore-scripts, 49 MB, resolved @modelcontextprotocol/sdk 1.32.3, HOME=tmp/c394/home); two python mocks mock.py on 127.0.0.1:8502 (main) and 127.0.0.1:8503 (redirect target), every request logged to reqlog.jsonl; probe.mjs with a fake AbstractAgent whose run() returns RUN_STARTED + RUN_FINISHED
+Dynamic results (probe_out.txt, reqlog.jsonl):
+  ss baseline 19; after both mocks 21; during client runs 21 (library opens no socket); after stop 19
+  A discovery: events RUN_STARTED, RUN_FINISHED; injected tools ["echo","plain"] (tool "apponly" with _meta.ui.visibility ["app"] hidden)
+    requests: POST /mcp initialize (protocolVersion 2025-11-25, capabilities extensions io.modelcontextprotocol/ui mimeTypes ["text/html;profile=mcp-app"], clientInfo mcp-apps-middleware 1.0.0), POST notifications/initialized, POST tools/list, GET /mcp accept text/event-stream (mock 405), DELETE /mcp
+    headers: host 127.0.0.1:8502; user-agent node; accept application/json, text/event-stream; content-type application/json; authorization Bearer test-token-xyz (configured header forwarded); mcp-session-id; mcp-protocol-version 2025-06-18; 0 Origin and 0 Cookie across 22 logged requests
+  B URL validation: http://u:p@127.0.0.1:8502/mcp and ftp://127.0.0.1:8502/mcp -> "MCP URL must use HTTP(S) without embedded credentials" (no request sent)
+  C cross-origin 302 /redir -> http://127.0.0.1:8503/mcp: discovery failure cause "fetch failed | cause:unexpected redirect"; run error "MCP tool discovery failed" (discoveryFailureMode throw); 1 request POST /redir on 8502; hosts counter: only 127.0.0.1:8502 (22 requests), 0 requests to 8503
+  D same-origin 307 /redir-same: refused the same way ("unexpected redirect")
+  E proxy tools/list: RUN_FINISHED.result.error "Error: MCP method not allowed for UI proxy: tools/list"; no MCP request logged
+  F unknown hash deadbeef: "Unknown server: deadbeef"
+  G proxy tools/call echo {t:hi} -> echo:hi; resources/read ui://mock/panel.html -> contents text/html;profile=mcp-app <html>ok</html>; ping (hash-only lookup) -> {}; each call opened a fresh mcp-session-id and sent DELETE /mcp
+  H constructor: same endpoint no serverId throws; duplicate serverId throws; distinct serverIds accepted
+  I getServerHash of test config = eef52637457a0b2451084f80efa4c839
+Observations (not findings):
+  SDK client (1.32.3) opens GET /mcp SSE after initialize even though middleware is request/response only (mock 405, harmless)
+  fresh MCP session per discovery and per proxy request, terminated with DELETE (3 s bound)
+  discoveryFailureMode default "continue": unreachable server logged and skipped
+  getServerHash is unsalted MD5 of type+url: identifier, not a secret; headers excluded; duplicate endpoints need distinct serverIds
+  proxy responses/errors masked ("MCP request failed"); console.error logs original error with serverId and serverHash (README: operator-only)
+  method notifications/message allowed as one-way client.notification()
+Not exercised: sse transport end to end, real iframe/browser calling the proxy, full AG-UI run loop (tool continuation rounds, 10-round cap, interrupt/cancel), multi-server discovery, @ag-ui/client other than 1.0.9, SDK 1.15.0 minimum (probe resolved 1.32.3)
+
+Verdict: clean (probed). transport_surface.py entry added. No issue filed (repo SECURITY.md routes reports to security@copilotkit.ai, non-public).
