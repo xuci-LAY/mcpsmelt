@@ -1,0 +1,92 @@
+@rekog/mcp-nest 2.4.0 (npm; NestJS MCP strategy: McpStrategy + StreamableHttpTransport + StdioTransport) -- transport probe, 2026-12-31, node v22.24.0
+Package: 278 files (dist + src), 1,194,499 B unpacked; tarball 289,452 B; shasum 012166b4b2cf3bff5a350220fb4bc397952d0e5d; tarball sha256 aa0569abb247d6e0972c072635bd3d0a5578fa8d2449dc15931ab351a8e4fa86
+  latest 2.4.0 2026-12-22T22:51:44.290Z; 171 versions since 2025-01-26T18:32:51.841Z; MIT; main dist/index.js; types dist/index.d.ts
+  dependencies {path-to-regexp ^8.4.2}; peerDependencies zod ^4.3.5, rxjs ^7.1.0, express >=4.0.0 (optional), @nestjs/core >=11.1.4, @nestjs/common >=11.1.4, reflect-metadata ^0.2.2, @nestjs/microservices >=11.1.4, @nestjs/platform-fastify ^11.1.5 || ^12.0.0 (optional), @modelcontextprotocol/core ^2.4.0, @modelcontextprotocol/node ^2.0.0-beta.5, @modelcontextprotocol/server ^2.4.0
+  repository rekog-labs/MCP-Nest (public, not archived, 738 stars, 129 forks, 14 open issues, pushed 2026-12-30T10:49:25Z, has_issues true, MIT)
+  SECURITY.md: root 404, .github/ 404, docs/ 404; docs/ has 26 markdown files
+  weekly downloads (api.npmjs.org 2026-12-23..29): 309062 (57183/50593/34954/29483/32611/48135/56103); 2026-12-30: 0 (not yet reported)
+  src/ 59 .ts files (transport, adapters express/fastify, decorators, skills, tasks, mrtr, filters, services)
+Static (src/mcp/transport/transports/streamable-http.transport.ts, 957 lines):
+  L49-75  McpTransportSecurityOptions: allowedOrigins?: string[] | 'localhost' ("hostnames only: no scheme, no port (the check is port-agnostic); bracket IPv6 e.g. '[::1]'"); allowedHosts?: string[] | 'localhost' ("an absent Host header is rejected")
+  L156-190 security option doc: "Off by default, and deliberately so... configure it and it is enforced, omit it and it is skipped." Rejections 403 with well-formed JSON-RPC error body, on POST, GET and DELETE alike, before the body is read or an era is chosen. Examples: security: { allowedOrigins: 'localhost' } / { allowedOrigins: ['app.example.com'], allowedHosts: ['mcp.example.com'] }
+  L295-333 private readonly allowedOrigins?/allowedHosts?; this.allowedOrigins = resolveAllowlist(options.security?.allowedOrigins, localhostAllowedOrigins); this.allowedHosts = resolveAllowlist(options.security?.allowedHosts, localhostAllowedHostnames); undefined = don't check this header
+  L410-445 rejectedByHeaderValidation(req,res): deny(message) => res.status(403).json({jsonrpc:'2.0', error:{code:-32000, message}, id:null}); if (this.allowedOrigins) { const result = validateOriginHeader(firstHeader(req,'origin'), this.allowedOrigins); if (!result.ok) return deny(result.message); } if (this.allowedHosts) { const result = validateHostHeader(firstHeader(req,'host'), this.allowedHosts); if (!result.ok) return deny(result.message); }
+  L540-580 start(ctx): shouldMount = mountOption ?? !this.handlersClaimed; adapter.post(this.endpoint, ...), adapter.get(this.endpoint, ...), adapter.delete(this.endpoint, ...); ctx.logger.log('MCP streamable-http transport mounted at /mcp (stateless)')
+  L632-694 handlePost: adapters -> rejectedByHeaderValidation -> readJsonBody -> rejectedByInsufficientScope -> servedByModernEra ? handleModern : statefulMode ? handleStateful : handleStateless
+  L804-866 handleGet / handleDelete: adapters -> rejectedByHeaderValidation -> !statefulMode ? 405 {code:-32000, message:'Method not allowed in stateless mode'} -> session lookup (404 Session not found)
+  Defaults: endpoint '/mcp' (ensureLeadingSlash), statefulMode false, enableJsonResponse = !statefulMode (true), protocol 'dual', responseMode 'auto', stepUpAuthorization false, sessionIdGenerator randomUUID
+  Imports from @modelcontextprotocol/server: localhostAllowedHostnames, localhostAllowedOrigins, validateHostHeader, validateOriginHeader, classifyInboundRequest, createMcpHandler, McpServer; @modelcontextprotocol/node: NodeStreamableHTTPServerTransport, toNodeHandler
+Static (other):
+  src/mcp/transport/transports/read-body.ts readJsonBody(): prefers adaptedReq.body / rawReq.body, else accumulates the stream and JSON.parse (no Content-Type check; returns undefined on parse failure)
+  src/mcp/transport/streamable-http.controller.ts: abstract StreamableHttpController (@Post/@Get/@Delete -> MCP_HTTP_HANDLER) and McpHttpControllerFor(source); doc: self-mounted route registered "OUTSIDE Nest's routing pipeline — so it does not pick up app.setGlobalPrefix(...), URI versioning, guards, or interceptors"; reading httpHandlers disables the self-mount
+  src/mcp/adapters/express-http.adapter.ts, fastify-http.adapter.ts, http-adapter.factory.ts (Express / Fastify)
+  src/mcp/transport/transports/stdio.transport.ts (113 lines)
+  package.json scripts: build tsc -p tsconfig.build.json --sourceMap --inlineSources
+Docs:
+  docs/protocol-revisions.md L318-345 "## Origin / Host validation": MUST applies only when Origin is present and invalid; "**Off unless you configure an allowlist.** mcp-nest cannot know which hostnames your deployment answers on … Applies to POST, GET and DELETE … A rejection is a 403 whose body is a well-formed JSON-RPC error"
+  docs/SPEC-2026-07-28-SUPPORT.md L225, L577-582: "`Origin` / `Host` validation option … **Off unless configured** … Uses the SDK's validateOriginHeader/validateHostHeader; applies to POST/GET/DELETE before the body is read; 403 carries a well-formed JSON-RPC error (-32000, id: null)"
+  README.md: Quick Start with new McpStrategy({name, version, transports:[new StreamableHttpTransport()]}), mcp.setHttpAdapter(app.getHttpAdapter()), app.connectMicroservice({strategy: mcp}), await app.startAllMicroservices(), await app.listen(3000); separate @rekog/mcp-nest-auth package for the built-in authorization server; README does NOT mention security / allowedOrigins / allowedHosts / DNS rebinding
+Dynamic setup: tmp/c392/proj (package.json with @rekog/mcp-nest 2.4.0, @nestjs/common/core/platform-express/microservices ^11.1.4 (11.2.16 installed), @modelcontextprotocol/{core,node,server}, zod, rxjs, reflect-metadata, express, typescript; npm install --omit=dev --ignore-scripts, 78 MB, HOME=tmp/c392/home; tsc compile; app listens 127.0.0.1:PORT; node startup ~8.5-11.2 s on this VM)
+Dynamic 1 -- default, no security (tmp/c392/proj/probe_out.txt, port 8401):
+  ss baseline 19 -> 20; LISTEN 0 511 127.0.0.1:8401 0.0.0.0:* users:(("node",pid=2057,fd=21))
+  log: [McpStrategy] MCP streamable-http transport mounted at /mcp (stateless)
+  POST /mcp initialize 2025-06-18 (no Origin) -> 200 application/json {"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true},"resources":{"listChanged":true},"prompts":{"listChanged":true},"logging":{}},"serverInfo":{"name":"probe-mcp-nest","version":"1.0.0"}},"jsonrpc":"2.0","id":1}
+  POST tools/list -> 200 one tool greeting-tool, _meta.securitySchemes [{"type":"noauth"}]
+  POST tools/call greeting-tool {"name":"probe"} -> 200 {"result":{"content":[{"type":"text","text":"Hello, probe!"}]}}
+  POST initialize Origin: http://evil.example -> 200 (same result)
+  POST initialize Host: evil.example -> 200 (same result)
+  POST initialize Content-Type: text/plain -> 415 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Unsupported Media Type: Content-Type must be application/json"},"id":null}
+  same with Origin evil -> 415; tools/call text/plain + Origin evil -> 415; Content-Type application/x-www-form-urlencoded -> 415
+  POST initialize Origin: http://127.0.0.1:8401 -> 200
+  POST MCP-Protocol-Version: 2026-07-28 with legacy initialize body -> 400 {"error":{"code":-32020,"message":"Bad Request: the request headers and body disagree: an initialize request (legacy handshake) was sent with a modern MCP-Protocol-Version header"...}}
+  POST initialize protocolVersion 2025-03-26 -> 200 echoing 2025-03-26
+  GET /mcp -> 405 {"error":{"code":-32000,"message":"Method not allowed in stateless mode"},"id":null}
+  DELETE /mcp -> 405 same body
+  OPTIONS /mcp (Origin evil, ACRM POST, ACRH content-type,mcp-protocol-version) -> 404 {"message":"Cannot OPTIONS /mcp","error":"Not Found","statusCode":404}
+  OPTIONS /mcp same-origin -> 404; no ACAO on any response
+  GET / -> 404; POST /other -> 404
+  POST invalid JSON -> 400 {"error":{"code":-32700,"message":"Parse error: the request body is not valid JSON"}}
+  POST empty body -> 400 -32700; unknown method nope/nope -> 200 -32601 Method not found; unknown tool -> 200 -32602 Unknown tool: no-such-tool
+  after stop ss 19
+Dynamic 2 -- security {allowedOrigins:'localhost', allowedHosts:'localhost'} (probe_out.txt, port 8402):
+  ss 19 -> 20; LISTEN 127.0.0.1:8402
+  POST init no Origin, Host 127.0.0.1:8402 -> 200
+  Origin http://evil.example -> 403 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Invalid Origin: evil.example"},"id":null}
+  Origin http://localhost:3000 -> 200; Origin http://127.0.0.1:9999 -> 200; Origin http://[::1]:3000 -> 200; Origin https://localhost -> 200
+  Origin null -> 403 Invalid Origin header: null; Origin http://evil.localhost -> 403 Invalid Origin: evil.localhost
+  Host evil.example -> 403 Invalid Host: evil.example; Host localhost:8402 -> 200
+  Host 127.0.0.1:8402 + Origin http://localhost:3000 -> 200
+  tools/call Origin evil -> 403 Invalid Origin; tools/call Origin localhost -> 200 Hello, probe!
+  GET /mcp Origin evil -> 403 Invalid Origin (before 405); GET /mcp no Origin -> 405
+  OPTIONS /mcp Origin evil -> 404; text/plain + Origin evil -> 403 (header check before body)
+  after stop ss 19
+Dynamic 3 -- security {allowedOrigins:['app.example.com'], allowedHosts:['mcp.example.com']} (probe_out.txt, port 8403):
+  Host 127.0.0.1:8403 -> 403 Invalid Host: 127.0.0.1
+  Host mcp.example.com + Origin https://app.example.com -> 200
+  Host mcp.example.com:443 + Origin https://app.example.com:8443 -> 200 (port-agnostic)
+  Host sub.mcp.example.com -> 403; Host MCP.EXAMPLE.COM -> 200 (case-insensitive)
+Dynamic 4 -- LISTEN_HOST=0.0.0.0, no security (probe_out.txt, port 8405):
+  ss 19 -> 20; LISTEN 0.0.0.0:8405; no warning line from the library; startup warn lines: only LISTENING 0.0.0.0:8405
+  tools/call with Host evil.example + Origin http://evil.example -> 200 Hello, probe!
+  after stop ss 19
+Dynamic 5 -- statefulMode: true, no security (probe_out.txt, port 8404):
+  initialize -> 200 text/event-stream with mcp-session-id 91cabdbf-077b-41ce-8504-7f1f31486df8
+  notifications/initialized -> 202 empty; tools/list with sid -> 200 SSE; tools/call with sid -> 200 SSE Hello, probe!
+  tools/list bogus sid -> 404 {"error":{"code":-32001,"message":"Session not found"}}
+  tools/list no sid -> 400 {"error":{"code":-32000,"message":"Bad Request: Mcp-Session-Id header is required"}}
+  DELETE no sid -> 404 Session not found; GET no sid -> 404 Session not found
+  DELETE with sid -> 200; tools/list after delete -> 404 Session not found
+  after stop ss 19
+Dynamic 6 -- modern-era wire (probe3.py, port 8406, no security):
+  POST tools/list with MCP-Protocol-Version: 2026-07-28, no _meta -> 400 -32602 "the MCP-Protocol-Version header names protocol revision 2026-07-28, but the request is missing the required per-request envelope key(s): _meta"
+  same for tools/call (with and without Origin evil) -> 400 -32602; text/plain with modern header -> 415; GET /mcp -> 405
+Observations (not findings):
+  root README never mentions security / allowedOrigins / allowedHosts / DNS rebinding; the option is documented in docs/protocol-revisions.md, docs/SPEC-2026-07-28-SUPPORT.md and the JSDoc in dist .d.ts
+  self-mounted route bypasses Nest guards/interceptors (documented); tools/list advertises _meta.securitySchemes [{type:noauth}]
+  library has no listener: binding 0.0.0.0 is the app's app.listen call and the library prints no warning
+  allowlist is hostname-only: any port and either scheme on an allowed hostname passes
+  stateful session id (UUID) is not an auth boundary
+  415 for non-JSON Content-Type comes from the MCP SDK handler (@modelcontextprotocol/server), not readJsonBody
+Not exercised: Fastify adapter, StdioTransport, @rekog/mcp-nest-auth, @ToolScopes/@ToolRoles, stepUpAuthorization, multiple/named servers, dynamic capabilities, resources/prompts, guarded BYO controller live run, 2026-07-28 era end to end, cacheHints
+
+Verdict: clean (probed). transport_surface.py entry added. No issue filed.

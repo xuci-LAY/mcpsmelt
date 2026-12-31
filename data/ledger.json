@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1117,
-  "servers": 1116,
+  "total_rows": 1118,
+  "servers": 1117,
   "counts": {
-   "clean": 626,
+   "clean": 627,
    "findings": 67,
    "findings_medium": 29,
    "findings_low": 38,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 61725533,
-  "weekly_downloads_median": 2705,
+  "weekly_downloads_sum_of_listed_rows": 62034595,
+  "weekly_downloads_median": 2713.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11169,6 +11169,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*20.6.0 (mcp-use web inspector: mcp-inspect CLI + mountInspector fetch handler; 22 files, 1,946,068 B unpacked, shasum c039c556…, tarball sha256 eba48513…; 839 versions since 2025-10-09T14:32:40Z, 20.6.0 2026-12-29T20:20:30Z; MIT; node >=22.22.2; zero runtime deps, peers express/mcp-use/@mcp-use/client/@mcp-use/agent/react…; bin mcp-inspect; repo mcp-use/mcp-use public 11,120 stars, has_issues true, root SECURITY.md present; weekly 64,312) **Standalone CLI, default loopback with Host allowlist.** dist/cli.js L381: host = --host or INSPECTOR_HOST, else 127.0.0.1 (:: only when NODE_ENV=production); Host guard installed only for loopback hosts (Ga(): Host must be localhost / 127.0.0.1 / [::1] / host, else 403 Host not allowed). L379 Origin gate on API routes (me()/na()): Origin absent with Sec-Fetch-Site same-origin or none, or in allowedOrigins, or equal to X-Forwarded-Proto://X-Forwarded-Host, else 403 Cross-origin request not allowed; CORS wrapper echoes the Origin with Vary: Origin and expose-headers * only after the check. Proxy tr() needs X-Target-URL, validates scheme/host/DNS against loopback/private ranges, re-validates redirects, strips cookie/authorization on cross-origin hops; rate limit 120 pts/60 s. dist/server/index.js (374 lines): node builtins only, no listen(, exports mountInspector (registers routes on a Hono app, returns a fetch function, no Host guard, no socket) and registerInspectorProxyRoutes. **Live default (node dist/cli.js --no-open --port 8191, node v22.24.0, HOME isolated, no npm install needed; tmp/c391/proj/probe_out.txt)**: ss 19 -> 20, listen 127.0.0.1:8191 only; GET /inspector 200 HTML, GET /inspector/health 200 {status ok, protocol mcp-use-inspector-preview, version 1}, GET /inspector/config.json returns SPA HTML (route only with --url), /inspector/assets/inspector.js 200; Host evil -> 403 on /inspector and /inspector/health; Origin evil on static /inspector -> 200 HTML; GET /inspector/api/proxy Origin evil -> 403; same-origin Origin -> 400 X-Target-URL header is required + ACAO echo + Vary: Origin; OPTIONS evil -> 403, OPTIONS same-origin -> 204 with allow-methods GET,HEAD,PUT,POST,DELETE,PATCH,QUERY and an explicit allow-headers list; POST proxy to loopback /inspector/health -> 200 (loopback targets allowed in loopback dev mode); X-Target-URL https://example.com/ -> upstream 405 relayed; POST /inspector/api/oauth/register Origin evil -> 403; /inspector/sandbox 200 HTML with CSP; after SIGTERM ss 19. **X-Forwarded-Host spoof**: Origin http://evil.example + X-Forwarded-Host evil.example -> 200 and ACAO http://evil.example (non-browser only; browser preflight cannot carry the header and gets 403). **NODE_ENV=production (probe2_out.txt)**: listen *:8192 all interfaces, stderr 'The Inspector proxy is reachable from the network (listening on ::).', Host evil -> 200 on /inspector and /health (no Host allowlist for non-loopback binds), Origin evil API -> 403, proxy loopback target -> 403 Target is not allowed by the proxy network policy; README self-hosting table documents NODE_ENV=production with INSPECTOR_HOST default ::. **--host 0.0.0.0**: listen 0.0.0.0:8193, stderr warning naming 0.0.0.0, same posture as production. Observations: X-Forwarded-Host trusted for same-origin check; static UI not Origin-gated; index.d.ts says oauthProxyAllowLoopback default true while code defaults false for mountInspector(); telemetry on unless MCP_USE_ANONYMIZED_TELEMETRY=false (README disclosed); mountInspector on Express/Hono registers routes with no Host guard (host app owns the listener). Not exercised: browser UI, --url auto-connect, OAuth BFF end to end, SSE/event inbox routes, mcp-inspect against a live server, Docker image. No issue filed (same repo already reported once in 387)."
+  },
+  {
+   "server": "@rekog/mcp-nest",
+   "ecosystem": "npm",
+   "weekly_downloads": 309062,
+   "tools": 0,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*2.4.0 (NestJS MCP strategy: McpStrategy + StreamableHttpTransport self-mounts POST/GET/DELETE at /mcp on the Nest HTTP adapter, StdioTransport for stdio; 278 files, 1,194,499 B unpacked, shasum 012166b4…, tarball sha256 aa0569ab…; 171 versions since 2025-01-26T18:32:51Z, 2.4.0 2026-12-22T22:51:44Z; MIT; dep path-to-regexp; peers @nestjs/core/@nestjs/common/@nestjs/microservices/@modelcontextprotocol/core/@modelcontextprotocol/node/@modelcontextprotocol/server/zod/rxjs/reflect-metadata, optional express and @nestjs/platform-fastify; repo rekog-labs/MCP-Nest public 738 stars, has_issues true, no SECURITY.md; weekly 309,062) **No listener of its own; framework library.** streamable-http.transport.ts: security {allowedOrigins, allowedHosts} is off by default (JSDoc 'Off by default… omit it and it is skipped'; docs/protocol-revisions.md and docs/SPEC-2026-07-28-SUPPORT.md say 'Off unless configured') and when set rejectedByHeaderValidation() uses the SDK validateOriginHeader/validateHostHeader and answers 403 JSON-RPC -32000 on POST/GET/DELETE before reading the body. Self-mounted route is outside the Nest pipeline (no guards/interceptors); a @Controller() extending StreamableHttpController owns the route and disables self-mount. Defaults: endpoint /mcp, stateless JSON, protocol dual, stepUpAuthorization false. **Live (TypeScript Nest app in tmp/c392/proj, node v22.24.0, @nestjs/core 11.2.16, app.listen 127.0.0.1; tmp/c392/proj/probe_out.txt)**: ss 19 -> 20, listen 127.0.0.1:8401 only; log 'MCP streamable-http transport mounted at /mcp (stateless)'; initialize 2025-06-18 200 JSON serverInfo probe-mcp-nest 1.0.0, no session id; tools/list 1 tool with _meta.securitySchemes [{type:noauth}]; tools/call 200 Hello, probe!; default: Origin evil 200, Host evil 200; text/plain and form bodies 415 Unsupported Media Type (SDK); GET/DELETE 405 in stateless mode; OPTIONS 404 from Nest (no CORS headers); invalid and empty body 400 -32700; unknown method -32601; unknown tool -32602; 2026-07-28 header with legacy initialize body 400 -32020; protocolVersion 2025-03-26 echoed 200. **security localhost**: Origin evil 403 Invalid Origin, Origin null 403, Origin http://evil.localhost 403, Origin localhost:3000 / 127.0.0.1:9999 / [::1]:3000 / https://localhost 200, no Origin 200; Host evil 403 Invalid Host, Host localhost:8402 200; tools/call Origin evil 403; text/plain + Origin evil 403. **custom allowlist**: Host 127.0.0.1:8403 403, Host mcp.example.com + Origin https://app.example.com 200, ports ignored, sub.mcp.example.com 403, MCP.EXAMPLE.COM 200. **0.0.0.0 bind without security**: listen 0.0.0.0:8405, no warning from the library, tools/call with Host evil + Origin evil 200. **statefulMode**: UUID mcp-session-id over SSE, bogus sid 404 -32001, missing sid 400, DELETE with sid 200 then 404. **modern era**: header 2026-07-28 without _meta envelope 400 -32602. Observations: root README never mentions security/allowedOrigins/allowedHosts/DNS rebinding (only docs/ and .d.ts); self-mount bypasses guards (documented); no bind-address warning (no listener); allowlist is hostname-only so any port and scheme pass; stateful session id is not an auth boundary. Not exercised: Fastify adapter, StdioTransport, @rekog/mcp-nest-auth, ToolScopes/ToolRoles, stepUpAuthorization, multiple servers, dynamic capabilities, resources/prompts, guarded controller live, 2026-07-28 end to end. No issue filed (clean)."
   },
   {
    "server": "@profullstack/hqdesign",
