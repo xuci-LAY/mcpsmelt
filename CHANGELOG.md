@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-31
+- New note: [NOTES/pi-mcp-adapter-client-adapter-loopback-oauth-callback-strict-state-loopback-ui-server-token-clean.md](NOTES/pi-mcp-adapter-client-adapter-loopback-oauth-callback-strict-state-loopback-ui-server-token-clean.md) (with [中文](NOTES/pi-mcp-adapter-client-adapter-loopback-oauth-callback-strict-state-loopback-ui-server-token-clean.zh-CN.md)), evidence `findings/pi-mcp-adapter.stdio.txt`.
+- Ledger: new row `pi-mcp-adapter` (684,901/week, 1 tool, clean (probed)) — servers 1104 -> 1105, rows 1105 -> 1106, clean 616 -> 617; transport surface 170 -> 171 (clean 96 -> 97).
 - New note: [NOTES/contextctl-daemon-stdio-mcp-opt-in-loopback-only-http-query-surface-unauth-documented-by-design.md](NOTES/contextctl-daemon-stdio-mcp-opt-in-loopback-only-http-query-surface-unauth-documented-by-design.md) (with [中文](NOTES/contextctl-daemon-stdio-mcp-opt-in-loopback-only-http-query-surface-unauth-documented-by-design.zh-CN.md)), evidence `findings/contextctl-daemon.transport.txt`.
 - Ledger: new row `@contextctl/daemon` (24/week, 1 tool, not a finding (by design)) — servers 1103 -> 1104, rows 1104 -> 1105, by_design 42 -> 43; transport surface 169 -> 170 (by_design 20 -> 21).
 - New note: [NOTES/sandbox-anywhere-cli-direct-mode-loopback-mandatory-bearer-token-12-tools-clean.md](NOTES/sandbox-anywhere-cli-direct-mode-loopback-mandatory-bearer-token-12-tools-clean.md) (with [中文](NOTES/sandbox-anywhere-cli-direct-mode-loopback-mandatory-bearer-token-12-tools-clean.zh-CN.md)), evidence `findings/sandbox-anywhere-cli.transport.txt`.

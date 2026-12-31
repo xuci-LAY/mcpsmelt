@@ -1,0 +1,35 @@
+pi-mcp-adapter 7.0.1 (npm pi-mcp-adapter; bin pi-mcp-adapter -> cli.js) -- transport probe, 2026-12-31, node v24.24.0
+Package: 269 files, 5,006,143 B unpacked; shasum f4805933bce4c6d2bd732b146a320780e91ed9b8; tarball sha256 2a8cfcb44b9013df2ff0419e51919f1aa03a3bbfdc3e20b37471d15ed5215a3a
+  latest 7.0.1 2026-11-04T05:43:33.957Z; 84 versions since 2026-01-19 (1.1.0 .. 7.0.1); MIT; type module; engines node >=20; pi.extensions ["./index.ts"]
+  deps: @modelcontextprotocol/client 2.3.1, @modelcontextprotocol/core 2.3.1, @modelcontextprotocol/ext-tasks ^0.2.2, @napi-rs/keyring ^2.1.0, ajv, ajv-formats, cross-spawn, open, recheck, smol-toml, strip-json-comments, undici, zod (peers @earendil-works/pi-ai optional, @earendil-works/pi-tui, typebox)
+  repository: nicobailon/pi-mcp-adapter (public, MIT, 1691 stars, 406 forks, 46 open issues, pushed 2026-11-21T08:16:20Z, has_issues true, SECURITY.md 404)
+  weekly downloads (api.npmjs.org 2026-12-23..29): 684901 (134739/136506/75163/77478/75640/92636/92739)
+Static:
+  grep listen( (ts/js, excluding node_modules): three servers only
+    mcp-callback-server.ts L363 createServer(handleRequest), L372 candidateServer.listen(listenPort, requestedHost); requestedHost defaults to DEFAULT_OAUTH_CALLBACK_HOST="127.0.0.1" (mcp-oauth-provider.ts L92-94, RFC 8252 loopback IP literal)
+    ui-server.ts L795 hostServer.listen(candidate, "127.0.0.1") (ports 8377-8396 then 0); L782 proxy.listen(0, "127.0.0.1")
+    server-manager.ts L955 client.listen() is the MCP SDK client subscription
+  grep Access-Control / access-control: 0 hits in the package
+  ui-server.ts handler L320-337: missing Host -> 400; isAllowedHost (localhost|127.0.0.1|[::1]) else 403 Invalid host
+    GET / no session -> static hint page; GET / , /events , /health -> validateTokenQuery (?session=) 403 Invalid session; POST -> validateTokenBody (body.token) 403
+    token = options.sessionToken ?? randomUUID(); /proxy/tools/call checks server enabled, tool exists, isUiToolCallableByApp; Cache-Control no-store; CSP + Referrer-Policy + nosniff on sandbox pages
+  mcp-callback-server.ts L214-289: path must equal callback path else 404 Not found; no state -> 400 potential CSRF; unknown state -> 400 Invalid or expired state; no code -> 400
+    state = 32 random bytes hex (mcp-auth-flow.ts L186-191 crypto.getRandomValues); redirectUri https or loopback http with explicit numeric port (L412-430)
+  index.ts L2727-2728 registers one Pi tool named "mcp" (gateway proxy); no MCP server export in package; cli.js only helper commands
+Dynamic:
+  node cli.js --help -> rc 0, 1060 B, stderr empty (init / doctor / token commands)
+  node cli.js doctor --json (HOME tmp/c380/home, empty) -> [] rc 0; ss 19 -> 19
+  cbprobe.mjs (node --experimental-transform-types, MCP_OAUTH_CALLBACK_PORT=38477, one reserved state, imported ensureCallbackServer):
+    GET /callback?code=evil (no state) -> 400 html, no CORS header
+    GET /callback?code=evil&state=<wrong 64 hex> -> 400
+    GET /callback?state=<reserved> (no code) -> 400
+    OPTIONS /callback (Origin https://evil.example) -> 400, no Access-Control-* header
+    GET /callback?code=x (Host evil.example:38477, no state) -> 400
+    GET / -> 404 text/plain Not found
+    GET /callback?code=evil2&state=<reserved>&iss=x -> 200 manual-success page
+    GET /callback?code=evil3&state=<wrong> -> 400
+    GET /callback?code=evil4&state=<reserved> (replay) -> 200 manual-success page, no pending auth resolved
+    after exit ss 19 -> 19
+Not exercised: full OAuth flow against a real authorization server; ui-server end-to-end (needs Pi host peer deps, reviewed statically); browser sandbox proxy; live doctor against a configured server; node other than v24.24.0
+
+Verdict: clean (probed). No issue filed. transport_surface.py entry added.

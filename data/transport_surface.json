@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 170,
+ "audited_servers": 171,
  "by_ledger_verdict": {
   "finding": 44,
   "by_design": 21,
-  "clean": 96,
+  "clean": 97,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -978,6 +978,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 866784
+  },
+  {
+   "server": "pi-mcp-adapter",
+   "ecosystem": "npm",
+   "version": "7.0.1",
+   "listen": "127.0.0.1 only for all three local listeners: OAuth callback createServer + listen(port, requestedHost) with DEFAULT_OAUTH_CALLBACK_HOST 127.0.0.1 (mcp-oauth-provider.ts L92-94, RFC 8252 loopback literal; mcp-callback-server.ts L363-372); UI host server listen(candidate, 127.0.0.1) on ports 8377-8396 then ephemeral 0 (ui-server.ts L795); sandbox proxy listen(0, 127.0.0.1) (L782). cli.js does not listen (ss 19 -> 19)",
+   "auth": "OAuth callback requires a 64-hex state from 32 random bytes that must match pendingAuths or reservedAuthStates (no state -> 400, wrong state -> 400, no code -> 400, other path -> 404, checked live); UI server requires ?session=token on /, /events, /health and body.token on every POST (token = randomUUID(), 403 on mismatch); GET /app-bridge.bundle.js is served without a token (static bundle only)",
+   "host_origin_guard": "UI server: missing Host -> 400, isAllowedHost allowlist localhost/127.0.0.1/[::1] else 403 Invalid host on both host server and sandbox proxy; OAuth callback does not check the Host header (state still required, evil Host without state -> 400); no Origin check anywhere",
+   "cors": "no Access-Control-* headers anywhere in the package (0 Access-Control strings); callback OPTIONS -> 400 without CORS headers (checked live)",
+   "note": "clean (probed): MCP client adapter extension for the Pi coding agent; no MCP server of its own (index.ts registers one Pi tool mcp). npm MIT; 84 versions since 2026-01-19, 7.0.1 2026-11-04T05:43:33Z; 269 files, 5,006,143 B unpacked; shasum f4805933…; tarball sha256 2a8cfcb4…; bin pi-mcp-adapter -> cli.js; node >=20; repo nicobailon/pi-mcp-adapter public 1,691 stars, has_issues true, no SECURITY.md; weekly downloads 684,901 (2026-12-23..29). cli.js --help rc 0; doctor --json on empty HOME -> [] rc 0; 0 listeners (ss 19 -> 19). Callback probe tmp/c380/cbprobe.mjs -> cbprobe.out; UI server reviewed statically (needs Pi host peer deps for end-to-end). Observations: callback ignores Host header; UI token compared with !==; bundle served without token; replay of a reserved state returns a manual-success page without resolving anything. Nothing reported.",
+   "evidence": "findings/pi-mcp-adapter.stdio.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 684901
   },
   {
    "server": "mongodb-mcp-server",
