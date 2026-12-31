@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1111,
-  "servers": 1110,
+  "total_rows": 1112,
+  "servers": 1111,
   "counts": {
-   "clean": 620,
+   "clean": 621,
    "findings": 67,
    "findings_medium": 29,
    "findings_low": 38,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 60339892,
-  "weekly_downloads_median": 2612,
+  "weekly_downloads_sum_of_listed_rows": 61077504,
+  "weekly_downloads_median": 2642.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11109,6 +11109,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*7.2.0 (bin `rea`/`rea-agents` → scripts/rea.mjs; MIT; 11,551 files, 209,872,602 B unpacked incl. bundled node_modules, shasum 1f95845f…, tarball sha256 1c49ea2d…; 39 versions since 2026-07-12, 7.2.0 2026-12-17T00:53:31Z; 44 deps; repo morluto/rea public 517,414 stars, has_issues true, SECURITY.md at root; weekly 326,136) **`rea mcp --http` (Streamable HTTP, `/mcp`) is loopback-only by default with a Host/Origin allowlist and no CORS headers**: dist/mcp/mcpHttpEndpoint-*.js host default `127.0.0.1`, port `0`, `MCP_ALLOWED_HOSTS`; serveStreamableHttp-*.js `hostHeaderAllowlist` (localhost + bound host, loopback only) and `originValidationResponse` run before routing; non-loopback bind without `--allowed-hosts` exits 1. **Live (`tmp/c385/probe*.py`, node v24.24.0, fresh HOME)**: `ss` → `LISTEN 127.0.0.1:39871`; `POST /mcp` Host 127.0.0.1 → 200 SSE initialize with Mcp-Session-Id, tools/list 288 tools, serverInfo rea 7.2.0, no Access-Control-* header; Host attacker.test → 403 Invalid Host; Origin https://attacker.test → 403 Invalid Origin; OPTIONS foreign origin → 403 (same-origin 405 allow GET, POST, DELETE); `--host 0.0.0.0` alone → rc 1 refused; with `--allowed-hosts <lan-ip>` listens `0.0.0.0` and still 403s a `127.0.0.1` Host or foreign Origin. No client auth by design (SECURITY.md; design issue #16160). clean → no issue filed."
+  },
+  {
+   "server": "@modelcontextprotocol/inspector",
+   "ecosystem": "npm",
+   "weekly_downloads": 737612,
+   "tools": 0,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*2.21.0 (`mcp-inspector --web`; official MCP Inspector v2 single package; 45 files, 7,588,014 B unpacked, shasum 4d15f74e…, tarball sha256 bfd2ed66…; 92 versions since 2024-11-19, 2.21.0 2026-12-26T07:10:59Z; 22 deps; repo modelcontextprotocol/inspector public 11,602 stars, has_issues true, SECURITY.md at root; weekly 737,612) **Web UI = loopback + Host allowlist + Origin-checked token API + non-loopback refused**: clients/web/build/index.js L1032 DEFAULT_BIND_HOST 127.0.0.1, `HOST=0.0.0.0` throws unless DANGEROUSLY_BIND_ALL_INTERFACES=true; L1043-1125 Host allowlist middleware (127.x/localhost/IP literals/MCP_INSPECTOR_ALLOWED_HOSTS) → 403; L6959 origin middleware then L6963 auth middleware (MCP_INSPECTOR_API_TOKEN or randomBytes(32)); L1168 sandbox port SERVER_PORT ?? 6275. **Live (`tmp/c386/probe*.py`, node v24.24.0, fresh HOME, npm install --omit=dev --ignore-scripts)**: ss → LISTEN 127.0.0.1:39881, 127.0.0.1:6275, 127.0.0.1:6278 (one pid); GET / → 200 HTML with token, Host evil.test:39881 → 403; sandbox Host evil.test:6275 → 403; OPTIONS /api/ Origin https://evil.test → 403 Invalid origin; GET/POST /api/servers without token → 401, with Authorization: Bearer → 401, correct x-mcp-remote-auth: Bearer <token> → 200 JSON mcpServers; token + foreign Origin → 403; token + same origin POST → 400 Invalid id (schema reached only after auth); no wildcard ACAO; HOST=0.0.0.0 → rc 1 refused. By design the token is in GET / (guards cross-origin browser requests, not local access). clean → no issue filed."
   },
   {
    "server": "@profullstack/hqdesign",

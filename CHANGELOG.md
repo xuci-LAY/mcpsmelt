@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2026-12-31
+- New note: [NOTES/mcp-inspector-web-loopback-default-host-allowlist-origin-check-api-token-refuses-nonloopback-bind-clean.md](NOTES/mcp-inspector-web-loopback-default-host-allowlist-origin-check-api-token-refuses-nonloopback-bind-clean.md) (with [中文](NOTES/mcp-inspector-web-loopback-default-host-allowlist-origin-check-api-token-refuses-nonloopback-bind-clean.zh-CN.md)), evidence `findings/inspector.transport.txt`.
+- Ledger: new row `@modelcontextprotocol/inspector` (737,612/week, clean (probed)) — servers 1110 -> 1111, rows 1111 -> 1112, clean 620 -> 621; transport surface 176 -> 177 (clean 100 -> 101).
 - New note: [NOTES/rea-agents-mcp-http-loopback-host-origin-allowlist-refuses-nonloopback-bind-clean.md](NOTES/rea-agents-mcp-http-loopback-host-origin-allowlist-refuses-nonloopback-bind-clean.md) (with [中文](NOTES/rea-agents-mcp-http-loopback-host-origin-allowlist-refuses-nonloopback-bind-clean.zh-CN.md)), evidence `findings/rea-agents.transport.txt`.
 - Ledger: new row `rea-agents` (326,136/week, 288 tools, clean (probed)) — servers 1109 -> 1110, rows 1110 -> 1111, clean 619 -> 620; transport surface 175 -> 176 (clean 99 -> 100).
 - New note: [NOTES/firebase-tools-firebase-mcp-sse-loopback-wildcard-cors-no-host-origin-check-finding.md](NOTES/firebase-tools-firebase-mcp-sse-loopback-wildcard-cors-no-host-origin-check-finding.md) (with [中文](NOTES/firebase-tools-firebase-mcp-sse-loopback-wildcard-cors-no-host-origin-check-finding.zh-CN.md)), evidence `findings/firebase-tools.transport.txt`.
