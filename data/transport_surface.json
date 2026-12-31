@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 215,
+ "audited_servers": 216,
  "by_ledger_verdict": {
   "finding": 46,
   "by_design": 21,
-  "clean": 139,
+  "clean": 140,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -2334,6 +2334,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 7432
+  },
+  {
+   "server": "@amplitude/mcp-analytics",
+   "ecosystem": "npm",
+   "version": "0.11.0",
+   "listen": "none: pure library, no socket and no inbound route (listen( 0, https. 0, fetch( 0, WebSocket 0, child_process 0; createServer 12 are the SDK's own createServerContext helper); 49 JS files / 4,483 lines; outbound only through @amplitude/analytics-node",
+   "auth": "n/a: no inbound surface; outbound authenticates only with the Amplitude api_key placed in the JSON body of POST https://api2.amplitude.com/2/httpapi (no Authorization header)",
+   "host_origin_guard": "n/a: no listener, no routes, no Origin/Host logic",
+   "cors": "none: no CORS code or headers",
+   "note": "live (tmp/c425/proj, node_modules hard-link copied from npm-installed tmp/c415 tree + npm install of the tarball, diff -r identical, node v22.24.0, ss 19 before and after): in-process v1 McpServer + Client over InMemoryTransport emitted 7 events; tools/list shows wrapped tools widened with optional llm_model and rationale; happy tool call carries Param Keys/Shape/Fingerprint (no values); thrown error sends [MCP] Error Message after pattern redaction (email, cards, SSN, IPs, +intl phones, PEM, JWT, Bearer, Basic, URL creds and sk_/ghp_/AKIA keys redacted; 11-digit phones without separators, inline password=…, CN IDs and short sk_ keys pass); Tool Call Rejected for unknown_tool and schema_validation; identity user_id process:<pid>-<32hex> + device_id UUID by default; real apiKey client drops same-tick events (init promise ignored) and sends from >=1 ms; repo amplitude/Amplitude-MCP-Analytics-Node has_issues false -> observations only, no issue filed; no license declared",
+   "evidence": "findings/amplitude-mcp-analytics.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 7220
   },
   {
    "server": "@phren/cli",
