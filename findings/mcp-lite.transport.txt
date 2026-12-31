@@ -1,0 +1,51 @@
+mcp-lite 0.10.0 (npm; fetch-first MCP server framework; no bin) -- transport probe, 2026-12-31, node v22.24.0
+Package: 53 files, 498,171 B unpacked; tarball 104,396 B; shasum f07c7f3dda172b93e1e0891c6f90786bf8c5b429; tarball sha256 fe5aaeaa943e7641206145f632b8d48acb164c307a217e8d62d9f72621b5b012
+  latest 0.10.0 2025-11-03T11:07:57.448Z; 45 versions since 2025-09-05T09:12:55.129Z; license field absent in package.json, repo LICENSE MIT; dependency @standard-schema/spec ^1.0.0; devDependencies include workspace protos (not installed); no bin, no engines
+  repository fiberplane/mcp-lite directory packages/core (public, not archived, 118 stars, 26 open issues, pushed 2025-11-03T11:07:58Z, has_issues true, MIT); SECURITY.md at root/.github/packages/core: 404
+  weekly downloads (api.npmjs.org 2026-12-23..29): 80953 (14030/12044/9174/6356/11830/13052/14467); 2026-12-30: 0 (not yet reported)
+  ships src/*.ts (16 files) and dist/index.js (1,941 lines)
+Static (src/transport-http/transport-http.ts, 889 lines):
+  L45-58 StreamableHttpTransportOptions { sessionAdapter?; clientRequestAdapter?; allowedOrigins?: string[]; allowedHosts?: string[] }
+  L124 bind(server) -> handler (request, options?: {authInfo?}) => Promise<Response>; L311 handleRequest(request, options?: {authInfo?})
+  L321-334 if (this.allowedHosts) { const host = request.headers.get("Host"); if (host && !this.allowedHosts.includes(host)) -> 403 JSON {jsonrpc, error:{code:-32000, message:"Host header validation failed"}, id:null} }
+  L336-349 if (this.allowedOrigins) { const origin = request.headers.get("Origin"); if (origin && !this.allowedOrigins.includes(origin)) -> 403 JSON -32000 "Origin header validation failed" }
+  L351-364 switch (request.method): POST -> handlePost, GET -> handleGet, DELETE -> handleDelete, default -> 405 {Allow: "POST, GET, DELETE"} + JSON-RPC -32600 "Method not supported"
+  no OPTIONS case; no "Access-Control" string anywhere in src/
+  L442-446 handlePost: body = await request.text(); parseJsonRpc(body) -- no Content-Type check
+  L208/L311 authInfo only forwarded from the second handler argument; src/context.ts L78 authInfo: options.authInfo; src/auth.ts is type-only (12 lines)
+  src/core.ts, src/session-store.ts, src/sse-writer.ts: no net/http server imports; grep listen(/createServer/serve( over src + dist: 0 hits
+  README.md L249-272 "DNS Rebinding Protection": allowedHosts/allowedOrigins examples; best practices: "Local development: Always set allowedHosts when running locally"; "Production: Use allowedOrigins to restrict which web applications can connect to your MCP server via CORS"; error code -32000
+  README quickstart: Hono app.all("/mcp", async (c) => { const response = await httpHandler(c.req.raw); return response; }); also Workers fetch and Next.js POST = handler snippets
+Dynamic (proj tmp/c389/proj: mcp-lite 0.10.0 + hono 4.13.28 + @hono/node-server + zod; npm install --omit=dev --ignore-scripts 10 s; HOME=tmp/c389/home; srv.mjs = Hono app.all("/mcp", handler) + app.all("/mcp-auth", (c) => handler(c.req.raw, {authInfo:{token:"from-app",scopes:["read"]}})), tools add(a,b) and whoami; served via @hono/node-server serve({fetch, port, hostname:"127.0.0.1"}); tools/call with Accept: application/json, text/event-stream answered as SSE "data: {...}"):
+  probe_default_out.txt (mode default, port 39401):
+    POST /mcp initialize 2025-03-26, Host 127.0.0.1:39401 -> 200 application/json, serverInfo probe-srv 1.0.0, no Access-Control-* header, no mcp-session-id (stateless)
+    POST /mcp initialize with Host: evil.test -> 200
+    POST /mcp initialize with Origin: https://evil.test -> 200
+    POST /mcp initialize with Origin: https://ok.example -> 200, no CORS headers
+    OPTIONS /mcp Origin https://ok.example, Access-Control-Request-Method POST, ACR-Headers content-type -> 405, Allow: POST, GET, DELETE, no CORS headers, body JSON-RPC -32600 "Method not supported"
+    POST /mcp tools/call add {a:2,b:3} Content-Type: text/plain, no auth -> 200 result "5"
+    POST /mcp tools/call whoami -> 200 ctx.authInfo null
+    POST /mcp-auth tools/call whoami with Authorization: Bearer whatever -> 200 ctx.authInfo {"token":"from-app","scopes":["read"]} (echo of what the app passed)
+    GET /mcp Accept: text/event-stream -> 405 "Method Not Allowed" (stateless)
+    PUT /mcp -> 405 Allow: POST, GET, DELETE
+  probe_hosts_out.txt (allowedHosts ["127.0.0.1:39402","localhost:39402"]): default host 200; Host evil.test -> 403 {"code":-32000,"message":"Host header validation failed"}; Origin evil -> 200; OPTIONS -> 405; text/plain tools/call -> 200
+  probe_origins_out.txt (allowedOrigins ["https://ok.example"]): Origin evil -> 403 {"code":-32000,"message":"Origin header validation failed"}; Host evil -> 200; Origin ok -> 200 with zero Access-Control headers; OPTIONS with Origin ok -> 405, no CORS headers; text/plain tools/call -> 200
+  probe_both_out.txt (both): Host evil -> 403; Origin evil -> 403; Origin ok -> 200 no CORS headers
+  probe2_out.txt / probe_sessions_out.txt (allowedHosts + InMemorySessionAdapter({maxEventBufferSize:100}), port 39407/39405):
+    initialize 2025-06-18 -> 200, mcp-session-id 8fb40be9-a6c3-4cc8-8dba-6ba27653af29, protocolVersion 2025-06-18
+    tools/call with sid, no MCP-Protocol-Version -> 400 -32602 "Missing required MCP-Protocol-Version header"
+    tools/call with sid + MCP-Protocol-Version 2025-06-18 -> 200 "5"
+    tools/call with Mcp-Session-Id: bogus-uuid (no protocol header) -> 200 "5"  (unknown session id not rejected)
+    DELETE /mcp Mcp-Session-Id bogus -> 200 empty; DELETE own sid -> 200 empty; tools/call after delete with same sid -> 200 "5"
+    initialize with Host: evil.test -> 403 Host header validation failed
+    tool without session id -> 400 "Bad Request: Missing required session ID"
+Observations (not findings):
+  allowedHosts/allowedOrigins are opt-in, README-documented as such; exact string match incl. port and scheme; skipped when the header is absent
+  allowedOrigins only adds a reject-list; transport never emits Access-Control-Allow-Origin and OPTIONS is 405, so no cross-origin browser read path is granted
+  Content-Type is not checked: text/plain JSON body is dispatched (cross-site simple POST reaches tools without preflight; response unreadable cross-origin)
+  authInfo is whatever the app passes; Authorization header never inspected by the package
+  stateful: bogus Mcp-Session-Id accepted for tools/call and DELETE (session id is not an auth boundary)
+  not exercised: Cloudflare Workers / Next.js runtimes, stateful SSE GET stream, Last-Event-ID replay, 2025-03-26 batching, elicitation/sampling via clientRequestAdapter, examples/*
+No issue filed.
+
+Verdict: clean (probed). transport_surface.py entry added.

@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1114,
-  "servers": 1113,
+  "total_rows": 1115,
+  "servers": 1114,
   "counts": {
-   "clean": 623,
+   "clean": 624,
    "findings": 67,
    "findings_medium": 29,
    "findings_low": 38,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 61182063,
-  "weekly_downloads_median": 2686.5,
+  "weekly_downloads_sum_of_listed_rows": 61263016,
+  "weekly_downloads_median": 2700,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11139,6 +11139,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*12.13.0 (MCP unit-test / eval / conformance SDK of the MCPJam inspector monorepo; 134 files, 66,081,556 B unpacked, shasum a6177d1c…, tarball sha256 36164ff8…; 162 versions since 2025-10-13, 12.13.0 2026-12-31T01:45:19Z; MIT; 25 deps incl. ai 7.0.137, posthog-node, @modelcontextprotocol/{client,server} 2.3.1; no bin; repo MCPJam/inspector public 2,402 stars, has_issues true, SECURITY.md at root; weekly 38,639) **Test SDK; both HTTP listeners bind 127.0.0.1 by default**: dist/index.js L39919 startEventsConformanceReceiver = http2/https createServer, handler matches `/i/<inboxId>/s/<slotId>` base32 tokens and GET/POST else 404, L39953 `server.listen(options.port ?? 0, options.host ?? \"127.0.0.1\")`; L151626 createInteractiveAuthorizationSession = hostname 127.0.0.1, port 0, /callback, a supplied redirectUrl must be http: and loopback or it throws, L151731 state mismatch -> 400 + failPending, L151767 listen(port, hostname); internal/inspector.js L925 bindsFree is only a net port probe on 127.0.0.1/::1; telemetry = posthog-node three schema-whitelisted events, README L666-683 documents DO_NOT_TRACK / MCPJAM_TELEMETRY_DISABLED opt-out. **Live (`tmp/c388/proj/probe.mjs`, node v22.24.0, fresh HOME, npm install --omit=dev --ignore-scripts)**: receiver -> origin http://127.0.0.1:46509, ss LISTEN 127.0.0.1:46509, GET /nope 404, POST /i/aaaa/s/bbbb with Host evil.test 404, OPTIONS with Origin evil 404 no headers; callback -> redirectUrl http://127.0.0.1:39353/callback, ss LISTEN 127.0.0.1:39353, GET /callback (no params) 400 HTML, GET /other 404, pending + state wrong -> 400 and promise rejects \"Authorization state mismatch. Expected state-abc, received wrong\", pending + right state with Host evil.test -> 200 resolves, pending with no expectedState -> 200 resolves (caller opt-in), no ACAO. Edge: non-loopback redirectUrl throws, https://127.0.0.1 throws, http://localhost:3000/cb ok, http://[::1]:3000/cb rejected, host:\"0.0.0.0\" opt-in origin http://0.0.0.0:33041. No issue filed; observations: no Host header validation on either loopback listener (guard = pending state / random inbox path token), telemetry on by default but README-disclosed. Not exercised: runConformance suites end to end, MCPClientManager against a live server, eval hosts, the inspector app."
+  },
+  {
+   "server": "mcp-lite",
+   "ecosystem": "npm",
+   "weekly_downloads": 80953,
+   "tools": 0,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*0.10.0 (fetch-first MCP server framework, Fiberplane; 53 files, 498,171 B unpacked, shasum f07c7f3d…, tarball sha256 fe5aaeaa…; 45 versions since 2025-09-05, 0.10.0 2025-11-03T11:07:57Z; MIT; 1 runtime dep @standard-schema/spec; no bin; repo fiberplane/mcp-lite public 118 stars, has_issues true, no SECURITY.md; ships src/*.ts; weekly 80,953) **A library, not a server: no listener of its own.** `StreamableHttpTransport.bind(server)` returns `(request, {authInfo?}) => Promise<Response>` (transport-http.ts L124, L311); zero `listen(`/`createServer`/`serve(` in the package; README mounts it via Hono `app.all('/mcp', …)`, Workers fetch, Next.js POST. **Request gate (L321-364)**: `allowedHosts` and `allowedOrigins` are optional arrays checked with `includes()` on the raw `Host`/`Origin` header (exact match incl. port and scheme), mismatch -> 403 JSON-RPC -32000 `Host header validation failed` / `Origin header validation failed`; check skipped when the header is absent; README 'DNS Rebinding Protection' documents both as opt-in ('Always set allowedHosts when running locally'); no OPTIONS branch (405 `Allow: POST, GET, DELETE`), no `Access-Control-*` header anywhere; `handlePost` reads `request.text()` with no Content-Type check; `authInfo` is caller-supplied (context.ts L78), nothing verifies Authorization. **Live (`tmp/c389/proj/srv.mjs` + `probe.py`, node v22.24.0, Hono + @hono/node-server pinned to 127.0.0.1)**: default -> initialize 200 no CORS hdr, Host evil 200, Origin evil 200, OPTIONS 405 no CORS hdr, tools/call text/plain no auth 200 `5`, ctx.authInfo null on /mcp and echoes the object the app passes on /mcp-auth, GET stateless 405, PUT 405; allowedHosts -> evil Host 403, Origin evil still 200; allowedOrigins -> evil Origin 403, ok Origin 200 still no ACAO, OPTIONS 405; both -> both 403; stateful -> Mcp-Session-Id issued, missing MCP-Protocol-Version 400 -32602, bogus/delete-then-call session id still 200 (session id is not an auth boundary). No issue filed; observations: opt-in and exact-string Host/Origin, allowedOrigins is a reject-list only (no CORS grants), text/plain POST reaches tools without preflight. Not exercised: Workers/Next.js runtimes, stateful SSE GET stream, Last-Event-ID replay, batch 2025-03-26, elicitation/sampling adapters, examples/*."
   },
   {
    "server": "@profullstack/hqdesign",
