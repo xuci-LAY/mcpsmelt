@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1116,
-  "servers": 1115,
+  "total_rows": 1117,
+  "servers": 1116,
   "counts": {
-   "clean": 625,
+   "clean": 626,
    "findings": 67,
    "findings_medium": 29,
    "findings_low": 38,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 61661221,
-  "weekly_downloads_median": 2702.5,
+  "weekly_downloads_sum_of_listed_rows": 61725533,
+  "weekly_downloads_median": 2705,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11159,6 +11159,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*2.0.3 (LangChain.js MCP client adapter; 76 files, 1,111,628 B unpacked, shasum 77b7d66c…, tarball sha256 f4c017cc…; 35 versions since 2025-03-13T15:30:49Z, 2.0.3 2026-11-11T22:03:17Z; MIT; node >=20.10.0; deps @modelcontextprotocol/client ^2.4.0, @modelcontextprotocol/core ^2.4.0, zod ^4.6.6; peers @langchain/core, @langchain/langgraph; no bin; repo langchain-ai/langchainjs public 18,412 stars, has_issues true, no SECURITY.md; weekly 398,205) **Client-only: opens no listener.** Imports only MCP SDK client classes (Client, SSEClientTransport, StreamableHTTPClientTransport, StdioClientTransport; dist/connection.js L5-6); zero createServer, zero server-side listen(, zero Access-Control, no web framework in the package; the single `.listen(` hit is `await mcpClient.listen({…toolsListChanged…})` (connection.js L117), an SDK client subscription. **Transport choice (connection.js L223-270)**: stdio when the connection has `command`; otherwise StreamableHTTPClientTransport for `url` (options passed only when non-empty), SSEClientTransport for the SSE branch; `headers`/`authProvider` forwarded only when present. **Auth (types.js L9-28, client.js L151/L304-316)**: `oAuthClientProviderSchema` is z.custom requiring redirectUrl/clientMetadata/clientInformation/tokens/saveTokens/redirectToAuthorization/saveCodeVerifier/codeVerifier — a pass-through of the caller's OAuthClientProvider; comment: 'The SDK remains responsible for parsing OAuth metadata and method results.' No default provider, no callback server. **Live (`tmp/c390/proj/probe.mjs`, node v22.24.0, npm install --omit=dev --ignore-scripts with peers exit 0, 27 pkgs 85 MB)**: ss 19 before import, 19 after import, 19 before construct, 20 with the mock HTTP server only, 20 while connected, 20 after close; `MCPAdapter({servers:{mock:{url}}})` listTools -> 1 DynamicStructuredTool; mock saw POST /mcp x3 + GET /mcp + POST /mcp, all host 127.0.0.1:37475 with no origin header; MCPAdapter has no callTool method; a second adapter against a 401 endpoint rejected with MCPClientError 'Authentication failed for HTTP server \"sec\" … Original error: SdkHttpError: Version negotiation…' and opened no listener (ss 21 = 19 + two mocks). No issue filed; observations: OAuth delegated to the caller's provider/SDK, stdio spawns the configured command. Not exercised: end-to-end stdio, SSE-only branch, MultiServerMCPClient/loadMcpTools, createMCPElicitationResume, _setupStdioRestart, LangChain agent integration."
+  },
+  {
+   "server": "@mcp-use/inspector",
+   "ecosystem": "npm",
+   "weekly_downloads": 64312,
+   "tools": 0,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*20.6.0 (mcp-use web inspector: mcp-inspect CLI + mountInspector fetch handler; 22 files, 1,946,068 B unpacked, shasum c039c556…, tarball sha256 eba48513…; 839 versions since 2025-10-09T14:32:40Z, 20.6.0 2026-12-29T20:20:30Z; MIT; node >=22.22.2; zero runtime deps, peers express/mcp-use/@mcp-use/client/@mcp-use/agent/react…; bin mcp-inspect; repo mcp-use/mcp-use public 11,120 stars, has_issues true, root SECURITY.md present; weekly 64,312) **Standalone CLI, default loopback with Host allowlist.** dist/cli.js L381: host = --host or INSPECTOR_HOST, else 127.0.0.1 (:: only when NODE_ENV=production); Host guard installed only for loopback hosts (Ga(): Host must be localhost / 127.0.0.1 / [::1] / host, else 403 Host not allowed). L379 Origin gate on API routes (me()/na()): Origin absent with Sec-Fetch-Site same-origin or none, or in allowedOrigins, or equal to X-Forwarded-Proto://X-Forwarded-Host, else 403 Cross-origin request not allowed; CORS wrapper echoes the Origin with Vary: Origin and expose-headers * only after the check. Proxy tr() needs X-Target-URL, validates scheme/host/DNS against loopback/private ranges, re-validates redirects, strips cookie/authorization on cross-origin hops; rate limit 120 pts/60 s. dist/server/index.js (374 lines): node builtins only, no listen(, exports mountInspector (registers routes on a Hono app, returns a fetch function, no Host guard, no socket) and registerInspectorProxyRoutes. **Live default (node dist/cli.js --no-open --port 8191, node v22.24.0, HOME isolated, no npm install needed; tmp/c391/proj/probe_out.txt)**: ss 19 -> 20, listen 127.0.0.1:8191 only; GET /inspector 200 HTML, GET /inspector/health 200 {status ok, protocol mcp-use-inspector-preview, version 1}, GET /inspector/config.json returns SPA HTML (route only with --url), /inspector/assets/inspector.js 200; Host evil -> 403 on /inspector and /inspector/health; Origin evil on static /inspector -> 200 HTML; GET /inspector/api/proxy Origin evil -> 403; same-origin Origin -> 400 X-Target-URL header is required + ACAO echo + Vary: Origin; OPTIONS evil -> 403, OPTIONS same-origin -> 204 with allow-methods GET,HEAD,PUT,POST,DELETE,PATCH,QUERY and an explicit allow-headers list; POST proxy to loopback /inspector/health -> 200 (loopback targets allowed in loopback dev mode); X-Target-URL https://example.com/ -> upstream 405 relayed; POST /inspector/api/oauth/register Origin evil -> 403; /inspector/sandbox 200 HTML with CSP; after SIGTERM ss 19. **X-Forwarded-Host spoof**: Origin http://evil.example + X-Forwarded-Host evil.example -> 200 and ACAO http://evil.example (non-browser only; browser preflight cannot carry the header and gets 403). **NODE_ENV=production (probe2_out.txt)**: listen *:8192 all interfaces, stderr 'The Inspector proxy is reachable from the network (listening on ::).', Host evil -> 200 on /inspector and /health (no Host allowlist for non-loopback binds), Origin evil API -> 403, proxy loopback target -> 403 Target is not allowed by the proxy network policy; README self-hosting table documents NODE_ENV=production with INSPECTOR_HOST default ::. **--host 0.0.0.0**: listen 0.0.0.0:8193, stderr warning naming 0.0.0.0, same posture as production. Observations: X-Forwarded-Host trusted for same-origin check; static UI not Origin-gated; index.d.ts says oauthProxyAllowLoopback default true while code defaults false for mountInspector(); telemetry on unless MCP_USE_ANONYMIZED_TELEMETRY=false (README disclosed); mountInspector on Express/Hono registers routes with no Host guard (host app owns the listener). Not exercised: browser UI, --url auto-connect, OAuth BFF end to end, SSE/event inbox routes, mcp-inspect against a live server, Docker image. No issue filed (same repo already reported once in 387)."
   },
   {
    "server": "@profullstack/hqdesign",

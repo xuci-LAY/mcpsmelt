@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 181,
+ "audited_servers": 182,
  "by_ledger_verdict": {
   "finding": 46,
   "by_design": 21,
-  "clean": 105,
+  "clean": 106,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -1452,6 +1452,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 65920
+  },
+  {
+   "server": "@mcp-use/inspector",
+   "ecosystem": "npm",
+   "version": "20.6.0",
+   "listen": "standalone CLI default 127.0.0.1 (cli.js L381 Ao(): --host or INSPECTOR_HOST, else NODE_ENV===\"production\" ? \"::\" : \"127.0.0.1\"); live default probe: ss 19 -> 20, listen 127.0.0.1:8191 only; NODE_ENV=production -> *:8192 all interfaces with stderr warning 'The Inspector proxy is reachable from the network (listening on ::).'; --host 0.0.0.0 -> 0.0.0.0:8193 with warning; library mountInspector() opens no socket (returns a fetch handler)",
+   "auth": "none: no authentication on UI, proxy or OAuth BFF routes in either mode; protection is Host allowlist + Origin gate + proxy target policy on loopback, warning-only on network binds",
+   "host_origin_guard": "loopback binds only: Host must be localhost / 127.0.0.1 / [::1] / bound host else 403 Host not allowed (applied to UI and /inspector/health); Origin gate on /inspector/api/* (me()/na()): Origin absent with Sec-Fetch-Site same-origin|none, or in allowedOrigins / INSPECTOR_ALLOWED_ORIGINS, or equal to X-Forwarded-Proto://X-Forwarded-Host, else 403 Cross-origin request not allowed; non-loopback binds (production default ::, --host) install no Host guard",
+   "cors": "no CORS headers by default (cross-origin Origin -> 403, no ACAO); same-origin or allowed Origin gets ACAO echo + expose-headers * + Vary: Origin; OPTIONS same-origin 204 with explicit allow-methods/allow-headers; OPTIONS cross-origin 403",
+   "note": "clean (probed): mcp-use web inspector (npm; 22 files, 1,946,068 B unpacked; shasum c039c556…; tarball sha256 eba48513…; 839 versions since 2025-10-09T14:32:40Z, 20.6.0 2026-12-29T20:20:30Z; MIT; node >=22.22.2; zero runtime deps, peers express/mcp-use/@mcp-use/client/@mcp-use/agent/react; bin mcp-inspect; repo mcp-use/mcp-use 11,120 stars, root SECURITY.md present). Default CLI run: only 127.0.0.1, Host evil -> 403 on /inspector and /inspector/health, API Origin evil -> 403, GET proxy same-origin -> 400 X-Target-URL header is required with ACAO echo, proxy to loopback /inspector/health -> 200, proxy to https://example.com/ -> upstream 405 relayed, OAuth register Origin evil -> 403, /inspector/sandbox 200 with CSP. Proxy tr() validates X-Target-URL against loopback/private ranges, re-validates redirects, strips cookie/authorization on cross-origin hops, rate limit 120 pts/60 s. NODE_ENV=production and --host 0.0.0.0: bind all interfaces with a stderr warning, no Host guard, Origin gate still 403, proxy loopback targets refused (Target is not allowed by the proxy network policy); README self-hosting table documents NODE_ENV=production with INSPECTOR_HOST ::. Observations: same-origin check trusts X-Forwarded-Host (non-browser only); static UI not Origin-gated; index.d.ts says oauthProxyAllowLoopback default true while mountInspector() code defaults false; telemetry default on unless MCP_USE_ANONYMIZED_TELEMETRY=false (README disclosed); mountInspector on Express/Hono has no Host guard. No issue filed (repo already reported once in 387).",
+   "evidence": "findings/mcp-use-inspector.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 64312
   },
   {
    "server": "@open-pencil/mcp",
