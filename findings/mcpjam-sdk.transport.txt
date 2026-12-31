@@ -1,0 +1,43 @@
+@mcpjam/sdk 12.13.0 (npm; MCP unit-test / eval / conformance SDK; no bin) -- transport probe, 2026-12-31, node v22.24.0
+Package: 134 files, 66,081,556 B unpacked; tarball 14,119,010 B; shasum a6177d1cf017b32fce9743442b7b2258c4b5f6f3; tarball sha256 36164ff8cfe4d3bdc5a83de2e760ea874d5ac82397e874b620c51876f8267254
+  latest 12.13.0 2026-12-31T01:45:19.804Z; 162 versions since 2025-10-13T21:55:45.394Z; MIT; engines node >=22.0.0; 25 deps (ai 7.0.137, ajv ^8.20.0, zod ^4.6.5, yaml ^2.9.1, jszip ^3.10.2, xpath ^0.0.34, xml-crypto ^6.3.2, @ai-sdk/{xai 5.0.20, azure 4.0.99, google 4.0.93, openai 4.0.91, mistral 4.0.62, deepseek 3.0.63, anthropic 4.0.78, amazon-bedrock 5.0.113}, @noble/hashes ^2.4.0, posthog-node ^5.54.1, @xmldom/xmldom ^0.8.13, @mcpjam/evaluators ^0.12.1, @cfworker/json-schema ^4.1.1, ollama-ai-provider-v2 ^4.0.1, @openrouter/ai-sdk-provider ^3.1.0, @modelcontextprotocol/client 2.3.1, @modelcontextprotocol/server 2.3.1, @modelcontextprotocol/ext-apps ^1.7.4)
+  peerDependencies: @sentry/node ^8.55.0 || ^10.0.0; provenance attestation present
+  repository: MCPJam/inspector (public, not archived, 2402 stars, 337 forks, 641 open issues, pushed 2026-12-31T05:32:42Z, has_issues true, license Other), npm directory sdk
+  SECURITY.md at root: 200 (4519 B; GitHub private advisories preferred, or founders@mcpjam.com); sdk/SECURITY.md: 404
+  weekly downloads (api.npmjs.org 2026-12-23..29): 38639 (7575/4487/3120/3418/2963/8337/8739); 2026-12-30: 0 (not yet reported)
+Static (dist/index.js 174,905 lines; +30 chunks):
+  L39919-39966 startEventsConformanceReceiver(options): handler regex /\/i\/([a-z2-7]+)\/s\/([a-z2-7]+)$/ ; 404 unless active && (method POST or GET) && match && match[1] === active.inbox.inboxId; collects body, calls active.receive(...), replies JSON; server = options.tls ? https.createServer : http2.createServer; L39953 server.listen(options.port ?? 0, options.host ?? "127.0.0.1"); origin = options.publicOrigin ?? `${tls?"https":"http"}://${options.host ?? "127.0.0.1"}:${port}`; inboxId is a 25-char base32 token
+  L151626-151775 createInteractiveAuthorizationSession(options): hostname "127.0.0.1", port 0, callbackPath "/callback"; supplied redirectUrl must parse as protocol "http:" and isLoopbackHostname(parsed.hostname) else throw; handler: pathname !== callbackPath -> 404 "Not found"; no code and no error -> 400 HTML; activeExpectedState !== undefined && state !== activeExpectedState -> 400 + failPending(new Error("Authorization state mismatch...")); else 200 HTML and pendingResolve({code,state,iss}); L151767 server.listen(port, hostname)
+  L171155-171260 createRemoteBrowserAuthorizationController: no socket (deliverCode/authorize/stop)
+  dist/internal/inspector.js L925-941 bindsFree: net.createServer().listen(port, host), PROBE_HOSTS ["127.0.0.1","::1"] -- port-availability probe only; choosePort DEFAULT_INSPECTOR_PORT 6274
+  L37512-37516 // src/telemetry.ts: HOST "https://us.i.posthog.com", TOKEN2 phc_dTOP...; sdkAnalyticsTransport returns dropped 200 when sdkTelemetryDisabled() or wrong url/method; events: eval_test_run_triggered (iterations, concurrency), conformance_run_triggered (run_source, suite, mode), sdk_run_completed (entry_point, outcome, is_ci, duration_ms, iterations); versionProperty SdkSemver; no URL/tool/prompt/result fields
+  README.md L666-683 "## Telemetry": lists three events, says no user id, no server URLs/tool names/prompts/results/error messages; disable with DO_NOT_TRACK=1 or MCPJAM_TELEMETRY_DISABLED=1
+Dynamic (HOME=tmp/c388/home, proxies unset; npm install --omit=dev --ignore-scripts of @mcpjam/sdk@12.13.0 -> node_modules 128 entries, 162 MB, 1m24s; probe tmp/c388/proj/probe.mjs, DO_NOT_TRACK=1 MCPJAM_TELEMETRY_DISABLED=1):
+  probe_out.txt:
+    receiver: startEventsConformanceReceiver() -> origin http://127.0.0.1:46509, inboxId l2egylohd4ltj4ifqv4ninxwve
+      ss during: LISTEN 127.0.0.1:46509 (pid node)
+      GET /nope -> 404; POST /i/aaaa/s/bbbb Host evil.test:46509 -> 404 no headers; OPTIONS /i/aaaa/s/bbbb Origin https://evil.test Host evil.test -> 404 no headers; POST wrong path Origin https://evil.test -> 404; after close(): no node listeners
+    interactive OAuth session: createInteractiveAuthorizationSession() -> redirectUrl http://127.0.0.1:39353/callback
+      ss during: LISTEN 127.0.0.1:39353 (pid node)
+      GET /callback (no params) Host 127.0.0.1:39353 -> 400 text/html error page
+      GET /other -> 404 "Not found"
+      GET /callback?code=x Host evil.test:39353 (no pending authorize) -> 200 text/html success page
+      pending authorize expectedState state-abc; GET /callback?code=c1&state=wrong Origin https://evil.test -> 400 text/html "Authorization state mismatch"; promise rejects: Authorization state mismatch. Expected state-abc, received wrong
+      pending authorize expectedState state-abc; GET /callback?code=c2&state=state-abc Host evil.test:39353 -> 200 text/html; promise resolves {code:"c2"}
+      pending authorize with NO expectedState; GET /callback?code=c3&state=anything -> 200; resolves {code:"c3"}
+      no Access-Control-* header on any response; after stop(): no node listeners; ss 19
+  probe2_out.txt:
+    redirectUrl http://192.168.1.5:3000/cb -> ERR Interactive OAuth conformance runs require a localhost or 127.0.0.1 redirect URL
+    redirectUrl https://127.0.0.1:3000/cb -> ERR Interactive OAuth conformance runs require an http:// loopback redirect URL
+    redirectUrl http://localhost:3000/cb -> OK
+    redirectUrl http://[::1]:3000/cb -> ERR require a localhost or 127.0.0.1 redirect URL
+    startEventsConformanceReceiver({host:"0.0.0.0"}) -> origin http://0.0.0.0:33041 (explicit opt-in); closed
+Observations:
+  neither listener validates the Host header (Host evil.test reaches the same handler); guard = pid-aware pending state for the callback, random base32 inboxId/slotId capability path for the receiver; both exist only while a conformance run is in flight
+  authorize() without expectedState skips the state comparison (resolves any state); the bundled conformance runner passes expectedState: state.state (L155003, L156861)
+  http://[::1]:3000/cb rejected as non-loopback (bracketed IPv6 hostname not matched)
+  telemetry on by default, README-disclosed with opt-out env vars
+  not exercised: runConformance / runEventsConformance suites end to end, MCPClientManager against a live server, eval hosts / LLM providers, MCPJam/inspector app, platform/index.js client
+No issue filed.
+
+Verdict: clean (probed). transport_surface.py entry added.
