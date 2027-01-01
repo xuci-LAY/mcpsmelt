@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 226,
+ "audited_servers": 227,
  "by_ledger_verdict": {
   "finding": 51,
   "by_design": 21,
-  "clean": 145,
+  "clean": 146,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -2390,6 +2390,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 8401
+  },
+  {
+   "server": "@alipay/mcp-server-alipay",
+   "ecosystem": "npm",
+   "version": "2.0.0",
+   "listen": "stdio only: zero listening sockets during the whole live run (ss -ltnpH 19 before, at 8 samples every 2 s, and after; 4 spawned stdio sessions); the bun-bundled dist/index.js (1,174,951 B / 230 lines) has listen( 0, createServer 0, Bun.serve 0, StreamableHTTP 0, SSEServerTransport 0, 0.0.0.0 0, 127.0.0.1 0; StdioServerTransport 1 (new StdioServerTransport() on process.stdin/stdout); outbound HTTPS only to the fixed Alipay gateways https://openapi.alipay.com/gateway.do or, with AP_CURRENT_ENV=sandbox, https://openapi-sandbox.dl.alipaydev.com/gateway.do",
+   "auth": "n/a - no network surface; the only credential inputs are env vars (AP_APP_ID, AP_APP_KEY RSA2 private key, AP_PUB_KEY, optional AP_INVOKE_AUTH_TOKEN) and they are never echoed: the default-on log prints 'AP_APP_KEY is not empty' / 'AP_PUB_KEY is not empty', verified to contain no key material",
+   "host_origin_guard": "n/a - no listening socket; no Host/Origin/CORS code in app code (cors 30, Access-Control 8 and WebSocket 57 occurrences all sit inside the bundled undici client header tables / WebSocket client class that alipay-sdk pulls in)",
+   "cors": "none - no HTTP server to attach CORS headers to",
+   "note": "live (tmp/c436/proj, node v22.24.0, env -i, ss 19 throughout; probe1.out 21 lines rc 0, probe2.out 7 lines rc 0, stderr 0 B): no env -> rc 1 '环境变量中缺少 AP_APP_ID' + 34 B log 'AP_APP_ID is undefined'; fake sandbox creds -> initialize 2.0.0, tools/list 6 tools (create-mobile-alipay-payment, create-web-page-alipay-payment, query-alipay-payment, refund-alipay-payment, query-alipay-refund, create-alipay-payment-agent), required fields per tool as in the README; AP_SELECT_TOOLS=query-alipay-payment,refund-alipay-payment -> exactly those 2 listed, disabled tool -> plain text '该工具…被配置为不可调用'; unknown tool -> plain text '该工具no-such-tool被配置为不可调用'; missing args / invalid args / fake RSA key -> isError true generic 'mcp-server-alipay 异常，参考日志文件获取详细信息' (zod parse throw caught, no stack to client, no crash); AP_SELECT_TOOLS=bogus-tool -> rc 1 at startup; default-on log $HOME/mcp-server-alipay.log (mode 644, README-disclosed, AP_LOG_ENABLED=false creates no file) holds boot param echo (keys redacted), tool-call arguments and error stacks; README 150 lines; package 3 files 1,187,503 B unpacked, tarball 328,997 B sha256 c3b339df…; 12 versions since 2025-04-12, latest 2.0.0 2026-01-12T02:18:47Z; weekly 2026-12-24..30 = 8,237; npm repository null -> ledger only, no issue. Clean (probed), tools 6.",
+   "evidence": "findings/alipay__mcp-server-alipay.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 8237
   },
   {
    "server": "harness-mcp-v2",

@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1161,
-  "servers": 1160,
+  "total_rows": 1162,
+  "servers": 1161,
   "counts": {
-   "clean": 665,
+   "clean": 666,
    "findings": 72,
    "findings_medium": 32,
    "findings_low": 40,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104406166,
-  "weekly_downloads_median": 2880,
+  "weekly_downloads_sum_of_listed_rows": 104414403,
+  "weekly_downloads_median": 2880.0,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11609,6 +11609,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*1.78.1 (Eclipse Theia's MCP integration package — the MCP *client* side of the IDE: stdio / SSE / Streamable HTTP client transports via @modelcontextprotocol/sdk, OAuth (discovery, PKCE, dynamic client registration) with a state-bound callback, frontend/backend DI modules; registers no MCP server and no tools of its own; 37 non-spec JS files / 4,897 lines (54 JS incl. 17 .spec.js; 9,399 lines total) + 105 .ts sources; 274 files, 1,593,969 B unpacked, sha1 5d057480…, tarball sha256 f2e0ce3f…, tarball 285,804 B; 321 versions since 2024-12-16T12:12:14Z, latest 1.78.1 2026-12-21T11:34:57Z; EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0; \"type\": \"module\"; main lib/common; 6 deps (@theia/core, @theia/ai-core, @theia/ai-core-ui, @theia/workspace 1.78.1, tslib ^2.9.1, @modelcontextprotocol/sdk ^1.32.2); repo eclipse-theia/theia public, not archived, 21,865 stars, pushed 2027-01-01, has_issues true, SECURITY.md present, 1,562 open; weekly 2026-12-24..30 = 12,645). **Static: listen( 1 (lib/electron-node/mcp-oauth-loopback-callback-server.js:75 server.listen(port, MCP_OAUTH_LOOPBACK_HOST) with host 127.0.0.1), http.createServer 1, 0.0.0.0 only in a comment, StreamableHTTP 35 (client transport), SSEServerTransport 0, StdioServerTransport 0, cors 0, Access-Control 0, app.get 1 (`GET /mcp/oauth/callback` on the host express app), app.use 0, child_process 0, exec( 0, randomUUID 2.** **Live (tmp/c435/proj, node v22.24.0, package lib/ copied in with a 5-file @theia/core DI/nls stub, real service/responder/loopback/express-handler modules; ss 19 before/after; probe1.out 28 lines rc 0): no node listener after import; getRedirectUrl() -> http://127.0.0.1:28932/mcp/oauth/callback, ss -> LISTEN 127.0.0.1:28932 only, non-loopback 169.254.115.188 ECONNREFUSED; no state -> 400 Missing OAuth state; bogus state -> 400 Unknown or expired OAuth state; POST -> 404; other path -> 404; createState() (randomUUID) + waitForCallback + GET ?state&code -> 200 MCP sign-in complete and the flow resolves; replay -> 400; state without code -> 400 Missing OAuth authorization code; cancelled -> 400 cancelled message; error_description <script>alert(1)</script> escaped (&lt;script&gt;), 800 chars capped at 500 + …; timed-out state -> late callback shows the timeout message once, then generic; 33rd concurrent state evicts the oldest (cap 32, warn logged); every response carries CSP default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none', nosniff, Referrer-Policy no-referrer, Cache-Control no-store, no ACAO; express handler is registered as GET /mcp/oauth/callback only, array state takes the first; invalid THEIA_MCP_OAUTH_CALLBACK_PORT falls back to 28932 with a warning, port 0 -> ephemeral 127.0.0.1:42095; onStop closes the socket.** Clean, no issue filed (repo has SECURITY.md anyway). Evidence findings/theia__ai-mcp.transport.txt."
+  },
+  {
+   "server": "@alipay/mcp-server-alipay",
+   "ecosystem": "npm",
+   "weekly_downloads": 8237,
+   "tools": 6,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*2.0.0 (Alipay Open Platform's payment MCP server: create/query/refund Alipay payments over stdio; 6 tools — create-mobile-alipay-payment, create-web-page-alipay-payment, query-alipay-payment, refund-alipay-payment, query-alipay-refund, create-alipay-payment-agent; npm `repository` is null, published by the Alipay npm account; bun-bundled single file dist/index.js 1,174,951 B / 230 lines with @modelcontextprotocol/sdk 1.7.0, alipay-sdk ^4.13.0, zod ^3.23.8, zod-to-json-schema ^3.23.5 embedded; 3 files, 1,187,503 B unpacked, tarball 328,997 B, sha256 c3b339df…, shasum adf24d6f…; 12 versions since 2025-04-12T05:37:20Z, latest 2.0.0 2026-01-12T02:18:47Z; license link ds.alipay.com; \"type\": \"module\", no engines; bin mcp-server-alipay → dist/index.js; weekly 2026-12-24..30 = 8,237). **Static: StdioServerTransport 1, listen( 0, createServer 0, 0.0.0.0 0, 127.0.0.1 0, StreamableHTTP 0, SSEServerTransport 0, cors 30 and Access-Control 8 and WebSocket 57 only inside the bundled undici alipay-sdk pulls in (client header tables / client WebSocket class, never used as a server), setRequestHandler 5 (initialize, tools/list, tools/call, …), child_process 0, spawn( 0, exec( 16 all regex .exec, fetch( 1 (alipay-sdk HTTP client), Bearer 0, process.env 36 (AP_APP_ID, AP_APP_KEY, AP_PUB_KEY, AP_RETURN_URL, AP_NOTIFY_URL, AP_CURRENT_ENV, AP_INVOKE_AUTH_TOKEN, AP_SELECT_TOOLS, AP_LOG_ENABLED, AP_ENCRYPTION_ALGO, AP_AGENT_CHANNEL, AP_AGENT_ID).** **Live (tmp/c436/proj, node v22.24.0, env -i, ss -ltnpH 19 at every 2 s sample during the run; probe1.out 21 lines rc 0, probe2.out 7 lines rc 0, stderr 0 B): zero listening sockets at any point — stdio only; no env → rc 1 '环境变量中缺少 AP_APP_ID' and a 34 B log line 'AP_APP_ID is undefined'; with fake creds (sandbox) → initialize 2.0.0, tools/list 6 tools with required fields, AP_SELECT_TOOLS=query-alipay-payment,refund-alipay-payment → exactly those 2, disabled tool → plain text '该工具…被配置为不可调用', unknown tool → plain text '该工具no-such-tool被配置为不可调用', invalid args / missing args / fake RSA key → isError true generic 'mcp-server-alipay 异常，参考日志文件获取详细信息' (zod .parse throw caught, no crash, no stack to the client); outbound only to https://openapi.alipay.com/gateway.do or AP_CURRENT_ENV=sandbox → https://openapi-sandbox.dl.alipaydev.com/gateway.do; default-on log $HOME/mcp-server-alipay.log (mode 644, AP_LOG_ENABLED=false → no file) contains boot param echo with keys redacted ('AP_APP_KEY is not empty', 'AP_PUB_KEY is not empty'), tool-call arguments and error stacks, verified to contain no key material; README discloses AP_LOG_ENABLED and the log path.** Clean, no issue (no public repository → ledger only). Evidence findings/alipay__mcp-server-alipay.transport.txt."
   },
   {
    "server": "@profullstack/hqdesign",
