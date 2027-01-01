@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 227,
+ "audited_servers": 228,
  "by_ledger_verdict": {
   "finding": 51,
   "by_design": 21,
-  "clean": 146,
+  "clean": 147,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -2600,6 +2600,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 3869
+  },
+  {
+   "server": "@frontmcp/protocol",
+   "ecosystem": "npm",
+   "version": "1.15.14",
+   "listen": "library only: no listening code and zero sockets — 30 js+mjs files have listen( 0, createServer 0, Bun.serve 0, 0.0.0.0 0, 127.0.0.1 0, localhost 0, hostname 0, process.env 0, child_process 0, spawn( 0, fs. 0, fetch( 0; the exported StreamableHTTPServerTransport / WebStandardStreamableHTTPServerTransport / StdioServerTransport / InMemoryTransport are the @modelcontextprotocol/sdk 1.32.3 classes re-exported unchanged; node 'http' is required in node-server-types.js only to re-export ServerResponse/IncomingMessage as types; live: ss -ltnpH 19 before/during/after, ss delta 0; constructing McpServer and StreamableHTTPServerTransport({sessionIdGenerator: undefined}) opens nothing",
+   "auth": "n/a - nothing listens; the package reads no environment variables (process.env 0) and exports no credential handling",
+   "host_origin_guard": "n/a - no server code in the package (Host/Origin/CORS handling, if any, sits in the downstream @frontmcp/sdk host, not here)",
+   "cors": "none - no HTTP server code (cors 0, Access-Control 0)",
+   "note": "internal re-export point for @modelcontextprotocol/sdk: 223 export keys in both ESM and CJS (MCP types, protocol 2026-07-28 additions MCP_20260728_META / MCP_20260728_ERROR_CODES / events extension schemas, Server, StreamableHTTPServerTransport, WebStandardStreamableHTTPServerTransport, StdioServerTransport, InMemoryTransport; client transports on the ./client subpath with 4 keys); no bin, no scripts, engines node>=24.0.0 (ESM lazy wrappers use process.getBuiltinModule('module').createRequire); deps @modelcontextprotocol/sdk 1.32.3, peer @frontmcp/lazy-zod 1.15.14; own runtime code is exactly two pure functions: isProtocol20260728 (=== '2026-07-28') and readDeclaredProtocolVersion (returns params._meta['io.modelcontextprotocol/protocolVersion'] only when it is a string, else undefined); ~91 zod schemas from @frontmcp/lazy-zod internalZ; re-exported classes are identity-equal to the SDK classes; browser shim (direct file require) ctor throws 'StreamableHTTPServerTransport is not available in browser environments'; 55 files, 102,216 B unpacked, tarball 19,451 B sha256 ba0c0194…; 133 versions since 2026-03-16, latest 1.15.14 2026-12-31T18:04:38Z; weekly 2026-12-24..30 = 3,345; npm install via the official registry added 100 packages 30 MB (a mirror lag on the VM default registry gave ETARGET for lazy-zod 1.15.14 — not a package defect); plain clean, no issue filed.",
+   "evidence": "findings/agentfront__protocol.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 3345
   },
   {
    "server": "mcp-server-for-revit",

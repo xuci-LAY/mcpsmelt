@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1162,
-  "servers": 1161,
+  "total_rows": 1163,
+  "servers": 1162,
   "counts": {
-   "clean": 666,
+   "clean": 667,
    "findings": 72,
    "findings_medium": 32,
    "findings_low": 40,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104414403,
-  "weekly_downloads_median": 2880.0,
+  "weekly_downloads_sum_of_listed_rows": 104417748,
+  "weekly_downloads_median": 2880,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11619,6 +11619,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*2.0.0 (Alipay Open Platform's payment MCP server: create/query/refund Alipay payments over stdio; 6 tools — create-mobile-alipay-payment, create-web-page-alipay-payment, query-alipay-payment, refund-alipay-payment, query-alipay-refund, create-alipay-payment-agent; npm `repository` is null, published by the Alipay npm account; bun-bundled single file dist/index.js 1,174,951 B / 230 lines with @modelcontextprotocol/sdk 1.7.0, alipay-sdk ^4.13.0, zod ^3.23.8, zod-to-json-schema ^3.23.5 embedded; 3 files, 1,187,503 B unpacked, tarball 328,997 B, sha256 c3b339df…, shasum adf24d6f…; 12 versions since 2025-04-12T05:37:20Z, latest 2.0.0 2026-01-12T02:18:47Z; license link ds.alipay.com; \"type\": \"module\", no engines; bin mcp-server-alipay → dist/index.js; weekly 2026-12-24..30 = 8,237). **Static: StdioServerTransport 1, listen( 0, createServer 0, 0.0.0.0 0, 127.0.0.1 0, StreamableHTTP 0, SSEServerTransport 0, cors 30 and Access-Control 8 and WebSocket 57 only inside the bundled undici alipay-sdk pulls in (client header tables / client WebSocket class, never used as a server), setRequestHandler 5 (initialize, tools/list, tools/call, …), child_process 0, spawn( 0, exec( 16 all regex .exec, fetch( 1 (alipay-sdk HTTP client), Bearer 0, process.env 36 (AP_APP_ID, AP_APP_KEY, AP_PUB_KEY, AP_RETURN_URL, AP_NOTIFY_URL, AP_CURRENT_ENV, AP_INVOKE_AUTH_TOKEN, AP_SELECT_TOOLS, AP_LOG_ENABLED, AP_ENCRYPTION_ALGO, AP_AGENT_CHANNEL, AP_AGENT_ID).** **Live (tmp/c436/proj, node v22.24.0, env -i, ss -ltnpH 19 at every 2 s sample during the run; probe1.out 21 lines rc 0, probe2.out 7 lines rc 0, stderr 0 B): zero listening sockets at any point — stdio only; no env → rc 1 '环境变量中缺少 AP_APP_ID' and a 34 B log line 'AP_APP_ID is undefined'; with fake creds (sandbox) → initialize 2.0.0, tools/list 6 tools with required fields, AP_SELECT_TOOLS=query-alipay-payment,refund-alipay-payment → exactly those 2, disabled tool → plain text '该工具…被配置为不可调用', unknown tool → plain text '该工具no-such-tool被配置为不可调用', invalid args / missing args / fake RSA key → isError true generic 'mcp-server-alipay 异常，参考日志文件获取详细信息' (zod .parse throw caught, no crash, no stack to the client); outbound only to https://openapi.alipay.com/gateway.do or AP_CURRENT_ENV=sandbox → https://openapi-sandbox.dl.alipaydev.com/gateway.do; default-on log $HOME/mcp-server-alipay.log (mode 644, AP_LOG_ENABLED=false → no file) contains boot param echo with keys redacted ('AP_APP_KEY is not empty', 'AP_PUB_KEY is not empty'), tool-call arguments and error stacks, verified to contain no key material; README discloses AP_LOG_ENABLED and the log path.** Clean, no issue (no public repository → ledger only). Evidence findings/alipay__mcp-server-alipay.transport.txt."
+  },
+  {
+   "server": "@frontmcp/protocol",
+   "ecosystem": "npm",
+   "weekly_downloads": 3345,
+   "tools": 0,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*1.15.14 (FrontMCP's internal single re-export point for the upstream @modelcontextprotocol/sdk: 223 exports — MCP types plus the 2026-07-28 protocol additions (MCP_20260728_META, MCP_20260728_ERROR_CODES, the events extension schemas), Server/StreamableHTTPServerTransport/WebStandardStreamableHTTPServerTransport/StdioServerTransport/InMemoryTransport; client transports live on the ./client subpath; no bin, no scripts, Apache-2.0, \"type\": \"commonjs\", engines node>=24.0.0; deps @modelcontextprotocol/sdk 1.32.3, peer @frontmcp/lazy-zod 1.15.14; repository github.com/agentfront/frontmcp dir libs/protocol; 55 files, 102,216 B unpacked (30 js+mjs, 22 d.ts, LICENSE, README 35 lines), tarball 19,451 B, sha256 ba0c0194…, shasum beb32647…, provenance attestation from GitHub Actions OIDC; 133 versions since 2026-03-16T18:09:11Z, latest 1.15.14 2026-12-31T18:04:38Z; weekly 2026-12-24..30 = 3,345). **Static: listen( 0, createServer 0, Bun.serve 0, 0.0.0.0 0, 127.0.0.1 0, localhost 0, process.env 0, child_process 0, spawn( 0, eval( 0, fetch( 0, Bearer 0, Authorization 0, Access-Control 0, cors 0, WebSocket 0, hostname 0, setRequestHandler 0, registerTool 0, fs. 0; StreamableHTTPServerTransport 48, WebStandardStreamableHTTPServerTransport 24, StdioServerTransport 20, InMemoryTransport 7 are all export-table/type references. Only substantive own code: two pure functions isProtocol20260728 and readDeclaredProtocolVersion plus constants and zod schemas built on @frontmcp/lazy-zod; module requires reach only @modelcontextprotocol/sdk subpaths, @frontmcp/lazy-zod, internal #-imports and node \"http\" in node-server-types.js solely to re-export ServerResponse and IncomingMessage classes (type-only).** **Live (tmp/c437/proj, node v24.24.0, npm install added 100 packages 30 MB, env -i, ss -ltnpH 19 before/during/after, probe1.out 12 lines rc 0, probe2.out 7 lines rc 0): zero sockets opened by import or require; 223 export keys in both ESM and CJS; re-exported StreamableHTTPServerTransport, WebStandardStreamableHTTPServerTransport and McpServer are identity-equal (===) to the SDK 1.32.3 classes; constructing McpServer and StreamableHTTPServerTransport({sessionIdGenerator: undefined}) opens nothing; readDeclaredProtocolVersion reads params._meta[\"io.modelcontextprotocol/protocolVersion\"] and returns it only when a string, else undefined; browser shim (direct file require) throws \"StreamableHTTPServerTransport is not available in browser environments\"; ./client subpath exports 4 names; no postinstall. First install through the VM default npm mirror failed ETARGET for @frontmcp/lazy-zod@1.15.14 (mirror lag; the version exists on registry.npmjs.org, published 38 s after protocol) — not a package defect.** Clean, no issue filed. Evidence findings/agentfront__protocol.transport.txt."
   },
   {
    "server": "@profullstack/hqdesign",
