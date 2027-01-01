@@ -1,13 +1,13 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1174,
-  "servers": 1173,
+  "total_rows": 1175,
+  "servers": 1174,
   "counts": {
    "clean": 675,
-   "findings": 75,
+   "findings": 76,
    "findings_medium": 34,
-   "findings_low": 41,
+   "findings_low": 42,
    "by_design": 43,
    "untested": 380,
    "needs_credentials": 177,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104456228,
-  "weekly_downloads_median": 2860.5,
+  "weekly_downloads_sum_of_listed_rows": 104458026,
+  "weekly_downloads_median": 2846,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11739,6 +11739,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*0.54.1 (MCP server that gives AI coding agents persistent memory across sessions; MIT; type module; bin handoff-mcp -> ./bin/handoff-mcp.js; engines node>=16; no runtime deps; 6 platform optionalDependencies pinned 0.54.1; 49 files, 729,225 B unpacked, tarball 251,685 B, sha256 ff4b3eab…, shasum e327d87c…; 90 versions since 2026-06-13, latest 0.54.1 2026-12-31T22:19:41Z; weekly 2026-12-25..31 = 1,810 (78/309/121/155/638/79/430); npm provenance attestations; GitHub alphaelements/handoff-mcp public, has_issues true, 10 open issues (9 Dependabot PRs), no SECURITY.md). Clean (probed), tools 109, stdio-only, node v22.24.0. Shipped JS is a 189-line wrapper (2 files: handoff-mcp.js 65 lines spawn(resolveBinary(), argv, {stdio:'inherit'}); resolve-binary.js 124 lines, HANDOFF_MCP_BINARY_PATH override or require.resolve of the platform package); fetch( 0; http.request 0; https.request 0; listen( 0; createServer 0; WebSocket 0; eval( 0; telemetry/posthog/sentry/opentelemetry/DO_NOT_TRACK 0; child_process 1 + spawn( 1. Real server is the Rust ELF binary handoff-mcp-server-linux-x64@0.54.1 (5 files, 70,714,952 B unpacked; 70,658,600 B ELF x86-64 PIE): strings 331,040 lines show reqwest 0, hyper:: 0, TcpListener 0, tokio::net 0, ureq 0, rustls 0, native_tls 0, telemetry words 0; objdump -T connect/socket/getaddrinfo/sendto imports 0; ldd only linux-vdso, libgcc_s, libm, libc, loader; bulk is an embedded Typst PDF typesetter. Live stdio (env -i, HOME=/tmp/c449_fakehome, netlog hook on fetch/https.request/http.request; probe1.out 3,137 B, probe1.err 35 B one version line on stderr, hook log absent = 0 outbound, fakehome and workdir still empty, ss 19 -> 19): initialize handoff-mcp 0.54.1 protocol 2025-03-26, instructions 1,591 chars, caps tools {listChanged:false} + resources {}; tools/list 109 tools (handoff_init, handoff_load_context, handoff_save_context, handoff_dashboard, handoff_doc_*, ...; no annotations field); handoff_dashboard {} isError false 69 chars {\"projects\": [], \"total_active_tasks\": 0, \"total_blocked\": 0} with no network; unknown tool isError true; resources/list 2 entries. README describes a local .handoff/ store and stdio-only server plus a local CLI (dashboard/doc/verify/release-check); no --http/--port/--listen/0.0.0.0 anywhere; no telemetry settings because there is no telemetry. Observations only: HANDOFF_MCP_BINARY_PATH is a deliberate user override (unset by default); wrapper logs one line to stderr. Evidence findings/handoff-mcp-server.transport.txt."
+  },
+  {
+   "server": "@recteon/mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 1798,
+   "tools": 8,
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*0.1.10 (Recteon MCP bridge: Streamable HTTP transport, multi-user auth; MIT; type module; bin recteon-mcp -> dist/index.js; engines node>=20; deps express ^4.18.0, cors ^2.8.5, pino ^8.0.0, commander ^14.0.3, uuid ^11.0.0, yaml ^2.9.0, zod ^3.23.0, @modelcontextprotocol/sdk ^1.29.0; 13 versions since 2026-12-03, latest 0.1.10 2026-12-31T09:13:27Z; 115 files, 516,061 B unpacked, tarball 108,358 B, sha256 11b1feef…, shasum 5ee2389d…; npm metadata has no repository, homepage or bugs; GitHub randomgitsrc/recteon public, has_issues true, 0 open issues, pushed 2026-12-31T22:58:23Z, no SECURITY.md; weekly 2026-12-25..31 = 1,798 (55/29/642/92/45/503/432); README 298 lines). **Finding (low): unauthenticated `GET /health` echoes the server config on a default `0.0.0.0:33333` bind.** dist/server.js app.get('/health') does no auth and returns {status, version, recteon, config:{source, path, recteon_url, public_url, api_key_configured, cwd, mode, allowed_paths}}; mergeConfig defaults host '0.0.0.0', port 33333. Live (tmp/c450/proj, node v22.24.0, mock backend on loopback 127.0.0.1:34451; server started with defaults, prints http://0.0.0.0:34450, ss shows LISTEN 0.0.0.0:34450): GET /health with no Authorization -> 200 with cwd = absolute working dir, allowed_paths [] (local mode would list publishable dirs), recteon_url = internal backend URL, api_key_configured false; anyone on the network can read these; 503 branch adds recteon_error. Reported as randomgitsrc/recteon#114 (201, open). The /mcp surface itself is well guarded: 401 without a header, 401 for non-rc_live_ bearer, 401 for an invalid key (backend /api/v1/auth/me 401), 403 for Origin evil before auth and before body parse, 200 initialize with a valid key and no mcp-session-id (stateless, fresh transport per request), 400 INVALID_JSON, 413 PAYLOAD_TOO_LARGE above 10mb, 405 on GET /mcp, DELETE /mcp 200 no-op; no Access-Control-Allow-Origin on any response (OPTIONS 204 with methods/headers, Vary Origin); Host header not checked (browser DNS rebinding still blocked by the Origin check); 8 tools (create_entry, create_upload_session, get_entry, list_entries, delete_entry, list_teams, list_audit_events, get_profile) with annotations and securitySchemes; unknown tool isError true; 0 telemetry strings; 0 external outbound (only the configured loopback backend was called); ss 19 -> 19. Observations (not findings): README says cors_origins default '*' but literal '*' never matches in cors or isValidOrigin so default emits no ACAO and 403s non-loopback Origins (stricter than documented, explicit list works); create_upload_session annotated readOnlyHint true; npm metadata lacks repository (repo only via /llms.txt 302). Evidence findings/recteon__mcp-server.transport.txt."
   },
   {
    "server": "@profullstack/hqdesign",

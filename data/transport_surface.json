@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 239,
+ "audited_servers": 240,
  "by_ledger_verdict": {
-  "finding": 54,
+  "finding": 55,
   "by_design": 21,
   "clean": 155,
   "needs_credentials": 8,
@@ -495,6 +495,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 1814
+  },
+  {
+   "server": "@recteon/mcp-server",
+   "ecosystem": "npm",
+   "version": "0.1.10",
+   "listen": "Streamable HTTP on express. Default mergeConfig host '0.0.0.0', port 33333, and the live server started with no MCP_HOST printed 'MCP Server running on http://0.0.0.0:34450' with ss -ltnpH showing LISTEN 0.0.0.0:34450 (all interfaces). Endpoints: POST /mcp (Streamable HTTP, stateless, fresh transport per request), GET /mcp -> 405, DELETE /mcp -> 200 ok (no-op), GET /health, GET /llms.txt -> 302 to GitHub raw, and /.well-known/oauth-protected-resource only when MCP_OAUTH_ENABLED=true. ss 19 before and after the probe.",
+   "auth": "POST /mcp: mandatory Bearer. OAuth off (default): header must start with Bearer rc_live_ and is validated against the backend GET /api/v1/auth/me; 401 'Only Recteon API Key (rc_live_ prefix) is supported' for missing / wrong / at_ tokens, 401 'Invalid or expired API Key' when the backend rejects, 503 when the backend is unreachable. OAuth on: 401 + WWW-Authenticate resource_metadata. BUT GET /health is unauthenticated and returns the config block: source, path, recteon_url, public_url, api_key_configured, cwd, mode, allowed_paths (finding low, randomgitsrc/recteon#114). DELETE /mcp returns 200 without auth (stateless no-op).",
+   "host_origin_guard": "Origin check on POST /mcp runs first, before auth and before body parsing: no Origin -> allowed; loopback origin (localhost / 127.0.0.1 / ::1) -> allowed; anything else must exactly equal an explicit allowlist entry, literal '*' never matches -> 403 Invalid Origin header (verified with and without a valid key). Host header is NOT validated: Host: evil.example + valid key + no Origin -> 200 initialize; a browser doing DNS rebinding always sends a foreign Origin, which is 403. No enableDnsRebindingProtection option used.",
+   "cors": "cors() middleware wrapped around everything with origin = config.corsOrigins, which defaults to ['*']. Because literal '*' never matches in the cors package or in isValidOrigin, no Access-Control-Allow-Origin header is emitted for ANY origin (verified for no Origin, http://evil.example and http://localhost:3000); OPTIONS preflight answers 204 with Access-Control-Allow-Methods GET,POST,DELETE, Access-Control-Allow-Headers Authorization,Content-Type,mcp-session-id,MCP-Protocol-Version,X-Recteon-Namespace and Vary: Origin but no ACAO. README row says default '*', so the doc is looser than the code (observation only).",
+   "note": "@recteon/mcp-server 0.1.10 (Recteon MCP bridge, Streamable HTTP, 8 tools: create_entry, create_upload_session, get_entry, list_entries, delete_entry, list_teams, list_audit_events, get_profile; annotations + securitySchemes present; unknown tool isError true). MIT; 115 files, 516,061 B unpacked, tarball 108,358 B sha256 11b1feef..., shasum 5ee2389d... = dist.shasum; 13 versions since 2026-12-03, latest 0.1.10 2026-12-31T09:13:27Z; weekly 2026-12-25..31 = 1,798; engines node >=20; deps express, cors, pino, commander, uuid, yaml, zod, @modelcontextprotocol/sdk; npm metadata has no repository (repo randomgitsrc/recteon only via /llms.txt 302); public, has_issues true, 0 open issues, no SECURITY.md. Finding (low): unauthenticated GET /health returns config.cwd, config.allowed_paths, config.recteon_url, config.path, config.public_url, config.api_key_configured, mode on the default 0.0.0.0:33333 bind; live probe showed 200 with no auth and cwd = absolute path. Reported as randomgitsrc/recteon#114 (201, open; suggested fix: liveness-only /health, verbose config behind opt-in env or bearer). Rest is clean: 401 missing / non-prefixed / at_ / invalid key, Origin 403 before auth and body, stateless no session id, 400 INVALID_JSON, 413 above 10mb limit, GET /mcp 405, DELETE /mcp 200 no-auth no-op, no ACAO anywhere, Host not checked but browser DNS rebinding blocked by Origin check, 0 telemetry strings, 0 external outbound (only the configured loopback backend was called). Observations: README cors '*' never matches; create_upload_session annotated readOnlyHint true; npm lacks repository. OAuth-enabled mode, local-mode path rules and Node 24 not exercised.",
+   "evidence": "findings/recteon__mcp-server.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 1798
   },
   {
    "server": "ref-tools-mcp",

@@ -1,0 +1,59 @@
+@recteon/mcp-server 0.1.10 (npm; "MCP Server for Recteon - AI Agent integration (Streamable HTTP transport)"; MIT; upstream GitHub randomgitsrc/recteon, no SECURITY.md) -- finding (low), reported as randomgitsrc/recteon#114 (HTTP 201, open, 2027-01-01T12:36:02Z)
+Package: 115 files, 516,061 B unpacked; tarball 108,358 B; sha256 11b1feef3ed8fb1be447e292e2a0d2d7a46c75893c9991cccf1b2cc2605dad86; shasum 5ee2389d8f67d8e3cab305314ba7a047dc7c253d == dist.shasum
+  latest 0.1.10 published 2026-12-31T09:13:27.043Z; created 2026-12-03T12:48:12.625Z; 13 versions; dist-tags latest 0.1.10, beta 0.1.11-beta.1, next 0.0.1-alpha.0
+  MIT; type module; bin recteon-mcp -> dist/index.js; engines node >=20; 1 maintainer (xizhiabc); repository/homepage/bugs all absent
+  deps: @modelcontextprotocol/sdk ^1.29.0, commander ^14.0.3, cors ^2.8.5, express ^4.18.0, pino ^8.0.0, uuid ^11.0.0, yaml ^2.9.0, zod ^3.23.0
+  weekly downloads (api.npmjs.org 2026-12-25..31): 1798 (55/29/642/92/45/503/432)
+  files: dist/ (28 .js / 5,465 lines incl. dist/server.js 437 lines, dist/index.js 172, dist/oauth-provider.js 156, dist/client.js ...), LICENSE, README.md 298 lines
+Upstream GitHub randomgitsrc/recteon (found only via GET /llms.txt -> 302 to https://github.com/randomgitsrc/recteon/blob/main/packages/mcp-server/llms.txt?raw=true)
+  public, has_issues true, archived false, open_issues_count 0, created 2026-12-03T12:12:35Z, pushed 2026-12-31T22:58:23Z, default_branch main, MIT
+  SECURITY.md -> HTTP 404; search repo:randomgitsrc/recteon health -> total 0; latest 10 issues/PRs are all closed PRs
+  packages/mcp-server/src/server.ts on main = 17,244 B; contains the same app.get('/health') returning config.cwd / allowed_paths / recteon_url / config.path
+Static (tmp/c450/x/package/dist, 28 JS files / 5,465 lines)
+  listen( 1 (app.listen(port, host, ...) in dist/index.js); createServer 0; WebSocket 0; eval( 0; http.request 0; https.request 0
+  fetch( 11; cors( 1; allowedOrigins 2; allowedHosts 0; enableDnsRebindingProtection 0; StreamableHTTPServerTransport 2; registerTool 0; setRequestHandler 4
+  child_process 1 (dist/cli/service.js systemd helpers); spawn( 3
+  posthog 0; telemetry 0; sentry 0; opentelemetry 0; DO_NOT_TRACK 0
+  0.0.0.0 x3 (config default host '0.0.0.0', CLI help text, README)
+  mergeConfig defaults: host '0.0.0.0', port 33333, corsOrigins ['*'], oauthEnabled false, jsonBodyLimit '10mb', mode 'remote'
+  dist/server.js: cors middleware (origin: corsOrigins, methods GET/POST/DELETE, allowedHeaders Authorization/Content-Type/mcp-session-id/MCP-Protocol-Version/X-Recteon-Namespace, exposedHeaders mcp-session-id/WWW-Authenticate)
+  POST /mcp order: (1) isValidOrigin(origin, corsOrigins) -> 403; (2) authenticate() -> 401/503/500; (3) express.json({limit}) -> 400/413; (4) ephemeral StreamableHTTPServerTransport({sessionIdGenerator: undefined, enableJsonResponse: true}) + fresh Server per request
+  isValidOrigin: !origin -> true; loopback origin (localhost/127.0.0.1/::1) -> true; else exact match against explicit allowlist entry; literal '*' never matches
+  authenticate (OAuth off): header must be 'Bearer rc_live_...' and validateToken -> backend GET /api/v1/auth/me; non-prefixed/absent -> 401 'Only Recteon API Key (rc_live_ prefix) is supported'; backend 401 -> 401 'Invalid or expired API Key'; backend unreachable -> 503
+  authenticate (OAuth on): 401 + WWW-Authenticate: Bearer resource_metadata="<base>/.well-known/oauth-protected-resource"; PRM endpoints / and /mcp registered only when oauthEnabled
+  GET /mcp -> 405; DELETE /mcp -> 200 {"ok":true} (stateless, no auth); GET /llms.txt -> 302 GitHub raw; GET /health -> unauthenticated config echo; GET /.well-known/oauth-protected-resource only when OAuth on
+  dist/credential.js CREDENTIAL_PREFIXES: API_KEY 'rc_live_', OAUTH_ACCESS_TOKEN 'at_'; JWT-shaped token classified SESSION_JWT (rejected when OAuth on)
+Live HTTP (tmp/c450/proj/probe_http450.mjs -> ../probe_http.out; node v22.24.0, npm 10.9.9; npm install 49 s, 36 MB node_modules)
+  start: env -i HOME=/tmp/c450_fakehome RECTEON_URL=http://127.0.0.1:34451 RECTEON_PUBLIC_URL=http://127.0.0.1:34451 node node_modules/@recteon/mcp-server/dist/index.js serve --port 34450
+    (no MCP_HOST / MCP_CORS_ORIGINS / MCP_OAUTH_ENABLED -> defaults); prints "MCP Server running on http://0.0.0.0:34450"; ss -ltnpH: LISTEN 0.0.0.0:34450
+  backend: local mock 127.0.0.1:34451 (GET /health 200 {"status":"ok"}; GET /api/v1/auth/me 200 {"id":"user-1","username":"probe-user"} only for Bearer rc_live_goodkey, else 401)
+  netlog hook (netlog_pass.mjs): passes loopback through, logs/fakes external hosts; external log /tmp/c450_netlog_ext.txt absent = 0 external outbound; /tmp/c450_fakehome empty afterwards
+  GET /health (no auth, Host: 127.0.0.1:34450) -> 200
+    {"status":"ok","version":"0.1.10","recteon":"ok","config":{"source":"env","path":null,"recteon_url":"http://127.0.0.1:34451","public_url":"http://127.0.0.1:34451","api_key_configured":false,"cwd":"<probe project abs path redacted>","mode":"remote","allowed_paths":[]}}
+    -> FINDING (low): unauthenticated /health discloses cwd, allowed_paths, internal recteon_url, config path on the default 0.0.0.0 bind; 503 branch adds recteon_error
+  POST /mcp no Authorization -> 401 {"error":"Only Recteon API Key (rc_live_ prefix) is supported"} (no WWW-Authenticate when OAuth off)
+  POST /mcp Bearer wrong -> 401 same; Bearer at_oauthstyle -> 401 same; Bearer rc_live_wrongkey -> 401 {"error":"Invalid or expired API Key"}
+  POST /mcp Bearer rc_live_goodkey (no Origin) -> 200 application/json {"result":{"protocolVersion":"2025-11-25","capabilities":{"tools":{},"resources":{}},"serverInfo":{"name":"recteon-mcp-server","version":"0.1.10"}}} ; no mcp-session-id header (stateless)
+  POST /mcp Origin: http://evil.example (no auth) -> 403 {"error":"Invalid Origin header"} (Origin checked before auth); same with valid key -> 403
+  POST /mcp Origin: http://localhost:3000 + valid key -> 200 initialize; tools/list -> 8 tools; no Access-Control-Allow-Origin
+  tools/list (tools_list.json 13,109 B) -> 8 tools: create_entry (write), create_upload_session (read), get_entry (read), list_entries (read), delete_entry (delete, destructiveHint true), list_teams, list_audit_events, get_profile; all carry annotations + securitySchemes scopes
+  tools/call no_such_tool -> 200 {"result":{"content":[{"type":"text","text":"Unknown tool: no_such_tool"}],"isError":true},...}
+  POST /mcp valid key + '{not json' -> 400 {"error":{"code":"INVALID_JSON","message":"Invalid JSON request body"}}
+  POST /mcp valid key + 11 MB body -> 413 {"error":{"code":"PAYLOAD_TOO_LARGE","message":"Request body exceeds configured MCP_JSON_BODY_LIMIT (10mb)","details":{"limit":"10mb"}}}
+  GET /mcp (Host ok) -> 405 {"error":"Server-initiated notifications not supported. Use POST /mcp for all client requests."}
+  DELETE /mcp no auth -> 200 {"ok":true} (stateless no-op)
+  OPTIONS /mcp Origin http://evil.example -> 204, ACAO absent, ACAM "GET,POST,DELETE", ACAH "Authorization,Content-Type,mcp-session-id,MCP-Protocol-Version,X-Recteon-Namespace"
+  OPTIONS /mcp Origin http://localhost:3000 -> 204, ACAO absent, Vary: Origin
+  POST /mcp Host: evil.example + valid key, no Origin -> 200 initialize (Host header not validated; browser DNS rebinding always carries foreign Origin -> 403)
+  GET /.well-known/oauth-protected-resource (OAuth off) -> 404 Express HTML
+  GET /llms.txt -> 302 Location https://github.com/randomgitsrc/recteon/blob/main/packages/mcp-server/llms.txt?raw=true
+  GET / -> 404; POST /mcp valid key + X-Recteon-Namespace: nope -> 400 {"error":"Unknown path namespace: \"nope\". Configured namespaces: (none)"}
+  ss -ltnpH 19 before, 19 after; ports 34450/34451 closed after kill
+Docs (README.md, 298 lines)
+  config table: server.host MCP_HOST default 0.0.0.0; server.port MCP_PORT default 33333; server.cors_origins MCP_CORS_ORIGINS default *; oauth.enabled default false; server.trust_all_paths dangerous flag with warning
+  Authentication: API-key default vs OAuth 2.1 multi-user; says recteon.url "internal/private network OK"; Troubleshooting only `curl http://localhost:33333/health`; /health response body undocumented
+  Observation (not a finding, doc drift): README says cors_origins default '*' but mergeConfig yields ['*'] and cors + isValidOrigin treat literal '*' as never-matching -> no ACAO emitted, non-loopback Origin 403; explicit list works
+  Observation: create_upload_session annotated readOnlyHint true although it issues (creates) an upload session
+  Observation: npm metadata has no repository/homepage/bugs; repo discoverable only via /llms.txt 302
+Not exercised: OAuth-enabled mode (PRM, at_ exchange), local-mode publish_files/append_files path rules, recteon-mcp service systemd helpers, Node 24
+Verdict: finding (low), tools 8. Issue randomgitsrc/recteon#114 (201, open). SECURITY.md absent -> public tracker.
