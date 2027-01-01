@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 240,
+ "audited_servers": 241,
  "by_ledger_verdict": {
   "finding": 55,
   "by_design": 21,
-  "clean": 155,
+  "clean": 156,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -2838,6 +2838,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 2193
+  },
+  {
+   "server": "@mambasms/mcp-server",
+   "ecosystem": "npm",
+   "version": "0.7.67",
+   "listen": "stdio only (StdioServerTransport from @modelcontextprotocol/sdk/server/stdio.js, connected once at the bottom of index.js; bin mambasms-mcp-server -> index.js). Static: single index.js 3,599 lines; listen( 0, createServer 0, Bun.serve 0, Deno.serve 0, WebSocket 0, StreamableHTTPServerTransport 0, setRequestHandler 0, child_process 0, spawn( 0, eval( 0. Live: ss -ltnpH 19 before and 19 after the stdio probe; the server opened no socket.",
+   "auth": "no inbound surface (stdio); API key MAMBA_ACCESS_TOKEN (shop_...) sent as X-Mamba-Access-Token header to MAMBA_API_BASE (default https://api.mambasms.com); tool output masks the key (store_list tokenMasked shop_****dkey); 401 error text names the store and the backend message without echoing the token; local store file ~/.mambasms/mcp-stores.json written atomically with dir 0700 and file 0600; MAMBA_READONLY=1 withholds the 42 write tools (79 of 121 remain)",
+   "host_origin_guard": "not applicable (stdio only; no HTTP listener, no Origin/Host handling code: Origin 0, allowedHosts 0, allowedOrigins 0)",
+   "cors": "not applicable (no HTTP listener; cors( 0)",
+   "note": "@mambasms/mcp-server 0.7.67 is the MambaSMS marketing-automation MCP server (email templates, campaigns, flows, forms, reports; 121 tools; UNLICENSED; type module; 95 versions since 2026-11-21, latest 0.7.67 2026-12-30T06:22:51Z; 37 files, 421,603 B unpacked, tarball 140,294 B, sha256 e2f763712425661c907497d2a8044bbbb33d470c2ab391603702f8c7873c7e2d, shasum 4438a03b... = dist.shasum; deps @modelcontextprotocol/sdk ^1.12.0, zod ^3.24.0; engines node >=18; 1 maintainer mambasend; weekly 2026-12-25..31 = 2,090 (81/48/231/293/517/862/58); repository/homepage/bugs point to github.com/mamba-tech-team/mamba-mcp-server which returns 404 while the org exists; no SECURITY.md, no public tracker). Clean (probed). Static: fetch( 3 only - callApi POST to the configured MAMBA_API_BASE with X-Mamba-Access-Token, X-Mamba-Source: mcp, X-Mamba-Client-Version; upload_image POST to the same base; fetchSkillManifest GET MAMBA_SKILL_MANIFEST or the aliyuncs OSS mambasms-mcp-skill.json inside skill_update_check; http.request 0, https.request 0; posthog/telemetry/sentry/opentelemetry/OTEL_/DO_NOT_TRACK 0; process.env 9. Live stdio (tmp/c451/proj, node v22.24.0, mock API on loopback 127.0.0.1:34551, netlog_pass hook passing loopback): initialize mambasms-mcp-server 0.7.67 protocol 2025-11-25 instructions 5,612 chars; tools/list 121 tools, none carries annotations; MAMBA_READONLY=1 -> 79 tools, store_add absent; store_list returns configPath and tokenMasked only; account_balance reached the mock with the token header and returned its data; bad key -> isError true with API 401 text and no token echo; unknown tool -> JSON-RPC -32602 and mamba_execute unknown -> isError true; the only external request in the run was the skill_update_check manifest GET (1 line, netlog_ext.txt), zero at startup or during initialize/tools/list/store_list/account_balance; fakehome empty, stderr startup line has api base and config path but no token; ss 19 -> 19. Observations: no tool annotations on any tool (spec default readOnlyHint false / destructiveHint true, conservative); X-Mamba-Client-Version header to the vendor API not documented in README; skill_sync copies the bundled skill dir into a model-supplied path after a .bak rename (refuses fs root and HOME; force=true needed for an existing non-skill dir); UNLICENSED with a 404 repository URL. Not exercised: live api.mambasms.com, real manifest parse, skill_sync and store_add writes, Node 18/20/24, Windows.",
+   "evidence": "findings/mambasms__mcp-server.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 2090
   },
   {
    "server": "handoff-mcp-server",

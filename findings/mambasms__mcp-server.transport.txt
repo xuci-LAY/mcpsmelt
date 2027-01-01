@@ -1,0 +1,43 @@
+@mambasms/mcp-server 0.7.67 (npm; "MCP server for MambaSMS email templates - create/manage templates from AI agents (Codex, Claude Desktop, Cursor)"; UNLICENSED; repository field points to github.com/mamba-tech-team/mamba-mcp-server, which returns HTTP 404 for the repo (org exists); no SECURITY.md, no public tracker) -- clean (probed), 121 tools, no issue filed
+Package: 37 files, 421,603 B unpacked (fs 462,563 B); tarball 140,294 B; sha256 e2f763712425661c907497d2a8044bbbb33d470c2ab391603702f8c7873c7e2d; shasum 4438a03b186dace8112d97100210906ca5680378 == dist.shasum
+  latest 0.7.67 published 2026-12-30T06:22:51.791Z; created 2026-11-21T06:55:34.577Z; 95 versions; dist-tags only latest; 1 maintainer (mambasend)
+  UNLICENSED; type module; bin mambasms-mcp-server -> index.js; engines node >=18; repository/homepage/bugs all point to github.com/mamba-tech-team/mamba-mcp-server(-mcp-server)
+  deps: @modelcontextprotocol/sdk ^1.12.0, zod ^3.24.0
+  weekly downloads (api.npmjs.org 2026-12-25..31): 2090 (81/48/231/293/517/862/58)
+  files: index.js (single JS, 3,599 lines / 199,731 B, mode 0755), package.json, README.md 64 lines, snippets/*.html, skill/mambasms-mcp/ (SKILL.md, INSTALL.md, modules/, references/, examples/, install/install.sh + install.ps1), scripts/generated/group-fields.json
+Upstream GitHub mamba-tech-team/mamba-mcp-server: API GET (Bearer token) -> HTTP 404; anonymous https://github.com/mamba-tech-team/mamba-mcp-server -> 404; org mamba-tech-team -> 200; GitHub repo search mamba-mcp-server / mambasms -> no match for it. No public repository, no SECURITY.md, no public issue tracker -> ledger only, nothing filed.
+Static (tmp/c451/x/package/index.js, 1 JS file / 3,599 lines)
+  listen( 0; createServer 0; Bun.serve 0; Deno.serve 0; WebSocket 0; StreamableHTTPServerTransport 0; setRequestHandler 0; registerTool 0; server.tool( 1 (inside defineTool)
+  eval( 0; child_process 0; spawn( 0; exec( 0; cors( 0; Origin 0; allowedHosts 0; allowedOrigins 0; enableDnsRebindingProtection 0; 0.0.0.0 0; redirect( 0
+  fetch( 3: (1) callApi() -> `${base}${pathname}` POST with headers Content-Type, X-Mamba-Access-Token, X-Mamba-Source: mcp, X-Mamba-Client-Version (line 237); (2) upload_image -> `${base}/api/v1/file/upload` (line 580); (3) fetchSkillManifest() -> MAMBA_SKILL_MANIFEST || https://mambamhs.oss-us-east-1.aliyuncs.com/ai/mambasms-mcp-skill.json (line 2748, 8 s AbortSignal.timeout)
+  http.request 0; https.request 0; process.env 9 (HOME, USERPROFILE, MAMBASMS_CONFIG, MAMBA_ACCESS_TOKEN, MAMBA_API_BASE, MAMBA_READONLY, MAMBA_SKILL_MANIFEST)
+  readFile 8; writeFile 2; unlink( 0; rm( 1 (skill_sync backup rotation); 0o700 x1 + 0o600 x2 (store config dir/file)
+  posthog 0; telemetry 0; DO_NOT_TRACK 0; sentry 0; opentelemetry 0; OTEL_ 0
+  transport: import StdioServerTransport from @modelcontextprotocol/sdk/server/stdio.js; end of file: const transport = new StdioServerTransport(); await server.connect(transport); then one console.error line (ready v..., api=..., config=..., currentStore=...)
+  defaults: ENV_API_BASE = MAMBA_API_BASE || https://api.mambasms.com; STORE_CONFIG_PATH = MAMBASMS_CONFIG || ~/.mambasms/mcp-stores.json (dir mkdir 0o700, atomic tmp+rename, chmod 0o600)
+  121 defineTool() calls -> 121 server.tool() registrations; WRITE_TOOLS Set has 42 names (all defined); READONLY_MODE = /^(1|true|yes)$/i on MAMBA_READONLY -> write tools not registered
+  token handling: maskToken = first 5 + '****' + last 4 (or first 3 + '****' + last 2 if <=10); store_list/store_use output tokenMasked only; listAllStores keeps raw token in memory only
+  skill_sync: copies bundled skill/mambasms-mcp to a model-supplied target_dir; refuses fs root and $HOME; if target exists without SKILL.md requires force=true; moves old target to <dir>.bak then cp -r; tool description says ask the customer first
+Live stdio (tmp/c451/proj/probe_stdio451.mjs, node v22.24.0 / npm 10.9.9; npm install 38 s, 27 MB node_modules; child env = PATH, HOME=/tmp/c451_fakehome, MAMBA_API_BASE=http://127.0.0.1:34551, MAMBA_ACCESS_TOKEN=shop_goodkey, MAMBA_READONLY optional, node --import ./netlog_pass.mjs (passes loopback, logs+fakes external hosts))
+  initialize -> serverInfo mambasms-mcp-server 0.7.67, protocol 2025-11-25, capabilities tools.listChanged true, instructions 5,612 chars
+  tools/list -> 121 tools; annotations: readOnlyHint true 0, destructiveHint true 0, tools without annotations 121 (name list in probe_normal.out)
+  mock backend 127.0.0.1:34551 (tmp/c451/proj/mock_mamba.mjs): logs every request; 200 {"success":true,"data":{"balance":"12.34","currency":"USD"}} only for X-Mamba-Access-Token: shop_goodkey, else 401 {"success":false,"message":"invalid token"}
+  store_list {} -> isError false: configPath /tmp/c451_fakehome/.mambasms/mcp-stores.json, storeCount 1 (env store), tokenMasked "shop_****dkey"
+  account_balance {} -> 200 from mock: {"balance":"12.34","currency":"USD"}; mock.log line: POST /api/v1/insight/balance headers x-mamba-access-token: shop_goodkey, x-mamba-source: mcp, x-mamba-client-version: 0.7.67, user-agent: node, body {}
+  MAMBA_ACCESS_TOKEN=shop_badkey run: account_balance -> isError true "API 401 /api/v1/insight/balance: 当前店铺「默认店铺（环境变量）」的密钥无效或已过期。… 原始返回: invalid token" (token not echoed)
+  tools/call no_such_tool -> {"error":{"code":-32602,"message":"MCP error -32602: Tool no_such_tool not found"}}; mamba_execute {name:no_such_tool} -> isError true "unknown tool: no_such_tool (use mamba_search to discover)"
+  skill_update_check {} -> outbound GET https://mambamhs.oss-us-east-1.aliyuncs.com/ai/mambasms-mcp-skill.json (netlog_ext.txt, 1 line); VM response rejected -> isError true "拉取技能包清单失败: manifest missing version", localVersion 0.7.67
+  MAMBA_READONLY=1 run -> tools/list 79 tools, store_add absent, no annotations
+  netlog: external log holds only the single skill-manifest GET from skill_update_check; nothing at startup or during initialize/tools/list/store_list/account_balance
+  stderr: "mambasms-mcp-server ready v0.7.67, api=http://127.0.0.1:34551, config=/tmp/c451_fakehome/.mambasms/mcp-stores.json, currentStore=默认店铺（环境变量）" (no token)
+  /tmp/c451_fakehome empty after normal and read-only runs (no store file written unless store_add is called); ss -ltnpH 19 before, 19 after (20 only while the mock was listening); no listening socket belongs to the server
+Docs (README.md, 64 lines)
+  env table documents MAMBA_ACCESS_TOKEN, MAMBA_API_BASE (default https://api.mambasms.com, test https://olapapi.mambasend.com), MAMBA_READONLY; states "AI 负责内容生产与分析，发送、启用、扣费始终由人在 MambaSMS 后台确认"; describes skill pack + weekly skill_update_check + skill_sync; "安全边界" section: write ops only create drafts, confirm flags, MAMBA_READONLY=1 blocks writes
+  not documented: MAMBASMS_CONFIG, MAMBA_SKILL_MANIFEST
+Observations (not findings)
+  - No tool annotations on any of the 121 tools (readOnlyHint / destructiveHint absent everywhere); MCP defaults for absent annotations are readOnlyHint false / destructiveHint true, so the omission is the conservative direction, but clients cannot tell the 79 read tools from the 42 write tools by annotation
+  - X-Mamba-Client-Version header carries the package version to the vendor's own API on every call ("用于服务端统计/兼容判断" in code comment); not described in README; no third-party analytics, no content
+  - skill_update_check fetches a manifest from an aliyuncs OSS URL only when invoked (disclosed in README); MAMBA_SKILL_MANIFEST can override the URL; skill_sync would replace (after .bak backup) a non-skill directory only with force=true
+  - package is UNLICENSED and its repository/homepage/bugs URLs are 404 on GitHub (org exists)
+Not exercised: live api.mambasms.com calls, real skill manifest and skill_sync writes, Node 18/20/24, Windows/PowerShell paths, store_add local config writes (writes to a file outside the probe home)
+Verdict: clean (probed), tools 121. No public repository -> ledger only, no issue filed.
