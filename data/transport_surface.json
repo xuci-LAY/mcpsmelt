@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 221,
+ "audited_servers": 222,
  "by_ledger_verdict": {
-  "finding": 49,
+  "finding": 50,
   "by_design": 21,
   "clean": 142,
   "needs_credentials": 8,
@@ -565,6 +565,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "medium",
    "weekly_downloads": 508
+  },
+  {
+   "server": "@peaka/mcp-server-peaka",
+   "ecosystem": "npm",
+   "version": "0.16.0",
+   "listen": "opt-in HTTP mode via TRANSPORT=httpStream (default stdio with PEAKA_API_KEY): FastMCP stateless httpStream on 127.0.0.1:PORT+1 (PORT default 3000) behind startFrontProxy listen(publicPort, 0.0.0.0) so ss shows 0.0.0.0:5318 and 127.0.0.1:5319",
+   "auth": "mandatory RS256 bearer JWT on every POST /mcp: jwtVerify(token, createRemoteJWKSet(OAUTH_JWKS_URI), { issuer: OAUTH_ISSUER, algorithms: ['RS256'], audience: OAUTH_RESOURCE }) then any-of scope [OAUTH_REQUIRED_SCOPE || user_access, project:read]; missing OAUTH_ISSUER or OAUTH_JWKS_URI aborts startup; no token / Basic / ?access_token= -> 401, bad/expired/wrong iss/aud -> 401, lacking scope -> 403; session bearer token is passed through to the Peaka partner API",
+   "host_origin_guard": "none on requests: no Host or Origin check (enableDnsRebindingProtection never set; Origin count 0 in dist/index.js), POST /mcp accepts evil Host rebind.evil.example:5318 + Origin http://evil.example with a valid token; the 401/403 WWW-Authenticate resource_metadata URL is built from x-forwarded-proto/x-forwarded-host/host verbatim",
+   "cors": "wildcard by default: mcp-proxy applyCorsHeaders defaults (origin '*', methods GET,POST,DELETE,OPTIONS, allow-headers incl. Authorization, Mcp-Session-Id, Mcp-Method, Mcp-Name), FastMCP started without a cors option; every response incl. /health, 401, 404 carries Access-Control-Allow-Origin: * with Vary: Origin; OPTIONS /mcp -> 204",
+   "note": "live (tmp/c431/proj: npm install tarball, 151 entries, fastmcp 3.35.0 / mcp-proxy 6.11.8 / @modelcontextprotocol/sdk 1.32.3 / jose 5.10.0, node v22.24.0; server TRANSPORT=httpStream PORT=5318 with a local RS256 JWKS on 127.0.0.1:5390; probe1_health.out, probe1_auth.out, probe1_valid.out, probe1_tools.out, probe2_wellknown.out, server.log): ss shows 0.0.0.0:5318 + 127.0.0.1:5319; GET http://169.254.117.180:5318/health -> 200; unauth GET /health 200 ✓ Ok, /ready 200 stateless ready, /nope 404, GET /mcp and DELETE /mcp 405, OPTIONS /mcp 204 ACAO *; POST /mcp no token -> 401 WWW-Authenticate Bearer resource_metadata=https://rebind.evil.example:5318/.well-known/oauth-protected-resource; 8 negative token cases (no token, Basic, ?access_token, garbage, bad iss, wrong aud, missing aud, expired, scope openid) all 401/403; valid self-signed RS256 token -> initialize 200 serverInfo Peaka 0.16.0 protocolVersion 2025-06-18 and tools/list 50 tools (peaka_query_golden_sqls, peaka_execute_sql_query, peaka_save_semantic_model, ...); tools/call peaka_list_projects -> 200 isError true API_KEY_INVALID (session token forwarded to partner API). DEFECT (low): the advertised resource_metadata document 404s for /.well-known/oauth-protected-resource, .../mcp, .../p/proj1/mcp, /.well-known/oauth-authorization-server and /.well-known/openid-configuration under Host 127.0.0.1:5318, Host rebind.evil.example:5318 and X-Forwarded-Host gw.example, because dist/index.js builds new FastMCP({...}) without oauth.protectedResource; issue peakacom/peaka-mcp-server#38 opened 2027-01-01 (HTTP 201). Not exercised: real Peaka token, hosted gateway, timeoutSeconds/maxAnswerChars behavior, HTTPS sslCert options",
+   "evidence": "findings/peakacom__mcp-server-peaka.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 505
   },
   {
    "server": "mcp-server",
