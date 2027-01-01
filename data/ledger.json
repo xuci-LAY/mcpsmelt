@@ -1,13 +1,13 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1187,
-  "servers": 1186,
+  "total_rows": 1188,
+  "servers": 1187,
   "counts": {
    "clean": 683,
-   "findings": 80,
+   "findings": 81,
    "findings_medium": 36,
-   "findings_low": 44,
+   "findings_low": 45,
    "by_design": 43,
    "untested": 380,
    "needs_credentials": 177,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104471096,
-  "weekly_downloads_median": 2819,
+  "weekly_downloads_sum_of_listed_rows": 104471484,
+  "weekly_downloads_median": 2817.0,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11869,6 +11869,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*3.4.0 (Model Context Protocol server for TestRail; Apache-2.0; author Uladzislau Arlouski; ESM; bins testrail-mcp-server -> dist/index.js and testrail-cli -> dist/cli.js; no engines field; deps zod ^4.6.7, dotenv ^17.4.2, archiver ^7.0.1, @modelcontextprotocol/sdk ^1.32.1; 30 versions since 2026-02-12, latest 3.4.0 2026-12-08T09:32:00Z; registry unpackedSize 186,560; tarball 48,970 B, sha256 c3673be5a5505f81b50373a5d7a2f3950722a3559f099f2e06a3a2e9eb542a8d, shasum b16dc06810689f334f3fad45b6b40fc33d19f629 = dist.shasum; repo uarlouski/testrail-mcp-server public 45 stars, no root SECURITY.md, GitHub private vulnerability reporting enabled after issue #153; weekly 2026-12-25..31 = 878 (106/116/229/106/135/122/64)). Clean (probed): stdio only (StdioServerTransport), no HTTP/SSE/WS listener anywhere, CLI opens no port; dotenv/config reads .env from cwd; env validated with zod before connect and invalid values exit 1 with a structured stderr tree; strict val === 'true' flags with ALLOW_WRITE default true, ALLOW_READ default true, ALLOW_DELETE default false, shared steps / case history / RAG tools off by default, unknown TESTRAIL_DISABLED_TOOLS name exits 1; annotations from mode (readOnlyHint read, destructiveHint delete, idempotentHint read, openWorldHint false), no overrides; one startup GET /index.php?/api/v2/get_version to the configured instance; Basic auth email:apiKey, 30 s AbortSignal timeout, 3 retries with backoff on 429/5xx/network honouring Retry-After, stderr logs method/endpoint/status only (no Authorization); attachment upload zips directories to os.tmpdir() and removes the temp zip. Live (node v22.24.0, HOME=/tmp/c462_fakehome): empty env exits 1 with zero stdout and zero netlog; 28 tools by default (19 readOnlyHint, 0 destructive, 28/28 annotated, 0 outputSchema) with exactly one startup fetch get_version; query_project action many -> get_projects&limit=250 -> {\"projects\":[]}; 36 tools with all flags plus delete (24 read, 11 write, 1 destructive delete_entity); ALLOW_WRITE_OPERATIONS=false -> 19 tools and add_case -32602 Tool not found; DISABLED_TOOLS bogus -> exit 1, \"add_case, delete_entity\" -> 27 tools; unknown tool -32602 isError; bad args -32602 validation error; prompts/list and resources/list -32601; ftp:// and file:// instance URLs pass startup (no scheme check); .env-only run emits exactly 1 JSON-RPC line and 0 non-JSON stdout lines (dotenv 17.4.2 no banner); CLI --version/--help/bogus/validation checked and CLI ignores the ALLOW_* flags as documented. Observations (not findings): no listener so no bind/Host/Origin/CORS surface; TESTRAIL_INSTANCE_URL accepts any scheme (http:// sends Basic creds in clear text); absolute _links.next with :// is followed with the Authorization header; dotenv silently reads cwd .env; doc drift configuration.md says 22 read tools in read-only mode while live is 19. Not exercised: real TestRail happy paths, attachment upload/download, RAG export files, Node 18/20/24, Windows/macOS. Evidence findings/uarlouski__testrail-mcp-server.transport.txt."
+  },
+  {
+   "server": "airbrake-mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 388,
+   "tools": 16,
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*1.0.1 (Airbrake error-tracking MCP server; MIT; author field empty, npm maintainer notry34; ESM; bin airbrake-mcp-server -> ./dist/index.js; engines node >=18; deps @modelcontextprotocol/sdk ^1.0.0 resolved 1.32.3; mcpName io.github.Dach3r/airbrake-mcp-server; ships server.json (stdio) and .vscode/mcp.json; 2 versions since 2026-04-01T15:41:45Z, latest 1.0.1 published 2026-04-01T16:00:55Z; 6 files, 34,191 B unpacked, tarball 6,233 B, sha256 355e42b6…, shasum 200a1ca0… = dist.shasum; weekly 2026-12-25..31 = 388 (14/58/24/36/203/18/35); repo Dach3r/airbrake-mcp-server public, 2 stars, has_issues true, no SECURITY.md, GitHub PVR disabled). Pure stdio (StdioServerTransport; no socket; no prompts/resources); env AIRBRAKE_API_KEY, AIRBRAKE_PROJECT_ID, AIRBRAKE_HOST (default https://api.airbrake.io) is read once and never validated (empty env still starts and lists tools). 16 tools (10 read-shaped, 6 write-shaped), zero annotations; README lists 13. **Finding (low)**: tool arguments are template-interpolated into the API URL without encoding — live `get_error_details {error_id:\"../../456/groups\"}` sent GET /api/v4/projects/456/groups and /api/v4/projects/456/groups/notices?limit=5 with the configured Bearer key (path traversal, any path on AIRBRAKE_HOST reachable); `list_errors {environment:\"production&resolved=true&limit=999\"}` sent …groups?limit=20&page=1&environment=production&resolved=true&limit=999 (query injection; limit/page/notice_id likewise raw). Missing required args are forwarded as undefined; error bodies echoed verbatim; get_error_details TypeError on non-JSON first response; serverInfo 1.0.0 vs package 1.0.1. Issue https://github.com/Dach3r/airbrake-mcp-server/issues/1 filed."
   },
   {
    "server": "@profullstack/hqdesign",
