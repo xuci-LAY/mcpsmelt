@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1191,
-  "servers": 1190,
+  "total_rows": 1192,
+  "servers": 1191,
   "counts": {
-   "clean": 683,
+   "clean": 684,
    "findings": 84,
    "findings_medium": 36,
    "findings_low": 48,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104473843,
-  "weekly_downloads_median": 2787,
+  "weekly_downloads_sum_of_listed_rows": 104474972,
+  "weekly_downloads_median": 2785.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11909,6 +11909,16 @@
    "severity": "low",
    "verdict_raw": "**finding (low)**",
    "note": "*1.10.7 (MCP server for SOLAPI document search and integration; MIT; author solapi; ESM; bin solapi-mcp-server -> dist/bin/mcp-runner.js; engines node >=16.0.0; deps @modelcontextprotocol/sdk ^1.18.0, remark-parse ^11.0.0, unified ^11.0.5, unist-util-visit ^5.0.0; 34 versions since 2025-09-10, 1.10.7 published 2026-05-07T00:31:14Z; 175 files, 378,034 B unpacked, tarball 71,343 B, sha256 c64273a4…, shasum ecf0f2e9… = dist.shasum; weekly 2026-12-25..31 = 632 (111/97/83/87/100/77/77); repo solapi/solapi-mcp-server public 0 stars, has_issues true, no SECURITY.md, GitHub PVR disabled, 0 issues before the report). Stdio-only Server solapi-mcp-server 2.0.0 over StdioServerTransport, capabilities tools only (prompts/resources -32601); no listener, no CORS/Host/Origin surface. 46 tools, 0/46 annotated, 0 outputSchema (4 docs/search, 5 configure, 16 query, 6 send, 12 mutation, 2 policy, 1 admin); unknown tool -> JSON-RPC -32603 thrown. First tool call downloads the pinned solactl v0.1.6 binary from GitHub Releases into <package>/bin when missing (sha256 vs the same release's checksums.txt); SOLAPI_MCP_AUTO_UPGRADE=true fetches latest each boot; SOLAPI_MCP_SOLACTL_BIN overrides. Send tools use a confirmed gate, sendEnabled default false, maxRecipients 10, sender whitelist and env ceilings (verified live with a stub solactl: preview, refusal, cap, argv). **Finding (low)**: upgrade_solactl targetVersion is only trimmed and stripped of a leading v, then interpolated into the release URL, the asset name and path.join(tmpDir, asset.archive) — ../ traversal redirects checksums.txt and the archive to arbitrary github.com paths (checksum is fetched from the same traversed base) and resolves the local write to an absolute path outside os.tmpdir() (ENOENT at /ATK466/... as uid 1234); the same downloadVersion with a normal version installs and executes an extracted solactl (mode 755), so a writable landing path means attacker-binary execution. Observations: configure_setup passes apiKey/apiSecret on the solactl argv; read tools do not validate profile. Issue https://github.com/solapi/solapi-mcp-server/issues/1 filed.*"
+  },
+  {
+   "server": "@uteamup/mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 1129,
+   "tools": null,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*2.13.0-beta.9 (UteamUP MCP proxy client: OAuth 2.0 Authorization Code + PKCE to a remote MCP endpoint over HTTPS, stdio→HTTPS pass-through; MIT; author UteamUP; CommonJS; bin uteamup-mcp-server -> ./index.js; engines node >=18.0.0; deps pino ^10.3.1, pino-pretty ^13.1.3, zod ^4.6.7, no @modelcontextprotocol/sdk; 52 versions since 2026-02-10, latest 2026-12-31T21:46:04Z; registry unpackedSize 313,917, 18 files; tarball 123,748 B, sha256 095a1420ec13dfdeccf1f82e1d0ae9f20650cd9b011d83b642cb75dac1d7abcf, shasum e0b2ece2b1bf69dc375dd06eaf273ba6eb2fd626 = dist.shasum; repo UteamUP/uteamup-mcp public 0 stars, no root SECURITY.md, GitHub PVR disabled, 0 issues / 110 PRs; weekly 2026-12-25..31 = 1,129 (36/241/80/120/99/283/270)). clean (probed): stdio only — no http.createServer, no listen() and no socket in index.js or lib/*.js; the OAUTH_REDIRECT_URI http://localhost:3000/callback is never bound (the proxy reads the Location header of GET {origin}/oauth/authorize with https.get, requires origin http://localhost:3000 + pathname /callback + exactly one non-empty code) and live run shows the proxy pid owns no listening socket. Plain HTTPS origin enforced by normalizeBackendBaseUrl (http/path/query/hash/credentials rejected), TLS verification off only for loopback baseUrl with UTEAMUP_INSECURE_TLS=1, PKCE S256, per-origin in-memory token cache with backend expires_in, 401 re-auth + tenant re-check, dedicated-tenant routing fail-closed on invalid URL, Mcp-Method/Mcp-Name/MCP-Protocol-Version headers sanitized, tools/call never retried, SSE and JSON both parsed, logs redacted to stderr, stdout JSON-RPC only. Live stdio (tmp/c467/proj/probe467.mjs, stub HTTPS backend on 127.0.0.1): initialize/tools list/tools call ok; wire = authorize GET → token POST (client_secret, code_verifier, resource) → /mcp ×5 incl. directory tools/call uteamup_tenant_api_directory_get, notifications/initialized 202 → silent, headers Mcp-Method/Mcp-Name present. Negative: two codes -> -32603 redirect must contain one non-empty code; Location on localhost:3001 -> -32603 unexpected redirect; no token POST in either; --validate-config rejects bad base URLs rc 1. Proxy exposes backend tools only (no local tools; stub backend: 1). Observations: UTEAMUP_TOKEN_CACHE_DIR validated/printed but never read (in-memory cache only); --help omits UTEAMUP_AUTO_BUG_ENABLED/INSECURE_TLS/MAX_IN_FLIGHT_REQUESTS; anonymous error reports default ON (documented, opt-out, no bodies, shared origin only); no state param in authorize (no local callback)."
   },
   {
    "server": "@profullstack/hqdesign",
