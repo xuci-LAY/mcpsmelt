@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1183,
-  "servers": 1182,
+  "total_rows": 1184,
+  "servers": 1183,
   "counts": {
-   "clean": 679,
+   "clean": 680,
    "findings": 80,
    "findings_medium": 36,
    "findings_low": 44,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104467622,
-  "weekly_downloads_median": 2822,
+  "weekly_downloads_sum_of_listed_rows": 104468606,
+  "weekly_downloads_median": 2822.0,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11829,6 +11829,16 @@
    "severity": "medium",
    "verdict_raw": "**finding (medium)**",
    "note": "*0.4.0 (Ripgrep MCP wrapper; MIT; author Matteo Collina; ESM; bin mcp-ripgrep -> dist/index.js; deps @modelcontextprotocol/sdk ^1.6.1 resolved 1.32.3, zod ^3.22.4 unused; 4 versions since 2025-03-08, latest 0.4.0 published 2025-04-29T21:59:15Z; 8 files, 48,340 B unpacked, tarball 7,728 B, sha256 1da5cf89…, shasum 765fda5c… = dist.shasum; weekly 2026-12-25..31 = 1,263 (233/135/134/282/173/199/107); repo mcollina/mcp-ripgrep, 80 stars, has_issues true, no SECURITY.md). Pure stdio (StdioServerTransport; no socket, no env vars, no outbound network). 5 tools (search, advanced-search, count-matches, list-files, list-file-types) build an rg command string and run spawn(program, args, {shell: true}) -> sh -c; pattern/path/filePattern are single-quote escaped, fileType is interpolated raw. **Finding (medium)**: (1) command injection via fileType in advanced-search and list-files — live `js; id > /tmp/c458_pwn1.txt; uname -a >> /tmp/c458_pwn1.txt #` wrote the file (uid + kernel banner) while the call returned a normal No matches found, list-files wrote pwn2; (2) option injection via pattern or path — pattern/path `--version` makes rg print its version banner, pattern `-e` makes rg read stdin and tools/call never returns (25 s timeout, rg left running), pattern `--pre=<script>` likewise hangs via the server and runs the script when rg stdin is at EOF. Unknown tool returns empty success content; no annotations; zod unused; serverInfo 1.0.0. Issue https://github.com/mcollina/mcp-ripgrep/issues/10 filed."
+  },
+  {
+   "server": "@ttpears/gitlab-mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 984,
+   "tools": 72,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*4.1.2 (Community GitLab MCP server; MIT; author Tim Pearson; ESM; bins gitlab-mcp and gitlab-mcp-server -> dist/index.js; engines node >=22; deps @modelcontextprotocol/sdk ^1.32.2, express ^5.3.0, graphql ^16.14.2, graphql-request ^7.4.0, ioredis ^6.0.0, zod ^4.6.7; 34 versions since 1.7.0, latest 4.1.2 2026-12-26T22:56:24Z; registry unpackedSize 836,942, fileCount 60; tarball 159,045 B, sha256 e3aa662953f4ea3f609905dbbd1c98c679c85e1d246886fab840e9175bba47ec, shasum ef42491851d9dbb58d71047b5da98e26f5664ab8 = dist.shasum; repository github.com/ttpears/gitlab-mcp public, has_issues true, 13 stars, 78 files, 2 open Dependabot PRs, root SECURITY.md absent (404), PVR disabled; weekly 2026-12-25..31 = 984 (24/479/130/158/111/57/25)). Clean (probed): stdio default (StdioServerTransport); HTTP only when MCP_TRANSPORT=http AND GITLAB_MCP_PORT are both set, serving app.all / + /mcp (Streamable HTTP) + GET /health via express app.listen(port) without host; docs/deployment.md states the listener has no loopback-only host option and to use firewall or proxy; createOriginGuard runs before body parsing and auth: any Origin outside {http://localhost:PORT, http://127.0.0.1:PORT} + origin(MCP_SERVER_URL) + MCP_ALLOWED_ORIGINS gets 403 Origin is not allowed (OPTIONS and Origin null included), CORS reflects Origin only after the guard with Vary: Origin; nosniff + no-referrer + no X-Powered-By; requestLimits per IP and per sha256(authorization) plus global inflight cap, 429 + Retry-After; express.json 100kb; session identity = sha256(authorization) and a changed Authorization on a live session -> 404 -32001 Session credentials changed; unknown or deleted session -> 404 -32001; no sid non-initialize -> 400 -32000; no credentials -> tools return isError authentication-required; escape-hatch tools refuse the shared env token unless GITLAB_ALLOW_SHARED_ESCAPE_HATCH=true; pinHost default true ignores X-GitLab-Url, restRequest refuses paths escaping /api/v4; writes need GITLAB_TOKEN or a user token; session caps 1000 global / 10 per identity, 10 min idle cleanup; optional GITLAB_MCP_OAUTH=1 broker (SDK mcpAuthRouter, DCR 16 KiB cap, PKCE, CSP form-action consent page, timing-safe CSRF+cookie hash, opaque tokens with families and revocation, no token passthrough). Live (node v22.24.0, minimal env, GITLAB_URL=http://127.0.0.1:9, HOME=/tmp/c459_fakehome): stdio initialize serverInfo GitLab 4.1.2 protocol 2025-11-25; 72 tools, 9 prompts, annotations 72/72 (50 readOnlyHint, 7 destructiveHint), 13 outputSchema; unknown tool -32601; unknown prompt -32600; resources/list -32601; no-cred calls isError authentication-required; zero outbound, no socket. HTTP port 8459/8460: ss LISTEN *:8459 and *:8460; GET /health 200 status healthy sessions 0 version 4.1.2 protocol 2025-11-25; evil Origin POST and OPTIONS 403; Origin null 403; allowed-origin OPTIONS 200 with ACAO echo; Accept text/plain 400 -32000; init without auth 200 SSE + Mcp-Session-Id; tools/list 200 SSE 102,060 B; tools/call get_current_user isError authentication-required; Authorization change on same session 404 -32001; DELETE 200 then 404; re-init on live session 400 -32600; GET with live sid + SSE Accept streams open; malformed JSON 400 HTML Bad Request (no stack in body under NODE_ENV=production); 120 KiB 413 HTML Payload Too Large; unknown path 404 HTML; Bearer per-call token init 200 and get_current_user / execute_custom_query reach the dead backend -> isError fetch failed. Observations (not findings): all-interface bind documented, HTTP opt-in; /health unauthenticated shows version, protocol, session count; env fallback token used when HTTP caller sends no Authorization (documented); Express HTML error pages for body-parser errors; prompts interpolate args verbatim. Not exercised: OAuth broker end-to-end, Redis store, real GitLab calls, Docker, Node 24, Windows/macOS. Evidence findings/ttpears__gitlab-mcp-server.transport.txt."
   },
   {
    "server": "@profullstack/hqdesign",
