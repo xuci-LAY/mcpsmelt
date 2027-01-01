@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 259,
+ "audited_servers": 260,
  "by_ledger_verdict": {
   "finding": 65,
   "by_design": 21,
-  "clean": 164,
+  "clean": 165,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -3188,6 +3188,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 751
+  },
+  {
+   "server": "grok-mcp-server",
+   "ecosystem": "npm",
+   "version": "0.2.4",
+   "listen": "stdio only (StdioServerTransport via bin grok-mcp-server -> dist/cli.js, 10,055 B single CJS bundle). No HTTP, SSE or WebSocket transport, no createServer/listen, no socket anywhere in the package; nothing listening so no bind address to report. Single outbound destination: hard-coded https://api.x.ai/v1/responses.",
+   "auth": "no HTTP surface; XAI_API_KEY read from env at call time (trimmed) and sent only as Authorization: Bearer to api.x.ai. Missing key -> tool answers isError true with 'XAI_API_KEY environment variable is not set' (tool still listed). No other credential read (AUTHORIZE_PASSWORD appears in TRIM_ON_READ but is never read in the CLI bundle).",
+   "host_origin_guard": "not applicable: pure stdio, no listening socket, no Host/Origin handling",
+   "cors": "not applicable: no HTTP listener, no CORS headers",
+   "note": "clean (probed). grok-mcp-server 0.2.4 is a stdio MCP proxy to xAI Grok X search (MIT, CJS, bin grok-mcp-server -> dist/cli.js; deps @modelcontextprotocol/sdk ^1.29.0, jose ^6.2.2, next 16.2.1, react 19.2.4, react-dom 19.2.4, zod ^4.3.6; 6 versions since 2026-04-03, 0.2.4 published 2026-05-06T16:05:59Z; 5 files, 26,509 B unpacked, tarball 10,279 B, sha256 35172b82171651e2b81d571eba41d031b67b08f4a396229120d76c17c091acf7, shasum c5a45f4c6a44859681bf38c5d882d3547f2d5e8a = dist.shasum; weekly 2026-12-25..31 = 742 (86/141/77/112/136/129/61); repo valda/grok-mcp-server public, 0 stars, 1 fork, has_issues true, no SECURITY.md, PVR off, 2 closed issues ever, 0 open). Stdio-only McpServer grok-mcp-server 0.2.4 with 1 tool x_search (0/1 annotated, no title, no outputSchema; prompt string required, instructions/previous_response_id/output_schema/model optional, default model grok-4.20-non-reasoning); no resources, no prompts (-32601); unknown tool -32602; wrong types -32602 validation. All caller strings go into the JSON request body only (input content, instructions, previous_response_id, text.format json_schema, model); fixed URL, no URL/shell building; no fs, no child_process, no env writes. Both instructions and previous_response_id -> instructions dropped with a stderr note. Diagnostics on stderr (model name, status, response id only; no key, no prompt); stdout JSON-RPC only. Live probe: env-less calls isError 'XAI_API_KEY environment variable is not set'; dummy-key calls isError 'fetch failed' in 14-63 ms because api.x.ai is unreachable from the sandbox, so the upstream error path (xAI API error status + response body echoed into tool error text) was not exercised live. Observations: 0/1 annotated; fetch has no timeout/AbortSignal; next/react/react-dom/jose declared as runtime deps but unused by the CLI (357 MB install); AUTHORIZE_PASSWORD in TRIM_ON_READ unused in CLI; API error body echoed verbatim into tool error text; the repo also holds a Next.js OAuth web app (app/api/mcp, app/api/oauth/*) not shipped in the npm tarball and not probed. No defect, no issue filed.",
+   "evidence": "findings/grok-mcp-server.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 742
   },
   {
    "server": "@inkdropapp/mcp-server",

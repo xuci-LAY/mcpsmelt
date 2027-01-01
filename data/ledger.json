@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1194,
-  "servers": 1193,
+  "total_rows": 1195,
+  "servers": 1194,
   "counts": {
-   "clean": 684,
+   "clean": 685,
    "findings": 86,
    "findings_medium": 36,
    "findings_low": 50,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104476391,
-  "weekly_downloads_median": 2780.5,
+  "weekly_downloads_sum_of_listed_rows": 104477133,
+  "weekly_downloads_median": 2777,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11939,6 +11939,16 @@
    "severity": "low",
    "verdict_raw": "**finding (low)**",
    "note": "*0.3.1 (SDDS/Plasma design-system docs MCP server for coding agents; MIT; ESM; bin sdds-mcp -> dist/index.js; deps @modelcontextprotocol/sdk ^1.18.0, zod ^3.24.1; 13 versions since 2026-03-11, 0.3.1 published 2026-10-20T19:43:16Z; 23 files, 74,350 B unpacked, tarball 14,852 B, sha256 59ce9b67…, shasum 7e82926b… = dist.shasum; weekly 2026-12-25..31 = 735 (108/40/31/239/253/35/29); repo salute-developers/plasma-mcp-server public 3 stars, has_issues true, no SECURITY.md, PVR off, 3 closed PRs ever). Stdio-only McpServer mcp-server 1.0.0 over StdioServerTransport; no listener/socket/fs writes; startup fetches the manifest from https://plasma.sberdevices.ru/mcp/<lib>/<version>/manifest.json before connect (HTTP 200; unreachable host => exit 1); --lib whitelisted, --version encodeURIComponent, tool set gated by manifest.tools; 8 tools 0/8 annotated (list_components, search_icons, get_installation_guide, get_nextjs_guide, get_functions, get_form_guide, get_tokens, get_component), no resources/prompts, unknown tool -32602; get_component matches the name against the index (no URL building). **Finding (low)**: dist/index.js:3 (src/index.ts) sets process.env.NODE_TLS_REJECT_UNAUTHORIZED='0' unconditionally — whole-process TLS verification off for manifest, knowledge-base, icons fetches and anything later (Node warning on every start); runtime assignment verified against a self-signed stub (FETCH_FAIL DEPTH_ZERO_SELF_SIGNED_CERT -> FETCH_OK 200), so a network attacker can rewrite the docs handed to the model. Public issue https://github.com/salute-developers/plasma-mcp-server/issues/4.*"
+  },
+  {
+   "server": "grok-mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 742,
+   "tools": 1,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*0.2.4 (xAI Grok X-search MCP proxy for coding agents; MIT; CJS single bundle bin grok-mcp-server -> dist/cli.js 10,055 B; deps @modelcontextprotocol/sdk ^1.29.0, jose ^6.2.2, next 16.2.1, react 19.2.4, react-dom 19.2.4, zod ^4.3.6; 6 versions since 2026-04-03, 0.2.4 published 2026-05-06T16:05:59Z; 5 files, 26,509 B unpacked, tarball 10,279 B, sha256 35172b82…, shasum c5a45f4c… = dist.shasum; weekly 2026-12-25..31 = 742 (86/141/77/112/136/129/61); repo valda/grok-mcp-server public 0 stars, 1 fork, has_issues true, no SECURITY.md, PVR off, 2 closed issues ever, 0 open). Stdio-only McpServer grok-mcp-server 0.2.4 over StdioServerTransport; no HTTP/SSE/WS transport, no listener, no socket, no fs, no child_process, no env writes; 1 tool x_search (0/1 annotated, prompt required, instructions/previous_response_id/output_schema/model optional, no resources/prompts, unknown tool -32602); only network destination is the hard-coded https://api.x.ai/v1/responses, all caller strings go into the JSON body, XAI_API_KEY read at call time and sent only as Authorization: Bearer (missing key -> isError \"XAI_API_KEY environment variable is not set\"), diagnostics to stderr (model name only, no key/prompt), stdout JSON-RPC only. Probed live: initialize/tools/list ok; wrong types -32602 validation; dummy-key calls isError \"fetch failed\" (api.x.ai unreachable from sandbox, upstream error path not exercised). Observations: 0/1 annotated; fetch has no timeout; next/react/react-dom/jose declared as runtime deps but unused by the CLI (357 MB install); AUTHORIZE_PASSWORD in TRIM_ON_READ unused; API error body echoed into tool error text; repo also holds a Next.js OAuth web app (not in npm tarball, not probed). Repo has no SECURITY.md and PVR off; no defect, no issue filed.*"
   },
   {
    "server": "@profullstack/hqdesign",
