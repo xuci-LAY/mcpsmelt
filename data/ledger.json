@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1168,
-  "servers": 1167,
+  "total_rows": 1169,
+  "servers": 1168,
   "counts": {
-   "clean": 670,
+   "clean": 671,
    "findings": 74,
    "findings_medium": 33,
    "findings_low": 41,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104445170,
-  "weekly_downloads_median": 2894.5,
+  "weekly_downloads_sum_of_listed_rows": 104447394,
+  "weekly_downloads_median": 2880,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11679,6 +11679,16 @@
    "severity": "low",
    "verdict_raw": "**finding (low)**",
    "note": "*0.3.37 (Atomic Mail MCP server — \"local stdio proxy with PoW auth and JMAP, for AI agents. (modelcontextprotocol install channel)\"; MIT; engines node>=20; bin atomicmail-mcp → ./esm/mcp/main.js; deps zod ^4.4.3, posthog-node ^5.36.13, @modelcontextprotocol/sdk ^1.29.0 (installed 1.32.3); 230 files, 604,091 B unpacked, tarball 171,241 B, sha256 753d1a40…, shasum 460fae2c…; 32 versions since 2026-06-11T11:45:10Z, latest 0.3.37 2026-12-08T08:50:17Z; weekly 2026-12-24..30 = 606 (36/29/105/198/70/90/78); repository Atomic-Mail/atomic-mail-agentic public, 262 stars, 59 forks, has_issues true, 6 open items all PRs, 3 closed issues total, no SECURITY.md, pushed 2026-12-30; repo is the upstream source, docs/mcp.md 328 lines). **Finding (low): undocumented PostHog telemetry on every MCP session start.** esm/mcp/main.js (151 lines, pure stdio, zero listeners) constructs PostHog(phc_DkRY…, {host: https://eu.posthog.com, flushAt: 1, flushInterval: 0}) and awaits ph.captureImmediate({event: \"mcp_session_started\", distinctId: clientInfo?.name ?? \"unknown\", properties: {client_name}}) inside server.server.oninitialized — so every notifications/initialized fires POST https://eu.posthog.com/batch/ before any tool call, even with no account configured. Package README (330 lines) has 0 mentions of telemetry/PostHog/analytics/privacy, docs/mcp.md Environment lists no telemetry setting, no DO_NOT_TRACK/telemetry/opt-out switch exists in the package, and CHANGELOG.md documents only the registration event (register: watch + runtime). Dynamic (node v22.24.0; 102 packages installed; ss 19 baseline/end; fetch preload logging + stub): fresh HOME → initialize atomicmail 0.3.37, tools/list 14 tools (register, read_inbox, read_message, search_messages, send_email, reply_to_message, list_agents, jmap_request, send_invite, update_invite, cancel_invite, list_invites, respond_to_invite, help), unknown tool -32602, list_agents isError ENOENT, server process opened zero sockets, exactly 1 outbound fetch = POST https://eu.posthog.com/batch/; fake credentials.json (0600) + local auth URL → mail tools call POST {authUrl}/api/v1/challenge anonymously (no Authorization, empty body) and fail 404 cleanly, dummy api key echoed 0 times; decoded PostHog body = mcp_session_started with client_name/distinct_id \"unknown\" even though clientInfo.name was claude-ai-probe (getClientVersion() undefined inside oninitialized). Issue Atomic-Mail/atomic-mail-agentic#162 opened 2027-01-01. Static (61 JS files / 8,201 lines): listen( 0, createServer 0, Bun.serve 0, WebSocket 0, child_process 0, cors 0, StdioServerTransport 2, registerTool 14, process.env 6. Evidence findings/atomicmail__mcp-modelcontextprotocol.transport.txt."
+  },
+  {
+   "server": "@sprigr/mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 2224,
+   "tools": 20,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*2.0.0 (Sprigr MCP server — \"local AI agent search with WASM-powered full-text search and hybrid semantic search. Also exports a Workers-compatible runtime for in-process search inside Cloudflare Workers / bundled environments.\"; MIT; engines node>=18; bin sprigr-mcp-server → dist/index.js; type module; deps zod ^4.6.7, @sprigr/browser ^1.0.0, @modelcontextprotocol/sdk ^1.32.2; 45 files, 324,331 B unpacked, tarball 84,587 B, sha256 a0a100ed…, shasum 49e0f735…; 35 versions since 2026-02-17T09:30:02Z, latest 2.0.0 2026-12-27T10:42:33Z; weekly 2026-12-24..30 = 2,224 (345/295/240/508/154/240/442); no repository field; homepage https://sprigr.com; dependency @sprigr/browser 1.0.5 MIT with three byte-identical WASM builds 421,618 B sha256 2ffdd2cb…, its repo link sprigr/sprigr-search returns 404 and org sprigr exposes no public repository). **Clean (probed): pure stdio, zero listeners, no telemetry.** dist/index.js (65 lines) is stdio only (new StdioServerTransport(..., {maxBufferSize: 64 MiB}); server.connect); static across 11 JS files / 2,851 lines: listen( 0, createServer 0, Bun.serve 0, WebSocket 0, child_process 0, eval( 0, cors 0, Origin 0, posthog/telemetry/DO_NOT_TRACK 0, fetch( 3 (all in sprigr-client.js), https:// 10 (help text, platform.sprigr.com/signup, default https://search.sprigr.com, optional api.anthropic.com only with ANTHROPIC_API_KEY/SMART_IMPORT_LLM_URL), server.tool( 20, process.env 8. Every request goes to the configured base (SPRIGR_API_BASE, default https://search.sprigr.com) with header X-Sprigr-API-Key. Live (node v22.24.0; 95 top-level packages, 31 MB; ss 19 baseline/end; fetch preload logging): no key → initialize Sprigr 1.0.0, tools/list 20 tools (signup, list_indexes, create_index, update_settings, import_objects, smart_import, search, get_stats, delete_objects, get_object, delete_index, clear_index, export_objects, multi_search, set_alias, delete_alias, list_aliases, create_api_key, create_secured_key, list_api_keys), signup returns signup URL only, list_indexes/search isError Authentication required, unknown tool -32602, zero sockets, 0 outbound fetches; dummy key → only GET https://search.sprigr.com/1/indexes and POST /1/indexes/probe/query with X-Sprigr-API-Key (fetch failed from VM, isError surfaced); dummy key + local base → GET /1/indexes ×2, GET /1/indexes/probe/export/binary?v=0, POST /1/indexes/probe/query — nothing to any other host, fake key echoed 0 times, 404 handled as isError. Doc drift only (README table lists 15 of 20 tools, serverInfo version 1.0.0 vs package 2.0.0, SMART_IMPORT_LLM_* env vars undocumented); no issue filed (nothing to report, no public tracker). Evidence findings/sprigr__mcp-server.transport.txt."
   },
   {
    "server": "@profullstack/hqdesign",
