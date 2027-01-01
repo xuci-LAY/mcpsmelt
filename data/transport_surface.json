@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 238,
+ "audited_servers": 239,
  "by_ledger_verdict": {
   "finding": 54,
   "by_design": 21,
-  "clean": 154,
+  "clean": 155,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -2824,6 +2824,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 2193
+  },
+  {
+   "server": "handoff-mcp-server",
+   "ecosystem": "npm",
+   "version": "0.54.1",
+   "listen": "none. stdio-only MCP server: the published JS (bin/handoff-mcp.js, 65 lines) resolves the platform binary and spawns it with stdio inherit; no listen( / createServer / WebSocketServer / Bun.serve / Deno.serve anywhere in the 2 wrapper files (189 lines). ss -ltnpH 19 before and after the live stdio probe. The real server is the Rust ELF binary handoff-mcp-server-linux-x64@0.54.1 (70,658,600 B): strings show no TcpListener / tokio::net / hyper / reqwest / rustls, objdump -T shows 0 connect/socket/getaddrinfo/sendto imports, ldd only libc/libm/libgcc_s. README describes a local .handoff/ directory store and a separate local CLI; no --http/--port/--listen flags",
+   "auth": "none needed: no listening socket and no inbound surface. Only external input is the stdio JSON-RPC stream from the spawning MCP client; tools operate on the local project .handoff/ directory. Observation: HANDOFF_MCP_BINARY_PATH is a deliberate user-supplied override for a self-built binary (unset by default, nothing in the package sets it)",
+   "host_origin_guard": "not applicable: no HTTP/WebSocket transport. No Host/Origin validation code exists because nothing binds a port; live probe opened no listener (ss 19 -> 19) and created no files in the empty fake HOME or the work dir",
+   "cors": "not applicable: no HTTP transport, no CORS headers emitted",
+   "note": "handoff-mcp-server 0.54.1 gives AI coding agents persistent memory across sessions via a local .handoff/ store (109 tools: handoff_init, handoff_load_context, handoff_save_context, handoff_list_tasks, handoff_update_task, handoff_dashboard, handoff_get_metrics, handoff_release_check, handoff_doc_*, ...; none carries annotations). MIT; 49 files, 729,225 B unpacked, tarball 251,685 B sha256 ff4b3eab..., shasum e327d87c... = dist.shasum; 90 versions since 2026-06-13, latest 0.54.1 2026-12-31T22:19:41Z; weekly 2026-12-25..31 = 1,810 (78/309/121/155/638/79/430); type module; bin handoff-mcp -> ./bin/handoff-mcp.js; engines node >=16; no runtime dependencies; optionalDependencies handoff-mcp-server-{darwin,linux,win32}-{arm64,x64} pinned 0.54.1; npm provenance attestations; GitHub alphaelements/handoff-mcp public, has_issues true, 10 open issues (9 Dependabot PRs), no SECURITY.md. Clean (probed). Static: wrapper 2 js files / 189 lines; spawn( 1; fetch( 0; http.request 0; https.request 0; telemetry/posthog/sentry/opentelemetry/DO_NOT_TRACK 0. Binary: strings 331,040 lines, reqwest/hyper/TcpListener/tokio::net/ureq/rustls/native_tls 0, telemetry words 0; objdump -T socket imports 0; ldd linux-vdso, libgcc_s, libm, libc only; bulk is an embedded Typst PDF typesetter. Live stdio (env -i, HOME=/tmp/c449_fakehome, netlog hook on fetch/https.request/http.request; probe1.out 3,137 B, probe1.err 35 B one version line on stderr, hook log absent = zero outbound, ss 19 -> 19): initialize handoff-mcp 0.54.1 protocol 2025-03-26, instructions 1,591 chars, caps tools {listChanged:false} + resources {}; tools/list 109 tools; handoff_dashboard {} isError false 69 chars with no network and no files written; unknown tool isError true; resources/list 2 entries. Observations only: HANDOFF_MCP_BINARY_PATH override; wrapper logs one version line to stderr; no telemetry opt-out setting because there is no telemetry.",
+   "evidence": "findings/handoff-mcp-server.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 1810
   },
   {
    "server": "mcp-teams",

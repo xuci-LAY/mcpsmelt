@@ -1,0 +1,32 @@
+handoff-mcp-server 0.54.1 (npm; "MCP server that gives AI coding agents persistent memory across sessions"; MIT; upstream alphaelements/handoff-mcp GitHub, no SECURITY.md) -- clean (probed)
+Package: 49 files, 729,225 B unpacked; tarball 251,685 B; sha256 ff4b3eab8cde420daa5403b1599066eb77bcb6c327c022374118fa895ee2101e; shasum e327d87c1c97416d371b5061f17c0eb6ae588852 == dist.shasum
+  latest 0.54.1 published 2026-12-31T22:19:41.852Z; first 0.1.0 2026-06-13T05:01:54.051Z; 90 versions; MIT; type module; bin handoff-mcp -> ./bin/handoff-mcp.js; engines node >=16; no runtime dependencies; optionalDependencies handoff-mcp-server-{darwin,linux,win32}-{arm64,x64} pinned 0.54.1; npm provenance attestations present; 1 maintainer
+  files: bin/handoff-mcp.js, bin/resolve-binary.js, skills/ (32 md/yaml files), LICENSE, THIRD_PARTY_LICENSES.md, README.md
+  weekly downloads (api.npmjs.org 2026-12-25..31): 1810 (78/309/121/155/638/79/430)
+  upstream GitHub alphaelements/handoff-mcp: public, has_issues true, archived false, open_issues_count 10 (9 open Dependabot PRs; 0 human issues among latest 30), created 2026-06-13T04:43:12Z, pushed 2026-12-31T22:40:36Z, default_branch main, SECURITY.md HTTP 404
+Static - JS wrapper (tmp/c449/x/package/bin; 2 files / 189 lines)
+  handoff-mcp.js (65 lines): resolveBinary(); spawn(result.binary, process.argv.slice(2), { stdio: "inherit" }); forwards SIGINT/SIGTERM/SIGHUP/SIGQUIT; re-raises signal on exit
+  resolve-binary.js (124 lines): HANDOFF_MCP_BINARY_PATH override, else require.resolve("handoff-mcp-server-<platform>-<arch>/package.json") + "/bin/handoff-mcp[.exe]"
+  fetch( 0; http.request 0; https.request 0; listen( 0; createServer 0; WebSocket 0; eval( 0; telemetry/posthog/sentry/opentelemetry/analytics/DO_NOT_TRACK 0; child_process 1 + spawn( 1
+Static - native binary (proj/node_modules/handoff-mcp-server-linux-x64/bin/handoff-mcp; 70,658,600 B ELF x86-64 PIE)
+  linux-x64 optional package: 5 files, 70,714,952 B unpacked
+  strings -n 6 -> 331,040 lines: reqwest 0, hyper:: 0, TcpListener 0, tokio::net 0, ureq 0, rustls 0, native_tls 0
+  objdump -T: connect / socket / getaddrinfo / sendto imports = 0
+  ldd: linux-vdso.so.1, libgcc_s.so.1, libm.so.6, libc.so.6, ld-linux-x86-64.so.2 only
+  telemetry / posthog / sentry / opentelemetry / analytics / DO_NOT_TRACK word matches = 0
+  bulk of size is an embedded Typst typesetter (PDF export for .handoff/ docs) plus bundled CSL styles
+Docs (README.md, 2,478 lines)
+  local-first store in the project's .handoff/ directory; only stdio server mode (handoff-mcp setup writes .mcp.json); separate local CLI (handoff-mcp dashboard/doc/verify/release-check); no --http/--port/--listen/0.0.0.0 anywhere
+  only OTel mention: Claude Code's own OpenTelemetry export is complementary to the local hook stream; no telemetry opt-out setting because there is no telemetry
+Live stdio (tmp/c449/proj/probe1.mjs; env -i PATH=/opt/nodejs/22/bin:/usr/bin:/bin HOME=/tmp/c449_fakehome NODE_OPTIONS="--import .../netlog.mjs" NETLOG_FILE=/tmp/c449_netlog.txt; node v22.24.0)
+  npm install handoff-mcp-server@0.54.1 --registry=https://registry.npmjs.org/ -> 2 packages, 69 MB node_modules, 5 s
+  probe1.out 3,137 B; probe1.err 35 B ("[child stderr] handoff-mcp v0.54.1"); /tmp/c449_netlog.txt absent = 0 outbound; /tmp/c449_fakehome empty after run; work dir empty (dashboard wrote nothing)
+  initialize -> serverInfo handoff-mcp 0.54.1, protocolVersion 2025-03-26, instructions 1,591 chars, capabilities tools {listChanged:false}, resources {}
+  tools/list -> 109 tools (handoff_init, handoff_load_context, handoff_save_context, handoff_list_tasks, handoff_get_task, handoff_check_criterion, handoff_update_task, handoff_get_config, handoff_update_config, handoff_doctor, handoff_release_check, handoff_next_step, handoff_dashboard, handoff_get_metrics, handoff_refer, handoff_doc_*, ...); no annotations field on any tool
+  tools/call handoff_dashboard {} -> isError false, 69 chars {"projects": [], "total_active_tasks": 0, "total_blocked": 0}
+  tools/call unknown "nope" -> isError true
+  resources/list -> 2 entries
+  ss -ltnpH 19 before, 19 after
+Observation (not a finding): HANDOFF_MCP_BINARY_PATH is a deliberate user-supplied override, not set by default; wrapper logs one version line to stderr, stdout stays JSON-RPC only
+Not exercised: mutating tools (init/update/release flows), embedded Typst PDF export, Windows/macOS binaries, Node 24, musl/Alpine (glibc-linked binaries)
+Verdict: clean (probed), tools 109. No defect, no issue filed (repo has no SECURITY.md and none needed).

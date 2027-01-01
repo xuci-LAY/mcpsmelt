@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1173,
-  "servers": 1172,
+  "total_rows": 1174,
+  "servers": 1173,
   "counts": {
-   "clean": 674,
+   "clean": 675,
    "findings": 75,
    "findings_medium": 34,
    "findings_low": 41,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104454418,
-  "weekly_downloads_median": 2875,
+  "weekly_downloads_sum_of_listed_rows": 104456228,
+  "weekly_downloads_median": 2860.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11729,6 +11729,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*0.10.9 (Stdio and Streamable HTTP MCP server for Thalovant control-plane and hub runtime APIs; MIT; type module; bin thalovant-mcp -> dist/index.js; engines node>=20; deps zod ^4.6.6, jose ^6.2.8, @thalovant/sdk ^0.13.15, @modelcontextprotocol/sdk ^1.30.0; 42 files, 527,079 B unpacked, tarball 152,964 B, sha256 3f1ccf42…, shasum c58a67b0…; 54 versions since 2026-07-07, latest 0.10.9 2026-12-25T17:17:49Z; weekly 2026-12-24..30 = 1,140 (292/482/133/112/55/40/26); npm provenance attestations; GitHub thalovant/thalovant-mcp public, has_issues true, 1 open issue #161, SECURITY.md present with private reports to hello@thalovant.com). Clean (probed), tools 64, both transports live with node v22.24.0. Static: 16 js files / 5,838 lines; listen( 1 / .listen 1 (index.js:3729 httpServer.listen(config.port, config.host), MCP_HTTP_HOST ?? 127.0.0.1); createServer 4; WebSocketServer 0; eval( 0; child_process 1 + spawn( 1 (browser-login opens browser); fetch( 3; https.request 0; http.request 0; telemetry/posthog/sentry/opentelemetry/DO_NOT_TRACK 0. HTTP fails closed before listening: no token -> exit 1 'HTTP mode requires MCP_HTTP_AUTH_TOKEN or MCP_HTTP_AUTH_TOKENS…'; MCP_HTTP_HOST=0.0.0.0 without MCP_HTTP_ALLOWED_HOSTS -> exit 1 'HTTP mode requires MCP_HTTP_ALLOWED_HOSTS when binding to a non-loopback host.' Live HTTP (port 8488, two tokens, ALLOWED_ORIGINS http://allowed.example): LISTEN 127.0.0.1:8488 only; Host evil.example -> 403 Forbidden host on POST /mcp and on GET /healthz; Host localhost:8488 -> 200; Origin http://evil.example -> 403 Forbidden origin on POST and OPTIONS; no Authorization -> 401 Missing bearer token + WWW-Authenticate pointing at /.well-known/oauth-protected-resource (metadata 200, resource http://127.0.0.1:8488/mcp, bearer header); wrong token -> 401 Invalid bearer token; right token initialize -> 200 text/event-stream + Mcp-Session-Id; tools/list -> 64 tools; same session with the other token -> 403 -32003 principal mismatch; unknown session -> 404 -32001; non-initialize POST without session -> 400 -32000; GET /mcp without session -> 400; bad JSON -> 400; body > 1 MiB -> 413; unknown path -> 404; allowed Origin OPTIONS -> 204 with ACAO echoed and Vary: Origin; POST with allowed Origin but no token -> 401 and ACAO echoed; no wildcard CORS; security headers nosniff, X-Frame-Options DENY, Referrer-Policy no-referrer, CSP default-src 'none'; rate limit 120/min per address; SDK transport enableDnsRebindingProtection true with allowedHosts/allowedOrigins. Live stdio (env -i, HOME=/tmp/c448_fakehome, netlog hook on fetch/https.request/http.request; probe1.out 3,350 B, probe1.err 0 B, hook log absent = 0 outbound): initialize thalovant 0.10.9 protocol 2025-11-25; tools/list 64 tools (destructive 2 + intercom announce opt-in, off by default); thalovant_config_status isError false 1,476 chars, no network; unknown tool isError true; resources/list -32601; ss 19 -> 19. Observations only: /.well-known/oauth-protected-resource and /healthz /readyz unauthenticated by design, metadata authorization_servers [] and scopes mcp:thalovant in static-token mode. Evidence findings/thalovant__mcp-server.transport.txt."
+  },
+  {
+   "server": "handoff-mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 1810,
+   "tools": 109,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*0.54.1 (MCP server that gives AI coding agents persistent memory across sessions; MIT; type module; bin handoff-mcp -> ./bin/handoff-mcp.js; engines node>=16; no runtime deps; 6 platform optionalDependencies pinned 0.54.1; 49 files, 729,225 B unpacked, tarball 251,685 B, sha256 ff4b3eab…, shasum e327d87c…; 90 versions since 2026-06-13, latest 0.54.1 2026-12-31T22:19:41Z; weekly 2026-12-25..31 = 1,810 (78/309/121/155/638/79/430); npm provenance attestations; GitHub alphaelements/handoff-mcp public, has_issues true, 10 open issues (9 Dependabot PRs), no SECURITY.md). Clean (probed), tools 109, stdio-only, node v22.24.0. Shipped JS is a 189-line wrapper (2 files: handoff-mcp.js 65 lines spawn(resolveBinary(), argv, {stdio:'inherit'}); resolve-binary.js 124 lines, HANDOFF_MCP_BINARY_PATH override or require.resolve of the platform package); fetch( 0; http.request 0; https.request 0; listen( 0; createServer 0; WebSocket 0; eval( 0; telemetry/posthog/sentry/opentelemetry/DO_NOT_TRACK 0; child_process 1 + spawn( 1. Real server is the Rust ELF binary handoff-mcp-server-linux-x64@0.54.1 (5 files, 70,714,952 B unpacked; 70,658,600 B ELF x86-64 PIE): strings 331,040 lines show reqwest 0, hyper:: 0, TcpListener 0, tokio::net 0, ureq 0, rustls 0, native_tls 0, telemetry words 0; objdump -T connect/socket/getaddrinfo/sendto imports 0; ldd only linux-vdso, libgcc_s, libm, libc, loader; bulk is an embedded Typst PDF typesetter. Live stdio (env -i, HOME=/tmp/c449_fakehome, netlog hook on fetch/https.request/http.request; probe1.out 3,137 B, probe1.err 35 B one version line on stderr, hook log absent = 0 outbound, fakehome and workdir still empty, ss 19 -> 19): initialize handoff-mcp 0.54.1 protocol 2025-03-26, instructions 1,591 chars, caps tools {listChanged:false} + resources {}; tools/list 109 tools (handoff_init, handoff_load_context, handoff_save_context, handoff_dashboard, handoff_doc_*, ...; no annotations field); handoff_dashboard {} isError false 69 chars {\"projects\": [], \"total_active_tasks\": 0, \"total_blocked\": 0} with no network; unknown tool isError true; resources/list 2 entries. README describes a local .handoff/ store and stdio-only server plus a local CLI (dashboard/doc/verify/release-check); no --http/--port/--listen/0.0.0.0 anywhere; no telemetry settings because there is no telemetry. Observations only: HANDOFF_MCP_BINARY_PATH is a deliberate user override (unset by default); wrapper logs one line to stderr. Evidence findings/handoff-mcp-server.transport.txt."
   },
   {
    "server": "@profullstack/hqdesign",
