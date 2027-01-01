@@ -1,12 +1,12 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1195,
-  "servers": 1194,
+  "total_rows": 1196,
+  "servers": 1195,
   "counts": {
    "clean": 685,
-   "findings": 86,
-   "findings_medium": 36,
+   "findings": 87,
+   "findings_medium": 37,
    "findings_low": 50,
    "by_design": 43,
    "untested": 380,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104477133,
-  "weekly_downloads_median": 2777,
+  "weekly_downloads_sum_of_listed_rows": 104477558,
+  "weekly_downloads_median": 2775.0,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11949,6 +11949,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*0.2.4 (xAI Grok X-search MCP proxy for coding agents; MIT; CJS single bundle bin grok-mcp-server -> dist/cli.js 10,055 B; deps @modelcontextprotocol/sdk ^1.29.0, jose ^6.2.2, next 16.2.1, react 19.2.4, react-dom 19.2.4, zod ^4.3.6; 6 versions since 2026-04-03, 0.2.4 published 2026-05-06T16:05:59Z; 5 files, 26,509 B unpacked, tarball 10,279 B, sha256 35172b82…, shasum c5a45f4c… = dist.shasum; weekly 2026-12-25..31 = 742 (86/141/77/112/136/129/61); repo valda/grok-mcp-server public 0 stars, 1 fork, has_issues true, no SECURITY.md, PVR off, 2 closed issues ever, 0 open). Stdio-only McpServer grok-mcp-server 0.2.4 over StdioServerTransport; no HTTP/SSE/WS transport, no listener, no socket, no fs, no child_process, no env writes; 1 tool x_search (0/1 annotated, prompt required, instructions/previous_response_id/output_schema/model optional, no resources/prompts, unknown tool -32602); only network destination is the hard-coded https://api.x.ai/v1/responses, all caller strings go into the JSON body, XAI_API_KEY read at call time and sent only as Authorization: Bearer (missing key -> isError \"XAI_API_KEY environment variable is not set\"), diagnostics to stderr (model name only, no key/prompt), stdout JSON-RPC only. Probed live: initialize/tools/list ok; wrong types -32602 validation; dummy-key calls isError \"fetch failed\" (api.x.ai unreachable from sandbox, upstream error path not exercised). Observations: 0/1 annotated; fetch has no timeout; next/react/react-dom/jose declared as runtime deps but unused by the CLI (357 MB install); AUTHORIZE_PASSWORD in TRIM_ON_READ unused; API error body echoed into tool error text; repo also holds a Next.js OAuth web app (not in npm tarball, not probed). Repo has no SECURITY.md and PVR off; no defect, no issue filed.*"
+  },
+  {
+   "server": "@rad-security/mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 425,
+   "tools": 54,
+   "verdict": "finding",
+   "severity": "medium",
+   "verdict_raw": "**finding (medium)**",
+   "note": "*0.0.51 (RAD Security MCP server for Kubernetes/cloud security: containers, clusters, images, findings, runtime, audit, workflows, knowledge base, RADQL, dashboards, integrations; MIT; author RAD Security; ESM; bin mcp-server -> dist/index.js; engines node >=20; deps @modelcontextprotocol/sdk 1.32.2, cors 2.8.5, express 4.22.3, pino ^9.6.0, pino-pretty ^13.0.0, zod 4.6.7; 78 versions since 2025-04-02, 0.0.51 published 2026-12-21T10:09:45Z; 63 files, 353,175 B unpacked, tarball 67,570 B, sha256 37f489d8…, shasum 4cbf9c8e… = dist.shasum; weekly 2026-12-25..31 = 425 (35/29/191/78/55/14/23); repo rad-security/mcp-server public 7 stars, has_issues true, no SECURITY.md, PVR off, 0 open issues, 49 closed PRs + 1 closed test issue ever). Default stdio (SDK Server over StdioServerTransport, pino to fd 2); opt-in HTTP via TRANSPORT_TYPE=sse or streamable, PORT default 3000; MCP_AUTH_MODE=env (default) or header (streamable only, 401 + WWW-Authenticate on missing/malformed). **Finding (medium)**: both HTTP transports use cors origin \"*\" (allowedHeaders include Authorization, mcp-*, X-Rad-*) and app.listen(port) with no host -> wildcard *:PORT (no HOST option), no Host/Origin validation; in default env mode every request uses the operator's RAD_SECURITY_* credentials with no client auth, so an unauthenticated cross-origin tools/list returned all 54 tools and tools/call list_clusters made the server authenticate with the operator's access key and return API data (fake-API probe); 54 tools 54/54 annotated (42 readOnly, 12 write, 3 destructiveHint); unknown tool returns success result with {\"error\": …} text (no isError). Public issue https://github.com/rad-security/mcp-server/issues/61"
   },
   {
    "server": "@profullstack/hqdesign",

@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 260,
+ "audited_servers": 261,
  "by_ledger_verdict": {
-  "finding": 65,
+  "finding": 66,
   "by_design": 21,
   "clean": 165,
   "needs_credentials": 8,
@@ -761,6 +761,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 505
+  },
+  {
+   "server": "@rad-security/mcp-server",
+   "ecosystem": "npm",
+   "version": "0.0.51",
+   "listen": "stdio by default; opt-in HTTP via TRANSPORT_TYPE=sse|streamable, PORT default 3000; app.listen(port) with no host -> wildcard *:PORT (observed *:38471 streamable, *:38473 sse); GET /healthz 200; streamable POST /mcp stateless, GET/DELETE /mcp 405; sse GET /sse + POST /messages.",
+   "auth": "MCP_AUTH_MODE=env (default): no inbound authentication, every request uses process-env RAD_SECURITY_* credentials; MCP_AUTH_MODE=header (streamable only): per-request Authorization Bearer access_key:secret:account or ory_st_session:account, 401 + WWW-Authenticate on missing/malformed.",
+   "host_origin_guard": "none: no Host or Origin validation; no HOST bind option (always all interfaces).",
+   "cors": "cors origin '*' on every response incl. 401 and /healthz (streamable: methods GET,POST,OPTIONS,HEAD,DELETE, allowedHeaders include Authorization, mcp-session-id, mcp-protocol-version, X-Rad-Toolkits, X-Rad-Exclude-Toolkits, X-Rad-Readonly; sse: allowedHeaders Content-Type).",
+   "note": "@rad-security/mcp-server 0.0.51 is the RAD Security Kubernetes/cloud security MCP server (MIT, ESM, bin mcp-server -> dist/index.js, engines node >=20, deps @modelcontextprotocol/sdk 1.32.2, cors 2.8.5, express 4.22.3, pino ^9.6.0, pino-pretty ^13.0.0, zod 4.6.7; 78 versions since 2025-04-02, 0.0.51 published 2026-12-21T10:09:45Z; 63 files, 353,175 B unpacked, tarball 67,570 B, sha256 37f489d8efd8610985d5a2bcecb2c89b1e22c6b2d81c9d0bc24a6af579181ecf, shasum 4cbf9c8e82a39a2a274382c242b565bde6b37d8c = dist.shasum; weekly 2026-12-25..31 = 425 (35/29/191/78/55/14/23); repo rad-security/mcp-server public, 7 stars, has_issues true, no SECURITY.md, PVR off, 0 open issues, 49 closed PRs + 1 closed test issue ever). Default stdio; opt-in HTTP TRANSPORT_TYPE=sse|streamable; MCP_AUTH_MODE=env default or header (streamable only). 54 tools, 54/54 annotated (42 readOnlyHint true, 12 readOnlyHint false, destructiveHint true on unignore_cve, run_workflow, delete_workflow_schedule); no resources/prompts; unknown tool returns a success result with error text and no isError; no server-side argument type validation observed; pino logs tool arguments to stderr. Finding (medium): both HTTP transports bind all interfaces (app.listen(port) no host, no HOST option) with wildcard CORS and, in the default env mode, no inbound auth, so an unauthenticated cross-origin request lists all 54 tools and runs them with the operator's RAD_SECURITY_* credentials (end-to-end fake-API probe: POST /authentication/authenticate with the operator access key, then GET /accounts/<id>/clusters returned to the caller); header mode does enforce 401. Public issue https://github.com/rad-security/mcp-server/issues/61. Observations: unknown tool isError absent; no argument type validation; tool arguments logged at info; session token sent as Cookie ory_kratos_session unless ory_st_ prefix; apiPath + assertSafeEndpoint cover API paths.",
+   "evidence": "findings/rad-security__mcp-server.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "medium",
+   "weekly_downloads": 425
   },
   {
    "server": "mcp-server",

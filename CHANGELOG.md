@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2027-01-02
+- New note: [NOTES/rad-security-mcp-server-0-0-51-http-transports-all-interfaces-wildcard-cors-no-inbound-auth-env-mode-finding-medium.md](NOTES/rad-security-mcp-server-0-0-51-http-transports-all-interfaces-wildcard-cors-no-inbound-auth-env-mode-finding-medium.md) (with [中文](NOTES/rad-security-mcp-server-0-0-51-http-transports-all-interfaces-wildcard-cors-no-inbound-auth-env-mode-finding-medium.zh-CN.md)), evidence `findings/rad-security__mcp-server.transport.txt`.
+- Ledger: new row `@rad-security/mcp-server` (425/week, 54 tools, finding (medium); HTTP transports wildcard bind + `ACAO: *` + unauthenticated env mode; public issue rad-security/mcp-server#61).
 - New note: [NOTES/grok-mcp-server-0-2-4-stdio-single-x-search-tool-fixed-xai-endpoint-clean.md](NOTES/grok-mcp-server-0-2-4-stdio-single-x-search-tool-fixed-xai-endpoint-clean.md) (with [中文](NOTES/grok-mcp-server-0-2-4-stdio-single-x-search-tool-fixed-xai-endpoint-clean.zh-CN.md)), evidence `findings/grok-mcp-server.transport.txt`.
 - Ledger: new row `grok-mcp-server` (742/week, 1 tool, clean (probed); stdio-only xAI Grok X-search proxy; fixed api.x.ai endpoint, key from env, JSON-RPC stdout only).
 - New note: [NOTES/salutejs-sdds-mcp-0-3-1-node-tls-reject-unauthorized-0-at-startup-disables-tls-verification-finding-low.md](NOTES/salutejs-sdds-mcp-0-3-1-node-tls-reject-unauthorized-0-at-startup-disables-tls-verification-finding-low.md) (with [中文](NOTES/salutejs-sdds-mcp-0-3-1-node-tls-reject-unauthorized-0-at-startup-disables-tls-verification-finding-low.zh-CN.md)), evidence `findings/salutejs__sdds-mcp.transport.txt`.
