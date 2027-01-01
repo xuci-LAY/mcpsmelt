@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 216,
+ "audited_servers": 217,
  "by_ledger_verdict": {
   "finding": 46,
   "by_design": 21,
-  "clean": 140,
+  "clean": 141,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -2460,6 +2460,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 3921
+  },
+  {
+   "server": "@arc-mcp/xsuaa-auth",
+   "ecosystem": "npm",
+   "version": "1.2.4",
+   "listen": "none: pure Express middleware/router library, no socket and no inbound route of its own (listen( 0, createServer 0, 0.0.0.0 0, child_process 0); 26 JS files / 3,488 lines; mounts OAuth routes and requireBearerAuth on the consumer's Express app; outbound fetch( 7 = XSUAA token/revoke, OIDC discovery via jose, BTP destination, VCAP token",
+   "auth": "library-only: returns requireBearerAuth middleware (chained XSUAA via @sap/xssec -> OIDC via jose -> api-key constant-time HMAC compare); fail-closed when any method configured; no method -> undefined + warning unless required:true; XSUAA mode mounts mcpAuthRouter (discovery, authorize/token/register/revoke), mandatory consent page, /oauth/callback proxy; DCR client_id HMAC-signed",
+   "host_origin_guard": "n/a: no listener; consent POST requires Origin equal to the configured appUrl origin (403 otherwise); authorization page sets X-Frame-Options DENY and CSP frame-ancestors none; redirect validation on the canonical new URL() string, userinfo rejected",
+   "cors": "opt-in exact-match allowlist via allowedOrigins (reflected origin + Access-Control-Allow-Credentials true + Vary Origin + OPTIONS 204); DEFECT (low): the SDK-mounted metadata, /register, /token, /revoke routers answer Access-Control-Allow-Origin * together with Access-Control-Allow-Credentials true because the SDK's router.use(cors()) overwrites the reflected origin - invalid pairing, browsers reject credentialed responses after a passing preflight",
+   "note": "live (tmp/c426/proj, node_modules hard-link copied from npm-installed tmp/c415 tree + npm install of the tarball, diff -r identical, node v22.24.0, express 5.3.0, sdk 1.32.3, jose 6.3.1, ss 19 before and after): api-key mode /mcp 401 without or with wrong key (key not echoed) and 200 with key; exact-match CORS on /mcp; no method -> undefined + OPEN warning; XSUAA mode offline metadata 200, /mcp 401 with resource_metadata, DCR rejects http non-loopback and javascript: and accepts https + loopback, consent page 200 with XFO DENY + CSP frame-ancestors none + __Host- HttpOnly Secure SameSite=Lax cookie, client_name HTML escaped, consent POST without or with wrong Origin 403, right Origin + cookie 302 to the XSUAA authorize URL with the server callback and unchanged PKCE, consent proof replayable within its 10-minute window; guard fix for the CORS override tested BEFORE/AFTER in probe3_out.txt; defect drafted privately per SECURITY.md at tmp/c426_mail_draft.txt (unsent: project mailbox unavailable); repo arc-mcp/xsuaa-auth has_issues true; no public issue filed",
+   "evidence": "findings/arc-mcp-xsuaa-auth.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 3869
   },
   {
    "server": "mcp-server-for-revit",

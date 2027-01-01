@@ -1,0 +1,55 @@
+@arc-mcp/xsuaa-auth 1.2.4 (npm; XSUAA / OAuth authentication + BTP principal propagation for MCP servers built on Express and @modelcontextprotocol/sdk; 26 JS files, 3,488 lines; 111 files, 438,316 B unpacked) -- transport surface: zero listeners; pure Express middleware/router library; mounts OAuth routes + bearer middleware on the consumer's app
+Package: 111 files (26 js + d.ts + map + 2 examples + LICENSE + SECURITY.md + CHANGELOG.md + README.md + package.json), 438,316 B unpacked; tarball 122,173 B (111 entries); shasum 5ee2d4df7a8c2b2aae25613b15275cf45ee64398; integrity sha512-BNRTwz/zjbIfEp45VDNQaUYxTgQYimPkdJDLcuCOO7NDrtifRHq/a8thVvVbrpd9ZepW/S8uToxp/1iH1R5pEQ==
+  latest 1.2.4; 18 versions since 2026-06-17T19:30:09.594Z; 1.2.4 published 2026-12-22T15:30:46.906Z (modified 15:30:47.233Z); license MIT (LICENSE + SECURITY.md in tarball); type module; engines node >=22; no main; exports ., ./btp, ./package.json; no bin; dependencies @sap/xssec ^4.16.0, @sap-cloud-sdk/connectivity ^4.10.0; peerDependencies @modelcontextprotocol/sdk >=1.18.2 <2, express ^5.0.1, jose >=5 <7 (optional); 16 devDeps
+  weekly downloads (api.npmjs.org 2026-12-24..30): 3869 (410/918/299/343/806/697/396)
+  repo arc-mcp/xsuaa-auth (public, not archived, 4 stars, 4 forks, created 2026-06-17T19:09:45Z, pushed 2026-12-29T10:50:48Z, has_issues true, 5 open: 2 issues (#135, #116) + 3 PRs (#141 2.0.0-beta.1, #124, #83)); our issues before: 0
+  SECURITY.md: private advisory preferred, email marianbsp@gmail.com fallback, do NOT open a public GitHub issue; out of scope: consumer misconfiguration, theoretical reports without a concrete path
+  => no public issue; defect drafted privately at tmp/c426_mail_draft.txt (not sent: project mailbox unavailable)
+Static (26 JS / 3,488 lines):
+  dcr-client-store.js 447; btp/destination.js 416; oauth-provider.js 376; verifiers.js 334; callback.js 207; redirect-uris.js 207; oauth-state.js 193; oauth-consent.js 163; btp/vcap.js 151; facade.js 145; xsuaa.js 137; xsuaa-user-attributes.js 110; credentials.js 92; oauth-consent-page.js 90; xsuaa-user-principal.js 74; oauth-refresh-token.js 62; oauth-code.js 56; internal/diagnostic-logger.js 46; cors.js 44; btp/connectivity.js 42; internal/verifier-result.js 31; index.js 25; btp.js 18; internal/sdk.js 13; logger.js 9; types.js 2
+  listen( 0; createServer 0; 0.0.0.0 0; eval( 0; new Function 0; child_process 0; WebSocket 0; XMLHttpRequest 0; fetch( 7 (oauth-provider token/revoke x3, verifiers OIDC discovery x1, btp/destination x1, btp/vcap token x1, 1 comment); cors 3; Origin 17; Authorization 16; process.env 7 (loadXsuaaCredentials, resolveAppUrl, parseVCAPServices); https. 1 (comment); jwtVerify 4; createRemoteJWKSet 1
+Live probe1 (tmp/c426/proj/probe1.mjs -> tmp/c426/probe1_out.txt, rc 0, err 0 B; api-key mode, loopback server on 127.0.0.1:0):
+  no method, required unset: bearer undefined, warning logged, /mcp -> 200 open
+  no method, required true: throws "setupHttpAuth: no authentication method configured (apiKeys / oidc / xsuaa) but options.required is true."
+  apiKeys: [] -> bearer undefined
+  /mcp no header -> 401 WWW-Authenticate: Bearer error="invalid_token", error_description="Missing Authorization header"
+  /mcp wrong key -> 401 "Token validation failed: not a valid XSUAA, OIDC, or API key token" (key not echoed)
+  /mcp Basic -> 401 "Invalid Authorization header format, expected 'Bearer TOKEN'"; /mcp empty Bearer -> same 401
+  /mcp right key -> 200 {clientId probe, scopes [read], tokenLen 25, extra {}}
+  CORS allowedOrigins ['https://claude.ai']: OPTIONS allowed -> 204 ACAO https://claude.ai, ACAC true, Allow-Methods GET,POST,DELETE,OPTIONS, Allow-Headers Content-Type, Authorization, mcp-session-id, Expose-Headers mcp-session-id, Vary Origin; GET allowed -> same; GET evil origin -> no CORS headers (200); OPTIONS evil -> 401 passes through to bearer; origin https://claude.ai.evil.example -> no headers; GET allowed no key -> 401 + CORS headers
+  createApiKeyVerifier('bare-key-123456') -> scopes [], clientId api-key, expiresAt +365 days; [{key:'k1',scopes:['read']},{key:''}] matches token '' only when called directly; [{scopes:['read']}] -> TypeError (Buffer.from undefined); chain api-key-only ok, wrong -> InvalidTokenError
+Live probe2 (tmp/c426/proj/probe2.mjs -> tmp/c426/probe2_out.txt, 41 lines, rc 0, err 0 B; XSUAA mode, fake offline creds url https://xsuaa.fake.invalid clientid sb-probe!t1, appUrl https://probe.example.com, allowedOrigins ['https://claude.ai']):
+  setup ok; /.well-known/oauth-protected-resource/mcp 200 {"resource":"https://probe.example.com/mcp","authorization_servers":["https://probe.example.com/"],"scopes_supported":["read"],"resource_name":"Probe MCP"}
+  /.well-known/oauth-authorization-server 200 (issuer https://probe.example.com/, authorization_endpoint /authorize, response_types_supported [code], code_challenge_methods_supported [S256], token_endpoint /token, ...)
+  /.well-known/oauth-protected-resource (root) -> 404 Cannot GET
+  /mcp no auth -> 401 WWW-Authenticate: Bearer error="invalid_token", error_description="Missing Authorization header", resource_metadata="https://probe.example.com/.well-known/oauth-protected-resource/mcp"
+  /mcp junk Bearer -> 401 "Token validation failed: not a valid XSUAA, OIDC, or API key token" (with resource_metadata)
+  DCR POST /register: https://evil.example/cb -> 201; http://evil.example/cb -> 400 invalid_client_metadata "redirect_uri is not allowed for dynamic client registration"; javascript:alert(1) -> 400 (zod: URL cannot use javascript:, data:, or vbscript: scheme); myapp://cb -> 400; http://127.0.0.1:33418/cb -> 201; http://localhost:8080/cb -> 201; client_name with HTML -> 201; unknown extra fields -> 201; empty redirect_uris [] -> 201; no token_endpoint_auth_method -> 201 + client_secret issued; 50 redirect uris -> 201; client_id format probe-<base64url>.<hmac>
+  GET /authorize default client https://claude.ai/api/mcp/auth_callback -> 200 HTML; Set-Cookie __Host-mcp-oauth-consent-6528e1b5879b3956-<16hex>=<43 chars>; Max-Age=600; Path=/; HttpOnly; Secure; SameSite=Lax; X-Frame-Options DENY; CSP "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; style-src 'unsafe-inline'"; Cache-Control no-store; Pragma no-cache; Referrer-Policy origin; X-Content-Type-Options nosniff; X-Powered-By Express
+  GET /authorize default client https://evil.example/cb -> 400 {"error":"invalid_request","error_description":"Unregistered redirect_uri"}
+  GET /authorize default client http://localhost:6274/oauth/callback -> 200; https://a.hana.ondemand.com/cb -> 200; https://evil.com\@x.hana.ondemand.com/cb -> 400; unknown client -> 400 invalid_client "Invalid client_id"
+  DCR client with client_name <script>alert(1)</script><img src=x onerror=alert(2)> -> consent page: raw script absent, escaped &lt;script&gt; present; hidden inputs client_id, redirect_uri, response_type, code_challenge, code_challenge_method, state, scope, consent_id, consent_proof
+  consent POST without Origin -> 403 "Approval expired or invalid"; wrong Origin https://evil.example -> 403; right Origin https://probe.example.com + cookie -> 302 location https://xsuaa.fake.invalid/oauth/authorize?client_id=sb-probe%21t1&response_type=code&redirect_uri=https%3A%2F%2Fprobe.example.com%2Foauth%2Fcallback&code_challenge=<same PKCE>&... + Set-Cookie __Host-mcp-oauth-state-...=new nonce, cleared consent cookie
+  REPLAY identical consent POST (same cookie + proof) -> 302 AGAIN with a fresh state-cookie nonce (server does not consume the proof; cookie cleared only client-side)
+  consent DENY -> 303 https://evil.example/cb?error=access_denied&state=xyz+state%2Bplus
+  /oauth/callback?state=garbage&code=x -> 400 HTML "Authentication failed"; /oauth/callback no params -> 400; Cache-Control no-store, Referrer-Policy no-referrer
+  metadata with allowed origin -> ACAO *, ACAC true, Vary Origin; metadata with evil origin -> ACAO *; OPTIONS /register allowed origin -> 204 reflected origin + ACAC true + Vary Origin
+Live probe3 (tmp/c426/proj/probe3.mjs -> tmp/c426/probe3_out.txt, 16 lines, rc 0, err 0 B; raw http headers):
+  BEFORE (stock facade): Origin https://claude.ai
+    GET  /.well-known/oauth-authorization-server 200  ACAO=*  ACAC=true  Allow-Methods=GET,POST,DELETE,OPTIONS  Allow-Headers=Content-Type, Authorization, mcp-session-id  Expose-Headers=mcp-session-id  Vary=Origin
+    POST /register 201  ACAO=*  ACAC=true
+    POST /token 400  ACAO=*  ACAC=true
+    POST /revoke 400  ACAO=*  ACAC=true
+    OPTIONS /token 204  ACAO=https://claude.ai  ACAC=true
+    GET /authorize 400  ACAO=https://claude.ai  ACAC=true
+  BEFORE evil origin https://evil.example: GET metadata 200 ACAO=* ; OPTIONS /token 204 ACAO=* Allow-Methods=GET,HEAD,PUT,PATCH,POST,DELETE Vary=Access-Control-Request-Headers
+  AFTER (guard installed before setupHttpAuth: when request Origin is in the allowlist, ignore res.setHeader('Access-Control-Allow-Origin', '*') and return res):
+    GET metadata 200 ACAO=https://claude.ai ACAC=true; POST /register 201 same; POST /token 400 same; POST /revoke 400 same; OPTIONS /token 204 reflected; GET /authorize 400 reflected; evil origin metadata 200 ACAO=* ; evil origin OPTIONS /token 204 ACAO=*
+  ROOT CAUSE: @modelcontextprotocol/sdk server/auth/handlers/{metadata,register,token,revoke}.js each call router.use(cors()) (npm cors defaults origin '*'); its res.setHeader('Access-Control-Allow-Origin','*') overwrites applyCors's reflected origin while ACAC true stays
+  DEFECT (low): ACAO * + ACAC true invalid pairing -> browsers reject credentialed cross-origin responses after a passing preflight; wildcard returned where an exact allowlist was configured. Private draft tmp/c426_mail_draft.txt (to marianbsp@gmail.com), not sent (project mailbox unavailable)
+Observations:
+  (a) consent proof replayable within its 10-minute window (stateless proof, cookie cleared only in response)
+  (b) apiKeys: [] / no method -> undefined (open /mcp + warning) unless required:true; {key:''} entry matches empty token only when verifier called directly; ApiKeyEntry without key -> TypeError
+  (c) X-Powered-By: Express left on; default 404 page shows Express's Cannot GET
+  not exercised: real XSUAA token validation, /token and /revoke upstream exchanges, @modelcontextprotocol/server v2 mode, ./btp principal propagation over a real Destination Service, real DCR approval login
+Verdict: clean (probed); defect drafted privately per SECURITY.md (not sent)
