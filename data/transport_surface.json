@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 247,
+ "audited_servers": 248,
  "by_ledger_verdict": {
-  "finding": 58,
+  "finding": 59,
   "by_design": 21,
   "clean": 159,
   "needs_credentials": 8,
@@ -607,6 +607,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "medium",
    "weekly_downloads": 1330
+  },
+  {
+   "server": "mcp-ripgrep",
+   "ecosystem": "npm",
+   "version": "0.4.0",
+   "listen": "stdio only (StdioServerTransport; no HTTP or SSE transport, no listener). Live: no socket for the server pid; no env vars read.",
+   "auth": "none: local stdio only, no network listener and no inbound credentials. Tool arguments are the attack surface: fileType is interpolated unescaped into an sh -c command line, so any caller that can pass a fileType value (the model, via prompt injection) runs commands as the server user.",
+   "host_origin_guard": "not applicable: no network listener. Separately, the rg command line has no -- end-of-options marker, so a pattern or path starting with a dash is parsed by rg as an option (live: --version prints the rg banner; -e makes rg read stdin and the call never returns).",
+   "cors": "not applicable: no network listener.",
+   "note": "@mcp-ripgrep 0.4.0 is an MCP wrapper around the rg CLI (MIT; author Matteo Collina; npm maintainer matteo.collina; ESM; bin mcp-ripgrep -> ./dist/index.js; no engines field, README says Node.js v18+; deps @modelcontextprotocol/sdk ^1.6.1 resolved 1.32.3, zod ^3.22.4 unused in dist; 4 versions since 2025-03-08, latest 0.4.0 2025-04-29T21:59:15Z; 8 files, 48,340 B unpacked, tarball 7,728 B, sha256 1da5cf8994dfe7a7dfc97f10a42e5725c7caa75b3e0fd03a906fe68a1c87787d, shasum 765fda5cc62540df0ed8f474220663001fba3c80 = dist.shasum; weekly 2026-12-25..31 = 1,263 (233/135/134/282/173/199/107); repo mcollina/mcp-ripgrep public, 80 stars, has_issues true, no SECURITY.md). Pure stdio: Server ripgrep-search 1.0.0 over StdioServerTransport, no socket, no outbound network. 5 tools search, advanced-search, count-matches, list-files, list-file-types; each builds an rg command string and exec() splits it on spaces then calls spawn(program, args, { shell: true }) i.e. /bin/sh -c. escapeShellArg single-quote wraps pattern, path and filePattern; fileType is interpolated raw. Finding (medium): (1) command injection via fileType: live advanced-search with fileType js; id > /tmp/c458_pwn1.txt; uname -a >> /tmp/c458_pwn1.txt # returned No matches found with no isError and created /tmp/c458_pwn1.txt (226 B, uid and kernel banner); list-files with fileType js; echo PWNED_BY_LIST_FILES > /tmp/c458_pwn2.txt # created /tmp/c458_pwn2.txt; (2) option injection via pattern or path: pattern or path --version returns the ripgrep 13.0.0 banner instead of results, pattern -e makes rg read the open stdin pipe and tools/call never returns (25 s timeout, rg left running), pattern --pre=/tmp/script likewise hangs through the server and runs the script when rg stdin is at EOF. Live (tmp/c458/probe_stdio458.mjs, probe2_458.mjs, probe3_458.mjs, probe4_458.mjs, probe_run.out, probe2_run.out, probe3_run.out, probe4_run.out; node v22.24.0, minimal env, HOME=/tmp/c458_fakehome, /usr/bin/rg ripgrep 13.0.0): initialize protocol 2025-11-25, serverInfo ripgrep-search 1.0.0, tools/list 5 tools with zero annotations, tools/call no_such_tool returns content [] with no error, search hello returns 2 hits, path with a space and pattern with a single quote matched correctly. Observations: unknown tool returns empty success content; no annotations; zod unused; serverInfo.version 1.0.0 vs package 0.4.0; each call logs Executing: rg ... including the search pattern to stderr. Not exercised: very long inputs, concurrent calls, Node 18/20/24, macOS/Windows. Issue https://github.com/mcollina/mcp-ripgrep/issues/10 filed.",
+   "evidence": "findings/mcp-ripgrep.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "medium",
+   "weekly_downloads": 1263
   },
   {
    "server": "fdic-mcp-server",

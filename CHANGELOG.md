@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2027-01-02
+- New note: [NOTES/mcp-ripgrep-0-4-0-command-injection-filetype-advanced-search-list-files-shell-option-injection-5-tools-finding-medium.md](NOTES/mcp-ripgrep-0-4-0-command-injection-filetype-advanced-search-list-files-shell-option-injection-5-tools-finding-medium.md) (with [中文](NOTES/mcp-ripgrep-0-4-0-command-injection-filetype-advanced-search-list-files-shell-option-injection-5-tools-finding-medium.zh-CN.md)), evidence `findings/mcp-ripgrep.transport.txt`.
+- Ledger: new row `mcp-ripgrep` (1,263/week, 5 tools, finding (medium); fileType command injection in advanced-search and list-files, option injection via pattern/path; issue mcollina/mcp-ripgrep#10 filed).
 - New note: [NOTES/mcp-server-mysql-1-0-42-undocumented-remote-http-opt-in-all-interfaces-plaintext-bearer-suffix-match-preauth-stack-trace-1-tool-finding-low.md](NOTES/mcp-server-mysql-1-0-42-undocumented-remote-http-opt-in-all-interfaces-plaintext-bearer-suffix-match-preauth-stack-trace-1-tool-finding-low.md) (with [中文](NOTES/mcp-server-mysql-1-0-42-undocumented-remote-http-opt-in-all-interfaces-plaintext-bearer-suffix-match-preauth-stack-trace-1-tool-finding-low.zh-CN.md)), evidence `findings/mcp-server-mysql.transport.txt`.
 - Ledger: new row `mcp-server-mysql` (1,459/week, 1 tool, finding (low); undocumented remote HTTP mode binds all interfaces plain HTTP, bearer checked by suffix match, pre-auth malformed JSON leaks a stack trace; no public repository, no issue filed).
 
