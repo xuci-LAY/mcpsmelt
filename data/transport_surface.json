@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 251,
+ "audited_servers": 252,
  "by_ledger_verdict": {
   "finding": 59,
   "by_design": 21,
-  "clean": 162,
+  "clean": 163,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -3034,6 +3034,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 984
+  },
+  {
+   "server": "@uarlouski/testrail-mcp-server",
+   "ecosystem": "npm",
+   "version": "3.4.0",
+   "listen": "stdio only (StdioServerTransport via bin testrail-mcp-server -> dist/index.js, delegates the cli subcommand to dist/cli.js; second bin testrail-cli -> dist/cli.js). No HTTP, SSE or WebSocket listener anywhere in the package and the CLI opens no port; nothing listening so no bind address to report.",
+   "auth": "no HTTP surface; credentials come from TESTRAIL_INSTANCE_URL, TESTRAIL_USERNAME, TESTRAIL_API_KEY (or .env read by dotenv/config from cwd) and are sent only as a Basic email:apiKey header to that base URL. Environment validated before connect: z.url, z.email, non-empty key, positive integer timeout; invalid -> stderr zod tree, exit 1. Permission toggles parse booleans with strict val === 'true': ALLOW_WRITE default true, ALLOW_READ default true, ALLOW_DELETE default false (only delete_entity), shared steps / case history / RAG tools off by default, unknown TESTRAIL_DISABLED_TOOLS name exits 1 (Cannot disable non-existent tool(s)). Bundled CLI ignores the ALLOW_* / ENABLE_* / DISABLED_TOOLS switches as documented in docs/guide/cli.md.",
+   "host_origin_guard": "not applicable: pure stdio, no listening socket, no Host/Origin handling",
+   "cors": "not applicable: no HTTP listener, no CORS headers",
+   "note": "clean (probed). 28 tools by default (19 readOnlyHint, 9 write, 0 destructive, 28/28 annotated, 0 outputSchema); 36 tools with every feature flag plus delete (24 read, 11 write, 1 destructive delete_entity); ALLOW_WRITE_OPERATIONS=false gives 19 tools and write calls answer -32602 Tool not found; DISABLED_TOOLS add_case, delete_entity gives 27; unknown tool -32602 isError; bad args -32602 validation; prompts/list and resources/list -32601. After connect one GET /index.php?/api/v2/get_version to the configured instance with maxRetries 0 and one stderr banner; tool calls hit only that base URL (netlog saw example.testrail.io only). Client: 30 s AbortSignal timeout, up to 3 retries with 1s/2s/4s backoff on 429/500/502/503/504 and network errors, Retry-After seconds honoured, non-2xx throws TestRail API Error status text body text, stderr logs method/endpoint/status only and never the Authorization header. Live stdio (node v22.24.0, tmp/c462/probe_stdio462.mjs, probe_run.out): empty env exits 1 with empty stdout and zero netlog; .env-only run emits exactly one JSON-RPC line and 0 non-JSON lines (dotenv 17.4.2 no banner). Observations: no listener at all; TESTRAIL_INSTANCE_URL accepts any scheme (http://, ftp://, file:// all start, no https warning); pagination follows an absolute _links.next containing :// verbatim with the Authorization header; dotenv reads cwd .env silently; write tools destructiveHint false and never idempotent; error text may include the TestRail response body; doc drift: configuration.md says 22 read tools in read-only mode while live is 19. Not exercised: real TestRail happy paths, attachment zip/upload, RAG export files, Node 18/20/24, Windows/macOS. Repo uarlouski/testrail-mcp-server public, no root SECURITY.md, GitHub PVR enabled; no defect so no issue filed.",
+   "evidence": "findings/uarlouski__testrail-mcp-server.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 878
   },
   {
    "server": "mcp-server-google-search-console",
