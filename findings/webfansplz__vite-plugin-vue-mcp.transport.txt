@@ -1,0 +1,34 @@
+vite-plugin-vue-mcp 0.3.2 (npm; Vite plugin that mounts SSE MCP routes /__mcp/sse and /__mcp/messages on the Vite dev server middleware chain; 7 Vue devtools tools; 5 JS files, 833 lines) -- finding (medium): routes registered in configureServer run before Vite's hostCheckMiddleware, so server.allowedHosts (DNS-rebinding guard) is bypassed for them; issue webfansplz/vite-plugin-vue-mcp#38
+Package: 10 files, 36,266 B unpacked; tarball 7,690 B; sha256 726907978c681d63318b44ef62d6a3057ce6823f772825fbab7c98aa18a1e736; shasum 7a601b575efa43bc3048a43ee8f31a74da1cee49
+  latest 0.3.2; 12 versions since 2025-03-15T09:53:21Z; 0.3.2 published 2025-03-29T08:16:58Z; MIT; type module; main ./dist/index.cjs; module ./dist/index.mjs; exports . and ./*; no bin
+  dependencies: @antfu/utils, @modelcontextprotocol/sdk ^1.7.0, @vue/devtools-core ^7.7.2, @vue/devtools-kit ^7.7.2, ansis, birpc, debug, hookable, nanoid, pathe, vite-dev-rpc ^1.0.7, vite-hot-client, zod; peer vite ^3.1.0 || ^4.0.0-0 || ^5.0.0-0 || ^6.0.0-0
+  weekly downloads (api.npmjs.org 2026-12-24..30): 4,804 (550/482/553/199/1069/1009/942)
+  repo webfansplz/vite-plugin-vue-mcp (public, not archived, 579 stars, created 2025-03-15T07:21:43Z, pushed 2025-04-20T05:56:53Z, has_issues true, MIT): NO SECURITY.md, no issue templates (.github only FUNDING.yml); 37 issues+PRs, none about Host/Origin/auth (closest: SSE lifecycle #23/#26/#30/#32 and open PRs #37 SSE reconnection crash, #33 unhandled promise rejections); our issues before: 0
+  issue filed: webfansplz/vite-plugin-vue-mcp#38 HTTP 201 (tmp/c429/issue_resp.json, body tmp/c429/issue_body.md)
+Static (dist/index.cjs 194, dist/index.mjs 184, dist/chunks/server.cjs 158, dist/chunks/server.mjs 156, src/overlay.js 141; 833 lines):
+  listen( 0; createServer 4 (createRPCServer/createServerRpc names from vite-dev-rpc); 0.0.0.0 0; 127.0.0.1 0; localhost 2; cors 0; Origin 0; origin 0; verifyClient 0; mcpAuthRouter 0; SSEServerTransport 3; StreamableHTTPServerTransport 0; middlewares.use 4; process.env 0; eval( 0; child_process 0
+  dist/index.mjs L11-33 setupRoutes(base, server, vite): vite.middlewares.use(`${base}/sse`, ...) -> new SSEServerTransport(`${base}/messages`, res) + await server.connect(transport); vite.middlewares.use(`${base}/messages`, ...) -> POST only, sessionId from query, transport.handlePostMessage(req, res); neither reads req.headers.host or req.headers.origin
+  McpServer name vite, version 0.3.2; default mcpPath /__mcp; 7 tools: get-component-tree, get-component-state, edit-component-state, highlight-component, get-router-info, get-pinia-state, get-pinia-tree
+  configureServer (src/index.ts L44-60) calls setupRoutes(mcpPath, mcp, vite) directly in the hook body; Vite docs: hook-body middlewares run before internal middlewares, a returned function is the post hook
+Live install (tmp/c429/proj: npm install --omit=dev --ignore-scripts vite@6 + tarball: 148 packages; vite 6.4.6, plugin 0.3.2, @modelcontextprotocol/sdk 1.32.3; node v22.24.0 / npm 10.9.9; ss 19 before and after; minimal index.html, configFile false, VueMcp({updateCursorMcpJson:false, printUrl:false}))
+probe1 loop (tmp/c429/probe1_loop.out; probe1_loop.err 1,652 B):
+  ss shows 127.0.0.1:5179; GET / 200
+  GET /__mcp/sse -> text/event-stream, event: endpoint data: /__mcp/messages?sessionId=<uuid>
+  POST /__mcp/messages?sessionId=...: initialize 202; notifications/initialized 202; tools/list -> stream has serverInfo {name: vite, version: 0.3.2} and 7 tools
+  tools/call edit-component-state {componentName:"App", path:["count"], value:"42", valueType:"number"} -> stream {"result":{"content":[{"type":"text","text":"ok"}]},"jsonrpc":"2.0","id":3}
+  tools/call get-component-tree -> 202, no reply (no browser overlay connected); tools/call no_such_tool -> isError true, MCP error -32602: Tool no_such_tool not found
+  second SSE connection -> whole dev server crashes: Error: Already connected to a transport. (rc 1) -- already tracked by #23/#26/#30 and open PR #37/#33, not re-reported
+probe2 (tmp/c429/probe2_out.txt, rc 0, err 0 B; host: true, 127.0.0.1:5181):
+  GET / Host evil.example -> 403 Blocked request. This host ("evil.example") is not allowed. To allow this host, add "evil.example" to server.allowedHosts...
+  GET /@vite/client Host evil.example -> 403 (same)
+  GET /__mcp/sse Host evil.example -> NO 403; SSE stream opens
+probe3 (tmp/c429/probe3_out.txt, rc 0, err 0 B; loopback 127.0.0.1:5183):
+  control GET / Host rebind.evil.example:5183 -> 403 Blocked request; GET /@vite/client Host rebind.evil.example:5183 -> 403 Blocked request
+  GET /__mcp/sse with Host rebind.evil.example:5183 + Origin http://rebind.evil.example -> 200 text/event-stream (no access-control-allow-origin), first event endpoint with sessionId
+  POST /__mcp/messages?sessionId=... with same Host/Origin: initialize 202, initialized 202, tools/list 202, tools/call edit-component-state 202
+  stream contains 7 tool names and "text":"ok" for id 3
+probe1 single (tmp/c429/probe1_single.out, rc 0, err 0 B):
+  loopback Origin evil SSE -> 200 stream without ACAO; OPTIONS /__mcp/messages Origin evil -> 405 (plugin answers 405 to any non-POST; Vite cors middleware never runs on this route)
+Vite source (vite 6.4.6 dist/node/chunks/dep-Cohbwjf9.js): createServer awaits getSortedPluginHooks("configureServer") ~L39006, then middlewares.use(rejectInvalidRequestMiddleware()), middlewares.use(corsMiddleware(...)), middlewares.use(hostCheckMiddleware(config,false)) ~L39019; connect dispatches in registration order -> plugin hook-body routes run before host check and CORS
+DEFECT (medium) filed: webfansplz/vite-plugin-vue-mcp#38 -- suggested register setupRoutes from the post hook returned by configureServer, or reject disallowed Host / non-local Origin inside setupRoutes
+Verdict: finding (medium); tools 7; observations: second-SSE crash covered by open PR #37/#33; plugin opens no listener and reads no process.env; edit-component-state/highlight-component are fire-and-forget browser RPC; not exercised: real Vue app overlay RPC, Pinia/Router replies, Cursor mcp.json auto-update, Nuxt/Vite 7

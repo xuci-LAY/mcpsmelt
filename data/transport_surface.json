@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 219,
+ "audited_servers": 220,
  "by_ledger_verdict": {
-  "finding": 47,
+  "finding": 48,
   "by_design": 21,
   "clean": 142,
   "needs_credentials": 8,
@@ -327,6 +327,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 5033
+  },
+  {
+   "server": "vite-plugin-vue-mcp",
+   "ecosystem": "npm",
+   "version": "0.3.2",
+   "listen": "no listener of its own: vite.middlewares.use(/__mcp/sse) and vite.middlewares.use(/__mcp/messages) registered inside configureServer, so they ride the Vite dev server (tested 127.0.0.1:5179 loopback by default; Vite host: true gives *:5179)",
+   "auth": "none: no token, no session check beyond the random SSE sessionId; tools run over the plain SSE transport with zero credentials",
+   "host_origin_guard": "none in the plugin: setupRoutes never reads req.headers.host or req.headers.origin, and because the routes are mounted in the configureServer hook body they are matched BEFORE Vite's hostCheckMiddleware and corsMiddleware; a disallowed Host (rebind.evil.example:5183) gets Vite 403 on / and /@vite/client yet opens the SSE stream and accepts initialize, tools/list and tools/call; foreign Origin accepted, no ACAO header; OPTIONS returns 405 so plain cross-origin preflight fails (exposure is DNS rebinding where the page becomes same-origin)",
+   "cors": "no CORS headers added; Vite's cors middleware never runs for these routes",
+   "note": "live (tmp/c429/proj: npm install --omit=dev --ignore-scripts vite@6 + tarball, 148 packages, vite 6.4.6, plugin 0.3.2, sdk 1.32.3, node v22.24.0; ss 19 before and after; probe1_loop.out, probe2_out.txt, probe3_out.txt, probe1_single.out): single SSE session on 127.0.0.1:5179 gives 7 tools (get-component-tree, get-component-state, edit-component-state, highlight-component, get-router-info, get-pinia-state, get-pinia-tree), tools/call edit-component-state -> ok, unknown tool -> isError + -32602; second SSE connection crashes the dev server (Already connected to a transport) which open PR #37/#33 already cover; Host rebind.evil.example:5183 + Origin http://rebind.evil.example: SSE 200 text/event-stream, messages 202 accepted, tools/list and edit-component-state returned on the stream while / and /@vite/client returned 403 Blocked request. Vite 6.4.6 source confirms configureServer hooks run before corsMiddleware and hostCheckMiddleware. DEFECT (medium) filed: webfansplz/vite-plugin-vue-mcp#38 (201); suggested fix: return a post hook from configureServer that calls setupRoutes, or reject disallowed Host / non-local Origin in setupRoutes. Not exercised: real Vue app overlay RPC, Pinia/Router replies, Cursor mcp.json auto-update, Nuxt/Vite 7",
+   "evidence": "findings/webfansplz__vite-plugin-vue-mcp.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "medium",
+   "weekly_downloads": 4804
   },
   {
    "server": "@public-ui/mcp",
