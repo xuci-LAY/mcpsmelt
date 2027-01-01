@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 223,
+ "audited_servers": 224,
  "by_ledger_verdict": {
   "finding": 50,
   "by_design": 21,
-  "clean": 143,
+  "clean": 144,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -2726,6 +2726,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 992
+  },
+  {
+   "server": "mcp-server-google-search-console",
+   "ecosystem": "npm",
+   "version": "1.2.1",
+   "listen": "stdio MCP server (serveStdio from @modelcontextprotocol/server 2.6.0) with zero listeners in normal operation (ss -ltnpH 19 before and after; live SA-key process stayed 19); the only socket in the package is the one-time interactive OAuth callback: server.listen(3847, '127.0.0.1') hard-coded CALLBACK_PORT in dist/auth.js:369, present only when no saved token exists (ss -> 127.0.0.1:3847, non-loopback IP refused); listen( 1, createServer 2 (node:http), 0.0.0.0 0, http.createServer 0, StreamableHTTP 0, SSEServerTransport 0, spawn( 0; 17 JS files / 2,305 lines",
+   "auth": "no MCP-side auth because there is no MCP network surface (stdio only); the OAuth callback requires a valid Google authorization code plus a per-run random 16-byte state (randomBytes(16) hex) checked before exchangeCodeForToken; state mismatch -> 400 State mismatch, listener closed, process exits 'OAuth state mismatch - possible CSRF'; no code -> 400 Missing authorization code and keeps waiting; non-GET -> 405; credentials: OAuth client file or service-account key, neither -> exit 1 'No credentials configured'; saved token file 0600 in 0700 dir",
+   "host_origin_guard": "none on the loopback callback (no Host/Origin check) but it is bound to 127.0.0.1 only, GET only, 5-minute timeout, and a 128-bit random state is required before the server-side code exchange; Host rebind.evil.example:3847 + Origin http://evil.example GET / -> 400 (no code); client config token_uri/auth_uri host-validated against oauth2.googleapis.com / accounts.google.com (evil.example rejected at startup: Untrusted URL)",
+   "cors": "none: no CORS headers, no Access-Control-* and no Origin handling anywhere (cors 0, Access-Control 0, Origin 0); every callback response carries X-Content-Type-Options nosniff, X-Frame-Options DENY, Content-Security-Policy default-src 'none'",
+   "note": "live (tmp/c433/proj with npm install --omit=dev --ignore-scripts ../x_gsc.tgz -> @modelcontextprotocol/server 2.6.0 + core + zod; node v22.24.0; fake RSA-2048 SA key sa.json, fake installed-app oauth_client.json / oauth_client_evil.json, HOME + GSC_OAUTH_TOKEN_FILE in tmp/c433/fakehome): no creds -> rc 1; evil token_uri config -> rc 1 Untrusted URL; SA key stdio initialize -> serverInfo google-search-console 1.2.1, tools 7 read-only (list_sites, get_site, get_search_analytics, inspect_url, batch_inspect_urls, list_sitemaps, get_performance_summary), 9 with GSC_SCOPES=https://www.googleapis.com/auth/webmasters (adds submit_sitemap, delete_sitemap), prompts 3, resource template sitemaps://{site_url}, unknown tool/prompt -32602, resources/list -> -32603 fetch failed (outbound token fetch; VM egress 503); interactive OAuth: ss 127.0.0.1:3847 (ss 19 -> 20), GET / 400 with SEC headers, POST / 405, GET /favicon.ico 400, code without state 400 State mismatch then listener closed and process exits, ?error=access_denied 400 Authorization failed then exits; saved token file -> stdio only, no 3847 listener (ss 19)",
+   "evidence": "findings/thein-art__mcp-server-google-search-console.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 826
   },
   {
    "server": "kano-agent-bridge-mcp",

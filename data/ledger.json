@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1158,
-  "servers": 1157,
+  "total_rows": 1159,
+  "servers": 1158,
   "counts": {
-   "clean": 663,
+   "clean": 664,
    "findings": 71,
    "findings_medium": 32,
    "findings_low": 39,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104341480,
-  "weekly_downloads_median": 2877.5,
+  "weekly_downloads_sum_of_listed_rows": 104342306,
+  "weekly_downloads_median": 2875,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11579,6 +11579,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*0.2.26 (DeepSeek Harness (DSH) carrier plugin for CursorTouch/Windows-MCP: mounts the in-box @deepseek-ai/dsh-mcp-client bridge with transport stdio, disabled by default (uvx windows-mcp@0.8.8 serve --exclude-tools App,PowerShell,FileSystem, upstream telemetry off), plus a host half; 10 JS files / 7,440 lines (client.js 2,481 is the browser half); 16 files, 418,586 B unpacked, sha1 8c82facf…, tarball sha256 91d4856d…, tarball 126,777 B; 29 versions since 2026-10-11T02:32:11Z, latest 0.2.26 2026-12-26T05:39:26Z; MIT; \"type\": \"module\"; main ./lib/index.js, exports . + ./client; no bin; no dependencies (devDependency js-yaml only); engines node >=22; repo helloHub1212/dsh-windows-mcp public, not archived, 4,520 stars, created 2026-10-11T02:20:53Z, pushed 2026-12-26T05:38:02Z, has_issues true, no SECURITY.md, 33 issues+PRs all closed 0 open; weekly 2026-12-24..30 = 21,603). **Zero listeners: listen( 0, createServer 0, WebSocket 0, 0.0.0.0 0, http.createServer 0, remoteAddress 0; Cordis/DSH host plugin registering 8 exact-path routes on the host webServer service (featured + 7 under /dsh-windows-mcp/) + 3 tools (windows_mcp_doctor, windows_computer_use, windows_desktop); single spawn( is uv; outbound fetch only (PyPI mirror update probe, jsDelivr/raw.githubusercontent catalog).** **Live (tmp/c432/proj: package imported directly from the tarball, zero deps, DSH_HOME isolated to tmp/c432/fakehome, node v22.24.0, ss 19 before import / after import / after two apply() runs; probe1.out 29 lines, probe2.out 17 lines, both rc 0 with 0 B stderr)**: with the host connection service mounted (gate cookie enforced) all 7 mutating POST routes (/state, /prepare, /prepare/cancel, /bridge, /update, /settings, /welcome) without the signed session cookie → 401 \"this change has to come from the DSH window\", also with evil Origin; POST /state with cookie → 200; PUT /state → 405; reads /state /prepare /update /settings → 200; featured route foreign Origin → 403, no Origin → 200 (read-only), POST → 405; background PyPI mirror probe returned latest 0.9.1 best aliyun and cached versions.json in DSH_HOME. Observations: without a connection service gate reports cookie unobservable and POST /state passes even from remoteAddress 203.0.113.9 + evil Origin (README Security documents not exposing such a host on non-loopback --host; the code comment's loopback fallback is not implemented). Clean, no issue filed. Evidence findings/hellohub1212__dsh-windows-mcp.transport.txt."
+  },
+  {
+   "server": "mcp-server-google-search-console",
+   "ecosystem": "npm",
+   "weekly_downloads": 826,
+   "tools": 7,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*1.2.1 (community stdio MCP server for the Google Search Console API: search analytics, URL inspection, sitemaps, performance summaries; 7 read tools + 2 write-scope tools, 3 prompts, resources sites://list + template sitemaps://{site_url}; 17 JS files / 2,305 lines; 54 files, 224,050 B unpacked, sha1 32d5600d…, tarball sha256 cb246ee9…, tarball 53,208 B; 6 versions since 2026-03-08T09:51:14Z, latest 1.2.1 2026-12-09T20:27:51Z; MIT; \"type\": \"module\"; bin mcp-server-google-search-console → dist/index.js; deps @modelcontextprotocol/server ^2.5.0 + zod ^4.3.6; engines node >=22; repo thein-art/mcp-server-google-search-console public, not archived, 1 star, created 2026-03-08T09:19:17Z, pushed 2026-12-21T01:33:58Z, has_issues true, no SECURITY.md, 24 issues+PRs all PRs (22 closed + 2 open dependabot), 0 issues ever; weekly 2026-12-24..30 = 826). **Stdio-only: listen( 1, createServer 2 (node:http for the OAuth callback only), 0.0.0.0 0, cors 0, Origin 0, StreamableHTTP 0, SSEServerTransport 0, spawn( 0; serveStdio from @modelcontextprotocol/server 2.6.0; the single listen() is server.listen(3847, \"127.0.0.1\") inside the one-time interactive OAuth flow (dist/auth.js:369) with a per-run random 16-byte state checked before the code exchange, GET only, 405 otherwise, nosniff + DENY + CSP default-src none on every response, 5-minute timeout.** **Live (tmp/c433/proj, node v22.24.0, ss 19 before/after; probe1_sa_readonly.out and probe1_sa_write.out 14 lines each rc 0, probe2_cb_1.out 31 lines, probe2_cb_2.out 26 lines, probe2_cb_3.out 11 lines)**: no creds → rc 1 fail closed; client JSON with token_uri evil.example → rc 1 Untrusted URL; fake RSA service-account key → stdio initialize OK, tools 7 read-only (9 with GSC_SCOPES webmasters write), prompts 3, unknown tool/prompt -32602, zero listeners; interactive OAuth → ss shows 127.0.0.1:3847 only, non-loopback IP refused, GET / 400 Missing authorization code with SEC headers, POST 405, code without state 400 State mismatch then listener closed and process exits, ?error=access_denied 400 then exits; with a saved token file → stdio only, no 3847 listener. Observations: ?error= branch rejects before the state check (local fail-closed abort only, no token/code disclosed); token file 0600 in 0700 dir; outbound only to oauth2.googleapis.com and the two Google API bases. Clean, no issue filed. Evidence findings/thein-art__mcp-server-google-search-console.transport.txt."
   },
   {
    "server": "@profullstack/hqdesign",
