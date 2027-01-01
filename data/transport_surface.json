@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 254,
+ "audited_servers": 255,
  "by_ledger_verdict": {
-  "finding": 61,
+  "finding": 62,
   "by_design": 21,
   "clean": 163,
   "needs_credentials": 8,
@@ -733,6 +733,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "medium",
    "weekly_downloads": 392
+  },
+  {
+   "server": "@trishchuk/kimi-mcp-server",
+   "ecosystem": "npm",
+   "version": "0.2.0",
+   "listen": "stdio only (StdioServerTransport; no HTTP or SSE transport, no listener, no socket while serving; the server only spawns the local kimi and git CLIs).",
+   "auth": "none: local stdio only, no inbound network surface and no inbound credentials.",
+   "host_origin_guard": "not applicable: no network listener.",
+   "cors": "not applicable: no network listener.",
+   "note": "@trishchuk/kimi-mcp-server 0.2.0 is a stdio-only MCP bridge to the Moonshot Kimi Code CLI (MIT, Taras Trishchuk, ESM, bin kimi-mcp -> dist/index.js, engines node >=18.0.0, deps @modelcontextprotocol/sdk ^1.26.0 resolved 1.32.3, cross-spawn ^7.0.6, zod ^3.25.76, zod-to-json-schema ^3.24.6, mcpName io.github.x51xxx/kimi-mcp-server; 1 npm version, 0.2.0 published 2026-05-27T08:22:27Z; 115 files, 334,033 B unpacked, tarball 81,931 B, sha256 416fc79e909ec0d718bd7684493f3aa6cded57199918f73c65bb5ef82209dbfe, shasum ddac5ad2a164928c131a25fe5021a5cc6af991ee = dist.shasum; weekly 2026-12-25..31 = 389 (118/75/32/37/36/39/52); repo x51xxx/kimi-mcp-server public, 1 star, 1 fork, has_issues true, no SECURITY.md, GitHub PVR disabled, 0 open issues before the report). Server kimi-cli-mcp 0.2.0 over StdioServerTransport, capabilities tools/prompts/logging/completions, resources/list -32601. 14 tools, all 14 annotated (8 readOnlyHint, 5 destructiveHint, 9 openWorldHint), 4 outputSchema; 9 prompts; unknown tool -> -32603; bad arguments -> isError true. All kimi and git invocations use argv arrays with shell:false; a prompt containing ; && $() and backticks reached the stub kimi as one literal -p argv element and created no file. Finding (low): bg-kimi taskId (free string, src/tools/bg-kimi.tool.ts:57) is joined unvalidated into STATE_DIR + taskId + .json and .log (src/utils/bgTaskManager.ts:66-72). Live with taskId ../../../c465_victim/... (HOME=/tmp/c465_fakehome): status echoed prompt/label from a foreign JSON, tail returned a foreign .log, remove unlinked a foreign .json + .log pair, stop with SIGKILL killed a sleeping node process whose pid was in a foreign JSON and wrote a new meta file into STATE_DIR. Limited to .json/.log suffixes and same-user processes; not privilege escalation. Observation: review-changes passes commit to git show without -- so a --output=<path> git option is reachable (same caller-controlled class, not filed). Probe tmp/c465/probe465.mjs -> tmp/c465/probe_run2.out. Issue https://github.com/x51xxx/kimi-mcp-server/issues/1 filed.",
+   "evidence": "findings/trishchuk__kimi-mcp-server.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 389
   },
   {
    "server": "airbrake-mcp-server",
