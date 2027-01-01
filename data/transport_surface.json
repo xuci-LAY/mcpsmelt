@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 225,
+ "audited_servers": 226,
  "by_ledger_verdict": {
   "finding": 51,
   "by_design": 21,
-  "clean": 144,
+  "clean": 145,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -2306,6 +2306,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 12801
+  },
+  {
+   "server": "@theia/ai-mcp",
+   "ecosystem": "npm",
+   "version": "1.78.1",
+   "listen": "client-side library: the outbound transports (StdioClientTransport / SSEClientTransport / StreamableHTTPClientTransport) open no socket (ss -ltnpH 19 before and after; 0 node listeners after import); the only listener is the Electron RFC 8252 OAuth callback server in lib/electron-node/mcp-oauth-loopback-callback-server.js: http.createServer -> server.listen(port, '127.0.0.1') (:75, host constant MCP_OAUTH_LOOPBACK_HOST = '127.0.0.1'), default port 28932, env override THEIA_MCP_OAUTH_CALLBACK_PORT (0..65535, invalid -> warn + default), started lazily on the first OAuth flow and closed on stop; the browser/hosted callback adds one route GET /mcp/oauth/callback (app.get 1, app.use 0) to the host's own express backend server (bind address is the host's, not this package); listen( 1, http.createServer 1, 0.0.0.0 only in a comment; 37 non-spec JS files / 4,897 lines",
+   "auth": "none on the callback endpoints by design: an OAuth redirect carries no cookie, so the 127.0.0.1 loopback listener and the host express route are unauthenticated; safety is the state-bound dispatch - state = randomUUID() (v4) created and reserved server-side by MCPOAuthCallbackService.createState(), one-shot acceptCallback(), 5-minute timeout, 32-flow cap; without a live state any request gets 400 'Missing OAuth state.' / 'Unknown or expired OAuth state.' and resolves nothing; no credential, code or token is ever returned in a response body",
+   "host_origin_guard": "no Host/Origin header check (Host 0 in lib) but the listener is bound to 127.0.0.1 only: live ss shows LISTEN 127.0.0.1:28932 and GET from the VM's non-loopback IPv4 169.254.115.188 -> ECONNREFUSED; method and path are exact-matched (GET /mcp/oauth/callback only, POST and any other path -> 404 'Not found')",
+   "cors": "none: no Access-Control-Allow-Origin on any response (cors 0, Access-Control 0 in lib); every callback page carries Content-Security-Policy default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none', X-Content-Type-Options nosniff, Referrer-Policy no-referrer and Cache-Control no-store",
+   "note": "live (tmp/c435/proj: the package's own lib/ copied to theia-lib/, @theia/core replaced by a 5-file DI/nls stub, tslib installed; real MCPOAuthCallbackService / MCPOAuthCallbackResponder / MCPOAuthLoopbackCallbackServer / MCPOAuthCallbackBackendContribution; node v22.24.0; env -i; probe1.out 28 lines rc 0, .err 0 B; ss 19 before and after): getRedirectUrl() -> http://127.0.0.1:28932/mcp/oauth/callback and ss -> LISTEN 0 511 127.0.0.1:28932; no params -> 400 Missing OAuth state; bogus state -> 400 Unknown or expired OAuth state; POST -> 404; GET / -> 404; non-loopback IPv4 -> ECONNREFUSED; createState() + waitForCallback() + GET ?state=<uuid>&code=thecode -> 200 MCP sign-in complete (517 B) and the flow resolves; replay -> 400; state without code -> 400 Missing OAuth authorization code; cancelled state -> 400 cancelled message once; error_description <script>alert(1)</script> -> HTML-escaped in the 400 page, 800 chars capped at 500 + ellipsis; 30 ms timeout -> late callback shows the timeout message once then generic; 33rd concurrent state evicts the oldest with a warn (cap 32); configure(app) registers exactly one route GET /mcp/oauth/callback, array state takes its first element; invalid env port -> 28932 + warn, port 0 -> ephemeral 127.0.0.1:42095; onStop closes the socket. Clean, no issue filed (repo eclipse-theia/theia has SECURITY.md).",
+   "evidence": "findings/theia__ai-mcp.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 12645
   },
   {
    "server": "tiny-http-mcp-server",
