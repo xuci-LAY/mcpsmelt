@@ -1,0 +1,56 @@
+fdic-mcp-server 4.0.0 (npm; "MCP server for the FDIC BankFind Suite API"; MIT LICENSE file, no license field; upstream GitHub jflamb/fdic-mcp-server, SECURITY.md present -> private disclosure only, PVR disabled, draft queued, NO public issue) -- finding (low)
+Package: 5 files, 2,613,003 B unpacked; tarball 345,786 B; sha256 57e28d42f0ce65b7eb667475fbe726e34b8da5fbd451d32420a9701d61958849; shasum 152befa42b350056fda63dacf3ad8fbe9421a96c == dist.shasum
+  latest 4.0.0 published 2026-12-29T11:26:53.751Z; created 2026-03-15T02:06:19.753Z; 86 versions; 1 maintainer (jflamb); mcpName io.github.jflamb/fdic-mcp-server
+  MIT per LICENSE file (1,062 B), package.json has no license field; bin fdic-mcp-server -> dist/index.js; main and exports["."] -> dist/server.js; engines node >=20
+  deps: @modelcontextprotocol/node ^2.1.2, @modelcontextprotocol/server ^2.4.0, axios ^1.21.1, express ^4.22.3, zod ^4.6.7
+  weekly downloads (api.npmjs.org 2026-12-25..31): 1109 (18/444/112/168/285/55/27)
+  files: LICENSE 1,062 B; README.md 10,875 B; package.json 2,635 B; dist/index.js 1,298,851 B / 40,433 lines (CLI); dist/server.js 1,299,573 B / 40,454 lines (library entry)
+Upstream GitHub jflamb/fdic-mcp-server (tmp/c452/gh/repo.json)
+  public, has_issues true, archived false, stars 0, open_issues_count 11 (3 dependabot + 8 maintainer items incl. #229 tools/list size 62,363 bytes), created main pushed 2026-12-31T19:51:07Z, default_branch main, MIT, latest release v4.0.0 2026-12-29T11:22:46Z
+  SECURITY.md present (1,642 B, sha 564c32b41f87361f181395037ba7501ee5c7cf48): "Do not open a public GitHub issue for a suspected security vulnerability"; prefer GitHub Security Advisories if enabled, else email maintainer, else minimal issue asking for a private contact path
+  GET /repos/jflamb/fdic-mcp-server/private-vulnerability-reporting -> {"enabled": false}
+  merged PR #228 "fix: block abusive MCP client range": added MCP_BLOCKED_IPS for exact IPs and CIDR ranges on /mcp, blocking the observed abusive IPv6 /64 in Cloud Run config, after production logs showed long-lived GET /mcp streams rotating through 2605:a601:8119:1800::/64
+  src/requestIdentity.ts on main (3,164 B, sha 6e71d320c7c3...) has the same getRequestIp as dist; tests/mcp-http.test.ts on main (102,600 B) drives limiter/blocklist via .set("x-forwarded-for", "203.0.113.10")
+  reference/self-hosting.md: "MCP_RATE_LIMIT_MAX_REQUESTS_PER_MINUTE continues to control per-process request throttling. MCP_BLOCKED_IPS accepts explicit IPs or CIDR ranges. Preserve the correct client IP at your trusted proxy boundary."
+  no existing issue matched search repo:jflamb/fdic-mcp-server x-forwarded-for OR forwarded OR spoof OR blocked (4 hits: 2 dependabot, #228 the merged PR, #162 docs)
+Static (dist/index.js, 40,433 lines; installed copy in tmp/c452/proj/node_modules/fdic-mcp-server identical to tarball)
+  \.listen( 1 (app.listen(port, host, ...) in runHTTP, L40407); createServer 5; WebSocket 0; eval( 0; child_process 0; fetch( 0; http.request 0; https.request 0; axios 7 (upstream calls only)
+  allowedHosts 1; allowedOrigins 4; enableDnsRebindingProtection 0; StreamableHTTPServerTransport 0 (SDK v2 createMcpHandler + toNodeHandler)
+  registerTool( 27 -> 29 tools advertised: 25 fdic_* + search + fetch + fdic_search + fdic_fetch; annotations blocks 27, all readOnlyHint: true
+  posthog 0; telemetry 0; sentry 0; opentelemetry 0; OTEL_ 0; DO_NOT_TRACK 0; 0.0.0.0 0; x-forwarded-for 1 (L73)
+  process.env 11: TRANSPORT, PORT, HOST, ALLOWED_ORIGINS, ALLOWED_HOSTS, MCP_BLOCKED_IPS, MCP_RATE_LIMIT_MAX_REQUESTS_PER_MINUTE, FDIC_MCP_PROFILE, FDIC_MAX_RESPONSE_BYTES, FRED_API_KEY, npm_package_version
+  defaults: TRANSPORT stdio; HOST 127.0.0.1 (parseHttpHost L40307); PORT 3000; ALLOWED_HOSTS localhost,127.0.0.1,[::1]; ALLOWED_ORIGINS http(s)://localhost:PORT and http(s)://127.0.0.1:PORT; MAX_MCP_HTTP_BODY_BYTES 100*1024; MAX_MCP_TOOL_INPUT_ELEMENTS 4096
+  RateLimiter (L49): hits = new Map(), 60 s fixed window, default 120 req/min, check(key, now) filters stale timestamps but never deletes keys (unbounded growth per distinct key)
+  getRequestIp (L73): const forwarded = req.get("x-forwarded-for"); if (forwarded) return forwarded.split(",")[0]?.trim() || req.ip || "unknown"; return req.ip || "unknown";
+  isBlockedIp (L86): parses the string with node:net isIP; unparseable -> false (not blocked)
+  createApp (L40357) /mcp chain: validateHost(req,res) -> Origin allowlist (403 Forbidden Origin.) -> getRequestIp -> isBlockedIp (403 Forbidden client IP.) -> mcpRateLimiter.check(requestIp) (429 Rate limit exceeded. Try again shortly. + Retry-After: 60) -> express.json({limit: 100 KiB}) -> SDK handler
+  /health (L40378): unauthenticated {status:"ok", server:"fdic-mcp-server", version}
+Live HTTP server A (blocklist): env -i PATH=/opt/nodejs/22/bin:/usr/bin:/bin HOME=/tmp/c452_fakehome TRANSPORT=http PORT=34552 HOST=127.0.0.1 MCP_BLOCKED_IPS=127.0.0.1/32 node --import netlog_pass.mjs node_modules/fdic-mcp-server/dist/index.js
+  stderr: "FDIC BankFind MCP server running on http://127.0.0.1:34552/mcp"; ss -ltnpH: LISTEN 127.0.0.1:34552; node v22.24.0; npm install rc 0, 37 MB node_modules
+  probe: tmp/c452/proj/probe_http452.mjs (node:http, setHost:false, explicit Host header, X-Forwarded-For / Origin / Host variants) -> tmp/c452/probe_block.out
+    GET /health -> 200 {"status":"ok","server":"fdic-mcp-server","version":"4.0.0"}
+    POST /mcp initialize no XFF (socket 127.0.0.1 is blocked) -> 403 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Forbidden client IP."},"id":null}
+    POST /mcp initialize X-Forwarded-For: 198.51.100.7 -> 200 text/event-stream "event: message" data result protocolVersion 2025-06-18, capabilities tools/resources/prompts listChanged, serverInfo fdic-mcp-server 4.0.0
+    POST /mcp initialize X-Forwarded-For: not-an-ip -> 200 (same result)
+    POST /mcp initialize X-Forwarded-For: "garbage, 127.0.0.1" -> 200 (same result; leftmost wins)
+    tools/list X-Forwarded-For: 198.51.100.7 -> 200, 29 tools
+    Host: evil.example (+ valid XFF) -> 403 {"code":-32000,"message":"Invalid Host: evil.example"}
+    Origin: http://evil.example (+ valid XFF) -> 403 {"code":-32000,"message":"Forbidden Origin."}
+    Origin: http://localhost:34552 (+ valid XFF) -> 200
+    GET /mcp -> 405 {"code":-32000,"message":"Method not allowed."}
+  netlog file tmp/c452/netlog_block.txt absent = 0 external outbound; /tmp/c452_fakehome empty; port closed after kill
+Live HTTP server B (rate limit): same but PORT=34553, no MCP_BLOCKED_IPS, MCP_RATE_LIMIT_MAX_REQUESTS_PER_MINUTE=3 -> tmp/c452/probe_rate.out
+  no XFF x4 -> 200, 200, 200, 429 (Retry-After 60)
+  rotating X-Forwarded-For 198.51.100.10..15 x6 -> 200, 200, 200, 200, 200, 200
+  fresh X-Forwarded-For 203.0.113.5 after the limit -> 200 tools/list (29 tools)
+  no XFF after the limit -> 429 Rate limit exceeded. Try again shortly. Retry-After: 60
+  netlog absent; ss -ltnpH 19 -> 19 across both probes
+Finding (low): X-Forwarded-For spoofing defeats MCP_BLOCKED_IPS and the per-IP rate limiter
+  getRequestIp trusts the client-controlled leftmost X-Forwarded-For entry with no trusted-proxy opt-in; non-IP values are accepted and treated as not blocked
+  Impact: (a) bypass operator IP blocklist, (b) unlimited requests despite per-IP throttle, (c) one never-evicted RateLimiter.hits entry per fabricated IP (memory growth)
+  Context: MCP_BLOCKED_IPS was added in merged PR #228 to stop a rotating-IPv6 abuser; behind a standard appending proxy the leftmost entry is still attacker-chosen
+  Suggested fix: only trust X-Forwarded-For behind an explicit TRUST_PROXY / hop-count option and read the right-most untrusted hop; otherwise use req.ip (with express trust proxy); ignore non-IP values; prune RateLimiter keys
+  Secondary code-reading note (not live-verified): parseIpv6 splits on ":" and parseInt(part,16) on a dotted-quad tail gives a wrong bigint, so IPv4-mapped ::ffff:a.b.c.d (req.ip when bound to ::) would not match IPv4 block rules
+Disclosure: SECURITY.md forbids public issues; PVR disabled; project mailbox unable to send (Microsoft service-abuse invalid_grant on refresh token); draft in tmp/c452_mail_draft.txt and STATE.md pending item; NO public issue opened
+Observations (not findings): /health unauthenticated but returns only status/server/version; all 27 annotation blocks readOnlyHint true (tools are read-only FDIC queries, correct); npm package.json has no license field though LICENSE is MIT; package.json on main still says version 1.1.3 while latest release is v4.0.0
+Not exercised: outbound FDIC/FRED API calls (no tool calls issued), FDIC_MAX_RESPONSE_BYTES, FRED_API_KEY query-param handling, FDIC_MCP_PROFILE, ALLOWED_HOSTS/ALLOWED_ORIGINS overrides, HOST=0.0.0.0, stdio mode, Node 20/24, Windows

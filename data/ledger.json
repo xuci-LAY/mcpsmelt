@@ -1,13 +1,13 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1176,
-  "servers": 1175,
+  "total_rows": 1177,
+  "servers": 1176,
   "counts": {
    "clean": 676,
-   "findings": 76,
+   "findings": 77,
    "findings_medium": 34,
-   "findings_low": 42,
+   "findings_low": 43,
    "by_design": 43,
    "untested": 380,
    "needs_credentials": 177,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104460116,
-  "weekly_downloads_median": 2841.5,
+  "weekly_downloads_sum_of_listed_rows": 104461225,
+  "weekly_downloads_median": 2837,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11759,6 +11759,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*0.7.67 (MambaSMS marketing-automation MCP server: email templates, campaigns, flows, forms, reports; UNLICENSED; type module; bin mambasms-mcp-server -> index.js; engines node>=18; deps @modelcontextprotocol/sdk ^1.12.0, zod ^3.24.0; 95 versions since 2026-11-21, latest 0.7.67 2026-12-30T06:22:51Z; 37 files, 421,603 B unpacked, tarball 140,294 B, sha256 e2f763712425661c907497d2a8044bbbb33d470c2ab391603702f8c7873c7e2d, shasum 4438a03b... = dist.shasum; 1 maintainer mambasend; repository/homepage/bugs point to github.com/mamba-tech-team/mamba-mcp-server which is 404 while the org exists; no SECURITY.md, no public tracker; weekly 2026-12-25..31 = 2,090 (81/48/231/293/517/862/58); README 64 lines). Clean (probed): single 3,599-line index.js on StdioServerTransport; static listen( 0, createServer 0, WebSocket 0, StreamableHTTPServerTransport 0, eval( 0, child_process/spawn 0, http.request/https.request 0, cors/allowedHosts 0, telemetry/posthog/sentry/opentelemetry/OTEL_/DO_NOT_TRACK 0; fetch( 3 only (callApi POST to MAMBA_API_BASE default https://api.mambasms.com with X-Mamba-Access-Token + X-Mamba-Source: mcp + X-Mamba-Client-Version, upload_image to the same base, fetchSkillManifest GET aliyuncs OSS mambasms-mcp-skill.json). Live stdio (tmp/c451/proj, node v22.24.0, mock API on loopback 127.0.0.1:34551, netlog hook): initialize mambasms-mcp-server 0.7.67 protocol 2025-11-25, 121 tools (79 with MAMBA_READONLY=1, store_add withheld), zero tools carry annotations; store_list masks the key (shop_****dkey); account_balance hit the mock with header token and no other outbound; bad key -> isError true with 401 text and no token echo; unknown tool -> JSON-RPC -32602 and mamba_execute unknown -> isError true; only external request in the whole run was the skill_update_check manifest GET (1 line in netlog_ext.txt), zero at startup; fakehome empty, ss 19 -> 19; stderr startup line prints api base and config path, no token; store config written 0700 dir / 0600 file atomically (not exercised). Observations (not findings): no annotations on any tool (spec default is readOnlyHint false / destructiveHint true, so conservative); X-Mamba-Client-Version version header to vendor API not in README; skill_sync copies bundled skill dir into a model-supplied path after .bak backup (refuses root and HOME; force=true needed for a non-skill dir); UNLICENSED with a 404 repository URL. Evidence findings/mambasms__mcp-server.transport.txt."
+  },
+  {
+   "server": "fdic-mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 1109,
+   "tools": 29,
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*4.0.0 (FDIC BankFind Suite API MCP server; MIT per LICENSE file, no license field; bin fdic-mcp-server -> dist/index.js; engines node>=20; deps @modelcontextprotocol/node ^2.1.2, @modelcontextprotocol/server ^2.4.0, axios ^1.21.1, express ^4.22.3, zod ^4.6.7; 86 versions since 2026-03-15, latest 4.0.0 2026-12-29T11:26:53Z; 5 files, 2,613,003 B unpacked, tarball 345,786 B, sha256 57e28d42…, shasum 152befa4…; GitHub jflamb/fdic-mcp-server public, has_issues true, 11 open issues, pushed 2026-12-31T19:51:07Z, SECURITY.md present requiring private disclosure, PVR disabled; weekly 2026-12-25..31 = 1,109 (18/444/112/168/285/55/27); README 10,875 B). **Finding (low): spoofed X-Forwarded-For bypasses MCP_BLOCKED_IPS and the per-IP rate limiter.** dist/index.js L73 getRequestIp takes the client-controlled leftmost X-Forwarded-For entry (junk accepted) and is used for both isBlockedIp (L86) and the RateLimiter (L49, 120 req/min default, hits Map never evicted), with no trusted-proxy option. Live (tmp/c452/proj, node v22.24.0, HTTP opt-in on 127.0.0.1): with MCP_BLOCKED_IPS=127.0.0.1/32 a POST /mcp initialize from 127.0.0.1 without the header gets 403 Forbidden client IP., with X-Forwarded-For 198.51.100.7 gets 200 initialize (29 tools); with MCP_RATE_LIMIT_MAX_REQUESTS_PER_MINUTE=3 request 4 gets 429 Retry-After 60, then 6 rotated X-Forwarded-For values all get 200 and a fresh value gets 200 again. HTTP defaults are otherwise well guarded: stdio default, TRANSPORT=http opt-in binding 127.0.0.1 (HOST override), Host Header validation (ALLOWED_HOSTS localhost,127.0.0.1,[::1]; Host evil.example 403 Invalid Host), Origin allowlist (evil Origin 403 Forbidden Origin., loopback Origin 200), 100 KiB body cap, stateless MCP 2026-07-28, /health unauthenticated but only status/server/version, GET /mcp 405, 0 telemetry strings, 0 external outbound, ss 19 -> 19. SECURITY.md forbids public issues, PVR enabled=false, project mailbox unable to send (invalid_grant), so a private report draft is queued in STATE and NO public issue was opened. Observations (not findings): all 27 annotation blocks readOnlyHint true (read-only tools, correct), no license field though LICENSE is MIT, main package.json version field still 1.1.3, parseIpv6 mishandles IPv4-mapped ::ffff:a.b.c.d (code reading, not live-verified). Evidence findings/fdic-mcp-server.transport.txt."
   },
   {
    "server": "@profullstack/hqdesign",

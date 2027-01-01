@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 241,
+ "audited_servers": 242,
  "by_ledger_verdict": {
-  "finding": 55,
+  "finding": 56,
   "by_design": 21,
   "clean": 156,
   "needs_credentials": 8,
@@ -579,6 +579,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 1376
+  },
+  {
+   "server": "fdic-mcp-server",
+   "ecosystem": "npm",
+   "version": "4.0.0",
+   "listen": "stdio by default (TRANSPORT unset -> runStdio). HTTP only with TRANSPORT=http: express app.listen(port, parseHttpHost(process.env.HOST), ...) in dist/index.js runHTTP (L40407); defaults PORT 3000, HOST 127.0.0.1 (parseHttpHost default, L40307), so the live HTTP probe bound 127.0.0.1:34552 (ss -ltnpH LISTEN 127.0.0.1:34552) and printed 'FDIC BankFind MCP server running on http://127.0.0.1:34552/mcp'. Endpoints: POST /mcp (stateless Streamable HTTP via SDK v2 createMcpHandler + toNodeHandler), GET /mcp -> 405 Method not allowed., GET /health. Container recipe sets HOST=0.0.0.0 (operator opt-in). HOST does not change ALLOWED_HOSTS. 0.0.0.0 absent from dist. ss 19 before and after.",
+   "auth": "None by design: the upstream FDIC BankFind API is public and the server needs no credentials (SECURITY.md: does not require FDIC API credentials). Optional FRED_API_KEY env is added as api_key query param on outbound FRED requests only. The HTTP surface relies on loopback bind + Host/Origin allowlists + per-IP blocklist and rate limit, none of which is authentication. Finding (low): the blocklist (MCP_BLOCKED_IPS) and the per-IP limiter (MCP_RATE_LIMIT_MAX_REQUESTS_PER_MINUTE, default 120/min) key on getRequestIp(req) = leftmost X-Forwarded-For value, client-controlled -> spoofed header bypasses both.",
+   "host_origin_guard": "Both run first on /mcp, before the SDK handler and before body parsing. Host: SDK hostHeaderValidation (createApp L40357) with ALLOWED_HOSTS default localhost,127.0.0.1,[::1]; live Host: evil.example -> 403 Invalid Host: evil.example; valid Host 127.0.0.1:PORT -> passes. Origin: own allowlist (parseAllowedOrigins, default http(s)://localhost:PORT and http(s)://127.0.0.1:PORT, ALLOWED_ORIGINS overrides); absent Origin allowed; live Origin: http://evil.example -> 403 Forbidden Origin., Origin: http://localhost:34552 -> 200. enableDnsRebindingProtection not used (manual host header validation instead). Then getRequestIp -> isBlockedIp (403 Forbidden client IP., live: socket IP 127.0.0.1 with MCP_BLOCKED_IPS=127.0.0.1/32 -> 403) -> rate limiter (429 + Retry-After 60) -> express.json({limit: 100 KiB}).",
+   "cors": "No CORS middleware and no Access-Control-Allow-Origin header anywhere; browser origins are handled by the same Origin allowlist on /mcp (foreign Origin -> 403 Forbidden Origin., loopback Origin -> 200). cors( occurrences 0 in dist.",
+   "note": "fdic-mcp-server 4.0.0 (FDIC BankFind Suite API MCP server, 29 tools: 25 fdic_* + search + fetch + fdic_search + fdic_fetch; all 27 annotation blocks readOnlyHint true; MIT LICENSE file, no license field in package.json; 5 files, 2,613,003 B unpacked, tarball 345,786 B sha256 57e28d42..., shasum 152befa4... = dist.shasum; 86 versions since 2026-03-15, latest 4.0.0 2026-12-29T11:26:53Z; weekly 2026-12-25..31 = 1,109; engines node >=20; deps express, axios, zod, @modelcontextprotocol/node, @modelcontextprotocol/server; repo jflamb/fdic-mcp-server public, has_issues true, 11 open issues, SECURITY.md present, PVR disabled; released v4.0.0 2026-12-29). Finding (low): getRequestIp (dist/index.js L73) trusts the client-controlled leftmost X-Forwarded-For entry (junk accepted as not blocked) for both MCP_BLOCKED_IPS and the 120/min per-IP RateLimiter (hits Map never evicted). Live: MCP_BLOCKED_IPS=127.0.0.1/32 -> no header 403 Forbidden client IP., X-Forwarded-For 198.51.100.7 -> 200 initialize + 29 tools; limit 3/min -> 4th request 429 Retry-After 60, 6 rotated XFF values 200, fresh XFF 200 again. Disclosure: SECURITY.md forbids public issues, PVR enabled=false, project mailbox blocked (invalid_grant) -> private draft queued in STATE, NO public issue. Rest clean: stdio default, HTTP opt-in loopback, Host 403, Origin 403/200, 100 KiB cap, /health unauthenticated but status/server/version only, GET /mcp 405, 0 telemetry strings, 0 external outbound, ss 19 -> 19. Observations: no license field though MIT LICENSE file; main package.json version still 1.1.3; parseIpv6 would mis-parse IPv4-mapped ::ffff:a.b.c.d (code reading, not live-verified). Outbound API tool calls, FDIC_MCP_PROFILE, HOST=0.0.0.0, stdio mode, Node 20/24 not exercised.",
+   "evidence": "findings/fdic-mcp-server.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 1109
   },
   {
    "server": "@pdfgate/mcp-server",
