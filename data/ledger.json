@@ -1,12 +1,12 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1153,
-  "servers": 1152,
+  "total_rows": 1154,
+  "servers": 1153,
   "counts": {
    "clean": 662,
-   "findings": 67,
-   "findings_medium": 29,
+   "findings": 68,
+   "findings_medium": 30,
    "findings_low": 38,
    "by_design": 43,
    "untested": 380,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104311130,
-  "weekly_downloads_median": 2875,
+  "weekly_downloads_sum_of_listed_rows": 104311638,
+  "weekly_downloads_median": 2860.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11529,6 +11529,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*5.1.1 (shared infrastructure for Transcend MCP server packages: runMcpHttp Streamable HTTP transport, optional OAuth protected-resource + RFC 7662 introspection bearer gate, createWebMcpHandler stateless Fetch handler; 4 JS / 7,732 lines; 20 files, 701,478 B unpacked, sha1 8976909e…, tarball 199,719 B; 83 versions since 2026-04-22T22:14:37Z, latest 5.1.1 2026-12-27T22:53:13Z; Apache-2.0; \"type\": \"module\"; engines node >=22.12.0; exports . + ./ui + ./transcend-yml; no bin; deps cors, open, express ^5.2.1, graphql, @transcend-io/sdk, …; peers @modelcontextprotocol/sdk ^1.29.0, zod, react optional; provenance; repo transcend-io/tools public, not archived, 5 stars, has_issues true but POST issues -> 422 interactions restricted to collaborators only, no SECURITY.md). **Live (tmp/c427/proj: node_modules hard-link copied from tmp/c426 tree + npm install of the tarball, 168 -> 184 top-level, diff -r identical, node v22.24.0, express 5.3.0, cors 2.8.6, sdk 1.32.3, zod 4.6.7; ss 19 before and after; probe1_out.txt 154 lines, probe2_out.txt 60 lines, probe3_out.txt 44 lines, probe4_out.txt 6 lines)**: default host 127.0.0.1 binds loopback, /health 200 for 127.0.0.1 / localhost / [::1] Host, every other Host (evil.example, 127.0.0.1.evil.example, userinfo trick) -> 403 Invalid Host; POST /mcp initialize (no auth, Host ok) -> 200 SSE + uuid session id; Origin evil is processed but gets no CORS headers; text/plain body -> 400; session tools/list + tools/call 200; optional corsOrigins exact-match allowlist reflects origin with ACAC true + Vary Origin, non-allowed origins get no ACAO, '*' is not a wildcard; publicUrl mode serves metadata (resource publicUrl + /mcp, authorization_servers origin, scopes_supported), /mcp without bearer 401 with resource_metadata, Basic / empty bearer 401, introspection POST with client_secret_basic form-encoded + token_type_hint, cached (1 call for repeat, 60 s cap verified at +30 s / +61 s), audience must equal the resource exactly (string or array), exp required, active must be boolean (else 503), introspection 500 -> 503, session owner = clientId + sub (token refresh keeps the session; another sub 400; no sub -> bound to token hash), DELETE only by the owner; parseTransportArgs defaults stdio 127.0.0.1:3000 /mcp ttl 1800000, rejects non-numeric port / bad public URL / publicUrl without introspection env, accepts --port 70000 or -1 and --transport HTTP or sse silently -> stdio, --mcp-path without leading slash serves 404s, --cors-origin untrimmed; host 0.0.0.0 drops Host validation and leaves /mcp open; createWebMcpHandler stateless: auth from Bearer / x-transcend-api-key / cookie + org, 400 malformed JSON, 415 non-JSON, 405 OPTIONS. **DEFECT (low, unfiled: POST issues -> 422 interactions restricted to collaborators only, tmp/c427/issue_resp.json)**: createWebMcpHandler evaluates auth/createServer outside try (exceptions reject the handler) and echoes raw error.message in the 500 JSON-RPC body where runMcpHttp returns Internal server error; patch + vitest case in tmp/c427/issue_body.md verified against patched dist (probe4_after_out.txt). tools 0. Doc + evidence: NOTES/transcend-io-mcp-server-base-5-1-1-shared-mcp-infra-http-transport-oauth-introspection-web-handler-clean.md, findings/transcend-io__mcp-server-base.transport.txt."
+  },
+  {
+   "server": "@ohah/react-native-mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 508,
+   "tools": 49,
+   "verdict": "finding",
+   "severity": "medium",
+   "verdict_raw": "**finding (medium)**",
+   "note": "*0.1.0-rc.14 (React Native automation MCP server: stdio MCP + always-on `ws` WebSocket bridge on :12300 for the app runtime and extension clients; 16 JS/CJS files / 51,043 lines; 26 files, 1,823,074 B unpacked, sha1 0eb42551…, tarball 363,492 B; 14 versions since 2026-02-19T06:02:47Z, latest 0.1.0-rc.14 2026-03-16T19:30:55Z; MIT; \"type\": \"module\"; engines node >=24; bin react-native-mcp-server -> dist/index.js; deps ws ^8.18.0, @modelcontextprotocol/sdk ^1.25.0, zod ^3.25.0, yaml, sharp, pixelmatch, source-map, fast-xml-parser; peer react-native >=0.74.0; repo ohah/react-native-mcp public, not archived, 7 stars, pushed 2026-03-21, has_issues true, no SECURITY.md, 12 issues none on this topic). **Live (tmp/c428/proj: node_modules hard-link copied from tmp/c427 tree + npm install of the tarball, 184 -> 246 top-level, node v24.24.0, ws 8.23.4, sdk 1.32.3; ss 19 before and after; probe1_out.txt 47 lines, probe2_out.txt 5 lines)**: `node dist/index.js` over stdio opens `*:12300` (`new WebSocketServer({ port })` with no host, no verifyClient, no token, no Origin check) beside the loopback-only health server 127.0.0.1:12301, while logging ws://localhost:12300 and while the runtime connects to ws://localhost:12300; MCP initialize ok, 49 tools, unknown tool -> isError + -32602; WS connects from loopback and from the VM's non-loopback IPv4, with Origin http://evil.example and Origin null; unauth socket registers as extension (`extension-init` -> ack with device list) and sends eval to a device; unauth socket registers as device (`init`) and receives the MCP `evaluate_script` eval frame, its forged reply is returned to the MCP client (forged true, value 999); malformed WS frame swallowed, socket survives; health server: /health and /metrics 200 on loopback, POST 405, ignores Host, ECONNREFUSED on non-loopback. **DEFECT filed**: issue [ohah/react-native-mcp#135](https://github.com/ohah/react-native-mcp/issues/135) (HTTP 201; all-interface unauthenticated Origin-unchecked control channel that can eval JS in connected RN apps and forge agent tool results; suggested loopback bind + per-run token + Origin rejection). tools 49. Doc + evidence: NOTES/ohah-react-native-mcp-server-0-1-0-rc-14-stdio-mcp-plus-websocket-bridge-all-interfaces-no-auth-no-origin-check-finding-medium.md, findings/ohah__react-native-mcp-server.transport.txt."
   },
   {
    "server": "@profullstack/hqdesign",
