@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 243,
+ "audited_servers": 244,
  "by_ledger_verdict": {
   "finding": 56,
   "by_design": 21,
-  "clean": 157,
+  "clean": 158,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -3034,6 +3034,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 625
+  },
+  {
+   "server": "@isiahw1/mcp-server-bing-webmaster",
+   "ecosystem": "npm",
+   "version": "2.1.0",
+   "listen": "stdio only: the Node bin run.js spawns the Python package and hands stdio through to mcp.run(transport='stdio') on mcp.server.mcpserver.MCPServer. Static main.py (1,399 lines): listen( 0, uvicorn 0, 0.0.0.0 0, 127.0.0.1 0, streamable 0, sse 0, no socket code at all. Live: initialize and tools/list answered on stdio with 0 listening ports opened.",
+   "auth": "none needed: no inbound network surface. BING_WEBMASTER_API_KEY is the only env var read (os.getenv once at import); missing key makes app() raise ValueError and exit 1 before mcp.run. Outbound only to https://ssl.bing.com/webmaster/api.svc/json with apikey set as a query param after caller params; httpx/httpcore loggers pinned to WARNING; _redact() strips the raw key, the URL-quoted key and apikey=... from error text and non-200 bodies (1,000-char cap) before raising BingAPIError(ToolError). Live: dummy key never appeared in stdout or stderr.",
+   "host_origin_guard": "not applicable: stdio only, no HTTP/SSE transport, no Origin/Host handling in source (Origin 0, CORS 0)",
+   "cors": "not applicable: no HTTP transport (CORS 0, no listener)",
+   "note": "@isiahw1/mcp-server-bing-webmaster 2.1.0 is a Bing Webmaster Tools MCP server (60 tools: sites, URL submission, sitemaps, crawl and traffic stats; MIT; npm deps {} with a run.js launcher that starts the Python package mcp_server_bwt via local .venv, uv run --with, or a cached pip venv; Python deps mcp[cli]>=2,<3, httpx>=0.28.0,<1, python-dotenv>=1.0.0; engines node >=16; 5 versions since 2025-07-06, latest 2.1.0 2026-12-23T15:28:10Z; 16 files, 82,431 B unpacked, tarball 21,848 B, sha256 28ae56cfb8229036e2c0389ae3673c229d567e547b265dc3890271417aa695a0, shasum 1563ef386... = dist.shasum; weekly 2026-12-25..31 = 511 (121/138/72/61/43/42/34); GitHub isiahw1/mcp-server-bing-webmaster public, 35 stars, 1 open item = PR #8, SECURITY.md present). Clean (probed). Static: no listener, subprocess 0, eval/exec 0, print 0, telemetry SDK 0 (posthog/sentry/telemetry/DO_NOT_TRACK 0); @mcp.tool 60 with names/descriptions but no annotations. Live (tmp/c454/probe_bing.py, tmp/c454/probe_call.out; node v22.24.0 + uv): no key -> exit 1 with ValueError and 0 stdout lines; dummy key -> initialize serverInfo mcp-server-bing-webmaster 2.1.0 protocol 2025-06-18 capabilities prompts/resources/tools instructions 66 chars; tools/list 60 tools; tools/call get_sites -> isError true with Bing API error 400 InvalidApiKey (redacted, dummy key absent from stdout/stderr); unknown tool -> isError true Unknown tool: no_such_tool; stderr 3 lines; fake home empty. Observations: .env.example LOG_LEVEL is never read by code, SECURITY.md supported-versions table still lists 1.0.x, no MCP annotations on the 60 tools, first npx run downloads Python dependencies without prompting. Not exercised: real API key happy path and write tools, cached-venv branch, Windows/macOS, Dockerfile.",
+   "evidence": "findings/isiahw1__mcp-server-bing-webmaster.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 511
   },
   {
    "server": "anki-mcp-http",

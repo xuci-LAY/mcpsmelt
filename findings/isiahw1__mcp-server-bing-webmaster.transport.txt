@@ -1,0 +1,34 @@
+@isiahw1/mcp-server-bing-webmaster 2.1.0 (npm; "MCP server for Bing Webmaster Tools integration"; MIT; GitHub isiahw1/mcp-server-bing-webmaster public, has_issues true, 35 stars, 1 open item = PR #8, SECURITY.md present, private-vulnerability-reporting enabled) -- clean (probed), 60 tools, no issue filed
+Package: 16 files, 82,431 B unpacked; tarball 21,848 B; sha256 28ae56cfb8229036e2c0389ae3673c229d567e547b265dc3890271417aa695a0; shasum 1563ef386bfb33d819a6a423f20e8a46b8893061 == dist.shasum
+  latest 2.1.0 published 2026-12-23T15:28:10.772Z; created 2025-07-06; 5 versions; author Isiah Wheeler
+  npm deps {} (the Node file is only a launcher); engines node >=16, npm >=7; bin mcp-server-bing-webmaster -> run.js
+  Python deps (pyproject.toml): mcp[cli]>=2,<3, httpx>=0.28.0,<1, python-dotenv>=1.0.0; requires-python >=3.10
+  weekly downloads (api.npmjs.org 2026-12-25..31): 511 (121/138/72/61/43/42/34)
+  files: run.js 4,966 B (Node launcher), mcp_server_bwt/{__init__,__main__,main,version}.py (main.py 1,399 lines), pyproject.toml, README.md 12,877 B, CHANGELOG.md, SECURITY.md, .env.example, scripts/{build,sync-version,validate}.js, scripts/setup-pre-commit.sh, LICENSE
+Upstream GitHub isiahw1/mcp-server-bing-webmaster: API GET (Bearer) -> public, archived false, has_issues true, 35 stars, open_issues_count 1 (open PR #8), pushed 2026-12-23T15:24:44Z, default main, MIT; issues?state=all -> 15 items (only #8 open, a PR); contents/SECURITY.md present (report to github@isiahwheeler.com; Supported Versions table lists only 1.0.x); private-vulnerability-reporting {"enabled": true}; tree 43 entries
+Launcher (run.js)
+  Node bin spawns the Python server, keeping stdout for MCP: child stdio ['inherit'] after spawnSync install output goes to fd 2
+  order: local .venv next to package -> uv (readDependencies from pyproject.toml; uv run --no-project --quiet --python >=3.10,<3.14 --with <deps> python -m mcp_server_bwt) -> system python3.13/3.12/3.11/3.10/python3/python check (sys.version_info >= (3,10)) and a cached venv at $XDG_CACHE_HOME or ~/.cache/mcp-server-bing-webmaster/<sha256(json deps+interpreter)[:16]>/ built with python -m venv + pip install --quiet (staged beside target and renamed)
+  forwards SIGINT/SIGTERM to child; exit code propagated; 'Failed to start MCP server: ...' to stderr and exit 1 on failure
+Static (tmp/c454/x/package/mcp_server_bwt/main.py, 1,399 lines, pure Python)
+  no listener: listen( 0, uvicorn 0, 0.0.0.0 0, 127.0.0.1 0, localhost 0, streamable 0, sse 0, CORS 0, Origin 0
+  MCPServer (mcp.server.mcpserver) name mcp-server-bing-webmaster, version from version.py 2.1.0; @mcp.tool 60 (all named, description=..., no annotations/readOnlyHint/destructiveHint); run: mcp.run(transport="stdio") only; __main__.py calls app()
+  env: os.getenv("BING_WEBMASTER_API_KEY", "") read once at import (only env var read); no key -> app() raises ValueError("BING_WEBMASTER_API_KEY environment variable is required") before mcp.run
+  logging.basicConfig(level=INFO); httpx and httpcore loggers set to WARNING because Bing takes the API key as a query parameter and httpx logs full URLs at INFO (comment in code)
+  API: httpx.AsyncClient timeout connect 5 / read 30 / write 10 / pool 5, limits max_connections 10; base https://ssl.bing.com/webmaster/api.svc/json; apikey set after caller params so caller cannot override; POST/GET per endpoint
+  redaction: _redact() removes the raw key, URL-quoted key and regex apikey=<value> from httpx error text and from non-200 response bodies (truncated to 1000 chars) before raising BingAPIError(ToolError); httpx exceptions raised 'from None'
+  external calls: only ssl.bing.com (httpx 13); no requests.; telemetry/analytics SDK: posthog 0, sentry 0, telemetry 0, DO_NOT_TRACK 0 ('analytics' 1 = description text); subprocess 0, eval( 0, exec( 0; print( 0; sys.stderr 0
+Live (tmp/c454/probe_bing.py, /tmp/c454/probe_call.out; node v22.24.0, uv on PATH, env HOME=tmp/c454/fakehome, UV_CACHE_DIR=/runtime/cache/uv, XDG_CACHE_HOME=tmp/c454/fakehome/.cache)
+  without BING_WEBMASTER_API_KEY: exit 1, stdout 0 lines, stderr ValueError traceback "BING_WEBMASTER_API_KEY environment variable is required"; no listener
+  with dummy key: initialize -> serverInfo mcp-server-bing-webmaster 2.1.0, protocol 2025-06-18, capabilities prompts/resources/tools, instructions 66 chars; tools/list -> 60 tools (get_sites, add_site, verify_site, remove_site, get_query_stats, get_page_stats, ...)
+  tools/call get_sites (dummy key): isError true, text "Error executing tool get_sites: API error 400 from GetUserSites: {ErrorCode:3,Message:ERROR!!! InvalidApiKey}" (live Bing API answered, error redacted)
+  tools/call no_such_tool: isError true "Unknown tool: no_such_tool"
+  dummy key never appears in stdout or stderr; stderr only 3 lines (INFO Starting Bing Webmaster MCP server; ERROR API error 400 for GetUserSites; INFO Tool 'get_sites' failed: ...)
+  fakehome left empty (uv path used; no ~/.cache/mcp-server-bing-webmaster created in real home)
+Observations (not findings)
+  .env.example documents optional LOG_LEVEL but the code never reads it (only BING_WEBMASTER_API_KEY)
+  SECURITY.md Supported Versions table lists only 1.0.x while the latest package is 2.1.0
+  60 tools carry no MCP annotations (no readOnlyHint/destructiveHint), including mutating tools (add_site, remove_site, submit_url, remove_sitemap, ...)
+  first run via npx installs Python dependencies (uv or pip venv into cache) from the network without a prompt; no local .venv in the npm tarball
+  open upstream PR #8 (keyword/URL traffic API params) not merged as of 2026-12-23
+Not exercised: real Bing API key happy path and write calls, cached-venv branch (uv present), Windows/macOS, Dockerfile, docs/ getting-started guides

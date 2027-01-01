@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1178,
-  "servers": 1177,
+  "total_rows": 1179,
+  "servers": 1178,
   "counts": {
-   "clean": 677,
+   "clean": 678,
    "findings": 77,
    "findings_medium": 34,
    "findings_low": 43,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104462494,
-  "weekly_downloads_median": 2837.0,
+  "weekly_downloads_sum_of_listed_rows": 104463005,
+  "weekly_downloads_median": 2837,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11779,6 +11779,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*1.23.0 (MantisBT REST API MCP server: read and manage bug-tracker issues; MIT; type module; bin mantisbt-mcp-server -> dist/index.js; mcpName io.github.dpesch/mantisbt-mcp-server; engines node>=22; deps zod ^4.6.5, @modelcontextprotocol/sdk ^1.30.1; 52 versions since 2026-03-15, latest 1.23.0 2026-12-29T19:47:02Z; 73 files, 1,899,640 B unpacked, tarball 480,149 B, sha256 4aadb24406c84dd86a1815c1a92b30d3e9a16a1b60c4adfe5d6391fc5e4afb32, shasum be18730dc... = dist.shasum; 1 maintainer dpesch; repository github.com/dpesch/mantisbt-mcp-server public, has_issues true, 0 open issues, 14 stars, no SECURITY.md; weekly 2026-12-25..31 = 1,269 (33/45/159/373/428/171/60); README 37,170 B). Clean (probed): stdio default; HTTP opt-in (TRANSPORT=http) binds 127.0.0.1 by default (MCP_HTTP_HOST), refuses to start without MCP_HTTP_TOKEN in token mode (exit 1), 401 gate before body read, SHA-256 + timingSafeEqual token compare, empty X-Mantis-Api-Key rejected not falling back, mantis-key mode verifies caller key via GET users/me (api-token only, bounded 1,000-entry TTL cache, 502 on unreachable backend), body cap 64 MiB default (413), no CORS headers, /health public returns only {status, server, version}; static non-bundle JS (55 files, 6,964 lines): listen 1, createServer 2, WebSocket 0, eval 0, child_process 0, spawn 0, exec 2 (RegExp.exec only), fetch 3, http.request/https.request 0, cors/Origin/allowedHosts/allowedOrigins/enableDnsRebindingProtection 0, StreamableHTTPServerTransport 2 (http.js), posthog/telemetry/sentry/opentelemetry/OTEL_/DO_NOT_TRACK 0, 0.0.0.0 0, process.env 22. Live stdio: mantisbt-mcp-server 1.23.0 protocol 2025-11-25, 44 tools (48 with MANTIS_CREATE_PROJECT=true, +3 search tools with MANTIS_SEARCH_ENABLED=true), annotations readOnlyHint 24 / destructiveHint 7 / none 0, unknown tool -32602, get_mcp_version ok, dead backend errors cleanly without echoing keys; fakehome empty; netlog 1 line = lazy GitHub tags fetch for the version hint on the error path. Live HTTP: no token exit 1; no auth 401, wrong bearer 401, valid bearer 200 JSON initialize + 44 tools; Host evil + Origin evil with valid token 200 but no ACAO ever; empty X-Mantis-Api-Key 401; 413 above MCP_HTTP_MAX_BODY_SIZE=500; no-auth big body 401; mantis-key no key 401, bogus key 502; listeners 127.0.0.1 only; ss 19 -> 19. Observations (not findings): no app-level Host/Origin check (mandatory bearer gate, no CORS), /health public minimal, lazy GitHub tags version-hint fetch with no opt-out env, 64 MiB default body cap. Evidence findings/dpesch__mantisbt-mcp-server.transport.txt."
+  },
+  {
+   "server": "@isiahw1/mcp-server-bing-webmaster",
+   "ecosystem": "npm",
+   "weekly_downloads": 511,
+   "tools": 60,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*2.1.0 (Bing Webmaster Tools MCP server: sites, URL submission, sitemaps, crawl and traffic stats; MIT; npm bin mcp-server-bing-webmaster -> run.js launcher that spawns the Python package mcp_server_bwt via local .venv, uv run --with, or a cached venv; npm deps {}; Python deps mcp[cli]>=2,<3, httpx>=0.28.0,<1, python-dotenv>=1.0.0; engines node>=16; 5 versions since 2025-07-06, latest 2.1.0 2026-12-23T15:28:10Z; 16 files, 82,431 B unpacked, tarball 21,848 B, sha256 28ae56cfb8229036e2c0389ae3673c229d567e547b265dc3890271417aa695a0, shasum 1563ef386... = dist.shasum; repository github.com/isiahw1/mcp-server-bing-webmaster public, has_issues true, 35 stars, 1 open item = PR #8, SECURITY.md present, PVR enabled; weekly 2026-12-25..31 = 511 (121/138/72/61/43/42/34)). Clean (probed): stdio only via MCPServer + mcp.run(transport='stdio'); static main.py 1,399 lines: listen( 0, uvicorn 0, 0.0.0.0 0, 127.0.0.1 0, streamable 0, sse 0, CORS 0, Origin 0, subprocess 0, eval/exec 0, print 0; BING_WEBMASTER_API_KEY is the only env var read (os.getenv); missing key raises ValueError and exits 1 before serving; the key goes only to ssl.bing.com as the apikey query param set after caller params; httpx/httpcore loggers pinned to WARNING so URLs with the key are not logged; _redact() removes the raw key, URL-quoted key and apikey=... from error text and non-200 bodies (1,000-char cap) before raising BingAPIError(ToolError); no telemetry SDK (posthog/sentry/telemetry/DO_NOT_TRACK 0); Node launcher keeps stdout for MCP and installs Python deps via local .venv, uv --with, or cached pip venv. Live stdio: no key exit 1 with ValueError and 0 stdout lines; dummy key initialize ok (serverInfo 2.1.0, protocol 2025-06-18, capabilities prompts/resources/tools), tools/list 60 tools, tools/call get_sites -> isError true API error 400 InvalidApiKey (Bing answered, redacted), unknown tool -> isError true Unknown tool: no_such_tool, dummy key absent from stdout and stderr, stderr 3 lines, fake home empty. Observations (not findings): .env.example LOG_LEVEL unused in code, SECURITY.md supported-versions table still 1.0.x, 60 tools with no MCP annotations, first npx run installs Python deps from the network without prompting. Evidence findings/isiahw1__mcp-server-bing-webmaster.transport.txt."
   },
   {
    "server": "@profullstack/hqdesign",
