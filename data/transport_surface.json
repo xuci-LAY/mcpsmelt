@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 220,
+ "audited_servers": 221,
  "by_ledger_verdict": {
-  "finding": 48,
+  "finding": 49,
   "by_design": 21,
   "clean": 142,
   "needs_credentials": 8,
@@ -383,6 +383,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 3079
+  },
+  {
+   "server": "aws-s3-mcp",
+   "ecosystem": "npm",
+   "version": "0.4.0",
+   "listen": "opt-in HTTP mode (--http or MCP_TRANSPORT=http): @hono/node-server serve({ fetch: app.fetch, port }) with no hostname, so ss shows *:5317 (all interfaces); default without the flag is stdio",
+   "auth": "none on /health, /mcp and /sse: no bearer token, no API key, no Origin/Host gate; tools run with whatever AWS credentials the process environment or instance role provides",
+   "host_origin_guard": "none: no code reads Host or Origin; SDK enableDnsRebindingProtection/allowedHosts/allowedOrigins never set; POST /mcp accepts initialize, tools/list and tools/call with Host rebind.evil.example:5317 and Origin http://evil.example",
+   "cors": "origin '*' by default (transports/http.js L19 and L36); every response carries Access-Control-Allow-Origin: *; OPTIONS /mcp returns 204 with ACAO *, allow-methods GET,POST,DELETE,OPTIONS and allow-headers Content-Type,Authorization,Accept,x-mcp-session-id,mcp-session-id",
+   "note": "live (tmp/c430/proj112: npm install tarball + @modelcontextprotocol/sdk@1.12.1, 126 packages, node v22.24.0; server PORT=5317; probe112_mcp.out, probe112_full.out, server_http112.log): ss shows *:5317 (ss 19 -> 20); GET http://169.254.117.8:5317/health -> 200; evil Host+Origin: initialize 200 with Mcp-Session-Id, notifications/initialized 202, tools/list 3 tools (list-buckets, list-objects, get-object), tools/call all reach the AWS SDK and fail only with Could not load credentials from any providers (isError true), GET /sse 200 text/event-stream ACAO * with endpoint event, second GET /sse also 200; after SSE connections a POST /mcp throws in server.connect (Already connected to a transport) as an unhandled rejection and the process exits (ERR_UNHANDLED_REJECTION), one GET /sse + POST /mcp stops the server. Fresh install (tmp/c430/proj, 129 packages) resolves sdk 1.32.3 via ^1.12.1; there POST /mcp is wholly broken (initialize 400 Parse error reading length, others 500) because dist/transports/http.js feeds a mock req/res into handleRequest. DEFECT (medium) is a duplicate of open issue samuraikun/aws-s3-mcp#35 (2026-10-12, 0 comments), so no new issue was filed; independent-reproduction comment posted (HTTP 201, id 8271317430); note README claims HTTP is the default and lists --stdio while parseArgs defaults to stdio and ignores --stdio. Not exercised: live AWS credentials, full SSE message round-trip, Docker/MinIO, run-inspector.sh",
+   "evidence": "findings/samuraikun__aws-s3-mcp.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "medium",
+   "weekly_downloads": 2930
   },
   {
    "server": "@ardennguyen/zalo-mcp",

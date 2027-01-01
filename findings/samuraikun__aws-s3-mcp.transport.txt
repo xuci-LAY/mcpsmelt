@@ -1,0 +1,37 @@
+aws-s3-mcp 0.4.0 (npm; S3 MCP server: list-buckets, list-objects, get-object; 17 JS files, 1,006 lines) -- finding (medium): HTTP mode (--http or MCP_TRANSPORT=http) binds all interfaces (*:port, serve() has no hostname), no auth on /health /mcp /sse, CORS origin "*" with 204 preflight, no Host/Origin check; 3 S3 tools callable by any network peer or web page; already reported upstream in open issue samuraikun/aws-s3-mcp#35 (2026-10-12, 0 comments); we added independent verification as a comment (201)
+Package: 21 files, 59,557 B unpacked; tarball 16,476 B; sha256 30ad8c9ae710b0451c59b0cd824d2f052157711820d92c38f612d4037f499fe8; shasum 017b690012d1bb379981d80c25cc1446d8a88dbe
+  latest 0.4.0; 8 versions since 2025-03-15T07:51:00Z; 0.4.0 published 2025-06-01T08:00:27Z; MIT; engines node >=18; main dist/index.js; bin aws-s3-mcp -> ./dist/index.js
+  dependencies: @aws-sdk/client-s3 ^3.806.0, @hono/node-server ^1.14.3, @modelcontextprotocol/sdk ^1.12.1, dotenv ^16.5.0, hono ^4.7.11, pdf-parse ^1.1.1, ts-pattern ^5.7.0, zod-to-json-schema ^3.24.5
+  weekly downloads (api.npmjs.org 2026-12-24..30): 2,930 (126/86/254/263/667/922/612)
+  repo samuraikun/aws-s3-mcp (public, not archived, 30 stars, created 2025-03-15T04:13:08Z, pushed 2026-02-14T10:37:26Z, has_issues true, MIT, default main): NO SECURITY.md, no issue templates; 35 issues+PRs (mostly dependabot); open issue #35 by SyedAnas01 2026-10-12 "Security report sent 2026-09-01, no response (CORS-wildcard HTTP transport exposes S3 buckets)", 0 comments; our issues before: 0
+  action taken: comment on existing issue #35 (HTTP 201, id 8271317430, https://github.com/samuraikun/aws-s3-mcp/issues/35#issuecomment-8271317430; body tmp/c430/comment_body.md); no new issue filed (duplicate of #35)
+Static (dist/*.js, 17 files, 1,006 lines):
+  listen( 0 (uses @hono/node-server serve()); hostname 0; 0.0.0.0 0; 127.0.0.1 2 (remoteAddress in req mock only); host 0; Host 0; cors 11; origin 4; Origin 1; Authorization 2 (allowHeaders list); Bearer 0; authenticate 0; token 0; verifyClient 0; enableDnsRebindingProtection 0; allowedHosts 0; allowedOrigins 0; SSEServerTransport 1; StreamableHTTPServerTransport 1; server.connect 3; process.env 16
+  dist/application.js parseArgs: hasHttp = args.includes("--http") || process.env.MCP_TRANSPORT === "http"; port = process.env.PORT || 3000; otherwise TransportType.STDIO. README says "runs with HTTP transport by default" and shows --stdio (neither matches parseArgs)
+  dist/transports/http.js constructor: cors { origin: config.cors?.origin || "*", allowMethods GET,POST,DELETE,OPTIONS, allowHeaders [Content-Type, Authorization, Accept, x-mcp-session-id, mcp-session-id] }; setupMiddleware: app.use("*", logger()) + app.use("*", cors({origin: ... || "*"})) (L19, L36)
+  setupRoutes: GET /health -> {status:"ok",timestamp}; POST /mcp -> c.req.json(), createMockNodeRequest(c, body), req.headers.accept forced to "application/json, text/event-stream", sessionId from ?sessionId or mcp-session-id / x-mcp-session-id header, getOrCreateSession -> new StreamableHTTPServerTransport({sessionIdGenerator: () => id, enableJsonResponse: true}) + server.connect(transport), transport.handleRequest(req, res, parsedBody); GET /sse -> new SSEServerTransport(`/mcp?sessionId=${uuid}`, streamingRes) + server.connect(transport), response headers include Access-Control-Allow-Origin: *; GET /mcp -> 302 /sse
+  connect(server): setupRoutes(server); serve({ fetch: this.app.fetch, port: this.config.port })  -- no hostname passed
+  server.js: McpServer name s3-mcp-server version 0.4.0; createTools = [ListBucketsTool, ListObjectsTool, GetObjectTool] -> tool names list-buckets, list-objects, get-object
+Live installs (node v22.24.0 / npm 10.9.9; ss -ltnpH count 19 before)
+  tmp/c430/proj: npm install --omit=dev --ignore-scripts ./aws-s3-mcp.tgz -> 129 packages; resolved @modelcontextprotocol/sdk 1.32.3 (via ^1.12.1)
+  tmp/c430/proj112: same + @modelcontextprotocol/sdk@1.12.1 -> 126 packages, sdk 1.12.1
+  server start (tmp/c430/server_http.log): PORT=5317 AWS_REGION=us-east-1 node node_modules/aws-s3-mcp/dist/index.js --http -> "HTTP server running on port 5317" + "Application started with http transport"; ss -> LISTEN *:5317 (all interfaces); ss 19 -> 20
+probe1 (tmp/c430/proj/probe1.mjs, tmp/c430/probe1_health.out, probe1_pre.out, probe1_sse.out, probe1_mcp.out; Host: rebind.evil.example:5317, Origin: http://evil.example)
+  GET /health -> 200 ACAO * application/json {"status":"ok","timestamp":"2027-01-01T02:37:34.511Z"}
+  GET /health (no ext headers) -> 200
+  GET /mcp -> 302 location /sse ACAO *
+  OPTIONS /mcp (Origin evil, ACRM POST, ACRH content-type, mcp-session-id) -> 204; access-control-allow-origin: *; access-control-allow-methods: GET,POST,DELETE,OPTIONS; access-control-allow-headers: Content-Type,Authorization,Accept,x-mcp-session-id,mcp-session-id
+  GET /sse (evil Host+Origin) -> stream still open after 2.5s
+  POST /mcp with SDK 1.32.3 (fresh install): initialize -> 400 {"jsonrpc":"2.0","error":{"code":-32700,"message":"Parse error","data":"TypeError: Cannot read properties of undefined (reading 'length')"},"id":null}; notifications/initialized, tools/list, tools/call -> 500 {"error":"Internal server error"} (same on a fresh server, tmp/c430/probe2_mcp_fresh.out, server_http2.log)
+probe112 (tmp/c430/proj112/probe1.mjs + probe3.mjs; tmp/c430/probe112_mcp.out, probe112_full.out, server_http112.log)
+  non-loopback: GET http://169.254.117.8:5317/health -> 200 {"status":"ok",...}
+  POST /mcp initialize (evil Host+Origin) -> 200, mcp-session-id issued, ACAO *, body {"result":{"protocolVersion":"2025-03-26","capabilities":{"tools":{"listChanged":true}},"serverInfo":{"name":"s3-mcp-server","version":"0.4.0"}},"jsonrpc":"2.0","id":1}
+  notifications/initialized -> 202
+  tools/list -> 200 tools: 3 [list-buckets, list-objects, get-object]
+  (tools/call listObjects -> 200 error -32602 "Tool listObjects not found" -- wrong name, routing works)
+  tools/call list-buckets -> 200 {"result":{"content":[{"type":"text","text":"Error: Error listing buckets: Could not load credentials from any providers"}],"isError":true}}
+  tools/call list-objects {bucket: probe-bucket} -> 200 "Error: Error listing objects in bucket probe-bucket: Could not load credentials from any providers"
+  tools/call get-object {bucket: probe-bucket, key: x.txt} -> 200 "Error: Error getting object x.txt from bucket probe-bucket: Could not load credentials from any providers"
+  GET /sse (evil Host+Origin) -> 200 text/event-stream ACAO *, first bytes: event: endpoint | data: /mcp?sessionId=515c82af-... ; second GET /sse -> 200 endpoint event (new sessionId)
+  after the SSE connections: POST /mcp tools/list -> process crash: UnhandledPromiseRejection (ERR_UNHANDLED_REJECTION), node v22.24.0 exits; ss afterwards: no listener on 5317 (server_http112.log: node:internal/process/promises:392 new UnhandledPromiseRejection)
+Verdict: finding (medium); tools 3; duplicate of open upstream issue #35 (no new issue; verification comment posted 201); observations: fresh installs resolve sdk 1.32.3 and POST /mcp is wholly broken there; shared McpServer between /sse and /mcp -> unauthenticated crash (GET /sse + POST /mcp exits the process); README claims HTTP default and --stdio, code defaults stdio and ignores --stdio; not exercised: live AWS credentials, full SSE message round-trip, Docker/MinIO/run-inspector.sh

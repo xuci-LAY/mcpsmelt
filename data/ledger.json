@@ -1,12 +1,12 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1155,
-  "servers": 1154,
+  "total_rows": 1156,
+  "servers": 1155,
   "counts": {
    "clean": 662,
-   "findings": 69,
-   "findings_medium": 31,
+   "findings": 70,
+   "findings_medium": 32,
    "findings_low": 38,
    "by_design": 43,
    "untested": 380,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104316442,
-  "weekly_downloads_median": 2875,
+  "weekly_downloads_sum_of_listed_rows": 104319372,
+  "weekly_downloads_median": 2877.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11549,6 +11549,16 @@
    "severity": "medium",
    "verdict_raw": "**finding (medium)**",
    "note": "*0.3.2 (Vite plugin that mounts SSE MCP routes `/__mcp/sse` + `/__mcp/messages` on the Vite dev server middleware chain and exposes 7 Vue devtools tools through vite-dev-rpc; 5 JS files / 833 lines; 10 files, 36,266 B unpacked, tarball 7,690 B, sha1 7a601b57…; 12 versions since 2025-03-15T09:53:21Z, 0.3.2 2025-03-29T08:16:58Z; MIT; \"type\": \"module\"; no bin; deps @modelcontextprotocol/sdk ^1.7.0, @vue/devtools-core/kit ^7.7.2, vite-dev-rpc ^1.0.7, vite-hot-client, birpc, hookable, zod, nanoid, pathe, ansis, debug, @antfu/utils; peer vite ^3–^6; repo webfansplz/vite-plugin-vue-mcp public, not archived, 579 stars, pushed 2025-04-20, has_issues true, no SECURITY.md, 37 issues+PRs none on Host/Origin). **Live (tmp/c429/proj: npm install --omit=dev --ignore-scripts vite@6 + tarball, 148 packages, vite 6.4.6, plugin 0.3.2, sdk 1.32.3, node v22.24.0; ss 19 before and after; probe1_loop.out, probe2_out.txt, probe3_out.txt, probe1_single.out)**: no listener of its own; single SSE session on 127.0.0.1:5179 gives 7 tools, unknown tool -> isError + -32602, edit-component-state -> ok; a second SSE connection crashes the dev server (Already connected to a transport) which is already tracked by #23/#26/#30 and open PR #37/#33; with Host rebind.evil.example:5183 Vite returns 403 on `/` and `/@vite/client` but `/__mcp/sse` opens 200 text/event-stream and `/__mcp/messages` accepts initialize / tools/list / tools/call (edit-component-state -> ok) even with Origin http://rebind.evil.example; OPTIONS -> 405 (no CORS preflight). **DEFECT filed**: issue [webfansplz/vite-plugin-vue-mcp#38](https://github.com/webfansplz/vite-plugin-vue-mcp/issues/38) (HTTP 201; `setupRoutes` mounted in the configureServer hook body runs before Vite's hostCheckMiddleware/corsMiddleware, so server.allowedHosts DNS-rebinding guard is bypassed for the MCP routes; suggested post-hook or explicit Host/Origin check). tools 7. Doc + evidence: NOTES/vite-plugin-vue-mcp-0-3-2-vite-dev-middleware-sse-mcp-7-tools-bypasses-vite-host-check-allowedhosts-finding-medium.md, findings/webfansplz__vite-plugin-vue-mcp.transport.txt."
+  },
+  {
+   "server": "aws-s3-mcp",
+   "ecosystem": "npm",
+   "weekly_downloads": 2930,
+   "tools": 3,
+   "verdict": "finding",
+   "severity": "medium",
+   "verdict_raw": "**finding (medium)**",
+   "note": "*0.4.0 (S3 MCP server: list-buckets, list-objects, get-object; --http or MCP_TRANSPORT=http starts a Hono app on @hono/node-server; 17 JS files / 1,006 lines; 21 files, 59,557 B unpacked, tarball 16,476 B, sha1 017b6900…; 8 versions since 2025-03-15T07:51:00Z, 0.4.0 2025-06-01T08:00:27Z; MIT; node >=18; bin aws-s3-mcp -> dist/index.js; 8 deps @aws-sdk/client-s3, @hono/node-server, @modelcontextprotocol/sdk ^1.12.1, dotenv, hono, pdf-parse, ts-pattern, zod-to-json-schema; repo samuraikun/aws-s3-mcp public, not archived, 30 stars, pushed 2026-02-14, has_issues true, no SECURITY.md, 35 issues+PRs; open issue #35 already reports the CORS-wildcard unauthenticated HTTP transport and has 0 comments). **Live (tmp/c430/proj112: npm install tarball + @modelcontextprotocol/sdk@1.12.1, 126 packages, node v22.24.0; server PORT=5317; probe112_mcp.out, probe112_full.out, server_http112.log)**: serve({ fetch, port }) has no hostname so ss shows `*:5317`; GET http://169.254.117.8:5317/health -> 200; GET /health and /mcp carry ACAO *; OPTIONS /mcp -> 204 ACAO * allow-methods GET,POST,DELETE,OPTIONS; with Host rebind.evil.example:5317 + Origin http://evil.example, POST /mcp initialize -> 200 (Mcp-Session-Id issued), tools/list -> 3 tools (list-buckets, list-objects, get-object), tools/call reaches the AWS SDK and fails only with 'Could not load credentials from any providers' (isError true), GET /sse -> 200 text/event-stream ACAO * endpoint event; after SSE connects, POST /mcp throws an unhandled rejection (Already connected to a transport) and the process exits; a fresh install resolves sdk 1.32.3 via ^1.12.1 and POST /mcp is then wholly broken (initialize 400 Parse error, others 500) because mock req/res is fed to handleRequest. **DEFECT already open upstream**: duplicate of issue [samuraikun/aws-s3-mcp#35](https://github.com/samuraikun/aws-s3-mcp/issues/35) (2026-10-12, 0 comments), so no new issue was filed; added an independent-reproduction [comment](https://github.com/samuraikun/aws-s3-mcp/issues/35#issuecomment-8271317430) (HTTP 201, id 8271317430). tools 3. Doc + evidence: NOTES/aws-s3-mcp-0-4-0-http-transport-binds-all-interfaces-cors-wildcard-no-auth-3-s3-tools-finding-medium.md, findings/samuraikun__aws-s3-mcp.transport.txt."
   },
   {
    "server": "@profullstack/hqdesign",
