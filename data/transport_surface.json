@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 250,
+ "audited_servers": 251,
  "by_ledger_verdict": {
   "finding": 59,
   "by_design": 21,
-  "clean": 161,
+  "clean": 162,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -2978,6 +2978,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 1140
+  },
+  {
+   "server": "ynab-mcp-server",
+   "ecosystem": "npm",
+   "version": "0.13.4",
+   "listen": "stdio by default (StdioServerTransport, bin ynab-mcp-server -> dist/index.js). Optional self-hosted stateless streamable HTTP via second bin dist/http.js: YNAB_MCP_HOST default 127.0.0.1, PORT default 3000; warns at startup when bound non-loopback with write tools on; POST /mcp only, GET and HEAD /healthz -> status ok JSON object, else 404 JSON; no auth of its own (documented). Live: ss LISTEN 127.0.0.1:8461 (default), 127.0.0.1:8463 (allowlists), 0.0.0.0:8462 (YNAB_MCP_HOST=0.0.0.0 YNAB_READ_ONLY=false, warning printed).",
+   "auth": "no authentication in either transport; HTTP relies on loopback bind plus Origin/Host checks and is documented as meant for a private network or an authenticating proxy (SECURITY.md lists deliberate public binds without a proxy as out of scope). No sessions: each POST creates a fresh McpServer + StreamableHTTPServerTransport({sessionIdGenerator: undefined, enableJsonResponse: true}); GET/DELETE/PUT /mcp -> 405 -32000 stateless use POST with allow: POST; Mcp-Session-Id ignored (fake deadbeef -> 200); MCP-Protocol-Version validated by SDK (2025-11-25 ok; 2025-06-25 -> 400 Unsupported protocol version listing 2025-11-25, 2025-06-18, 2025-03-26, 2024-11-05, 2024-10-07); unknown path, /mcp/ and //mcp -> 404 JSON not found; /mcp?x=1 works. /healthz has no Origin/Host check and returns only status ok.",
+   "host_origin_guard": "rebindingCheck runs before method and body handling: any Origin header not exactly equal to a canonicalised YNAB_MCP_ALLOWED_ORIGINS entry -> 403 -32000 Origin not allowed (evil, null, empty, http://localhost:3000 all 403; OPTIONS with evil Origin 403; evil Origin with malformed body 403); while listening on a loopback address Host is required and its hostname must be localhost, 127.0.0.1, [::1] or listed in YNAB_MCP_ALLOWED_HOSTS (hostname-only, port ignored: 127.0.0.1:9999 allowed) else 403 Host not allowed; Host evil.example, evil.example:8461, 127.0.0.1.evil.com, 127.0.0.1@evil.com (parsed evil.com), evil.com#127.0.0.1 all 403; Host localhost:8461 and [::1]:8461 -> 200; on a non-loopback bind the Host check is skipped (Host evil.example -> 200, documented) while the Origin check still refuses; allowlist live: https://app.example.com and https://other.example 200, https://app.example.com:443, HTTPS://APP.EXAMPLE.COM, https://app.example.com.evil.com, http://app.example.com all 403 (raw exact-string compare, fail-closed); Host mcp.example.com and mcp.example.com:8463 -> 200, sub.mcp.example.com -> 403. Body limit MAX_BODY_BYTES 1 MiB enforced on Content-Length and on chunked streams -> 413 -32600 Request body too large with connection close; malformed JSON -> 400 -32700 Parse error JSON (no stack); empty body and null -> parse errors; [] batch and notification-only body -> 202 empty. Startup validation: YNAB_MCP_ALLOWED_ORIGINS null, junk or file:// -> exit 1 Invalid allowed origin; YNAB_MCP_ALLOWED_HOSTS http:// is NOT rejected and normalizes to hostname http (garbage entry, harmless). No CORS headers ever.",
+   "cors": "none: responses carry no Access-Control-Allow-Origin or other CORS headers (healthz headers only content-type, date, connection, keep-alive, transfer-encoding); OPTIONS /mcp from an evil Origin -> 403, without Origin -> 405 allow POST, so browsers get no preflight; /healthz answers 200 regardless of Origin or Host.",
+   "note": "clean (probed). Read-only by default: YNAB_READ_ONLY must be exactly false to register write tools. Live stdio (node v22.24.0, tmp/c461/probe_stdio461.mjs, probe_run.out): 14 tools read-only, all readOnlyHint, 0 outputSchema; 29 tools with YNAB_READ_ONLY=false (readOnlyHint 14, destructiveHint 2, annotated 29/29); 5 prompts; resources/list -32601; unknown tool -32602 isError; no token lists tools and calls return JSON error pointing to --sample; --sample / YNAB_SAMPLE_DATA serves a made-up plan with no token, lists 29 tools as read-only, write tools refuse, appends sample notice to SDK errors, zero outbound; token call makes one GET https://api.ynab.com/v1/plans; star-request line on stderr once per start, suppressed by YNAB_HIDE_STAR_LINE; no telemetry. Live HTTP (tmp/c461/probe_http461.mjs, probe_http.out, probe_http2_461.mjs, probe_http2.out, probe_http3_461.mjs, probe_http3.out): initialize 200 JSON protocol 2025-11-25 serverInfo ynab-mcp-server 0.13.4; tools/list 200 38,363 B 14 tools; tools/call ynab_list_plans -> isError true Cannot read properties of undefined (reading plans) on fake 200 and one netlog fetch to api.ynab.com; write tool in read-only isError Tool not found; prompts/list 5; 30 concurrent initialize 30x200 in 91 ms; HTTP bin refuses missing token (exit 1) and sample mode (exit 1). Observations: no auth and no CORS by design (documented, out of scope in SECURITY.md); Host check hostname-only and skipped off-loopback; Origin raw exact-string compare; YNAB_MCP_ALLOWED_HOSTS http:// normalizes to host http instead of failing; /healthz unchecked and terse; [] returns 202; ynab SDK uses globalThis.fetch so malformed upstream 200 surfaces as raw TypeError text without token. Not exercised: Cloudflare Worker entry (OAuth/GitHub sign-in, Cloudflare Access, auto-budget), real YNAB happy paths, TypeSafe suggestion tools (needs TYPESAFE_API_KEY and YNAB_AI_CATEGORIZATION=true), Claude Code plugin, Node 24, Windows/macOS. Repo calebl/ynab-mcp-server is public with root SECURITY.md requesting private GitHub PVR reports; no defect so no issue filed.",
+   "evidence": "findings/ynab-mcp-server.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 1079
   },
   {
    "server": "@zuwiki/mcp",

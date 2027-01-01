@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1185,
-  "servers": 1184,
+  "total_rows": 1186,
+  "servers": 1185,
   "counts": {
-   "clean": 681,
+   "clean": 682,
    "findings": 80,
    "findings_medium": 36,
    "findings_low": 44,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104469139,
-  "weekly_downloads_median": 2822,
+  "weekly_downloads_sum_of_listed_rows": 104470218,
+  "weekly_downloads_median": 2820.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11849,6 +11849,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*2.7.3 (cplace MCP server for Claude Desktop; ISC; author collaboration Factory AG; ESM; bin cplace-mcp-server -> dist/index.js; engines node ^22.23.4 or >=24.22.1; deps @modelcontextprotocol/sdk 1.32.1, express 5.1.0, cors 2.8.5, jose 6.2.2, dotenv 16.5.0, dot-prop 8.0.2, eslint 9.39.3, semver 7.7.4, zod 4.6.7, quickjs 0.32.0; 61 versions since 2026-02-20, latest 2.7.3 2026-12-24T11:14:24Z; registry unpackedSize 3,035,499; tarball 658,716 B, sha256 de3e32ce34d87fcba154c1bb2a9a5e24e7f5a8a1e9fba97bf82d671ba47dc389, shasum dff8616a5a1b6952f981f26669f4180b1bec217d = dist.shasum; repository collaborationFactory/cplace-mcp-server not public (API and anonymous HTML 404); weekly 2026-12-25..31 = 533 (73/126/157/92/56/16/13)). Clean (probed): stdio default (StdioServerTransport); HTTP only with --remote or MCP_TRANSPORT=http, express app.listen(PORT or 3000) without host -> all interfaces; no server-held cplace credentials - each caller sends cplace-url + cplace-api-token (or https://TOKEN@host) on initialize; validateCredentials requires both parts and token >= 10 chars; checkCplaceUrl (on unless CPLACE_MCP_PRIVATE_CPLACE_URLS=on) requires https and every dns.lookup address public (v4/v6 blocklist incl. ::ffff: mapped), refuses redirects; header routes off with CPLACE_MCP_HEADER_AUTH=off; optional OAuth 2.1 realm routes (CPLACE_MCP_REALMS_FILE, jose JWT verify, RFC 9728 metadata); StreamableHTTPServerTransport with randomUUID session ids, unknown or deleted session 404 -32001, no-sid non-initialize 400 -32000, reuse headers ignored, DELETE kills session, idle 30 min / stream 4 h cleanup; cors origin * with credentials true on all responses and preflight allows the custom cplace-* headers; X-Powered-By Express on; express.json default 100kb; GET /health anonymous (version, config booleans, timeouts, counters). Live (node v22.24.0, HOME=/tmp/c460_fakehome): stdio 29 tools default profile (20 readOnlyHint, 0 destructiveHint, 29/29 annotated, 6 outputSchema), 134 tools with --profiles=all (60 readOnly, 16 outputSchema); unknown tool -32602; resources/list and prompts/list -32601; HTTP ports 8461/8462: ss LISTEN *:8461 and *:8462; /health 200 with ACAO * and ACAC true; OPTIONS evil Origin 204 wildcard; init without creds 400 -32000; http, 127.0.0.1, localhost, ::1, 169.254.169.254, 10.0.0.1, 0x7f000001, 2130706433, ::ffff:127.0.0.1, userinfo loopback all 400 not a public address; https://example.com + 16-char token 200 SSE + session (1 outbound fetch to /cplace-api/cf.cplace.citizenAi/mcp/json/version); tools/list 200 SSE 146,354 B; reuse with changed cplace-url/token 200 ping; GET SSE stream open; unknown sid 404 -32001; malformed JSON 400 HTML with stack in dev (plain Bad Request under NODE_ENV=production); 120 KiB 413 HTML (plain Payload Too Large in production); /stored-code bad key 404 unknown_address; TRACE/PUT 404; Host evil.example accepted on /health. Observations (not findings): CORS wildcard with credentials true (header-borne credentials, no cookie), X-Powered-By, /health discloses config booleans/timeouts/counters, no session cap or rate limit, enableDnsRebindingProtection false and no Host check, DNS guard is resolve-then-fetch (rebinding window), header sessions keyed by session id alone, Express HTML error pages with stack when NODE_ENV unset, all-interface bind with no HOST setting. Not exercised: OAuth realm routes, external plugins, code-mode sandbox, real cplace calls, Node 24. Evidence findings/cplace__mcp-server.transport.txt."
+  },
+  {
+   "server": "ynab-mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 1079,
+   "tools": 14,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*0.13.4 (Open-source MCP server for YNAB, read-only by default; MIT; author Caleb LeNoir; ESM; bins ynab-mcp-server -> dist/index.js and ynab-mcp-server-http -> dist/http.js; engines node ^22 or >=24; deps zod ^4.5.4, jose ^6.2.14, ynab ^4.5.0, @modelcontextprotocol/sdk ^1.32.1, @modelcontextprotocol/server ^2.3.0, @cloudflare/workers-oauth-provider ^0.10.3; 23 versions since 2025-04-08, latest 0.13.4 2027-01-01T02:51:30Z; registry unpackedSize 449,735; tarball 119,945 B, sha256 1b95f391405e8dd69da3da9653bd98ff966f1615ea93d29769a290c2c3cd51ea, shasum 9f73e0014204ef32b8589cd69c352247ac8e6640 = dist.shasum; repo calebl/ynab-mcp-server public 177 stars with root SECURITY.md asking for private reports via GitHub PVR; weekly 2026-12-25..31 = 1079 (132/110/78/145/152/120/342)). Clean (probed): stdio default (StdioServerTransport), read-only unless YNAB_READ_ONLY=false; sample mode (--sample or YNAB_SAMPLE_DATA) serves a made-up plan with no token and write tools refuse; optional HTTP bin dist/http.js refuses missing token and sample mode, YNAB_MCP_HOST default 127.0.0.1 and PORT 3000, warns when bound non-loopback with write tools on; stateless streamable HTTP POST /mcp only (fresh McpServer per request, enableJsonResponse true, sessionIdGenerator undefined), GET /healthz and HEAD /healthz return {\"status\":\"ok\"}, else 404 JSON; Origin header refused 403 unless exact entry in YNAB_MCP_ALLOWED_ORIGINS, Host header must be localhost/127.0.0.1/[::1] or YNAB_MCP_ALLOWED_HOSTS while on loopback, no CORS headers emitted; 1 MiB body limit by content-length and streaming (413 -32600, connection close), malformed JSON 400 -32700 JSON no stack, GET/DELETE/PUT /mcp 405 allow POST; Mcp-Session-Id ignored (stateless), MCP-Protocol-Version validated by SDK; no telemetry, star-request line on stderr only (YNAB_HIDE_STAR_LINE). Live (node v22.24.0, HOME=/tmp/c461_fakehome): stdio 14 tools read-only (all readOnlyHint, 29/29 annotated in write mode, destructiveHint 2, 0 outputSchema), 29 tools with YNAB_READ_ONLY=false, 5 prompts, resources/list -32601, unknown tool -32602; sample mode 29 tools all readOnlyHint, no outbound; no token call returns JSON error pointing to --sample; token call fetched GET https://api.ynab.com/v1/plans once. HTTP ports 8461/8462/8463/8464: ss LISTEN 127.0.0.1:8461 and 0.0.0.0:8462; /healthz 200 no CORS/no X-Powered-By; evil/null/empty Origin 403 on POST, OPTIONS and with bad JSON; Host evil.example, evil.example:8461, 127.0.0.1.evil.com, 127.0.0.1@evil.com, evil.com#127.0.0.1 all 403; Host localhost and [::1] accepted; tools/list 200 38,363 B 14 tools; 30 concurrent initialize all 200 in 91 ms; >1 MiB declared and chunked 413; allowlists: allowed origin 200, :443 and upper-case and suffix and http scheme 403, allowed host 200, subdomain 403; off-loopback Host check skipped as documented with startup warning when write enabled; bad ALLOWED_ORIGINS exits 1 (null, junk, file://). Observations (not findings): no auth of its own and no CORS headers (documented, out of scope in SECURITY.md); Host check hostname-only and skipped off-loopback; Origin raw exact-string compare (fail-closed); YNAB_MCP_ALLOWED_HOSTS \"http://\" normalizes to hostname \"http\" instead of failing startup; /healthz has no Origin/Host check and no details; [] batch returns 202; MCP-Protocol-Version 2025-06-25 rejected by SDK. Not exercised: Cloudflare Worker entry, real YNAB happy paths, TypeSafe suggestion tools, Claude Code plugin, Node 24. Evidence findings/ynab-mcp-server.transport.txt."
   },
   {
    "server": "@profullstack/hqdesign",
