@@ -1,13 +1,13 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1192,
-  "servers": 1191,
+  "total_rows": 1193,
+  "servers": 1192,
   "counts": {
    "clean": 684,
-   "findings": 84,
+   "findings": 85,
    "findings_medium": 36,
-   "findings_low": 48,
+   "findings_low": 49,
    "by_design": 43,
    "untested": 380,
    "needs_credentials": 177,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104474972,
-  "weekly_downloads_median": 2785.5,
+  "weekly_downloads_sum_of_listed_rows": 104475656,
+  "weekly_downloads_median": 2784,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11919,6 +11919,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*2.13.0-beta.9 (UteamUP MCP proxy client: OAuth 2.0 Authorization Code + PKCE to a remote MCP endpoint over HTTPS, stdio→HTTPS pass-through; MIT; author UteamUP; CommonJS; bin uteamup-mcp-server -> ./index.js; engines node >=18.0.0; deps pino ^10.3.1, pino-pretty ^13.1.3, zod ^4.6.7, no @modelcontextprotocol/sdk; 52 versions since 2026-02-10, latest 2026-12-31T21:46:04Z; registry unpackedSize 313,917, 18 files; tarball 123,748 B, sha256 095a1420ec13dfdeccf1f82e1d0ae9f20650cd9b011d83b642cb75dac1d7abcf, shasum e0b2ece2b1bf69dc375dd06eaf273ba6eb2fd626 = dist.shasum; repo UteamUP/uteamup-mcp public 0 stars, no root SECURITY.md, GitHub PVR disabled, 0 issues / 110 PRs; weekly 2026-12-25..31 = 1,129 (36/241/80/120/99/283/270)). clean (probed): stdio only — no http.createServer, no listen() and no socket in index.js or lib/*.js; the OAUTH_REDIRECT_URI http://localhost:3000/callback is never bound (the proxy reads the Location header of GET {origin}/oauth/authorize with https.get, requires origin http://localhost:3000 + pathname /callback + exactly one non-empty code) and live run shows the proxy pid owns no listening socket. Plain HTTPS origin enforced by normalizeBackendBaseUrl (http/path/query/hash/credentials rejected), TLS verification off only for loopback baseUrl with UTEAMUP_INSECURE_TLS=1, PKCE S256, per-origin in-memory token cache with backend expires_in, 401 re-auth + tenant re-check, dedicated-tenant routing fail-closed on invalid URL, Mcp-Method/Mcp-Name/MCP-Protocol-Version headers sanitized, tools/call never retried, SSE and JSON both parsed, logs redacted to stderr, stdout JSON-RPC only. Live stdio (tmp/c467/proj/probe467.mjs, stub HTTPS backend on 127.0.0.1): initialize/tools list/tools call ok; wire = authorize GET → token POST (client_secret, code_verifier, resource) → /mcp ×5 incl. directory tools/call uteamup_tenant_api_directory_get, notifications/initialized 202 → silent, headers Mcp-Method/Mcp-Name present. Negative: two codes -> -32603 redirect must contain one non-empty code; Location on localhost:3001 -> -32603 unexpected redirect; no token POST in either; --validate-config rejects bad base URLs rc 1. Proxy exposes backend tools only (no local tools; stub backend: 1). Observations: UTEAMUP_TOKEN_CACHE_DIR validated/printed but never read (in-memory cache only); --help omits UTEAMUP_AUTO_BUG_ENABLED/INSECURE_TLS/MAX_IN_FLIGHT_REQUESTS; anonymous error reports default ON (documented, opt-out, no bodies, shared origin only); no state param in authorize (no local callback)."
+  },
+  {
+   "server": "@kernlang/mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 684,
+   "tools": 16,
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*4.5.0 (KERN MCP server: compile/review/analyze .kern files; AGPL-3.0; author Nicolas Cukas; ESM; bin kern-mcp -> dist/index.js; deps @modelcontextprotocol/sdk ^1.12.1, zod ^4.4.3, 9x @kernlang/* 4.5.0; 184 versions since 2026-03-30, 4.5.0 published 2026-07-08T12:35:06Z; 6 files, 139,052 B unpacked, dist/index.js 52,850 B / 1,193 lines, tarball 37,026 B, sha256 bb1a3595…, shasum a5d6b84e… = dist.shasum; weekly 2026-12-25..31 = 684 (11/69/331/139/108/16/10); monorepo KERNlang/kern public 9 stars, AGPL-3.0, root SECURITY.md, GitHub PVR enabled, 3 issues ever, 597 PRs). Stdio-only McpServer kern 3.0.0 over StdioServerTransport; no http/net/crateServer/listen/socket anywhere; stderr JSON logs; 16 tools 0/16 annotated, 3 resources, 1 prompt; 12 compile/review tools are string-in text-out; audit-mcp-config reads Claude/Cursor/VS Code/Windsurf configs and masks secrets; inspect-mcp-servers and verify-tool-pins spawn configured servers (spawn command,args with timeout, 1 MB stdout cap). Fresh install fails at module load: typescript is only an optional peer of @kernlang/core but imported eagerly (already upstream #599 / PR #598 open, not duplicated); runs after adding typescript@6.0.3. **Finding (low)**: connectAndListTools writes child.stdin without an 'error' listener (server-inspector.ts:392/403/409) — a configured server that exits before the write (e.g. /bin/false) raises unhandled write EPIPE and kills the whole kern-mcp process (inspect-mcp-servers 3/3 and verify-tool-pins generate 2/2 ended in -32000 Connection closed; racy). Secondary: spawn receives the redacted env map (secrets become sk-t...WXYZ) so inspected servers get mangled credentials. Private draft only (SECURITY.md + PVR): tmp/c468_mail_draft.txt to security@kernlang.dev, not sent (mailbox 400).*"
   },
   {
    "server": "@profullstack/hqdesign",
