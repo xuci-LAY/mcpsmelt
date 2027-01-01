@@ -4,6 +4,10 @@ Only changes that touch published numbers or what `mcpsmelt-mcp` returns are lis
 row says what changed and why the totals did not move when they did not. Data is regenerated
 by the scripts next to it; nothing here is hand-edited.
 
+## Unreleased — 2027-01-02
+- New note: [NOTES/mcp-server-mysql-1-0-42-undocumented-remote-http-opt-in-all-interfaces-plaintext-bearer-suffix-match-preauth-stack-trace-1-tool-finding-low.md](NOTES/mcp-server-mysql-1-0-42-undocumented-remote-http-opt-in-all-interfaces-plaintext-bearer-suffix-match-preauth-stack-trace-1-tool-finding-low.md) (with [中文](NOTES/mcp-server-mysql-1-0-42-undocumented-remote-http-opt-in-all-interfaces-plaintext-bearer-suffix-match-preauth-stack-trace-1-tool-finding-low.zh-CN.md)), evidence `findings/mcp-server-mysql.transport.txt`.
+- Ledger: new row `mcp-server-mysql` (1,459/week, 1 tool, finding (low); undocumented remote HTTP mode binds all interfaces plain HTTP, bearer checked by suffix match, pre-auth malformed JSON leaks a stack trace; no public repository, no issue filed).
+
 ## Unreleased — 2027-01-01
 - New note: [NOTES/influxdata-influxdb3-mcp-server-2-2-0-official-http-opt-in-loopback-default-mandatory-auth-mode-origin-allowlist-plaintext-refusal-25-tools-clean.md](NOTES/influxdata-influxdb3-mcp-server-2-2-0-official-http-opt-in-loopback-default-mandatory-auth-mode-origin-allowlist-plaintext-refusal-25-tools-clean.md) (with [中文](NOTES/influxdata-influxdb3-mcp-server-2-2-0-official-http-opt-in-loopback-default-mandatory-auth-mode-origin-allowlist-plaintext-refusal-25-tools-clean.zh-CN.md)), evidence `findings/influxdata__influxdb3-mcp-server.transport.txt`.
 - Ledger: new row `@influxdata/influxdb3-mcp-server` (565/week, 25 tools, clean (probed); official InfluxDB 3 MCP; HTTP opt-in on 127.0.0.1 with mandatory auth mode, Origin allowlist before auth, no CORS, plaintext refusal; no issue filed).

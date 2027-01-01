@@ -1,13 +1,13 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1181,
-  "servers": 1180,
+  "total_rows": 1182,
+  "servers": 1181,
   "counts": {
    "clean": 679,
-   "findings": 78,
+   "findings": 79,
    "findings_medium": 35,
-   "findings_low": 43,
+   "findings_low": 44,
    "by_design": 43,
    "untested": 380,
    "needs_credentials": 177,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104464900,
-  "weekly_downloads_median": 2828,
+  "weekly_downloads_sum_of_listed_rows": 104466359,
+  "weekly_downloads_median": 2825.0,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11809,6 +11809,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*2.2.0 (Official InfluxDB 3 MCP server; (Apache-2.0 OR MIT); npm bin influxdb-mcp-server -> build/index.js; ESM; deps @modelcontextprotocol/server 2.4.0, @modelcontextprotocol/node 2.1.2, @influxdata/influxdb3-client 1.4.0, jose 6.2.19, axios 1.22.0, zod 4.6.6, dotenv 16.6.1; engines node ^22.23.4 or ^24.22.1 or >=26.12.1; 9 versions since 2026-05-18, latest 2.2.0 2026-12-23T04:36:41Z; 56 files, 507,911 B on disk, registry unpackedSize 462,855; tarball 105,833 B, sha256 b2475b51877e7532d2788fb2c32f8c077328ec37991f419f664b4e29471c7c22, shasum e53726caec87e9448ae5cc4b6749c1046e05b7c6 = dist.shasum; repository github.com/influxdata/influxdb3_mcp_server public, has_issues true, 39 stars, 32 open items, root SECURITY.md present (reports by email to security@influxdata.com), PVR disabled; weekly 2026-12-25..31 = 565 (53/73/128/71/83/124/33)). Clean (probed): stdio by default (MCP_TRANSPORT defaults stdio); MCP_TRANSPORT=http serves stateless Streamable HTTP on POST /mcp (createMcpHandler 2.4.0 + toNodeHandler) and GET /healthz {\"status\":\"ok\"} only; MCP_HTTP_HOST defaults 127.0.0.1, port 3000; MCP_HTTP_AUTH_MODE has no default and the server exits 1 until influxdb-token-passthrough or oauth is set; refuses non-loopback listeners over plain HTTP unless MCP_HTTP_ALLOW_PLAINTEXT_LISTENER=true and refuses http:// InfluxDB URLs on other machines unless MCP_HTTP_ALLOW_PLAINTEXT_INFLUXDB=true; passthrough requires Authorization: Bearer on every request (401 -32001 with WWW-Authenticate Bearer realm=influxdb3-mcp-server; env token ignored, caller token forwarded); oauth verifies JWT via jose createRemoteJWKSet, https issuer except localhost, audience pinned to MCP_OAUTH_RESOURCE_URL; any Origin not in MCP_HTTP_ALLOWED_ORIGINS gets 403 Origin not allowed before auth and no CORS headers are emitted; no session state; tool-call telemetry JSON lines to stderr by default (MCP_LOG_TOOL_CALLS=false disables), metadata only, documented. Live (node v22.24.0, env -i, HOME=/tmp/c456_fakehome): A passthrough core at port 3231 -> ss LISTEN 127.0.0.1:3231; GET /healthz 200 {\"status\":\"ok\"}; GET /mcp and POST /mcp initialize without auth 401 + WWW-Authenticate; Origin https://evil.example on POST and OPTIONS 403; /.well-known/oauth-protected-resource 404; initialize with bearer 200 text/event-stream serverInfo influxdb-mcp-server 2.2.0 protocol 2025-06-18; tools/list 9 tools in default HTTP readonly profile; INFLUX_MCP_TOOL_PROFILE=operator -> 25 tools; unknown tool -> JSON-RPC -32603 Unknown tool: no_such_tool; tools/call list_databases -> isError true metadata_unavailable connect ECONNREFUSED 127.0.0.1:8181; B without MCP_HTTP_AUTH_MODE exit 1; C with MCP_HTTP_HOST=0.0.0.0 without plaintext opt-in exit 1 Refusing to start. Observations (not findings): Host header not validated (Host evil.example on authenticated initialize -> 200) but mitigated by mandatory bearer, pre-auth Origin allowlist and loopback default; unknown tool -32603 instead of -32602; HTTP defaults to readonly (9 tools) vs operator over stdio (25). Not exercised: oauth mode live, token exchange, real InfluxDB, Docker, Windows/macOS. Evidence findings/influxdata__influxdb3-mcp-server.transport.txt."
+  },
+  {
+   "server": "mcp-server-mysql",
+   "ecosystem": "npm",
+   "weekly_downloads": 1459,
+   "tools": 1,
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*1.0.42 (MySQL MCP server claiming READ-ONLY; MIT; author LokeshKumar V; ESM; bin mcp-server-mysql -> index.js; engines node >=20.0.0; deps @ai-sdk/openai ^1.3.22, @modelcontextprotocol/sdk 1.15.1, dotenv ^16.5.0, express ^5.1.0, lru-cache ^11.2.2, mcp-evals ^1.0.18, mysql2 ^3.14.1, node-sql-parser ^5.3.9, zod ^3.25.67; 44 versions since 2025-11-13, latest 1.0.42 2025-11-16T15:51:17Z; 12 files, 41,496 B unpacked; tarball 11,854 B, sha256 b3fde7f1e910db2eaeb139cb9cb59ea484aec2d208e1c51d4b392d14ea495e28, shasum f9ce67428eadd1cb1f1232d2b7d5a2152f57e448 = dist.shasum; weekly 2026-12-25..31 = 1,459 (183/176/220/320/226/183/151); npm metadata has no repository, homepage or bugs (maintainer lokesh14v25 is not a GitHub user, no repo found)). Finding (low): undocumented remote HTTP mode. IS_REMOTE_MCP=true plus non-empty REMOTE_SECRET_KEY starts Express 5 with global express.json() before auth and app.listen(PORT) with no host -> all interfaces plain HTTP (no TLS, no Host/Origin check); GET and DELETE /mcp 405; other paths Express 404. Bearer gate is startsWith(Bearer ) and endsWith(REMOTE_SECRET_KEY): live Bearer junkjunk-<key> -> 200 SSE initialize, wrong or empty bearer 401 -32603. Unauthenticated malformed JSON -> 400 HTML with SyntaxError stack and absolute server path (body-parser json.js:93:21). Live (node v22.24.0, env -i, HOME=/tmp/c457_fakehome, MYSQL_PORT=1): stdio default no socket, 1 tool mysql_query; remote mode port 3457 ss LISTEN *:3457; Origin evil 200 no ACAO; OPTIONS 200 Allow DELETE, GET, HEAD, POST; Host evil 200; tools/call mysql_query -> isError ECONNREFUSED; stateless tools/list works without initialize; IS_REMOTE_MCP without key silently stays stdio (no socket). No public repository or tracker -> no issue filed; evidence findings/mcp-server-mysql.transport.txt."
   },
   {
    "server": "@profullstack/hqdesign",

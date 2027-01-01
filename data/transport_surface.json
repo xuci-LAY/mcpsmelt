@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 246,
+ "audited_servers": 247,
  "by_ledger_verdict": {
-  "finding": 57,
+  "finding": 58,
   "by_design": 21,
   "clean": 159,
   "needs_credentials": 8,
@@ -551,6 +551,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 1492
+  },
+  {
+   "server": "mcp-server-mysql",
+   "ecosystem": "npm",
+   "version": "1.0.42",
+   "listen": "stdio by default (StdioServerTransport, no socket). Only when IS_REMOTE_MCP=true AND REMOTE_SECRET_KEY is non-empty: Express 5 app.listen(PORT) with no host argument, PORT default 3000 -> all interfaces plain HTTP. Live: ss LISTEN 0 511 *:3457 *:* (IPv6 wildcard dual-stack). With IS_REMOTE_MCP=true but no key the process silently stays on stdio (no socket, port closed).",
+   "auth": "credential_required but compared with a suffix match: the gate is Authorization startsWith(Bearer ) AND endsWith(REMOTE_SECRET_KEY), not equality and not constant-time. Live: no header / wrong token / empty Bearer -> 401 jsonrpc -32603 Missing or invalid Authorization header; exact Bearer key -> 200 text/event-stream; Bearer junkjunk-<key> -> 200 text/event-stream initialize. Stateless: tools/list and tools/call also answered with no prior initialize and no session id.",
+   "host_origin_guard": "none: no Host validation and no Origin check on /mcp. Live: Origin https://evil.example -> 200; Host evil.example:3457 -> 200; OPTIONS /mcp -> 200 text/plain with Allow: DELETE, GET, HEAD, POST (Express default). GET and DELETE /mcp -> 405 -32000 Method not allowed. Plaintext only, no TLS option.",
+   "cors": "no CORS: no Access-Control-Allow-Origin on any response (200 SSE, OPTIONS, 400, 401 included); browser cross-origin POST cannot attach Authorization without a preflight that is not granted.",
+   "note": "@mcp-server-mysql 1.0.42 is a MySQL MCP server claiming READ-ONLY (MIT; author LokeshKumar V; npm maintainer lokesh14v25; ESM; main/bin index.js; engines node >=20.0.0; deps @ai-sdk/openai ^1.3.22, @modelcontextprotocol/sdk 1.15.1, dotenv ^16.5.0, express ^5.1.0, lru-cache ^11.2.2, mcp-evals ^1.0.18, mysql2 ^3.14.1, node-sql-parser ^5.3.9, zod ^3.25.67; 44 versions since 2025-11-13, latest 1.0.42 2025-11-16T15:51:17Z; 12 files, 41,496 B unpacked, tarball 11,854 B, sha256 b3fde7f1e910db2eaeb139cb9cb59ea484aec2d208e1c51d4b392d14ea495e28, shasum f9ce67428eadd1cb1f1232d2b7d5a2152f57e448 = dist.shasum; weekly 2026-12-25..31 = 1,459 (183/176/220/320/226/183/151); registry metadata has no repository, homepage or bugs; maintainer lokesh14v25 is not a GitHub user and no repo was found, so no issue could be filed). Finding (low): undocumented remote HTTP mode. index.js (447 lines) reads IS_REMOTE_MCP, REMOTE_SECRET_KEY and PORT, none of which appear in the 135-line README; when enabled it serves stateless Streamable HTTP on POST /mcp with a global express.json() before auth, app.listen(PORT) with no host (all interfaces, plain HTTP, no TLS, no Host or Origin check); GET/DELETE /mcp 405; other paths Express default 404 HTML with X-Powered-By: Express. Bearer check uses endsWith(REMOTE_SECRET_KEY): live Bearer junkjunk-<key> returned 200 SSE initialize while wrong/empty/missing returned 401 -32603. Pre-auth malformed JSON returned 400 HTML (1,218 B) with a SyntaxError stack and absolute server path (body-parser/lib/types/json.js:93:21). One tool mysql_query {sql}: getQueryTypes short-circuits to select for SQL starting with SELECT, else node-sql-parser; accepted queries run in SET SESSION TRANSACTION READ ONLY plus a rolled-back transaction unless MYSQL_DISABLE_READ_ONLY_TRANSACTIONS=true. Live (tmp/c457/probe_http457.mjs, tmp/c457/malformed_probe.mjs, tmp/c457/probe_out.json, tmp/c457/probe_run.out, tmp/c457/malformed_body.txt; node v22.24.0, minimal env, HOME=/tmp/c457_fakehome, MYSQL_HOST=127.0.0.1 MYSQL_PORT=1): A stdio default -> no socket, initialize protocol 2025-06-18, serverInfo MySQL MCP Server 1.0.0, tools/list [mysql_query]; B remote mode port 3457, 29-char key -> ss LISTEN 0 511 *:3457 *:*, 401 without or with wrong bearer, 200 SSE with exact or suffix bearer, tools/list 1 tool, tools/call mysql_query SELECT 1 -> isError true Error: connect ECONNREFUSED 127.0.0.1:1, Origin evil 200 no ACAO, OPTIONS 200 Allow DELETE, GET, HEAD, POST, Host evil 200, GET/DELETE /mcp 405, GET / 404 HTML, malformed JSON no auth 400 HTML stack trace; C IS_REMOTE_MCP=true without key -> no socket, port closed, alive on stdio. Observations: tools/call works without initialize or session; shared Server instance with per-request transport that closes the shared server on res close; serverInfo.version 1.0.0 vs package 1.0.42 and tool description shows vundefined when npm_package_version is unset; bin declared as index.js while an unreferenced bash wrapper bin/mcp-server-mysql ships; @ai-sdk/openai and mcp-evals are runtime deps used only by evals.js. Not exercised: real MySQL, concurrent HTTP requests, MYSQL_DISABLE_READ_ONLY_TRANSACTIONS=true, Node 20/24, Windows/macOS. No issue filed (no public repository or tracker exists).",
+   "evidence": "findings/mcp-server-mysql.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 1459
   },
   {
    "server": "@maskera/mcp",
