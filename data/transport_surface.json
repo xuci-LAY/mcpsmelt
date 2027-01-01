@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 231,
+ "audited_servers": 232,
  "by_ledger_verdict": {
   "finding": 52,
   "by_design": 21,
-  "clean": 149,
+  "clean": 150,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -2838,6 +2838,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 826
+  },
+  {
+   "server": "@adhdev/mcp-server",
+   "ecosystem": "npm",
+   "version": "1.0.84",
+   "listen": "none in any probed path: stdio MCP server (StdioServerTransport); ss -ltnpH 19 baseline/end across 6 CLI runs (probe1) and during 4 stdio serve runs (probe2 — the only new listener was the probe's own fake daemon on port 3448); the 4 listen( calls in the 13.57 MB dist/index.js bundle are unreachable bundled daemon-core/SDK code (SSE helper, boot-lock probe, checkPortFree, local IPC server)",
+   "auth": "client of a local ADHDev daemon; local mode sends Authorization: Bearer <password> to http://localhost:PORT (default 3847) only when --password or ADHDEV_PASSWORD is given (absent otherwise, verified on the wire); optional internal token from --daemon-auth-file; 401 -> rc 1 naming only the credential kind; dummy password echoed 0 times",
+   "host_origin_guard": "n/a - no inbound socket; outbound targets are hardcoded to localhost / 127.0.0.1",
+   "cors": "none - no inbound HTTP server (cors 0, Access-Control 0)",
+   "note": "@adhdev/mcp-server is a stdio MCP server that exposes running ADHDev agent sessions as tools and talks to a local ADHDev daemon (local mode http://localhost:3847 GET /api/v1/status + POST /api/v1/command; ipc mode ws://127.0.0.1:19222); bin adhdev-mcp -> ./dist/index.js, main dist/index.js, no type field, deps @modelcontextprotocol/sdk ^1.30.0 (installed 1.32.3); 5 files 43,044,733 B unpacked (dist/index.js 13,573,318 B single bundle + 29,428,170 B map), tarball 10,503,800 B sha256 3d3432fe…, shasum dbb87116…; 99 versions since 2026-05-02, latest 1.0.84 2026-12-12T18:44:36Z; weekly 2026-12-24..30 = 760 (23/25/187/287/96/110/32); repository vilmire/adhdev public, 131 stars, has_issues true, 0 open issues, SECURITY.md present, pushed 2026-12-22; data: live tools/list = 21 tools by default (22 with owner password, adds project_host_handoff), README says 19 and omits the 3 artifact_* tools; exits rc 1 in about 0.7 s when the daemon is down or 401; clean, no issue filed.",
+   "evidence": "findings/adhdev__mcp-server.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 760
   },
   {
    "server": "kano-agent-bridge-mcp",
