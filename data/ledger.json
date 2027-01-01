@@ -1,13 +1,13 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1159,
-  "servers": 1158,
+  "total_rows": 1160,
+  "servers": 1159,
   "counts": {
    "clean": 664,
-   "findings": 71,
+   "findings": 72,
    "findings_medium": 32,
-   "findings_low": 39,
+   "findings_low": 40,
    "by_design": 43,
    "untested": 380,
    "needs_credentials": 177,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104342306,
-  "weekly_downloads_median": 2875,
+  "weekly_downloads_sum_of_listed_rows": 104393521,
+  "weekly_downloads_median": 2877.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11589,6 +11589,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*1.2.1 (community stdio MCP server for the Google Search Console API: search analytics, URL inspection, sitemaps, performance summaries; 7 read tools + 2 write-scope tools, 3 prompts, resources sites://list + template sitemaps://{site_url}; 17 JS files / 2,305 lines; 54 files, 224,050 B unpacked, sha1 32d5600d…, tarball sha256 cb246ee9…, tarball 53,208 B; 6 versions since 2026-03-08T09:51:14Z, latest 1.2.1 2026-12-09T20:27:51Z; MIT; \"type\": \"module\"; bin mcp-server-google-search-console → dist/index.js; deps @modelcontextprotocol/server ^2.5.0 + zod ^4.3.6; engines node >=22; repo thein-art/mcp-server-google-search-console public, not archived, 1 star, created 2026-03-08T09:19:17Z, pushed 2026-12-21T01:33:58Z, has_issues true, no SECURITY.md, 24 issues+PRs all PRs (22 closed + 2 open dependabot), 0 issues ever; weekly 2026-12-24..30 = 826). **Stdio-only: listen( 1, createServer 2 (node:http for the OAuth callback only), 0.0.0.0 0, cors 0, Origin 0, StreamableHTTP 0, SSEServerTransport 0, spawn( 0; serveStdio from @modelcontextprotocol/server 2.6.0; the single listen() is server.listen(3847, \"127.0.0.1\") inside the one-time interactive OAuth flow (dist/auth.js:369) with a per-run random 16-byte state checked before the code exchange, GET only, 405 otherwise, nosniff + DENY + CSP default-src none on every response, 5-minute timeout.** **Live (tmp/c433/proj, node v22.24.0, ss 19 before/after; probe1_sa_readonly.out and probe1_sa_write.out 14 lines each rc 0, probe2_cb_1.out 31 lines, probe2_cb_2.out 26 lines, probe2_cb_3.out 11 lines)**: no creds → rc 1 fail closed; client JSON with token_uri evil.example → rc 1 Untrusted URL; fake RSA service-account key → stdio initialize OK, tools 7 read-only (9 with GSC_SCOPES webmasters write), prompts 3, unknown tool/prompt -32602, zero listeners; interactive OAuth → ss shows 127.0.0.1:3847 only, non-loopback IP refused, GET / 400 Missing authorization code with SEC headers, POST 405, code without state 400 State mismatch then listener closed and process exits, ?error=access_denied 400 then exits; with a saved token file → stdio only, no 3847 listener. Observations: ?error= branch rejects before the state check (local fail-closed abort only, no token/code disclosed); token file 0600 in 0700 dir; outbound only to oauth2.googleapis.com and the two Google API bases. Clean, no issue filed. Evidence findings/thein-art__mcp-server-google-search-console.transport.txt."
+  },
+  {
+   "server": "mcp-evals",
+   "ecosystem": "npm",
+   "weekly_downloads": 51215,
+   "tools": 0,
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*2.0.1 (LLM eval harness / GitHub Action for MCP servers: CLI `mcp-eval <evals> <server>` spawns the user's server over stdio with tsx and grades answers with an LLM; also exports an opt-in Prometheus + OpenTelemetry metrics module; 5 JS files / 413 lines; 23 files, 45,839 B unpacked, sha1 2af4e7a0…, tarball sha256 103042fb…, tarball 13,434 B; 21 versions since 2025-04-23T12:47:29Z, latest 2.0.1 2025-06-28T16:02:02Z; MIT; \"type\": \"module\"; bin mcp-eval → dist/cli.js, main dist/index.js; 20 deps incl. express ^5.1.0, prom-client ^15.1.3, @opentelemetry/sdk-node, @modelcontextprotocol/sdk ^1.11.0, ai ^4.3.9, openai, tsx; repo mclenhard/mcp-evals public, not archived, 136 stars, pushed 2025-06-23, has_issues true, no SECURITY.md, 13 issues+PRs (9 issues + 4 PRs), 7 open; weekly 2026-12-24..30 = 51,215). **Finding (low): the exported `metrics.initialize(port = 9090, opts)` creates `express()` with `GET /metrics` and calls `listen(metricsPort, cb)` with no host (dist/metrics.js:132) → binds `*:9090` on all interfaces, unauthenticated, while the README says `Prometheus: http://localhost:9090`.** Live (tmp/c434/proj, node v22.24.0, ss 19 before/after; probe1_19090.out 17 lines rc 0, probe2_default.out 5 lines rc 0): `metrics.initialize(19090)` → `LISTEN *:19090`, `GET /metrics` 200 (prom-client `mcp_tool_calls_total` / `mcp_tool_errors_total` / `mcp_tool_latency_seconds`, label `tool_name`) from loopback and from the VM's non-loopback IPv4 169.254.115.50, no auth, no ACAO, no Host/Origin check, GET only (GET / and POST /metrics 404); default `metrics.initialize()` → `*:9090`; the `mcp-eval` CLI never calls it (no args → rc 1 usage, no socket); eval path is outbound only (`Experimental_StdioMCPTransport` spawning `tsx <serverPath>` with the full env; OpenAI gpt-4o default; OTel exporter to `options.otelEndpoint` default localhost:4318). Issue mclenhard/mcp-evals#14 (201, open; fix: `listen(metricsPort, host, cb)` default `127.0.0.1`). Evidence findings/mclenhard__mcp-evals.transport.txt."
   },
   {
    "server": "@profullstack/hqdesign",
