@@ -1,12 +1,12 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1165,
-  "servers": 1164,
+  "total_rows": 1166,
+  "servers": 1165,
   "counts": {
    "clean": 669,
-   "findings": 72,
-   "findings_medium": 32,
+   "findings": 73,
+   "findings_medium": 33,
    "findings_low": 40,
    "by_design": 43,
    "untested": 380,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104440659,
-  "weekly_downloads_median": 2909,
+  "weekly_downloads_sum_of_listed_rows": 104443804,
+  "weekly_downloads_median": 2909.0,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11649,6 +11649,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*1.208.1 (UiPath `uip agenthub` CLI plugin for AgentHub MCP-server registrations, tools and remote A2A agents; license SEE LICENSE IN LICENSE.txt, \"type\": \"module\", bin agenthub-tool → ./dist/index.js, main/exports ./dist/tool.js, no dependencies / scripts / postinstall / engines, gitHead f0df5834…; repository UiPath/cli dir packages/agenthub-tool → GitHub 404, no public repo; 479 versions since 2026-05-26T08:09:48Z, latest 1.208.1 2026-12-22T15:21:20Z; 28 files, 1,451,710 B unpacked (24 dist js 1,427,764 B, THIRD-PARTY-NOTICES 19,922 B, README 2,662 B, LICENSE 567 B), tarball 245,476 B, sha256 52cb8a72…, shasum eb66f64e…; weekly 2026-12-24..30 = 3,725). **Static: listen( 2 and http.createServer 1 only in dist/node-strategy-ecffjdeq.js — NodeAuthStrategy loopback OAuth callback, bindHost 127.0.0.1 for localhost, default redirect http://localhost:8104/oidc/login, state checked, reachable only from the host uip PKCE login helper and no login command is registered in this standalone program; createServer 21 are identifiers (createServersApi 19, CreateServerWithToolsDto 1) plus that one http.createServer; 0.0.0.0 0, Bun.serve 0, https.create 0, net.create 0, dgram 0, WebSocket 0, Access-Control 0, cors 0, eval( 0, StdioServerTransport 0, StreamableHTTPServerTransport 0, setRequestHandler 0; fetch( 7 = timeout/stamp wrappers + OAuth/tenant calls; spawn( 4 = child-process helper 3 + bundled open 1; exec( 19 all RegExp.exec; chmod 7; Bearer/Authorization only generated API-client headers; module specifiers are node builtins and relative chunks only; telemetry provider is LoggerTelemetryProvider (logger.debug/error only), App Insights constant present but unused, opt-out UIPATH_TELEMETRY_DISABLED; https-only authority enforced.** **Live (tmp/c439/proj, node v24.24.0, npm install added 1 package 1.5 MB, env -i HOME=/tmp/c439_fakehome, probe1.out 2,272 B rc 0, probe1.err 0 B, ss -ltnpH 19 baseline/max/after): 8 invocations 69–88 ms each, zero listening sockets; --help rc 0, --version 1.208.1, mcp template remote/coded rc 0, mcp create remote --dry-run rc 0 offline (POST /api/servers/remote), mcp list without auth rc 2 AuthenticationError 'Not logged in. Run uip login first.' with zero network; env-auth runs: http authority refused before any socket ('Authority must use https:// scheme'), https authority https://127.0.0.1:9 → exactly one fetch to <authority>/<orgId>/<tenant>/orchestrator_/odata/Folders, dummy token echoed 0 times, $HOME left empty.** Clean, no issue filed (management CLI, no MCP transport surface; repository 404). Evidence findings/uipath__agenthub-tool.transport.txt."
+  },
+  {
+   "server": "@ssemble/mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 3145,
+   "tools": 30,
+   "verdict": "finding",
+   "severity": "medium",
+   "verdict_raw": "**finding (medium)**",
+   "note": "*1.1.46 (Ssemble AI Clipping MCP server: 30 tools to create short-form clips from YouTube/Kick/Twitch/Vimeo links or uploads, clip-rewards, social posting, automations; MIT; \"type\": \"module\", engines node>=18; bin ssemble-mcp → src/transports/stdio.js, second entry src/transports/http.js via start:http; main ./src/index.js; deps zod ^3.23.0, express ^4.21.0, @modelcontextprotocol/sdk ^1.12.0, @modelcontextprotocol/ext-apps ^1.3.2; repository ssembleinc/ssemble-mcp-server public, 9 stars, has_issues true, 0 open issues, no SECURITY.md, pushed 2026-04-01 — stale mirror: main has only the old 1.0.0 http.js (2,520 B) + stdio.js, no apiKey.js/oauth.js; README dev link gitlab.com/vlogr/ssemble-mcp-server -> 404; 54 versions since 2026-03-25T10:41:35Z, latest 1.1.46 2026-12-30T10:00:29Z; 73 files, 1,020,112 B unpacked, tarball 970,960 B, sha256 8b36c6f4…, shasum fd1e2b0c…; weekly 2026-12-24..30 = 3,145). **Finding (medium): the opt-in Express Streamable-HTTP transport (http.js: app.listen(port, host), port 3100, host MCP_HOST default 0.0.0.0) enforces a per-request key on /mcp on the default 0.0.0.0 bind (no key -> 401 + WWW-Authenticate resource_metadata, env key not lent, no CORS on /mcp, preflight 401), but in the documented loopback mode (MCP_HOST=127.0.0.1 + SSEMBLE_API_KEY env) it never checks Host or Origin and the SDK's DNS-rebinding guard is off (`new StreamableHTTPServerTransport({ sessionIdGenerator: undefined })`): a NO-key POST /mcp with Host rebind.evil.example:3443 + Origin http://rebind.evil.example:3443 -> 200 initialize + tools/list (30 tools), and tools/call get_account made the server call GET /api/v1/account with X-API-Key = the env key (echo-server proof, probe3). A DNS-rebinding web page is same-origin with the loopback server, so no preflight is involved, and can drive the operator's account (read account/social accounts/posts/transcripts; create_short spends credits, schedule_post, create_automation, delete_request). Fix: reject non-loopback Host/Origin when isLoopbackHost(MCP_HOST), or pass enableDnsRebindingProtection + allowedHosts/allowedOrigins to StreamableHTTPServerTransport. Issue ssembleinc/ssemble-mcp-server#3 opened 2027-01-01. Static (50 JS files / 4,821 lines): listen( 1, createServer 0, Bun.serve 0, WebSocket 0, cors 0, SSE servers 0, StdioServerTransport 2, StreamableHTTPServerTransport 2, 30 registerTool, lazy API client (initialize/tools/list need no key), echo of 401 metadata OK. Live (node v24.24.0; 133 packages installed; ss 19 baseline/end): stdio no key -> rc 1, 868 ms; stdio dummy key -> 30 tools, ss 19 in 24 samples, unknown tool -32602, dummy key echoed 0 times; HTTP 0.0.0.0:3440 -> 0.0.0.0:3440 listener, /mcp gates OK; loopback + env key -> 127.0.0.1:3441, rebind Host/Origin accepted; loopback no env key -> 401. Cosmetic: GET /favicon.ico 404 (assets path resolves to a missing package-root assets/). Evidence findings/ssemble__mcp-server.transport.txt."
   },
   {
    "server": "@profullstack/hqdesign",
