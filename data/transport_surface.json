@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 222,
+ "audited_servers": 223,
  "by_ledger_verdict": {
   "finding": 50,
   "by_design": 21,
-  "clean": 142,
+  "clean": 143,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -2138,6 +2138,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 22932
+  },
+  {
+   "server": "dsh-windows-mcp",
+   "ecosystem": "npm",
+   "version": "0.2.26",
+   "listen": "none: Cordis/DeepSeek Harness host plugin, no socket of its own (listen( 0, createServer 0, WebSocket 0, 0.0.0.0 0, http.createServer 0; ss -ltnpH 19 before import, after import and after two apply() calls); registers 8 exact-path routes on the host's own webServer service (/dsh-plugins-plugin/featured + 7 under /dsh-windows-mcp/: state, prepare, prepare/cancel, bridge, update, settings, welcome) and 3 tools via ctx.inject; the MCP side is the host's in-box @deepseek-ai/dsh-mcp-client stdio bridge (disabled by default, uvx windows-mcp@0.8.8 serve --exclude-tools App,PowerShell,FileSystem); 10 JS files / 7,440 lines",
+   "auth": "no auth of its own for MCP (no MCP listener); all 7 mutating routes (/state /prepare /prepare/cancel /bridge /update /settings /welcome) are wrapped in guarded(): POST without the DSH signed session cookie (connection.browserAuth.isAuthenticated) -> 401 'this change has to come from the DSH window' (7/7 verified with a mock connection service; also with Origin evil), POST /state with cookie -> 200, PUT -> 405; reads stay open (200: state, prepare, update, settings); when the host mounts no connection service GET /state reports gate.cookie unobservable and POSTs pass (README Security says do not expose such a host on a non-loopback --host)",
+   "host_origin_guard": "none needed for MCP (no listener); featured route: foreign Origin -> 403 cross-origin request rejected, same Origin -> 200, no Origin -> 200 (read-only catalog data), POST -> 405; the 7 /dsh-windows-mcp/ routes rely on the signed session cookie rather than Origin (evil Origin without cookie -> 401); the host webServer's bind address / TLS / launch-token model belong to DSH, not this package",
+   "cors": "none set by this package: no Access-Control-Allow-Origin header added on any route response (the host web server's policy applies); no cors keyword in lib/*.js",
+   "note": "live (tmp/c432/proj, node v22.24.0, package imported straight from the tarball (zero runtime deps), DSH_HOME isolated to tmp/c432/fakehome; probe1.mjs -> probe1.out 29 lines, probe2.mjs -> probe2.out 17 lines, rc 0, stderr 0 B): import exports apply + default, no socket; apply(mockCtx) registered the 8 routes and 3 tools, ss stayed 19; scenario A (no connection service): GET /state 200 gate {cookie: unobservable}, GET /update 200 check.phase ok latest 0.9.1 best aliyun (real PyPI mirror probe, cached versions.json into DSH_HOME), GET /settings 200 defaults, GET /bridge 405, GET /welcome 405, POST /state from remoteAddress 203.0.113.9 + evil Origin -> 200; scenario B (connection service accepting Cookie dsh_session=signed): GET /state?sessionId=abc 200 gate {cookie: enforced} enabled false desktopTools {lazy: true, revealTool: null}; POST /state /prepare /prepare/cancel /bridge /update /settings /welcome without cookie -> 401 (7/7), POST /state with cookie -> 200 enabled true, PUT /state -> 405; featured GET evil Origin 403, same Origin 200, no Origin 200, POST 405",
+   "evidence": "findings/hellohub1212__dsh-windows-mcp.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 21603
   },
   {
    "server": "dbt-mcp",

@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1157,
-  "servers": 1156,
+  "total_rows": 1158,
+  "servers": 1157,
   "counts": {
-   "clean": 662,
+   "clean": 663,
    "findings": 71,
    "findings_medium": 32,
    "findings_low": 39,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104319877,
-  "weekly_downloads_median": 2875,
+  "weekly_downloads_sum_of_listed_rows": 104341480,
+  "weekly_downloads_median": 2877.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11569,6 +11569,16 @@
    "severity": "low",
    "verdict_raw": "**finding (low)**",
    "note": "*0.16.0 (Peaka SQL MCP server on FastMCP; single bundled dist/index.js, 3,669 lines; default stdio needs PEAKA_API_KEY; `TRANSPORT=httpStream` opts into HTTP mode, refuses to start without OAUTH_ISSUER + OAUTH_JWKS_URI, runs FastMCP stateless on 127.0.0.1:PORT+1 behind a front proxy on 0.0.0.0:PORT; 5 files, 187,858 B unpacked, tarball 46,550 B, sha1 4556696f…; 16 versions since 2025-04-07T09:30:23Z, 0.16.0 2026-12-31T16:21:33Z; MIT; bin mcp-server-peaka -> dist/index.js; 5 deps fastmcp ^3.34.0, jose ^5.10.0, axios ^1.13.5, dotenv ^16.4.7, zod ^3.24.2; repo peakacom/peaka-mcp-server public, not archived, 0 stars, pushed 2026-12-31, has_issues true, no SECURITY.md, 37 issues+PRs all 37 PRs, 0 issues). **Live (tmp/c431/proj: npm install tarball, 151 entries, fastmcp 3.35.0 / mcp-proxy 6.11.8 / sdk 1.32.3 / jose 5.10.0, node v22.24.0; server PORT=5318 with a local RS256 JWKS on 127.0.0.1:5390; probe1_health.out, probe1_auth.out, probe1_valid.out, probe1_tools.out, probe2_wellknown.out, server.log)**: ss shows 0.0.0.0:5318 (proxy) and 127.0.0.1:5319 (FastMCP); unauthenticated GET /health 200 \"✓ Ok\", GET /ready 200 stateless ready, OPTIONS /mcp 204 with Access-Control-Allow-Origin: * (mcp-proxy default), GET /mcp / DELETE /mcp 405; POST /mcp without a valid token is rejected on every path (no token / Basic / ?access_token= -> 401 unauthorized; garbage -> 401 JWS invalid; wrong iss -> 401; wrong or missing aud -> 401; expired -> 401; scope openid -> 403 insufficient_scope naming user_access + project:read); valid RS256 token (iss + aud + user_access, signed by our own key) -> initialize 200 serverInfo Peaka 0.16.0, tools/list -> 50 tools, tools/call peaka_list_projects reaches the Peaka partner API with the session bearer token (API_KEY_INVALID against the self-signed token); no Host/Origin rejection. **DEFECT (low)**: the same 401/403 challenge carries WWW-Authenticate resource_metadata=\"https://<host>/.well-known/oauth-protected-resource\" (host reflected from Host/X-Forwarded-Host), but /.well-known/oauth-protected-resource, .../mcp, .../p/<project>/mcp, /.well-known/oauth-authorization-server and /.well-known/openid-configuration all return 404 in standalone httpStream mode, because dist/index.js constructs new FastMCP({...}) without an oauth block so FastMCP never serves RFC 9728 metadata — standalone OAuth discovery dead-ends. Issue [peakacom/peaka-mcp-server#38](https://github.com/peakacom/peaka-mcp-server/issues/38) opened (HTTP 201, first issue in the repo). tools 50. Doc + evidence: NOTES/mcp-server-peaka-0-16-0-httpstream-rs256-oauth-gate-enforced-50-tools-401-challenge-advertises-404-resource-metadata-finding-low.md, findings/peakacom__mcp-server-peaka.transport.txt."
+  },
+  {
+   "server": "dsh-windows-mcp",
+   "ecosystem": "npm",
+   "weekly_downloads": 21603,
+   "tools": 3,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*0.2.26 (DeepSeek Harness (DSH) carrier plugin for CursorTouch/Windows-MCP: mounts the in-box @deepseek-ai/dsh-mcp-client bridge with transport stdio, disabled by default (uvx windows-mcp@0.8.8 serve --exclude-tools App,PowerShell,FileSystem, upstream telemetry off), plus a host half; 10 JS files / 7,440 lines (client.js 2,481 is the browser half); 16 files, 418,586 B unpacked, sha1 8c82facf…, tarball sha256 91d4856d…, tarball 126,777 B; 29 versions since 2026-10-11T02:32:11Z, latest 0.2.26 2026-12-26T05:39:26Z; MIT; \"type\": \"module\"; main ./lib/index.js, exports . + ./client; no bin; no dependencies (devDependency js-yaml only); engines node >=22; repo helloHub1212/dsh-windows-mcp public, not archived, 4,520 stars, created 2026-10-11T02:20:53Z, pushed 2026-12-26T05:38:02Z, has_issues true, no SECURITY.md, 33 issues+PRs all closed 0 open; weekly 2026-12-24..30 = 21,603). **Zero listeners: listen( 0, createServer 0, WebSocket 0, 0.0.0.0 0, http.createServer 0, remoteAddress 0; Cordis/DSH host plugin registering 8 exact-path routes on the host webServer service (featured + 7 under /dsh-windows-mcp/) + 3 tools (windows_mcp_doctor, windows_computer_use, windows_desktop); single spawn( is uv; outbound fetch only (PyPI mirror update probe, jsDelivr/raw.githubusercontent catalog).** **Live (tmp/c432/proj: package imported directly from the tarball, zero deps, DSH_HOME isolated to tmp/c432/fakehome, node v22.24.0, ss 19 before import / after import / after two apply() runs; probe1.out 29 lines, probe2.out 17 lines, both rc 0 with 0 B stderr)**: with the host connection service mounted (gate cookie enforced) all 7 mutating POST routes (/state, /prepare, /prepare/cancel, /bridge, /update, /settings, /welcome) without the signed session cookie → 401 \"this change has to come from the DSH window\", also with evil Origin; POST /state with cookie → 200; PUT /state → 405; reads /state /prepare /update /settings → 200; featured route foreign Origin → 403, no Origin → 200 (read-only), POST → 405; background PyPI mirror probe returned latest 0.9.1 best aliyun and cached versions.json in DSH_HOME. Observations: without a connection service gate reports cookie unobservable and POST /state passes even from remoteAddress 203.0.113.9 + evil Origin (README Security documents not exposing such a host on non-loopback --host; the code comment's loopback fallback is not implemented). Clean, no issue filed. Evidence findings/hellohub1212__dsh-windows-mcp.transport.txt."
   },
   {
    "server": "@profullstack/hqdesign",
