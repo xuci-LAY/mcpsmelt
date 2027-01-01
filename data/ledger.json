@@ -1,13 +1,13 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1190,
-  "servers": 1189,
+  "total_rows": 1191,
+  "servers": 1190,
   "counts": {
    "clean": 683,
-   "findings": 83,
+   "findings": 84,
    "findings_medium": 36,
-   "findings_low": 47,
+   "findings_low": 48,
    "by_design": 43,
    "untested": 380,
    "needs_credentials": 177,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104473211,
-  "weekly_downloads_median": 2801.0,
+  "weekly_downloads_sum_of_listed_rows": 104473843,
+  "weekly_downloads_median": 2787,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11899,6 +11899,16 @@
    "severity": "low",
    "verdict_raw": "**finding (low)**",
    "note": "*0.2.0 (MCP server for Moonshot AI Kimi Code CLI integration; MIT; Taras Trishchuk; ESM; bin kimi-mcp -> dist/index.js; engines node >=18.0.0; deps @modelcontextprotocol/sdk ^1.26.0 resolved 1.32.3, cross-spawn ^7.0.6, zod ^3.25.76, zod-to-json-schema ^3.24.6; mcpName io.github.x51xxx/kimi-mcp-server; 1 version since 2026-05-27, 0.2.0 published 2026-05-27T08:22:27Z; 115 files, 334,033 B unpacked, tarball 81,931 B, sha256 416fc79e…, shasum ddac5ad2… = dist.shasum; weekly 2026-12-25..31 = 389 (118/75/32/37/36/39/52); repo x51xxx/kimi-mcp-server public 1 star, has_issues true, no SECURITY.md, GitHub PVR disabled). MCP server is stdio only (Server 'kimi-cli-mcp' 0.2.0, capabilities tools/prompts/logging/completions; resources/list -32601; no HTTP/SSE transport, no listener while serving). 14 tools, 14/14 annotated (8 readOnlyHint, 5 destructiveHint, 9 openWorldHint), 4 outputSchema; 9 prompts; unknown tool -32603; invalid args isError true. All kimi/git calls are spawn with argv arrays and shell:false; a prompt with ; && $() backticks reached the stub kimi as one literal -p argument and created no file. **Finding (low)**: bg-kimi taskId is a free string joined straight into ~/.kimi-mcp/bg/<taskId>.json and .log without validation — live with taskId ../../../c465_victim/... status echoed a foreign JSON's prompt/label, tail returned a foreign .log, remove unlinked a foreign .json+.log pair, stop with SIGKILL killed a sleeping node process whose pid sat in a foreign JSON. Limited to .json/.log suffixes and same-user processes. Observation: review-changes passes commit to git show without -- (a --output=<path> git option is accachable). Issue https://github.com/x51xxx/kimi-mcp-server/issues/1 filed.*"
+  },
+  {
+   "server": "@solapi/mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 632,
+   "tools": 46,
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*1.10.7 (MCP server for SOLAPI document search and integration; MIT; author solapi; ESM; bin solapi-mcp-server -> dist/bin/mcp-runner.js; engines node >=16.0.0; deps @modelcontextprotocol/sdk ^1.18.0, remark-parse ^11.0.0, unified ^11.0.5, unist-util-visit ^5.0.0; 34 versions since 2025-09-10, 1.10.7 published 2026-05-07T00:31:14Z; 175 files, 378,034 B unpacked, tarball 71,343 B, sha256 c64273a4…, shasum ecf0f2e9… = dist.shasum; weekly 2026-12-25..31 = 632 (111/97/83/87/100/77/77); repo solapi/solapi-mcp-server public 0 stars, has_issues true, no SECURITY.md, GitHub PVR disabled, 0 issues before the report). Stdio-only Server solapi-mcp-server 2.0.0 over StdioServerTransport, capabilities tools only (prompts/resources -32601); no listener, no CORS/Host/Origin surface. 46 tools, 0/46 annotated, 0 outputSchema (4 docs/search, 5 configure, 16 query, 6 send, 12 mutation, 2 policy, 1 admin); unknown tool -> JSON-RPC -32603 thrown. First tool call downloads the pinned solactl v0.1.6 binary from GitHub Releases into <package>/bin when missing (sha256 vs the same release's checksums.txt); SOLAPI_MCP_AUTO_UPGRADE=true fetches latest each boot; SOLAPI_MCP_SOLACTL_BIN overrides. Send tools use a confirmed gate, sendEnabled default false, maxRecipients 10, sender whitelist and env ceilings (verified live with a stub solactl: preview, refusal, cap, argv). **Finding (low)**: upgrade_solactl targetVersion is only trimmed and stripped of a leading v, then interpolated into the release URL, the asset name and path.join(tmpDir, asset.archive) — ../ traversal redirects checksums.txt and the archive to arbitrary github.com paths (checksum is fetched from the same traversed base) and resolves the local write to an absolute path outside os.tmpdir() (ENOENT at /ATK466/... as uid 1234); the same downloadVersion with a normal version installs and executes an extracted solactl (mode 755), so a writable landing path means attacker-binary execution. Observations: configure_setup passes apiKey/apiSecret on the solactl argv; read tools do not validate profile. Issue https://github.com/solapi/solapi-mcp-server/issues/1 filed.*"
   },
   {
    "server": "@profullstack/hqdesign",

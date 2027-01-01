@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 255,
+ "audited_servers": 256,
  "by_ledger_verdict": {
-  "finding": 62,
+  "finding": 63,
   "by_design": 21,
   "clean": 163,
   "needs_credentials": 8,
@@ -677,6 +677,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 800
+  },
+  {
+   "server": "@solapi/mcp-server",
+   "ecosystem": "npm",
+   "version": "1.10.7",
+   "listen": "stdio only (StdioServerTransport; no HTTP or SSE transport, no listener, no socket while serving; solactl is spawned as a child process for send/query/configure tools).",
+   "auth": "none: local stdio only, no inbound network surface and no inbound credentials.",
+   "host_origin_guard": "not applicable: no network listener.",
+   "cors": "not applicable: no network listener.",
+   "note": "@solapi/mcp-server 1.10.7 is a stdio-only MCP server for SOLAPI document search and integration plus solactl-backed send/query/configure tools (MIT, author solapi, ESM, bin solapi-mcp-server -> dist/bin/mcp-runner.js, engines node >=16.0.0, deps @modelcontextprotocol/sdk ^1.18.0, remark-parse ^11.0.0, unified ^11.0.5, unist-util-visit ^5.0.0, publishConfig.provenance true; 34 versions since 2025-09-10, 1.10.7 published 2026-05-07T00:31:14Z; 175 files, 378,034 B unpacked, tarball 71,343 B, sha256 c64273a4eafb79f4cc19797849c06e4e82be4ddcd3a5e595c22e46ddb377ee1d, shasum ecf0f2e98329ecb3e93dbb4d0da0beaa96ada69c = dist.shasum; weekly 2026-12-25..31 = 632 (111/97/83/87/100/77/77); repo solapi/solapi-mcp-server public, 0 stars, 0 forks, has_issues true, no SECURITY.md, GitHub PVR disabled, 0 open issues before this report). Server solapi-mcp-server 2.0.0 over StdioServerTransport, capabilities tools only, prompts/list and resources/list -32601; no HTTP/SSE, no listener. 46 tools, 0 annotated, 0 outputSchema (4 docs/search, 5 configure, 16 query, 6 send, 12 mutation, 2 policy, 1 admin upgrade_solactl); unknown tool -> JSON-RPC -32603 thrown. First tool call loads the manifest (122 examples + 10 web docs) and downloads the pinned solactl v0.1.6 into <package>/bin when missing (sha256 vs the release checksums.txt); SOLAPI_MCP_AUTO_UPGRADE=true fetches latest each boot; SOLAPI_MCP_SOLACTL_BIN overrides. Send tools: confirmed gate, sendEnabled default false, maxRecipients 10, sender whitelist, env ceilings (live with stub solactl: preview, refusal, cap, argv). Finding (low): upgrade_solactl targetVersion (dist/tools/cli/upgrade.js:20) is only trimmed and stripped of a leading v, then interpolated into the release URL (solactlInstaller.js:15), asset name (:26), checksums.txt URL (:68) and path.join(tmpDir, asset.archive) (:165, writeFileSync :175): ../ traversal points both downloads at arbitrary github.com paths (checksum from the same traversed base) and resolves the local write to an absolute path outside os.tmpdir() (observed ENOENT at /ATK466/... as uid 1234); the same downloadVersion with a normal version installs the extracted solactl to <package>/bin/solactl mode 755 and executes it, so a writable landing path means attacker-binary execution. Observations: configure_setup passes apiKey/apiSecret on the solactl argv; read tools do not validate profile. Probe tmp/c466/proj/probe466.mjs -> tmp/c466/probe_run.out, tmp/c466/proj/attack466.mjs -> tmp/c466/attack_run.out, tmp/c466/proj/probe_mcp_upgrade466.mjs -> tmp/c466/probe_upgrade.out. Issue https://github.com/solapi/solapi-mcp-server/issues/1 filed.",
+   "evidence": "findings/solapi__mcp-server.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 632
   },
   {
    "server": "@atomicmail/mcp-modelcontextprotocol",
