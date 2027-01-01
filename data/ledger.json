@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1164,
-  "servers": 1163,
+  "total_rows": 1165,
+  "servers": 1164,
   "counts": {
-   "clean": 668,
+   "clean": 669,
    "findings": 72,
    "findings_medium": 32,
    "findings_low": 40,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104436934,
-  "weekly_downloads_median": 2894.5,
+  "weekly_downloads_sum_of_listed_rows": 104440659,
+  "weekly_downloads_median": 2909,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11639,6 +11639,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*0.2.0 (Simetra developer tools — the `simetra` CLI plus `simetra mcp`, an MCP server over the metadata compiler; Apache-2.0, \"type\": \"module\", engines node>=24, bin simetra → ./dist/main.js, no postinstall; deps @modelcontextprotocol/server 2.4.0, @supabase/pg-delta 1.0.0-alpha.60, citty 0.2.2, pg 8.23.1, smol-toml 1.9.1, zod ^4.6.7, simetra 0.2.0; repository github.com/VSydorenko/Simetra dir packages/designer; 21 files, 423,753 B unpacked (dist/ 11 js ~305 KB, LICENSE, README 3,131 B, 7 skill md), tarball 131,855 B, sha256 c5e296e7…, shasum 7187ac97…; 208 versions since 2026-10-19T14:40:47Z, latest 0.2.0 2026-11-05T18:02:22Z; weekly 2026-12-24..30 = 19,186). **Static: listen( 0, createServer 0, Bun.serve 0, 0.0.0.0 0, 127.0.0.1 0, http.create 0, https.create 0, net.create 0, dgram 0, fetch( 0, WebSocket 0, Bearer 0, Authorization 0, Access-Control 0, cors 0, eval( 0, StreamableHTTPServerTransport 0, SSEServerTransport 0; StdioServerTransport 2 (import + new StdioServerTransport()), registerTool 1; spawn( 2 are both spawn(\"git\", …), exec( 10 are RegExp.exec; imports reach only node builtins (path, fs, fs/promises, os, crypto, child_process), citty, pg, zod, smol-toml, @modelcontextprotocol/server(+ /stdio), simetra/{schema,model,compiler,server}, @supabase/pg-delta — no http/net in the package itself.** **Live (tmp/c438/proj, node v24.24.0, npm install added 28 packages 32 MB, env -i, ss -ltnpH 19 before/during/after, probe1.out 23 lines rc 0, probe2.out 13 lines rc 0, stderr 0 B): stdio JSON-RPC initialize → serverInfo {simetra 0.2.0}, protocol 2025-06-18, capabilities tools, instructions 631 chars; tools/list → 15 tools (16th CLI name rights-maintenance is cliOnly), readOnlyHint true on compile(default)/diff/data-read, destructiveHint true on delete/apply/data-command; compile with missing metadata dir → isError \"metadata directory not found: ./metadata\"; apply {} → input validation; unknown tool → JSON-RPC -32602; --read-only → fix/create answer refusal reason read-only with the argv flag hint; SIMETRA_DATABASE_URL pointing at postgres://secretuser:secretpass123@db.example.invalid → introspect answers \"The database at db.example.invalid:5432/simetra is unreachable (ENOTFOUND)\" and never echoes the userinfo; --database-url-env given a URL instead of a name → exits with a clear error before initialize.** Clean, no issue filed. Evidence findings/simetrajs__designer.transport.txt."
+  },
+  {
+   "server": "@uipath/agenthub-tool",
+   "ecosystem": "npm",
+   "weekly_downloads": 3725,
+   "tools": 0,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*1.208.1 (UiPath `uip agenthub` CLI plugin for AgentHub MCP-server registrations, tools and remote A2A agents; license SEE LICENSE IN LICENSE.txt, \"type\": \"module\", bin agenthub-tool → ./dist/index.js, main/exports ./dist/tool.js, no dependencies / scripts / postinstall / engines, gitHead f0df5834…; repository UiPath/cli dir packages/agenthub-tool → GitHub 404, no public repo; 479 versions since 2026-05-26T08:09:48Z, latest 1.208.1 2026-12-22T15:21:20Z; 28 files, 1,451,710 B unpacked (24 dist js 1,427,764 B, THIRD-PARTY-NOTICES 19,922 B, README 2,662 B, LICENSE 567 B), tarball 245,476 B, sha256 52cb8a72…, shasum eb66f64e…; weekly 2026-12-24..30 = 3,725). **Static: listen( 2 and http.createServer 1 only in dist/node-strategy-ecffjdeq.js — NodeAuthStrategy loopback OAuth callback, bindHost 127.0.0.1 for localhost, default redirect http://localhost:8104/oidc/login, state checked, reachable only from the host uip PKCE login helper and no login command is registered in this standalone program; createServer 21 are identifiers (createServersApi 19, CreateServerWithToolsDto 1) plus that one http.createServer; 0.0.0.0 0, Bun.serve 0, https.create 0, net.create 0, dgram 0, WebSocket 0, Access-Control 0, cors 0, eval( 0, StdioServerTransport 0, StreamableHTTPServerTransport 0, setRequestHandler 0; fetch( 7 = timeout/stamp wrappers + OAuth/tenant calls; spawn( 4 = child-process helper 3 + bundled open 1; exec( 19 all RegExp.exec; chmod 7; Bearer/Authorization only generated API-client headers; module specifiers are node builtins and relative chunks only; telemetry provider is LoggerTelemetryProvider (logger.debug/error only), App Insights constant present but unused, opt-out UIPATH_TELEMETRY_DISABLED; https-only authority enforced.** **Live (tmp/c439/proj, node v24.24.0, npm install added 1 package 1.5 MB, env -i HOME=/tmp/c439_fakehome, probe1.out 2,272 B rc 0, probe1.err 0 B, ss -ltnpH 19 baseline/max/after): 8 invocations 69–88 ms each, zero listening sockets; --help rc 0, --version 1.208.1, mcp template remote/coded rc 0, mcp create remote --dry-run rc 0 offline (POST /api/servers/remote), mcp list without auth rc 2 AuthenticationError 'Not logged in. Run uip login first.' with zero network; env-auth runs: http authority refused before any socket ('Authority must use https:// scheme'), https authority https://127.0.0.1:9 → exactly one fetch to <authority>/<orgId>/<tenant>/orchestrator_/odata/Folders, dummy token echoed 0 times, $HOME left empty.** Clean, no issue filed (management CLI, no MCP transport surface; repository 404). Evidence findings/uipath__agenthub-tool.transport.txt."
   },
   {
    "server": "@profullstack/hqdesign",

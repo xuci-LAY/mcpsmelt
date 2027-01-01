@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 229,
+ "audited_servers": 230,
  "by_ledger_verdict": {
   "finding": 51,
   "by_design": 21,
-  "clean": 148,
+  "clean": 149,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -2614,6 +2614,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 3869
+  },
+  {
+   "server": "@uipath/agenthub-tool",
+   "ecosystem": "npm",
+   "version": "1.208.1",
+   "listen": "no inbound listener in any probed path: ss -ltnpH 19 baseline/max/after 8 CLI invocations; the only server code is a bundled OAuth loopback callback (NodeAuthStrategy in dist/node-strategy-ecffjdeq.js: http.createServer 1, listen( 2, bindHost 127.0.0.1 for localhost, default http://localhost:8104/oidc/login, state checked) reachable only from the host uip PKCE login helper; the standalone agenthub program registers no login command",
+   "auth": "outbound only: UiPath bearer token sent to the configured UIPATH_URL authority (https-only, enforced before any socket opens: 'Authority must use https:// scheme'); unauthenticated commands fail with AuthenticationError and zero network; env auth behind UIPATH_CLI_ENABLE_ENV_AUTH=true (UIPATH_CLI_AUTH_TOKEN + org/tenant name+id); dummy token echoed 0 times in stdout/stderr; auth file under ~/.uipath mode 0600",
+   "host_origin_guard": "n/a - no inbound HTTP surface; no Host/Origin processing",
+   "cors": "none - no inbound HTTP server (cors 0, Access-Control 0, WebSocket 0)",
+   "note": "@uipath/agenthub-tool is the uip CLI plugin for UiPath AgentHub (manages MCP server registrations, tools, remote A2A agents); not an MCP server; bin agenthub-tool -> ./dist/index.js, type module, no dependencies/scripts, 28 files 1,451,710 B unpacked, tarball 245,476 B sha256 52cb8a72…; 479 versions since 2026-05-26, latest 1.208.1 2026-12-22T15:21:20Z; weekly 2026-12-24..30 = 3,725; repository UiPath/cli 404 (no public repo, no issue); telemetry provider LoggerTelemetryProvider (logger only), App Insights constant unused; live: 8 commands zero sockets, mcp create --dry-run works offline, https://127.0.0.1:9 authority -> exactly one fetch to <authority>/<orgId>/<tenant>/orchestrator_/odata/Folders; clean, no issue filed.",
+   "evidence": "findings/uipath__agenthub-tool.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 3725
   },
   {
    "server": "@frontmcp/protocol",
