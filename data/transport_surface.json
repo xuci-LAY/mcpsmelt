@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 242,
+ "audited_servers": 243,
  "by_ledger_verdict": {
   "finding": 56,
   "by_design": 21,
-  "clean": 156,
+  "clean": 157,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -2908,6 +2908,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 1508
+  },
+  {
+   "server": "@dpesch/mantisbt-mcp-server",
+   "ecosystem": "npm",
+   "version": "1.23.0",
+   "listen": "stdio default (StdioServerTransport); HTTP opt-in via TRANSPORT=http: index.js runHttp calls httpServer.listen(port, startupConfig.httpHost) on 127.0.0.1 by default (MCP_HTTP_HOST), PORT default 3000; static non-bundle JS (55 files, 6,964 lines): listen( 1, createServer 2 (dist/http.js), WebSocket 0, StreamableHTTPServerTransport 2. Live: ss -ltnpH showed LISTEN 127.0.0.1:34554 only for the token-mode server, LISTEN 127.0.0.1:34555 and 127.0.0.1:34556 for the body-cap and mantis-key servers; missing MCP_HTTP_TOKEN in token mode exits 1 without a listener.",
+   "auth": "HTTP is gated by default: token mode requires MCP_HTTP_TOKEN at startup (aborts when missing or blank) and every POST /mcp needs Authorization: Bearer equal to it (SHA-256 digest + timingSafeEqual), 401 before the request body is read; empty X-Mantis-Api-Key -> 401 instead of falling back to MANTIS_API_KEY; optional MCP_HTTP_AUTH_MODE=mantis-key authenticates each caller with their own MantisBT key (GET users/me must report login method api-token; valid/rejected cached in a bounded 1,000-entry TTL cache; backend unreachable -> 502); GET /health is public and returns only {status, server, version}; stdio has no inbound surface; outbound: MantisBT REST with MANTIS_API_KEY header and the documented lazy version-hint GET to api.github.com tags.",
+   "host_origin_guard": "none in the app (Origin 0, allowedHosts 0, allowedOrigins 0, enableDnsRebindingProtection 0 outside the separate bundle.mjs build). Live with a valid token: Host evil.example -> 200 and Origin http://evil.example -> 200, but every response lacks Access-Control-Allow-Origin and the gate is a mandatory bearer token (not a cookie), so CSRF/DNS-rebinding cannot reach /mcp without the token. README advises a TLS reverse proxy when the port is exposed.",
+   "cors": "none: cors 0 in source, no Access-Control-Allow-Origin header on any response in the token or mantis-key probes (200/401/413/502 all checked)",
+   "note": "@dpesch/mantisbt-mcp-server 1.23.0 is the MantisBT REST API MCP server (read and manage bug-tracker issues; 44 tools by default; MIT; engines node >=22; 52 versions since 2026-03-15, latest 1.23.0 2026-12-29T19:47:02Z; 73 files, 1,899,640 B unpacked, tarball 480,149 B, sha256 4aadb24406c84dd86a1815c1a92b30d3e9a16a1b60c4adfe5d6391fc5e4afb32, shasum be18730dc... = dist.shasum; deps zod ^4.6.5, @modelcontextprotocol/sdk ^1.30.1; bin mantisbt-mcp-server -> dist/index.js; weekly 2026-12-25..31 = 1,269 (33/45/159/373/428/171/60); GitHub dpesch/mantisbt-mcp-server public, 0 open issues, 14 stars, no SECURITY.md). Clean (probed). Static non-bundle JS: listen( 1, createServer 2, WebSocket 0, eval( 0, child_process 0, spawn 0, exec( 2 (RegExp.exec only), fetch( 3 (MantisBT REST, network-error, version-hint GitHub tags), http.request/https.request 0, cors 0, Origin 0, allowedHosts 0, allowedOrigins 0, enableDnsRebindingProtection 0, StreamableHTTPServerTransport 2, registerTool( 49 (48 named + wrapper; 3 search tools named separately), posthog/telemetry/sentry/opentelemetry/OTEL_/DO_NOT_TRACK 0, 0.0.0.0 0, process.env 22. Live stdio (tmp/c453/proj, node v22.24.0, netlog_pass hook): initialize mantisbt-mcp-server 1.23.0 protocol 2025-11-25 capabilities tools/prompts/resources; tools/list 44 tools (48 with MANTIS_CREATE_PROJECT=true, +3 search tools with MANTIS_SEARCH_ENABLED=true); annotations readOnlyHint true 24, destructiveHint true 7, none 0; unknown tool -> isError true MCP error -32602; get_mcp_version ok; get_current_user / get_mantis_version with dead backend -> isError true ECONNREFUSED text with no key echo; fakehome empty; netlog 1 line = GET api.github.com/repos/mantisbt/mantisbt/tags?per_page=10 triggered lazily on the version-hint error path. Live HTTP: no token -> exit 1; token mode: /health 200 minimal, /mcp no auth 401, wrong bearer 401, valid bearer 200 JSON initialize and 44 tools, Host evil / Origin evil with token 200 with no ACAO, empty X-Mantis-Api-Key 401, X-Mantis-Api-Key custom 200, X-Forwarded-For ignored, GET /mcp 404, POST /health 404, empty body 400; MCP_HTTP_MAX_BODY_SIZE=500 -> 413 above the cap and 401 (not 413) without a token; mantis-key mode: no key 401, bogus Bearer or X-Mantis-Api-Key 502, /health 200; all listeners 127.0.0.1 only; ss -ltnpH 19 -> 19 after kill; no real-home cache dir. Observations: no app-level Host/Origin guard (mitigated by token gate, no CORS), /health public minimal, lazy GitHub tags version-hint fetch with no opt-out env, 64 MiB default body cap because upload_file sends Base64 content. Not exercised: live MantisBT backend, mantis-key happy path with a real API-token user, search enabled (80 MB model), docker compose, MCP_HTTP_HOST=0.0.0.0, Node 24, Windows.",
+   "evidence": "findings/dpesch__mantisbt-mcp-server.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 1269
   },
   {
    "server": "@thalovant/mcp-server",

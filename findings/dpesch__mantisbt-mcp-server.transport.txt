@@ -1,0 +1,61 @@
+@dpesch/mantisbt-mcp-server 1.23.0 (npm; "MCP server for MantisBT REST API – read and manage bug tracker issues"; MIT; GitHub dpesch/mantisbt-mcp-server public, has_issues true, 0 open issues, 14 stars, no SECURITY.md; homepage codeberg.org/dpesch/mantisbt-mcp-server) -- clean (probed), 44 tools by default, no issue filed
+Package: 73 files, 1,899,640 B unpacked; tarball 480,149 B; sha256 4aadb24406c84dd86a1815c1a92b30d3e9a16a1b60c4adfe5d6391fc5e4afb32; shasum be18730dcc8f69238731b28b7583e6d3279fa97c == dist.shasum
+  latest 1.23.0 published 2026-12-29T19:47:02.741Z; created 2026-03-15T13:13:25.840Z; 52 versions; 1 maintainer (dpesch)
+  MIT; engines node >=22; bin mantisbt-mcp-server -> dist/index.js; mcpName io.github.dpesch/mantisbt-mcp-server; deps zod ^4.6.5, @modelcontextprotocol/sdk ^1.30.1
+  weekly downloads (api.npmjs.org 2026-12-25..31): 1269 (33/45/159/373/428/171/60)
+  files: dist/ (55 non-bundle .js = 6,964 lines; dist/bundle.mjs = 1,102,198 B / 30,374 lines single-file build), README.md 37,170 B, README.de.md, CHANGELOG.md, LICENSE, docker/ (Dockerfile, docker-compose.yml, .env.example), docs/ (cookbook.md, examples.md, assets), package.json
+Upstream GitHub dpesch/mantisbt-mcp-server: API GET (Bearer) -> public, archived false, has_issues true, 14 stars, open_issues_count 0, pushed 2026-12-29T19:41:09Z, default main, MIT; issues?state=all -> 5 items, all closed PRs (#5 #4 #3 #2 #1, all 2026); contents/SECURITY.md -> 404; private-vulnerability-reporting -> {"enabled": true}; tree 184 entries (src/ TypeScript mirrors dist/; .github/workflows/ci.yml, release.yml)
+Static (tmp/c453/x/package/dist, non-bundle JS only)
+  listen( 1 (index.js runHttp: httpServer.listen(port, startupConfig.httpHost, ...)); createServer 2 (http.js); WebSocket 0; eval( 0; child_process 0; spawn( 0
+  exec( 2 = RegExp.exec only (client.js:36 REST_API_SUFFIX.exec, tools/issues.js:600 WORKFLOW_ERROR.exec)
+  fetch( 3: client.js (MantisBT REST via MANTIS_BASE_URL), network-error.js, version-hint.js (https://api.github.com/repos/mantisbt/mantisbt/tags?per_page=10)
+  http.request 0; https.request 0; cors 0; Origin 0; allowedHosts 0; allowedOrigins 0; enableDnsRebindingProtection 0; StreamableHTTPServerTransport 2 (http.js import + ctor); setRequestHandler 0
+  registerTool( 49 = 48 directly named tools + 1 wrapper in toolsets.js; 3 more search tools named in search/tools.js -> 51 nominal, 44 listed with defaults
+  posthog 0; telemetry 0; sentry 0; opentelemetry 0; OTEL_ 0; DO_NOT_TRACK 0; 0.0.0.0 0; redirect( 0
+  unlink 27; writeFile 10; readFile 25 (cache.js, search/store.js, search/sync-lock.js, tools/project-admin.js, tools/files.js, tools/notes.js)
+  process.env 22: MANTIS_API_KEY, MANTIS_BASE_URL, MANTIS_CACHE_DIR, MANTIS_CACHE_TTL, MANTIS_CREATE_PROJECT, MANTIS_DISABLE_DESTRUCTIVE, MANTIS_SEARCH_BACKEND, MANTIS_SEARCH_DIR, MANTIS_SEARCH_ENABLED, MANTIS_SEARCH_MODEL, MANTIS_SEARCH_THREADS, MANTIS_STATUS_AUTOMATION, MANTIS_TOOLSETS, MANTIS_UPLOAD_DIR, MANTIS_USE_INDEX_PHP, MCP_HTTP_AUTH_MODE, MCP_HTTP_HOST, MCP_HTTP_MAX_BODY_SIZE, MCP_HTTP_TOKEN, MCP_TEST_ENVIRONMENT, PORT, TRANSPORT
+  tools: 48 named in dist/tools/*.js (issues 6, projects 6, metadata 5, config 4, project-versions 4, files 3, notes 3, project-admin 3, version 3, monitors 2, relationships 2, tags 2, filters 1, users 1) + search_issues, get_search_index_status, rebuild_search_index
+Code paths (dist/http.js, dist/config.js, dist/index.js)
+  TRANSPORT default stdio; HTTP only when TRANSPORT=http, binds startupConfig.httpHost (default 127.0.0.1), PORT default 3000
+  MCP_HTTP_AUTH_MODE default token; assertHttpAuthConfigured: token mode throws "HTTP transport requires authentication: set MCP_HTTP_TOKEN to a secret value." when MCP_HTTP_TOKEN missing/blank -> exit 1
+  token compare: SHA-256(value) + timingSafeEqual; missing/wrong -> 401 {"error":"Unauthorized"}; empty X-Mantis-Api-Key -> 401 "Unauthorized: X-Mantis-Api-Key is empty."
+  mantis-key mode: X-Mantis-Api-Key or Bearer = caller's MantisBT key; verify via GET users/me requiring login method api-token; valid/rejected cached separately (createKeyedTtlCache, ttl 5 min, maxEntries 1000, keys hashed sha256); backend unreachable -> 502 "Could not verify the MantisBT API key"
+  request order: auth check -> (mantis-key) key verify -> readBody(maxBodySize) 413 -> JSON.parse 400 -> serialized stateless StreamableHTTPServerTransport (sessionIdGenerator undefined, enableJsonResponse true) -> server.close per request
+  GET /health -> 200 {status:'ok', server:'mantisbt-mcp-server', version}; everything else 404; GET /mcp -> 404
+  MCP_HTTP_MAX_BODY_SIZE default 64 MiB; invalid value -> startup throws
+  semantic search disabled in HTTP multi-user mode (mantis-key or no MANTIS_API_KEY); upload_file file_path disabled over HTTP unless MANTIS_UPLOAD_DIR
+Live stdio (tmp/c453/proj/probe_stdio453.mjs, node v22.24.0 / npm 10.9.9; npm install 31 MB node_modules; env PATH, HOME=/tmp/c453_fakehome, MANTIS_BASE_URL=http://127.0.0.1:34553/api/rest, MANTIS_API_KEY=probe_key_123, node --import ./netlog_pass.mjs)
+  initialize -> serverInfo mantisbt-mcp-server 1.23.0, protocol 2025-11-25, capabilities tools/prompts/resources, instructions 0 chars
+  tools/list -> 44 tools; annotations: readOnlyHint true 24, destructiveHint true 7, tools without annotations 0
+  create_issue true, delete_issue true, upload_file true, get_config true; create_project false; search_issues false
+  tools/call no_such_tool -> isError true "MCP error -32602: Tool no_such_tool not found"
+  get_mcp_version -> {"version":"1.23.0"}
+  get_current_user / get_mantis_version with dead backend -> isError true "Error: MantisBT could not be reached: the connection was refused (ECONNREFUSED). ..."
+  stderr: 2 lines ([mantisbt-config] cache directory: /tmp/c453_fakehome/.cache/mantisbt-mcp/127.0.0.1-7c627322d942af41 ; MantisBT MCP Server v1.23.0 running (stdio))
+  fakehome empty after run; netlog 1 external line: GET https://api.github.com/repos/mantisbt/mantisbt/tags?per_page=10 (version hint triggered lazily on the error path)
+Live HTTP (tmp/c453/proj/probe_http453.mjs; servers with env -i PATH HOME=/tmp/c453_fakehome)
+  A: no MCP_HTTP_TOKEN -> "Server startup error: HTTP transport requires authentication: set MCP_HTTP_TOKEN to a secret value." exit=1, no listener
+  B: token mode MCP_HTTP_TOKEN=secret-token-123 PORT=34554, ss LISTEN 127.0.0.1:34554, stderr running on http://127.0.0.1:34554/mcp
+    GET /health no auth -> 200 {"status":"ok","server":"mantisbt-mcp-server","version":"1.23.0"} [no ACAO]
+    POST /mcp initialize no auth -> 401 {"error":"Unauthorized"} [no ACAO]
+    POST /mcp initialize wrong bearer -> 401 {"error":"Unauthorized"}
+    POST /mcp initialize valid bearer -> 200 JSON-RPC result protocolVersion 2025-06-18, serverInfo 1.23.0
+    POST /mcp tools/list valid bearer -> 200, 44 tools
+    valid bearer + Host: evil.example -> 200 (no Host check)
+    valid bearer + Origin: http://evil.example -> 200, still no ACAO
+    valid bearer + empty X-Mantis-Api-Key -> 401 "Unauthorized: X-Mantis-Api-Key is empty."
+    valid bearer + X-Mantis-Api-Key: customkey -> 200 tools/list
+    valid bearer + X-Forwarded-For: 1.2.3.4 -> 200 (header not used)
+    GET /mcp -> 404; GET /other -> 404; POST /health -> 404; valid bearer empty body -> 400 {"error":"Bad Request"}
+  C: MCP_HTTP_MAX_BODY_SIZE=500 PORT=34555: ~2 KB body + valid token -> 413 {"jsonrpc":"2.0","error":{"code":-32000,"message":"Request body exceeds 500 bytes"},"id":null}; same body no token -> 401
+  D: MCP_HTTP_AUTH_MODE=mantis-key PORT=34556 (no MANTIS_API_KEY): no key -> 401 "Unauthorized: MantisBT API key required. Provide via Authorization: Bearer <token> or X-Mantis-Api-Key."; Bearer somekey -> 502 "Could not verify the MantisBT API key"; X-Mantis-Api-Key somekey -> 502; /health -> 200
+  all listeners 127.0.0.1 only; after kill ss -ltnpH 19 -> 19; no leftover process; /tmp/c453_fakehome empty; no ~/.cache/mantisbt-mcp in real home
+Docs (README.md 425 lines)
+  TRANSPORT default stdio; HTTP mode section: token mode requires MCP_HTTP_TOKEN and "the server refuses to start without it"; /health "always public, no token required"; MCP_HTTP_HOST default 127.0.0.1 "Set to 0.0.0.0 for remote access"; docker HOST_IP default 127.0.0.1; reverse proxy + TLS advised when reachable; MCP_HTTP_MAX_BODY_SIZE default 67108864; Security considerations: issue text is untrusted input (prompt injection), MANTIS_UPLOAD_DIR recommended in stdio too (2.0.0 will disable file_path unless set), MANTIS_TOOLSETS / MANTIS_DISABLE_DESTRUCTIVE; get_version check_latest default true compares MantisBT with latest GitHub release
+Observations (not findings)
+  no app-level Host/Origin/DNS-rebinding validation; mitigated by mandatory Bearer gate (not cookie), no ACAO headers
+  /health public, only {status, ok, server, version}
+  version hint fetches api.github.com tags lazily on config-tool error / get_mantis_version; fixed URL, no user data, no opt-out env; 1 line in stdio netlog, 0 in HTTP runs
+  default body cap 64 MiB (upload_file base64); enforced after auth, configurable
+  keyed TTL cache bounded (1000) with sha256 keys; 44 tools all annotated (24 readOnly, 7 destructive)
+Not exercised: live MantisBT backend, mantis-key happy path with a real API-token user, MANTIS_SEARCH_ENABLED=true (downloads ~80 MB model), docker compose, MCP_HTTP_HOST=0.0.0.0, Node 24, Windows
