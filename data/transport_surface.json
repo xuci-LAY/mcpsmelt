@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 228,
+ "audited_servers": 229,
  "by_ledger_verdict": {
   "finding": 51,
   "by_design": 21,
-  "clean": 147,
+  "clean": 148,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -2194,6 +2194,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 20170
+  },
+  {
+   "server": "@simetrajs/designer",
+   "ecosystem": "npm",
+   "version": "0.2.0",
+   "listen": "stdio only: own code has listen( 0, createServer 0, Bun.serve 0, 0.0.0.0 0, 127.0.0.1 0, http.create 0, net.create 0, dgram 0; the only transport is StdioServerTransport from @modelcontextprotocol/server/stdio; outbound sockets only via pg to the host named by SIMETRA_DATABASE_URL; live: ss -ltnpH 19 before/during/after in all four scenarios (stdio JSON-RPC initialize/tools/list/tools/call, --read-only, remote DB URL, URL-as-env-name)",
+   "auth": "n/a - stdio only, no inbound socket and no HTTP surface; tool-level guards instead: --read-only refuses metadata writes, --allow-database-write / --allow-data-write / --allow-rights-write default false, database write also needs confirm:true + planHash, data tools accept loopback hosts only (isLocalHost: localhost, 127.0.0.0/8, ::1, unix socket; no DNS), env var names validated by checkEnvName",
+   "host_origin_guard": "n/a - stdio transport; no Host/Origin processing",
+   "cors": "none - no HTTP server code (cors 0, Access-Control 0, fetch 0, WebSocket 0)",
+   "note": "Simetra CLI + MCP server over the metadata compiler; bin simetra → ./dist/main.js, subcommand mcp serves over stdio via @modelcontextprotocol/server 2.4.0 McpServer + StdioServerTransport; 15 tools listed of 16 CLI names (rights-maintenance cliOnly): compile/explain/fix/create/add/rename/delete/promote/introspect/diff/plan/apply/roles/data-read/data-command, readOnlyHint true on compile/diff/data-read, destructiveHint true on delete/apply/data-command; instructions 631 chars; unknown tool → JSON-RPC -32602; missing metadata dir → isError 'metadata directory not found: ./metadata'; --read-only → fix/create refusal reason 'read-only'; remote SIMETRA_DATABASE_URL → introspect answers host:port/db unreachable without echoing credentials; --database-url-env given a URL → exits before initialize; 21 files, 423,753 B unpacked, tarball 131,855 B sha256 c5e296e7…; 208 versions since 2026-10-19, latest 0.2.0 2026-11-05T18:02:22Z; weekly 2026-12-24..30 = 19,186; npm install via the official registry added 28 packages 32 MB; plain clean, no issue filed.",
+   "evidence": "findings/simetrajs__designer.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 19186
   },
   {
    "server": "astro-airflow-mcp",
