@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 232,
+ "audited_servers": 233,
  "by_ledger_verdict": {
-  "finding": 52,
+  "finding": 53,
   "by_design": 21,
   "clean": 150,
   "needs_credentials": 8,
@@ -579,6 +579,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 800
+  },
+  {
+   "server": "@atomicmail/mcp-modelcontextprotocol",
+   "ecosystem": "npm",
+   "version": "0.3.37",
+   "listen": "none: pure stdio MCP server (StdioServerTransport in esm/mcp/main.js); listen( 0, createServer 0, Bun.serve 0, WebSocket 0 across 61 JS files / 8,201 lines; ss -ltnpH showed zero sockets opened by the server in every run (only the probe's own fake 127.0.0.1:3449 server appeared)",
+   "auth": "no inbound surface. Credentials live in ~/.atomicmail/ (ATOMIC_MAIL_CREDENTIALS_DIR): credentials.json (7 required fields: apiKey, inboxId, authUrl, apiUrl, scryptSalt, uploadUrl, downloadUrl) + session.jwt + capability.jwt, written mode 0600; existing apiKey is exchanged via anonymous scrypt PoW (POST {authUrl}/api/v1/challenge then /api/v1/session, then /api/v1/capability); env ATOMIC_MAIL_API_KEY / ATOMIC_MAIL_AUTH_URL / ATOMIC_MAIL_API_URL override; dummy api key echoed 0 times in stdout/stderr/logs",
+   "host_origin_guard": "not applicable (stdio, no HTTP listener); no inbound Host/Origin handling",
+   "cors": "none (no HTTP server)",
+   "note": "@atomicmail/mcp-modelcontextprotocol 0.3.37 is Atomic Mail's stdio MCP server (14 tools: register, read_inbox, read_message, search_messages, send_email, reply_to_message, list_agents, jmap_request, 5 calendar invite tools, help; 230 files 604,091 B unpacked, tarball 171,241 B sha256 753d1a40…, shasum 460fae2c…; 32 versions since 2026-06-11, latest 0.3.37 2026-12-08T08:50:17Z; weekly 2026-12-24..30 = 606; repo Atomic-Mail/atomic-mail-agentic public 262 stars has_issues true no SECURITY.md). Finding (low): esm/mcp/main.js creates PostHog(host https://eu.posthog.com) and on every server.server.oninitialized awaits captureImmediate of event mcp_session_started (distinctId/client_name from getClientVersion() ?? 'unknown') — an undocumented telemetry POST on every MCP session start, before any tool call and with no account; README/docs/mcp.md do not mention telemetry, no opt-out env var exists, CHANGELOG documents only the register event. Live: 14 tools, unknown tool -32602, zero listeners, only outbound requests were POST https://eu.posthog.com/batch/ (fired on handshake) and, with fake credentials, anonymous POST {authUrl}/api/v1/challenge. Issue https://github.com/Atomic-Mail/atomic-mail-agentic/issues/162 opened 2027-01-01 (HTTP 201).",
+   "evidence": "findings/atomicmail__mcp-modelcontextprotocol.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 606
   },
   {
    "server": "@ohah/react-native-mcp-server",
