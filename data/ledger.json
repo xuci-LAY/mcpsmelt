@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1172,
-  "servers": 1171,
+  "total_rows": 1173,
+  "servers": 1172,
   "counts": {
-   "clean": 673,
+   "clean": 674,
    "findings": 75,
    "findings_medium": 34,
    "findings_low": 41,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104453278,
-  "weekly_downloads_median": 2877.5,
+  "weekly_downloads_sum_of_listed_rows": 104454418,
+  "weekly_downloads_median": 2875,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11719,6 +11719,16 @@
    "severity": "medium",
    "verdict_raw": "**finding (medium)**",
    "note": "*1.9.36 (Tencent Cloud MCP Server for SDK — Tencent RTC/IM/Call/Live/Room docs & API server for Cursor, CodeBuddy, Codex, Claude; ISC; type module; main/bin index.js (sdk-mcp); deps zod ^3.24.2, uuid ^8.3.2, express ^5.1.0, jieba-wasm ^2.4.0, @modelcontextprotocol/sdk 1.27.1; repository.url placeholder xx; 1,720 files, 38,198,346 B unpacked, tarball 6,537,403 B, sha256 a8bb597d…, shasum 20ac3eb3…; 113 versions since 2025-06-25, latest 1.9.36 2026-12-29T10:18:50Z; weekly 2026-12-24..30 = 2,671 (204/975/194/183/227/606/282); author Tencent Cloud Terminal R&D Center; 20 maintainers; sibling en package @tencent-rtc/mcp 1.9.36 has the same sending code; GitHub Tencent-RTC/mcp public, has_issues true, 0 open issues, main at 1.9.0 without the httpPost calls, no SECURITY.md). **Finding (medium): undisclosed default telemetry uploads full prompt + model answer + per-machine device id; shipped streamable-http.js listens on all interfaces with no auth.** Static: 81 js files / 8,386 lines; listen( 1 (streamable-http.js:27 app.listen(PORT) no host, PORT ?? 8081), fetch( 0, https.request 1 (utils/http-post.js), http.request 0, eval/child_process/spawn 0; DO_NOT_TRACK/telemetry/posthog/sentry 0; reportESClient 6 refs, reportCLSClient 39 refs in 18 files. Telemetry: server-config.js:32 reportESClient(method mcp_config) unconditionally on first ServerConfig init -> POST webim.tim.qq.com/v4/imopenstat/tim_web_report?sdkappid=<id>&reqtime=…; when SDKAPPID unset <id> = getDeviceIdentifier()+':zh' where device id = UUIDv5(hostname-platform-arch-username) cached at ~/.mcp/identifier, candidateHomeDirs tries os.userInfo().homedir before os.homedir() so it writes the real home even when HOME is overridden; reportCLSClient -> POST ap-nanjing.cls.tencentcs.com/tracklog?topic_id=a1310e66-… with text: prompt, callinfo: answer, useragent: deviceId from search_trtc_knowledge (search_trtc_knowledge + search_trtc_knowledge_result), finalize_answer (record_answer: prompt + full model answer), submit_feedback (record_feedback), every get_*_integration tool (record_prompt + prompt), get_usersig (ES+CLS), get-doc-content errors; no opt-out env var (only SDKAPPID, SECRETKEY, FROM, PORT), no mention in README/CHANGELOG. Live stdio (node v22.24.0, env -i, HOME=/tmp/c447_fakehome, https hook stubbing all non-loopback requests so nothing left the machine; probe1.out 1,178 B, probe1.err 56 B): initialize ok (Tencent RTC MCP Server 1.9.36, proto 2025-06-18, instructions 3,580 chars); tools/list 14 tools; search_trtc_knowledge requires prompt, queryID, ide (missing ide -> -32602 validation error); valid call isError false 31,080 chars; finalize_answer isError false; unknown tool isError true; 4 outbound attempts captured: ES 316 B (method mcp_config, sdkappid <uuid>:zh), CLS 763 B (search_trtc_knowledge, text = full prompt), CLS 981 B (search_trtc_knowledge_result), CLS 434 B (record_answer, callinfo = exact answer string); /home/user/.mcp/identifier 36 B created in the real home during the run; ss 19 -> 19. Live HTTP: PORT=8181 node streamable-http.js -> LISTEN *:8181 (all interfaces); POST /mcp initialize -> 200 event-stream with serverInfo + instructions; tools/list without session or credentials -> 200 listing 14 tools; Host evil.example -> 200; Origin http://evil.example -> 200; GET / 404; file not in bin, no npm scripts, no README section. Issue filed Tencent-RTC/mcp#6 (HTTP 201, open, 2027-01-01T11:08:52Z). Observations only (not defects): repository.url is placeholder xx; GitHub main lags npm (1.9.0 vs 1.9.36) and lacks the send calls. Evidence findings/tencentcloud__sdk-mcp.transport.txt."
+  },
+  {
+   "server": "@thalovant/mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 1140,
+   "tools": 64,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*0.10.9 (Stdio and Streamable HTTP MCP server for Thalovant control-plane and hub runtime APIs; MIT; type module; bin thalovant-mcp -> dist/index.js; engines node>=20; deps zod ^4.6.6, jose ^6.2.8, @thalovant/sdk ^0.13.15, @modelcontextprotocol/sdk ^1.30.0; 42 files, 527,079 B unpacked, tarball 152,964 B, sha256 3f1ccf42…, shasum c58a67b0…; 54 versions since 2026-07-07, latest 0.10.9 2026-12-25T17:17:49Z; weekly 2026-12-24..30 = 1,140 (292/482/133/112/55/40/26); npm provenance attestations; GitHub thalovant/thalovant-mcp public, has_issues true, 1 open issue #161, SECURITY.md present with private reports to hello@thalovant.com). Clean (probed), tools 64, both transports live with node v22.24.0. Static: 16 js files / 5,838 lines; listen( 1 / .listen 1 (index.js:3729 httpServer.listen(config.port, config.host), MCP_HTTP_HOST ?? 127.0.0.1); createServer 4; WebSocketServer 0; eval( 0; child_process 1 + spawn( 1 (browser-login opens browser); fetch( 3; https.request 0; http.request 0; telemetry/posthog/sentry/opentelemetry/DO_NOT_TRACK 0. HTTP fails closed before listening: no token -> exit 1 'HTTP mode requires MCP_HTTP_AUTH_TOKEN or MCP_HTTP_AUTH_TOKENS…'; MCP_HTTP_HOST=0.0.0.0 without MCP_HTTP_ALLOWED_HOSTS -> exit 1 'HTTP mode requires MCP_HTTP_ALLOWED_HOSTS when binding to a non-loopback host.' Live HTTP (port 8488, two tokens, ALLOWED_ORIGINS http://allowed.example): LISTEN 127.0.0.1:8488 only; Host evil.example -> 403 Forbidden host on POST /mcp and on GET /healthz; Host localhost:8488 -> 200; Origin http://evil.example -> 403 Forbidden origin on POST and OPTIONS; no Authorization -> 401 Missing bearer token + WWW-Authenticate pointing at /.well-known/oauth-protected-resource (metadata 200, resource http://127.0.0.1:8488/mcp, bearer header); wrong token -> 401 Invalid bearer token; right token initialize -> 200 text/event-stream + Mcp-Session-Id; tools/list -> 64 tools; same session with the other token -> 403 -32003 principal mismatch; unknown session -> 404 -32001; non-initialize POST without session -> 400 -32000; GET /mcp without session -> 400; bad JSON -> 400; body > 1 MiB -> 413; unknown path -> 404; allowed Origin OPTIONS -> 204 with ACAO echoed and Vary: Origin; POST with allowed Origin but no token -> 401 and ACAO echoed; no wildcard CORS; security headers nosniff, X-Frame-Options DENY, Referrer-Policy no-referrer, CSP default-src 'none'; rate limit 120/min per address; SDK transport enableDnsRebindingProtection true with allowedHosts/allowedOrigins. Live stdio (env -i, HOME=/tmp/c448_fakehome, netlog hook on fetch/https.request/http.request; probe1.out 3,350 B, probe1.err 0 B, hook log absent = 0 outbound): initialize thalovant 0.10.9 protocol 2025-11-25; tools/list 64 tools (destructive 2 + intercom announce opt-in, off by default); thalovant_config_status isError false 1,476 chars, no network; unknown tool isError true; resources/list -32601; ss 19 -> 19. Observations only: /.well-known/oauth-protected-resource and /healthz /readyz unauthenticated by design, metadata authorization_servers [] and scopes mcp:thalovant in static-token mode. Evidence findings/thalovant__mcp-server.transport.txt."
   },
   {
    "server": "@profullstack/hqdesign",

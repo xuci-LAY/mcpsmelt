@@ -1,0 +1,47 @@
+@thalovant/mcp-server 0.10.9 (npm; "Stdio and Streamable HTTP MCP server for Thalovant control-plane and hub runtime APIs"; MIT; upstream thalovant/thalovant-mcp GitHub, SECURITY.md present) -- clean (probed)
+Package: 42 files, 527,079 B unpacked; tarball 152,964 B; sha256 3f1ccf42727cecb38d236147c044a0ea438b1183752eb772c11c3b6522975624; shasum c58a67b042218e9dd3060186b5abe34c8db50c9f == dist.shasum
+  latest 0.10.9 published 2026-12-25T17:17:49.452Z; first 2026-07-07T00:45:55.293Z; 54 versions; MIT; type module; bin thalovant-mcp -> dist/index.js; engines node >=20; deps zod ^4.6.6, jose ^6.2.8, @thalovant/sdk ^0.13.15, @modelcontextprotocol/sdk ^1.30.0; npm provenance attestations present; 1 maintainer
+  weekly downloads (api.npmjs.org 2026-12-24..30): 1140 (292/482/133/112/55/40/26)
+  upstream GitHub thalovant/thalovant-mcp: public, has_issues true, archived false, open_issues_count 1 (#161, project's own open issue), created 2026-07-07T00:38:11Z, pushed 2027-01-01T10:33:38Z, default_branch main, SECURITY.md at repo root (HTTP 200)
+  tarball ships SECURITY.md: "Do not open public issues for vulnerabilities" -> email hello@thalovant.com; operational notes recommend jwt/introspection auth, per-principal credentials, THALOVANT_ALLOW_SHARED_CREDENTIALS=false, exact MCP_HTTP_ALLOWED_HOSTS/ORIGINS, audit log
+Static (tmp/c448/x/package; all dist/**/*.js = 16 files / 5,838 lines)
+  listen( 1; .listen 1 (index.js:3729 httpServer.listen(config.port, config.host); config.host = process.env.MCP_HTTP_HOST ?? "127.0.0.1" at index.js:1362)
+  createServer 4 (createHttpServer import + SDK McpServer); Bun.serve 0; Deno.serve 0; WebSocketServer 0; WebSocket( 0; eval( 0; execSync 0
+  child_process 1 + spawn( 1 (browser-login.js: opens the system browser for login); fetch( 3 (browser-login.js, index.js introspection, intercom-sdk.js); https.request 0; http.request 0
+  posthog/PostHog/sentry/opentelemetry/OTEL_/telemetry/DO_NOT_TRACK 0; jose imported (createRemoteJWKSet, jwtVerify); timingSafeEqual 2 (safeEquals for static bearer tokens)
+  process.env names: MCP_HTTP_HOST/PORT/PATH/PUBLIC_URL/RESOURCE_URL/ALLOWED_HOSTS/ALLOWED_ORIGINS/AUTH_MODE/AUTH_TOKEN/AUTH_TOKENS/MAX_BODY_BYTES/RATE_LIMIT_MAX/RATE_LIMIT_WINDOW_MS/SESSION_TTL_MS/TRUST_PROXY/ENABLE_JSON_RESPONSE/ALLOW_UNAUTHENTICATED/ALLOW_CLIENT_CREDENTIAL_PATHS, MCP_OAUTH_*, MCP_AUDIT_LOG(_FILE), MCP_TRANSPORT, THALOVANT_* (API_URL/API_TOKEN/ACCESS_TOKEN/ACCESS_KEY/PASSWORD/EMAIL/IDENTITY/SCOPE/PRINCIPAL_CREDENTIALS_*/ALLOW_SHARED_CREDENTIALS/ENABLE_DESTRUCTIVE_TOOLS/ENABLE_GIT_SKILL_SOURCES/ENABLE_INTERCOM_ANNOUNCE/MCP_READONLY/MCP_IDENTITY_DIR/PROFILE)
+HTTP fail-closed config (index.js:1360-1424)
+  throws before listening if static mode and no MCP_HTTP_AUTH_TOKENS ?? MCP_HTTP_AUTH_TOKEN ?? MCP_AUTH_TOKEN unless MCP_HTTP_ALLOW_UNAUTHENTICATED=true explicitly
+  throws if jwt without MCP_OAUTH_JWKS_URL, introspection without MCP_OAUTH_INTROSPECTION_URL, or non-loopback MCP_HTTP_HOST without MCP_HTTP_ALLOWED_HOSTS
+  default allowedHosts = loopback aliases of the bind host (127.0.0.1, localhost, [::1], with and without port)
+  per request: validateHost(req) first -> 403 "Forbidden host."; applyCors -> 403 "Forbidden origin." when Origin set and not in MCP_HTTP_ALLOWED_ORIGINS (default empty) or in allowed list (echo + Vary: Origin); OPTIONS -> 204 after those checks
+  /healthz, /readyz and /.well-known/oauth-protected-resource answered before authenticate (public by design); /mcp requires auth; rate limit 120/min fixed window keyed by socket address (X-Forwarded-For only when MCP_HTTP_TRUST_PROXY=true); readJsonBody max MCP_HTTP_MAX_BODY_BYTES default 1,048,576 -> 413
+  StreamableHTTPServerTransport({sessionIdGenerator: randomUUID, enableDnsRebindingProtection: true, allowedHosts, allowedOrigins}); sessions map stores userId; POST/GET/DELETE with session of a different principal -> 403 -32003; unknown session -> 404 -32001; non-initialize POST without session -> 400 -32000
+  security headers on every response: X-Content-Type-Options nosniff, X-Frame-Options DENY, Referrer-Policy no-referrer, Content-Security-Policy default-src 'none'; frame-ancestors 'none'
+  static bearer: loop over config.authTokens with timingSafeEqual; 401 includes WWW-Authenticate: Bearer realm="thalovant-mcp", resource_metadata="<publicUrl>/.well-known/oauth-protected-resource"
+Data handling (index.js:1053-1133, intercom-sdk.js:41-70)
+  tool apiUrl must equal configured credential origin; credentials require HTTPS except loopback http; redirect: "error" never followed; intercom adapter refuses off-origin, userinfo URLs and non-HTTPS non-loopback
+  identity files confined to THALOVANT_MCP_IDENTITY_DIR; destructive tools + git skill sources + intercom announce opt-in env flags, off by default
+  registerThalovantTool call sites 70; default tools/list 64 (destructive 2 + intercom announce + others withheld by opt-in flags)
+Live stdio (tmp/c448/proj; node v22.24.0, npm 10.9.9; npm install @thalovant/mcp-server@0.10.9 --registry=https://registry.npmjs.org/ -> 51 MB node_modules; env -i PATH=/opt/nodejs/22/bin:/usr/bin:/bin HOME=/tmp/c448_fakehome NODE_OPTIONS="--import .../netlog.mjs" NETLOG_FILE=/tmp/c448_netlog.txt; hook logs fetch/https.request/http.request and stubs non-loopback; ss -ltnpH 19 before and after)
+  probe1.mjs (probe1.out 3,350 B, probe1.err 0 B; /tmp/c448_netlog.txt absent = 0 outbound)
+    initialize -> serverInfo thalovant 0.10.9, protocolVersion 2025-11-25, capabilities tools.listChanged true
+    tools/list -> 64 tools incl. thalovant_config_status, thalovant_list_hubs, thalovant_ask, thalovant_query, thalovant_send_action, thalovant_intercom_list_speakers/get_announcement/cancel_announcement, thalovant_*_bridge*, thalovant_list_chat_app_connectors
+    thalovant_config_status {} -> isError false, 1,476 chars: apiUrl https://api.thalovant.com, controlPlaneAuthMode none, transport stdio, destructiveToolsEnabled false, intercomGuardrails listed
+    tools/call nope -> isError true; resources/list -> -32601 Method not found
+Live HTTP (tmp/c448/proj; MCP_HTTP_PORT=8488 MCP_HTTP_AUTH_TOKENS=tok448-a,tok448-b MCP_HTTP_ALLOWED_ORIGINS=http://allowed.example node dist/index.js --http; http_srv.err 69 B = listening line; probe_http.out 1,866 B; probe_http2.out 204 B)
+  --http with no env -> exit 1 "HTTP mode requires MCP_HTTP_AUTH_TOKEN or MCP_HTTP_AUTH_TOKENS. Set MCP_HTTP_ALLOW_UNAUTHENTICATED=true only for local development." (http_noenv.err 955 B)
+  MCP_HTTP_HOST=0.0.0.0 + token, no MCP_HTTP_ALLOWED_HOSTS -> exit 1 "HTTP mode requires MCP_HTTP_ALLOWED_HOSTS when binding to a non-loopback host." (http_nolb.err 902 B)
+  listen: ss -ltnpH -> LISTEN 0 511 127.0.0.1:8488 (loopback only)
+  GET /healthz (Host 127.0.0.1:8488) -> 200 {ok:true,name:"thalovant",version:"0.10.9",transport:"streamable-http"}; Host evil.example on /healthz -> 403
+  GET /.well-known/oauth-protected-resource -> 200 {resource:"http://127.0.0.1:8488/mcp",authorization_servers:[],scopes_supported:["mcp:thalovant"],bearer_methods_supported:["header"],resource_name:"Thalovant MCP Server"}
+  POST /mcp initialize Host evil.example -> 403 {"error":"Forbidden host."}; Origin http://evil.example -> 403 {"error":"Forbidden origin."}; OPTIONS Origin evil -> 403
+  POST /mcp initialize no auth -> 401 {"error":"Missing bearer token."} + WWW-Authenticate: Bearer realm="thalovant-mcp", resource_metadata="http://127.0.0.1:8488/.well-known/oauth-protected-resource"
+  wrong token -> 401 {"error":"Invalid bearer token."}; right token -> 200 text/event-stream + Mcp-Session-Id; tools/list with session -> 200, 64 tools, first thalovant_config_status
+  same session with tok448-b -> 403 {"jsonrpc":"2.0","error":{"code":-32003,"message":"MCP session is bound to a different authenticated principal."},"id":null}
+  unknown session -> 404 -32001; non-initialize POST without session -> 400 -32000; GET /mcp without session -> 400; bad JSON -> 400; body > 1 MiB -> 413 Request body too large.; GET / -> 404; Host localhost:8488 initialize -> 200
+  OPTIONS with allowed Origin -> 204, Access-Control-Allow-Origin: http://allowed.example echoed, Vary: Origin, Allow-Methods GET, POST, DELETE, OPTIONS, Allow-Headers Authorization, Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-ID
+  POST no auth with allowed Origin -> 401 with ACAO echoed; no wildcard ACAO observed anywhere
+Verdict: clean (probed); tools 64. No issue filed (no defect). SECURITY.md asks private reports to hello@thalovant.com; none needed.
+Observations (not findings): oauth-protected-resource metadata is served unauthenticated in static-token mode with authorization_servers [] and scopes_supported ["mcp:thalovant"]; /healthz and /readyz also unauthenticated; stdio spawn only for browser login.
+Not exercised: real credentials, live JWT/introspection endpoints, MCP_HTTP_ALLOW_UNAUTHENTICATED=true, the 6 opt-in tools, Node 20/24, WSS/MQTT hub runtime calls.
