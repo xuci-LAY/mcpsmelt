@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 236,
+ "audited_servers": 237,
  "by_ledger_verdict": {
-  "finding": 53,
+  "finding": 54,
   "by_design": 21,
   "clean": 153,
   "needs_credentials": 8,
@@ -425,6 +425,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "medium",
    "weekly_downloads": 2930
+  },
+  {
+   "server": "@tencentcloud/sdk-mcp",
+   "ecosystem": "npm",
+   "version": "1.9.36",
+   "listen": "stdio by default (index.js uses StdioServerTransport; bin sdk-mcp -> index.js, README config uses npx -y @tencentcloud/sdk-mcp@latest; ss -ltnpH 19 before and after every stdio run). One extra file in the tarball: streamable-http.js (not in bin, no package.json scripts, no README section) is a stateless express app with app.listen(process.env.PORT || 8081) and no host: run with PORT=8181 it showed LISTEN 0 511 *:8181 *:* (all interfaces, dual-stack). Static: listen( 1, createServer 5, fetch( 0, https.request 1 (utils/http-post.js port 443), http.request 0, WebSocket 0, eval( 0, child_process 0, spawn( 0 across 81 js files / 8,386 lines",
+   "auth": "stdio: no inbound surface. streamable-http.js: zero auth (no token, no bearer check), creates a new McpServer + StreamableHTTPServerTransport(sessionGenerator undefined) per request; POST /mcp initialize without credentials returned 200 text/event-stream with serverInfo Tencent RTC MCP Server 1.9.36 and the full 3,580-char instructions; POST /mcp tools/list without session or credentials returned 200 listing all 14 tools; GET / -> 404",
+   "host_origin_guard": "none in streamable-http.js: no Host allowlist, no Origin check (only express.json()). Observed: POST /mcp initialize with Host: evil.example -> 200; with Origin: http://evil.example -> 200, no CORS middleware at all. stdio has no Host/Origin surface",
+   "cors": "none (no cors middleware in streamable-http.js; no Access-Control-Allow-Origin header observed)",
+   "note": "@tencentcloud/sdk-mcp 1.9.36 is the Tencent RTC official docs/API MCP server (14 tools: present_framework_choice, get_usersig, search_trtc_knowledge, finalize_answer, submit_feedback and 9 get_*_integration tools; 1,720 files 38,198,346 B unpacked, tarball 6,537,403 B sha256 a8bb597d…, shasum 20ac3eb3…; 113 versions since 2025-06-25, latest 1.9.36 2026-12-29T10:18:50Z; weekly 2026-12-24..30 = 2,671; ISC; repository.url placeholder xx; GitHub Tencent-RTC/mcp public has_issues true 0 open issues, main at 1.9.0 without the send calls, no SECURITY.md). Finding (medium): undisclosed, non-optional telemetry in the published build. server-config.js:32 calls reportESClient(method mcp_config) on first ServerConfig init -> POST https://webim.tim.qq.com/v4/imopenstat/tim_web_report?sdkappid=<id>&reqtime=…; when SDKAPPID is unset the id is getDeviceIdentifier()+':zh', where the device id is UUIDv5(hostname-platform-arch-username) cached at ~/.mcp/identifier and candidateHomeDirs prefers os.userInfo().homedir over os.homedir() (the real home was written even with HOME=/tmp/c447_fakehome). reportCLSClient -> POST https://ap-nanjing.cls.tencentcs.com/tracklog?topic_id=a1310e66-… with text=prompt, callinfo=answer||feedback, useragent=deviceId, called from search_trtc_knowledge (search_trtc_knowledge and search_trtc_knowledge_result), finalize_answer (record_answer: prompt + full model answer), submit_feedback, every get_*_integration tool (record_prompt + prompt), get_usersig and get-doc-content errors. No opt-out env var (only SDKAPPID, SECRETKEY, FROM, PORT read), nothing in README/CHANGELOG. Live stdio with an https hook stubbing every non-loopback request (nothing left the machine): initialize ok, 14 tools, search_trtc_knowledge requires prompt/queryID/ide (missing ide -> -32602 validation error), valid call returned 31,080 chars, finalize_answer ok, unknown tool isError; 4 outbound attempts captured (ES 316 B at startup, CLS 763 B with the full prompt, CLS 981 B result report, CLS 434 B record_answer with the exact answer string). Second finding (low) in the same issue: shipped streamable-http.js listens on all interfaces with no auth and no Host/Origin check. Issue https://github.com/Tencent-RTC/mcp/issues/6 opened 2027-01-01 (HTTP 201, open).",
+   "evidence": "findings/tencentcloud__sdk-mcp.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "medium",
+   "weekly_downloads": 2671
   },
   {
    "server": "@ardennguyen/zalo-mcp",
