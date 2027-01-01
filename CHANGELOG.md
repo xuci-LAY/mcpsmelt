@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2027-01-02
+- New note: [NOTES/schedulala-mcp-server-0-26-0-stdio-thin-rest-proxy-38-annotated-tools-fail-closed-key-clean.md](NOTES/schedulala-mcp-server-0-26-0-stdio-thin-rest-proxy-38-annotated-tools-fail-closed-key-clean.md) (with [中文](NOTES/schedulala-mcp-server-0-26-0-stdio-thin-rest-proxy-38-annotated-tools-fail-closed-key-clean.zh-CN.md)), evidence `findings/schedulala__mcp-server.transport.txt`.
+- Ledger: new row `@schedulala/mcp-server` (591/week, 38 tools, clean (probed); stdio-only Schedulala REST wrapper, fail-closed without API key, ids percent-encoded, 38/38 annotated).
 - New note: [NOTES/rad-security-mcp-server-0-0-51-http-transports-all-interfaces-wildcard-cors-no-inbound-auth-env-mode-finding-medium.md](NOTES/rad-security-mcp-server-0-0-51-http-transports-all-interfaces-wildcard-cors-no-inbound-auth-env-mode-finding-medium.md) (with [中文](NOTES/rad-security-mcp-server-0-0-51-http-transports-all-interfaces-wildcard-cors-no-inbound-auth-env-mode-finding-medium.zh-CN.md)), evidence `findings/rad-security__mcp-server.transport.txt`.
 - Ledger: new row `@rad-security/mcp-server` (425/week, 54 tools, finding (medium); HTTP transports wildcard bind + `ACAO: *` + unauthenticated env mode; public issue rad-security/mcp-server#61).
 - New note: [NOTES/grok-mcp-server-0-2-4-stdio-single-x-search-tool-fixed-xai-endpoint-clean.md](NOTES/grok-mcp-server-0-2-4-stdio-single-x-search-tool-fixed-xai-endpoint-clean.md) (with [中文](NOTES/grok-mcp-server-0-2-4-stdio-single-x-search-tool-fixed-xai-endpoint-clean.zh-CN.md)), evidence `findings/grok-mcp-server.transport.txt`.
