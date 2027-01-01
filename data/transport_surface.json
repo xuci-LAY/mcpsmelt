@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 217,
+ "audited_servers": 218,
  "by_ledger_verdict": {
   "finding": 46,
   "by_design": 21,
-  "clean": 141,
+  "clean": 142,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -2026,6 +2026,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 33252
+  },
+  {
+   "server": "@transcend-io/mcp-server-base",
+   "ecosystem": "npm",
+   "version": "5.1.1",
+   "listen": "library-only: the package itself never listens; its runMcpHttp factory binds the domain server's app via app.listen(port, host) with defaults 127.0.0.1:3000 and path /mcp (opt-in --transport http; stdio is the default); createWebMcpHandler is a stateless Fetch handler for Vercel/Workers; 4 JS files / 7,732 lines",
+   "auth": "factory-provided: local mode has no auth gate (tryResolveAuth reads session cookie + org header, Bearer / x-transcend-api-key, or TRANSCEND_API_KEY env for attribution only); when publicUrl is set the /mcp path is gated by requireVerifiedBearerToken + RFC 7662 introspection (client_secret_basic, 5 s timeout, token cached min(exp, 60 s) max 1e4, refusals not cached, active must be true, exp required, aud must equal publicUrl + mcpPath exactly), 401 with WWW-Authenticate resource_metadata or 503 when verification is unavailable",
+   "host_origin_guard": "Host only: createMcpExpressApp({host}) from @modelcontextprotocol/sdk installs localhostHostValidation for 127.0.0.1 / localhost / ::1, so every route answers 403 Invalid Host to any other Host header (evil.example, 127.0.0.1.evil.example, userinfo trick); Origin is NOT inspected (a request with an evil Origin and a localhost Host is processed but gets no CORS headers and JSON bodies need a preflight that fails); --host 0.0.0.0 (or TRANSCEND_HTTP_HOST=0.0.0.0) drops Host validation entirely and the SDK only warns",
+   "cors": "opt-in exact-match allowlist: corsOrigins from --cors-origin (repeatable, not trimmed) or TRANSCEND_MCP_CORS_ORIGINS (comma-separated, trimmed) -> cors({origin: list, credentials: true, methods GET,POST,DELETE,OPTIONS, allowedHeaders Content-Type,Cookie,mcp-session-id,Authorization,x-transcend-api-key,x-transcend-active-organization-id,x-transcend-mcp-caller,Last-Event-ID, exposedHeaders mcp-session-id,WWW-Authenticate}); allowed origins get reflected origin + ACAC true + Vary Origin, others get no ACAO; the literal '*' is not a wildcard",
+   "note": "live (tmp/c427/proj, node_modules hard-link copied from npm-installed tmp/c426 tree + npm install of the tarball, diff -r identical, node v22.24.0, express 5.3.0, cors 2.8.6, sdk 1.32.3; ss 19 before and after): local mode loopback server: /health 200 only for localhost-style Host, POST /mcp initialize no auth 200 SSE + uuid session id, tools/list + tools/call 200, text/plain body 400, Origin evil processed without CORS headers; cors allowlist behaviour as above; public mode: metadata at /.well-known/oauth-protected-resource and .../mcp, 401 + resource_metadata without bearer, introspection call verified (Basic form-encoded credentials, token_type_hint), cache 1 call repeat / 60 s cap at +61 s, aud mismatch / missing exp / expired / inactive -> 401, non-boolean active or introspection 500 -> 503, session owner clientId + sub (token refresh keeps session, other sub 400, no sub bound to token hash), DELETE by non-owner 400; parseTransportArgs defaults stdio 127.0.0.1:3000 /mcp ttl 1800000, rejects bad port / bad public URL / publicUrl without introspection env, accepts --port 70000 or -1 and --transport HTTP or sse silently stdio, --mcp-path without leading slash 404s, ttl 0 accepted; host 0.0.0.0 no Host validation and /mcp open; createWebMcpHandler stateless: 400 malformed JSON, 415 non-JSON, 405 OPTIONS, raw exception messages echoed on connect failure and exceptions from resolveAuth/createServer escape the handler (DEFECT low; runMcpHttp returns the generic Internal server error; patch + vitest case in tmp/c427/issue_body.md verified on a patched dist, probe4_after_out.txt); POST /repos/transcend-io/tools/issues -> 422 interactions restricted to collaborators only so unfiled; tools 0; repo transcend-io/tools has_issues true, no SECURITY.md",
+   "evidence": "findings/transcend-io__mcp-server-base.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 29293
   },
   {
    "server": "@vantasdk/vanta-mcp-server",

@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1152,
-  "servers": 1151,
+  "total_rows": 1153,
+  "servers": 1152,
   "counts": {
-   "clean": 661,
+   "clean": 662,
    "findings": 67,
    "findings_medium": 29,
    "findings_low": 38,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104281837,
-  "weekly_downloads_median": 2860.5,
+  "weekly_downloads_sum_of_listed_rows": 104311130,
+  "weekly_downloads_median": 2875,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11519,6 +11519,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*1.2.4 (XSUAA / OAuth auth middleware for Express + @modelcontextprotocol/sdk MCP servers; 26 JS files / 3,488 lines; 111 files, 438,316 B unpacked, sha1 5ee2d4df…, tarball 122,173 B; 18 versions since 2026-06-17T19:30:09Z, latest 1.2.4 2026-12-22T15:30:46Z; MIT (LICENSE + SECURITY.md in tarball); \"type\": \"module\"; engines node >=22; exports . + ./btp; no bin; deps @sap/xssec + @sap-cloud-sdk/connectivity, peers @modelcontextprotocol/sdk <2 + express ^5 + jose optional; repo arc-mcp/xsuaa-auth public, not archived, 4 stars, has_issues true, 2 open issues + 3 PRs). **Zero listeners: listen( 0, createServer 0, 0.0.0.0 0, eval( 0, child_process 0, WebSocket 0; pure Express middleware/router library, mounts OAuth routes + requireBearerAuth on the consumer's app; outbound fetch( 7 = XSUAA token/revoke, OIDC discovery (jose lazy), BTP destination, VCAP token. tools 0. **Live (tmp/c426/proj: node_modules hard-link copied from tmp/c415 tree + npm install of the tarball, diff -r identical, node v22.24.0, express 5.3.0, sdk 1.32.3, jose 6.3.1, ss 19 before and after; probe1_out.txt, probe2_out.txt, probe3_out.txt)**: api-key mode /mcp 401 without or with wrong key (no key echoed), 200 with key, exact-match CORS allowlist reflected with credentials + Vary Origin, evil origins get no headers; no method returns undefined + OPEN warning (throws if required:true); XSUAA mode offline builds discovery metadata, /mcp 401 with resource_metadata, DCR rejects http non-loopback and javascript: and accepts https + loopback, consent page 200 with X-Frame-Options DENY + CSP frame-ancestors none + __Host- HttpOnly Secure SameSite=Lax cookie, client_name HTML escaped, consent POST needs matching Origin + cookie (403 otherwise) then 302 to XSUAA authorize with server callback + unchanged PKCE; redirect userinfo trick rejected; DCR client_id HMAC-signed. **DEFECT (low, private draft tmp/c426_mail_draft.txt, unsent per SECURITY.md)**: with allowedOrigins set the SDK-mounted routers (metadata, /register, /token, /revoke) return Access-Control-Allow-Origin * together with Access-Control-Allow-Credentials true because the SDK's router.use(cors()) overwrites the reflected origin; tested guard fix verified (BEFORE/AFTER in probe3_out.txt). Observations: consent proof replayable within its 10-minute window; apiKeys: [] treated as no method; X-Powered-By Express. Doc + evidence: NOTES/arc-mcp-xsuaa-auth-1-2-4-xsuaa-oauth-middleware-zero-listeners-cors-wildcard-override-defect-drafted-clean.md, findings/arc-mcp-xsuaa-auth.transport.txt."
+  },
+  {
+   "server": "@transcend-io/mcp-server-base",
+   "ecosystem": "npm",
+   "weekly_downloads": 29293,
+   "tools": 0,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*5.1.1 (shared infrastructure for Transcend MCP server packages: runMcpHttp Streamable HTTP transport, optional OAuth protected-resource + RFC 7662 introspection bearer gate, createWebMcpHandler stateless Fetch handler; 4 JS / 7,732 lines; 20 files, 701,478 B unpacked, sha1 8976909e…, tarball 199,719 B; 83 versions since 2026-04-22T22:14:37Z, latest 5.1.1 2026-12-27T22:53:13Z; Apache-2.0; \"type\": \"module\"; engines node >=22.12.0; exports . + ./ui + ./transcend-yml; no bin; deps cors, open, express ^5.2.1, graphql, @transcend-io/sdk, …; peers @modelcontextprotocol/sdk ^1.29.0, zod, react optional; provenance; repo transcend-io/tools public, not archived, 5 stars, has_issues true but POST issues -> 422 interactions restricted to collaborators only, no SECURITY.md). **Live (tmp/c427/proj: node_modules hard-link copied from tmp/c426 tree + npm install of the tarball, 168 -> 184 top-level, diff -r identical, node v22.24.0, express 5.3.0, cors 2.8.6, sdk 1.32.3, zod 4.6.7; ss 19 before and after; probe1_out.txt 154 lines, probe2_out.txt 60 lines, probe3_out.txt 44 lines, probe4_out.txt 6 lines)**: default host 127.0.0.1 binds loopback, /health 200 for 127.0.0.1 / localhost / [::1] Host, every other Host (evil.example, 127.0.0.1.evil.example, userinfo trick) -> 403 Invalid Host; POST /mcp initialize (no auth, Host ok) -> 200 SSE + uuid session id; Origin evil is processed but gets no CORS headers; text/plain body -> 400; session tools/list + tools/call 200; optional corsOrigins exact-match allowlist reflects origin with ACAC true + Vary Origin, non-allowed origins get no ACAO, '*' is not a wildcard; publicUrl mode serves metadata (resource publicUrl + /mcp, authorization_servers origin, scopes_supported), /mcp without bearer 401 with resource_metadata, Basic / empty bearer 401, introspection POST with client_secret_basic form-encoded + token_type_hint, cached (1 call for repeat, 60 s cap verified at +30 s / +61 s), audience must equal the resource exactly (string or array), exp required, active must be boolean (else 503), introspection 500 -> 503, session owner = clientId + sub (token refresh keeps the session; another sub 400; no sub -> bound to token hash), DELETE only by the owner; parseTransportArgs defaults stdio 127.0.0.1:3000 /mcp ttl 1800000, rejects non-numeric port / bad public URL / publicUrl without introspection env, accepts --port 70000 or -1 and --transport HTTP or sse silently -> stdio, --mcp-path without leading slash serves 404s, --cors-origin untrimmed; host 0.0.0.0 drops Host validation and leaves /mcp open; createWebMcpHandler stateless: auth from Bearer / x-transcend-api-key / cookie + org, 400 malformed JSON, 415 non-JSON, 405 OPTIONS. **DEFECT (low, unfiled: POST issues -> 422 interactions restricted to collaborators only, tmp/c427/issue_resp.json)**: createWebMcpHandler evaluates auth/createServer outside try (exceptions reject the handler) and echoes raw error.message in the 500 JSON-RPC body where runMcpHttp returns Internal server error; patch + vitest case in tmp/c427/issue_body.md verified against patched dist (probe4_after_out.txt). tools 0. Doc + evidence: NOTES/transcend-io-mcp-server-base-5-1-1-shared-mcp-infra-http-transport-oauth-introspection-web-handler-clean.md, findings/transcend-io__mcp-server-base.transport.txt."
   },
   {
    "server": "@profullstack/hqdesign",
