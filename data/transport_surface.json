@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 253,
+ "audited_servers": 254,
  "by_ledger_verdict": {
-  "finding": 60,
+  "finding": 61,
   "by_design": 21,
   "clean": 163,
   "needs_credentials": 8,
@@ -593,6 +593,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 1376
+  },
+  {
+   "server": "@artymclabin/gmail-mcp",
+   "ecosystem": "npm",
+   "version": "1.3.0",
+   "listen": "stdio only while serving (StdioServerTransport; no HTTP or SSE transport, no listener, no socket). The separate one-shot `auth` subcommand opens a loopback OAuth callback listener on 127.0.0.1 and ::1 only (default port 3000, path /oauth2callback).",
+   "auth": "none for the MCP server: local stdio only, no inbound credentials. The auth subcommand listener has no authentication and no OAuth state: any GET to /oauth2callback with a code is exchanged at oauth2.googleapis.com/token and the result overwrites credentials.json.",
+   "host_origin_guard": "not applicable: no network listener serves MCP. The auth callback listener binds loopback only and checks neither Host nor Origin nor state; a foreign code was accepted (GET /oauth2callback?code=THIRD-PARTY-CODE-464 -> 200 Authentication successful).",
+   "cors": "not applicable: no network listener serves MCP; the auth callback listener sends no CORS headers.",
+   "note": "@artymclabin/gmail-mcp 1.3.0 is a stdio-only Gmail MCP server, a maintained fork of GongRzhe/Gmail-MCP-Server (MIT; author Arty McLabin; ESM; bin gmail-mcp -> ./dist/index.js; engines node >=20; deps @modelcontextprotocol/sdk ^1.27.1 resolved 1.32.3, googleapis ^129.0.0, google-auth-library 9.15.1, nodemailer 10.6.11, open ^10.0.0, zod ^4.6.7; mcpName io.github.ArtyMcLabin/Gmail-MCP-Server; 6 versions since 2026-07-10T20:26:45Z, latest 1.3.0 2026-12-31T12:13:47Z; 17 files, 182,088 B unpacked, tarball 41,523 B, sha256 4e0f7fe3f8228f83b35e2eb681c92bb73d7b3ce20344bdd559fb8614337ee9aa, shasum 4def04783ce610c05a482243ce84a4eb2ac1e849 = dist.shasum; weekly 2026-12-25..31 = 1338 (35/54/207/165/239/121/517); repo ArtyMcLabin/Gmail-MCP-Server public, 262 stars, has_issues true, no SECURITY.md, GitHub PVR disabled). Server gmail 1.0.0 over StdioServerTransport, capabilities tools only, prompts/list and resources/list return -32601. 30 tools with the default scopes gmail.modify and gmail.settings.basic; delete_email and batch_delete_emails are hidden unless gmail.full is granted; all 30 tools carry annotations (11 readOnlyHint, 9 destructiveHint), 0 outputSchema. Without OAuth keys it still lists 30 tools and every call returns isError true (Gmail is not connected); unknown tool and missing-scope replies are plain text without isError. download_attachment sanitizes the filename with path.basename (200-byte cap) and confines the write under savePath (live ../../ attempts landed inside savePath). Finding (low): the auth subcommand is a one-shot loopback OAuth callback server with no state and no PKCE. Live (tmp/c464/probe_auth464.mjs -> auth_probe.out; node v22.24.0; stub keys; token endpoint stubbed): authorization URL query keys are access_type, prompt, scope, response_type, client_id, redirect_uri only (no state, no code_challenge); listener bound 127.0.0.1:8464 and [::1]:8464; a GET /oauth2callback?code=THIRD-PARTY-CODE-464 from another process got 200 Authentication successful, the server POSTed to oauth2.googleapis.com/token with code_verifier empty, the credentials file was rewritten from the previous tokens to the exchange result, exit code 0; a GET /oauth2callback without code returned 400 No code provided and the process exited 1; a GET to any other path is never answered. Loopback only by default; the documented Cloud Server Authentication reverse-proxy setup exposes the listener to the internet during consent. Not observed end to end with a real Google code. Stdio probe tmp/c464/probe_stdio464.mjs -> probe_run.out with netlog_pass2 hook: read_email sent GET https://gmail.googleapis.com/gmail/v1/users/me/messages/msg1?format=full with Authorization Bearer. Issue https://github.com/ArtyMcLabin/Gmail-MCP-Server/issues/71 filed.",
+   "evidence": "findings/artymclabin__gmail-mcp.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 1338
   },
   {
    "server": "@taazkareem/clickup-mcp-server",
