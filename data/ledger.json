@@ -1,12 +1,12 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1179,
-  "servers": 1178,
+  "total_rows": 1180,
+  "servers": 1179,
   "counts": {
    "clean": 678,
-   "findings": 77,
-   "findings_medium": 34,
+   "findings": 78,
+   "findings_medium": 35,
    "findings_low": 43,
    "by_design": 43,
    "untested": 380,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104463005,
-  "weekly_downloads_median": 2837,
+  "weekly_downloads_sum_of_listed_rows": 104464335,
+  "weekly_downloads_median": 2832.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11789,6 +11789,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*2.1.0 (Bing Webmaster Tools MCP server: sites, URL submission, sitemaps, crawl and traffic stats; MIT; npm bin mcp-server-bing-webmaster -> run.js launcher that spawns the Python package mcp_server_bwt via local .venv, uv run --with, or a cached venv; npm deps {}; Python deps mcp[cli]>=2,<3, httpx>=0.28.0,<1, python-dotenv>=1.0.0; engines node>=16; 5 versions since 2025-07-06, latest 2.1.0 2026-12-23T15:28:10Z; 16 files, 82,431 B unpacked, tarball 21,848 B, sha256 28ae56cfb8229036e2c0389ae3673c229d567e547b265dc3890271417aa695a0, shasum 1563ef386... = dist.shasum; repository github.com/isiahw1/mcp-server-bing-webmaster public, has_issues true, 35 stars, 1 open item = PR #8, SECURITY.md present, PVR enabled; weekly 2026-12-25..31 = 511 (121/138/72/61/43/42/34)). Clean (probed): stdio only via MCPServer + mcp.run(transport='stdio'); static main.py 1,399 lines: listen( 0, uvicorn 0, 0.0.0.0 0, 127.0.0.1 0, streamable 0, sse 0, CORS 0, Origin 0, subprocess 0, eval/exec 0, print 0; BING_WEBMASTER_API_KEY is the only env var read (os.getenv); missing key raises ValueError and exits 1 before serving; the key goes only to ssl.bing.com as the apikey query param set after caller params; httpx/httpcore loggers pinned to WARNING so URLs with the key are not logged; _redact() removes the raw key, URL-quoted key and apikey=... from error text and non-200 bodies (1,000-char cap) before raising BingAPIError(ToolError); no telemetry SDK (posthog/sentry/telemetry/DO_NOT_TRACK 0); Node launcher keeps stdout for MCP and installs Python deps via local .venv, uv --with, or cached pip venv. Live stdio: no key exit 1 with ValueError and 0 stdout lines; dummy key initialize ok (serverInfo 2.1.0, protocol 2025-06-18, capabilities prompts/resources/tools), tools/list 60 tools, tools/call get_sites -> isError true API error 400 InvalidApiKey (Bing answered, redacted), unknown tool -> isError true Unknown tool: no_such_tool, dummy key absent from stdout and stderr, stderr 3 lines, fake home empty. Observations (not findings): .env.example LOG_LEVEL unused in code, SECURITY.md supported-versions table still 1.0.x, 60 tools with no MCP annotations, first npx run installs Python deps from the network without prompting. Evidence findings/isiahw1__mcp-server-bing-webmaster.transport.txt."
+  },
+  {
+   "server": "@taazkareem/clickup-mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 1330,
+   "tools": 150,
+   "verdict": "finding",
+   "severity": "medium",
+   "verdict_raw": "**finding (medium)**",
+   "note": "*0.14.6 (ClickUp MCP server: tasks, lists, folders, spaces, goals, views, chat, docs, webhooks, guests, time entries; 150 tools; Proprietary LICENSE in tarball, no SPDX field; bin clickup-mcp-server -> build/index.js; engines node>=18 <23; deps express 5, cors, axios, dotenv, express-rate-limit 8, mcp-auth, cookie-parser, @modelcontextprotocol/sdk ^1.29.0, @modelcontextprotocol/inspector; 129 versions, latest 0.14.6 2026-10-07T16:48:12Z; 1,684,903 B unpacked, tarball 479,847 B, sha256 ba6a5db7…, shasum 98494b44… = dist.shasum; GitHub taazkareem/clickup-mcp-server public, has_issues true, 0 open issues, 58 stars, pushed 2027-01-01T01:03:21Z, no root SECURITY.md, docs/security.md asks for a public GitHub issue, PVR disabled; weekly 2026-12-25..31 = 1,330 (135/105/471/215/195/105/104); build/ fully obfuscated, deobfuscated with webcrack). **Finding (medium): HTTP mode (ENABLE_SSE=true, opt-in; stdio default) binds 0.0.0.0:3231 by default with all hardening flags off (origin validation, rate limit, CORS, security headers) and no client authentication of its own; the packaged Dockerfile sets ENABLE_SSE=true HOST=0.0.0.0 PORT=8080.** With env CLICKUP_API_KEY + CLICKUP_TEAM_ID set, an unauthenticated POST /mcp initialize returns 200 + session id (150 tools) because session services fall back to config.clickupApiKey/clickupTeamId and mark authenticated=true; a Host: evil.example initialize is accepted too (no Host validation, DNS rebinding reachable); GET /sse without credentials returns 200 endpoint and immediately calls ClickUp GET /api/v2/team with the server env key, and the /sse route hard-codes authenticated=true so the POST /message OAuth gate is dead code. Tool calls pass the license gate via the global status validated from env CLICKUP_MCP_LICENSE_KEY when no X-License-Key header is sent (probe without license stopped at Premium Feature Locked; code path in services/shared.js). With OAuth configured (CLICKUP_CLIENT_ID/SECRET + MCP_SERVER_URL) plus env key/team, anonymous initialize still returns 200 with no WWW-Authenticate, so OAuth is skipped whenever a server-side key exists. Secondary: when OAuth is enabled the /oauth middleware reflects any Origin with Access-Control-Allow-Credentials true, and trust proxy 1 makes the opt-in rate limiter key on client-supplied X-Forwarded-For. Issue https://github.com/taazkareem/clickup-mcp-server/issues/62 (201, open, anonymous HTML 200). Evidence findings/taazkareem__clickup-mcp-server.transport.txt."
   },
   {
    "server": "@profullstack/hqdesign",

@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 244,
+ "audited_servers": 245,
  "by_ledger_verdict": {
-  "finding": 56,
+  "finding": 57,
   "by_design": 21,
   "clean": 158,
   "needs_credentials": 8,
@@ -579,6 +579,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 1376
+  },
+  {
+   "server": "@taazkareem/clickup-mcp-server",
+   "ecosystem": "npm",
+   "version": "0.14.6",
+   "listen": "stdio by default; ENABLE_SSE=true (or ENABLE_HTTP=true) starts Express 5 on HOST || 0.0.0.0 and PORT || 3231 (packaged Dockerfile: ENABLE_SSE=true HOST=0.0.0.0 PORT=8080). Live: ss LISTEN 0.0.0.0:3231 (no env key: 0.0.0.0:3232); GET /health 200.",
+   "auth": "no client authentication of its own in HTTP mode. Session services fall back to env CLICKUP_API_KEY/CLICKUP_TEAM_ID: POST /mcp initialize with no credentials returned 200 + mcp-session-id and 150 tools when env key+team were set, and 401 only when no env key existed. GET /sse with no credentials returned 200 and the route hard-codes authenticated: true, so the POST /message OAuth gate never fires; GET /sse triggers ClickUp GET /api/v2/team with the env key. Tool calls require a valid license, satisfied by the global status from env CLICKUP_MCP_LICENSE_KEY when no X-License-Key header is sent (probe without license returned Premium Feature Locked). With OAuth configured plus env key/team, anonymous initialize still returned 200 with no WWW-Authenticate challenge.",
+   "host_origin_guard": "none: no Host header validation (Host: evil.example on POST /mcp initialize -> 200 + session id, DNS rebinding reachable); origin validation is opt-in and defaults to false (ENABLE_ORIGIN_VALIDATION); security headers opt-in; live /health reported originValidation false, rateLimit false, cors false, featuresEnabled false.",
+   "cors": "CORS middleware off by default (ENABLE_CORS=false; no Access-Control-Allow-Origin on /mcp, OPTIONS with Origin https://evil.example -> 400). When OAuth is enabled the /oauth middleware reflects any Origin with Access-Control-Allow-Credentials: true (GET /.well-known/oauth-protected-resource returned Access-Control-Allow-Origin: https://evil.example).",
+   "note": "@taazkareem/clickup-mcp-server 0.14.6: ClickUp MCP server with 150 tools (tasks, lists, folders, spaces, goals, views, chat, docs, webhooks, guests, time entries); Proprietary; build/ fully obfuscated, deobfuscated with webcrack; 129 versions, latest 0.14.6 2026-10-07T16:48:12Z; 1,684,903 B unpacked, tarball 479,847 B, sha256 ba6a5db7d7ec649391bb6a2a6466691d13b0b769129dd9260fd75e024171d647, shasum 98494b44f6491ade667bb92ab4f541ed3b359977 = dist.shasum; engines node>=18 <23; weekly 2026-12-25..31 = 1,330 (135/105/471/215/195/105/104); GitHub taazkareem/clickup-mcp-server public, has_issues true, 0 open issues, 58 stars, no root SECURITY.md (docs/security.md asks for a public issue), PVR disabled. Finding (medium): HTTP mode opt-in via ENABLE_SSE=true but defaults to 0.0.0.0 with all hardening off and no client auth; unauthenticated /mcp initialize and /sse sessions reuse env CLICKUP_API_KEY/TEAM_ID (and the global license from env CLICKUP_MCP_LICENSE_KEY) and skip OAuth when a server-side key is present; no Host validation; /oauth reflects any Origin with credentials; trust proxy 1 with opt-in rate limiting keys on X-Forwarded-For. Live probe with mock ClickUp endpoint (tmp/c455/probe_clickup.mjs, probe_sse.mjs, probe_out.json, probe_sse.out). Issue https://github.com/taazkareem/clickup-mcp-server/issues/62 (201, open, anonymous HTML 200).",
+   "evidence": "findings/taazkareem__clickup-mcp-server.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "medium",
+   "weekly_downloads": 1330
   },
   {
    "server": "fdic-mcp-server",
