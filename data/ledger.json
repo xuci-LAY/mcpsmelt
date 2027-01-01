@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1169,
-  "servers": 1168,
+  "total_rows": 1170,
+  "servers": 1169,
   "counts": {
-   "clean": 671,
+   "clean": 672,
    "findings": 74,
    "findings_medium": 33,
    "findings_low": 41,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104447394,
-  "weekly_downloads_median": 2880,
+  "weekly_downloads_sum_of_listed_rows": 104447785,
+  "weekly_downloads_median": 2880.0,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11689,6 +11689,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*2.0.0 (Sprigr MCP server — \"local AI agent search with WASM-powered full-text search and hybrid semantic search. Also exports a Workers-compatible runtime for in-process search inside Cloudflare Workers / bundled environments.\"; MIT; engines node>=18; bin sprigr-mcp-server → dist/index.js; type module; deps zod ^4.6.7, @sprigr/browser ^1.0.0, @modelcontextprotocol/sdk ^1.32.2; 45 files, 324,331 B unpacked, tarball 84,587 B, sha256 a0a100ed…, shasum 49e0f735…; 35 versions since 2026-02-17T09:30:02Z, latest 2.0.0 2026-12-27T10:42:33Z; weekly 2026-12-24..30 = 2,224 (345/295/240/508/154/240/442); no repository field; homepage https://sprigr.com; dependency @sprigr/browser 1.0.5 MIT with three byte-identical WASM builds 421,618 B sha256 2ffdd2cb…, its repo link sprigr/sprigr-search returns 404 and org sprigr exposes no public repository). **Clean (probed): pure stdio, zero listeners, no telemetry.** dist/index.js (65 lines) is stdio only (new StdioServerTransport(..., {maxBufferSize: 64 MiB}); server.connect); static across 11 JS files / 2,851 lines: listen( 0, createServer 0, Bun.serve 0, WebSocket 0, child_process 0, eval( 0, cors 0, Origin 0, posthog/telemetry/DO_NOT_TRACK 0, fetch( 3 (all in sprigr-client.js), https:// 10 (help text, platform.sprigr.com/signup, default https://search.sprigr.com, optional api.anthropic.com only with ANTHROPIC_API_KEY/SMART_IMPORT_LLM_URL), server.tool( 20, process.env 8. Every request goes to the configured base (SPRIGR_API_BASE, default https://search.sprigr.com) with header X-Sprigr-API-Key. Live (node v22.24.0; 95 top-level packages, 31 MB; ss 19 baseline/end; fetch preload logging): no key → initialize Sprigr 1.0.0, tools/list 20 tools (signup, list_indexes, create_index, update_settings, import_objects, smart_import, search, get_stats, delete_objects, get_object, delete_index, clear_index, export_objects, multi_search, set_alias, delete_alias, list_aliases, create_api_key, create_secured_key, list_api_keys), signup returns signup URL only, list_indexes/search isError Authentication required, unknown tool -32602, zero sockets, 0 outbound fetches; dummy key → only GET https://search.sprigr.com/1/indexes and POST /1/indexes/probe/query with X-Sprigr-API-Key (fetch failed from VM, isError surfaced); dummy key + local base → GET /1/indexes ×2, GET /1/indexes/probe/export/binary?v=0, POST /1/indexes/probe/query — nothing to any other host, fake key echoed 0 times, 404 handled as isError. Doc drift only (README table lists 15 of 20 tools, serverInfo version 1.0.0 vs package 2.0.0, SMART_IMPORT_LLM_* env vars undocumented); no issue filed (nothing to report, no public tracker). Evidence findings/sprigr__mcp-server.transport.txt."
+  },
+  {
+   "server": "@ehrocks/fe-mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 391,
+   "tools": 1,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*1.0.10 (Hero Design System component search; \"MCP server for searching Hero Design System components\"; MIT; type module; bin start-mcp-server → dist/index.js; deps @modelcontextprotocol/sdk ^1.29.0, zod ^3.25.0; 4 files, 9,597 B unpacked, tarball 3,707 B, sha256 da05184e…, shasum d3dca23a…; 8 versions since 2025-06-12T03:22:12Z, latest 1.0.10 2026-06-09T08:22:27Z; weekly 2026-12-24..30 = 391 (44/57/69/80/51/46/44); repository thinkei/fe-mcp-service → GitHub 404, no public tracker, no SECURITY.md; 8 maintainers, _npmUser ehrocks-dev). **Clean (probed): pure stdio, zero listeners, no telemetry.** dist/index.js (165 lines) is stdio only (StdioServerTransport) and registers 1 tool search_hero_design_component_examples (readOnlyHint true, openWorldHint false, _meta anthropic/alwaysLoad); static: listen( 0, createServer 0, Bun.serve 0, WebSocket 0, child_process 0, eval( 0, cors 0, Origin 0, posthog/telemetry/DO_NOT_TRACK 0, fetch( 1 (fetchWithTimeout), https:// 1 (https://fe-mcp-service.staging.ehrocks.com), http:// 1 (http://localhost:8000 only when ENVIRONMENT=LOCAL), process.env 2 (both ENVIRONMENT). The handler POSTs JSON.stringify({query, limit, threshold}) with Content-Type only (no auth, no env, no host info), 15 s timeout; limit clamps 1–5, threshold 0–0.99. Live (node v22.24.0; 95 top-level packages, 26 MB; ss 19 baseline/end, new sockets [] in all runs; fetch preload logging): initialize hero-design-mcp-server 1.0.10, tools/list 1 tool; default env → outbound POST https://fe-mcp-service.staging.ehrocks.com/retrieve_hero_design ×2 with bodies {\"query\":\"button loading state\",\"limit\":5,\"threshold\":0.4} and {\"query\":\"button\",\"limit\":3,\"threshold\":0.2}, unreachable from VM → isError VPN message; unknown tool / empty query / numeric limit → -32602; ENVIRONMENT=LOCAL + fake 127.0.0.1:8000 server → 3 hits all POST /retrieve_hero_design with only the three fields (no cookies, no auth), 404 → isError, 200 → formatted example text. Observations only (not defects): openWorldHint false despite outbound request; limit/threshold typed as strings so numeric JSON values are rejected. No issue filed (nothing to report, no public tracker). Evidence findings/ehrocks__fe-mcp-server.transport.txt."
   },
   {
    "server": "@profullstack/hqdesign",

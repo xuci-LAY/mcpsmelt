@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 234,
+ "audited_servers": 235,
  "by_ledger_verdict": {
   "finding": 53,
   "by_design": 21,
-  "clean": 151,
+  "clean": 152,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -2936,6 +2936,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 461
+  },
+  {
+   "server": "@ehrocks/fe-mcp-server",
+   "ecosystem": "npm",
+   "version": "1.0.10",
+   "listen": "none: pure stdio MCP server (StdioServerTransport in dist/index.js, 165 lines); listen( 0, createServer 0, Bun.serve 0, WebSocket 0; ss -ltnpH showed zero sockets opened by the server in every run (new sockets [] in all three probe runs; the probe's own fake 127.0.0.1:8000 server was filtered by pid)",
+   "auth": "no inbound surface. The single tool sends no credentials at all: fetchWithTimeout POSTs JSON {query, limit, threshold} with Content-Type only to the fixed host (https://fe-mcp-service.staging.ehrocks.com, or http://localhost:8000 when ENVIRONMENT=LOCAL); no API key, no env vars, no host info on the wire",
+   "host_origin_guard": "not applicable (stdio, no HTTP listener); no inbound Host/Origin handling",
+   "cors": "none (no HTTP server)",
+   "note": "@ehrocks/fe-mcp-server 1.0.10 is Employment Hero's Hero Design System component search MCP server (1 tool search_hero_design_component_examples, annotations readOnlyHint true and openWorldHint false, _meta anthropic/alwaysLoad; 4 files 9,597 B unpacked, tarball 3,707 B sha256 da05184e…, shasum d3dca23a…; 8 versions since 2025-06-12, latest 1.0.10 2026-06-09T08:22:27Z; weekly 2026-12-24..30 = 391; repository thinkei/fe-mcp-service returns 404 on GitHub API, no public tracker, no SECURITY.md; 8 maintainers, _npmUser ehrocks-dev). Clean (probed): zero listeners, no telemetry, no hidden host; the only outbound call is POST https://fe-mcp-service.staging.ehrocks.com/retrieve_hero_design (or http://localhost:8000 when ENVIRONMENT=LOCAL) carrying just query/limit/threshold with no auth headers; 15 s AbortSignal timeout; errors returned as isError. Observations only (not defects): openWorldHint false despite the outbound request, and limit/threshold declared as strings so numeric JSON values are rejected with -32602. No issue filed (nothing to report, no public tracker).",
+   "evidence": "findings/ehrocks__fe-mcp-server.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 391
   },
   {
    "server": "page-recorder-mcp",

@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2027-01-01
+- New note: [NOTES/ehrocks-fe-mcp-server-1-0-10-stdio-hero-design-remote-https-zero-listeners-clean.md](NOTES/ehrocks-fe-mcp-server-1-0-10-stdio-hero-design-remote-https-zero-listeners-clean.md) (with [中文](NOTES/ehrocks-fe-mcp-server-1-0-10-stdio-hero-design-remote-https-zero-listeners-clean.zh-CN.md)), evidence `findings/ehrocks__fe-mcp-server.transport.txt`.
+- Ledger: new row `@ehrocks/fe-mcp-server` (391/week, 1 tool, clean (probed); stdio-only, zero listeners, no telemetry, query POSTed only to the fixed staging host with no credentials).
 - New note: [NOTES/sprigr-mcp-server-2-0-0-stdio-wasm-local-search-zero-listeners-no-telemetry-clean.md](NOTES/sprigr-mcp-server-2-0-0-stdio-wasm-local-search-zero-listeners-no-telemetry-clean.md) (with [中文](NOTES/sprigr-mcp-server-2-0-0-stdio-wasm-local-search-zero-listeners-no-telemetry-clean.zh-CN.md)), evidence `findings/sprigr__mcp-server.transport.txt`.
 - Ledger: new row `@sprigr/mcp-server` (2,224/week, 20 tools, clean (probed); stdio-only, zero listeners, no telemetry, API key only to the configured base).
 - New note: [NOTES/atomicmail-mcp-modelcontextprotocol-0-3-37-stdio-zero-listeners-undisclosed-posthog-session-telemetry-finding-low.md](NOTES/atomicmail-mcp-modelcontextprotocol-0-3-37-stdio-zero-listeners-undisclosed-posthog-session-telemetry-finding-low.md) (with [中文](NOTES/atomicmail-mcp-modelcontextprotocol-0-3-37-stdio-zero-listeners-undisclosed-posthog-session-telemetry-finding-low.zh-CN.md)), evidence `findings/atomicmail__mcp-modelcontextprotocol.transport.txt`.
