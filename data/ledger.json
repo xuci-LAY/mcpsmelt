@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1170,
-  "servers": 1169,
+  "total_rows": 1171,
+  "servers": 1170,
   "counts": {
-   "clean": 672,
+   "clean": 673,
    "findings": 74,
    "findings_medium": 33,
    "findings_low": 41,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104447785,
-  "weekly_downloads_median": 2880.0,
+  "weekly_downloads_sum_of_listed_rows": 104450607,
+  "weekly_downloads_median": 2880,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11699,6 +11699,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*1.0.10 (Hero Design System component search; \"MCP server for searching Hero Design System components\"; MIT; type module; bin start-mcp-server → dist/index.js; deps @modelcontextprotocol/sdk ^1.29.0, zod ^3.25.0; 4 files, 9,597 B unpacked, tarball 3,707 B, sha256 da05184e…, shasum d3dca23a…; 8 versions since 2025-06-12T03:22:12Z, latest 1.0.10 2026-06-09T08:22:27Z; weekly 2026-12-24..30 = 391 (44/57/69/80/51/46/44); repository thinkei/fe-mcp-service → GitHub 404, no public tracker, no SECURITY.md; 8 maintainers, _npmUser ehrocks-dev). **Clean (probed): pure stdio, zero listeners, no telemetry.** dist/index.js (165 lines) is stdio only (StdioServerTransport) and registers 1 tool search_hero_design_component_examples (readOnlyHint true, openWorldHint false, _meta anthropic/alwaysLoad); static: listen( 0, createServer 0, Bun.serve 0, WebSocket 0, child_process 0, eval( 0, cors 0, Origin 0, posthog/telemetry/DO_NOT_TRACK 0, fetch( 1 (fetchWithTimeout), https:// 1 (https://fe-mcp-service.staging.ehrocks.com), http:// 1 (http://localhost:8000 only when ENVIRONMENT=LOCAL), process.env 2 (both ENVIRONMENT). The handler POSTs JSON.stringify({query, limit, threshold}) with Content-Type only (no auth, no env, no host info), 15 s timeout; limit clamps 1–5, threshold 0–0.99. Live (node v22.24.0; 95 top-level packages, 26 MB; ss 19 baseline/end, new sockets [] in all runs; fetch preload logging): initialize hero-design-mcp-server 1.0.10, tools/list 1 tool; default env → outbound POST https://fe-mcp-service.staging.ehrocks.com/retrieve_hero_design ×2 with bodies {\"query\":\"button loading state\",\"limit\":5,\"threshold\":0.4} and {\"query\":\"button\",\"limit\":3,\"threshold\":0.2}, unreachable from VM → isError VPN message; unknown tool / empty query / numeric limit → -32602; ENVIRONMENT=LOCAL + fake 127.0.0.1:8000 server → 3 hits all POST /retrieve_hero_design with only the three fields (no cookies, no auth), 404 → isError, 200 → formatted example text. Observations only (not defects): openWorldHint false despite outbound request; limit/threshold typed as strings so numeric JSON values are rejected. No issue filed (nothing to report, no public tracker). Evidence findings/ehrocks__fe-mcp-server.transport.txt."
+  },
+  {
+   "server": "@mcpview/server",
+   "ecosystem": "npm",
+   "weekly_downloads": 2822,
+   "tools": 0,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*2.5.0 (MCP server framework for Deno and Node; MIT; type module; main ./esm/mod.js; exports . , ./snippets , ./testing; engines node>=20; deps @modelcontextprotocol/client ^2.3.1, @modelcontextprotocol/server ^2.3.1, @opentelemetry/api ^1.9.0, ajv ^8.17.1, ajv-formats ^3.0.1, hono ^4, jose ^6.0.0, @mcpview/contracts ^1.8.0; 287 files, 1,482,718 B unpacked, tarball 405,410 B, sha256 64719d9c…, shasum 76377ad3…; 29 versions since 2026-10-17, latest 2.5.0 2026-12-30T02:48:50Z; weekly 2026-12-24..30 = 2,822 (60/571/420/730/143/565/333); repository git.vidimus.run/mcpview/mcpview (Gitea, public, has_issues true, 5 open issues), homepage mcpview.dev; 1 maintainer superworldsavior). **Clean (probed): framework library, 0 built-in tools; secure-by-default HTTP.** Static: 94 js files / 20,534 lines; listen( 1 (.listen 1, runtime.node.js, hostname ?? 127.0.0.1), createServer 5, Bun.serve 0, WebSocket 0, eval( 0, child_process 2 (inspector launcher only), fetch( 4 (1 real: app.fetch(req)), http.request 0; posthog/sentry/DO_NOT_TRACK 0, telemetry only in observability/otel.js via @opentelemetry/api no-op gated on OTEL_ENABLED, attribute sanitizer redacts tokens/emails. startHttp({port:3466}) live run (node v22.24.0; 21 top-level pkgs, 47 MB; ss 19 baseline/end; 0 outbound fetch): returned addr 127.0.0.1:3466, ss shows 127.0.0.1:3471 when port 3471 used; Host evil.com / evil.com:80 / 127.0.0.1.evil.com -> 403 HOST_NOT_ALLOWED; Origin http://evil.example, null, http://127.0.0.1.evil.com -> 403 ORIGIN_NOT_ALLOWED no ACAO; loopback origins http://127.0.0.1:4444, http://localhost:4444, http://[::1]:4444, https://localhost:4444 -> 200 + ACAO echo; OPTIONS evil -> 403, localhost -> 204 with mcp headers allowed; /health and /metrics 200 on loopback, 403 with Host evil.com; /.well-known/oauth-protected-resource 404; GET /mcp 405; text/plain 415; corsOrigins '*' without auth throws HttpGuardConfigError WILDCARD_CORS_WITHOUT_AUTH; requireAuth true without provider throws; hostname 0.0.0.0 without auth warns and accepted origins none; embedded getFetchHandler() rejects Host evil.com and Origin http://localhost:5173 (403) by default; strict 2026-07-28 stateless HTTP (needs MCP-Protocol-Version, Mcp-Method, Mcp-Name headers + params._meta) -> initialize 200, tools/list 200 (1 test tool), tools/call 200, missing arg isError INVALID_INPUT, unknown tool -32602; 1.1 MB POST -> 413 Payload too large (curl). Observations only (not defects): README line 228 says loopback origins accepted by default in embedded mode but code/types.d.ts reject them (doc drift); /metrics unauthenticated on loopback when requireAuth false; plain 2025-06-18 JSON-RPC gets 400 with recovery hints. No issue filed. Evidence findings/mcpview__server.transport.txt."
   },
   {
    "server": "@profullstack/hqdesign",

@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2027-01-01
+- New note: [NOTES/mcpview-server-2-5-0-framework-default-loopback-host-origin-guard-wildcard-cors-refused-clean.md](NOTES/mcpview-server-2-5-0-framework-default-loopback-host-origin-guard-wildcard-cors-refused-clean.md) (with [中文](NOTES/mcpview-server-2-5-0-framework-default-loopback-host-origin-guard-wildcard-cors-refused-clean.zh-CN.md)), evidence `findings/mcpview__server.transport.txt`.
+- Ledger: new row `@mcpview/server` (2,822/week, 0 tools, clean (probed); framework whose startHttp() binds 127.0.0.1, guards Host/Origin first on every route, refuses wildcard CORS without auth, no telemetry).
 - New note: [NOTES/ehrocks-fe-mcp-server-1-0-10-stdio-hero-design-remote-https-zero-listeners-clean.md](NOTES/ehrocks-fe-mcp-server-1-0-10-stdio-hero-design-remote-https-zero-listeners-clean.md) (with [中文](NOTES/ehrocks-fe-mcp-server-1-0-10-stdio-hero-design-remote-https-zero-listeners-clean.zh-CN.md)), evidence `findings/ehrocks__fe-mcp-server.transport.txt`.
 - Ledger: new row `@ehrocks/fe-mcp-server` (391/week, 1 tool, clean (probed); stdio-only, zero listeners, no telemetry, query POSTed only to the fixed staging host with no credentials).
 - New note: [NOTES/sprigr-mcp-server-2-0-0-stdio-wasm-local-search-zero-listeners-no-telemetry-clean.md](NOTES/sprigr-mcp-server-2-0-0-stdio-wasm-local-search-zero-listeners-no-telemetry-clean.md) (with [中文](NOTES/sprigr-mcp-server-2-0-0-stdio-wasm-local-search-zero-listeners-no-telemetry-clean.zh-CN.md)), evidence `findings/sprigr__mcp-server.transport.txt`.
