@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 273,
+ "audited_servers": 274,
  "by_ledger_verdict": {
   "finding": 73,
   "by_design": 21,
-  "clean": 170,
+  "clean": 171,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -3552,6 +3552,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 280
+  },
+  {
+   "server": "@withinfocus/statbotics-mcp-server",
+   "ecosystem": "npm",
+   "version": "2.0.2",
+   "listen": "stdio only (serveStdio from @modelcontextprotocol/server 2.6.0); no HTTP/SSE/WS code, no listener, no port, no --transport flag.",
+   "auth": "none required (stdio); only credential is the optional STATBOTICS_API_KEY read from env and sent as X-API-Key header to https://api.statbotics.io; unset, blank or ${...} placeholder sends no key and the server still starts.",
+   "host_origin_guard": "not applicable (no listener); outbound host hard-coded to api.statbotics.io.",
+   "cors": "not applicable (no listener).",
+   "note": "@withinfocus/statbotics-mcp-server 2.0.2 Statbotics MCP Server (12 read-only GET tools, 12 annotated: readOnlyHint true, destructiveHint false, idempotentHint true, openWorldHint true, title; MIT; ESM; bin mcp-server-statbotics -> dist/index.js; engines node >=26 pnpm >=12; deps pinned @modelcontextprotocol/server 2.6.0 + zod 4.6.7 + shx 0.4.0; 10 versions, 2.0.2 published 2026-12-23T14:21:40.468Z; 47 files, dist.unpackedSize 133,585 B; tarball 32,478 B, sha256 ec2e9c2a116ff931aba8e3311ce88d92b51c89263ef0b329c7daeb828e7bccca, shasum bd2392d29d6bb0e98bc6ecd524d069dc6383f93c; weekly 2026-12-25..31 = 221 (47/41/28/28/24/32/21); repo withinfocus/statbotics-mcp-server, MIT, 1 star, 0 forks, main, no SECURITY.md, PVR disabled, 3 open items all PRs, 100 recent issues/PRs all PRs; Dockerfile distroless nodejs26 nonroot USER 65532:65532 stdio HEALTHCHECK docker/healthcheck.mjs no EXPOSE; server.json transport stdio one optional secret STATBOTICS_API_KEY isRequired false; plugin/.mcp.json npx with STATBOTICS_MCP_SKILLS off). Static: serveStdio only, no listener; dist has one fetch( in utils.js to hard-coded https://api.statbotics.io, zero node:http/https/net/tls, zero process.stdout, zero console.log/info/warn, console.error only (index.js 6, utils.js log() 1) to stderr, no disk writes, no child processes; TeamNumberSchema number int min 1, YearSchema int 2002..current+1, LimitSchema 1..1000, OffsetSchema min 0, WeekSchema 0..8, EventKeySchema and MatchKeySchema plain z.string(); buildQueryString uses URLSearchParams; makeApiRequest fetch has no AbortSignal timeout. Probe on Node v22.24.0 reusing the identical pinned 2.6.0 tree (25 MB, 54 packages, stub fetch via --import): raw stdio stdout 21 lines 21 JSON 0 non-JSON, stderr only [info]/[error]; initialize Statbotics MCP Server 2.0.2 capabilities tools+resources+extensions io.modelcontextprotocol.skills directoryRead true; tools/list 12 tools 12 annotations 12 titles; single and list tool calls succeed with Accept and X-API-Key headers to api.statbotics.io only; get_team non-number and 0 rejected isError; get_events limit 1001 rejected isError; query values with & = # space percent-encoded; get_event ../../v3/team/254, 2024flor?x=1#frag, @evil.example/x, https://evil.example/x all stay on api.statbotics.io; responseSchema mismatch -> isError true Error text; unknown tool -32602; extra unknown arg stripped and call succeeds; key modes key, blank, placeholder and unset all verified. Clean (probed), no finding, no issue filed. Observations: event and match plain strings in URL path same host only; fetch without timeout; ${...} placeholder treated as no key; engines node >=26 yet runs on Node 22; skills static.",
+   "evidence": "findings/withinfocus__statbotics-mcp-server.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 221
   },
   {
    "server": "snapstack-server",
