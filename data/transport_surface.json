@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 286,
+ "audited_servers": 287,
  "by_ledger_verdict": {
-  "finding": 78,
+  "finding": 79,
   "by_design": 21,
   "clean": 178,
   "needs_credentials": 8,
@@ -985,6 +985,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 232
+  },
+  {
+   "server": "@img-src/mcp-server",
+   "ecosystem": "npm",
+   "version": "0.2.15",
+   "listen": "stdio only via StdioServerTransport from @modelcontextprotocol/sdk 1.32.3, dist/index.js (881 B); no HTTP/SSE/WS listener, no listen, no port, no CLI args, no --transport flag; initialize protocolVersion 2025-06-18, serverInfo img-src-mcp 0.2.15, capabilities tools/resources/prompts all listChanged true.",
+   "auth": "none inbound (stdio pipe only). Outbound to IMG_SRC_API_URL (default https://api.img-src.io): Authorization Bearer IMG_SRC_API_KEY on every API request, 30 s AbortController timeout, no retries. Server still starts and prints the same stderr line without IMG_SRC_API_KEY; API-backed tools then return MISSING_API_KEY with status 401 (get_cdn_url keeps working).",
+   "host_origin_guard": "not applicable (no inbound listener). upload_image url downloads go through safeGet in dist/safe-fetch.js: protocol must be http or https, localhost and metadata hostnames refused up front, IP literals checked against isBlockedAddress, and a lookup hook on http(s).get verifies every DNS-returned address before connect; at most one redirect, re-checked by the same guard. Path ids are length-16 zod strings then encodeURIComponent.",
+   "cors": "not applicable (stdio only, no HTTP server).",
+   "note": "@img-src/mcp-server 0.2.15 img-src.io image hosting MCP server (MIT, ESM, mcpName io.github.img-src-io/mcp, bin img-src-mcp -> dist/index.js 881 B, engines node >=20.0.0; 15 files, 110,389 B unpacked: dist index.js 881, safe-fetch.js 8,183, server.js 42,817 + 3 d.ts + 6 map; tarball 30,085 B sha256 557d69ef9efe01a9c15fff4457bf05f632d2a15bed4c2e1a51a22e32482be2ed shasum 4cd35ce755847e8a22dacfb7110df776db7d3041; 15 versions, first 2026-02-05T14:29:59.068Z, 0.2.15 published 2026-12-19T10:34:49.408Z; weekly 2026-12-25..31 = 223 (20/30/22/49/39/32/31); deps @modelcontextprotocol/sdk ^1.32.2 -> 1.32.3, zod ^4.6.7 -> 4.6.7; repo img-src-io/mcp public MIT 0 stars main HEAD 81c597f10c420720ff3f93b2cdff3d2585c87a99, no SECURITY.md, PVR enabled, 16 items all PRs closed, zero plain issues before ours). pure stdio; stdout 9/9 JSON lines, stderr exactly img-src MCP server started; 8 tools (upload_image, list_images, search_images, get_image, delete_image, get_usage, get_settings, get_cdn_url) all annotations null and outputSchema null; search_images and get_cdn_url additionalProperties false; resource template imgsrc://images/<imageId> lists GET /api/v1/images?limit=100 and reads 16-char ids only; prompts upload-and-share, check-usage, find-images. upload_image: file_path extension-only allow-list of 14 (text file or /etc/passwd symlink named .png uploaded as-is), data strict base64 round-trip, url via safeGet; 19/19 SSRF URL probes refused (127.0.0.1, localhost, localhost., 127.1, 2130706433, 0x7f000001, 0177.0.0.1, [::1], [::ffff:127.0.0.1], [::ffff:7f00:1], 0.0.0.0, 169.254.169.254, metadata.google.internal, file:, ftp:, data:, 127.0.0.1.nip.io, example.com@127.0.0.1); target_path sanitizePath single decode; ids length 16 then encodeURIComponent (../../v1/account -> ..%2F..%2Fv1%2Faccount); get_cdn_url pure builder with 24 params, zod ranges, preset percent-encoded, username stripped to [A-Za-z0-9_-]; 21 invalid inputs rejected with the CDN rule. FINDING (low): get_cdn_url does not percent-encode filepath in the URL path: beach #1 + width 800 -> raw space and # (parsed pathname /i/john/beach%20, hash #1.webp?w=800, w=800 lost); a?w=9999&p:evil -> search keys [w, p:evil.webp?w] (w=9999, injected p: key); my photo raw space; 100% done invalid percent-encoding; . / .. / / return https://img-src.io/i/john/.webp with success. Public issue https://github.com/img-src-io/mcp/issues/18 filed.",
+   "evidence": "findings/imgsrc-io__mcp.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 223
   },
   {
    "server": "infy-mcp-playwright",
