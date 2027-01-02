@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 280,
+ "audited_servers": 281,
  "by_ledger_verdict": {
   "finding": 75,
   "by_design": 21,
-  "clean": 175,
+  "clean": 176,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -3440,6 +3440,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 533
+  },
+  {
+   "server": "@umbraco-cms/create-umbraco-mcp-server",
+   "ecosystem": "npm",
+   "version": "1.3.1",
+   "listen": "not a server: interactive scaffolding CLI (bin create-umbraco-mcp-server -> dist/index.js); emitted template has a stdio entry (StdioServerTransport) and a Cloudflare Workers entry (McpAgent + OAuthProvider Streamable HTTP); no socket opened by the CLI itself.",
+   "auth": "not applicable (CLI); emitted Workers template uses Cloudflare workers-oauth-provider; stdio template uses UMBRACO_CLIENT_ID/SECRET env and optional UMBRACO_READONLY.",
+   "host_origin_guard": "not applicable; dev helper scripts/tunnels.sh starts public cloudflared Quick Tunnels for local Umbraco (--no-tls-verify) and worker and appends the tunnel URL to HostedMcp:Clients:0:Origins in appsettings.local.json (documented dev-only).",
+   "cors": "not applicable; no Access-Control-Allow-Origin in template sources.",
+   "note": "@umbraco-cms/create-umbraco-mcp-server 1.3.1 interactive scaffolding CLI emitting an Umbraco MCP server project (MIT; ESM; bin create-umbraco-mcp-server -> dist/index.js; engines node >=22; deps only prompts ^2.4.2 and picocolors ^1.1.1; 57 versions, first 2026-02-19T15:06:59.538Z, 1.3.1 published 2026-12-29T11:34:23.404Z; 86 files, dist.unpackedSize 586,998 B; tarball 142,771 B, sha256 ae96186b23a502595c6e5a2f3af8563ca609e2d40fe34068a4ddde711cdf50d6, shasum 4ae35790b2141ffda16982b7f5ca5589622e9c21; weekly 2026-12-25..31 = 530 (15/20/67/111/250/49/18); repo umbraco/Umbraco-MCP-Base, public, MIT, 2 stars, 3 forks, main, has_issues true, 11 open items (5 PRs, 6 issues), no SECURITY.md, PVR disabled). Probe on Node v22.24.0 (fresh npm install --omit=dev --ignore-scripts, 1.5 MB node_modules): --version prints 1.3.1 rc 0; no --help (other args enter prompts flow); non-TTY stdin prints prompt 126 B stdout 0 B stderr rc 0 no files; scaffolding delegates to external psw .NET CLI and dotnet tool install. Template static: src/index.ts StdioServerTransport from @modelcontextprotocol/sdk with @umbraco-cms/mcp-server-sdk tools; src/worker.ts Cloudflare Workers McpAgent + McpServer + OAuthProvider; src/auth/auth-policies.ts section/user-group filters; .env.example documents UMBRACO_READONLY, include/exclude lists, local-only NODE_TLS_REJECT_UNAUTHORIZED=0; .dev.vars.example placeholder 64-hex COOKIE_ENCRYPTION_KEY and ENABLE_INFO_ENDPOINT=true; no template TS binds 0.0.0.0, calls listen( or sets Access-Control-Allow-Origin; console.log only in comments; scripts/tunnels.sh starts public cloudflared Quick Tunnels for local Umbraco (--no-tls-verify) and worker http://localhost:8787 and patches .dev.vars UMBRACO_BASE_URL plus appsettings.local.json HostedMcp:Clients:0:Origins (documented dev-only; BSD sed -i '' no-op on GNU sed). Clean (probed), no finding, no issue filed. Observations: no --help flag; full non-interactive scaffolding needs psw/dotnet; tunnels.sh public exposure documented dev-only; placeholder cookie key; 1.5 MB transitive deps.",
+   "evidence": "findings/umbraco__Umbraco-MCP-Base.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 530
   },
   {
    "server": "@isiahw1/mcp-server-bing-webmaster",

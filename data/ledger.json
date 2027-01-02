@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1215,
-  "servers": 1214,
+  "total_rows": 1216,
+  "servers": 1215,
   "counts": {
-   "clean": 695,
+   "clean": 696,
    "findings": 96,
    "findings_medium": 37,
    "findings_low": 59,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104486249,
-  "weekly_downloads_median": 2673,
+  "weekly_downloads_sum_of_listed_rows": 104486779,
+  "weekly_downloads_median": 2672.0,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -12149,6 +12149,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*0.2.2 (official Dart project-management MCP server: 16 tools — get_config, create_task, list_tasks, get_task, update_task, delete_task, create_doc, list_docs, get_doc, update_doc, delete_doc, add_task_comment, list_task_comments, get_dartboard, get_folder, get_view; MIT; ESM; bin dart-mcp-server -> dist/index.js; engines node >=20; deps @modelcontextprotocol/sdk ~1.30.0 (resolved 1.32.3), dart-tools ~0.4.15 (resolved 0.4.20), dotenv ~17.4.2; 26 versions, first 2025-03-05T00:32:36.234Z, 0.2.2 published 2026-08-24T20:49:06.391Z; 5 files, dist.unpackedSize 47,058 B (dist/index.js 15,422 B, dist/tools.js 21,724 B, README.md 7,347 B, LICENSE 1,061 B, package.json 1,504 B); tarball 9,443 B, sha256 07b7a9ec…, shasum 19ea8c90…; weekly 2026-12-25..31 = 271 (17/65/64/31/32/17/45); repo its-dart/dart-mcp-server, public, MIT, 129 stars, 25 forks, main, has_issues true, no SECURITY.md, PVR disabled, 24 issues/PRs all closed, README marks local server deprecated). Pure stdio (dist/index.js line 428 StdioServerTransport only; no HTTP/SSE/WS, no listener, no port, no transport flag; Dockerfile ENTRYPOINT node dist/index.js; all network via dart-tools axios to env DART_HOST default https://app.dartai.com + /api/v0/public with Bearer env DART_TOKEN; console.error only at lines 15/430/433, zero console.log/info/debug/warn and zero process.stdout across both dist files; dotenv quiet true; missing DART_TOKEN exits 1; Server name dart-mcp version 0.2.2; 16 tools plain JSON Schema, 0 annotations/titles/outputSchema; args forwarded verbatim; tool IDs validated with /^[a-zA-Z0-9]{12}$/; CONFIG_PROTOCOL dart-config missing trailing colon so advertised dart-config: resource template always returns -32603 Unknown resource; resources/read task/doc paths skip ID regex but SDK percent-encodes path params; no eval, no child_process, no fs writes). Probed Node v22.24.0 (fresh npm install --omit=dev --ignore-scripts, 34 MB node_modules, SDK 1.32.3, dart-tools 0.4.20, dotenv 17.4.2; local mock Dart API on 127.0.0.1, env DART_TOKEN=dart-test-token-123, DART_HOST=http://127.0.0.1:<port>): raw stdout 33/33 JSON + 0 non-JSON (probe_mock) and 6/6 JSON (probe2), stderr 1 banner line; initialize protocol 2025-03-26 serverInfo dart-mcp 0.2.2 caps prompts/resources/tools; tools/list 16 tools; resources/templates/list 3, prompts/list 3; resources/list -32601; dart-config: read -32603 Unknown resource; dart-task and dart-doc reads ok; 16 tool calls ok; get_task id ../../etc rejected pre-request with -32603 ID must be 12 alphanumeric characters; dart-task:///..%2F..%2Fme sent double-encoded /tasks/..%252F..%252Fme; no_such_tool -32603; mock 404 -> -32603 API error: 404; 20 outbound requests all Bearer dart-test-token-123, JSON bodies application/json, list_tasks sent /tasks/list?limit=5&no_defaults=true&status=To-do; no DART_TOKEN: exit 1 stderr message only. No finding, no issue filed."
+  },
+  {
+   "server": "@umbraco-cms/create-umbraco-mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 530,
+   "tools": 0,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*1.3.1 (interactive scaffolding CLI that emits an Umbraco MCP server project: stdio entry via @modelcontextprotocol/sdk + Cloudflare Workers OAuth entry via agents/mcp McpAgent and @cloudflare/workers-oauth-provider; MIT; ESM; bin create-umbraco-mcp-server -> dist/index.js; engines node >=22; deps only prompts ^2.4.2, picocolors ^1.1.1; 57 versions, first 2026-02-19T15:06:59.538Z, 1.3.1 published 2026-12-29T11:34:23.404Z; 86 files, dist.unpackedSize 586,998 B; tarball 142,771 B, sha256 ae96186b…, shasum 4ae35790…; weekly 2026-12-25..31 = 530 (15/20/67/111/250/49/18); repo umbraco/Umbraco-MCP-Base, public, MIT, 2 stars, 3 forks, main, has_issues true, 11 open items (5 PRs, 6 issues), no SECURITY.md, PVR disabled). CLI not a server: --version prints 1.3.1 rc 0; no --help (other args enter prompts flow); non-TTY stdin prints prompt 126 B stdout, 0 B stderr, rc 0, writes no files; scaffolding delegates to external psw .NET CLI and dotnet tool install. Template: src/index.ts StdioServerTransport from @modelcontextprotocol/sdk with @umbraco-cms/mcp-server-sdk tools; src/worker.ts Cloudflare Workers McpAgent + OAuthProvider Streamable HTTP with OAuth; src/auth/auth-policies.ts Umbraco section/user-group filters; .env.example documents UMBRACO_READONLY, tool include/exclude lists and local-only NODE_TLS_REJECT_UNAUTHORIZED=0; .dev.vars.example placeholder 64-hex COOKIE_ENCRYPTION_KEY; no template file binds 0.0.0.0, calls listen( or sets Access-Control-Allow-Origin; console.log only in comments; scripts/tunnels.sh starts public cloudflared Quick Tunnels for local Umbraco (--no-tls-verify) and worker and patches OAuth origins in appsettings.local.json (documented dev-only, BSD sed -i ''). No finding, no issue filed."
   },
   {
    "server": "@profullstack/hqdesign",

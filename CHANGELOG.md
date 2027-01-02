@@ -5,6 +5,8 @@ row says what changed and why the totals did not move when they did not. Data is
 by the scripts next to it; nothing here is hand-edited.
 
 ## Unreleased — 2027-01-02
+- New note: [NOTES/umbraco-umbraco-mcp-base-create-umbraco-mcp-server-1-3-1-scaffolding-cli-86-file-workers-oauth-and-stdio-template-clean.md](NOTES/umbraco-umbraco-mcp-base-create-umbraco-mcp-server-1-3-1-scaffolding-cli-86-file-workers-oauth-and-stdio-template-clean.md) (with [中文](NOTES/umbraco-umbraco-mcp-base-create-umbraco-mcp-server-1-3-1-scaffolding-cli-86-file-workers-oauth-and-stdio-template-clean.zh-CN.md)), evidence `findings/umbraco__Umbraco-MCP-Base.transport.txt`.
+- Ledger: new row `@umbraco-cms/create-umbraco-mcp-server` (530/week, 0 tools, clean (probed); scaffolding CLI, 86-file stdio + Workers OAuth template).
 - New note: [NOTES/its-dart-dart-mcp-server-0-2-2-stdio-only-16-tools-dart-public-api-wrapper-clean.md](NOTES/its-dart-dart-mcp-server-0-2-2-stdio-only-16-tools-dart-public-api-wrapper-clean.md) (with [中文](NOTES/its-dart-dart-mcp-server-0-2-2-stdio-only-16-tools-dart-public-api-wrapper-clean.zh-CN.md)), evidence `findings/its-dart__dart-mcp-server.transport.txt`.
 - Ledger: new row `dart-mcp-server` (271/week, 16 tools, clean (probed); stdio-only Dart public-API wrapper, stdout all JSON-RPC, missing token exit 1, mock Dart API probe).
 - New note: [NOTES/abhishekmore-1-litellm-mcp-server-1-0-2-stdio-only-11-tools-litellm-rest-bridge-unannotated-clean.md](NOTES/abhishekmore-1-litellm-mcp-server-1-0-2-stdio-only-11-tools-litellm-rest-bridge-unannotated-clean.md) (with [中文](NOTES/abhishekmore-1-litellm-mcp-server-1-0-2-stdio-only-11-tools-litellm-rest-bridge-unannotated-clean.zh-CN.md)), evidence `findings/abhishekmore-1__litellm-mcp-server.transport.txt`.
