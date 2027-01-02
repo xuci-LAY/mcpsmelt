@@ -1,13 +1,13 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1222,
-  "servers": 1221,
+  "total_rows": 1223,
+  "servers": 1222,
   "counts": {
    "clean": 698,
-   "findings": 100,
+   "findings": 101,
    "findings_medium": 37,
-   "findings_low": 63,
+   "findings_low": 64,
    "by_design": 43,
    "untested": 380,
    "needs_credentials": 177,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104488267,
-  "weekly_downloads_median": 2601.5,
+  "weekly_downloads_sum_of_listed_rows": 104488389,
+  "weekly_downloads_median": 2600,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -12219,6 +12219,16 @@
    "severity": "low",
    "verdict_raw": "**finding (low)**",
    "note": "*0.2.15 (img-src.io image hosting MCP server; MIT; ESM; mcpName io.github.img-src-io/mcp; bin img-src-mcp -> dist/index.js (881 B); engines node >=20.0.0; 15 versions, first 2026-02-05T14:29:59.068Z, 0.2.15 published 2026-12-19T10:34:49.408Z; 15 files, 110,389 B unpacked (3 js + 3 d.ts + 6 map); tarball 30,085 B, sha256 557d69ef…, shasum 4cd35ce7…; weekly 2026-12-25..31 = 223 (20/30/22/49/39/32/31); deps @modelcontextprotocol/sdk ^1.32.2 (1.32.3), zod ^4.6.7 (4.6.7); repo img-src-io/mcp public, MIT, 0 stars, main, HEAD 81c597f1, no SECURITY.md, PVR enabled, 16 items all PRs closed, zero plain issues; stdio only via StdioServerTransport, no HTTP listener; stdout 9/9 JSON lines, stderr 1 line (img-src MCP server started); 8 tools all without annotations or outputSchema (search_images and get_cdn_url .strict()), resources imgsrc://images/{imageId}, 3 prompts; upload_image url via safeGet DNS-pinned SSRF guard: 19/19 URL probes refused incl. 127.1, 2130706433, 0x7f000001, 0177.0.0.1, [::1], [::ffff:127.0.0.1], localhost., 127.0.0.1.nip.io, example.com@127.0.0.1, metadata.google.internal; file_path extension-only check (text or symlink renamed .png uploaded as-is); data strict base64 round-trip; ids length 16 then encodeURIComponent; starts without IMG_SRC_API_KEY and returns MISSING_API_KEY per call). **Finding (low):** get_cdn_url interpolates filepath into the CDN URL path without percent-encoding (preset is encoded, filepath is not): filepath 'beach #1' width 800 -> url with a raw space and #, parsed pathname /i/john/beach%20, hash #1.webp?w=800, w=800 lost; 'a?w=9999&p:evil' -> search keys [w, p:evil.webp?w], w=9999 instead of 800 plus an injected p: key; 'my photo' raw space; '100% done' invalid percent-encoding; '.' / '..' / '/' -> https://img-src.io/i/john/.webp with success. Reachable from real upload basenames. Public issue filed. `findings/imgsrc-io__mcp.transport.txt` · `tmp/c497/probe.json` · `tmp/c497/issue_body.md` · `tmp/c497/gh/issue_created.json`"
+  },
+  {
+   "server": "@postoria/mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 122,
+   "tools": 28,
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*1.6.0 (Postoria Public API MCP server: posts, media, analytics, Social Inbox; MIT; ESM; bin postoria-mcp-server -> dist/index.js (650 B); engines node >=20.0.0; 10 versions, first 2026-06-22T10:15:39.316Z, 1.6.0 published 2026-12-19T11:35:44.014Z; 88 files, 309,687 B unpacked (dist/ transports http.js 10,507, client.js 7,879, formatters.js 17,204); tarball 309,687 B, sha256 e304d0b5…, shasum 6ffdfb6d… = dist.shasum, SLSA provenance; weekly 2026-12-25..31 = 122 (20/11/20/21/20/17/13); deps express ^4.19.2, zod ^3.23.8, @modelcontextprotocol/sdk ^1.29.0; repo postoria-app/postoria-mcp-server public MIT 1 star main HEAD 6083fdd7 pushed 2027-01-01T15:56:01Z, root SECURITY.md (no public issues for vulnerabilities), PVR disabled, 0 issues 0 PRs ever, contact@postoria.io). stdio default (StdioServerTransport, fails fast without POSTORIA_API_KEY, stdout 8/8 JSON-RPC, stderr empty, 28 tools 13 unannotated 0 outputSchema, resource postoria://api-info, prompt postoria_create_social_post, upload_media_from_file stdio-only reads any local path); HTTP opt-in (http/streamable-http arg or MCP_TRANSPORT=http; Express + StreamableHTTPServerTransport, UUID sessions, Bearer required on /mcp, pst_live_ passthrough else OAuth token exchange, 27 tools). **Finding (low):** HTTP mode app.listen(port) binds all interfaces by default (ss *:38112, /health 200 on non-loopback IP, stderr 0.0.0.0) with no HOST option; Origin allow-list off when ALLOWED_ORIGINS is unset (POST /mcp with Origin https://evil.example -> 200) and /health skips the check even when ALLOWED_ORIGINS is set; malformed JSON -> 400 text/html Express stack trace with node_modules paths (413 HTML for >2 MB); X-Forwarded-Host reflected into 401 WWW-Authenticate and protected-resource metadata resource. Private report draft tmp/c498_private_report.md to contact@postoria.io (not sent); no public issue. `findings/postoria-app__postoria-mcp-server.transport.txt` · `tmp/c498/proj/probe_http.json` · `tmp/c498/proj/probe_stdio.json` · `tmp/c498_private_report.md`"
   },
   {
    "server": "@profullstack/hqdesign",

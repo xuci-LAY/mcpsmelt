@@ -1,0 +1,58 @@
+@postoria/mcp-server 1.6.0 — transport surface probe (Node v22.24.0, published tarball)
+sha256 tarball e304d0b54acaf7f9b6c2c20d687cadc1a29c4f8df589e0f874a6b13e5ddd3c35, shasum 6ffdfb6dddd240b7d4a4351ee4fca730914823de == dist.shasum
+repo postoria-app/postoria-mcp-server main 6083fdd756b37edbce4637ec79af2c3666c4ada1, 1 star, 0 issues, 0 PRs, root SECURITY.md (no public issues for vulnerabilities), PVR enabled=false
+
+=== stdio (tmp/c498/proj/probe_stdio.py -> probe_stdio.json) ===
+no POSTORIA_API_KEY: rc 1, stdout 0 B, stderr "POSTORIA_API_KEY is required for stdio mode."
+bad transport arg "sse": rc 1, stderr 'Unsupported transport "sse". Use "stdio" or "http".'
+with key pst_live_probeKEY, POSTORIA_API_BASE_URL=mock: rc 0, stdout 8/8 JSON-RPC lines (0 non-JSON), stderr 0 B
+initialize -> protocolVersion 2025-06-18, serverInfo postoria-mcp-server 1.6.0, capabilities tools/resources/prompts listChanged true
+tools/list: 28 tools = get_usage, list_workspaces, list_social_accounts, list_queues, create_media_upload, complete_media_upload, upload_media_from_file, import_media_from_url, register_external_media, get_media, publish_post_now, schedule_post, add_post_to_queue, get_post, list_posts, delete_post, get_post_analytics, get_post_performance_summary, get_account_analytics, get_account_performance_summary, list_inbox_accounts, list_inbox_conversations, get_inbox_conversation, list_inbox_messages, get_inbox_message, send_inbox_reply, get_inbox_reply_operation, update_inbox_conversation
+annotations null on 13: list_workspaces, list_social_accounts, list_queues, create_media_upload, complete_media_upload, upload_media_from_file, import_media_from_url, get_media, publish_post_now, schedule_post, add_post_to_queue, get_post, list_posts, delete_post
+annotations present: get_usage/get_post_analytics/get_post_performance_summary/get_account_analytics/get_account_performance_summary/list_inbox_* /get_inbox_* readOnly true; register_external_media readOnly false destructive false openWorld true; send_inbox_reply & update_inbox_conversation destructive true
+outputSchema on 0/28
+resources/list: postoria://api-info (postoria_api_info); resources/read returns JSON text with base_url from env, docs_url https://api.postoria.io/v1/docs/, authentication Bearer
+prompts/list: postoria_create_social_post (no arguments)
+tools/call list_workspaces: GET /v1/workspaces Authorization Bearer pst_live_probeKEY -> formatted text "Postoria workspaces: ... ID: 77 ..."
+tools/call upload_media_from_file upload_probe.png: POST /v1/workspaces/77/media/uploads {"name":"upload_probe.png","content_type":"image/png"} -> PUT signed url (no Authorization, no Content-Type, body raw bytes 13) -> POST /v1/workspaces/77/media/901/complete (no content-type, 0 B) -> "Media uploaded successfully ... Source file: <local path>"
+upload_media_from_file /etc/hostname filename note.png: accepted, uploaded hostname contents as image/png (local file read by design, stdio only)
+prompts/resources do not call the API
+
+=== HTTP mode (tmp/c498/proj/probe_http.py -> probe_http.json) ===
+start: node dist/index.js http, PORT=38112, POSTORIA_API_BASE_URL=http://127.0.0.1:38111/v1, ALLOWED_ORIGINS unset, OAUTH_* unset
+stderr: "Postoria MCP server listening on http://0.0.0.0:38112/mcp"
+ss -ltnpH: LISTEN *:38112 (all interfaces, IPv4+IPv6); /health via 169.254.120.183 -> 200 {"status":"ok"}
+GET /health without auth -> 200 {"status":"ok"} (application/json)
+POST /mcp initialize without Authorization -> 401, WWW-Authenticate: Bearer resource_metadata="http://127.0.0.1:38112/.well-known/oauth-protected-resource/mcp", body JSON-RPC error -32002 "Authorization header with Bearer token is required."
+POST /mcp initialize with Authorization: Bearer pst_live_fakeAAA -> 200 text/event-stream, mcp-session-id UUID 1dd58965-..., serverInfo postoria-mcp-server 1.6.0
+notifications/initialized with session id -> 202
+tools/list with session id -> 200, 27 tools (upload_media_from_file absent), same annotations gaps, outputSchema 0/27
+Origin check with default config: POST /mcp tools/list with Origin: https://evil.example + valid session -> 200 (tools returned)
+session reuse across tokens: POST /mcp tools/call list_workspaces with mcp-session-id of the pst_live_fakeAAA session but Authorization: Bearer pst_live_otherUSER -> 200; mock API recorded GET /v1/workspaces auth "Bearer pst_live_otherUSER"
+unknown session id -> 404 JSON-RPC -32001 "MCP session not found."
+DELETE /mcp with session -> 200 empty; subsequent tools/list with same id -> 404 -32001
+malformed JSON body {"bad": POST /mcp body "{bad json" with Bearer -> 400 text/html, body <!DOCTYPE html> ... <pre>SyntaxError: Expected property name or &#39;}&#39; in JSON at position 1 (line 1 column 2)<br> &nbsp; &nbsp;at JSON.parse (&lt;anonymous&gt;)<br> &nbsp; &nbsp;at parse (&lt;install&gt;/node_modules/body-parser/lib/types/json.js:96:19)<br> ... full stack; same stack written to stderr
+body > 2 MB -> 413 text/html PayloadTooLargeError: request entity too large + stack trace
+OPTIONS /mcp (Origin evil, ACRM POST) -> 200 Allow: POST,GET,HEAD,DELETE, no Access-Control-Allow-* headers
+GET /.well-known/oauth-protected-resource/mcp without OAUTH_AUTHORIZATION_SERVER -> 404 {"error":"OAuth protected resource metadata is not configured."}
+POST /mcp initialize with X-Forwarded-Host: evil.example, X-Forwarded-Proto: https, no Authorization -> 401 WWW-Authenticate: Bearer resource_metadata="https://evil.example/.well-known/oauth-protected-resource/mcp"
+POST /mcp tools/list without session id, not initialize -> 400 JSON-RPC -32000 "Missing MCP session ID. Initialize a new session first."
+POST /mcp initialize with Bearer eyJfake.oauth.token (no pst_live_ prefix), OAUTH_TOKEN_EXCHANGE_* unset -> 500 JSON-RPC -32002 "OAuth token exchange is not configured."
+run 2 env ALLOWED_ORIGINS=https://good.example, OAUTH_AUTHORIZATION_SERVER=https://idp.example, OAUTH_SCOPES=read,write:
+  GET /health with Origin: https://evil.example -> 200 {"status":"ok"}  (health registered before Origin middleware)
+  GET /.well-known/oauth-protected-resource/mcp with X-Forwarded-Host: attacker.example, X-Forwarded-Proto: https -> 200 {"resource":"https://attacker.example/mcp","resource_name":"Postoria MCP Server","authorization_servers":["https://idp.example"],"bearer_methods_supported":["header"],"scopes_supported":["read","write"]}
+  same request without headers -> resource http://127.0.0.1:38112/mcp
+  POST /mcp initialize Origin: https://evil.example -> 403 {"error":"Origin is not allowed."}
+  POST /mcp initialize Origin: https://good.example -> 200 with session id
+MCP_PATH=mcp (no leading slash), PORT=38114, MCP_TRANSPORT=http: starts, stderr "Postoria MCP server listening on http://0.0.0.0:38114mcp"; GET /health 200; GET /mcp 404 HTML; GET "mcp" (raw target without slash) 400
+
+=== source pointers (dist/) ===
+dist/index.js: mode = argv[2] || MCP_TRANSPORT || 'stdio'
+dist/transports/http.js: app.listen(port, () => console.error(`Postoria MCP server listening on http://0.0.0.0:${port}${mcpPath}`)); app.get('/health') and metadata route registered before the Origin middleware; express.json({limit:'2mb'}) before everything; isAllowedOrigin returns true when allowedOrigins.length === 0; getProtectedResourceUrl uses x-forwarded-host/x-forwarded-proto before OAUTH_PROTECTED_RESOURCE_URL/MCP_PUBLIC_URL is not set; sessions Map keyed by UUID; per-request token via AsyncLocalStorage runWithPostoriaBearerToken
+dist/transports/stdio.js: requires POSTORIA_API_KEY, enableLocalFileUpload true
+dist/postoria/tokenExchange.js: POST token endpoint with Basic clientId:clientSecret, grant_type token-exchange; missing env -> 500
+dist/tools/*.js: 28 tools via server.tool/registerTool
+
+=== private channel ===
+SECURITY.md: "Do not open public issues for vulnerabilities. Email security concerns to the Postoria maintainers."
+contact@postoria.io from npm registry maintainers and git commit author. Draft tmp/c498_private_report.md written; mailbox not able to send (Outlook 400). No public issue opened.

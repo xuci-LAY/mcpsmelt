@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 287,
+ "audited_servers": 288,
  "by_ledger_verdict": {
-  "finding": 79,
+  "finding": 80,
   "by_design": 21,
   "clean": 178,
   "needs_credentials": 8,
@@ -999,6 +999,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 223
+  },
+  {
+   "server": "@postoria/mcp-server",
+   "ecosystem": "npm",
+   "version": "1.6.0",
+   "listen": "stdio by default via StdioServerTransport (index.js arg[2] or MCP_TRANSPORT, default stdio; fails fast without POSTORIA_API_KEY). HTTP opt-in with arg http / streamable-http or MCP_TRANSPORT=http: Express app.listen(Number(PORT || 3000)) binds all interfaces (ss shows *:PORT, /health reachable on the host's non-loopback IP, stderr logs http://0.0.0.0:PORT<mcpPath>); no HOST option; routes POST/GET/DELETE <mcpPath> (default /mcp), GET /health, GET /.well-known/oauth-protected-resource<mcpPath>; MCP_PATH without a leading slash is not normalised for routes.",
+   "auth": "stdio: POSTORIA_API_KEY required at startup, sent as Authorization Bearer to POSTORIA_API_BASE_URL (default https://api.postoria.io/v1). HTTP: Authorization Bearer required on every /mcp request before session lookup (401 JSON-RPC -32002 + WWW-Authenticate resource_metadata=...); values starting pst_live_ are passed through to the Postoria API, other tokens go through OAuth token exchange (OAUTH_TOKEN_EXCHANGE_ENDPOINT/CLIENT_ID/CLIENT_SECRET/AUDIENCE; missing config -> 500 JSON-RPC -32002); token is carried per request via AsyncLocalStorage, session id is not bound to the creating token; /health is unauthenticated.",
+   "host_origin_guard": "HTTP only and off by default: ALLOWED_ORIGINS is an exact-match allow-list, empty default means every Origin is accepted (MCP spec asks for Origin validation against DNS rebinding); when set, requests with a non-listed Origin get 403 except /health and the OAuth metadata route, which are registered before the Origin middleware; requests without an Origin header always pass; X-Forwarded-Host and X-Forwarded-Proto are trusted for WWW-Authenticate metadata URLs and for the metadata resource field unless OAUTH_PROTECTED_RESOURCE_URL / MCP_PUBLIC_URL / OAUTH_PROTECTED_RESOURCE_METADATA_URL is configured.",
+   "cors": "no CORS headers are sent; OPTIONS <mcpPath> returns 200 with Allow: POST,GET,HEAD,DELETE and no Access-Control-Allow-* headers",
+   "note": "@postoria/mcp-server 1.6.0 Postoria Public API MCP server (MIT, ESM, bin postoria-mcp-server -> dist/index.js 650 B, engines node >=20.0.0; 88 files, 309,687 B unpacked; tarball 309,687 B sha256 e304d0b54acaf7f9b6c2c20d687cadc1a29c4f8df589e0f874a6b13e5ddd3c35 shasum 6ffdfb6dddd240b7d4a4351ee4fca730914823de; 10 versions, first 2026-06-22T10:15:39.316Z, 1.6.0 published 2026-12-19T11:35:44.014Z; weekly 2026-12-25..31 = 122 (20/11/20/21/20/17/13); deps express ^4.19.2, zod ^3.23.8, @modelcontextprotocol/sdk ^1.29.0; repo postoria-app/postoria-mcp-server public MIT 1 star main HEAD 6083fdd756b37edbce4637ec79af2c3666c4ada1 pushed 2027-01-01T15:56:01Z, root SECURITY.md forbids public issues for vulnerabilities, PVR disabled, 0 issues 0 PRs ever, contact@postoria.io). stdio: stdout 8/8 JSON-RPC lines, stderr empty, 28 tools (13 without annotations, 0 outputSchema), resource postoria://api-info, prompt postoria_create_social_post, upload_media_from_file (stdio only) reads any local path and PUTs bytes without Content-Type. HTTP: 27 tools (no upload_media_from_file), session UUID per initialize. FINDING (low): app.listen(port) binds all interfaces by default and there is no HOST option; ALLOWED_ORIGINS unset means Origin validation disabled (POST /mcp with Origin https://evil.example on a valid session -> 200) and /health bypasses the allow-list even when set; malformed JSON -> 400 text/html Express stack trace with body-parser/node_modules paths (413 HTML for >2 MB); X-Forwarded-Host reflected into 401 WWW-Authenticate and the protected-resource metadata resource field. Private report draft tmp/c498_private_report.md to contact@postoria.io not sent; no public issue.",
+   "evidence": "findings/postoria-app__postoria-mcp-server.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 122
   },
   {
    "server": "infy-mcp-playwright",
