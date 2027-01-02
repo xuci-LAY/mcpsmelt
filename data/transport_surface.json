@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 279,
+ "audited_servers": 280,
  "by_ledger_verdict": {
   "finding": 75,
   "by_design": 21,
-  "clean": 174,
+  "clean": 175,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -3622,6 +3622,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 280
+  },
+  {
+   "server": "dart-mcp-server",
+   "ecosystem": "npm",
+   "version": "0.2.2",
+   "listen": "stdio only (StdioServerTransport, dist/index.js line 428); no HTTP/SSE/WS code, no listen, no port, no --transport flag; Dockerfile ENTRYPOINT node dist/index.js; all network via dart-tools axios to env DART_HOST default https://app.dartai.com + /api/v0/public.",
+   "auth": "none inbound (stdio); outbound Authorization Bearer from env DART_TOKEN captured at module load; missing DART_TOKEN exits 1 with stderr message.",
+   "host_origin_guard": "not applicable (no listener); tool IDs validated with /^[a-zA-Z0-9]{12}$/; resources/read task/doc paths skip ID regex but SDK percent-encodes path params (..%2F..%2Fme sent as /tasks/..%252F..%252Fme).",
+   "cors": "not applicable (no listener).",
+   "note": "dart-mcp-server 0.2.2 official Dart project-management MCP server (16 tools: get_config, create_task, list_tasks, get_task, update_task, delete_task, create_doc, list_docs, get_doc, update_doc, delete_doc, add_task_comment, list_task_comments, get_dartboard, get_folder, get_view; MIT; ESM; bin dart-mcp-server -> dist/index.js; engines node >=20; deps @modelcontextprotocol/sdk ~1.30.0 resolved 1.32.3, dart-tools ~0.4.15 resolved 0.4.20, dotenv ~17.4.2; 26 versions, first 2025-03-05T00:32:36.234Z, 0.2.2 published 2026-08-24T20:49:06.391Z; 5 files, dist.unpackedSize 47,058 B (dist/index.js 15,422, dist/tools.js 21,724, README.md 7,347, LICENSE 1,061, package.json 1,504); tarball 9,443 B, sha256 07b7a9ec71750c1e8c13939c0e7d033b3b25865fd578d6103561437d97644d14, shasum 19ea8c9051fe9ec97cfcbc15545902cf1630d8c4; weekly 2026-12-25..31 = 271 (17/65/64/31/32/17/45); repo its-dart/dart-mcp-server, public, MIT, 129 stars, 25 forks, main, has_issues true, no SECURITY.md, PVR disabled, 24 issues/PRs all closed, README marks local server deprecated). Static: StdioServerTransport only line 428; Dockerfile ENTRYPOINT node dist/index.js; console.error only lines 15, 430, 433; zero console.log/info/debug/warn and zero process.stdout in dist/index.js and dist/tools.js; dotenv loadEnv quiet true line 14; DART_TOKEN read line 16, missing exits 1; Server name dart-mcp version 0.2.2; 16 tools plain JSON Schema 0 annotations/titles/outputSchema; args forwarded verbatim; ID_REGEX /^[a-zA-Z0-9]{12}$/; CONFIG_PROTOCOL dart-config without trailing colon so advertised dart-config: template always Unknown resource; resources/read task/doc paths skip regex but SDK percent-encodes; dart-tools one console.warn in cancellation path; no eval, no child_process, no fs writes. Probe on Node v22.24.0 (fresh npm install --omit=dev --ignore-scripts, 34 MB node_modules, SDK 1.32.3, dart-tools 0.4.20, dotenv 17.4.2, local mock Dart API on 127.0.0.1, DART_TOKEN=dart-test-token-123, DART_HOST=http://127.0.0.1:<port>): raw stdout 33/33 JSON 0 non-JSON (probe_mock) and 6/6 JSON (probe2), stderr 1 banner line; initialize protocol 2025-03-26 serverInfo dart-mcp 0.2.2 caps prompts/resources/tools; tools/list 16 tools 0 annotations; resources/templates/list 3; prompts/list 3; resources/list -32601; dart-config: read -32603 Unknown resource; dart-task and dart-doc reads ok; 16 tool calls ok; get_task ../../etc -32603 ID must be 12 alphanumeric characters before request; dart-task:///..%2F..%2Fme sent double-encoded /tasks/..%252F..%252Fme; dart-task://host/aaa host ignored; no_such_tool -32603; list_tasks arguments null -32603 zod; mock 404 -> -32603 API error: 404; 20 outbound requests all Bearer dart-test-token-123 application/json, list_tasks GET /tasks/list?limit=5&no_defaults=true&status=To-do; empty create_task POST /tasks body item empty; no DART_TOKEN exit 1 stderr message. Clean (probed), no finding, no issue filed. Observations: advertised dart-config: resource template unreadable; errors surface as -32603 not isError; 0/16 annotated/titled, no outputSchema; no local arg validation; axios no timeout; DART_HOST undocumented; ranges ~1.30.0 -> 1.32.3 and dart-tools ~0.4.15 -> 0.4.20; local server deprecated per README.",
+   "evidence": "findings/its-dart__dart-mcp-server.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 271
   },
   {
    "server": "@withinfocus/statbotics-mcp-server",
