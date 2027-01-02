@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 264,
+ "audited_servers": 265,
  "by_ledger_verdict": {
-  "finding": 67,
+  "finding": 68,
   "by_design": 21,
   "clean": 167,
   "needs_credentials": 8,
@@ -733,6 +733,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 606
+  },
+  {
+   "server": "@mlightcad/cad-mcp-server",
+   "ecosystem": "npm",
+   "version": "1.9.1",
+   "listen": "MCP transport: stdio only (McpServer cad-mcp-server over StdioServerTransport). Side-effect listener: on the first tool call CadMcpSession starts an internal Node http static server for the Playwright Chromium runner on 127.0.0.1:<ephemeral port> (server.listen(0, '127.0.0.1')); closed with the headless idle timeout (CAD_MCP_IDLE_CLOSE_MS, default 30000) or at process exit in headed mode. No listen in the MCP layer, no inbound MCP HTTP/SSE.",
+   "auth": "none: stdio needs no key and the loopback asset server has no token, no Host check and no Origin check (verified: GET /__mcp_input__/1 returns the opened file with Origin https://evil.example and Host evil.example).",
+   "host_origin_guard": "none on the loopback asset server (no Host or Origin validation; no CORS headers on any response; OPTIONS returns the file body). Root guard filePath.startsWith(root) is a string prefix: /..%2fdist-runnerX/secret.txt returns 200 when a sibling dir starts with dist-runner.",
+   "cors": "none: no Access-Control-Allow-* headers on the asset server; any local process or other local user can port-scan loopback and GET /__mcp_input__/1, 2, ... for the life of the session.",
+   "note": "@mlightcad/cad-mcp-server 1.9.1 is a stdio MCP server for CAD drawings: open_drawing + execute_cad_script run cad.* scripts inside cad-simple-viewer + cad-agent-core in Playwright Chromium (MIT, ESM, bin cad-mcp-server -> dist/cli.js, engines node >=20; deps @modelcontextprotocol/sdk ^1.25.0, playwright 1.66.0, zod ^3.24.0 and 11 pinned @mlightcad/* packages; 27 versions since 2026-10-25, 1.9.1 published 2026-12-28T12:45:07Z; 33 files, 20,537,595 B unpacked, tarball 5,789,377 B, sha256 4e45cf9b40cd1c5cfe94d370e52fccdd78c8b8c92736eb2129a9fdcb29b5e5b4, shasum 509fe39306642aa81092de3e5ed208d58b3109f0 = dist.shasum; weekly 2026-12-25..31 = 526 (37/29/120/227/54/27/32); repo mlightcad/mlightcad public, 1,405 stars, monorepo package packages/cad-mcp-server, MIT, has_issues true, no SECURITY.md, PVR enabled). 2 tools (open_drawing, execute_cad_script), 0/2 annotated, execute_cad_script description 18,280 chars; resources/prompts -32601; unknown tool -32602 isError. Finding (low): unauthenticated loopback asset server on 127.0.0.1:<ephemeral> started implicitly by the first tool call serves the raw bytes of any file passed to open_drawing at /__mcp_input__/1, 2, ... (no token, no Host/Origin check, no CORS), plus a startsWith(root) prefix bug; private draft only (PVR enabled, no SECURITY.md). No Playwright browser in the sandbox: every tool call fails fast in chromium.launch (isError). Observations: asset server undocumented in README; saveDxf/savePdf/saveHtml use path.resolve so absolute and ../ paths are written although README says relative to cwd; 2/2 tools unannotated.",
+   "evidence": "findings/mlightcad__cad-mcp-server.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 526
   },
   {
    "server": "@ohah/react-native-mcp-server",

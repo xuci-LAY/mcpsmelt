@@ -1,13 +1,13 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1199,
-  "servers": 1198,
+  "total_rows": 1200,
+  "servers": 1199,
   "counts": {
    "clean": 687,
-   "findings": 88,
+   "findings": 89,
    "findings_medium": 37,
-   "findings_low": 51,
+   "findings_low": 52,
    "by_design": 43,
    "untested": 380,
    "needs_credentials": 177,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104479114,
-  "weekly_downloads_median": 2765,
+  "weekly_downloads_sum_of_listed_rows": 104479640,
+  "weekly_downloads_median": 2763.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -11989,6 +11989,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*1.3.4 (Todoist MCP server: stdio wrapper over Todoist REST API v1 + Sync API; MIT; ESM; bin todoist-mcp -> dist/index.js; engines node >=18; deps @modelcontextprotocol/sdk ^1.1.1, uuid ^9.0.1, zod ^3.0.0; 14 versions since 2025-03-29, 1.3.4 published 2026-04-12T09:34:23Z; 39 files, 61,045 B unpacked, tarball 15,520 B, sha256 cfcb1155…, shasum 2cdee08f… = dist.shasum; weekly 2026-12-25..31 = 535 (89/59/108/78/50/69/82); repo stanislavlysenko0912/todoist-mcp-server public 62 stars, has_issues true, no SECURITY.md, PVR enabled, 1 open issue #9 + 9 dependabot PRs). Stdio only (McpServer todoist-mcp over StdioServerTransport, no listen/fs/child_process/eval, stdout JSON-RPC only); exits 1 without API_KEY; token only in Authorization: Bearer to fixed https://api.todoist.com/api/v1; validatePathParameter allow-list ^[a-zA-Z0-9_-]+$ + encodeURIComponent rejects every traversal attempt (../ labels, tasks, x) before sending; query via URLSearchParams (filter \"today & @x\" -> query=today+%26+%40x&limit=50); 36 tools 0/36 annotated; 1 prompt projects_list; resources -32601; unknown tool -32602 isError. Observations: debug=true hard-coded -> every URL and full POST/SYNC body logged to stderr always; orphan dist/tools/sync.js calls undefined readResources and is not imported (read_resources not exposed); 3 startup API calls for instructions; no fetch timeout."
+  },
+  {
+   "server": "@mlightcad/cad-mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 526,
+   "tools": 2,
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*1.9.1 (stdio MCP server for CAD drawings: open_drawing + execute_cad_script via cad-agent-core in Playwright Chromium; MIT; ESM; bin cad-mcp-server -> dist/cli.js; deps @modelcontextprotocol/sdk ^1.25.0, playwright 1.66.0, zod ^3.24.0 + 11 pinned @mlightcad/*; 27 versions since 2026-10-25, 1.9.1 published 2026-12-28T12:45:07Z; 33 files, 20,537,595 B unpacked, tarball 5,789,377 B, sha256 4e45cf9b…, shasum 509fe393… = dist.shasum; weekly 2026-12-25..31 = 526 (37/29/120/227/54/27/32); repo mlightcad/mlightcad public 1,405 stars, monorepo, no SECURITY.md, PVR enabled). MCP transport stdio only (McpServer + StdioServerTransport, no key); session lazy, launches Chromium; first tool call also starts http.createServer on 127.0.0.1:<ephemeral> hosting dist-runner. 2 tools (open_drawing, execute_cad_script), 0/2 annotated, execute_cad_script description 18,280 chars; resources/prompts -32601; unknown tool -32602. **Finding (low)**: the loopback asset server has no auth, no Host/Origin check, no CORS, and serves the raw bytes of any file passed to open_drawing at /__mcp_input__/1, 2, … for the life of the session (headless 30 s idle, headed until exit) — any local process/user can port-scan loopback and read the opened drawing; root guard `filePath.startsWith(root)` is a string prefix, so `/..%2fdist-runnerX/secret.txt` returns 200 when a sibling dir starts with dist-runner (harness on verbatim code). No public issue (PVR enabled, no SECURITY.md): private draft `tmp/c475_pvr_draft.md`. No Playwright browser in sandbox: all tool calls fail fast in chromium.launch (isError)."
   },
   {
    "server": "@profullstack/hqdesign",
