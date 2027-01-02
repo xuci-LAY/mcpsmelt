@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 291,
+ "audited_servers": 292,
  "by_ledger_verdict": {
-  "finding": 82,
+  "finding": 83,
   "by_design": 21,
   "clean": 179,
   "needs_credentials": 8,
@@ -943,6 +943,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 388
+  },
+  {
+   "server": "@moralisweb3/api-mcp-server",
+   "ecosystem": "npm",
+   "version": "1.8.2",
+   "listen": "stdio default (StdioServerTransport, no port). Opt-in --transport web (SSE) or streamable-http: @hono/node-server serve({fetch, port: 3000}) with no hostname -> observed *:3000 on all interfaces (no HOST option, port fixed 3000).",
+   "auth": "none inbound on either HTTP transport: no auth middleware, /health, /sse, /api/messages and /mcp all reachable unauthenticated. Outbound API calls use caller X-API-Key header if sent, else the operator env MORALIS_API_KEY.",
+   "host_origin_guard": "none: Host: evil.example accepted (200 on /health), Origin: https://evil.example accepted on GET /sse and POST /api/messages, app.use('*', cors()) reflects Access-Control-Allow-Origin * on every response incl preflight OPTIONS 204. Static catch-all prefix check fullPath.startsWith(publicPath) without separator but public/ not shipped; traversal probes 404/400.",
+   "cors": "Access-Control-Allow-Origin * on all routes (/health, /sse, /api/messages, /mcp) via hono cors() default.",
+   "note": "@moralisweb3/api-mcp-server 1.8.2 Moralis MCP server (ISC, ESM, bin moralis-api-mcp -> dist/index.js 2,740 B; 17 files, 59,134 B unpacked; tarball 16,098 B, sha1 d861547d035dfef98fcc40a272a9cbae9c0db8be = shasum, sha256 5e7bc1cd7f03038e8a5366afa181cb0b02f428b46b81e13644a1aa1452168c1f; 20 versions since 2025-05-12T10:06:12Z, 1.8.2 published 2025-07-23T09:46:49Z; weekly 2026-12-25..31 = 376; deps swagger-parser, @hono/node-server, @modelcontextprotocol/sdk, axios, dotenv, fetch-to-node, hono, json-schema, json-schema-to-zod, openapi-types, uuid, zod; repo MoralisWeb3/moralis-mcp-server listed by org API (public 16 stars pushed 2025-10-30T07:24:17Z has_issues true) but /repos, raw and github.com return 404 on 2027-01-02, no issue channel, draft tmp/c502/m/issue_body.md unsent). stdio default with real specs: initialize 2025-03-26 -> protocol 2025-03-26 tools+prompts, serverInfo Moralis MCP 1.0.0; 102 tools (85 evm_ + 17 solana_ from the remote swagger specs fetched at startup); unknown tool plain text without isError; args validated by Zod schema built with json-schema-to-zod then eval(). FINDING (medium): opt-in web (SSE) and streamable-http transports bind *:3000 with no auth and cors() wildcard; unauthenticated cross-origin (Origin https://evil.example) GET /sse -> endpoint -> POST /api/messages?sessionId=... -> tools/call evm_getwallet made the server call the mock API with X-API-Key equal to the env MORALIS_API_KEY (caller X-API-Key header overrides, missing falls back to env key); streamable-http first POST /mcp initialize returns 200 SSE then process crashes with uncaught ERR_INVALID_STATE ReadableStream is locked at fetch-to-node FetchIncomingMessage._read (c.req.json consumed the body before toReqRes(c.req.raw); Node 22.24.0 and 24.24.0); SSE second concurrent client gets 200 stream with zero events and hangs (Already connected to a transport) until first disconnects; malformed JSON 400 plain text; missing session 400 JSON; unknown session 404.",
+   "evidence": "findings/moralisweb3__api-mcp-server.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "medium",
+   "weekly_downloads": 376
   },
   {
    "server": "bookstack-mcp-server",

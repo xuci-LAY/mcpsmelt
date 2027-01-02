@@ -1,0 +1,29 @@
+# @moralisweb3/api-mcp-server 1.8.2 — OpenAPI 转工具的 Moralis MCP 服务（stdio 102 工具）；可选 `web`（SSE）与 `streamable-http` 传输监听 `*:3000`、零鉴权、`cors()` 通配，未认证跨域调用者可消耗运营者的 `MORALIS_API_KEY`，且 `streamable-http` 在第一个请求即令进程崩溃 — finding（medium）
+
+2027-01-02 实测（npm `@moralisweb3/api-mcp-server@1.8.2`，tarball 16,098 B，sha1 `d861547d…` = shasum，sha256 `5e7bc1cd…`，17 个文件，解包 59,134 B，ISC，ESM，20 个版本，首发 2025-05-12T10:06:12Z，1.8.2 发布于 2025-07-23T09:46:49Z，周下载 2026-12-25..31 = 376）。上游 `MoralisWeb3/moralis-mcp-server` 在组织 API 列表中（公开、16 star、pushed 2025-10-30T07:24:17Z、`has_issues true`），但 2027-01-02 当日 `api.github.com/repos/...`、`raw.githubusercontent.com` 与 `github.com/...` 全部返回 404，没有可达的公开 issue 渠道；报告草稿留在 `tmp/c502/m/issue_body.md`，未提交。
+
+## 包
+
+- npm `@moralisweb3/api-mcp-server` 1.8.2，ISC，`type: module`，无 `engines`，bin `moralis-api-mcp → dist/index.js`（2,740 B）；其余 dist：`server.js` 4,531 B、`web-server.js` 9,684 B、`streamable-http.js` 6,032 B、`config.js` 1,006 B、`parser/extract-tools.js` 8,747 B、`utils/execute-api-tool.js` 10,389 B（15 个 JS 文件，51,202 B）。
+- 依赖：`@apidevtools/swagger-parser ^10.1.1`、`@hono/node-server ^1.14.1`、`@modelcontextprotocol/sdk ^1.11.1`、`axios ^1.9.0`、`dotenv ^16.5.0`、`fetch-to-node ^2.1.0`、`hono ^4.7.9`、`json-schema ^0.4.0`、`json-schema-to-zod ^2.6.1`、`openapi-types ^12.1.3`、`uuid ^11.1.0`、`zod ^3.24.4`。`npm install --ignore-scripts ../tz.tgz` 解析到 SDK 1.32.3、hono 4.13.28、@hono/node-server 1.19.20、axios 1.23.0（127 个包，35 MB）。直接装解包目录会因 npm 跑 `prepare`（`tsc`）且包内无 tsconfig 而失败，需从 tarball 安装。
+- README（184 行）自称 “local or cloud-deployable engine”，文档化了 `--transport stdio|web|streamable-http`，对鉴权、监听地址、CORS 无任何说明。`MCP_TRANSPORT` 环境变量或 `--transport` 选传输，默认 `stdio`。
+- 启动时必抓取两份远端 OpenAPI 规范（`API_SPEC_URL` 默认 `https://deep-index.moralis.io/api-docs-2.2/v2.2/swagger.json` 85 个操作；`SOLANA_SPEC_URL` 默认 `https://solana-gateway.moralis.io/api-json` 17 个操作），解引用后每个操作生成一个工具；`getSpec` 失败直接 `process.exit(1)`。
+
+## 传输面实测（unset 代理，mock 规范 + mock API 在 127.0.0.1:5311 记录每个请求）
+
+- **stdio（默认，真实 Moralis 规范，Node v22.24.0）**：`initialize`（2025-03-26）→ 协议 2025-03-26、`capabilities: {tools:{}, prompts:{}}`、`serverInfo Moralis MCP 1.0.0`；`tools/list` → **102 个工具**（85 个 `evm_*`、17 个 `solana_*`）；未知工具返回纯文本结果 “Error: Unknown tool requested: nope_tool” 且无 `isError`；stderr 输出 “Moralis MCP Server (v1.0.0) running on stdio”。参数 schema 由 `json-schema-to-zod` 生成后经 `eval()` 执行（`dist/utils/execute-api-tool.js:245`）；单段路径参数经 `encodeURIComponent` 转义（address `../x?y=1` 到达 mock 为 `/evm-base/wallets/..%2Fx%3Fy%3D1`）。
+- **`--transport streamable-http`（Node v22.24.0 与 v24.24.0，两次结果相同）**：`@hono/node-server` 的 `serve({fetch, port: 3000})` 未传 hostname → `ss` 显示 `*:3000`（全网卡）。`GET /health` → 200 `{"status":"OK",...}` 且带 `access-control-allow-origin: *`（无论是否带 `Origin: https://evil.example`，带 `Host: evil.example` 也 200）；`OPTIONS /mcp` 预检 → 204 `ACAO: *`；`GET /mcp` → 405。**第一个 `POST /mcp`（`initialize`）先回 200 `text/event-stream` 合法结果，随后整个进程崩溃**：未捕获 `TypeError [ERR_INVALID_STATE]: Invalid state: ReadableStream is locked`，栈在 `fetch-to-node/dist/fetch-to-node/http-incoming.js:169 FetchIncomingMessage._read`；之后所有请求连接被重置或拒绝。根因：`dist/streamable-http.js:39` 的 `await c.req.json()` 已消费请求体，第 41 行 `toReqRes(c.req.raw)` 再去读已锁定的 Request 流。该传输完全不可用，且任意一个请求即可远程杀死进程。
+- **`--transport web`（SSE，Node v22.24.0）**：`serve({fetch, port: 3000})` 无 hostname → `*:3000`；`app.use('*', cors())` → 每个响应带 `ACAO: *`；`/health` 带 `Origin: https://evil.example` 仍 200。`GET /sse` 带 `Origin: https://evil.example` → 200 `text/event-stream`、`ACAO: *`，首事件 `endpoint: /api/messages?sessionId=<uuid>`。**完全不带任何凭据**，`POST /api/messages?sessionId=…` 返回 202 Accepted，SSE 流随后送达 `initialize`、`tools/list`（4 操作 mock 规范 × evm_/solana_ = 8 个工具）与 `tools/call` 结果。`evm_getwallet` 让服务用 `X-API-Key: sk_live_FAKE_502_test_key`（运营者的 `MORALIS_API_KEY` 环境变量）去调 mock API；调用方自带 `X-API-Key: caller_supplied_key_999` 会替换环境 key（属设计），不带则回退环境 key；`security: []` 的 `evm_openecho` 不发 key；`evm_createwallet` 的 POST body 到达 mock；未知工具纯文本错误无 `isError`；坏 JSON → 400 纯文本 “Error processing message”；缺 `sessionId` → 400 JSON，未知 session → 404 JSON。并发第二个 `GET /sse` → 200 `text/event-stream` 但零事件（日志 “Error: Already connected to a transport”），一直挂起到第一个客户端断开；之后新客户端可用。
+- **静态兜底**（两个服务器都有 `get('/*')`）：`fullPath.startsWith(publicPath)`（`web-server.js:201`、`streamable-http.js:107`）无尾部分隔符，且包内不附带 `public` 目录；探针 `/../dist/config.js`、`/..%2fdist/config.js`、`/%2e%2e/dist/config.js`、`/../package.json`、`/sse/../dist/config.js`、`/health/../dist/config.js`、`/..%252fdist/config.js` 均 404/400，未泄露文件。
+
+## 判定（finding，medium）
+
+两个可选的 HTTP 传输都绑定全部网卡、无任何鉴权、`cors()` 通配 `Access-Control-Allow-Origin: *`，SSE 服务对任何未认证调用者都用运营者的 `MORALIS_API_KEY` 执行工具——任意外部网页（跨域 fetch/SSE 到 `http://127.0.0.1:3000`）、局域网主机或 DNS 重绑定攻击者（`Host: evil.example` 被接受，无 Host/Origin 校验）都能调用。复现：带 `Origin: https://evil.example` 的 `GET /sse` → 取 `endpoint` 事件 → `POST /api/messages?sessionId=…` 调 `tools/call evm_getwallet` → mock API 收到等于服务端环境变量的 `X-API-Key`（见 `probe_sse.json`、`mock.log`）。此外 `--transport streamable-http` 在首个 `POST /mcp` 即崩溃（Node 22.24.0 与 24.24.0 的 stderr 均已留存），SSE 传输同时只服务一个客户端、第二个静默挂起。
+
+## 修复建议（若日后有渠道）
+
+给 `serve()` 显式传 `hostname`（默认 `127.0.0.1`，可用 `HOST` 覆盖）；`cors()` 改为白名单或去掉；`/sse`、`/api/messages`、`/mcp` 要求 Bearer（未配置即拒绝，fail closed）并校验 `Host`/`Origin`；`handlePostRequest` 只读一次请求体——传已解析的 body，不要把已消费的 `c.req.raw` 交给 `toReqRes`（例如用解析后的 body 重建 Request，或用 `@hono/node-server` 桥接）；每条 SSE 连接各建一个 `Server` 实例，不要对共享实例重复 `connect()`。
+
+## 证据
+
+`tmp/c502/m/probe_stdio.json`（真实规范 102 工具）、`probe_sse.py` + `probe_sse.json`（SSE 流程、未认证 tools/call、环境 key 被发出）、`probe_sse_reconnect.json`（第二个并发客户端挂起）、`probe_http.py` + `probe_http.json`、`crash_streamable_node22.err`、`crash_streamable_node24.err`、`mock.log`、`mock.py`、`probe_static.json`、`tmp/c502/dl.json`、`tmp/c502/meta/m_moralisweb3__api-mcp-server.json`、`tmp/c502/m/issue_body.md`。
