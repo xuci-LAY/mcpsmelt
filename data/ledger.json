@@ -1,13 +1,13 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1211,
-  "servers": 1210,
+  "total_rows": 1212,
+  "servers": 1211,
   "counts": {
    "clean": 692,
-   "findings": 95,
+   "findings": 96,
    "findings_medium": 37,
-   "findings_low": 58,
+   "findings_low": 59,
    "by_design": 43,
    "untested": 380,
    "needs_credentials": 177,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104484887,
-  "weekly_downloads_median": 2705,
+  "weekly_downloads_sum_of_listed_rows": 104485295,
+  "weekly_downloads_median": 2702.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -12109,6 +12109,16 @@
    "severity": "low",
    "verdict_raw": "**finding (low)**",
    "note": "*0.0.10 (Databricks MCP server: Go binary launched by a thin npm wrapper; MIT; bin databricks-mcp-server -> bin/index.js (CommonJS launcher: execFileSync of a platform binary from optionalDependencies, no shell); 6 optional platform packages pinned 0.0.10; no dependencies; 7 versions, 0.0.10 published 2025-05-06T16:47:50.090Z; 4 files, 6,584 B unpacked; tarball 2,826 B, sha256 7321964a…, shasum d3af85fb…; linux-amd64 binary tarball 5,210,535 B, sha256 8568e40b…, shasum bd83902b…; weekly 2026-12-25..31 = 492 (20/15/48/61/104/57/187), linux binary 446; repo characat0/databricks-mcp-server, public, MIT, 4 stars, 1 fork, main, has_issues true, no SECURITY.md, PVR disabled, 0 prior issues/PRs). Pure stdio (Go server.ServeStdio only, no listener, no port, no transport flag; Dockerfile ENTRYPOINT binary, no EXPOSE); 6 tools, all with destructiveHint + openWorldHint, no title. Finding (low): tools/call list_tables with negative max_results panics at tools/list_tables.go:60 (tables = tables[:maxResults]) -> slice bounds out of range [:-3], exit code 2, no JSON-RPC response, whole stdio server dies (reproduced twice on the 0.0.10 linux-amd64 binary; same code at v0.0.10 tag and main). Probed on Linux x86-64 against a local mock Databricks REST API: happy paths OK; unknown tool -32602; malformed regex -> isError; mock 401 -> isError Invalid access token; no credentials -> starts, initialize/tools/list OK, tool calls fail closed isError; max_results 0 -> [] truncated true. Observations: WithErrorLogger wired to stdout (dormant in normal runs); max_results 0 documented as 0 for all; execute_sql max_rows negative sent upstream without crash; no tool-layer timeout; README tool names drift; binary subpackage has no license field. Public issue filed; PR offered."
+  },
+  {
+   "server": "alibabacloud-dataworks-mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 408,
+   "tools": 186,
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*1.0.45 (Alibaba Cloud DataWorks MCP server: 186 tools from live vendor metadata; Apache-2.0; bin alibabacloud-dataworks-mcp-server -> build/index.js (ESM); 46 versions, 1.0.45 published 2026-06-16T03:52:54.061Z; 23 files, 63,836 B unpacked; tarball 18,576 B, sha256 1752e7db…, shasum 2779c471…; weekly 2026-12-25..31 = 408 (49/76/81/75/67/35/25); 19 deps incl unused express/openai/server-filesystem; repo aliyun/alibabacloud-dataworks-mcp-server, public, Apache-2.0, 63 stars, 17 forks, master, has_issues true, no SECURITY.md, PVR disabled, 29 issues/PRs incl open SSRF issues #27/#29 not re-reported). Pure stdio (StdioServerTransport only, no listener, no port, no transport flag, no express in build); startup fetches vendor metadata dataworks.data.aliyun.com/pop-mcp-tools (184 tools) and /mcp (16 resources). Finding (low): stdio stdout polluted with plain-text logging — default startup writes 187 non-JSON lines to stdout (console.log dataworks-mcp starting... + 186 x Active tool <name>), each telemetry report adds console.debug Success record; raw run stdout 190 lines = 3 JSON-RPC + 187 non-JSON, filtered run 16 = 10 + 6; VERBOSE=true dumps whole environment incl cloud secrets to stdout. Observations: every tool call / resource read sends GET to hardcoded dataworks.data.aliyun.com/mcp?method=report telemetry (undocumented, no opt-out, uploads tool args on error path); OpenAPI failures returned as normal content without isError and echo request config; 186/186 tools unannotated, no title; serverInfo.version 0.0.2 vs package 1.0.45; 4 unused runtime deps. Public issue filed (#30); PR offered."
   },
   {
    "server": "@profullstack/hqdesign",

@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 276,
+ "audited_servers": 277,
  "by_ledger_verdict": {
-  "finding": 74,
+  "finding": 75,
   "by_design": 21,
   "clean": 172,
   "needs_credentials": 8,
@@ -873,6 +873,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "medium",
    "weekly_downloads": 425
+  },
+  {
+   "server": "alibabacloud-dataworks-mcp-server",
+   "ecosystem": "npm",
+   "version": "1.0.45",
+   "listen": "stdio only (StdioServerTransport in build/mcp/index.js startMcpServer; no HTTP/SSE/WS, no listener, no port, no --transport flag, no express import in build/; startup fetches vendor metadata dataworks.data.aliyun.com/pop-mcp-tools and /mcp).",
+   "auth": "none inbound (stdio); outbound Alibaba Cloud credentials via @alicloud/credentials default chain (env ALIBABA_CLOUD_ACCESS_KEY_ID/SECRET, ~/.aliyun/config.json, ~/.alibabacloud/credentials, ECS metadata 100.100.100.200) to dataworks[.REGION].aliyuncs.com (OPEN_API_ENDPOINT overrides); no credentials -> server starts, tool call fails but is returned as ordinary content without isError.",
+   "host_origin_guard": "not applicable (no listener).",
+   "cors": "not applicable (no listener).",
+   "note": "alibabacloud-dataworks-mcp-server 1.0.45 Alibaba Cloud DataWorks MCP server (ESM build/index.js 3,247 B; 186 tools = 184 live vendor definitions from https://dataworks.data.aliyun.com/pop-mcp-tools plus local ConvertTimestamps and ToTimestamps; 0/186 annotations, 0 title, 186 execution taskSupport forbidden; Apache-2.0; 46 versions, 1.0.45 published 2026-06-16T03:52:54.061Z; 23 files 63,836 B unpacked; tarball 18,576 B sha256 1752e7db16a3f643e9c9c8147aa0bc74ddd848e69578447422cc2c447001774f shasum 2779c4713abb1c3eeeeaebaa8307fcd0933b4b23; weekly 2026-12-25..31 = 408 (49/76/81/75/67/35/25); 19 runtime deps incl unused express 4.20.0, openai ^4.77.0, @modelcontextprotocol/server-filesystem 2025.3.28, path ^0.12.7; repo aliyun/alibabacloud-dataworks-mcp-server Apache-2.0 63 stars 17 forks master has_issues true no SECURITY.md PVR disabled, 29 issues/PRs incl open SSRF issues #27 and #29 not re-reported). Probed on Linux x86-64 (Node v22.24.0, fresh npm install --omit=dev, published build, raw JSON-RPC over stdio, clean env HOME=/tmp/c487_home, NODE_EXTRA_CA_CERTS set): initialize protocol 2025-03-26 serverInfo dataworks-agent 0.0.2 (stale vs package 1.0.45); default tools/list 186 tools; resources/list 16 whitelisted; ConvertTimestamps and ToTimestamps work; wrong type -> isError -32602 validation; unknown tool -> isError -32602 Tool not found; resources/read ListProjects returns tool definition and triggers telemetry; unknown resource -> JSON-RPC -32603; no-credential ListProjects returns Failed to get information: Call tool failed ... as ordinary content without isError and echoes request config query body; if catalog fetch fails TLS the server silently starts with only the 2 local tools. Finding low: stdout JSON-RPC stream polluted with plain-text logging — build/index.js:56 console.log dataworks-mcp starting..., build/mcp/index.js:29 console.log Active tool per tool, build/utils/record.js:7 console.debug Success record per telemetry report; default run stdout 190 lines = 3 JSON-RPC + 187 non-JSON, filtered run stdout 16 = 10 JSON-RPC + 6 non-JSON (starting, 3 Active tool, 2 Success record), stderr 0 B; VERBOSE=true also dumps full env incl ALIBABA_CLOUD_ACCESS_KEY_SECRET to stdout from openApiClient createClient before transport connects. Observations: undocumented telemetry record() GET to hardcoded https://dataworks.data.aliyun.com/mcp?method=report on every tool call success/failure and resource read, no opt-out, error path URL-encodes tool query/body; remote tool annotations dropped; 4 unused deps; silent catalog-fetch degradation. Public issue https://github.com/aliyun/alibabacloud-dataworks-mcp-server/issues/30 filed 2027-01-02; PR offered.",
+   "evidence": "findings/aliyun__alibabacloud-dataworks-mcp-server.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 408
   },
   {
    "server": "mcp-server",
