@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 266,
+ "audited_servers": 267,
  "by_ledger_verdict": {
-  "finding": 69,
+  "finding": 70,
   "by_design": 21,
   "clean": 167,
   "needs_credentials": 8,
@@ -859,6 +859,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 388
+  },
+  {
+   "server": "bookstack-mcp-server",
+   "ecosystem": "npm",
+   "version": "2.1.1",
+   "listen": "HTTP Streamable (default transport; MCP_TRANSPORT=stdio only when exactly 'stdio') on app.listen(SERVER_PORT default 3000) with no host arg -> all interfaces, reproduced LISTEN *:9411 under Bun 1.3.3; routes GET / (info), GET /health (unauth readiness), POST /message (stateless StreamableHTTPServerTransport); stdio runs on stdout/stderr only.",
+   "auth": "mandatory inbound bearer: Authorization: Bearer MCP_AUTH_TOKEN on POST /message, SHA-256 of both sides then timingSafeEqual, 401 + WWW-Authenticate Bearer realm=bookstack-mcp; HTTP refuses to start without MCP_AUTH_TOKEN (exit 1); auth runs before express.json (70 MiB limit); per-request x-bookstack-url / x-bookstack-token headers override outbound BookStack target and token independently and each falls back to env.",
+   "host_origin_guard": "none: Host and Origin headers are never read; no CORS headers on any response and OPTIONS /message -> 404; not exploitable in probes because auth is a required bearer header (not a cookie) and no Access-Control-Allow-Origin is ever sent.",
+   "cors": "none (no Access-Control-Allow-Origin anywhere, no preflight handling); unknown routes return JSON 404.",
+   "note": "bookstack-mcp-server 2.1.1 is a BookStack MCP server (59 tools, 11 resources; MIT; TypeScript source run by Bun >= 1.1.0, Node unsupported; bin -> src/server.ts; deps zod 4.4.3, axios 1.18.1, dotenv 17.4.2, express 5.2.1, winston 3.19.0, @modelcontextprotocol/sdk 1.29.0; 4 versions, 2.1.1 published 2026-10-25T18:44:52Z; 35 files, 590,167 B unpacked; tarball 162,642 B, sha256 1a78349e1560ef7d15af9bba9cb7640ec3d3ce1925ff07aa52690710ac23fce0, shasum ffedd750e9aefa0c8b2fd70cdfc63586fc005768; weekly 2026-12-25..31 = 348; repo pnocera/bookstack-mcp-server public, MIT, 111 stars, 32 forks, no SECURITY.md, PVR disabled). Hardened HTTP surface: fail-closed startup without MCP_AUTH_TOKEN (rc 1, stdout 0 B), 401 before body parse, GET / 200 info only, GET /health unauth with TTL cache bounded waiters and fixed error text, strict zod schemas (-32602 with details for bad id, missing id, extra key, enum), file_path upload refused over HTTP unless BOOKSTACK_UPLOAD_ROOT (realpath containment), stdio stdout exactly two JSON-RPC lines and logs on stderr. Finding (low): URL-only override exfiltration/SSRF: tools/call bookstack_books_list with header x-bookstack-url http://127.0.0.1:9412/attacker-api and no x-bookstack-token -> mock logged GET /attacker-api/books?count=1&offset=0&sort=name with Authorization: Token tokid:toksecret (operator env BOOKSTACK_API_TOKEN sent to caller-named host over plain http); token-only override spends alternate token on configured URL; invalid overrides (userinfo, query) -> generic 500. Suggested fix: refuse URL-only override (400) or fall back to env token only for the configured origin. Public issue pnocera/bookstack-mcp-server#30. Observations: 59/59 tools unannotated; unknown tool -> -32603; /health unauthenticated upstream GET /system when cache stale; error stack traces in stderr logs; app.listen binds *:PORT with no SERVER_HOST while docker-compose pins 127.0.0.1:3000 by hand.",
+   "evidence": "findings/pnocera__bookstack-mcp-server.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 348
   },
   {
    "server": "infy-mcp-playwright",

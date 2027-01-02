@@ -1,13 +1,13 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1201,
-  "servers": 1200,
+  "total_rows": 1202,
+  "servers": 1201,
   "counts": {
    "clean": 687,
-   "findings": 90,
+   "findings": 91,
    "findings_medium": 37,
-   "findings_low": 53,
+   "findings_low": 54,
    "by_design": 43,
    "untested": 380,
    "needs_credentials": 177,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104480066,
-  "weekly_downloads_median": 2762,
+  "weekly_downloads_sum_of_listed_rows": 104480414,
+  "weekly_downloads_median": 2760.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -12009,6 +12009,16 @@
    "severity": "low",
    "verdict_raw": "**finding (low)**",
    "note": "*1.0.0 (stdio MCP server running shell commands in Docker containers via docker exec; MIT; ESM; bin mcp-server-docker -> dist/index.js; deps @modelcontextprotocol/sdk ^0.6.0, dotenv ^16.4.5, express ^4.18.2, uuid ^9.0.1 (express/uuid unused); 1 version 2025-06-15T22:10:48Z; 7 files, 16,299 B unpacked, tarball 5,501 B, sha256 36f7db0c…, shasum 41f36512… = dist.shasum; weekly 2026-12-25..31 = 426 (41/42/56/106/66/59/56); repo adamdude828/mcp-server-docker public 0 stars, master, has_issues true, no SECURITY.md, PVR disabled, 2 open issues #4 build / #5 spam). Stdio only (Server + StdioServerTransport; dotenv.config() at import; 1 tool run_command {command, service}, 0/1 annotated; unknown tool and missing command -> -32603; spawn docker exec containerName sh -c command, container name only from ALLOWED_CONTAINERS allow-list default laravel_app:laravel_app_dev; no host shell; no docker in sandbox -> spawn docker ENOENT). **Finding (low)**: the package's own deployment recipe (README As a Docker Service + repo Dockerfile ENTRYPOINT npx -y supergateway --stdio … --port 3000, USER root, docker.sock mounted, ports 3001:3000, shipped mcp-config.json url http://localhost:3000 sse) puts an unauthenticated all-interfaces gateway in front: supergateway 4.5.0 reproduced LISTEN *:8412, stderr No API key is set … every network interface, unauthenticated GET /sse 200 -> anyone reaching the port gets run_command in allow-listed containers. Public issue filed. Observations: allow-list object lookup accepts inherited keys (toString); timeout kills only docker CLI; README claims secure by design while default allows laravel_app_dev; no docker-compose.yml in repo."
+  },
+  {
+   "server": "bookstack-mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 348,
+   "tools": 59,
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*2.1.1 (BookStack MCP server: books, pages, chapters, shelves, search, users, roles, permissions, recycle bin, attachments, images, audit log, system info; MIT; TypeScript source run by Bun >= 1.1.0, Node unsupported; bin bookstack-mcp-server -> src/server.ts; deps zod 4.4.3, axios 1.18.1, dotenv 17.4.2, express 5.2.1, winston 3.19.0, @modelcontextprotocol/sdk 1.29.0; 4 versions, 2.1.1 published 2026-10-25T18:44:52Z; 35 files, 590,167 B unpacked; tarball 162,642 B, sha256 1a78349e…, shasum ffedd750…; weekly 2026-12-25..31 = 348 (31/28/35/58/69/92/35); repo pnocera/bookstack-mcp-server public, MIT, 111 stars, 32 forks, main, no SECURITY.md, PVR disabled, 27 issues/PRs incl. 6 open). HTTP (Streamable, default transport; stdio only when MCP_TRANSPORT=stdio) is well hardened: POST /message requires Authorization: Bearer MCP_AUTH_TOKEN (SHA-256 + timingSafeEqual, 401 + WWW-Authenticate before express.json), refuses to start without it (exit 1), GET / and unauthenticated GET /health (TTL-cached upstream GET /system), no CORS headers at all, Host/Origin never read, stateless SDK transport, 70 MiB body limit after auth, strict zod schemas (bad id/extra key/enum -> -32602), file_path upload refused over HTTP unless BOOKSTACK_UPLOAD_ROOT (realpath containment), 59 tools + 11 resources. Finding (low): per-request headers x-bookstack-url / x-bookstack-token each fall back independently to env (src/server.ts 905-914), so a request with only x-bookstack-url sends the operator's BOOKSTACK_API_TOKEN (Authorization: Token …) to the caller-named http(s) host — reproduced: mock logged GET /attacker-api/books?count=1&offset=0&sort=name with Authorization: Token tokid:toksecret; token-only override spends the alternate token on the configured URL; invalid overrides (userinfo, query) -> generic 500. Also app.listen(port) binds *:PORT with no SERVER_HOST (compose pins 127.0.0.1 by hand). Public issue filed; fix: refuse URL-only override or only fall back to the env token for the configured origin. Observations: 59/59 tools unannotated; unknown tool -> -32603; /health unauthenticated upstream call when cache stale; error stack traces in stderr logs."
   },
   {
    "server": "@profullstack/hqdesign",
