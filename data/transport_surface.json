@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 275,
+ "audited_servers": 276,
  "by_ledger_verdict": {
-  "finding": 73,
+  "finding": 74,
   "by_design": 21,
   "clean": 172,
   "needs_credentials": 8,
@@ -789,6 +789,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 505
+  },
+  {
+   "server": "databricks-mcp-server",
+   "ecosystem": "npm",
+   "version": "0.0.10",
+   "listen": "stdio only (Go server.ServeStdio in main.go; no HTTP/SSE/WS, no listener, no port, no --transport flag; smithery.yaml type stdio; Dockerfile ENTRYPOINT binary, no EXPOSE).",
+   "auth": "none inbound (stdio); outbound Databricks unified auth via databricks-sdk-go from env (probed with DATABRICKS_HOST + DATABRICKS_TOKEN, Bearer only to configured host); no credentials -> starts, tool calls fail closed as isError.",
+   "host_origin_guard": "not applicable (no listener).",
+   "cors": "not applicable (no listener).",
+   "note": "databricks-mcp-server 0.0.10 Databricks MCP server (Go binary launched by a thin CommonJS npm wrapper via execFileSync of a platform binary from optionalDependencies pinned 0.0.10, no shell; 6 tools: list_catalogs, list_schemas, list_tables, get_table, execute_sql, list_warehouses, all annotations destructiveHint true + openWorldHint true, no title; MIT; 7 versions, 0.0.10 published 2025-05-06T16:47:50.090Z; 4 files 6,584 B unpacked; tarball 2,826 B sha256 7321964ab4d81de57f4dc85dbff6cb13998e7ae042cfb14049faf8bbae4e6656 shasum d3af85fbd02056219abd1ad4a2501cc87b46bd4e; linux-amd64 binary tarball 5,210,535 B sha256 8568e40bb19754499611584a27c9804664023320b28302026061e08a164f4706 shasum bd83902b471eaa984b179b116d35d14876a214b7; weekly 2026-12-25..31 = 492 (20/15/48/61/104/57/187), linux binary package 446; repo characat0/databricks-mcp-server MIT 4 stars 1 fork main has_issues true no SECURITY.md PVR disabled, tag v0.0.10 pins mcp-go v0.22.0 and databricks-sdk-go v0.63.0, main pins mcp-go v0.37.0 and sdk v0.79.0). Probed on Linux x86-64 with raw JSON-RPC over stdio against a local mock Databricks REST API: initialize serverInfo Databricks MCP Server 0.0.10, protocol 2024-11-05, tools/list 6 tools; happy paths OK; outbound GET unity-catalog catalogs/schemas/tables, GET sql warehouses, POST sql statements with Bearer dapi-fake-0123; unknown tool -32602; malformed regex -> isError; mock 401 -> isError Invalid access token with stdout 3/3 JSON; invalid JSON line -> -32700; no credentials -> tool calls isError default auth cannot configure credentials; closed port -> no response in about 9 s (SDK retry). Finding low: tools/call list_tables with max_results -3 panics at tools/list_tables.go:60 slice bounds out of range [:-3], exit code 2, no JSON-RPC response, whole stdio server dies; reproduced twice; same code at v0.0.10 and main. Observations: WithErrorLogger wired to log.New(os.Stdout,...) so transport error logger targets stdout but dormant in normal runs; max_results 0 returns empty list truncated true though comment says 0 for all; max_results 1.5 -> 1, string 5 -> default 10, 999999999 -> 1000000000 upstream; execute_sql max_rows -5 sent upstream as row_limit -5 without crash; README tool parameter names drift; binary subpackage has no license field. Public issue https://github.com/characat0/databricks-mcp-server/issues/3 filed 2027-01-02; PR offered.",
+   "evidence": "findings/characat0__databricks-mcp-server.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 492
   },
   {
    "server": "@automatalabs/mcp-server-playwright",

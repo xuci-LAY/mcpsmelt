@@ -1,13 +1,13 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1210,
-  "servers": 1209,
+  "total_rows": 1211,
+  "servers": 1210,
   "counts": {
    "clean": 692,
-   "findings": 94,
+   "findings": 95,
    "findings_medium": 37,
-   "findings_low": 57,
+   "findings_low": 58,
    "by_design": 43,
    "untested": 380,
    "needs_credentials": 177,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104484395,
-  "weekly_downloads_median": 2713.5,
+  "weekly_downloads_sum_of_listed_rows": 104484887,
+  "weekly_downloads_median": 2705,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -12099,6 +12099,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*1.1.1 (Doubao Vision MCP Server: 4 tools over Volcengine Ark API — doubao_vision_understand, doubao_seedream_generate, doubao_seedance_generate, doubao_seedance_query; MIT declared in package.json, repo has no license file; ESM; bin doubao-vision-mcp-server -> src/index.js; engines node >=18; sole dep @modelcontextprotocol/sdk ^1.9.0; 4 versions, 1.1.1 published 2026-08-08T06:43:57.202Z; 5 files, dist.unpackedSize 20,565 B (src/index.js 13,101 B, README 6,242 B / 219 lines, package.json 702 B, version.json 141 B, .github/workflows/publish.yml); tarball 7,020 B, sha256 40f4c9d2…, shasum ff3ee8f8…; weekly 2026-12-25..31 = 653 (93/84/96/89/84/108/99); repo kira4094/doubao-vision-mcp-server, public, 0 stars, 0 forks, main, has_issues true, no SECURITY.md, PVR disabled, 0 issues ever). Pure stdio (StdioServerTransport only; no HTTP/SSE/WS, no listener, no port, no transport flag; imports limited to SDK, fs.readFileSync/existsSync, path.isAbsolute; zero console.log/info/warn, zero process.stdout, two console.error to stderr; sole outbound helper fetch to DOUBAO_BASE_URL or hard-coded https://ark.cn-beijing.volces.com/api/v3 with Authorization Bearer; no disk writes). ARK_API_KEY required at module top; missing/empty -> stderr line and exit 1 with stdout 0 B. Probed Node v22.24.0 (real SDK tree 1.32.3 reused from c481, stub fetch via --import): raw stdout 15/15 lines JSON, 0 non-JSON, stderr 1 ready line; 4 tools, 0 annotations, 0 titles, hand-written JSON Schema, serverInfo hard-coded 1.0.0 vs package 1.1.1 (observation); all four tools succeed on stub routes; local image path sent as data:image/png;base64; missing file/missing prompt/missing task_id/unknown tool all isError true; task_id abc/../x?y=1#z escaped to abc%2F..%2Fx%3Fy%3D1%23z by encodeURIComponent; HTTP 401 -> isError true with Ark error body, stdout still 15/15 JSON; SDK client 0 transport errors, no-key rc 1 stdout 0 B, blank key rc 0 stdout 0 B; DOUBAO_BASE_URL override receives Bearer key (observation). No finding, no issue filed."
+  },
+  {
+   "server": "databricks-mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 492,
+   "tools": 6,
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*0.0.10 (Databricks MCP server: Go binary launched by a thin npm wrapper; MIT; bin databricks-mcp-server -> bin/index.js (CommonJS launcher: execFileSync of a platform binary from optionalDependencies, no shell); 6 optional platform packages pinned 0.0.10; no dependencies; 7 versions, 0.0.10 published 2025-05-06T16:47:50.090Z; 4 files, 6,584 B unpacked; tarball 2,826 B, sha256 7321964a…, shasum d3af85fb…; linux-amd64 binary tarball 5,210,535 B, sha256 8568e40b…, shasum bd83902b…; weekly 2026-12-25..31 = 492 (20/15/48/61/104/57/187), linux binary 446; repo characat0/databricks-mcp-server, public, MIT, 4 stars, 1 fork, main, has_issues true, no SECURITY.md, PVR disabled, 0 prior issues/PRs). Pure stdio (Go server.ServeStdio only, no listener, no port, no transport flag; Dockerfile ENTRYPOINT binary, no EXPOSE); 6 tools, all with destructiveHint + openWorldHint, no title. Finding (low): tools/call list_tables with negative max_results panics at tools/list_tables.go:60 (tables = tables[:maxResults]) -> slice bounds out of range [:-3], exit code 2, no JSON-RPC response, whole stdio server dies (reproduced twice on the 0.0.10 linux-amd64 binary; same code at v0.0.10 tag and main). Probed on Linux x86-64 against a local mock Databricks REST API: happy paths OK; unknown tool -32602; malformed regex -> isError; mock 401 -> isError Invalid access token; no credentials -> starts, initialize/tools/list OK, tool calls fail closed isError; max_results 0 -> [] truncated true. Observations: WithErrorLogger wired to stdout (dormant in normal runs); max_results 0 documented as 0 for all; execute_sql max_rows negative sent upstream without crash; no tool-layer timeout; README tool names drift; binary subpackage has no license field. Public issue filed; PR offered."
   },
   {
    "server": "@profullstack/hqdesign",
