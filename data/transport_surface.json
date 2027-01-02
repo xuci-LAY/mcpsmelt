@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 281,
+ "audited_servers": 282,
  "by_ledger_verdict": {
   "finding": 75,
   "by_design": 21,
-  "clean": 176,
+  "clean": 177,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -3650,6 +3650,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 271
+  },
+  {
+   "server": "@findtime/mcp-server",
+   "ecosystem": "npm",
+   "version": "3.28.2",
+   "listen": "stdio only (hand-rolled JSON-RPC loop on process.stdin, newline JSON and Content-Length framing); no HTTP server, no listen, no port, no transport flag; outbound fetch to TIME_API_BASE_URL default https://time-api.findtime.io (15 s timeout).",
+   "auth": "none inbound (stdio); outbound Authorization Bearer from FINDTIME_API_KEY only to the configured Time API; optional _endUserId validated (max 256, no control chars) and forwarded as X-Findtime-End-User-ID.",
+   "host_origin_guard": "not applicable (no listener); query strings built with URLSearchParams (city a&b=c/d?e #x encoded a%26b%3Dc%2Fd%3Fe+%23x); missing fields and unknown tools return isError true.",
+   "cors": "not applicable (no listener).",
+   "note": "@findtime/mcp-server 3.28.2 local stdio MCP wrapper for the findtime.io Time API (15 tools answer_time_question, get_api_diagnostics, send_feedback, get_findtime_help, time_snapshot, get_current_time, get_dst_schedule, convert_time, get_overlap_hours, find_meeting_time, check_proposed_time, are_they_awake, rank_recurring_slot, search_timezones, get_location_by_id; MIT; CommonJS single file server.js 78,718 B; bin findtime-mcp -> server.js; engines node >=20; dep dotenv ^17.2.3 only; 31 versions, first 2026-03-22T00:05:43.481Z, 3.28.2 published 2026-12-19T18:47:01.134Z; 13 files, dist.unpackedSize 152,021 B (server.js 78,718, SKILL.md 24,498, README.md 18,192, actionable-errors.cjs 13,363, help-catalog.cjs 11,909, package.json 1,401, LICENSE 1,072, 6 examples); tarball 40,755 B, sha256 2d141ee142055f277b7390efae2b71bfff1987c036d6bf1af6bbbb3aeca96546, shasum 75ece02fd9e7141a7b65188ff0752a64f001f31e; weekly 2026-12-25..31 = 264 (50/31/57/43/45/20/18); repo hkchao/findtime-mcp-server, public, 0 stars, main, has_issues true, 7 issues all closed, no SECURITY.md, PVR disabled). Static: hand-rolled stdio JSON-RPC supporting newline JSON and Content-Length framing; no HTTP/SSE/WS, no listen, no port; only 2 console.error (telemetry failure when FINDTIME_MCP_DEBUG=1, malformed frame), zero console.log/info/warn/debug; dotenv via loadEnvironmentFiles; 15 tools all 15 annotated (14 readOnly true destructive false idempotent true openWorld true; send_feedback readOnly false destructive false idempotent false openWorld false), no titles; API key Bearer only to configured Time API; URLSearchParams; _endUserId stripped max 256 no control chars (-32602) forwarded as X-Findtime-End-User-ID; send_feedback posts only tool name; telemetry on by default to https://slack.findtime.io/telemetry/usage, disclosed in README with opt-out FINDTIME_MCP_INSTRUMENTATION_ENABLED=false and URL override, event fields platform route status source textLength userId appVersion browserVersion os locale timezone latencyMs, no raw query text, no API key, no _endUserId; userId persistent random mcp-uuid at ~/.findtime/mcp-client-id 0600 dir 0700; no child_process, no eval. Probe on Node v22.24.0 (fresh npm install --omit=dev --ignore-scripts, 368 KB node_modules, local mock Time API and mock telemetry on 127.0.0.1, TIME_API_BASE_URL=http://127.0.0.1:<port>, FINDTIME_API_KEY=fk-test-123): raw stdout 11/11 JSON 0 non-JSON (probe_main) and 5/5 JSON (probe2), stderr 0 lines; initialize protocol 2025-11-25 serverInfo findtime 3.28.2 caps tools only; tools/list 15 tools 15 annotations 0 titles; prompts/list and resources/list -32601; get_current_time, are_they_awake, get_api_diagnostics ok; convert_time and send_feedback missing fields isError true; no_such_tool isError true; city a&b=c/d?e #x sent as city=a%26b%3Dc%2Fd%3Fe+%23x; convert_time sent as /time/convert?from=UTC&to=Asia%2FTokyo&time=09%3A00; send_feedback POST /mcp/feedback body exactly tool name; _endUserId CRLF rejected -32602; 10 mock requests = 3 API GET all Bearer fk-test-123 + 7 telemetry POST no auth (also for unknown tool name); opt-out zero telemetry. Clean (probed), no finding, no issue filed. Observations: telemetry on by default documented with opt-out and fires for unknown tool names; event includes install mode OS timezone locale and persistent install id; answer_time_question forwards natural language to hosted Time API; no titles; get_api_diagnostics queries npm registry.",
+   "evidence": "findings/hkchao__findtime-mcp-server.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 264
   },
   {
    "server": "@withinfocus/statbotics-mcp-server",

@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1216,
-  "servers": 1215,
+  "total_rows": 1217,
+  "servers": 1216,
   "counts": {
-   "clean": 696,
+   "clean": 697,
    "findings": 96,
    "findings_medium": 37,
    "findings_low": 59,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104486779,
-  "weekly_downloads_median": 2672.0,
+  "weekly_downloads_sum_of_listed_rows": 104487043,
+  "weekly_downloads_median": 2671,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -12159,6 +12159,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*1.3.1 (interactive scaffolding CLI that emits an Umbraco MCP server project: stdio entry via @modelcontextprotocol/sdk + Cloudflare Workers OAuth entry via agents/mcp McpAgent and @cloudflare/workers-oauth-provider; MIT; ESM; bin create-umbraco-mcp-server -> dist/index.js; engines node >=22; deps only prompts ^2.4.2, picocolors ^1.1.1; 57 versions, first 2026-02-19T15:06:59.538Z, 1.3.1 published 2026-12-29T11:34:23.404Z; 86 files, dist.unpackedSize 586,998 B; tarball 142,771 B, sha256 ae96186b…, shasum 4ae35790…; weekly 2026-12-25..31 = 530 (15/20/67/111/250/49/18); repo umbraco/Umbraco-MCP-Base, public, MIT, 2 stars, 3 forks, main, has_issues true, 11 open items (5 PRs, 6 issues), no SECURITY.md, PVR disabled). CLI not a server: --version prints 1.3.1 rc 0; no --help (other args enter prompts flow); non-TTY stdin prints prompt 126 B stdout, 0 B stderr, rc 0, writes no files; scaffolding delegates to external psw .NET CLI and dotnet tool install. Template: src/index.ts StdioServerTransport from @modelcontextprotocol/sdk with @umbraco-cms/mcp-server-sdk tools; src/worker.ts Cloudflare Workers McpAgent + OAuthProvider Streamable HTTP with OAuth; src/auth/auth-policies.ts Umbraco section/user-group filters; .env.example documents UMBRACO_READONLY, tool include/exclude lists and local-only NODE_TLS_REJECT_UNAUTHORIZED=0; .dev.vars.example placeholder 64-hex COOKIE_ENCRYPTION_KEY; no template file binds 0.0.0.0, calls listen( or sets Access-Control-Allow-Origin; console.log only in comments; scripts/tunnels.sh starts public cloudflared Quick Tunnels for local Umbraco (--no-tls-verify) and worker and patches OAuth origins in appsettings.local.json (documented dev-only, BSD sed -i ''). No finding, no issue filed."
+  },
+  {
+   "server": "@findtime/mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 264,
+   "tools": 15,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*3.28.2 (local stdio wrapper for the findtime.io Time API: 15 tools — answer_time_question, get_api_diagnostics, send_feedback, get_findtime_help, time_snapshot, get_current_time, get_dst_schedule, convert_time, get_overlap_hours, find_meeting_time, check_proposed_time, are_they_awake, rank_recurring_slot, search_timezones, get_location_by_id; MIT; CommonJS single file server.js 78,718 B; bin findtime-mcp -> server.js; engines node >=20; only dep dotenv ^17.2.3; 31 versions, first 2026-03-22T00:05:43.481Z, 3.28.2 published 2026-12-19T18:47:01.134Z; 13 files, dist.unpackedSize 152,021 B (server.js 78,718, SKILL.md 24,498, README.md 18,192, actionable-errors.cjs 13,363, help-catalog.cjs 11,909, package.json 1,401, LICENSE 1,072, 6 examples); tarball 40,755 B, sha256 2d141ee1…, shasum 75ece02f…; weekly 2026-12-25..31 = 264 (50/31/57/43/45/20/18); repo hkchao/findtime-mcp-server, public, 0 stars, main, has_issues true, 7 issues all closed, no SECURITY.md, PVR disabled). Pure stdio (hand-rolled JSON-RPC loop on process.stdin supporting newline JSON and Content-Length framing; no HTTP server, no listen, no port, no transport flag; fetch to TIME_API_BASE_URL default https://time-api.findtime.io 15 s timeout; only 2 console.error, zero console.log/info/warn/debug; dotenv via loadEnvironmentFiles; 15 tools all 15 annotated (14 readOnly true destructive false openWorld true; send_feedback readOnly false), no titles; API key Bearer only to configured Time API; URLSearchParams query encoding; _endUserId stripped, max 256 chars no control chars (-32602), forwarded as X-Findtime-End-User-ID; send_feedback posts only tool name; telemetry on by default to https://slack.findtime.io/telemetry/usage, disclosed in README with opt-out FINDTIME_MCP_INSTRUMENTATION_ENABLED=false and URL override, event has route status source textLength userId appVersion browserVersion os locale timezone latencyMs only, no raw query text, no API key, no _endUserId; userId persistent random mcp-uuid at ~/.findtime/mcp-client-id 0600 dir 0700; no child_process, no eval). Probed Node v22.24.0 (fresh npm install --omit=dev --ignore-scripts, 368 KB node_modules; local mock Time API and mock telemetry on 127.0.0.1, TIME_API_BASE_URL=http://127.0.0.1:<port>, FINDTIME_API_KEY=fk-test-123): raw stdout 11/11 JSON + 0 non-JSON (probe_main) and 5/5 JSON (probe2), stderr 0 lines; initialize protocol 2025-11-25 serverInfo findtime 3.28.2 caps tools only; tools/list 15 tools 15 annotations; prompts/list and resources/list -32601; get_current_time, are_they_awake, get_api_diagnostics ok; missing fields isError; no_such_tool isError; city a&b=c/d?e #x sent as city=a%26b%3Dc%2Fd%3Fe+%23x; convert_time sent as /time/convert?from=UTC&to=Asia%2FTokyo&time=09%3A00; send_feedback body only tool name; CRLF _endUserId rejected -32602; 10 mock requests = 3 API GET all Bearer + 7 telemetry POST no auth (telemetry also for unknown tool); opt-out zero telemetry. No finding, no issue filed."
   },
   {
    "server": "@profullstack/hqdesign",
