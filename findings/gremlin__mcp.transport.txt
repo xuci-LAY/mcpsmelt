@@ -1,0 +1,29 @@
+@gremlin/mcp-server 4.0.0 — transport surface probe (2027-01-02)
+package: npm @gremlin/mcp-server@4.0.0, tarball 656,395 B sha1 44c5ea3b5d96e376c0a092cfdd695dd608882d2c = shasum, sha256 0626b9bafdfec0df8a43c04dc34b5ba948a68ff0b38fcd550de00c25ac1db735; 5 files, 3,546,928 B unpacked; Apache-2.0; bin mcp-server -> build/main.mjs (1,704,929 B); build/http.mjs (1,804,094 B); engines node >=22.15.0; 7 versions since 2026-05-08T18:13:38Z, 4.0.0 published 2026-12-11T19:16:22Z; weekly 2026-12-25..31: 13,14,32,28,12,14,36 = 149.
+upstream: gremlin/mcp public, Apache-2.0, 6 stars, main bd93a0b6ad85077526b13cc8a597acec4347c34d (2026-12-18T18:38:14Z), pushed 2026-12-23T07:00:56Z, open_issues_count 3 (all PRs; 0 issues), SECURITY.md 404 (root and .github), private-vulnerability-reporting {enabled:false}, has_issues=false, has_discussions=false; POST /repos/gremlin/mcp/issues -> HTTP 410 "Issues has been disabled in this repository". Finding reported in ledger only; draft body at tmp/c500/m/issue_body.md (unsent).
+
+ENTRYPOINTS
+- build/main.mjs: stdio (StdioServerTransport + serveStdio), GREMLIN_API_KEY required, GREMLIN_SERVICE_URL default https://api.gremlin.com/v1. Observed against mock API: GET /v1/teams with "Authorization: Key test-key-123". 23 tools (19 readOnlyHint true; run_reliability_test destructive/openWorld; create/update/delete_gremlin_api destructive/openWorld; read_gremlin_api readOnly with openWorldHint true). serverInfo "Gremlin Inc Server" 4.0.0. Stderr carries logs; stdout JSON-RPC only.
+- build/http.mjs: node:http createServer, listen(PORT default 8080) with no host -> ss showed '*:5390' (all interfaces, dual-stack). Required env GREMLIN_MCP_RESOURCE_URL, GREMLIN_MCP_OAUTH_CLIENT_ID, GREMLIN_MCP_OAUTH_CLIENT_SECRET.
+
+PROTOCOL REVISION (stdio live probe, Node v22.24.0)
+- initialize protocolVersion 2025-06-18 -> error -32022 "Unsupported protocol version: 2025-06-18", data.supported ["2026-07-28"].
+- tools/list with _meta protocolVersion 2099-01-01 -> -32022 requested 2099-01-01; 2025-11-25 -> -32022; no _meta / empty _meta -> -32022 "the request did not name a protocol version"; 2026-07-28 -> 23 tools.
+- server/discover -> supportedVersions ["2026-07-28"], capabilities tools/resources listChanged false; tools/call unknown tool -> -32602.
+
+HOSTED HTTP ROUTES (probe_http.py, mock auth server 127.0.0.1:5391 returning 400 invalid_grant, mock API 5392; MAX_VALIDATIONS=3, TRUSTED=5, TRUSTED_SOURCE_CIDRS=160.79.104.0/21)
+- GET /healthz -> 200 {"status":"ok"}; POST /healthz -> 200 (method not checked); GET /.well-known/oauth-protected-resource -> 200, access-control-allow-origin '*', cache-control public max-age=3600, body resource/authorization_servers/bearer_methods_supported ["header"]/scopes_supported ["gremlin:full"]; POST well-known -> 405 allow GET; GET well-known/ -> 404; GET /nope -> 404.
+- POST /mcp no auth -> 401 -32001 "Authentication required", WWW-Authenticate Bearer resource_metadata=".../.well-known/oauth-protected-resource", scope="gremlin:full".
+- POST /mcp Bearer not-a-gremlin-token -> 401 -32001 (prefix gremlin_oat_ required; no exchange).
+- POST /mcp Origin https://evil.example (with or without valid-prefix token) -> 403 -32000 "Origin not allowed" before auth; GET /mcp with evil Origin -> 403; no CORS headers on /mcp.
+- Exchange request from server: POST /v1/oauth2/token, Authorization Basic test-client:test-secret, form grant_type urn:ietf:params:oauth:grant-type:token-exchange, subject_token <client token>, subject_token_type access_token, resource GREMLIN_API_RESOURCE_URL.
+
+FINDING (low): X-Forwarded-For controls the per-source validation throttle key
+- XFF 203.0.113.10 x4 distinct tokens -> 401,401,401,429 (Retry-After 60) [3 exchanges]
+- XFF 203.0.113.11..15 (rotated) -> 401 x5 [5 exchanges, never throttled]
+- XFF not-an-ip-0, not-an-ip-1 -> 401 each (arbitrary non-IP strings become keys)
+- XFF 160.79.104.7 x6 -> 401 x5,429; XFF 160.79.104.99 x6 -> 401 x5,429 (spoofed trusted CIDR gets the _TRUSTED bound; default 3000/min vs 60)
+- XFF 10.1.2.3 -> private hop skipped, falls back to socket 127.0.0.1 -> unattributed
+- mock auth server exchange count 23 for 26 /mcp requests (all non-429 requests reached token endpoint); 0 API calls
+- root cause: src/http/app.ts sourceKey() lines ~99-113 (rightmost routable XFF hop; isRoutable blocklist); README documents rightmost-routable rule but not the proxy-must-append precondition; Makefile docker-run is `docker run --rm -p 8080:8080 --env-file .env -e PORT=8080` with no proxy.
+- artifacts: tmp/c500/m/probe_http.json, probe_http_out.txt, probe_stdio.json, probe_rev_out.txt, mock_up.log, http_err.txt

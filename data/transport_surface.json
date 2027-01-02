@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 289,
+ "audited_servers": 290,
  "by_ledger_verdict": {
-  "finding": 81,
+  "finding": 82,
   "by_design": 21,
   "clean": 178,
   "needs_credentials": 8,
@@ -1013,6 +1013,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 223
+  },
+  {
+   "server": "@gremlin/mcp-server",
+   "ecosystem": "npm",
+   "version": "4.0.0",
+   "listen": "two entrypoints: build/main.mjs is stdio-only (StdioServerTransport, no port); build/http.mjs calls httpServer.listen(PORT) with no host -> observed *:5390 (all interfaces, dual-stack); PORT default 8080; no HOST option; Dockerfile EXPOSE 8080 and make docker-run publishes -p 8080:8080 directly.",
+   "auth": "hosted /mcp: Authorization Bearer required, token must start with gremlin_oat_ (else 401 -32001 Authentication required + WWW-Authenticate resource_metadata and scope gremlin:full); valid tokens exchanged per request via RFC 8693 with client_secret_basic, failure 401 invalid_token; /healthz and /.well-known/oauth-protected-resource unauthenticated; stdio: GREMLIN_API_KEY required, API gets Authorization: Key <api key>.",
+   "host_origin_guard": "Origin header if present must be in GREMLIN_MCP_ALLOWED_ORIGINS (default empty) else 403 -32000 Origin not allowed before auth; Origin absent allowed (documented non-browser caller); no CORS headers on /mcp; /.well-known/oauth-protected-resource is the only route with Access-Control-Allow-Origin *.",
+   "cors": "no CORS on /mcp; ACAO * only on GET /.well-known/oauth-protected-resource (Cache-Control public max-age=3600); POST well-known 405 Allow GET.",
+   "note": "@gremlin/mcp-server 4.0.0 Gremlin reliability-testing MCP server (Apache-2.0, ESM, bin mcp-server -> build/main.mjs 1,704,929 B, build/http.mjs 1,804,094 B; 5 files, 3,546,928 B unpacked; tarball 656,395 B sha1 44c5ea3b5d96e376c0a092cfdd695dd608882d2c = shasum, sha256 0626b9bafdfec0df8a43c04dc34b5ba948a68ff0b38fcd550de00c25ac1db735; 7 versions since 2026-05-08, 4.0.0 published 2026-12-11T19:16:22Z; weekly 2026-12-25..31 = 149; deps @modelcontextprotocol/server ^2.4.0, @modelcontextprotocol/node ^2.1.2, zod ^4.6.7, @isaacs/ttlcache ^1.1.1; engines node >=22.15; repo gremlin/mcp public Apache-2.0 6 stars main bd93a0b6ad85077526b13cc8a597acec4347c34d pushed 2026-12-23, no SECURITY.md, PVR disabled, GitHub Issues disabled (POST issues HTTP 410, has_issues false, has_discussions false) so draft tmp/c500/m/issue_body.md is unsent). MCP revision 2026-07-28 only, stateless _meta envelope: initialize 2025-06-18 -> -32022 supported 2026-07-28; missing _meta -> -32022; 23 tools (19 readOnlyHint, run_reliability_test and openapi create/update/delete destructive openWorld, read_gremlin_api readOnly+openWorld). Hosted routes: /healthz 200 for any method incl POST unauthenticated; /healthz and well-known are only public paths; other paths 404. FINDING (low): sourceKey in src/http/app.ts uses the rightmost globally-routable X-Forwarded-For hop with no trusted-proxy check and isRoutable is a private-range blocklist accepting any non-IP string; with bounds lowered to 3 untrusted / 5 trusted and trusted CIDR 160.79.104.0/21, fixed XFF 203.0.113.10 gave 401,401,401,429, rotated 203.0.113.11-15 gave five 401 and five exchanges, non-IP strings got fresh buckets, spoofed 160.79.104.7 and 160.79.104.99 each got 401x5 then 429 (trusted bound), 10.1.2.3 skipped to socket; mock auth server counted 23 exchanges for 26 /mcp requests. Reachable when exposed directly such as make docker-run -p 8080:8080.",
+   "evidence": "findings/gremlin__mcp.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 149
   },
   {
    "server": "@postoria/mcp-server",
