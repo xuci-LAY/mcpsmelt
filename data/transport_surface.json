@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 282,
+ "audited_servers": 283,
  "by_ledger_verdict": {
-  "finding": 75,
+  "finding": 76,
   "by_design": 21,
   "clean": 177,
   "needs_credentials": 8,
@@ -943,6 +943,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 348
+  },
+  {
+   "server": "@yepcode/mcp-server",
+   "ecosystem": "npm",
+   "version": "1.6.0",
+   "listen": "stdio only (StdioServerTransport in dist/index.js; no HTTP/SSE/WS, no listen, no port, no --transport flag).",
+   "auth": "none inbound (stdio); outbound POST apiHost/api/team/rest/auth/token with header x-api-token sk- base64(clientId:clientSecret) -> access_token JWT (exp checked) -> Authorization Bearer on every later call, 401 re-auth once; apiHost from YEPCODE_API_HOST (default https://cloud.yepcode.io) via @yepcode/run ConfigManager (any YEPCODE_* env var is camelCased into config); dotenv.config() loads .env from cwd; missing token -> constructor throws, stderr only, exit 0.",
+   "host_origin_guard": "not applicable (no listener).",
+   "cors": "not applicable (no listener).",
+   "note": "@yepcode/mcp-server 1.6.0 YepCode MCP server (ESM dist/index.js 1,696 B + dist/server.js 42,442 B + 8 tool-definition modules; MIT; bin yepcode-mcp-server; 30 versions, 1.6.0 published 2026-03-17T09:19:43.149Z; 29 files 215,526 B unpacked; tarball 27,658 B sha256 795b89b99847c9575ec0441f5ae915930c6dde1247cfae7f569fb4029290028d shasum 70e18c0ce788c29d46bd2c81fc85f29d062d88ce; weekly 2026-12-25..31 = 256 (37/7/77/26/24/8/77); deps @modelcontextprotocol/sdk ^1.25.3 (1.32.3), @yepcode/run ^1.11.1 (1.15.0), dotenv ^16.4.7, zod ^4.3.5; repo yepcode/mcp-server-js public 49 stars 22 forks main has_issues true, no SECURITY.md, PVR disabled). tools/list calls the live API every time (GET /variables, GET /processes?tags=..., plus https://yepcode.io coding-rules fetch unless skipCodingRules) -> unreachable API gives -32603 Error getting tools and 0 tools. Default tools run_code + yc_<slug> per process tagged mcp-tool (3 in probe); YEPCODE_MCP_TOOLS=run_code,yc_api -> 35; + yc_api_full -> 57; all titled, 0/57 annotations; resources/list [] and prompts/list -32601. stdout clean (14/14, 7/7, 6/6, 2/2 JSON lines), JSON logs on stderr. FINDING (low): unencoded tool args string-interpolated into YepCode REST URL path in @yepcode/run yepcodeApi.js:168 new URL(base+endpoint); templates lines 223-509 for process/module/schedule/variable/execution ids, identifiers and storage filename; dist/server.js maps any yc_ tool name suffix to processId. Observed on mock: get_process identifier ../admin -> GET /rest/admin; delete_variable id ../processes/p1 -> DELETE /rest/processes/p1; get_schedule id ../variables -> GET /rest/variables (values returned); delete_process identifier ../variables/v1 -> DELETE /rest/variables/v1; get_module id ../../admin/users?role=admin -> GET /api/<team>/admin/users?role=admin; update_variable id ../processes?tag=x -> PATCH /rest/processes?tag=x; tool yc_p1?x=1 -> POST /rest/processes/p1?x=1/execute; tool yc_../../admin -> POST /api/<team>/admin/execute. Public issue https://github.com/yepcode/mcp-server-js/issues/31 filed. Observations: yc_api_full dead tools (get_module_version, delete_module_version, get_module_aliases throw; create/delete_service_account, get_all_service_accounts call SDK methods missing in @yepcode/run 1.15.0); run_code description says code removed by default while server keeps it; unannotated write tools.",
+   "evidence": "findings/yepcode__mcp-server.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 256
   },
   {
    "server": "infy-mcp-playwright",

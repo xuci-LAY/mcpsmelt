@@ -1,0 +1,61 @@
+# @yepcode/mcp-server 1.6.0 — unencoded tool arguments are interpolated into the YepCode REST URL path (path traversal, query injection) (finding, low)
+
+**Verdict:** finding (low) — probed on Linux x86-64 with the published npm package `@yepcode/mcp-server@1.6.0` (ESM `dist/index.js`, Node v22.24.0, fresh `npm install --omit=dev`) driven by raw JSON-RPC over stdio against a local mock YepCode API (`YEPCODE_API_HOST=http://127.0.0.1:<port>`); no real YepCode account or token was used.
+
+## What it is
+
+- npm `@yepcode/mcp-server` 1.6.0 — "MCP server for YepCode". MIT; `type: module`; bin `yepcode-mcp-server` → `dist/index.js` (1,696 B); `engines` node >=18, npm >=9; 30 versions (first 2025-03-27T11:06:41.194Z), 1.6.0 published 2026-03-17T09:19:43.149Z; 29 files, `dist.unpackedSize` 215,526 B (`dist/server.js` 42,442 B, `dist/logger.js` 1,395 B, `dist/utils.js` 963 B, 8 tool-definition modules = 16 files 86,940 B, `README.md` 14,697 B, `LICENSE` 1,072 B, `package.json` 1,452 B); tarball 27,658 B, sha256 `795b89b99847c9575ec0441f5ae915930c6dde1247cfae7f569fb4029290028d`, sha1 `70e18c0ce788c29d46bd2c81fc85f29d062d88ce` = `dist.shasum`; weekly downloads 2026-12-25..31 = **256** (37/7/77/26/24/8/77).
+- 4 runtime dependencies: `@modelcontextprotocol/sdk ^1.25.3` (resolved 1.32.3), `@yepcode/run ^1.11.1` (resolved 1.15.0), `dotenv ^16.4.7`, `zod ^4.3.5`; npm maintainer `yepcode`. README gives `npx` and Docker stdio configs only (the Docker example passes `-d`, which detaches a stdio server).
+- Repo `yepcode/mcp-server-js`: public, MIT, 49 stars, 22 forks, `main`, has_issues true, not archived, created 2025-03-26T16:05:56Z, pushed 2026-03-17T09:19:23Z. 27 issues/PRs total: 1 open issue (#6 "[Server Bug] @yepcode/mcp-server-js", an old connection report — unrelated) and 26 closed PRs. No root `SECURITY.md` (404), no `.github/SECURITY.md` (404), GitHub private vulnerability reporting **disabled** → public issue filed: https://github.com/yepcode/mcp-server-js/issues/31 (open, 0 labels, anonymous HTML 200).
+
+## Transport surface
+
+- **Pure stdio.** `dist/index.js` connects `new StdioServerTransport()` only; no HTTP/SSE/WS transport, no `listen`, no port, no `--transport` flag. (README points to a separate hosted server at `https://cloud.yepcode.io/mcp`, not this package.)
+- **Config:** `dotenv.config()` at `dist/server.js:37` (a `.env` in the cwd is loaded — verified), plus any `YEPCODE_*` env var through `@yepcode/run` `ConfigManager.readYepcodeEnvConfig()`: `YEPCODE_API_TOKEN` → `apiToken`, `YEPCODE_API_HOST` → `apiHost` (default `https://cloud.yepcode.io`), `YEPCODE_TEAM_ID`, `YEPCODE_ACCESS_TOKEN`, `YEPCODE_CLIENT_ID` / `YEPCODE_CLIENT_SECRET`. `apiToken` is `sk-` + base64(`clientId:clientSecret`); a `clientId` matching `sa-<team>-<8 alnum>` yields the team id; otherwise the constructor throws (stderr, `MCP error -32603: Exception while initializing YepCode. Have you set the YEPCODE_API_TOKEN environment variable?`).
+- **Outbound auth:** `POST {apiHost}/api/{team}/rest/auth/token` with header `x-api-token: sk-…` → `access_token` (JWT, `exp` checked) → every later request `Authorization: Bearer <access_token>`; a 401 triggers one re-auth. `Yep-Initiated-By: @yepcode/mcp-server` is sent on process execution calls.
+- **Logging / stdout discipline: clean.** `DefaultLogger` is created with `logsToStderr: true` in `dist/index.js`; every probe run carried only JSON-RPC on stdout (14/14, 6/6, 2/2, 2/2, 3/3, 7/7 lines) and JSON log records on stderr. Only two direct `console.error` sites in the package (`dist/utils.js` version read failure); everything else goes through the logger.
+- **`tools/list` needs the live API:** `ListTools` calls `yepCodeEnv.getEnvVars()` (`GET /variables?page=0&limit=100`) and `yepCodeApi.getProcesses({page:0, limit:100, tags:this.tools})` on every request, and (unless `YEPCODE_MCP_OPTIONS=skipCodingRules`) `fetch`es `https://yepcode.io/docs/ai-rules/code/javascript.md` and `…/python.md` with no timeout. With the API host unreachable: `tools/list` → JSON-RPC error `-32603` "Error getting tools", zero tools (no static catalog).
+- **Tools:** with no `YEPCODE_MCP_TOOLS`, the list defaults to `["run_code","mcp-tool"]`: `run_code` plus one `yc_<slug>` (or `yc_<id>` when the name exceeds 60 chars) per process tagged `mcp-tool`. `YEPCODE_MCP_TOOLS=run_code,yc_api` → 35 tools (32 fixed + `run_code` + the 2 mock processes); adding `yc_api_full` → 57 tools. All 57 have `title`, **0/57 have `annotations`**. `resources/list` → `[]`, `resources/templates/list` → `[]`, `prompts/list` → `-32601`.
+
+## The finding (low): path traversal and query injection through tool arguments
+
+`dist/server.js` passes the parsed zod values to `YepCodeApi`, and `@yepcode/run@1.15.0` (`dist/api/yepcodeApi.js`) interpolates them verbatim into endpoint templates, then builds `const url = new URL(`${this.getBaseURL()}${endpoint}`)` (line 168; `getBaseURL()` = `${apiHost}/api/${teamId}/rest`). `new URL` normalises `..` and `?` is parsed as a query string, so a single tool call is retargeted:
+
+- templates: `/processes/${id}` (L223), `/processes/${processIdentifier}` (L228, L233), `/processes/${processId}/versions/${versionId}` (L248, L253), `/processes/${processId}/aliases/${aliasId}` (L268–L280), `/processes/${processIdOrSlug}/execute` (L294), `/executions/${id}` (L343–L358), `/schedules/${id}` (L368–L390), `/variables/${id}` (L407, L412), `/modules/${id}` (L442–L499), `/storage/objects/${filename}` (L509);
+- plus `dist/server.js` treats **any** tool name starting with `yc_` as a process call: `const processId = request.params.name.replace(RUN_PROCESS_TOOL_NAME_PREFIX, "");` → `executeProcessAsync(processId, parameters, …)`.
+
+Observed requests on the local mock (all with `Authorization: Bearer <access_token>`; the mock answers 200 with a generic JSON body unless a route is scripted):
+
+| `tools/call` | Request actually sent |
+|---|---|
+| `get_process {"identifier":"../admin"}` | `GET /api/myteam01/rest/admin` |
+| `delete_variable {"id":"../processes/p1"}` | `DELETE /api/myteam01/rest/processes/p1` (result text: "Variable ../processes/p1 deleted successfully") |
+| `get_schedule {"id":"../variables"}` | `GET /api/myteam01/rest/variables` → returned the variables payload including values, `isError:false` |
+| `delete_process {"identifier":"../variables/v1"}` | `DELETE /api/myteam01/rest/variables/v1` |
+| `get_module {"id":"../../admin/users?role=admin"}` | `GET /api/myteam01/admin/users?role=admin` — left `/api/<team>/rest` |
+| `update_variable {"id":"../processes?tag=x","value":"y"}` | `PATCH /api/myteam01/rest/processes?tag=x` with body `{"value":"y"}` |
+| tool named `yc_p1?x=1`, args `{"synchronousExecution":false}` | `POST /api/myteam01/rest/processes/p1?x=1/execute` |
+| tool named `yc_../../admin`, args `{}` | `POST /api/myteam01/admin/execute` (then polled `/executions/exec-1`) |
+
+Impact: tool descriptions tell the model that e.g. `delete_variable` takes "a variable UUID", yet the argument is an arbitrary path suffix — a prompt-injected or hallucinated id such as `../processes/p1` makes `delete_variable` delete a process, `get_schedule` reads `/variables`, and `../../` escapes the `/api/<team>/rest` prefix to reach any path on the configured API host with the calling tool's method (GET/PATCH/DELETE/POST) and the user's Bearer token. Severity is low: requests still go to the configured YepCode host with the user's own token and the API's own authorisation still applies; the defect is that a tool call can be silently redirected to an operation the tool was never meant to perform. Suggested fix: `encodeURIComponent` each path segment in `YepCodeApi` (or validate ids against UUID / `[A-Za-z0-9._-]+` without `.` segments), reject `yc_` tool names whose suffix contains `/`, `?`, `#` or `..`, and add a stubbed-fetch test asserting the requested path stays under `/processes/`.
+
+## Live probe summary (raw JSON-RPC over stdio, Node v22.24.0, mock on 127.0.0.1, `HOME=/tmp/c493_home`)
+
+- Mock token: `YEPCODE_API_TOKEN=sk-` + base64(`sa-myteam01-abc12345:secret`), `YEPCODE_API_HOST=http://127.0.0.1:<port>`, `YEPCODE_MCP_OPTIONS=skipCodingRules`.
+- Default env (`tmp/c493/probe_main.json`, 17 mock requests): stdout 14 lines = 14 JSON + 0 non-JSON, stderr 26 JSON log lines, rc 0 on stdin close; `initialize` → protocol `2025-11-25`, `serverInfo {"name":"yepcode-mcp-server","version":"1.6.0"}`, capabilities `tools`, `resources`; `tools/list` → 3 tools (`run_code`, `yc_hello-world`, `yc_p2`; 0 annotations, 3 titles); `resources/list` → `[]`; `resources/templates/list` → `[]`; `prompts/list` → `-32601`; `get_variables` → mock `{data:[…]}`; `get_processes {"keywords":"hello"}` → `GET /processes?keywords=hello&page=0&limit=10`; `get_storage_objects {"prefix":"a/"}` → `GET /storage/objects?prefix=a%2F` (params via `URLSearchParams`, encoded); `yc_hello-world {"synchronousExecution":false,"parameters":{"name":"x"}}` → `POST /processes/hello-world/execute` body `{"parameters":"{\"name\":\"x\"}"}` + `Yep-Initiated-By: @yepcode/mcp-server`; `yc_p2 {}` → `POST /processes/p2/execute` then `GET /executions/exec-1` + `/logs`; `run_code {"code":"console.log('hi')","options":{}}` → `GET /processes/yepcode-run-d6885916…` (404), `POST /processes` (name `yepcode-run-<sha256>`, tags `["yc-run"]`, script JAVASCRIPT), `POST /processes/p-run-1/execute`; unknown tool → `-32601 Unknown tool: no_such_tool`; `get_process {}` → `-32602 Invalid request arguments`; `get_schedules {"limit":500}` → `-32602`.
+- `tmp/c493/probe2.json`: no token → stdout 0 lines, 2 stderr error lines, rc 0; `YEPCODE_MCP_TOOLS=run_code,yc_api,yc_api_full` → 57 tools, `delete_process {"identifier":"p1"}` → `DELETE /processes/p1`, `get_process {"identifier":"../admin"}` → `GET /api/myteam01/rest/admin`, `get_token {"apiToken":"sk-test"}` → `POST /auth/token`, `create_service_account {"name":"x"}` → `isError` `this.yepCodeApi.createServiceAccount is not a function`; `.env` in cwd only (no env vars) → server runs with 3 tools; `YEPCODE_API_HOST=http://127.0.0.1:9` → `tools/list` `-32603 Error getting tools`.
+- `tmp/c493/probe3.json` (`run_code,yc_api`, 35 tools): the traversal calls in the table above.
+
+## Observations (not part of the finding)
+
+- `yc_api_full` advertises tools that cannot work: `get_module_version`, `delete_module_version`, `get_module_aliases` unconditionally throw "…method not available in YepCodeApi"; `create_service_account`, `delete_service_account`, `get_all_service_accounts` call SDK methods absent from `@yepcode/run` 1.15.0.
+- Write/delete tools carry no `annotations` (no `readOnlyHint` / `destructiveHint`).
+- `run_code` option description says "By default, code is removed after execution", but the server default is `runCodeCleanup=false` → `removeOnDone=false`: uploaded code stays in the workspace unless `YEPCODE_MCP_OPTIONS=runCodeCleanup`.
+- `getAPI` `get_variables` returns variable entries as delivered by the API (values included when the mock sends them; real API masking not exercised).
+- No token → exit code 0 (error only on stderr); `tools/list` fails closed (`-32603`) when the API is unreachable; invalid tool args are rejected by zod before any request (`-32602`).
+
+## Method notes
+
+- Meta `tmp/c493/meta/m_yepcode__mcp-server.json`, tarball `tmp/c493/tz.tgz` (27,658 B) unpacked to `tmp/c493/x/`; weekly downloads `tmp/c493/dl.json`; upstream GitHub data `tmp/c493/gh/{yepcode_repo.json, yepcode_pvr.json, yepcode_issues.json}`.
+- Runtime: `tmp/c493/proj` (`npm install --omit=dev --ignore-scripts --registry=https://registry.npmjs.org/`, 20 MB `node_modules`), package copied to `tmp/c493/proj/node_modules/@yepcode/mcp-server`; `mock.py` (records method/path/headers/body, scripts `/auth/token`, `/variables`, `/processes`, `/executions/exec-1`, 404 for `yepcode-run-*`), drivers `probe.py`, `probe2.py`, `probe3.py`; outputs `probe_main.json`, `probe2.json`, `probe3.json`, `mock_requests.json`; issue text `tmp/c493/issue_body.md`, API response `tmp/c493/gh/issue_created.json`.
+- Not exercised: a real YepCode Cloud account/API, the real hosted API's masking of sensitive variables, Node 18/20/24, Windows/macOS, the optional `https://yepcode.io` coding-rules fetch (skipped via `skipCodingRules`).

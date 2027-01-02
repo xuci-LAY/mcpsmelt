@@ -1,13 +1,13 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1217,
-  "servers": 1216,
+  "total_rows": 1218,
+  "servers": 1217,
   "counts": {
    "clean": 697,
-   "findings": 96,
+   "findings": 97,
    "findings_medium": 37,
-   "findings_low": 59,
+   "findings_low": 60,
    "by_design": 43,
    "untested": 380,
    "needs_credentials": 177,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104487043,
-  "weekly_downloads_median": 2671,
+  "weekly_downloads_sum_of_listed_rows": 104487299,
+  "weekly_downloads_median": 2641.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -12169,6 +12169,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*3.28.2 (local stdio wrapper for the findtime.io Time API: 15 tools — answer_time_question, get_api_diagnostics, send_feedback, get_findtime_help, time_snapshot, get_current_time, get_dst_schedule, convert_time, get_overlap_hours, find_meeting_time, check_proposed_time, are_they_awake, rank_recurring_slot, search_timezones, get_location_by_id; MIT; CommonJS single file server.js 78,718 B; bin findtime-mcp -> server.js; engines node >=20; only dep dotenv ^17.2.3; 31 versions, first 2026-03-22T00:05:43.481Z, 3.28.2 published 2026-12-19T18:47:01.134Z; 13 files, dist.unpackedSize 152,021 B (server.js 78,718, SKILL.md 24,498, README.md 18,192, actionable-errors.cjs 13,363, help-catalog.cjs 11,909, package.json 1,401, LICENSE 1,072, 6 examples); tarball 40,755 B, sha256 2d141ee1…, shasum 75ece02f…; weekly 2026-12-25..31 = 264 (50/31/57/43/45/20/18); repo hkchao/findtime-mcp-server, public, 0 stars, main, has_issues true, 7 issues all closed, no SECURITY.md, PVR disabled). Pure stdio (hand-rolled JSON-RPC loop on process.stdin supporting newline JSON and Content-Length framing; no HTTP server, no listen, no port, no transport flag; fetch to TIME_API_BASE_URL default https://time-api.findtime.io 15 s timeout; only 2 console.error, zero console.log/info/warn/debug; dotenv via loadEnvironmentFiles; 15 tools all 15 annotated (14 readOnly true destructive false openWorld true; send_feedback readOnly false), no titles; API key Bearer only to configured Time API; URLSearchParams query encoding; _endUserId stripped, max 256 chars no control chars (-32602), forwarded as X-Findtime-End-User-ID; send_feedback posts only tool name; telemetry on by default to https://slack.findtime.io/telemetry/usage, disclosed in README with opt-out FINDTIME_MCP_INSTRUMENTATION_ENABLED=false and URL override, event has route status source textLength userId appVersion browserVersion os locale timezone latencyMs only, no raw query text, no API key, no _endUserId; userId persistent random mcp-uuid at ~/.findtime/mcp-client-id 0600 dir 0700; no child_process, no eval). Probed Node v22.24.0 (fresh npm install --omit=dev --ignore-scripts, 368 KB node_modules; local mock Time API and mock telemetry on 127.0.0.1, TIME_API_BASE_URL=http://127.0.0.1:<port>, FINDTIME_API_KEY=fk-test-123): raw stdout 11/11 JSON + 0 non-JSON (probe_main) and 5/5 JSON (probe2), stderr 0 lines; initialize protocol 2025-11-25 serverInfo findtime 3.28.2 caps tools only; tools/list 15 tools 15 annotations; prompts/list and resources/list -32601; get_current_time, are_they_awake, get_api_diagnostics ok; missing fields isError; no_such_tool isError; city a&b=c/d?e #x sent as city=a%26b%3Dc%2Fd%3Fe+%23x; convert_time sent as /time/convert?from=UTC&to=Asia%2FTokyo&time=09%3A00; send_feedback body only tool name; CRLF _endUserId rejected -32602; 10 mock requests = 3 API GET all Bearer + 7 telemetry POST no auth (telemetry also for unknown tool); opt-out zero telemetry. No finding, no issue filed."
+  },
+  {
+   "server": "@yepcode/mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 256,
+   "tools": 57,
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*1.6.0 (YepCode MCP server: stdio only; 3 tools by default = run_code + one yc_<process> per process tagged mcp-tool; 35 with YEPCODE_MCP_TOOLS=run_code,yc_api; 57 with yc_api_full; MIT; bin yepcode-mcp-server -> dist/index.js (ESM); 30 versions, 1.6.0 published 2026-03-17T09:19:43.149Z; 29 files, 215,526 B unpacked; tarball 27,658 B, sha256 795b89b9…, shasum 70e18c0c…; weekly 2026-12-25..31 = 256 (37/7/77/26/24/8/77); deps @modelcontextprotocol/sdk ^1.25.3, @yepcode/run ^1.11.1, dotenv, zod; repo yepcode/mcp-server-js public, MIT, 49 stars, 22 forks, main, has_issues true, no SECURITY.md, PVR disabled; stdout clean (14/14 JSON lines), JSON logs on stderr; tools/list calls the live API every time -> unreachable = -32603 Error getting tools; all tools titled, 0/57 annotations). **Finding (low):** tool arguments (process identifier, ids, moduleId, versionId, aliasId, storage filename and the suffix of any yc_<name> tool name) are string-interpolated unencoded into the YepCode REST URL path by @yepcode/run 1.15.0 YepCodeApi (yepcodeApi.js:168 new URL(base+endpoint)); '..' segments are normalised and '?' injects a query string, all with the configured Authorization Bearer: get_process {identifier:\"../admin\"} -> GET /api/<team>/rest/admin; delete_variable {id:\"../processes/p1\"} -> DELETE /api/<team>/rest/processes/p1; get_schedule {id:\"../variables\"} -> GET /api/<team>/rest/variables (returned values); delete_process {identifier:\"../variables/v1\"} -> DELETE /api/<team>/rest/variables/v1; get_module {id:\"../../admin/users?role=admin\"} -> GET /api/<team>/admin/users?role=admin (escaped /rest); update_variable {id:\"../processes?tag=x\"} -> PATCH /api/<team>/rest/processes?tag=x; tool yc_p1?x=1 -> POST /api/<team>/rest/processes/p1?x=1/execute; tool yc_../../admin -> POST /api/<team>/admin/execute. Observations: yc_api_full dead tools (get_module_version, delete_module_version, get_module_aliases always throw; create/delete_service_account and get_all_service_accounts call SDK methods missing in @yepcode/run 1.15.0); write tools unannotated; run_code says code removed by default but server keeps it; tools/list requires the live API. Public issue filed. `findings/yepcode__mcp-server.transport.txt` · `tmp/c493/probe_main.json` · `tmp/c493/probe3.json` · `tmp/c493/mock_requests.json` · `tmp/c493/issue_body.md` · `tmp/c493/gh/issue_created.json`"
   },
   {
    "server": "@profullstack/hqdesign",
