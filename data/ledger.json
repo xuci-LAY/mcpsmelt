@@ -1,13 +1,13 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1205,
-  "servers": 1204,
+  "total_rows": 1206,
+  "servers": 1205,
   "counts": {
    "clean": 688,
-   "findings": 93,
+   "findings": 94,
    "findings_medium": 37,
-   "findings_low": 56,
+   "findings_low": 57,
    "by_design": 43,
    "untested": 380,
    "needs_credentials": 177,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104482441,
-  "weekly_downloads_median": 2731,
+  "weekly_downloads_sum_of_listed_rows": 104482874,
+  "weekly_downloads_median": 2730.0,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -12049,6 +12049,16 @@
    "severity": "low",
    "verdict_raw": "**finding (low)**",
    "note": "*1.2.1 (stdio MCP server for browser automation via Playwright: navigate, screenshot, click/click_text, fill, select/select_text, hover/hover_text, evaluate; MIT; ESM; bin mcp-server-playwright -> dist/index.js; deps @modelcontextprotocol/sdk 0.5.0 pinned, playwright ^1.48.0, yargs ^17.7.2; 16 versions since 2024-12-02T08:13:15Z, 1.2.1 published 2025-01-24T07:04:32Z; 4 files, 34,584 B unpacked; tarball 6,385 B, sha256 5e24b4df…, shasum ddeef42f…; weekly 2026-12-25..31 = 486 (139/79/51/56/55/63/43); repo Automata-Labs-team/MCP-Server-Playwright redirects to VikashLoomba/MCP-Server-Playwright, public, MIT, 296 stars, 53 forks, main, has_issues true, no SECURITY.md, PVR disabled, 19 issues/PRs, 11 open). Pure stdio (StdioServerTransport only, no listener, no port, no transport flag); 10 tools, 0 annotated. Finding (low): strict-mode retry branches of 7 interaction tools call console.log(\"Strict mode violation, retrying on first element...\") -> plain-text line on stdout, the JSON-RPC channel (dist lines 223/265/307/349/391/433/475; upstream index.ts 245/287/328/369/410/451/492). Probed Node v22.24.0 from npm install --omit=dev (28 MB, no browser binary): initialize + tools/list 10 tools OK; with Playwright stubbed to throw strict mode violation, raw stdout 7 lines, 5 JSON, 2 non-JSON; browser_click retry then succeeds; official SDK 0.5.0 client tolerates the stray line. Launch failures and unknown tool return JSON-RPC -32603 instead of isError. Observations: fullPage === 'true' ignores boolean true; page.on(\"console\") re-attached per call; unbounded consoleLogs/screenshots memory; no annotations; install overwrites mcpServers.playwright; headless:false needs a display. Public issue filed; PR offered."
+  },
+  {
+   "server": "@thenomadinorbit/vision-mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 433,
+   "tools": 2,
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*1.0.4 (stdio MCP server for AI vision analysis via OpenRouter: analyze_image from file path or URL, list_models; MIT; ESM; bin vision-mcp -> build/main.js; deps dotenv ^17.2.2, node-fetch ^3.3.2, sharp ^0.34.4; peerDependencies @modelcontextprotocol/sdk ^1.18.0; engines node >=18; 5 versions, 1.0.4 published 2025-10-07T21:16:21.629Z; 14 JS files in build/, 80,307 B unpacked; tarball 20,649 B, sha256 0ee3a9ce…, shasum e4f71ae1…; weekly 2026-12-25..31 = 433 (50/51/42/71/102/70/47); repo TheNomadInOrbit/Vision-MCP-Server, public, MIT, 19 stars, 2 forks, main, has_issues true, no SECURITY.md, PVR disabled, 0 issues/PRs). Pure stdio (StdioServerTransport only, no listener, no port, no transport flag); 2 tools, 0 annotated. Finding (low): Logger writes INFO via console.info -> stdout (the JSON-RPC channel), enabled by default when NODE_ENV !== 'production'; dotenv 17 banner also goes to stdout via console.log even in production. Probed Node v22.24.0 (npm install --omit=dev, SDK 1.32.3 as peer): default run raw stdout 17 lines, 6 JSON, 11 non-JSON (1 dotenv banner + 10 INFO); NODE_ENV=production 4 lines, 3 JSON, 1 non-JSON (banner); official SDK 1.32.3 client logs 7 TRANSPORT_ONERROR SyntaxError and continues. Missing OPENROUTER_API_KEY -> exit 1. Observations: list_models hard-coded []; URL source no host/IP restriction, no fetch timeout, no streaming size cap; InvalidImageError wrapped as generic error; serverInfo version 2.0.0 vs package 1.0.4; unknown tool -32603; SDK only a peerDependency. Public issue filed; PR offered."
   },
   {
    "server": "@profullstack/hqdesign",

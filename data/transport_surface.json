@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 270,
+ "audited_servers": 271,
  "by_ledger_verdict": {
-  "finding": 72,
+  "finding": 73,
   "by_design": 21,
   "clean": 168,
   "needs_credentials": 8,
@@ -803,6 +803,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 486
+  },
+  {
+   "server": "@thenomadinorbit/vision-mcp-server",
+   "ecosystem": "npm",
+   "version": "1.0.4",
+   "listen": "stdio only (StdioServerTransport in McpServer.start); no HTTP/SSE/WS code, no listener, no port, no --transport flag.",
+   "auth": "none (stdio process inherits the launcher's privileges); outbound HTTPS to OPENROUTER_BASE_URL with Bearer OPENROUTER_API_KEY; missing key -> exit 1 at import.",
+   "host_origin_guard": "not applicable (no listener).",
+   "cors": "not applicable (no listener).",
+   "note": "@thenomadinorbit/vision-mcp-server 1.0.4 OpenRouter vision MCP server (2 tools, 0 annotated: analyze_image from file path or URL, list_models; MIT; ESM; bin vision-mcp -> build/main.js; deps dotenv ^17.2.2, node-fetch ^3.3.2, sharp ^0.34.4; peerDependencies @modelcontextprotocol/sdk ^1.18.0 (npm auto-installs, resolved 1.32.3); engines node >=18; 5 versions, 1.0.4 published 2025-10-07T21:16:21.629Z; 14 JS files in build/, dist.unpackedSize 80,307 B; tarball 20,649 B, sha256 0ee3a9ce4b72bd525ccd54a5bdb8d983053cc6f270866ca1065ea4bd9c16f6de, shasum e4f71ae1a1b089d5d74350dcf46d72aa76b04cd0; weekly 2026-12-25..31 = 433 (50/51/42/71/102/70/47); repo TheNomadInOrbit/vision-mcp-server -> GitHub full_name TheNomadInOrbit/Vision-MCP-Server, MIT, 19 stars, 2 forks, main, no SECURITY.md, PVR disabled, 0 issues/PRs). Probe on Node v22.24.0 from npm install --omit=dev (56 MB incl sharp 0.34.5): no key -> exit 1; dummy key -> initialize vision-mcp-server 2.0.0, tools/list 2 tools 0 annotations, list_models returns available_models [], unknown tool -> JSON-RPC -32603, analyze_image { /x : 1 } -> isError true Source parameter is required, analyze_image /etc/hostname -> isError true. Finding low: Logger sends INFO via console.info to stdout (the JSON-RPC channel), enabled by default when NODE_ENV is not production; dotenv 17 banner via console.log to stdout even with NODE_ENV=production. Raw stdout default run 17 lines: 6 JSON, 11 non-JSON (1 banner + 10 INFO); NODE_ENV=production 4 lines: 3 JSON, 1 non-JSON; official SDK 1.32.3 Client emits 7 TRANSPORT_ONERROR SyntaxError and continues. Observations: list_models hard-coded []; URL source no host/IP restriction, no fetch timeout, no streaming size cap (maxSizeBytes checked after full buffering); InvalidImageError wrapped as generic Unexpected error during vision analysis; serverInfo version 2.0.0 vs package 1.0.4; no annotations; unknown tool -32603; SDK only a peerDependency. Public issue https://github.com/TheNomadInOrbit/Vision-MCP-Server/issues/1 filed 2027-01-02; PR offered.",
+   "evidence": "findings/thenomadinorbit__vision-mcp-server.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 433
   },
   {
    "server": "@jinzcdev/leetcode-mcp-server",
