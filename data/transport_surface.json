@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 277,
+ "audited_servers": 278,
  "by_ledger_verdict": {
   "finding": 75,
   "by_design": 21,
-  "clean": 172,
+  "clean": 173,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -3524,6 +3524,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 365
+  },
+  {
+   "server": "arduino-mcp-server",
+   "ecosystem": "npm",
+   "version": "0.2.8",
+   "listen": "stdio only (StdioServerTransport from @modelcontextprotocol/sdk ^1.17.4 resolved 1.32.3); no HTTP/SSE/WS code, no listen, no port, no --transport flag, no network imports.",
+   "auth": "none inbound (stdio); no credentials or tokens read; ARDUINO_CLI_PATH env selects the arduino-cli binary (default arduino-cli).",
+   "host_origin_guard": "not applicable (no listener, no outbound HTTP); optional ARDUINO_SKETCH_ROOT env jails sketchPath and buildPath via path.resolve prefix check (no realpath).",
+   "cors": "not applicable (no listener).",
+   "note": "arduino-mcp-server 0.2.8 Arduino CLI wrapper MCP server (21 tools: list_connected_boards, arduino_cli_doctor, install_arduino_cli, list_supported_boards, ensure_core_installed, detect_hardware, list_serial_ports, compile_sketch, upload_sketch, upload_and_wait_ready, read_serial_snapshot, safety_preflight, serial_open_session, serial_list_sessions, serial_read, serial_expect, serial_write, serial_close_session, get_board_details, list_board_reference, search_board_reference; MIT; ESM; bin arduino-mcp-server -> build/index.js; engines node >=20; deps @modelcontextprotocol/sdk ^1.17.4 + zod ^4.1.11; mcpName io.github.hardware-mcp/arduino-mcp-server; 8 versions 0.2.0..0.2.8, published 2026-03-08T02:28:49.537Z; 10 files, dist.unpackedSize 129,247 B (build/index.js 84,359, serialSessions.js 14,937, safety.js 8,384, arduinoCli.js 2,376, boardReference.js 1,367, portCoordinator.js 1,132, data/board-reference.json 9,966, README.md 4,425, package.json 1,230, LICENSE 1,071); tarball 25,621 B, sha256 0113bc814de0c31808b85c34f1b3b4dbd646a9678b186f8a524356641536bc65, shasum 81081edb71238169197b8a40954e0a7343c2409e; weekly 2026-12-25..31 = 350 (50/31/67/44/67/40/51); repo hardware-mcp/arduino-mcp-server, public, MIT, 28 stars, 4 forks, main, has_issues true, no SECURITY.md, PVR disabled, 12 issues/PRs ever, only open issue #13 read_serial_snapshot early exit not re-reported; upstream main package.json 0.2.9 with PRIVACY.md/manifest.json/server.json/battery reference not in npm files whitelist). Static: StdioServerTransport only, no listener; imports SDK + node:child_process spawn + node:path + node:fs + node:crypto randomUUID + zod/v4 + JSON board-reference; zero console.log/info/debug/warn, zero process.stdout, two console.error to stderr; spawn without shell, per-call timeout child.kill (60 s default, compile/upload 300 s, install 600 s); resolveSketchPath path.resolve prefix jail for sketchPath/buildPath when ARDUINO_SKETCH_ROOT set; install_arduino_cli tries winget/choco/brew then unpinned curl master install.sh | sh; SerialSessionManager arduino-cli monitor per session, per-port locks, TTL 5 s..10 min, buffer cap 4 KiB..2 MiB with droppedBytes, 5 s sweep unref, dispose kills children; serial_expect substring match bounded 200 ms..120 s; safety gate advisory warnings WIRING_INCOMPLETE/POWER_INCOMPLETE without safetyContext, hard fail bypass only via unsafeSkipPreflight=true; no credentials, no disk writes, no eval, no outbound HTTP. Probe on Node v22.24.0 (fresh npm install --omit=dev --ignore-scripts, SDK 1.32.3, zod 4.6.7, fake arduino-cli python shim in tmp/c488/proj/bin): raw stdout 9/9, 13/13, 9/9 lines JSON, 0 non-JSON, stderr 1 line banner, rc 0; initialize serverInfo arduino-mcp-server 0.2.5 (hard-coded vs package 0.2.8) protocol 2025-03-26 caps tools/resources/prompts; tools/list 21 tools 21 annotated 21 titled (13 readOnlyHint true, 8 destructiveHint true, install_arduino_cli also openWorldHint true); resources/list 1 arduino://boards/reference mime application/json; prompts/list 2; resources/read board reference version 2026-02-28 count 5; unknown tool no_such_tool isError true MCP error -32602 Tool not found; arduino_cli_doctor ok installed 1.5.1; list_connected_boards ok /dev/ttyFAKE0; detect_hardware ok 1 port ready; compile_sketch in-root Blink ok coreEnsure alreadyInstalled true; sketchPath /etc, buildPath /tmp/outside, sketchPath /tmp/c488_sketches/Blink/../../etc all isError outside ARDUINO_SKETCH_ROOT; upload_sketch no safetyContext ok status warning WIRING_INCOMPLETE POWER_INCOMPLETE; serial_open_session READY UUID; serial_list_sessions count 1; serial_expect and serial_close_session nope isError SESSION_NOT_FOUND; safety_preflight uno ok warning WIRING_INCOMPLETE; install_arduino_cli winget on linux isError No supported install strategy; read_serial_snapshot while port busy isError PORT_BUSY retryable; serial_read 65 B dropped 0; serial_expect READY line 3 EXPECT_TIMEOUT then READY line ok matched; serial_write ok warning; serial_close_session ok; compile_sketch empty args isError -32602 input validation; resources/read arduino://nope JSON-RPC -32602 Resource not found. Clean (probed), no finding, no issue filed. Observations: serverInfo 0.2.5 vs package 0.2.8; npm tarball behind repo main 0.2.9; install_arduino_cli unpinned curl master | sh fallback; upload/serial_write warn-only without safetyContext; ARDUINO_SKETCH_ROOT prefix check without realpath; read_serial_snapshot early exit tracked in upstream issue #13; runCommand timeout kills only direct child; dep ranges unpinned.",
+   "evidence": "findings/hardware-mcp__arduino-mcp-server.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 350
   },
   {
    "server": "@listmonk-ops/mcp",
