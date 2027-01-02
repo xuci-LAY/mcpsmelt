@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 283,
+ "audited_servers": 284,
  "by_ledger_verdict": {
-  "finding": 76,
+  "finding": 77,
   "by_design": 21,
   "clean": 177,
   "needs_credentials": 8,
@@ -957,6 +957,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 256
+  },
+  {
+   "server": "@getabrain/mcp-server",
+   "ecosystem": "npm",
+   "version": "0.3.2",
+   "listen": "stdio only in default mode (StdioServerTransport, dist/index.js:400-401; no HTTP/SSE/WS, no port, no --transport flag). The login subcommand (dist/index.js:366-395) opens an ephemeral loopback HTTP listener on 127.0.0.1:0 for the OAuth redirect only (ss: LISTEN 127.0.0.1:36257 node), 10 min timeout, 404 for wrong path or wrong state; hosted Streamable HTTP at https://www.getabrain.ai/api/mcp is a separate deployment (README).",
+   "auth": "none inbound in stdio mode. Outbound REST GET/POST to GETABRAIN_BASE_URL (default https://www.getabrain.ai/api/v1) with headers X-API-Key and X-API-Secret from GETABRAIN_API_KEY / GETABRAIN_API_SECRET; either missing -> stderr server-start error, exit 1. login registers an OAuth client (POST /api/oauth/register), state + PKCE S256 loopback callback, POST /api/oauth/token (form-encoded code_verifier), splits access_token on a dot into key and secret, writes ./.env (mode 0644) and appends .env to ./.gitignore. Hosted /api/mcp without credentials: 401 invalid_token with WWW-Authenticate resource_metadata.",
+   "host_origin_guard": "not applicable in stdio mode. login loopback callback checks pathname /cb and state (404 otherwise) but not Host or Origin. Hosted /api/mcp pins access-control-allow-origin to https://www.getabrain.ai.",
+   "cors": "not applicable in stdio mode. Hosted /api/mcp preflight OPTIONS returns 204 with access-control-allow-origin https://www.getabrain.ai even when Origin is https://evil.example; allow-headers Content-Type, Authorization, X-API-Key, X-API-Secret.",
+   "note": "@getabrain/mcp-server 0.3.2 GetABrain MCP server (ESM tsup bundle dist/index.js 26,907 B / 406 lines of src/index.ts, tools.ts 23,870 B, result.ts, server.ts, client.ts; MIT; bin getabrain-mcp; engines node >=18; 15 versions, 0.3.2 published 2026-12-06T02:37:55.636Z; 4 files 52,608 B unpacked; tarball 28,554 B sha256 6b940c1de9761da027d612deb41635eb43803ba38bb3d89ac771dadfdc6bda59 shasum c5497843283169b7106daa72cb350e0168d7a146; weekly 2026-12-25..31 = 232 (44/27/45/50/29/18/19); deps @getabrain/sdk ^0.3.1 (0.3.1), @modelcontextprotocol/sdk ^1.18.0 (1.32.3), zod ^3.25.0 (3.25.76); repo Guitarmaniac24/getabrain-mcp-server public 1 star 1 fork main has_issues true HEAD 49994f72, no SECURITY.md, PVR disabled). 7 tools (get_balance, create_topup_link, submit_query, get_responses, wait_for_responses, list_queries, rate_response), all titled, annotated, with outputSchema; tools/list is fully static (zero API requests before first tool call); unknown tool and bad args -32602. ids encodeURIComponent-escaped in SDK 0.3.1 (../billing -> ..%2Fbilling); GET retried 2x on 429/5xx; 401/402/429/500/HTML mapped to isError text; stdout clean 24/24 JSON lines stderr empty; only login mode uses console.log. FINDING (low): login writes the key pair to ./.env and prints Connected. Key saved to .env, but the stdio server never loads .env (no dotenv, no loadEnvFile); from the login cwd with clean env initialize exits 1 stderr GETABRAIN_API_KEY and GETABRAIN_API_SECRET environment variables are required.; fix guarded process.loadEnvFile (Node >=20.12 does not override existing env). Also .env mode 0644; token without a dot saves GETABRAIN_API_SECRET=undefined and still reports Connected; 204 responses: submit_query fabricates test_mode false, get_responses TypeError text, list_queries/create_topup_link SDK output-schema error; webhook_url accepts http though described as https. Public issue https://github.com/Guitarmaniac24/getabrain-mcp-server/issues/22 filed.",
+   "evidence": "findings/guitarmaniac24__mcp-server.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 232
   },
   {
    "server": "infy-mcp-playwright",

@@ -1,13 +1,13 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1218,
-  "servers": 1217,
+  "total_rows": 1219,
+  "servers": 1218,
   "counts": {
    "clean": 697,
-   "findings": 97,
+   "findings": 98,
    "findings_medium": 37,
-   "findings_low": 60,
+   "findings_low": 61,
    "by_design": 43,
    "untested": 380,
    "needs_credentials": 177,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104487299,
-  "weekly_downloads_median": 2641.5,
+  "weekly_downloads_sum_of_listed_rows": 104487531,
+  "weekly_downloads_median": 2612,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -12179,6 +12179,16 @@
    "severity": "low",
    "verdict_raw": "**finding (low)**",
    "note": "*1.6.0 (YepCode MCP server: stdio only; 3 tools by default = run_code + one yc_<process> per process tagged mcp-tool; 35 with YEPCODE_MCP_TOOLS=run_code,yc_api; 57 with yc_api_full; MIT; bin yepcode-mcp-server -> dist/index.js (ESM); 30 versions, 1.6.0 published 2026-03-17T09:19:43.149Z; 29 files, 215,526 B unpacked; tarball 27,658 B, sha256 795b89b9…, shasum 70e18c0c…; weekly 2026-12-25..31 = 256 (37/7/77/26/24/8/77); deps @modelcontextprotocol/sdk ^1.25.3, @yepcode/run ^1.11.1, dotenv, zod; repo yepcode/mcp-server-js public, MIT, 49 stars, 22 forks, main, has_issues true, no SECURITY.md, PVR disabled; stdout clean (14/14 JSON lines), JSON logs on stderr; tools/list calls the live API every time -> unreachable = -32603 Error getting tools; all tools titled, 0/57 annotations). **Finding (low):** tool arguments (process identifier, ids, moduleId, versionId, aliasId, storage filename and the suffix of any yc_<name> tool name) are string-interpolated unencoded into the YepCode REST URL path by @yepcode/run 1.15.0 YepCodeApi (yepcodeApi.js:168 new URL(base+endpoint)); '..' segments are normalised and '?' injects a query string, all with the configured Authorization Bearer: get_process {identifier:\"../admin\"} -> GET /api/<team>/rest/admin; delete_variable {id:\"../processes/p1\"} -> DELETE /api/<team>/rest/processes/p1; get_schedule {id:\"../variables\"} -> GET /api/<team>/rest/variables (returned values); delete_process {identifier:\"../variables/v1\"} -> DELETE /api/<team>/rest/variables/v1; get_module {id:\"../../admin/users?role=admin\"} -> GET /api/<team>/admin/users?role=admin (escaped /rest); update_variable {id:\"../processes?tag=x\"} -> PATCH /api/<team>/rest/processes?tag=x; tool yc_p1?x=1 -> POST /api/<team>/rest/processes/p1?x=1/execute; tool yc_../../admin -> POST /api/<team>/admin/execute. Observations: yc_api_full dead tools (get_module_version, delete_module_version, get_module_aliases always throw; create/delete_service_account and get_all_service_accounts call SDK methods missing in @yepcode/run 1.15.0); write tools unannotated; run_code says code removed by default but server keeps it; tools/list requires the live API. Public issue filed. `findings/yepcode__mcp-server.transport.txt` · `tmp/c493/probe_main.json` · `tmp/c493/probe3.json` · `tmp/c493/mock_requests.json` · `tmp/c493/issue_body.md` · `tmp/c493/gh/issue_created.json`"
+  },
+  {
+   "server": "@getabrain/mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 232,
+   "tools": 7,
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*0.3.2 (GetABrain MCP server — human-in-the-loop: ask paid workers structured questions; MIT; ESM; bin getabrain-mcp -> dist/index.js (26,907 B, 406 lines); 15 versions, 0.3.2 published 2026-12-06T02:37:55.636Z; 4 files, 52,608 B unpacked; tarball 28,554 B, sha256 6b940c1d…, shasum c5497843…; weekly 2026-12-25..31 = 232 (44/27/45/50/29/18/19); deps @getabrain/sdk ^0.3.1 (0.3.1), @modelcontextprotocol/sdk ^1.18.0 (1.32.3), zod ^3.25.0; repo Guitarmaniac24/getabrain-mcp-server public, MIT, 1 star, 1 fork, main, has_issues true, no SECURITY.md, PVR disabled; stdio-only McpServer over StdioServerTransport; stdout clean (24/24 JSON lines, stderr empty); tools/list fully static (7 tools, all titled + annotated + outputSchema; readOnlyHint on get_balance/get_responses/wait_for_responses/list_queries, destructiveHint only on submit_query); ids encodeURIComponent-escaped by @getabrain/sdk 0.3.1 (query_id ../billing -> ..%2Fbilling; response_id ../x/y -> ..%2Fx%2Fy); GET retried 2x on 429/5xx; 401/402/429/500/HTML mapped to readable isError text; 204 quirks: submit_query fabricates test_mode false, get_responses leaks TypeError text, list_queries/create_topup_link hit SDK output-schema error). **Finding (low):** the 0.3.2 login subcommand writes GETABRAIN_API_KEY and GETABRAIN_API_SECRET to ./.env via saveKey (src/index.ts:26-32, bundle dist/index.js:354-365) and prints \"Connected. Key saved to .env (not shown)\", with PKCE S256 and a 127.0.0.1-only loopback callback listener that 404s on wrong state or path (ss: LISTEN 127.0.0.1:36257 node), but the stdio server never reads .env: main() (src/index.ts:69-76) calls createClient() (src/client.ts:3-9) which reads process.env only. From the login cwd with a clean env, initialize exits 1 with stderr \"getabrain-mcp failed to start: GETABRAIN_API_KEY and GETABRAIN_API_SECRET environment variables are required.\" (stdout empty). Also .env is created 0644 under umask 022; an access_token without a dot saves GETABRAIN_API_SECRET=undefined and still reports Connected. Hosted https://www.getabrain.ai/api/mcp returns 401 + WWW-Authenticate without credentials and pins CORS to its own origin. Public issue filed. `findings/guitarmaniac24__mcp-server.transport.txt` · `tmp/c494/probe_main.json` · `tmp/c494/probe2.json` · `tmp/c494/probe3.json` · `tmp/c494/mock_requests.json` · `tmp/c494/issue_body.md` · `tmp/c494/gh/issue_created.json`"
   },
   {
    "server": "@profullstack/hqdesign",
