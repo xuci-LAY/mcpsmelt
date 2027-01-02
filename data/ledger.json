@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1213,
-  "servers": 1212,
+  "total_rows": 1214,
+  "servers": 1213,
   "counts": {
-   "clean": 693,
+   "clean": 694,
    "findings": 96,
    "findings_medium": 37,
    "findings_low": 59,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104485645,
-  "weekly_downloads_median": 2700,
+  "weekly_downloads_sum_of_listed_rows": 104485978,
+  "weekly_downloads_median": 2686.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -12129,6 +12129,16 @@
    "severity": "",
    "verdict_raw": "clean (probed)",
    "note": "*0.2.8 (Arduino CLI wrapper MCP server: 21 tools — board detection, compile/upload, stateful serial sessions, electrical safety preflight, board reference; MIT; ESM; bin arduino-mcp-server -> build/index.js; engines node >=20; deps @modelcontextprotocol/sdk ^1.17.4 + zod ^4.1.11; mcpName io.github.hardware-mcp/arduino-mcp-server; 8 versions, 0.2.8 published 2026-03-08T02:28:49.537Z; 10 files, dist.unpackedSize 129,247 B (build/index.js 84,359 B, serialSessions.js 14,937 B, safety.js 8,384 B, arduinoCli.js 2,376 B, boardReference.js 1,367 B, portCoordinator.js 1,132 B, data/board-reference.json 9,966 B, README.md 4,425 B, package.json 1,230 B, LICENSE 1,071 B); tarball 25,621 B, sha256 0113bc81…, shasum 81081edb…; weekly 2026-12-25..31 = 350 (50/31/67/44/67/40/51); repo hardware-mcp/arduino-mcp-server, public, MIT, 28 stars, 4 forks, main, has_issues true, no SECURITY.md, PVR disabled, 12 issues/PRs ever with only open issue #13 read_serial_snapshot early exit not re-reported). Pure stdio (StdioServerTransport only; no HTTP/SSE/WS, no listener, no port, no transport flag, no network imports; imports only node:child_process spawn, node:path, node:fs, node:crypto randomUUID, SDK server/stdio, zod/v4, JSON import of board-reference.json; zero console.log/info/debug/warn and zero process.stdout in all six build files, two console.error to stderr; spawn without shell with per-call kill timeouts; ARDUINO_SKETCH_ROOT optional path.resolve prefix jail for sketchPath/buildPath; no credentials, no disk writes, no outbound HTTP; install_arduino_cli explicit tool tries winget/choco/brew then unpinned curl master install.sh piped to sh). Probed Node v22.24.0 (fresh npm install --omit=dev --ignore-scripts, SDK 1.32.3, zod 4.6.7, fake arduino-cli shim): raw stdout 9/9, 13/13, 9/9 lines JSON, 0 non-JSON, stderr 1 banner line; initialize serverInfo arduino-mcp-server 0.2.5 (hard-coded vs package 0.2.8) protocol 2025-03-26 caps tools/resources/prompts; tools/list 21 tools 21 annotated 21 titled; resources 1 (arduino://boards/reference, version 2026-02-28, count 5), prompts 2; unknowntool -32602 isError; compile in-root ok, /etc, /tmp/outside buildPath and ../../etc all isError outside ARDUINO_SKETCH_ROOT; upload_sketch and serial_write warn WIRING_INCOMPLETE/POWER_INCOMPLETE without safetyContext and proceed; serial session open/read 65 B dropped 0/expect match/write/close ok, unknown sess SESSION_NOT_FOUND, snapshot while busy PORT_BUSY; install_arduino_cli winget on linux no strategy; missing args -32602 input validation; unknown resource -32602. No finding, no issue filed."
+  },
+  {
+   "server": "litellm-mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 333,
+   "tools": 11,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*1.0.2 (LiteLLM REST bridge MCP server: 11 tools — chat_completion, completion, list_models, health_check, create_embedding, model_info, create_image, create_speech, rerank, key_generate, key_info; MIT; ESM; bin litellm-mcp-server -> ./litellm-mcp-server.js; dep @modelcontextprotocol/sdk ^1.27.1 (resolved 1.32.3); no engines; 3 versions 1.0.0/1.0.1/1.0.2, 1.0.2 published 2026-03-02T22:25:09.098Z; 4 files, dist.unpackedSize 23,223 B (litellm-mcp-server.js 18,502 B, README.md 2,933 B, LICENSE 1,070 B, package.json 718 B); tarball 5,176 B, sha256 a7a6ab95…, shasum 952c5991…; weekly 2026-12-25..31 = 333 (40/57/35/46/77/44/34); repo AbhishekMore-1/litellm-proxy-mcp, public, MIT, 6 stars, 0 forks, main, has_issues true, no SECURITY.md, PVR disabled, 0 issues ever). Pure stdio (single file litellm-mcp-server.js; line 450 StdioServerTransport only; no HTTP/SSE/WS, no listener, no port, no transport flag, no network imports besides global fetch line 37 to env LITELLM_BASE_URL with Bearer env LITELLM_API_KEY; zero console.log/info/warn/debug and zero process.stdout, two console.error to stderr at lines 452 and 471; env read once at module load lines 12-13 with empty fallbacks, no startup validation; 11 tools plain JSON Schema, 0 annotations, 0 titles, 0 outputSchema; model_info and key_info encodeURIComponent; non-2xx, unknown tool and network errors all returned isError true; no eval, no child_process, no fs writes). Probed Node v22.24.0 (fresh npm install --omit=dev --ignore-scripts, 29 MB node_modules, SDK 1.32.3; local mock LiteLLM on 127.0.0.1, env LITELLM_BASE_URL=http://127.0.0.1:<port>, LITELLM_API_KEY=sk-test-key-123): raw stdout 14/14 JSON 0 non-JSON and 4/4 JSON (no-env run), stderr 1 banner line; initialize protocol 2025-03-26 serverInfo litellm-mcp-server 1.0.0 (hard-coded vs package 1.0.2) caps tools only; resources/list and prompts/list -32601 Method not found; 7 tool calls ok; model_info a/b?x=1&y=2 sent as /model/info?model=a%2Fb%3Fx%3D1%26y%3D2, key_info sk/a?b=c as /key/info?key=sk%2Fa%3Fb%3Dc; create_speech audio/mpeg wrapped {_binary:true, contentType:audio/mpeg, base64}; no_such_tool isError true; empty chat_completion {} forwarded verbatim as {} (no local schema validation); 9 outbound requests all Bearer sk-test-key-123 application/json; no env: server still starts and lists 11 tools, calls return isError true Failed to parse URL from /models. No finding, no issue filed."
   },
   {
    "server": "@profullstack/hqdesign",
