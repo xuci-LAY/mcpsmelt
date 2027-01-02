@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 267,
+ "audited_servers": 268,
  "by_ledger_verdict": {
   "finding": 70,
   "by_design": 21,
-  "clean": 167,
+  "clean": 168,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -3398,6 +3398,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 391
+  },
+  {
+   "server": "@offorte/mcp-server",
+   "ecosystem": "npm",
+   "version": "4.1.0",
+   "listen": "default stdio (TRANSPORT_TYPE default stdio; sse deprecated and mapped to httpStream); opt-in Streamable HTTP (TRANSPORT_TYPE=httpStream) via @hono/node-server serve on HOST default localhost + PORT default 3000 -> observed LISTEN 127.0.0.1:9434 only ([::1] refused), single route POST /mcp (stateless createMcpHandler) plus GET /health, /ping, /ready.",
+   "auth": "per-request mode (no env creds): Authorization: Bearer ofk_<key> AND X-Offorte-Account matching letters/digits/hyphens on every POST /mcp, else 401 + WWW-Authenticate: Bearer, checked before reading the body; single-account mode (env OFFORTE_ACCOUNT_NAME + OFFORTE_API_KEY) rejects any Authorization or X-Offorte-Account header with 400; stdio exits 1 without both env creds.",
+   "host_origin_guard": "localhostOriginValidation when host is loopback or in single-account mode (Origin evil -> 403 observed on 127.0.0.1 and on 0.0.0.0 single-account); hostHeaderValidation on loopback (localhost allowed hostnames + ALLOWED_HOSTS) -> Host evil 403 observed; on 0.0.0.0 with per-request creds and no ALLOWED_HOSTS neither Host nor Origin is checked (documented in README; per-request key still mandatory).",
+   "cors": "hono/cors echoes only loopback Origin (http://localhost:5173 echoed on 127.0.0.1); non-loopback Origin never gets Access-Control-Allow-Origin; exposes Mcp-Session-Id and WWW-Authenticate; Cache-Control: no-store on /mcp.",
+   "note": "@offorte/mcp-server 4.1.0 is an Offorte proposal MCP server (33 tools; MIT; ESM; bin offorte-mcp-server -> dist/server.js; engines node >=24; deps zod 4.6.7, hono 4.13.19, axios 1.22.0, outdent 0.8.0, @hono/node-server 2.1.8, @modelcontextprotocol/hono 2.0.2, @modelcontextprotocol/server 2.4.0; 16 versions since 2025-05-24T04:34:10Z, 4.1.0 published 2026-12-24T10:36:06Z; 11 files, 278,330 B unpacked; tarball 64,949 B, sha256 82f4bacdee3fa369add5f13c7d00000ffe323b87038ce926df34e96296c5d89d, shasum 5c1dad186a4b4959956336cfbfc37668416d85db; weekly 2026-12-25..31 = 385; repo offorte/offorte-mcp-server public, MIT, 5 stars, 5 forks, main, no SECURITY.md, PVR disabled, 19 issues/PRs all closed PRs, 0 open). Probe on Node v24.24.0 from unpacked tarball against a logging mock at 127.0.0.1:9412: stdio no creds exit 1 stdout 0 B; stdio with creds stdout exactly 2 JSON-RPC lines, stderr 0 B, 33 tools; tool call before get_initial_context -> isError; HTTP per-request mode: 401 without both headers (token only or bad account -> 401), Origin evil 403, Host evil 403, OPTIONS evil 403, missing Accept 406, batch 400, 1.1 MB body 413, GET /mcp 405, tools/list 33 tools 33/33 annotated (18 readOnlyHint true, 9 destructiveHint true); tools/call get_account_users -> mock logged GET /api/acme-co/account/users with Authorization: Bearer ofk_testkey123; search query percent-encoded; contact_id 7/../../x rejected by /^[0-9]+$/; outbound URL builder rejects schemes, dot segments and non-account-prefix URLs, maxRedirects 0, 10 MB answer and 5 MB body caps. Non-loopback: 0.0.0.0 per-request accepts evil Origin and Host (documented by design), 0.0.0.0 single-account enforces Origin 403 and rejects auth headers 400. No finding, no issue filed.",
+   "evidence": "findings/offorte__mcp-server.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 385
   },
   {
    "server": "page-recorder-mcp",

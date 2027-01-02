@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1202,
-  "servers": 1201,
+  "total_rows": 1203,
+  "servers": 1202,
   "counts": {
-   "clean": 687,
+   "clean": 688,
    "findings": 91,
    "findings_medium": 37,
    "findings_low": 54,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104480414,
-  "weekly_downloads_median": 2760.5,
+  "weekly_downloads_sum_of_listed_rows": 104480799,
+  "weekly_downloads_median": 2759,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -12019,6 +12019,16 @@
    "severity": "low",
    "verdict_raw": "**finding (low)**",
    "note": "*2.1.1 (BookStack MCP server: books, pages, chapters, shelves, search, users, roles, permissions, recycle bin, attachments, images, audit log, system info; MIT; TypeScript source run by Bun >= 1.1.0, Node unsupported; bin bookstack-mcp-server -> src/server.ts; deps zod 4.4.3, axios 1.18.1, dotenv 17.4.2, express 5.2.1, winston 3.19.0, @modelcontextprotocol/sdk 1.29.0; 4 versions, 2.1.1 published 2026-10-25T18:44:52Z; 35 files, 590,167 B unpacked; tarball 162,642 B, sha256 1a78349e…, shasum ffedd750…; weekly 2026-12-25..31 = 348 (31/28/35/58/69/92/35); repo pnocera/bookstack-mcp-server public, MIT, 111 stars, 32 forks, main, no SECURITY.md, PVR disabled, 27 issues/PRs incl. 6 open). HTTP (Streamable, default transport; stdio only when MCP_TRANSPORT=stdio) is well hardened: POST /message requires Authorization: Bearer MCP_AUTH_TOKEN (SHA-256 + timingSafeEqual, 401 + WWW-Authenticate before express.json), refuses to start without it (exit 1), GET / and unauthenticated GET /health (TTL-cached upstream GET /system), no CORS headers at all, Host/Origin never read, stateless SDK transport, 70 MiB body limit after auth, strict zod schemas (bad id/extra key/enum -> -32602), file_path upload refused over HTTP unless BOOKSTACK_UPLOAD_ROOT (realpath containment), 59 tools + 11 resources. Finding (low): per-request headers x-bookstack-url / x-bookstack-token each fall back independently to env (src/server.ts 905-914), so a request with only x-bookstack-url sends the operator's BOOKSTACK_API_TOKEN (Authorization: Token …) to the caller-named http(s) host — reproduced: mock logged GET /attacker-api/books?count=1&offset=0&sort=name with Authorization: Token tokid:toksecret; token-only override spends the alternate token on the configured URL; invalid overrides (userinfo, query) -> generic 500. Also app.listen(port) binds *:PORT with no SERVER_HOST (compose pins 127.0.0.1 by hand). Public issue filed; fix: refuse URL-only override or only fall back to the env token for the configured origin. Observations: 59/59 tools unannotated; unknown tool -> -32603; /health unauthenticated upstream call when cache stale; error stack traces in stderr logs."
+  },
+  {
+   "server": "@offorte/mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 385,
+   "tools": 33,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*4.1.0 (Offorte proposal MCP server: create/send/track proposals, contacts, products, templates; MIT; ESM; bin offorte-mcp-server -> dist/server.js; engines node >=24; deps zod 4.6.7, hono 4.13.19, axios 1.22.0, outdent 0.8.0, @hono/node-server 2.1.8, @modelcontextprotocol/hono 2.0.2, @modelcontextprotocol/server 2.4.0; 16 versions since 2025-05-24T04:34:10Z, 4.1.0 published 2026-12-24T10:36:06Z; 11 files, 278,330 B unpacked; tarball 64,949 B, sha256 82f4bacd…, shasum 5c1dad18…; weekly 2026-12-25..31 = 385 (76/54/59/50/62/66/18); repo offorte/offorte-mcp-server public, MIT, 5 stars, 5 forks, main, has_issues true, no SECURITY.md, PVR disabled, 19 issues/PRs all closed PRs, 0 open). Default transport stdio: exits 1 unless OFFORTE_ACCOUNT_NAME and OFFORTE_API_KEY are both set, stdout exactly 2 JSON-RPC lines, stderr 0 B, tool call before get_initial_context -> isError. Opt-in Streamable HTTP (TRANSPORT_TYPE=httpStream; sse deprecated -> httpStream): HOST default localhost -> LISTEN 127.0.0.1 only, single route POST /mcp (stateless) + unauthenticated /health /ping /ready, GET/DELETE /mcp 405; per-request mode needs Bearer ofk_<key> + X-Offorte-Account (else 401 + WWW-Authenticate, checked before body), single-account mode rejects Authorization/X-Offorte-Account headers with 400; Origin evil -> 403 on localhost and in single-account mode, Host evil -> 403 on localhost, CORS echoes only loopback origins, Cache-Control no-store; 1 MiB body -> 413, batch -> 400, missing Accept -> 406; 33 tools 33/33 annotated (18 readOnly, 9 destructive), outputSchema, 20,000 input elements cap. Outbound: OFFORTE_API_HOST must be https (http only loopback, default https://gateway.offorte.com/api/v2/), path built from account prefix with scheme/dot-segment/prefix checks + encodeURIComponent, Bearer key only, maxRedirects 0, mock logged GET /api/acme-co/account/users with Bearer ofk_testkey123. Observations: HOST=0.0.0.0 + per-request + no ALLOWED_HOSTS accepts arbitrary Host/Origin by documented design (auth still per-request); version 0.0.0 without npm_package_version; protocolVersion 2025-03-26 echoed; extra args stripped."
   },
   {
    "server": "@profullstack/hqdesign",
