@@ -1,13 +1,13 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1204,
-  "servers": 1203,
+  "total_rows": 1205,
+  "servers": 1204,
   "counts": {
    "clean": 688,
-   "findings": 92,
+   "findings": 93,
    "findings_medium": 37,
-   "findings_low": 55,
+   "findings_low": 56,
    "by_design": 43,
    "untested": 380,
    "needs_credentials": 177,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104481955,
-  "weekly_downloads_median": 2745.0,
+  "weekly_downloads_sum_of_listed_rows": 104482441,
+  "weekly_downloads_median": 2731,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -12039,6 +12039,16 @@
    "severity": "low",
    "verdict_raw": "**finding (low)**",
    "note": "*2.13.0 (Firebird database MCP server: query, metadata, procedures, triggers, events, index advice; MIT; ESM; bin mcp-firebird -> dist/cli.js; engines node >=20.19.0; deps @modelcontextprotocol/node ^2.1.2, @modelcontextprotocol/server ^2.4.0, @modelcontextprotocol/server-legacy ^2.4.0, cors ^2.8.5, dotenv ^16.4.7, express ^5.2.1, minimist ^1.2.8, node-firebird ^1.1.5, url-pattern ^1.0.3, zod ^4.6.7; 293 versions since 2025-03-21T02:53:34Z, 2.13.0 published 2026-10-29T17:14:54Z; 65 files, 450,162 B unpacked; tarball 113,252 B, sha256 27cfa5a2…, shasum 75f1c632…; weekly 2026-12-25..31 = 1,156 (28/38/579/199/213/59/40); repo PuroDelphi/mcpFirebird public, MIT, 76 stars, 29 forks, main, has_issues true, no SECURITY.md, PVR disabled, 41 issues/PRs, 0 open). Default transport stdio. HTTP-family transports (TRANSPORT_TYPE=http/sse/unified) share createHttpApplication: MCP_HTTP_SECURITY_MODE defaults to compat -> HTTP_HOST defaults 0.0.0.0, allowedHosts empty, allowedOrigins ['*'] -> cors origin '*', no Host/Origin check, bearer auth only if FIREBIRD_API_KEY/FB_API_KEY is non-empty (timingSafeEqual, 401 WWW-Authenticate Bearer / 403). Probed default compat on port 9441: LISTEN 0.0.0.0, unauthenticated initialize 200 + session id + ACAO *, Origin evil 200 ACAO *, Host evil 200, OPTIONS evil 204 ACAO *, GET /sse 200, tools/list 32 tools (all annotated: execute-query, execute-batch-queries, get-table-data, subscribe_to_event…), tools/call get-database-info reached the configured Firebird endpoint (connection refused 127.0.0.1:1). Shipped Dockerfile bakes ENV TRANSPORT_TYPE=http, HTTP_PORT=3003, FIREBIRD_API_KEY=\"\" and EXPOSE 3003 (identical upstream), so the image default is the same unauthenticated 0.0.0.0 surface; README docker run -p 3003:3003 snippet sets no key either. Compat + FIREBIRD_API_KEY + --api-key: 401 no token / 403 wrong / 200 right, still 0.0.0.0 + ACAO * + evil Origin 200; GET /health 401 (sits behind bearer) and compose healthcheck wget --spider exits 6. Strict mode verified: LISTEN 127.0.0.1, evil Host 403, evil Origin 403, no CORS, 0.0.0.0 without MCP_ALLOW_REMOTE=true + MCP_ALLOWED_HOSTS fails startup. Mitigations noted: startup WARN, docs/security.md compat section, working strict mode. Public issue filed (default HTTP/image surface + /health behind auth). Observations: express.json 1mb parsed before auth; OPTIONS unauthenticated; docker-compose sample hardened but its healthcheck breaks with the key set."
+  },
+  {
+   "server": "@automatalabs/mcp-server-playwright",
+   "ecosystem": "npm",
+   "weekly_downloads": 486,
+   "tools": 10,
+   "verdict": "finding",
+   "severity": "low",
+   "verdict_raw": "**finding (low)**",
+   "note": "*1.2.1 (stdio MCP server for browser automation via Playwright: navigate, screenshot, click/click_text, fill, select/select_text, hover/hover_text, evaluate; MIT; ESM; bin mcp-server-playwright -> dist/index.js; deps @modelcontextprotocol/sdk 0.5.0 pinned, playwright ^1.48.0, yargs ^17.7.2; 16 versions since 2024-12-02T08:13:15Z, 1.2.1 published 2025-01-24T07:04:32Z; 4 files, 34,584 B unpacked; tarball 6,385 B, sha256 5e24b4df…, shasum ddeef42f…; weekly 2026-12-25..31 = 486 (139/79/51/56/55/63/43); repo Automata-Labs-team/MCP-Server-Playwright redirects to VikashLoomba/MCP-Server-Playwright, public, MIT, 296 stars, 53 forks, main, has_issues true, no SECURITY.md, PVR disabled, 19 issues/PRs, 11 open). Pure stdio (StdioServerTransport only, no listener, no port, no transport flag); 10 tools, 0 annotated. Finding (low): strict-mode retry branches of 7 interaction tools call console.log(\"Strict mode violation, retrying on first element...\") -> plain-text line on stdout, the JSON-RPC channel (dist lines 223/265/307/349/391/433/475; upstream index.ts 245/287/328/369/410/451/492). Probed Node v22.24.0 from npm install --omit=dev (28 MB, no browser binary): initialize + tools/list 10 tools OK; with Playwright stubbed to throw strict mode violation, raw stdout 7 lines, 5 JSON, 2 non-JSON; browser_click retry then succeeds; official SDK 0.5.0 client tolerates the stray line. Launch failures and unknown tool return JSON-RPC -32603 instead of isError. Observations: fullPage === 'true' ignores boolean true; page.on(\"console\") re-attached per call; unbounded consoleLogs/screenshots memory; no annotations; install overwrites mcpServers.playwright; headless:false needs a display. Public issue filed; PR offered."
   },
   {
    "server": "@profullstack/hqdesign",

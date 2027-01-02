@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 269,
+ "audited_servers": 270,
  "by_ledger_verdict": {
-  "finding": 71,
+  "finding": 72,
   "by_design": 21,
   "clean": 168,
   "needs_credentials": 8,
@@ -789,6 +789,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 505
+  },
+  {
+   "server": "@automatalabs/mcp-server-playwright",
+   "ecosystem": "npm",
+   "version": "1.2.1",
+   "listen": "stdio only (StdioServerTransport); no HTTP/SSE code, no port, no --transport flag; install subcommand edits Claude Desktop config mcpServers.playwright on win32/darwin and exits 1 on Linux.",
+   "auth": "none (stdio process inherits the launcher's privileges); no network surface.",
+   "host_origin_guard": "not applicable (no listener).",
+   "cors": "not applicable (no listener).",
+   "note": "@automatalabs/mcp-server-playwright 1.2.1 Playwright browser automation MCP server (10 tools, 0 annotated: browser_navigate, browser_screenshot, browser_click, browser_click_text, browser_fill, browser_select, browser_select_text, browser_hover, browser_hover_text, browser_evaluate; MIT; ESM; bin mcp-server-playwright -> dist/index.js; deps @modelcontextprotocol/sdk 0.5.0 pinned, playwright ^1.48.0, yargs ^17.7.2; 16 versions since 2024-12-02T08:13:15Z, 1.2.1 published 2025-01-24T07:04:32Z; 4 files, dist.unpackedSize 34,584 B; tarball 6,385 B, sha256 5e24b4df6ffb379dc7c468f7e3e57967c62c3ef86384fa0de93900d4bea888d1, shasum ddeef42f7a6cde9a412eea12189861363b4c96c9; weekly 2026-12-25..31 = 486 (139/79/51/56/55/63/43); repo Automata-Labs-team/MCP-Server-Playwright redirects to VikashLoomba/MCP-Server-Playwright, MIT, 296 stars, 53 forks, main, no SECURITY.md, PVR disabled, 19 issues/PRs, 11 open). Probe on Node v22.24.0 from npm install --omit=dev (28 MB, no browser binary): initialize + tools/list 10 tools OK; browser launch failure and unknown tool return JSON-RPC error -32603 (ensureBrowser throws before per-tool try/catch); install on Linux rc 1 Unsupported platform. Finding low: strict-mode retry branches of 7 tools call console.log (plain text on stdout, the JSON-RPC channel) at dist lines 223/265/307/349/391/433/475 (upstream index.ts 245/287/328/369/410/451/492); with Playwright stubbed to throw strict mode violation raw stdout had 7 lines, 5 JSON, 2 non-JSON; official sdk 0.5.0 client tolerates it. Observations: fullPage === 'true' ignores boolean true; page.on console re-attached per tool call; unbounded consoleLogs and screenshots memory; no annotations; install overwrites existing mcpServers.playwright; headless false needs a display. Public issue https://github.com/VikashLoomba/MCP-Server-Playwright/issues/26 filed 2027-01-02; PR offered.",
+   "evidence": "findings/automatalabs__mcp-server-playwright.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 486
   },
   {
    "server": "@jinzcdev/leetcode-mcp-server",
