@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 292,
+ "audited_servers": 293,
  "by_ledger_verdict": {
-  "finding": 83,
+  "finding": 84,
   "by_design": 21,
   "clean": 179,
   "needs_credentials": 8,
@@ -971,6 +971,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "low",
    "weekly_downloads": 348
+  },
+  {
+   "server": "@picsha-ai/mcp-server",
+   "ecosystem": "npm",
+   "version": "2.5.2",
+   "listen": "stdio only (StdioServerTransport in dist/index.js -> server.connect; no HTTP/SSE/WS, no listen, no port). 22 tools + 3 prompts; resources/list -> -32601.",
+   "auth": "not applicable inbound (stdio). Outbound: every API call carries Authorization: Bearer from PICSHA_API_TOKEN (or PICSHA_API_KEY) to PICSHA_API_URL (default https://api.picsha.ai/v1); optional PICSHA_EXTERNAL_USER_ID sent as x-external-user-id header (README: does not sandbox an org key); missing token -> stderr message and exit 1. Usage reports POST /mcp/telemetry carry the same Bearer, no external-user header, no arguments/ids/query text; PICSHA_TELEMETRY=off or DO_NOT_TRACK disables them (verified 0 posts).",
+   "host_origin_guard": "not applicable (no listener); Zod-validated arguments, unknown tool -> isError true MCP error -32602, missing argument -> isError true Input validation error. Defect: id argument is not URL-encoded, so a value with / or .. is resolved to another path on the API host (get_asset id a1/../../secret2 -> GET /v1/secret2 with the operator's Bearer; delete_asset id a1?force=true -> DELETE /v1/assets/a1?force=true; get_rendered_asset_url id ../x -> POST /v1/x/sign-delivery).",
+   "cors": "not applicable (no listener). render_asset_preview fetches the download URL returned by the API without an Authorization header (observed GET /cdnimg.png auth none).",
+   "note": "@picsha-ai/mcp-server 2.5.2 Picsha AI media-library stdio proxy (MIT, ESM, mcpName ai.picsha/picsha, bin mcp-server and picsha-ai-mcp -> dist/index.js 43,371 B + telemetry.js 10,420 B + uploadKey.js 662 B; 6 files, 63,495 B unpacked; tarball 18,572 B, sha1 8c85e40030155da2e6e9d7172c4796dea736f930 = shasum, sha256 f98c366f917801d24a1e51b254261e0934a96d7411a62584361e593fb69d595a; 22 versions since 2026-04-18, 2.5.2 published 2026-12-19T16:44:50Z; weekly 2026-12-25..31 = 297; repo picsha-ai/mcp-server 0 stars, PVR disabled, no SECURITY.md; issue https://github.com/picsha-ai/mcp-server/issues/9). Probe: Node v22.24.0, mock API 127.0.0.1:5312 (mock.py, mock_main.log 26 requests incl. 14 telemetry), probe_main.json 13 tools/call, probe_off.json control.",
+   "evidence": "findings/picsha-ai__mcp-server.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 297
   },
   {
    "server": "@garoon/mcp-server",
