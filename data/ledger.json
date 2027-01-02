@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1225,
-  "servers": 1224,
+  "total_rows": 1226,
+  "servers": 1225,
   "counts": {
-   "clean": 698,
+   "clean": 699,
    "findings": 103,
    "findings_medium": 37,
    "findings_low": 66,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104488928,
-  "weekly_downloads_median": 2592,
+  "weekly_downloads_sum_of_listed_rows": 104489517,
+  "weekly_downloads_median": 2591.5,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -12249,6 +12249,16 @@
    "severity": "low",
    "verdict_raw": "**finding (low)**",
    "note": "*4.0.0 (Gremlin reliability-testing MCP server; Apache-2.0; ESM; two entrypoints: bin mcp-server → build/main.mjs 1,704,929 B stdio, build/http.mjs 1,804,094 B hosted Streamable HTTP; 5 files, 3,546,928 B unpacked, tarball 656,395 B sha256 0626b9ba… = shasum 44c5ea3b…; 7 versions since 2026-05-08, 4.0.0 published 2026-12-11T19:16:22Z; weekly 2026-12-25..31 = 149; deps @modelcontextprotocol/server ^2.4.0, @modelcontextprotocol/node ^2.1.2, zod ^4.6.7, @isaacs/ttlcache ^1.1.1; engines node ≥22.15; repo gremlin/mcp public Apache-2.0 6 stars main bd93a0b6 pushed 2026-12-23; no SECURITY.md, PVR disabled, GitHub Issues disabled — POST issues 410, draft tmp/c500/m/issue_body.md unsent). MCP revision 2026-07-28 only (stateless _meta envelope; 2025-era initialize → -32022; missing _meta → -32022); 23 tools (19 read-only; run_reliability_test destructive/openWorld; create/update/delete_gremlin_api destructive/openWorld; read_gremlin_api readOnly but openWorld). Hosted: listen(PORT) no host → *:8080 all interfaces; /healthz 200 any method (POST too) unauthenticated; /.well-known/oauth-protected-resource GET only, ACAO *; /mcp requires Bearer gremlin_oat_… (401 + WWW-Authenticate otherwise), per-request RFC 8693 exchange, Origin present must be allow-listed else 403 before auth, no CORS on /mcp. Finding (low): sourceKey() takes the rightmost routable X-Forwarded-For hop with no trusted-proxy check, so when exposed directly (make docker-run -p 8080:8080) rotating XFF bypasses the per-source 60/min validation throttle (bound lowered to 3: 203.0.113.10 → 401×3,429; 203.0.113.11–15 → 401×5) and spoofing a configured trusted CIDR gets the 3000/min bound (160.79.104.7 → 401×5,429 at bound 5); non-IP XFF strings also become keys; 23 token exchanges for 26 /mcp requests. No public issue filed (tracker disabled). `findings/gremlin__mcp.transport.txt` · `tmp/c500/m/probe_http.json` · `tmp/c500/m/probe_stdio.json` · `tmp/c500/m/probe_rev_out.txt` · `tmp/c500/m/issue_body.md`"
+  },
+  {
+   "server": "@coral-viz/mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 589,
+   "tools": 9,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*0.2.24 (Coral diagram MCP server: generate, validate, conformance, convert, layout, render, explain, plan snapshot/apply; Apache-2.0; ESM; engines node >=24.19.0; bin coral-mcp → dist/index.js 431 B, server.js 2,632 B + 12 tool modules 220,500 B; 56 files, 504,158 B unpacked; tarball 91,632 B sha1 11eafcfd… = shasum, sha256 e93b1130…; SDK 1.32.2, zod 4.6.7, elkjs 0.12.1, @graph-ir/core 0.2.5, @coral-viz/language and render 0.2.24; 18 versions since 2026-09-07, 0.2.24 published 2026-12-30; repo coreyt/coral, 0 stars, head 2ce119cb, PVR on + root SECURITY.md): stdio-only (`StdioServerTransport`, initialize 2025-11-25, 9 tools, stderr-only logging, no listen/fetch/telemetry). Probe (Node v24.24.0, 126 calls): all 9 tools succeed, 7 notations validate and render, GraphIR 4 convert verified; `coral_render` outputPath cwd jail rejects traversal/absolute/symlink/dot-segment/reserved-name/.coral across 26 cases and nothing written outside cwd; hostile labels escaped in SVG/HTML (0 raw tags); coral-plan/1 kernel refuses `__proto__`, `toJSON`, duplicate keys, 70 KB plan, stale revision and incident-node removal with source unchanged. Observations: txt `pageWidth` has no maximum (100000000 → 100,000,061-byte response; README disclaims byte guarantee); unknown options stripped; snapshot selection uses source ids and only narrows oversized diagrams."
   },
   {
    "server": "@profullstack/hqdesign",

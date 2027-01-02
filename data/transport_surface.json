@@ -1,10 +1,10 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 290,
+ "audited_servers": 291,
  "by_ledger_verdict": {
   "finding": 82,
   "by_design": 21,
-  "clean": 178,
+  "clean": 179,
   "needs_credentials": 8,
   "timeout": 1
  },
@@ -3496,6 +3496,20 @@
    "ledger_verdict": "clean",
    "ledger_severity": null,
    "weekly_downloads": 591
+  },
+  {
+   "server": "@coral-viz/mcp-server",
+   "ecosystem": "npm",
+   "version": "0.2.24",
+   "listen": "stdio only (StdioServerTransport in dist/index.js -> Server in dist/server.js; no HTTP/SSE/WS, no listen, no port, no fetch, no child_process, no telemetry); 9 tools.",
+   "auth": "not applicable inbound (stdio); no API key or env credential read by the server.",
+   "host_origin_guard": "not applicable (no listener); unknown tool -> isError true Unknown tool; Zod-validated args; coral_render outputPath jailed to cwd (26 cases: traversal, absolute, symlink file/dir, dot segments, reserved names, case-insensitive .coral overwrite all rejected); labels HTML-escaped in SVG/HTML.",
+   "cors": "not applicable (no listener).",
+   "note": "@coral-viz/mcp-server 0.2.24 Coral diagram MCP server (Apache-2.0, ESM, engines node >=24.19.0, bin coral-mcp -> dist/index.js 431 B, server.js 2,632 B + 12 tool modules 220,500 B; 56 files, 504,158 B unpacked; tarball 91,632 B, sha1 11eafcfd4b54ebe478bf9c0f6a36ee5e0bf82966 = shasum, sha256 e93b1130f55dad56c8edbaccfe134049c5bda421ec57a7633e0988079c80511a; SDK 1.32.2, zod 4.6.7, elkjs 0.12.1, @graph-ir/core 0.2.5, @coral-viz/language 0.2.24, @coral-viz/render 0.2.24; 18 versions, first 2026-09-07T00:47:21Z, 0.2.24 published 2026-12-30T22:33:00Z; weekly 2026-12-25..31 = 589; repo coreyt/coral, 0 stars, main head 2ce119cb410e, 0 issues/0 PRs, PVR on + root SECURITY.md). 9 tools: coral_generate, coral_validate, coral_check_conformance, coral_convert, coral_layout, coral_render, coral_explain, coral_plan_snapshot, coral_apply_plan. Probe on Node v24.24.0 (fresh npm install --ignore-scripts, 148 MB node_modules, proxy env unset, line-delimited JSON-RPC over stdio, 126 calls): initialize 2025-11-25 -> protocol 2025-11-25 tools only, serverInfo coral-mcp-server 0.2.24, stderr Coral MCP Server running on stdio; all 9 tools succeed on a generated demo (svg 68,027 B, txt 133 B, GraphIR 4 verified, plan snapshot 43,672 B, apply_plan applied add node/edge/relabel); uml-class, erd, uml-state, block, infrastructure, grouped architecture and format json validate and render; outputPath 26 cases; hostile labels/title escaped in lowfi SVG, html and anemone SVG; plan kernel 17 calls refuse __proto__, toJSON, duplicate keys, 70 KB plan, unknown fields, stale token/revision, incident-node removal. Clean (probed), no finding, no issue filed. Observations: txt pageWidth has no maximum (100000000 -> 100,000,061-byte response in 2.6 s; README disclaims byte/node/time guarantee); unknown options stripped; snapshot selection uses source ids and only narrows when the whole diagram exceeds limits; generate accepts edition 0.2.8 with notation uml-sequence.",
+   "evidence": "findings/coreyt__coral.transport.txt",
+   "ledger_verdict": "clean",
+   "ledger_severity": null,
+   "weekly_downloads": 589
   },
   {
    "server": "@influxdata/influxdb3-mcp-server",
