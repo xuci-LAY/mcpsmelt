@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 268,
+ "audited_servers": 269,
  "by_ledger_verdict": {
-  "finding": 70,
+  "finding": 71,
   "by_design": 21,
   "clean": 168,
   "needs_credentials": 8,
@@ -635,6 +635,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "medium",
    "weekly_downloads": 1263
+  },
+  {
+   "server": "mcp-firebird",
+   "ecosystem": "npm",
+   "version": "2.13.0",
+   "listen": "default stdio (TRANSPORT_TYPE default stdio); http/sse/unified use createHttpApplication and app.listen(port, config.host) with default port 3003; MCP_HTTP_SECURITY_MODE default compat -> HTTP_HOST default 0.0.0.0 (observed LISTEN 0.0.0.0:9441 and 0.0.0.0:9447); strict mode -> 127.0.0.1 default (observed LISTEN 127.0.0.1:9443) and startup error for 0.0.0.0 without MCP_ALLOW_REMOTE=true + MCP_ALLOWED_HOSTS. Shipped Dockerfile sets TRANSPORT_TYPE=http, HTTP_PORT=3003, FIREBIRD_API_KEY empty, EXPOSE 3003.",
+   "auth": "only when FIREBIRD_API_KEY or FB_API_KEY is non-empty (CLI also requires a matching --api-key): Authorization Bearer compared with crypto.timingSafeEqual -> missing 401 + WWW-Authenticate Bearer, wrong 403; no key configured (compat default and Dockerfile empty env) -> anonymous access to /mcp, /sse, /health. OPTIONS bypasses the middleware; express.json 1mb runs before auth.",
+   "host_origin_guard": "compat mode: allowedHosts empty and allowedOrigins wildcard -> no Host or Origin validation (observed Host evil.example 200 and Origin http://evil.example 200); strict mode: Host allowlist (localhost, 127.0.0.1, [::1], host) and same-origin or explicit origin allowlist before auth -> Host evil 403 Invalid Host header, Origin evil 403 Invalid Origin header, Origin http://localhost:5173 403 unless allowed.",
+   "cors": "compat: cors origin '*' (Access-Control-Allow-Origin * on /, /health, /mcp and OPTIONS 204 for any Origin), credentials false; strict: cors origin false, no CORS headers observed.",
+   "note": "mcp-firebird 2.13.0 Firebird database MCP server (32 tools, all annotated, incl. execute-query, execute-batch-queries, get-table-data, subscribe_to_event; MIT; ESM; bin mcp-firebird -> dist/cli.js; engines node >=20.19.0; deps @modelcontextprotocol/node ^2.1.2, @modelcontextprotocol/server ^2.4.0, @modelcontextprotocol/server-legacy ^2.4.0, cors ^2.8.5, dotenv ^16.4.7, express ^5.2.1, minimist ^1.2.8, node-firebird ^1.1.5, url-pattern ^1.0.3, zod ^4.6.7; 293 versions since 2025-03-21T02:53:34Z, 2.13.0 published 2026-10-29T17:14:54Z; 65 files, dist.unpackedSize 450,162 B; tarball 113,252 B, sha256 27cfa5a238600af7eb71fee9f9cf2d106b8e8fab0c7700907c47473f670859db, shasum 75f1c6326febbfa42f89df2c0bf7ed28ba8edad3; weekly 2026-12-25..31 = 1156 (28/38/579/199/213/59/40); repo PuroDelphi/mcpFirebird public, MIT, 76 stars, 29 forks, main, no SECURITY.md, PVR disabled, 41 issues/PRs, 0 open). Probe on Node v22.24.0 from npm install --omit=dev: default compat no key -> 0.0.0.0, stderr WARN about compatibility mode, unauthenticated initialize 200 with session id and ACAO *, Origin evil 200 ACAO *, Host evil 200, OPTIONS evil 204 ACAO *, GET /sse 200, tools/list 32 tools, tools/call get-database-info reached the configured Firebird endpoint (DATABASE_CONNECTION_ERROR 127.0.0.1:1); compat + FIREBIRD_API_KEY + --api-key -> 401/403/200 with timingSafeEqual but still 0.0.0.0 and ACAO * and evil Origin 200, and GET /health returns 401 so the shipped compose healthcheck wget --spider exits 6; strict -> 127.0.0.1, evil Host 403, evil Origin 403, no CORS, fail-closed non-loopback startup. Finding low: default HTTP-family transports and shipped Docker image are unauthenticated on 0.0.0.0 with wildcard CORS and no Host/Origin checks (mitigated by startup WARN, docs/security.md compat section, working strict mode and optional key); /health behind bearer breaks the shipped compose healthcheck. Public issue https://github.com/PuroDelphi/mcpFirebird/issues/48 filed 2027-01-02; PR offered.",
+   "evidence": "findings/purodelphi__mcp-firebird.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 1156
   },
   {
    "server": "fdic-mcp-server",
