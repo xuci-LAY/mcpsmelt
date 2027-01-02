@@ -1,10 +1,10 @@
 {
  "summary": {
   "generated_from": "LEDGER.md",
-  "total_rows": 1206,
-  "servers": 1205,
+  "total_rows": 1207,
+  "servers": 1206,
   "counts": {
-   "clean": 688,
+   "clean": 689,
    "findings": 94,
    "findings_medium": 37,
    "findings_low": 57,
@@ -15,8 +15,8 @@
    "timeout": 22,
    "does_not_exist": 1
   },
-  "weekly_downloads_sum_of_listed_rows": 104482874,
-  "weekly_downloads_median": 2730.0,
+  "weekly_downloads_sum_of_listed_rows": 104483239,
+  "weekly_downloads_median": 2729,
   "note": "counts are over package rows; 'clean' means the read-only probe suite did not fire, not a security certificate."
  },
  "rows": [
@@ -12059,6 +12059,16 @@
    "severity": "low",
    "verdict_raw": "**finding (low)**",
    "note": "*1.0.4 (stdio MCP server for AI vision analysis via OpenRouter: analyze_image from file path or URL, list_models; MIT; ESM; bin vision-mcp -> build/main.js; deps dotenv ^17.2.2, node-fetch ^3.3.2, sharp ^0.34.4; peerDependencies @modelcontextprotocol/sdk ^1.18.0; engines node >=18; 5 versions, 1.0.4 published 2025-10-07T21:16:21.629Z; 14 JS files in build/, 80,307 B unpacked; tarball 20,649 B, sha256 0ee3a9ce…, shasum e4f71ae1…; weekly 2026-12-25..31 = 433 (50/51/42/71/102/70/47); repo TheNomadInOrbit/Vision-MCP-Server, public, MIT, 19 stars, 2 forks, main, has_issues true, no SECURITY.md, PVR disabled, 0 issues/PRs). Pure stdio (StdioServerTransport only, no listener, no port, no transport flag); 2 tools, 0 annotated. Finding (low): Logger writes INFO via console.info -> stdout (the JSON-RPC channel), enabled by default when NODE_ENV !== 'production'; dotenv 17 banner also goes to stdout via console.log even in production. Probed Node v22.24.0 (npm install --omit=dev, SDK 1.32.3 as peer): default run raw stdout 17 lines, 6 JSON, 11 non-JSON (1 dotenv banner + 10 INFO); NODE_ENV=production 4 lines, 3 JSON, 1 non-JSON (banner); official SDK 1.32.3 client logs 7 TRANSPORT_ONERROR SyntaxError and continues. Missing OPENROUTER_API_KEY -> exit 1. Observations: list_models hard-coded []; URL source no host/IP restriction, no fetch timeout, no streaming size cap; InvalidImageError wrapped as generic error; serverInfo version 2.0.0 vs package 1.0.4; unknown tool -32603; SDK only a peerDependency. Public issue filed; PR offered."
+  },
+  {
+   "server": "@cedulon/mcp-server",
+   "ecosystem": "npm",
+   "weekly_downloads": 365,
+   "tools": 5,
+   "verdict": "clean",
+   "severity": "",
+   "verdict_raw": "clean (probed)",
+   "note": "*0.25.0 (Local stdio MCP server for policy-gated Cedulon spend and audit on an in-process mock rail: cedulon_spend, cedulon_audit, cedulon_verify_receipt, cedulon_export_ledger, cedulon_status; Apache-2.0; ESM; bin cedulon-mcp -> dist/index.js; engines node >=20; deps @cedulon/{audit,checkpoint,core,cose,manifest,receipts,x402-adapter} ^0.25.0 + @modelcontextprotocol/sdk ^1.30.0 (installed 1.32.3); 34 versions since 2026-08-25T22:05:31.364Z, 0.25.0 published 2026-12-16T21:05:39.469Z; 19 files, 165,009 B unpacked; tarball 39,742 B, sha256 cd80128f…, shasum 94dd4547…; weekly 2026-12-25..31 = 365 (50/102/50/49/49/37/28); repo dogrucanemek-alt/cedulon, public, Apache-2.0, 1 star, 0 forks, master, has_issues true, root SECURITY.md present (email reports), PVR disabled, 0 open issues). Pure stdio (StdioServerTransport only; no HTTP/SSE/WS, no listener, no port, no transport flag, no network client; installed @cedulon/* have no http/net/tls/dgram/fetch and no console/process.stdout writes). Probed Node v22.24.0 (npm install --omit=dev, 32 MB): raw stdout 16/16 lines JSON, 0 non-JSON, stderr 0 B; 5 tools, 5/5 annotated; spend fail-closed on nonce-too-short, malformed-amount, replay-nonce, limit-amount, scope-currency, scope-payee, velocity (4th payment); audit balanced with documented conditional warnings, extraSettlements ghost -> settlement-without-receipt; verify ok true self-referential, true with expectIssuerKeyPem, false on tampered amount; export BALANCED; unknown tool isError unknown-tool; official SDK 1.32.3 Client 0 transport errors. Opt-in CEDULON_STATE_PATH: dirs 0700 file 0600, atomic temp+rename, symlink refused (exit 1, target not created), status reports stateProtection owner-only; POSIX stores demo private key PEM, Windows DPAPI encrypted-at-rest; without state path nothing written to disk. Observations: upstream master ahead (extract.ts split, pqCoseHex); non-array extraSettlements ignored; no schema validation at handler. No finding, no issue filed."
   },
   {
    "server": "@profullstack/hqdesign",
