@@ -1,8 +1,8 @@
 {
  "method": "Manual review of saved transcripts under findings/ for MCP servers that open an HTTP port (or a bridge port) during probing; bind address, credential, Host/Origin and CORS behaviour were observed directly, not inferred from READMEs. ledger_verdict is the overall per-server verdict from data/ledger.csv.",
- "audited_servers": 288,
+ "audited_servers": 289,
  "by_ledger_verdict": {
-  "finding": 80,
+  "finding": 81,
   "by_design": 21,
   "clean": 178,
   "needs_credentials": 8,
@@ -901,6 +901,20 @@
    "ledger_verdict": "finding",
    "ledger_severity": "medium",
    "weekly_downloads": 392
+  },
+  {
+   "server": "ffmpeg-mcp-server",
+   "ecosystem": "npm",
+   "version": "1.0.5",
+   "listen": "stdio only via StdioServerTransport; no HTTP/SSE listener, port, HOST option or CLI transport switch; workspace root = realpath(FFMPEG_MCP_WORKSPACE ?? process.cwd()) resolved at import.",
+   "auth": "none: no network surface; tool calls are confined to FFMPEG_MCP_WORKSPACE (input realpath inside root, output parent realpath inside root, existing output symlinks rejected, URL schemes rejected).",
+   "host_origin_guard": "not applicable (stdio only); path guard is the boundary: .., absolute outside paths, symlinked inputs/outputs and URL schemes rejected; ffmpeg_raw allow-lists options and requires exactly one final output path.",
+   "cors": "not applicable (no HTTP transport)",
+   "note": "ffmpeg-mcp-server 1.0.5 FFmpeg video ops MCP server (MIT, ESM, bin ffmpeg-mcp -> build/index.js 10,151 B; 6 files, 28,971 B unpacked; tarball 7,718 B sha256 6a0fc11e614d55fc7384f9273271a4ed3f811e71c4df5f31cde55f776926a5e5 shasum 56ade06b315c42f4472104c2f0baf5021b89ca63; 6 versions since 2025-12-19, 1.0.5 published 2026-11-25T18:36:29Z; weekly 2026-12-25..31 = 390; deps @modelcontextprotocol/sdk ^1.32.2, zod ^4.6.7, fluent-ffmpeg ^2.1.3, ffmpeg-static ^5.2.0; repo PedroMarianoAlmeida/ffmpeg-mcp public MIT 2 stars main 77a5f357f3794c9a99e41a37c4c557e54d5b088e pushed 2026-11-25T11:26:25Z, root SECURITY.md PVR-only, PVR enabled, only PR #1). 6 tools (cut_video, image_to_video, concat_videos, convert, remove_silence, ffmpeg_raw) all annotated destructive, no outputSchema; serverInfo version 1.0.3 differs from package 1.0.5. FINDING (low): cut_video does not validate startTime against input duration; startTime=5 on a 2.021 s clip returns success and writes a 262 B duration=0.000000 file (startTime abc errors; 1.9 -> 0.121 s, 2 -> 0.021 s). Public issue https://github.com/PedroMarianoAlmeida/ffmpeg-mcp/issues/2 . Path escapes and ffmpeg_raw bypass attempts (-vf, multi-output, -ss -5, dash output, shell metacharacters) rejected; convert bitrate strings can inject one stray flag via fluent-ffmpeg single-space splitting.",
+   "evidence": "findings/ffmpegmcp__ffmpeg-mcp.transport.txt",
+   "ledger_verdict": "finding",
+   "ledger_severity": "low",
+   "weekly_downloads": 390
   },
   {
    "server": "@trishchuk/kimi-mcp-server",
